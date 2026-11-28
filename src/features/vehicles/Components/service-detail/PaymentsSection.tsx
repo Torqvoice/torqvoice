@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Check, CreditCard, Loader2, Plus, Trash2, X } from 'lucide-react'
+import { Check, CircleCheck, CreditCard, Loader2, Plus, Trash2, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
@@ -96,15 +96,43 @@ export function PaymentsSection({
   const [amountError, setAmountError] = useState<string | null>(null)
   // What may still be paid, counted the way createPayment counts it: recorded
   // payments only, since "Mark as paid" is a status and not money.
-  const payable = paymentBalanceDue(
-    { totalAmount: displayTotal, cost: 0 },
-    payments.reduce((sum, p) => sum + p.amount, 0)
-  )
+  const recorded = payments.reduce((sum, p) => sum + p.amount, 0)
+  const payable = paymentBalanceDue({ totalAmount: displayTotal, cost: 0 }, recorded)
+  // Nothing left to take: the form could only be refused, so it is not
+  // offered. What came in stays listed, so a wrong payment can be deleted and
+  // the form comes back.
+  const settled = payable <= 0
+  const payableRef = useRef(payable)
+  payableRef.current = payable
 
   useEffect(() => {
     if (openFormSignal === 0) return
-    setShowForm(true)
+    if (payableRef.current > 0) {
+      setShowForm(true)
+      return
+    }
+    // "Take payment" on a paid invoice lands on the line that says so.
+    requestAnimationFrame(() =>
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    )
   }, [openFormSignal])
+
+  // A job with payments that cover it is paid in full; one with nothing on it
+  // yet has nothing to pay.
+  const settledNotice = (
+    <p
+      className={cn(
+        'flex items-center gap-2 rounded-lg px-4 py-3 text-sm',
+        recorded > 0
+          ? 'border border-emerald-500/20 bg-emerald-500/10 font-medium text-emerald-700 dark:text-emerald-400'
+          : 'border border-dashed text-muted-foreground'
+      )}
+      data-testid="payments-settled"
+    >
+      {recorded > 0 && <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
+      {recorded > 0 ? t('paidInFull') : t('nothingToPay')}
+    </p>
+  )
 
   // The signal the view and the cursor were last moved for. Moved in an
   // effect of their own, which runs once the form is in the page: asked for
@@ -344,7 +372,9 @@ export function PaymentsSection({
           </div>
         )}
 
-        {cancelled ? null : showForm ? (
+        {cancelled ? null : settled ? (
+          settledNotice
+        ) : showForm ? (
           paymentForm
         ) : (
           <div className="flex flex-col gap-2">
@@ -361,7 +391,7 @@ export function PaymentsSection({
 
   return (
     <TooltipProvider>
-      <div className="rounded-lg border p-3">
+      <div ref={sectionRef} className="rounded-lg border p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -393,20 +423,24 @@ export function PaymentsSection({
               )}
               {manuallyPaid ? t('markUnpaid') : t('markPaid')}
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs"
-              onClick={() => {
-                setShowForm(!showForm)
-                setAmountError(null)
-              }}
-            >
-              <Plus className="mr-1 h-3 w-3" />
-              {t('recordPayment')}
-            </Button>
-            {extraAction && <div className="[&>button]:h-7 [&>button]:text-xs">{extraAction}</div>}
+            {!settled && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => {
+                  setShowForm(!showForm)
+                  setAmountError(null)
+                }}
+              >
+                <Plus className="mr-1 h-3 w-3" />
+                {t('recordPayment')}
+              </Button>
+            )}
+            {extraAction && !settled && (
+              <div className="[&>button]:h-7 [&>button]:text-xs">{extraAction}</div>
+            )}
           </div>
         </div>
 
@@ -419,7 +453,7 @@ export function PaymentsSection({
             </span>
           </div>
 
-          {showForm && paymentForm}
+          {!cancelled && (settled ? settledNotice : showForm && paymentForm)}
 
           {payments.length > 0 && (
             <div className="overflow-x-auto">

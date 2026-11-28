@@ -409,6 +409,8 @@
     "cancelledNotice": "Geannuleerd: op deze factuur hoeft niets betaald te worden. Betalingen en terugbetalingen blijven hierboven staan.",
     "aboveBalance": "Het verschuldigde bedrag is {amount}. Een betaling kan niet hoger zijn.",
     "nothingDue": "Er staat niets meer open op deze factuur.",
+    "paidInFull": "Volledig betaald",
+    "nothingToPay": "Nog niets te betalen.",
     "refund": "Terugbetaling"
   },
   "attachments": {

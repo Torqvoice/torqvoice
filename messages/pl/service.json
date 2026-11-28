@@ -409,6 +409,8 @@
     "cancelledNotice": "Anulowana: nic nie jest do zapłaty z tej faktury. Płatności i zwroty pozostają na liście powyżej.",
     "aboveBalance": "Do zapłaty pozostało {amount}. Płatność nie może być wyższa.",
     "nothingDue": "Na tej fakturze nie ma nic do zapłaty.",
+    "paidInFull": "Zapłacono w całości",
+    "nothingToPay": "Na razie nie ma nic do zapłaty.",
     "refund": "Zwrot"
   },
   "attachments": {

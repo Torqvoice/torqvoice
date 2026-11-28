@@ -409,6 +409,8 @@
     "cancelledNotice": "Anulada: nada é devido nesta fatura. Os pagamentos e reembolsos continuam listados acima.",
     "aboveBalance": "O valor em dívida é {amount}. Um pagamento não pode ser superior.",
     "nothingDue": "Não há nada em dívida nesta fatura.",
+    "paidInFull": "Pago na totalidade",
+    "nothingToPay": "Ainda não há nada a pagar.",
     "refund": "Reembolso"
   },
   "attachments": {

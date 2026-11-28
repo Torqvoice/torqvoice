@@ -1,0 +1,128 @@
+/**
+ * Once the recorded payments cover the invoice, nothing more can be taken:
+ * createPayment refuses any amount (nothingDue). The payments section used to
+ * offer "Record payment" anyway, with an empty Amount that could only be
+ * refused. It says "Paid in full" instead, keeps what came in listed with its
+ * delete button, and "Take payment" from the money bar lands there rather
+ * than on the form.
+ */
+import { fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { WorkOrderLayoutProvider } from '@/components/work-order-layout-context'
+import { PaymentsSection } from '@/features/vehicles/Components/service-detail/PaymentsSection'
+
+const onDeletePayment = vi.fn()
+const onTogglePaid = vi.fn()
+const noop = vi.fn()
+
+type P = { id: string; amount: number; date: string; method: string; note: string | null }
+
+function Section({
+  modern,
+  payments,
+  total = 250,
+  manuallyPaid = false,
+  signal = 0,
+}: {
+  modern: boolean
+  payments: P[]
+  total?: number
+  manuallyPaid?: boolean
+  signal?: number
+}) {
+  const paid = payments.reduce((sum, p) => sum + p.amount, 0)
+  return (
+    <WorkOrderLayoutProvider value={modern}>
+      <PaymentsSection
+        payments={payments as never}
+        paymentStatus={paid >= total || manuallyPaid ? 'paid' : paid ? 'partial' : 'unpaid'}
+        manuallyPaid={manuallyPaid}
+        totalPaid={paid}
+        displayTotal={total}
+        balanceDue={Math.max(0, total - paid)}
+        currencyCode="USD"
+        onCreatePayment={async () => true}
+        onDeletePayment={onDeletePayment}
+        onTogglePaid={onTogglePaid}
+        paymentLoading={false}
+        deletingPayment={null}
+        openFormSignal={signal}
+        extraAction={<button type="button">Show pay code</button>}
+      />
+    </WorkOrderLayoutProvider>
+  )
+}
+
+const full: P[] = [{ id: 'p1', amount: 250, date: '2026-11-20', method: 'card', note: null }]
+const part: P[] = [{ id: 'p1', amount: 100, date: '2026-11-20', method: 'card', note: null }]
+
+beforeEach(() => {
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    callback(0)
+    return 0
+  })
+  Element.prototype.scrollIntoView = vi.fn()
+  onDeletePayment.mockClear()
+  onTogglePaid.mockClear()
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe.each([
+  ['the overhauled work order', true],
+  ['the classic work order', false],
+])('a paid invoice on %s', (_, modern) => {
+  it('says it is paid in full instead of offering a payment', () => {
+    render(<Section modern={modern} payments={full} />)
+    expect(screen.getByText('Paid in full')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Show pay code' })).toBeNull()
+  })
+
+  it('keeps the payment listed, and it can still be deleted', () => {
+    render(<Section modern={modern} payments={full} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(onDeletePayment).toHaveBeenCalledWith('p1')
+  })
+
+  it('offers the payment again once a payment is removed', () => {
+    const { rerender } = render(<Section modern={modern} payments={full} />)
+    rerender(<Section modern={modern} payments={[]} />)
+    expect(screen.queryByText('Paid in full')).toBeNull()
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+  })
+
+  it('still lets it be marked as paid or unpaid', () => {
+    render(<Section modern={modern} payments={full} />)
+    fireEvent.click(screen.getByRole('button', { name: /mark as paid/i }))
+    expect(onTogglePaid).toHaveBeenCalled()
+  })
+
+  it('does not open the form when Take payment is pressed', () => {
+    const { rerender } = render(<Section modern={modern} payments={full} />)
+    rerender(<Section modern={modern} payments={full} signal={1} />)
+    expect(document.getElementById('paymentAmount')).toBeNull()
+    expect(screen.getByText('Paid in full')).toBeInTheDocument()
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('offers the payment while part is still owed', () => {
+    render(<Section modern={modern} payments={part} />)
+    expect(screen.queryByText('Paid in full')).toBeNull()
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+  })
+
+  it('offers the payment when only marked as paid, since no money was recorded', () => {
+    render(<Section modern={modern} payments={[]} manuallyPaid />)
+    expect(screen.queryByText('Paid in full')).toBeNull()
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+  })
+
+  it('says there is nothing to pay on a job with nothing on it yet', () => {
+    render(<Section modern={modern} payments={[]} total={0} />)
+    expect(screen.getByText('Nothing to pay yet.')).toBeInTheDocument()
+    expect(screen.queryByText('Paid in full')).toBeNull()
+    expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+  })
+})
