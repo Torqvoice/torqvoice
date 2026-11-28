@@ -409,6 +409,8 @@
     "cancelledNotice": "Annulée : rien n’est dû sur cette facture. Les paiements et remboursements restent listés ci-dessus.",
     "aboveBalance": "Le solde dû est de {amount}. Un paiement ne peut pas le dépasser.",
     "nothingDue": "Rien n’est dû sur cette facture.",
+    "paidInFull": "Payé en totalité",
+    "nothingToPay": "Rien à payer pour l'instant.",
     "refund": "Remboursement"
   },
   "attachments": {

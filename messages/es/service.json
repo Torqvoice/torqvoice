@@ -409,6 +409,8 @@
     "cancelledNotice": "Anulada: no se debe nada por esta factura. Los pagos y reembolsos siguen listados arriba.",
     "aboveBalance": "El saldo pendiente es {amount}. Un pago no puede superarlo.",
     "nothingDue": "No hay nada pendiente en esta factura.",
+    "paidInFull": "Pagado por completo",
+    "nothingToPay": "Todavía no hay nada que pagar.",
     "refund": "Reembolso"
   },
   "attachments": {

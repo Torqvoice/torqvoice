@@ -409,6 +409,8 @@
     "cancelledNotice": "Annullata: non è dovuto nulla su questa fattura. Pagamenti e rimborsi restano elencati sopra.",
     "aboveBalance": "L’importo dovuto è {amount}. Un pagamento non può superarlo.",
     "nothingDue": "Non c’è nulla da pagare su questa fattura.",
+    "paidInFull": "Pagato per intero",
+    "nothingToPay": "Ancora niente da pagare.",
     "refund": "Rimborso"
   },
   "attachments": {
