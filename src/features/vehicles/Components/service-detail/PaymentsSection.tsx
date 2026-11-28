@@ -105,7 +105,11 @@ export function PaymentsSection({
   // Payments that cover the invoice already make it paid, so "Mark as paid"
   // would only add a second way of saying so. "Mark as unpaid" stays, to take
   // back a flag set before the money came in.
-  const offerMarkPaid = manuallyPaid || !(settled && recorded > 0)
+  // A payment on a draft with no total yet is a deposit on work not yet
+  // priced, not a settled bill (invoicePaymentStatus counts it as partial), so
+  // only a priced invoice is called paid in full.
+  const paidInFull = settled && recorded > 0 && displayTotal > 0
+  const offerMarkPaid = manuallyPaid || !paidInFull
   const payableRef = useRef(payable)
   payableRef.current = payable
 
@@ -130,21 +134,21 @@ export function PaymentsSection({
     )
   }, [openFormSignal])
 
-  // A job with payments that cover it is paid in full; one with nothing on it
-  // yet has nothing to pay.
+  // A priced job with payments that cover it is paid in full; one with nothing
+  // on it yet (even with a deposit taken) has nothing to pay.
   const settledNotice = (
     <p
       ref={settledRef}
       className={cn(
         'flex items-center gap-2 rounded-lg px-4 py-3 text-sm',
-        recorded > 0
+        paidInFull
           ? 'border border-emerald-500/20 bg-emerald-500/10 font-medium text-emerald-700 dark:text-emerald-400'
           : 'border border-dashed text-muted-foreground'
       )}
       data-testid="payments-settled"
     >
-      {recorded > 0 && <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
-      {recorded > 0 ? t('paidInFull') : t('nothingToPay')}
+      {paidInFull && <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
+      {paidInFull ? t('paidInFull') : t('nothingToPay')}
     </p>
   )
 

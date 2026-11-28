@@ -129,6 +129,14 @@ describe.each([
     expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
   })
 
+  it('treats a deposit on an unpriced draft as nothing to pay, not paid in full', () => {
+    render(<Section modern={modern} payments={part} total={0} />)
+    expect(screen.getByText('Nothing to pay yet.')).toBeInTheDocument()
+    expect(screen.queryByText('Paid in full')).toBeNull()
+    expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+    expect(screen.getByRole('button', { name: /mark as paid/i })).toBeInTheDocument()
+  })
+
   it('says there is nothing to pay on a job with nothing on it yet', () => {
     render(<Section modern={modern} payments={[]} total={0} />)
     expect(screen.getByText('Nothing to pay yet.')).toBeInTheDocument()
