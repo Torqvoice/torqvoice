@@ -102,8 +102,17 @@ export function PaymentsSection({
   // offered. What came in stays listed, so a wrong payment can be deleted and
   // the form comes back.
   const settled = payable <= 0
+  // Payments that cover the invoice already make it paid, so "Mark as paid"
+  // would only add a second way of saying so. "Mark as unpaid" stays, to take
+  // back a flag set before the money came in.
+  const offerMarkPaid = manuallyPaid || !(settled && recorded > 0)
   const payableRef = useRef(payable)
   payableRef.current = payable
+
+  // The signal the view and the cursor were last moved for (see the effect
+  // that focuses the form below).
+  const answeredSignal = useRef(0)
+  const settledRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
     if (openFormSignal === 0) return
@@ -111,9 +120,13 @@ export function PaymentsSection({
       setShowForm(true)
       return
     }
-    // "Take payment" on a paid invoice lands on the line that says so.
+    // "Take payment" on a paid invoice lands on the line that says so: that
+    // line itself, since a long payment history can leave it out of view when
+    // the whole section is centred. Answered here, so the form's focus effect
+    // does not move the view again.
+    answeredSignal.current = openFormSignal
     requestAnimationFrame(() =>
-      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      settledRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     )
   }, [openFormSignal])
 
@@ -121,6 +134,7 @@ export function PaymentsSection({
   // yet has nothing to pay.
   const settledNotice = (
     <p
+      ref={settledRef}
       className={cn(
         'flex items-center gap-2 rounded-lg px-4 py-3 text-sm',
         recorded > 0
@@ -134,11 +148,10 @@ export function PaymentsSection({
     </p>
   )
 
-  // The signal the view and the cursor were last moved for. Moved in an
-  // effect of their own, which runs once the form is in the page: asked for
-  // in the same breath as the form, on the next frame, the frame could come
-  // before React had drawn the form, and the cursor stayed on the button.
-  const answeredSignal = useRef(0)
+  // The view and the cursor move in an effect of their own, which runs once
+  // the form is in the page: asked for in the same breath as the form, on the
+  // next frame, the frame could come before React had drawn the form, and the
+  // cursor stayed on the button.
   useEffect(() => {
     if (!showForm || answeredSignal.current === openFormSignal) return
     answeredSignal.current = openFormSignal
@@ -280,7 +293,7 @@ export function PaymentsSection({
           <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {t('received')}
           </span>
-          {!cancelled && (
+          {!cancelled && offerMarkPaid && (
             <Button
               type="button"
               variant="ghost"
@@ -406,23 +419,25 @@ export function PaymentsSection({
             </Badge>
           </div>
           <div className={cancelled ? 'hidden' : 'flex items-center gap-2'}>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs"
-              disabled={paymentLoading}
-              onClick={onTogglePaid}
-            >
-              {paymentLoading ? (
-                <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-              ) : manuallyPaid ? (
-                <X className="mr-1 h-3 w-3" />
-              ) : (
-                <Check className="mr-1 h-3 w-3" />
-              )}
-              {manuallyPaid ? t('markUnpaid') : t('markPaid')}
-            </Button>
+            {offerMarkPaid && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                disabled={paymentLoading}
+                onClick={onTogglePaid}
+              >
+                {paymentLoading ? (
+                  <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                ) : manuallyPaid ? (
+                  <X className="mr-1 h-3 w-3" />
+                ) : (
+                  <Check className="mr-1 h-3 w-3" />
+                )}
+                {manuallyPaid ? t('markUnpaid') : t('markPaid')}
+              </Button>
+            )}
             {!settled && (
               <Button
                 type="button"

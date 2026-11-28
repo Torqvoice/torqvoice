@@ -93,10 +93,20 @@ describe.each([
     expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
   })
 
-  it('still lets it be marked as paid or unpaid', () => {
+  it('does not offer Mark as paid, since the payments already make it paid', () => {
     render(<Section modern={modern} payments={full} />)
-    fireEvent.click(screen.getByRole('button', { name: /mark as paid/i }))
+    expect(screen.queryByRole('button', { name: /mark as paid/i })).toBeNull()
+  })
+
+  it('still lets a flag set before the money came in be taken back', () => {
+    render(<Section modern={modern} payments={full} manuallyPaid />)
+    fireEvent.click(screen.getByRole('button', { name: /mark as unpaid/i }))
     expect(onTogglePaid).toHaveBeenCalled()
+  })
+
+  it('offers Mark as paid while part is still owed', () => {
+    render(<Section modern={modern} payments={part} />)
+    expect(screen.getByRole('button', { name: /mark as paid/i })).toBeInTheDocument()
   })
 
   it('does not open the form when Take payment is pressed', () => {
