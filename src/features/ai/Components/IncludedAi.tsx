@@ -131,25 +131,29 @@ export function useIncludedAi(): IncludedAi {
  * For a place that sends something to AI while it is open: asks whose AI it is
  * each time it opens, and is `ready` once that is known. Nothing is sent
  * before, and `included` goes along with what is sent, so the server knows the
- * notice was on screen.
+ * notice was on screen. A place that holds one of several things at a time (a
+ * panel, a file) names the one it holds, and asks again for the next.
  */
-export function useAiSurface(open: boolean): { included: boolean; ready: boolean } {
+export function useAiSurface(surface: string | boolean | null): {
+  included: boolean
+  ready: boolean
+} {
   const { possible, included, check } = useIncludedAi()
-  const [answered, setAnswered] = useState(false)
+  const [answeredFor, setAnsweredFor] = useState<string | boolean | null>(null)
 
   useEffect(() => {
-    if (!open || !possible) return
+    if (!surface || !possible) return
     let active = true
     check().then(() => {
-      if (active) setAnswered(true)
+      if (active) setAnsweredFor(surface)
     })
     return () => {
       active = false
-      setAnswered(false)
+      setAnsweredFor(null)
     }
-  }, [open, possible, check])
+  }, [surface, possible, check])
 
-  return { included, ready: !possible || (open && answered) }
+  return { included, ready: !possible || (Boolean(surface) && answeredFor === surface) }
 }
 
 export type IncludedAiUse =

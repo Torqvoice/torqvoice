@@ -66,6 +66,25 @@ function limitOf(feature: unknown): 'daily' | 'paused' | null {
   return null
 }
 
+/** How long the box waits to hear whether anything at all still fits. */
+const RECHECK_TIMEOUT_MS = 5_000
+
+/** What was asked, or null once the person moved on or it took too long. */
+function inTime<T>(answer: Promise<T>, signal: AbortSignal): Promise<T | null> {
+  return new Promise((resolve) => {
+    const done = (value: T | null) => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', given)
+      resolve(value)
+    }
+    const given = () => done(null)
+    const timer = setTimeout(given, RECHECK_TIMEOUT_MS)
+    if (signal.aborted) return given()
+    signal.addEventListener('abort', given)
+    answer.then(done, given)
+  })
+}
+
 interface TooMuch {
   limit: 'daily' | 'paused'
   /** Nothing was asked in this chat before, so a new one would not be smaller. */
@@ -125,8 +144,8 @@ export function AskAiSheet({
   const subjectKey = `${subject.type}:${subject.id}`
 
   const refreshChats = useCallback(async () => {
-    const result = await listAskAiChats(subject)
-    if (result.success && result.data) setChats(result.data)
+    const result = await listAskAiChats(subject).catch(() => null)
+    if (result?.success && result.data) setChats(result.data)
   }, [subjectKey])
 
   useEffect(() => {
@@ -206,10 +225,10 @@ export function AskAiSheet({
   const openChat = async (id: string) => {
     if (id === chatId || streaming) return
     const load = ++chatLoad.current
-    const result = await loadAskAiChat(id, subject)
+    const result = await loadAskAiChat(id, subject).catch(() => null)
     // Another chat, a new one or a question came first.
     if (load !== chatLoad.current) return
-    if (result.success && result.data) {
+    if (result?.success && result.data) {
       setChatId(id)
       setMessages(result.data)
       forgetRefusal()
@@ -287,7 +306,7 @@ export function AskAiSheet({
           // Refused is not used up: a long chat may not fit where a new one
           // would. Only when nothing fits is the box closed.
           const check = ++limitCheck.current
-          const nothingFits = await readLimit()
+          const nothingFits = await inTime(readLimit(), controller.signal)
           if (controller.signal.aborted || check !== limitCheck.current) {
             patchAnswer((b) => ({ ...b, content: b.content || t('stopped'), failed: true }))
             return

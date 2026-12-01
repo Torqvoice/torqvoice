@@ -68,6 +68,21 @@ describe('AI Write in a tab that thought the workshop had its own provider', () 
   })
 })
 
+describe('a note typed while it is asked whose AI this is', () => {
+  it('is not overwritten: the dialog asks first', async () => {
+    localStorage.setItem('torqvoice:skipIncludedAiWriteDialog', 'true')
+    let answer: (value: unknown) => void = () => undefined
+    status.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+    show(true)
+    await press('AI Write')
+    fireEvent.change(screen.getByLabelText('notes'), { target: { value: 'Call first.' } })
+    await act(async () => answer({ success: true, data: { included: true } }))
+
+    expect(await screen.findByRole('button', { name: /Append/ })).toBeInTheDocument()
+    expect(aiGenerateServiceNotes).not.toHaveBeenCalled()
+  })
+})
+
 describe('the text that comes back', () => {
   it('does not replace what was typed while it was being written', async () => {
     let arrive: (value: unknown) => void = () => undefined

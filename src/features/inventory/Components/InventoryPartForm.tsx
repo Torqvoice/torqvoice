@@ -339,7 +339,7 @@ export function InventoryPartForm({
     [supplierUrl, gallery]
   )
 
-  const aiSurface = useAiSurface(gallery.length > 0)
+  const aiSurface = useAiSurface(open && gallery.length > 0)
   const handleAiAnalyze = useCallback(async () => {
     if (gallery.length === 0) return
     const form = formRef.current

@@ -130,7 +130,9 @@ export function ImportWizard({
   const [result, setResult] = useState<CommitResult | null>(null)
   const [undone, setUndone] = useState(false)
 
-  const aiSurface = useAiSurface(step === 'mapping' && analysis?.aiAvailable === true)
+  const aiSurface = useAiSurface(
+    open && step === 'mapping' && analysis?.aiAvailable === true ? analysis.token : null
+  )
   // An answer about one file must not be put on the next.
   const currentToken = useRef<string | null>(null)
   currentToken.current = analysis?.token ?? null

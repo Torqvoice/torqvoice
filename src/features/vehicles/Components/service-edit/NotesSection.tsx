@@ -141,7 +141,8 @@ export function NotesSection({
     const isIncluded = await check()
     setChecking(false)
     const skipDialog = localStorage.getItem(skipKeyOf(isIncluded)) === 'true'
-    const currentNotes = target === 'public' ? publicNotes : internalNotes
+    // As they are now: somebody may have typed while it was asked.
+    const currentNotes = notes.current[target]
 
     if (skipDialog && !hasContent(currentNotes)) {
       runAiGenerate('replace', target, isIncluded)

@@ -38,6 +38,7 @@ import {
   IncludedAiNotice,
   IncludedAiProvider,
   type IncludedAiUse,
+  useAiSurface,
 } from '@/features/ai/Components/IncludedAi'
 
 const status = vi.fn()
@@ -225,6 +226,62 @@ describe('Ask AI', () => {
       await askIt()
       expect(await screen.findByText(QUESTION_TOO_BIG)).toBeInTheDocument()
       expect(box()).not.toBeDisabled()
+    })
+
+    describe('while the second look stalls', () => {
+      async function refusedAndStalled() {
+        await openSheet()
+        getIncludedAiLimit.mockImplementation(() => new Promise(() => undefined))
+        fireEvent.change(box(), { target: { value: QUESTION } })
+        await act(async () => {
+          fireEvent.keyDown(box(), { key: 'Enter' })
+        })
+        expect(box()).toBeDisabled()
+      }
+
+      it('is let go by Stop', async () => {
+        await refusedAndStalled()
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+        })
+        expect(box()).not.toBeDisabled()
+        expect(screen.getByText('Stopped.')).toBeInTheDocument()
+      })
+
+      it('is let go by a new chat', async () => {
+        await refusedAndStalled()
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+        })
+        expect(box()).not.toBeDisabled()
+        expect(box()).toHaveValue('')
+      })
+
+      it('is let go by closing', async () => {
+        await refusedAndStalled()
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+        fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
+        await screen.findByPlaceholderText('Ask a question...')
+        await waitFor(() => expect(box()).not.toBeDisabled())
+      })
+
+      it('is let go after a while, as not limited', async () => {
+        await openSheet()
+        vi.useFakeTimers({ shouldAdvanceTime: true })
+        getIncludedAiLimit.mockImplementation(() => new Promise(() => undefined))
+        fireEvent.change(box(), { target: { value: QUESTION } })
+        await act(async () => {
+          fireEvent.keyDown(box(), { key: 'Enter' })
+        })
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(5_100)
+        })
+        vi.useRealTimers()
+        expect(await screen.findByText(QUESTION_TOO_BIG)).toBeInTheDocument()
+        expect(box()).not.toBeDisabled()
+        expect(box()).toHaveValue(QUESTION)
+      })
     })
 
     it('is forgotten by a new chat, which looks again', async () => {
@@ -450,6 +507,37 @@ describe('a tab kept open while something changed', () => {
     const { rerender } = render(inWorkshop(<IncludedAiNotice use="document" />))
     rerender(inWorkshop(<IncludedAiNotice use="document" />, { workshop: 'other' }))
     expect(screen.getByText(/The photo is sent/)).toBeInTheDocument()
+  })
+})
+
+describe('a place that stays mounted while it is closed', () => {
+  const Surface = ({ holds }: { holds: string | boolean | null }) => {
+    const { ready } = useAiSurface(holds)
+    return <button disabled={!ready}>send</button>
+  }
+  const asked = () => status.mock.calls.length
+  const settle = () => act(async () => undefined)
+
+  it('asks for each thing it holds, and sends nothing in between', async () => {
+    const { rerender } = render(inWorkshop(<Surface holds="summary" />))
+    await settle()
+    expect(screen.getByText('send')).not.toBeDisabled()
+
+    status.mockImplementation(() => new Promise(() => undefined))
+    rerender(inWorkshop(<Surface holds="issues" />))
+    expect(screen.getByText('send')).toBeDisabled()
+    expect(asked()).toBe(2)
+  })
+
+  it('asks again when it is opened again', async () => {
+    const { rerender } = render(inWorkshop(<Surface holds />))
+    await settle()
+    rerender(inWorkshop(<Surface holds={false} />))
+    expect(screen.getByText('send')).toBeDisabled()
+    rerender(inWorkshop(<Surface holds />))
+    await settle()
+    expect(screen.getByText('send')).not.toBeDisabled()
+    expect(asked()).toBe(2)
   })
 })
 

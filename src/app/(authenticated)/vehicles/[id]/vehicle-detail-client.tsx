@@ -578,7 +578,7 @@ export function VehicleDetailClient({
   const [aiSummaryLoading, setAiSummaryLoading] = useState(false)
   const [commonIssuesLoading, setCommonIssuesLoading] = useState(false)
   const [activeAiPanel, setActiveAiPanel] = useState<'summary' | 'issues' | null>(null)
-  const aiSurface = useAiSurface(activeAiPanel !== null)
+  const aiSurface = useAiSurface(activeAiPanel)
 
   const storedSummary = vehicle.aiMessages.find((m) => m.type === AI_MESSAGE_TYPES.SUMMARY)
   const storedCommonIssues = vehicle.aiMessages.find(
