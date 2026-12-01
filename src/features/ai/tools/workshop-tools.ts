@@ -693,7 +693,7 @@ customers (id, name, email, phone, address, company, notes, "createdAt", "update
 
 reminders (id, title, description, "dueDate", "dueMileage", "isCompleted", "createdAt", "updatedAt", "vehicleId")
 
-quotes (id, "quoteNumber", title, description, status, "validUntil", subtotal, "taxRate", "taxAmount", "discountType", "discountValue", "discountAmount", "totalAmount", notes, "customerMessage", "convertedToId", "createdAt", "updatedAt", "customerId", "vehicleId", "inspectionId")
+quotes (id, "quoteNumber", title, description, status, "validUntil", subtotal, "taxRate", "taxAmount", "discountType", "discountValue", "discountAmount", "totalAmount", notes, "customerMessage", "convertedToId", "createdAt", "updatedAt", "customerId", "vehicleId", "typedVehicleYear", "typedVehicleMake", "typedVehicleModel", "typedVehiclePlate", "typedVehicleVin", "inspectionId")
 
 quote_parts (id, "partNumber", name, quantity, unit, category, "unitPrice", total, excluded, "quoteId")
 
@@ -728,7 +728,7 @@ Key relationships:
 - payments."serviceRecordId" → service_records.id
 - reminders."vehicleId" → vehicles.id
 - quotes."customerId" → customers.id
-- quotes."vehicleId" → vehicles.id
+- quotes."vehicleId" → vehicles.id (null for a vehicle that is only on the quote; read that one from the quote's "typedVehicle…" columns)
 - quote_parts."quoteId" → quotes.id
 - quote_labor."quoteId" → quotes.id
 - inspections."vehicleId" → vehicles.id

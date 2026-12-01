@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { db } from '@/lib/db'
 import { effectiveInvoiceDate } from '@/lib/invoice-utils'
 import { zonedDayKey } from '@/lib/timezone'
@@ -268,6 +269,7 @@ export async function getPortalThreadEvents(
           sentAt: true,
           sharedAt: true,
           vehicle,
+          ...TYPED_VEHICLE_SELECT,
         },
         orderBy: { updatedAt: 'desc' },
         take: EVENTS_PER_KIND,
@@ -345,7 +347,7 @@ export async function getPortalThreadEvents(
         kind: 'quote',
         at: at.toISOString(),
         dayOnly: false,
-        vehicle: carName(quote.vehicle),
+        vehicle: carName(quote.vehicle ?? typedVehicleAsSaved(quote)),
         title: quote.title || quote.quoteNumber || null,
         amount: money(quote.totalAmount),
         href: `/portal/${orgParam}/quotes/${quote.id}`,

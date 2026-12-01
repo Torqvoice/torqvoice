@@ -1,5 +1,6 @@
 'use server'
 
+import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
@@ -147,7 +148,7 @@ export async function sendQuoteEmail(input: {
       }
       // The certificate of the inspection the quote came from goes with it.
       const certificate = attachPdf
-        ? await linkedCertificateAttachment(organizationId, quote.inspectionId, locale)
+        ? await linkedCertificateAttachment(organizationId, quoteInspectionId(quote), locale)
         : null
       const quoteNum = quote.quoteNumber || `QT-${quote.id.slice(-8).toUpperCase()}`
 
@@ -170,7 +171,8 @@ export async function sendQuoteEmail(input: {
             : undefined,
           context: {
             customerName: quote.customer?.name,
-            vehicle: quote.vehicle,
+            // A vehicle typed on the quote is named as a saved one is.
+            vehicle: quote.vehicle ?? typedVehicleAsSaved(quote),
             currentUser: await senderName(userId),
             message,
             document: {

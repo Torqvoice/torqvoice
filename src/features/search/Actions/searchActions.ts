@@ -1,5 +1,6 @@
 'use server'
 
+import { TYPED_VEHICLE_SELECT, typedVehicleMatch } from '@/features/quotes/Lib/typedVehicle'
 import { fleetNumberMatch, isFleetNumberEnabled } from '@/features/vehicles/Lib/fleetNumberSetting'
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
 import { db } from '@/lib/db'
@@ -298,12 +299,15 @@ export async function globalSearch(query: string) {
                 { title: { contains: word, mode } },
                 { quoteNumber: { contains: word, mode } },
                 { customer: { name: { contains: word, mode } } },
+                // A vehicle that is only on the quote has no row of its own to find.
+                ...typedVehicleMatch(word),
                 ...referenceMatch(word),
               ],
             })),
           },
           select: {
             id: true,
+            ...TYPED_VEHICLE_SELECT,
             title: true,
             quoteNumber: true,
             status: true,

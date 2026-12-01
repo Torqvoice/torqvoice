@@ -1,5 +1,6 @@
 'use server'
 
+import { TYPED_VEHICLE_SELECT } from '@/features/quotes/Lib/typedVehicle'
 import { revalidatePath } from 'next/cache'
 import { findSharedDocument } from '@/lib/share-link.server'
 import { db } from '@/lib/db'
@@ -84,6 +85,9 @@ export async function getQuoteResponses() {
           vehicle: {
             select: { id: true, make: true, model: true, year: true },
           },
+          // For a vehicle that is only on the quote; its row can convert too.
+          customerId: true,
+          ...TYPED_VEHICLE_SELECT,
         },
         orderBy: { updatedAt: 'desc' },
         take: 20,

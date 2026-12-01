@@ -97,6 +97,12 @@ export interface QuoteRecord {
     tsn?: string | null
     mileage: number
   } | null
+  /** A vehicle that is only on this quote; see Lib/typedVehicle.ts. */
+  typedVehicleYear?: number | null
+  typedVehicleMake?: string | null
+  typedVehicleModel?: string | null
+  typedVehiclePlate?: string | null
+  typedVehicleVin?: string | null
 }
 
 export const emptyPart = (): QuotePartInput => ({

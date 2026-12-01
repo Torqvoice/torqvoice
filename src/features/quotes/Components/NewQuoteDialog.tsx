@@ -11,6 +11,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { DocsLink } from '@/components/docs-link'
 import { Loader2 } from 'lucide-react'
 import { createQuote } from '../Actions/quoteActions'
+import { vehicleFromSearch } from '../Lib/typedVehicle'
+import {
+  draftOf,
+  type TypedVehicleDraft,
+  type TypedVehicleErrors,
+  TypedVehicleFields,
+  UseOnThisQuoteOnly,
+  useTypedVehicleCheck,
+  useTypedVehicleText,
+} from './TypedVehicleFields'
 import { VehicleCombobox } from './VehicleCombobox'
 import { CustomerCombobox } from './CustomerCombobox'
 
@@ -49,8 +59,15 @@ export function NewQuoteDialog({
   const router = useRouter()
   const t = useTranslations('quotes')
   const [title, setTitle] = useState('')
-  const [vehicleId, setVehicleId] = useState(defaultVehicle?.id ?? '')
-  const [vehicleCustomerId, setVehicleCustomerId] = useState(defaultVehicle?.customerId ?? null)
+  const text = useTypedVehicleText()
+  const checkTyped = useTypedVehicleCheck()
+  // The saved vehicle picked. Kept while one is typed instead, so going back
+  // to the list finds it again; what is typed is kept the same way.
+  const [vehicle, setVehicle] = useState<VehicleOption | null>(defaultVehicle)
+  const vehicleId = vehicle?.id ?? ''
+  const [typed, setTyped] = useState<TypedVehicleDraft | null>(null)
+  const [lastTyped, setLastTyped] = useState<TypedVehicleDraft | null>(null)
+  const [typedErrors, setTypedErrors] = useState<TypedVehicleErrors>({})
   const [customerId, setCustomerId] = useState(defaultCustomer?.id ?? '')
   const [creating, setCreating] = useState(false)
 
@@ -58,8 +75,10 @@ export function NewQuoteDialog({
   useEffect(() => {
     if (open) {
       setTitle('')
-      setVehicleId(defaultVehicle?.id ?? '')
-      setVehicleCustomerId(defaultVehicle?.customerId ?? null)
+      setVehicle(defaultVehicle)
+      setTyped(null)
+      setLastTyped(null)
+      setTypedErrors({})
       setCustomerId(defaultCustomer?.id ?? '')
     }
   }, [open, defaultVehicle?.id, defaultCustomer?.id])
@@ -67,11 +86,16 @@ export function NewQuoteDialog({
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
+    const checked = typed ? checkTyped(typed) : null
+    if (checked?.errors) {
+      setTypedErrors(checked.errors)
+      return
+    }
     setCreating(true)
 
     const result = await createQuote({
       title: title.trim(),
-      vehicleId: vehicleId || undefined,
+      ...(checked ? { typedVehicle: checked.vehicle } : { vehicleId: vehicleId || undefined }),
       customerId: customerId || undefined,
       // Midday keeps the quote on the day that was picked no matter which side
       // of UTC the workshop sits on
@@ -125,31 +149,71 @@ export function NewQuoteDialog({
               onChange={(id) => {
                 setCustomerId(id)
                 // A vehicle belonging to another customer no longer fits
-                if (id && vehicleId && vehicleCustomerId !== id) {
-                  setVehicleId('')
-                  setVehicleCustomerId(null)
-                }
+                if (id && vehicle && vehicle.customerId !== id) setVehicle(null)
               }}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label>{t('details.vehicle')}</Label>
-            <VehicleCombobox
-              value={vehicleId}
-              customerId={customerId || undefined}
-              initialVehicle={vehicleId === defaultVehicle?.id ? defaultVehicle : null}
-              placeholder={t('details.selectVehicle')}
-              noneLabel={t('details.none')}
-              onChange={(id, vehicle) => {
-                setVehicleId(id)
-                setVehicleCustomerId(vehicle?.customerId ?? null)
-                if (vehicle?.customerId) {
-                  setCustomerId(vehicle.customerId)
-                }
-              }}
-            />
-          </div>
+          {typed ? (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <Label>{text('vehicle')}</Label>
+                <button
+                  type="button"
+                  className="text-xs font-medium underline underline-offset-4 hover:text-muted-foreground"
+                  onClick={() => {
+                    setLastTyped(typed)
+                    setTyped(null)
+                  }}
+                >
+                  {text('chooseSaved')}
+                </button>
+              </div>
+              <div className="space-y-3 rounded-lg border p-3">
+                <TypedVehicleFields
+                  draft={typed}
+                  onChange={(draft) => {
+                    setTyped(draft)
+                    setTypedErrors({})
+                  }}
+                  errors={typedErrors}
+                  autoFocus
+                />
+                <p className="text-xs text-muted-foreground">{text('hint')}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label>{text('vehicle')}</Label>
+              <VehicleCombobox
+                value={vehicleId}
+                customerId={customerId || undefined}
+                initialVehicle={vehicle}
+                placeholder={text('selectVehicle')}
+                noneLabel={t('details.none')}
+                emptyLabel={text('noVehicles')}
+                // Going back from a typed vehicle is to choose one, not to have
+                // the only one take its place.
+                autoPick={!lastTyped}
+                onChange={(_id, picked) => {
+                  setVehicle(picked)
+                  if (picked?.customerId) setCustomerId(picked.customerId)
+                }}
+                footer={(close, search) => (
+                  <UseOnThisQuoteOnly
+                    search={search}
+                    onClick={() => {
+                      close()
+                      setTypedErrors({})
+                      setTyped(
+                        search.trim() || !lastTyped ? draftOf(vehicleFromSearch(search)) : lastTyped
+                      )
+                    }}
+                  />
+                )}
+              />
+            </div>
+          )}
 
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -1,5 +1,6 @@
 'use server'
 
+import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { notAwaitingReference } from '@/features/customer-reference/Lib/referenceSetting'
 import { offeredPaymentProviders } from '@/features/integrations/Lib/payments'
 import { getPortalThreadPreview } from '@/features/portal/Lib/chat.server'
@@ -136,6 +137,7 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
           totalAmount: true,
           validUntil: true,
           vehicle,
+          ...TYPED_VEHICLE_SELECT,
         },
       }),
       db.serviceRequest.findMany({
@@ -251,7 +253,10 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
       onlinePayment: providers.length > 0,
       jobs,
       invoices,
-      quotes,
+      quotes: quotes.map((quote) => ({
+        ...quote,
+        vehicle: quote.vehicle ?? typedVehicleAsSaved(quote),
+      })),
       requests,
       appointments,
       cars: cars.map(({ _count, ...car }) => ({ ...car, visits: _count.serviceRecords })),

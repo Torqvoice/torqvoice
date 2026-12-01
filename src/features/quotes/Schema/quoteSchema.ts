@@ -8,6 +8,7 @@ import {
   UNIT_PRICE_MAX,
 } from '@/lib/input-limits'
 import { uploadUrlSchema } from '@/lib/upload-url'
+import { typedVehicleSchema } from './typedVehicleSchema'
 
 /**
  * A quote's lines follow the work order's rules (serviceSchema), since a
@@ -109,6 +110,12 @@ export const createQuoteSchema = z.object({
   validUntil: z.string().optional(),
   customerId: z.string().optional(),
   vehicleId: z.string().optional(),
+  /**
+   * A vehicle for this quote only, instead of a saved one. Null takes the
+   * typed one off. Left out (a page from before the field) it says nothing
+   * about it: what is typed stays until a saved vehicle is picked.
+   */
+  typedVehicle: typedVehicleSchema.nullable().optional(),
   partItems: z.array(quotePartSchema).optional(),
   laborItems: z.array(quoteLaborSchema).optional(),
   subtotal: z.coerce.number().min(0).default(0),

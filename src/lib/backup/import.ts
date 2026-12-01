@@ -1560,6 +1560,11 @@ export async function restoreBackup(
                 organizationId: ctx.organizationId,
                 customerId: (q.customerId as string) || null,
                 vehicleId: (q.vehicleId as string) || null,
+                typedVehicleYear: numberOr(q.typedVehicleYear, null),
+                typedVehicleMake: (q.typedVehicleMake as string) || null,
+                typedVehicleModel: (q.typedVehicleModel as string) || null,
+                typedVehiclePlate: (q.typedVehiclePlate as string) || null,
+                typedVehicleVin: (q.typedVehicleVin as string) || null,
               },
             })
 

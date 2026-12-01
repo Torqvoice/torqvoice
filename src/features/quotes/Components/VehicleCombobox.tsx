@@ -53,6 +53,14 @@ interface VehicleComboboxProps {
   footer?: (close: () => void, search: string) => ReactNode
   /** Shown but not changeable here */
   disabled?: boolean
+  /**
+   * What stands in for a vehicle when there is none in the list to name, such
+   * as one that is only on a quote. It counts as an answer: a customer's only
+   * vehicle is not picked over it.
+   */
+  standIn?: string | null
+  /** Off where a customer's only vehicle is not to be picked by itself. */
+  autoPick?: boolean
 }
 
 function formatVehicle(v: VehicleOption) {
@@ -72,6 +80,8 @@ export function VehicleCombobox({
   excludeId,
   footer,
   disabled = false,
+  standIn = null,
+  autoPick = true,
 }: VehicleComboboxProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -85,6 +95,8 @@ export function VehicleCombobox({
   const loadingMoreRef = useRef(false)
   const valueRef = useRef(value)
   valueRef.current = value
+  const autoPickRef = useRef(autoPick && !standIn)
+  autoPickRef.current = autoPick && !standIn
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
 
@@ -140,7 +152,7 @@ export function VehicleCombobox({
     let cancelled = false
     loadOptions().then((opts) => {
       if (cancelled || !customerId) return
-      if (opts.length === 1 && !valueRef.current) {
+      if (opts.length === 1 && !valueRef.current && autoPickRef.current) {
         setSelected(opts[0])
         onChangeRef.current(opts[0].id, opts[0])
       }
@@ -197,7 +209,9 @@ export function VehicleCombobox({
           disabled={disabled}
           className="w-full justify-between font-normal"
         >
-          <span className="truncate">{selected ? formatVehicle(selected) : placeholder}</span>
+          <span className="truncate">
+            {selected ? formatVehicle(selected) : standIn || placeholder}
+          </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -216,7 +230,8 @@ export function VehicleCombobox({
             )}
             <CommandEmpty>{emptyLabel}</CommandEmpty>
             <CommandGroup>
-              {allowNone && (
+              {/* A search that found nothing says so, rather than offering "none". */}
+              {allowNone && !(search.trim() && options.length === 0) && (
                 <CommandItem
                   onSelect={() => {
                     onChange('', null)
@@ -224,7 +239,9 @@ export function VehicleCombobox({
                     setOpen(false)
                   }}
                 >
-                  <Check className={cn('mr-2 h-4 w-4', !value ? 'opacity-100' : 'opacity-0')} />
+                  <Check
+                    className={cn('mr-2 h-4 w-4', !value && !standIn ? 'opacity-100' : 'opacity-0')}
+                  />
                   {noneLabel}
                 </CommandItem>
               )}

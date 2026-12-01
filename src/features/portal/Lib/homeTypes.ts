@@ -75,7 +75,7 @@ export interface PortalHomeQuote {
   id: string
   quoteNumber: string | null
   title: string
-  vehicle: PortalHomeVehicle | null
+  vehicle: Omit<PortalHomeVehicle, 'id'> | null
   total: number
   validUntil: string | null
   /** Where the customer reads and answers it, inside the portal. */

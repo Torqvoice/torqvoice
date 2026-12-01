@@ -76,6 +76,16 @@ model Quote {
   vehicleId String?
   vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
 
+  /// A vehicle typed on this quote only, for a price somebody rang about:
+  /// it is never in the vehicle list. A quote names a saved vehicle or a
+  /// typed one, never both (features/quotes/Lib/typedVehicle.ts). Emptied
+  /// when the conversion saves or matches the vehicle.
+  typedVehicleYear  Int?
+  typedVehicleMake  String?
+  typedVehicleModel String?
+  typedVehiclePlate String?
+  typedVehicleVin   String?
+
   inspectionId String?
   inspection   Inspection? @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
 

@@ -1,5 +1,8 @@
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
 import { ATTENTION_STATUSES } from '@/features/quotes/Lib/quoteStatus'
+import { typedVehicleMatch } from '@/features/quotes/Lib/typedVehicle'
+import { searchYear } from '@/features/vehicles/Lib/searchYear'
+import { searchWordsOf } from '@/features/vehicles/Lib/typeKey'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
 
 /**
@@ -34,6 +37,7 @@ export async function quoteListWhere(organizationId: string, params: QuoteListFi
       { title: { contains: params.search, mode: 'insensitive' } },
       { quoteNumber: { contains: params.search, mode: 'insensitive' } },
       { customer: { name: { contains: params.search, mode: 'insensitive' } } },
+      ...vehicleSearch(params.search),
       ...(referenceOn
         ? [{ customerReference: { contains: params.search, mode: 'insensitive' } }]
         : []),
@@ -41,6 +45,30 @@ export async function quoteListWhere(organizationId: string, params: QuoteListFi
   }
 
   return { where, referenceOn }
+}
+
+/**
+ * A search for the vehicle the quote is for, saved or typed on it: every word
+ * somewhere on it, so "2017 ford focus" finds it as the column shows it.
+ */
+function vehicleSearch(search: string) {
+  const words = searchWordsOf(search).filter(Boolean)
+  if (words.length === 0) return []
+  const savedMatch = (word: string) => {
+    const has = { contains: word, mode: 'insensitive' as const }
+    const year = searchYear(word)
+    return [
+      { make: has },
+      { model: has },
+      { licensePlate: has },
+      { vin: has },
+      ...(year !== null ? [{ year }] : []),
+    ]
+  }
+  return [
+    { vehicle: { AND: words.map((word) => ({ OR: savedMatch(word) })) } },
+    { AND: words.map((word) => ({ OR: typedVehicleMatch(word) })) },
+  ]
 }
 
 /**
@@ -56,14 +84,6 @@ export function quoteListSort(sortBy?: string, sortOrder?: 'asc' | 'desc'): Keys
       return [keysetColumn(['title'], dir, 'string')]
     case 'customer':
       return [keysetColumn(['customer', 'name'], dir, 'string')]
-    // Column shows "year make model"; sort make, model, year so identical
-    // models group together. A quote need not name a vehicle.
-    case 'vehicle':
-      return [
-        keysetColumn(['vehicle', 'make'], dir, 'string'),
-        keysetColumn(['vehicle', 'model'], dir, 'string'),
-        keysetColumn(['vehicle', 'year'], dir, 'number'),
-      ]
     case 'status':
       return [keysetColumn(['status'], dir, 'string')]
     case 'totalAmount':
@@ -74,6 +94,9 @@ export function quoteListSort(sortBy?: string, sortOrder?: 'asc' | 'desc'): Keys
       return [keysetColumn(['createdAt'], 'desc', 'date')]
   }
 }
+
+// Sorting by vehicle is not here: the name is on one of two tables, and
+// vehicleSortedBatch (quoteVehicleSort.server.ts) reads it from either.
 
 export const quoteListInclude = {
   customer: { select: { id: true, name: true } },

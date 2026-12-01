@@ -1,3 +1,4 @@
+import { TYPED_VEHICLE_SELECT, typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
 import { db } from '@/lib/db'
 import { PermissionSubject } from '@/lib/permissions'
 import { addZonedDays } from '@/lib/timezone'
@@ -98,6 +99,14 @@ function vehicleTextWhere(operator: string, value: string): Cond | null {
   return { OR: [{ make: cond }, { model: cond }, { licensePlate: cond }] }
 }
 
+/** The same match on a vehicle that is only on the quote. */
+function typedVehicleTextWhere(cond: Cond): Cond {
+  return {
+    vehicleId: null,
+    OR: [{ typedVehicleMake: cond }, { typedVehicleModel: cond }, { typedVehiclePlate: cond }],
+  }
+}
+
 /** Maps a validated filter to a Prisma where fragment, per entity. */
 function whereFor(entity: CardEntity, filter: CardFilter, timeZone: string): Cond | null {
   const cond = condFor(entity, filter, timeZone)
@@ -121,7 +130,7 @@ function whereFor(entity: CardEntity, filter: CardFilter, timeZone: string): Con
       if (field === 'customer') return { customer: { name: cond } }
       if (field === 'vehicle') {
         const v = vehicleTextWhere(filter.operator, filter.value)
-        return v ? { vehicle: v } : null
+        return v ? { OR: [{ vehicle: v }, typedVehicleTextWhere(cond)] } : null
       }
       return { [field]: cond }
     case 'inventory':
@@ -273,6 +282,7 @@ export async function runEntityQuery(
           createdAt: true,
           customer: { select: { name: true } },
           vehicle: { select: { make: true, model: true, year: true } },
+          ...TYPED_VEHICLE_SELECT,
         },
         orderBy: { createdAt: 'desc' },
         take: limit,
@@ -288,7 +298,7 @@ export async function runEntityQuery(
           validUntil: iso(r.validUntil),
           createdAt: iso(r.createdAt),
           customer: r.customer?.name ?? null,
-          vehicle: r.vehicle ? `${vehicleName(r.vehicle)}` : null,
+          vehicle: vehicleName(r.vehicle ?? typedVehicleOf(r) ?? {}) || null,
         },
       }))
     }

@@ -1,5 +1,6 @@
 'use server'
 
+import { TYPED_VEHICLE_SELECT } from '@/features/quotes/Lib/typedVehicle'
 import { prepareRecordCustomFields } from '@/features/custom-fields/Lib/recordCustomFieldValues.server'
 import { getRecordCustomFieldsForPrint } from '@/features/custom-fields/Lib/getCustomFieldsForPrint'
 import { gateFleetNumber, isFleetNumberEnabled } from '@/features/vehicles/Lib/fleetNumberSetting'
@@ -768,6 +769,7 @@ export async function getCustomerQuotes(customerId: string) {
           totalAmount: true,
           createdAt: true,
           vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+          ...TYPED_VEHICLE_SELECT,
         },
         orderBy: { createdAt: 'desc' },
       })

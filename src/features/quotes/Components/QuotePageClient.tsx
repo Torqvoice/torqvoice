@@ -21,7 +21,6 @@ import { quoteStatusLabel } from '@/features/quotes/Lib/quoteStatus'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { SearchableSelect } from '@/components/ui/searchable-select'
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable'
 import { sendQuoteEmail } from '@/features/email/Actions/emailActions'
 import { SendDocumentDialog } from '@/features/messaging/Components/SendDocumentDialog'
@@ -43,11 +42,12 @@ import {
   Save,
   Trash2,
 } from 'lucide-react'
-import { formatCurrency, getCurrencySymbol } from '@/lib/format'
-import { ConvertConflictChoices } from './ConvertConflictChoices'
+import { getCurrencySymbol } from '@/lib/format'
+import { ConvertTargetChoice } from './ConvertTargetChoice'
+import { ConvertTypedQuoteDialog } from './ConvertTypedQuoteDialog'
 import type { QuoteAttachment, QuoteRecord, TabType } from './quote-page-types'
 import { StatusBadge } from '@/components/status-badge'
-import { useQuoteFormState, type ConvertTarget } from './useQuoteFormState'
+import { useQuoteFormState } from './useQuoteFormState'
 import { useSaveShortcut } from '@/hooks/use-save-shortcut'
 import { LeaveUnsavedDialog } from '@/features/vehicles/Components/service-page/LeaveUnsavedDialog'
 import {
@@ -67,12 +67,6 @@ import type { FluidPartLine } from '@/features/integrations/Lib/fluid-stock'
 import type { WarrantyTexts } from '@/lib/warranty'
 
 const LG_BREAKPOINT = 1024
-
-/** A job's number and title, without the number twice when the title carries it. */
-function convertTargetLabel(target: ConvertTarget) {
-  if (!target.invoiceNumber || target.title.includes(target.invoiceNumber)) return target.title
-  return `${target.invoiceNumber} · ${target.title}`
-}
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false)
@@ -155,7 +149,8 @@ export function QuotePageClient({
     t,
   })
 
-  const hasConvertTargets = state.convertTargets.length > 0
+  const targets = state.targets
+  const typedVehicle = state.typed.vehicle
 
   // Sending is what can lock the quote — by email or by link — so the page is
   // re-rendered to pick up the lock rather than leaving the fieldset open and
@@ -619,7 +614,24 @@ export function QuotePageClient({
               onSent={handleQuoteSent}
             />
 
-            <Dialog open={state.showConvertDialog} onOpenChange={state.setShowConvertDialog}>
+            {typedVehicle && (
+              <ConvertTypedQuoteDialog
+                open={state.showConvertDialog}
+                onOpenChange={state.setShowConvertDialog}
+                quoteId={quote.id}
+                vehicle={typedVehicle}
+                customer={state.selectedCustomer}
+                currencyCode={currencyCode}
+                distanceUnit={distanceUnit}
+                // A refused save stops the conversion: going on would convert
+                // what the database held, and the edit on screen would be lost.
+                saveFirst={async () => !state.hasUnsavedChanges || (await state.saveNow())}
+              />
+            )}
+            <Dialog
+              open={state.showConvertDialog && !typedVehicle}
+              onOpenChange={state.setShowConvertDialog}
+            >
               <DialogContent className="max-w-md" aria-describedby={undefined}>
                 <DialogHeader>
                   <DialogTitle>{t('page.convertTitle')}</DialogTitle>
@@ -635,77 +647,12 @@ export function QuotePageClient({
                     noneLabel={t('details.none')}
                     onChange={(id) => state.setConvertVehicleId(id)}
                   />
-                  <div className="space-y-2">
-                    <label className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-sm">
-                      <input
-                        type="radio"
-                        name="convert-mode"
-                        className="mt-0.5"
-                        checked={state.convertMode === 'new'}
-                        onChange={() => state.setConvertMode('new')}
-                      />
-                      <span className="font-medium">{t('page.convertNew')}</span>
-                    </label>
-                    <div
-                      className={`space-y-2 rounded-lg border p-3 text-sm ${
-                        hasConvertTargets ? '' : 'opacity-60'
-                      }`}
-                    >
-                      <label
-                        className={`flex items-start gap-2 ${
-                          hasConvertTargets ? 'cursor-pointer' : 'cursor-not-allowed'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="convert-mode"
-                          className="mt-0.5"
-                          checked={state.convertMode === 'existing'}
-                          disabled={!hasConvertTargets}
-                          onChange={() => state.setConvertMode('existing')}
-                        />
-                        <span className="font-medium">{t('page.convertExisting')}</span>
-                      </label>
-                      {!hasConvertTargets &&
-                        state.convertVehicleId &&
-                        !state.loadingConvertTargets && (
-                          <p className="text-xs text-muted-foreground">
-                            {t('page.convertNoOpenWorkOrders')}
-                          </p>
-                        )}
-                      {state.convertMode === 'existing' && hasConvertTargets && (
-                        <>
-                          <SearchableSelect
-                            value={state.convertTargetId}
-                            onValueChange={state.setConvertTargetId}
-                            placeholder={t('page.convertSelectWorkOrder')}
-                            options={state.convertTargets.map((target) => ({
-                              value: target.id,
-                              label: convertTargetLabel(target),
-                            }))}
-                          />
-                          <p className="text-xs text-muted-foreground">
-                            {t('page.convertExistingHint')}
-                          </p>
-                          {state.loadingConvertConflicts && (
-                            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                              {t('page.convertConflicts.checking')}
-                            </p>
-                          )}
-                          {state.convertConflicts.length > 0 && (
-                            <ConvertConflictChoices
-                              conflicts={state.convertConflicts}
-                              resolutions={state.convertResolutions}
-                              onChoose={state.setConvertResolution}
-                              money={(amount) => formatCurrency(amount, currencyCode)}
-                              distanceUnit={distanceUnit}
-                            />
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
+                  <ConvertTargetChoice
+                    state={state.targets}
+                    showNone={!!state.convertVehicleId}
+                    currencyCode={currencyCode}
+                    distanceUnit={distanceUnit}
+                  />
                   <div className="flex gap-2">
                     <Button
                       type="button"
@@ -713,14 +660,16 @@ export function QuotePageClient({
                       disabled={
                         state.converting ||
                         !state.convertVehicleId ||
-                        (state.convertMode === 'existing' &&
-                          (!state.convertTargetId ||
-                            state.loadingConvertConflicts ||
-                            state.convertConflictsUnresolved))
+                        (targets.convertMode === 'existing' &&
+                          (!targets.convertTargetId ||
+                            targets.loadingConvertConflicts ||
+                            targets.convertConflictsUnresolved))
                       }
                     >
                       {state.converting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {state.convertMode === 'existing' ? t('page.convertAdd') : t('page.convert')}
+                      {targets.convertMode === 'existing'
+                        ? t('page.convertAdd')
+                        : t('page.convert')}
                     </Button>
                     <Button
                       type="button"

@@ -48,6 +48,7 @@ import { usePlateLookupAccess } from '@/components/plate-lookup-context'
 import { useGuardedPush } from '@/hooks/use-guarded-push'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
+import { AddFromSearch } from '@/components/add-from-search'
 import { plateFromSearch } from '@/features/vehicles/Lib/plate'
 import { CustomerCombobox } from '@/features/quotes/Components/CustomerCombobox'
 import { VehicleCombobox } from '@/features/quotes/Components/VehicleCombobox'
@@ -951,22 +952,6 @@ function BookingForm({
         }}
       />
     </>
-  )
-}
-
-/** The last line of a picker's list: add who the search did not find. */
-function AddFromSearch({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <div className="border-t p-1">
-      <button
-        type="button"
-        className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent"
-        onClick={onClick}
-      >
-        <Plus className="h-4 w-4 shrink-0" />
-        <span className="truncate">{label}</span>
-      </button>
-    </div>
   )
 }
 

@@ -1,4 +1,5 @@
 import 'server-only'
+import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { db } from '@/lib/db'
 import type { Cursor } from '@/lib/keyset'
 import { shareExpiry } from '@/lib/share-expiry'
@@ -97,7 +98,7 @@ type VehicleRow = {
   customer: { name: string } | null
 } | null
 
-function vehicleLabel(v: VehicleRow): string {
+function vehicleLabel(v: Omit<NonNullable<VehicleRow>, 'customer'> | null): string {
   if (!v) return ''
   const name = [v.year, v.make, v.model].filter(Boolean).join(' ')
   return [name, v.licensePlate].filter(Boolean).join(' · ')
@@ -135,6 +136,7 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
         viewCount: true,
         customer: { select: { name: true } },
         vehicle: VEHICLE,
+        ...TYPED_VEHICLE_SELECT,
         ...SHARE_FACT_COLUMNS,
       },
     }),
@@ -193,7 +195,7 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
       id: r.id,
       token: r.publicToken ?? '',
       label: r.quoteNumber || r.title,
-      detail: vehicleLabel(r.vehicle),
+      detail: vehicleLabel(r.vehicle ?? typedVehicleAsSaved(r)),
       customer: r.customer?.name ?? r.vehicle?.customer?.name ?? '',
       href: `/quotes/${r.id}`,
       sharedAt: r.sharedAt?.toISOString() ?? null,

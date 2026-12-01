@@ -1,3 +1,4 @@
+import { quoteInspectionId, TYPED_VEHICLE_SELECT } from '@/features/quotes/Lib/typedVehicle'
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { db } from '@/lib/db'
@@ -31,7 +32,7 @@ export async function GET(
 
     const quote = await db.quote.findFirst({
       where: { publicToken: token, organizationId },
-      select: { inspectionId: true },
+      select: { inspectionId: true, vehicleId: true, ...TYPED_VEHICLE_SELECT },
     })
     if (!quote) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -41,7 +42,7 @@ export async function GET(
       organizationId,
       (await headers()).get('accept-language')
     )
-    const certificate = await linkedCertificatePdf(organizationId, quote.inspectionId, locale)
+    const certificate = await linkedCertificatePdf(organizationId, quoteInspectionId(quote), locale)
     if (!certificate) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }

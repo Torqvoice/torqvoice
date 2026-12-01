@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ArrowRight, Car, ClipboardCheck, Users, X } from 'lucide-react'
+import { ArrowRight, Car, ClipboardCheck, Pencil, Ship, Users, X } from 'lucide-react'
 import { SharedLinkCard } from '@/components/shared-link-card'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { TotalsSection } from '@/features/vehicles/Components/service-edit/TotalsSection'
@@ -27,6 +27,15 @@ import type { QuoteRecord } from './quote-page-types'
 import { VehicleCombobox } from './VehicleCombobox'
 import { CustomerCombobox } from './CustomerCombobox'
 import { vehicleName } from '@/lib/vehicle-name'
+import { useServiceType } from '@/components/service-type-context'
+import { quoteInspectionId, typedVehicleLabel } from '../Lib/typedVehicle'
+import {
+  type TypedVehicleDraft,
+  TypedVehicleFields,
+  UseOnThisQuoteOnly,
+  useTypedVehicleCheck,
+  useTypedVehicleText,
+} from './TypedVehicleFields'
 import { useCustomerReferenceEnabled } from '@/components/customer-reference-context'
 import { CustomerReferenceField } from '@/features/customer-reference/Components/CustomerReferenceField'
 import { setQuoteReference } from '@/features/customer-reference/Actions/setQuoteReference'
@@ -62,6 +71,10 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
 }: QuoteRightColumnProps) {
   const formatCurrency = useFormatCurrency()
   const referenceEnabled = useCustomerReferenceEnabled()
+  const text = useTypedVehicleText()
+  const checkTyped = useTypedVehicleCheck()
+  const VehicleIcon = useServiceType() === 'marine' ? Ship : Car
+  const typedVehicle = state.typed.vehicle
   const [validUntil, setValidUntil] = useState(state.defaultValidDate)
   const locked = lockReason !== null
   const statusAllowed = (value: string) => !lockReason || quoteStatusKeepsLock(lockReason, value)
@@ -154,34 +167,124 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
               </Button>
             </div>
           )}
-          <div className="space-y-1">
-            <Label className="text-xs">{t('details.vehicle')}</Label>
-            <VehicleCombobox
-              value={state.vehicleId}
-              customerId={state.customerId || undefined}
-              initialVehicle={state.selectedVehicle}
-              placeholder={t('details.selectVehicle')}
-              noneLabel={t('details.none')}
-              onChange={(id, vehicle) => {
-                state.setVehicleId(id)
-                state.setSelectedVehicle(vehicle)
-                if (vehicle?.customerId) {
-                  state.setCustomerId(vehicle.customerId)
-                  if (vehicle.customer) {
-                    state.setSelectedCustomer({
-                      id: vehicle.customer.id,
-                      name: vehicle.customer.name,
-                      company: null,
-                    })
+          {state.typed.editing && state.typed.draft ? (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <Label className="text-xs">{text('vehicle')}</Label>
+                <button
+                  type="button"
+                  className="text-xs font-medium underline underline-offset-4 hover:text-muted-foreground"
+                  onClick={state.typed.chooseSaved}
+                >
+                  {text('chooseSaved')}
+                </button>
+              </div>
+              <div className="space-y-3 rounded-lg border p-3">
+                <TypedVehicleFields
+                  draft={state.typed.draft}
+                  onChange={state.typed.change}
+                  errors={state.typed.errors}
+                  autoFocus
+                  compact
+                />
+                <p className="text-xs text-muted-foreground">{text('hint')}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    const checked = checkTyped(state.typed.draft as TypedVehicleDraft)
+                    if (checked.errors) state.typed.showErrors(checked.errors)
+                    else state.typed.done()
+                  }}
+                >
+                  {text('done')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <Label className="text-xs">{text('vehicle')}</Label>
+              <VehicleCombobox
+                value={state.vehicleId}
+                customerId={state.customerId || undefined}
+                initialVehicle={state.selectedVehicle}
+                placeholder={text('selectVehicle')}
+                noneLabel={t('details.none')}
+                emptyLabel={text('noVehicles')}
+                autoPick={!state.typed.hadTyped}
+                standIn={typedVehicle && typedVehicleLabel(typedVehicle)}
+                onChange={(id, vehicle) => {
+                  state.typed.clear()
+                  state.setVehicleId(id)
+                  state.setSelectedVehicle(vehicle)
+                  if (vehicle?.customerId) {
+                    state.setCustomerId(vehicle.customerId)
+                    if (vehicle.customer) {
+                      state.setSelectedCustomer({
+                        id: vehicle.customer.id,
+                        name: vehicle.customer.name,
+                        company: null,
+                      })
+                    }
                   }
-                }
-                state.markDirty()
-              }}
-            />
-          </div>
+                  state.markDirty()
+                }}
+                footer={(close, search) => (
+                  <UseOnThisQuoteOnly
+                    search={search}
+                    onClick={() => {
+                      close()
+                      state.typed.start(search)
+                    }}
+                  />
+                )}
+              />
+            </div>
+          )}
+          {typedVehicle && !state.typed.editing && (
+            <div className="flex items-start gap-2 rounded-md bg-muted/50 py-2 pr-2 pl-3">
+              <VehicleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <div className="min-w-0 flex-1 text-sm wrap-break-word">
+                <span className="mr-1.5 font-medium">{vehicleName(typedVehicle)}</span>
+                {typedVehicle.licensePlate && (
+                  <span className="inline-block max-w-full text-muted-foreground">
+                    {typedVehicle.licensePlate}
+                  </span>
+                )}
+                <p className="mt-0.5 text-xs text-muted-foreground">{text('thisQuoteOnly')}</p>
+              </div>
+              <div className="flex shrink-0">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={state.typed.edit}
+                  aria-label={text('edit')}
+                >
+                  <Pencil className="h-3 w-3" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    state.typed.clear()
+                    state.markDirty()
+                  }}
+                  aria-label={text('clear')}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+          )}
           {state.selectedVehicle && (
             <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
-              <Car className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <VehicleIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <Link
                 href={`/vehicles/${state.selectedVehicle.id}`}
                 target="_blank"
@@ -204,7 +307,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                   state.setSelectedVehicle(null)
                   state.markDirty()
                 }}
-                aria-label={t('details.clearVehicle')}
+                aria-label={text('clear')}
               >
                 <X className="h-3 w-3" />
               </Button>
@@ -301,7 +404,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
           locked={locked}
           labelClassName="text-xs font-medium"
         />
-        {quote.inspectionId && (
+        {quoteInspectionId(quote) && (
           <Link
             href={`/inspections/${quote.inspectionId}`}
             className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"

@@ -20,13 +20,7 @@ import {
   deleteQuote,
   convertQuoteToServiceRecord,
   addQuoteToServiceRecord,
-  getQuoteConversionConflicts,
-  getWorkOrdersForQuoteConversion,
 } from '@/features/quotes/Actions/quoteActions'
-import type {
-  ConversionConflict,
-  ConversionResolutions,
-} from '@/features/quotes/Lib/conversionConflicts'
 import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteResponseActions'
 import { calculateTotals, discountAmountFor, storedTaxableSubtotal } from '@/lib/tax'
 import {
@@ -48,6 +42,9 @@ import {
 import { isPriceOverridden, lineTotal, repricePartRow } from '@/features/inventory/Lib/partPricing'
 import type { QuoteRecord, QuotePartInput, QuoteLaborInput } from './quote-page-types'
 import { emptyPart, makeEmptyLabor, makeEmptyService } from './quote-page-types'
+import { useConvertTargets } from './useConvertTargets'
+import { isEmptyDraft, useTypedVehicleCheck } from './TypedVehicleFields'
+import { useTypedVehicleState } from './useTypedVehicleState'
 import type { CustomFieldsSave } from '@/features/custom-fields/Components/CustomFieldsForm'
 
 interface SelectedVehicle {
@@ -58,13 +55,6 @@ interface SelectedVehicle {
   licensePlate: string | null
   customerId: string | null
   customer: { id: string; name: string } | null
-}
-
-/** An open work order the quote could be added to. */
-export interface ConvertTarget {
-  id: string
-  title: string
-  invoiceNumber: string | null
 }
 
 interface SelectedCustomer {
@@ -178,17 +168,18 @@ export function useQuoteFormState({
   const [showConvertDialog, setShowConvertDialog] = useState(false)
   const [convertVehicleId, setConvertVehicleId] = useState(quote.vehicle?.id || '')
   const [converting, setConverting] = useState(false)
-  // A new job is the default; adding to one the vehicle already has open is
-  // the second choice, offered only when there is such a job.
-  const [convertMode, setConvertMode] = useState<'new' | 'existing'>('new')
-  const [convertTargets, setConvertTargets] = useState<ConvertTarget[]>([])
-  const [convertTargetId, setConvertTargetId] = useState('')
-  const [loadingConvertTargets, setLoadingConvertTargets] = useState(false)
-  // Where the quote and the chosen job disagree, and what the user said the
-  // job keeps. Adding waits until every conflict has an answer.
-  const [convertConflicts, setConvertConflicts] = useState<ConversionConflict[]>([])
-  const [convertResolutions, setConvertResolutions] = useState<ConversionResolutions>({})
-  const [loadingConvertConflicts, setLoadingConvertConflicts] = useState(false)
+  const targets = useConvertTargets({
+    quoteId: quote.id,
+    open: showConvertDialog,
+    vehicleId: convertVehicleId,
+  })
+  const {
+    convertMode,
+    convertTargetId,
+    loadingConvertConflicts,
+    convertConflictsUnresolved,
+    convertResolutions,
+  } = targets
   const [resolving, setResolving] = useState(false)
 
   // The day the quote is valid until, as the workshop's calendar has it. The
@@ -270,6 +261,17 @@ export function useQuoteFormState({
       }
     }, 5000)
   }, [locked])
+
+  // A vehicle typed on this quote, instead of a saved one.
+  const checkTyped = useTypedVehicleCheck()
+  const typed = useTypedVehicleState({
+    quote,
+    vehicleId,
+    setVehicleId,
+    selectedVehicle,
+    setSelectedVehicle,
+    markDirty,
+  })
 
   const setWarranty = useCallback(
     (next: WarrantyFields) => {
@@ -595,6 +597,18 @@ export function useQuoteFormState({
       return
     }
 
+    // The vehicle typed on the quote, said here for the same reason. Boxes
+    // opened and left empty are no vehicle.
+    const typedDraft = typed.draft && !isEmptyDraft(typed.draft) ? typed.draft : null
+    const typedVehicle = typedDraft ? checkTyped(typedDraft) : null
+    if (!locked && typedVehicle?.errors) {
+      isSavingRef.current = false
+      typed.showErrors(typedVehicle.errors)
+      const message = Object.values(typedVehicle.errors)[0] ?? t('page.failedSave')
+      failed(message, () => toast.error(message))
+      return
+    }
+
     setSaving(true)
     try {
       const formData = new FormData(form)
@@ -608,7 +622,9 @@ export function useQuoteFormState({
         status,
         validUntil: (formData.get('validUntil') as string | null) ?? '',
         customerId,
-        vehicleId,
+        // A saved vehicle or a typed one; the other is taken off with it.
+        vehicleId: typedVehicle?.vehicle ? '' : vehicleId,
+        typedVehicle: typedVehicle?.vehicle ?? null,
         notes,
         partItems: partItems.filter((p) => p.name),
         laborItems: shopFeeLinesLast(laborItems.filter((l) => l.description)),
@@ -754,56 +770,6 @@ export function useQuoteFormState({
     setDownloading(false)
   }
 
-  // The open jobs follow the vehicle picked in the dialog, read each time it
-  // opens so a job finished in the meantime is not offered.
-  useEffect(() => {
-    if (!showConvertDialog || !convertVehicleId) {
-      setConvertTargets([])
-      setConvertTargetId('')
-      setConvertMode('new')
-      return
-    }
-    let cancelled = false
-    setLoadingConvertTargets(true)
-    getWorkOrdersForQuoteConversion(convertVehicleId).then((result) => {
-      if (cancelled) return
-      const targets = result.success && result.data ? result.data : []
-      setConvertTargets(targets)
-      setConvertTargetId(targets[0]?.id ?? '')
-      if (targets.length === 0) setConvertMode('new')
-      setLoadingConvertTargets(false)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [showConvertDialog, convertVehicleId])
-
-  // The conflicts follow the job picked, read afresh each time so a job
-  // edited in the meantime is asked about as it now stands. Earlier answers
-  // are dropped with them: they were about another job.
-  useEffect(() => {
-    setConvertConflicts([])
-    setConvertResolutions({})
-    if (!showConvertDialog || convertMode !== 'existing' || !convertTargetId) return
-    let cancelled = false
-    setLoadingConvertConflicts(true)
-    getQuoteConversionConflicts(quote.id, convertTargetId).then((result) => {
-      if (cancelled) return
-      setConvertConflicts(result.success && result.data ? result.data : [])
-      setLoadingConvertConflicts(false)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [showConvertDialog, convertMode, convertTargetId, quote.id])
-
-  const setConvertResolution = <K extends keyof ConversionResolutions>(
-    kind: K,
-    choice: NonNullable<ConversionResolutions[K]>
-  ) => setConvertResolutions((prev) => ({ ...prev, [kind]: choice }))
-
-  const convertConflictsUnresolved = convertConflicts.some((c) => !convertResolutions[c.kind])
-
   const handleConvert = async () => {
     // A refused save stops the conversion: going on would convert what the
     // database held, and the edit on screen would be lost with no word.
@@ -900,17 +866,9 @@ export function useQuoteFormState({
     convertVehicleId,
     setConvertVehicleId,
     converting,
-    convertMode,
-    setConvertMode,
-    convertTargets,
-    convertTargetId,
-    setConvertTargetId,
-    loadingConvertTargets,
-    convertConflicts,
-    convertResolutions,
-    setConvertResolution,
-    convertConflictsUnresolved,
-    loadingConvertConflicts,
+    ...targets,
+    targets,
+    typed,
     resolving,
     changeStatus,
     changingStatus,
