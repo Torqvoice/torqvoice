@@ -28,18 +28,6 @@ function isOwnerOrAdmin(role: string): boolean {
   return role === 'owner' || role === 'admin' || role === 'super_admin'
 }
 
-function allows(
-  role: string,
-  membership: Pick<DesignerMembership, 'roleId' | 'customRole'> | null | undefined,
-  action: PermissionAction,
-  subject: PermissionSubject
-): boolean {
-  if (isOwnerOrAdmin(role)) return true
-  // A member with no custom role keeps full access, as everywhere else.
-  if (!membership?.roleId) return true
-  return hasPermission(membership.customRole?.permissions ?? [], { action, subject })
-}
-
 /**
  * Settings rights, because what the designer edits is the sheet every
  * customer of the workshop receives. `role` is the one the layout data
@@ -49,17 +37,31 @@ export function mayUseDesigner(
   role: string,
   membership: Pick<DesignerMembership, 'roleId' | 'customRole'> | null | undefined
 ): boolean {
-  return allows(role, membership, PermissionAction.UPDATE, PermissionSubject.SETTINGS)
+  if (isOwnerOrAdmin(role)) return true
+  // A member with no custom role gets in, as on the settings pages; what they
+  // may save there is withAuth's to say.
+  if (!membership?.roleId) return true
+  return hasPermission(membership.customRole?.permissions ?? [], {
+    action: PermissionAction.UPDATE,
+    subject: PermissionSubject.SETTINGS,
+  })
 }
 
-/** Whether they may read the document itself, which is another right than designing it. */
+/**
+ * Whether they may read the document itself, which is another right than
+ * designing it. Answered as withAuth does: no custom role is no permissions,
+ * because the record is read without an action in between.
+ */
 export function mayReadDesignerRecord(
   role: string,
-  membership: Pick<DesignerMembership, 'roleId' | 'customRole'> | null | undefined,
+  membership: Pick<DesignerMembership, 'customRole'> | null | undefined,
   type: DesignerRecordType
 ): boolean {
-  if (membership?.customRole?.isAdmin) return true
-  return allows(role, membership, PermissionAction.READ, READ_SUBJECT[type])
+  if (isOwnerOrAdmin(role) || membership?.customRole?.isAdmin) return true
+  return hasPermission(membership?.customRole?.permissions ?? [], {
+    action: PermissionAction.READ,
+    subject: READ_SUBJECT[type],
+  })
 }
 
 /** The right withAuth calls isAdmin, which changing a locked invoice's look asks for. */

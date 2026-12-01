@@ -152,6 +152,13 @@ describe('who may open the designer', () => {
     expect(button()).toBeNull()
   })
 
+  it('shows the notice alone to a member with no role, who has no permissions', async () => {
+    as({ organizationId: ORG, role: 'member', roleId: null, customRole: null })
+    await show()
+    expect(screen.getByText('This invoice follows your default design')).toBeInTheDocument()
+    expect(button()).toBeNull()
+  })
+
   it('shows the notice alone on a plan without the designer', async () => {
     getFeatures.mockResolvedValue({ customTemplates: false })
     await show()

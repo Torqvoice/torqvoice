@@ -227,14 +227,19 @@ function photoUrl(url: string, organizationId: string): string | null {
 /**
  * The checks' photos by address rather than embedded: the canvas is a page
  * the browser can fetch pictures on, so none of them weighs on the page itself.
+ * Defects are first in line for them, as in print (loadInspectionPhotos).
  */
 function photosOf(
-  items: Pick<InspectionResultItem, 'id' | 'imageUrls'>[],
+  items: Pick<InspectionResultItem, 'id' | 'condition' | 'sortOrder' | 'imageUrls'>[],
   organizationId: string
 ): Record<string, { dataUri: string }[]> {
   const photos: Record<string, { dataUri: string }[]> = {}
   let left = PHOTOS_PER_DOCUMENT
-  for (const item of items) {
+  const rank = (condition: string) => (isDefect(condition) ? 0 : 1)
+  const inLine = [...items].sort(
+    (a, b) => rank(a.condition) - rank(b.condition) || a.sortOrder - b.sortOrder
+  )
+  for (const item of inLine) {
     const urls = (item.imageUrls ?? [])
       .map((url) => photoUrl(url, organizationId))
       .filter((url): url is string => url !== null)

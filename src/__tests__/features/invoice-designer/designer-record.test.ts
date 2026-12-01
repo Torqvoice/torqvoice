@@ -36,6 +36,7 @@ vi.mock('@/features/inspections/Pdf/certificateDesign', () => ({
   certificateDesignFrozen: async () => true,
 }))
 
+import { mayReadDesignerRecord } from '@/features/invoice-designer/Lib/designerAccess'
 import { loadDesignerRecord } from '@/features/invoice-designer/Lib/designerRecord.server'
 import { resolveLiveDesign } from '@/features/invoices/Lib/assembleInvoicePrint'
 
@@ -180,6 +181,62 @@ describe('which record opens', () => {
     const record = await loadDesignerRecord('invoice', 'rec-1', admin)
     const input = record?.content.type === 'invoice' ? record.content.input : null
     expect(input?.inspectionResults?.itemPhotos).toEqual({ bad: [{ dataUri: own }] })
+  })
+})
+
+describe('who may open a document', () => {
+  const role = (permissions: { action: string; subject: string }[], isAdmin = false) => ({
+    customRole: { isAdmin, permissions },
+  })
+
+  it('takes a member with no role for one with no permissions, as withAuth does', () => {
+    expect(mayReadDesignerRecord('member', { customRole: null }, 'invoice')).toBe(false)
+    expect(mayReadDesignerRecord('member', null, 'quote')).toBe(false)
+  })
+
+  it('lets in owners, admins, admin roles and a role that may read it', () => {
+    expect(mayReadDesignerRecord('owner', { customRole: null }, 'invoice')).toBe(true)
+    expect(mayReadDesignerRecord('super_admin', null, 'invoice')).toBe(true)
+    expect(mayReadDesignerRecord('member', role([], true), 'invoice')).toBe(true)
+    const quotes = role([{ action: 'read', subject: 'quotes' }])
+    expect(mayReadDesignerRecord('member', quotes, 'quote')).toBe(true)
+    expect(mayReadDesignerRecord('member', quotes, 'invoice')).toBe(false)
+  })
+})
+
+describe('a certificate’s photos', () => {
+  it('gives the defects theirs before the checks that passed', async () => {
+    const check = (id: string, condition: string, sortOrder: number) => ({
+      id,
+      name: id,
+      section: 'Brakes',
+      condition,
+      notes: null,
+      sortOrder,
+      imageUrls: [1, 2, 3].map((n) => `/api/protected/files/org-1/services/${id}-${n}.jpg`),
+    })
+    const items = [
+      ...Array.from({ length: 14 }, (_, i) => check(`ok-${i}`, 'pass', i)),
+      check('worn', 'fail', 99),
+    ]
+    assembleCertificatePrint.mockResolvedValue({
+      inspection: {
+        id: 'insp-1',
+        certificateNumber: 'C-1',
+        publicToken: 'tok',
+        vehicle: { customer: null },
+        attachments: [],
+        items,
+      },
+      settingsMap: {},
+      source: null,
+      input: { data: { items }, workshop: { name: 'Workshop' } },
+    })
+    const record = await loadDesignerRecord('certificate', 'insp-1', admin)
+    const input = record?.content.type === 'certificate' ? record.content.input : null
+    expect(input?.itemPhotos?.worn).toHaveLength(3)
+    expect(Object.values(input?.itemPhotos ?? {}).flat()).toHaveLength(40)
+    expect(input?.itemPhotos?.['ok-13']).toBeUndefined()
   })
 })
 
