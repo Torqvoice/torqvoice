@@ -49,13 +49,27 @@ import type { TypedVehicleColumns } from './typedVehicle'
 type Actor = { userId: string; organizationId: string }
 
 /** The quote as the conversion read it, for what settles its vehicle. */
-export type ConvertedQuote = TypedVehicleColumns & { id: string; customerId: string | null }
+export type ConvertedQuote = TypedVehicleColumns & {
+  id: string
+  customerId: string | null
+  inspectionId: string | null
+}
 
 /**
  * Settles which saved vehicle the quote is for, inside the conversion's own
  * transaction: whatever it writes is undone with a conversion that fails.
  */
-export type SettleVehicle = (tx: TxClient, quote: ConvertedQuote) => Promise<string>
+export type SettleVehicle = (
+  tx: TxClient,
+  quote: ConvertedQuote
+) => Promise<{
+  vehicleId: string
+  /**
+   * The customer a new job is given of its own, for a vehicle with no owner
+   * to find it through. Null where the vehicle's owner is the customer.
+   */
+  customerId: string | null
+}>
 
 export const CONFLICT_QUOTE_SELECT = {
   discountAmount: true,
@@ -158,7 +172,8 @@ export async function raiseJobFromQuote(
     : warrantyFieldsForNewDocument(readWarrantyDefaults(settingsMap), 'workOrder')
 
   const record = await db.$transaction(async (tx) => {
-    const vehicleId = chosen.settle ? await chosen.settle(tx, quote) : chosen.id
+    const settled = chosen.settle ? await chosen.settle(tx, quote) : null
+    const vehicleId = settled?.vehicleId ?? chosen.id
     const created = await tx.serviceRecord.create({
       data: {
         organizationId,
@@ -168,6 +183,7 @@ export async function raiseJobFromQuote(
         type: 'repair',
         status: 'pending',
         vehicleId,
+        ...(settled?.customerId ? { customerId: settled.customerId } : {}),
         // Carried across so a job born from a tire hotel quote still knows
         // which set it is for, and which shelf it sits on. Losing it here
         // would put the technician back to asking.

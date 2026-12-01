@@ -43,6 +43,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { getCurrencySymbol } from '@/lib/format'
+import { typedVehicleOf } from '../Lib/typedVehicle'
 import { ConvertTargetChoice } from './ConvertTargetChoice'
 import { ConvertTypedQuoteDialog } from './ConvertTypedQuoteDialog'
 import type { QuoteAttachment, QuoteRecord, TabType } from './quote-page-types'
@@ -150,7 +151,9 @@ export function QuotePageClient({
   })
 
   const targets = state.targets
-  const typedVehicle = state.typed.vehicle
+  // Until another is picked, the quote still has the one it was saved with.
+  const typedVehicle =
+    state.typed.vehicle ?? (state.vehicleId || state.typed.cleared ? null : typedVehicleOf(quote))
 
   // Sending is what can lock the quote — by email or by link — so the page is
   // re-rendered to pick up the lock rather than leaving the fieldset open and

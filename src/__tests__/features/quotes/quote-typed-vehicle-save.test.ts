@@ -170,6 +170,19 @@ describe('saving a quote', () => {
     expect(written()).toMatchObject({ vehicleId: 'v-1', ...emptied })
   })
 
+  it('that says nothing of the vehicle leaves a saved one alone too', async () => {
+    vi.mocked(db.quote.findFirst).mockResolvedValue({
+      ...quoteRow,
+      ...emptied,
+      vehicleId: 'v-1',
+    } as never)
+    tx.quote.update.mockResolvedValue({ ...quoteRow, vehicleId: 'v-1' })
+    await updateQuote({ id: 'q-1', title: 'Renamed' })
+    expect(written().vehicleId).toBeUndefined()
+    for (const column of Object.keys(stored)) expect(written()).not.toHaveProperty(column)
+    expect(tx.quoteEquipment.deleteMany).not.toHaveBeenCalled()
+  })
+
   it('never points at another workshop’s vehicle', async () => {
     vi.mocked(db.vehicle.findFirst).mockResolvedValue(null as never)
     const result = await updateQuote({ id: 'q-1', title: 'T', vehicleId: 'theirs' })

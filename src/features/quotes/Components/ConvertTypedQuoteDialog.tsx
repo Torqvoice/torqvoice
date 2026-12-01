@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, type ReactNode, useEffect, useState } from 'react'
+import { type ComponentProps, Fragment, type ReactNode, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
@@ -31,6 +31,12 @@ import { useConvertTargets } from './useConvertTargets'
 import { VehicleCombobox } from './VehicleCombobox'
 
 type Choice = 'match' | 'save' | 'saved'
+type PickedVehicle = NonNullable<Parameters<ComponentProps<typeof VehicleCombobox>['onChange']>[1]>
+
+/** Whether the vehicle is another person's than the quote is for. */
+function ownedByAnother(owner: { id: string } | null, customerId: string | undefined): boolean {
+  return !!owner && !!customerId && owner.id !== customerId
+}
 
 /** How long the dialog waits for the workshop's own vehicles before it goes on without. */
 const MATCH_WAIT_MS = 8000
@@ -87,7 +93,7 @@ function ConvertTypedQuote({
   // is preselected depends on the answer.
   const [match, setMatch] = useState<SavedVehicleMatch | null | undefined>(undefined)
   const [choice, setChoice] = useState<Choice>(canCreate ? 'save' : 'saved')
-  const [savedVehicleId, setSavedVehicleId] = useState('')
+  const [picked, setPicked] = useState<PickedVehicle | null>(null)
   // What the quote does not say and a saved vehicle has to.
   const [missing] = useState(() => missingToSave(vehicle))
   const [fill, setFill] = useState({ year: '', make: '', model: '' })
@@ -104,7 +110,8 @@ function ConvertTypedQuote({
       if (answered) return
       answered = true
       setMatch(found)
-      if (found) setChoice('match')
+      // One that is somebody else's is offered, never chosen for them.
+      if (found && !ownedByAnother(found.customer, customerId)) setChoice('match')
     }
     if (!licensePlate && !vin) settle(null)
     else {
@@ -119,8 +126,11 @@ function ConvertTypedQuote({
     }
   }, [licensePlate, vin, customerId])
 
-  const vehicleId =
-    choice === 'match' ? (match?.id ?? '') : choice === 'saved' ? savedVehicleId : ''
+  const chosen = choice === 'match' ? match : choice === 'saved' ? picked : null
+  // A work order on somebody else's vehicle would be theirs, so it is said
+  // and goes no further.
+  const another = chosen && ownedByAnother(chosen.customer, customerId) ? chosen.customer : null
+  const vehicleId = chosen && !another ? chosen.id : ''
   const targets = useConvertTargets({ quoteId, open: match !== undefined, vehicleId })
   const addToExisting = choice !== 'save' && targets.convertMode === 'existing'
 
@@ -214,6 +224,20 @@ function ConvertTypedQuote({
     </Fragment>
   )
 
+  /** Who the work order will be for, where the vehicle does not already say it. */
+  const whoseJob =
+    chosen && customer ? (
+      another ? (
+        <p role="alert" className="pl-5 text-xs text-destructive">
+          {text('belongsToAnother', { owner: another.name, customer: customer.name })}
+        </p>
+      ) : !chosen.customer ? (
+        <p className="pl-5 text-xs text-muted-foreground">
+          {text('jobFor', { customer: customer.name })}
+        </p>
+      ) : null
+    ) : null
+
   const description = match
     ? text(match.matchedBy === 'vin' ? 'matchVin' : 'matchPlate')
     : text('convertDescription')
@@ -278,7 +302,9 @@ function ConvertTypedQuote({
                       ? text('matchOwner', { customer: match.customer.name, count: match.jobs })
                       : text('matchNoOwner', { count: match.jobs })
                   }
-                />
+                >
+                  {choice === 'match' && whoseJob}
+                </VehicleChoice>
               )}
               {canCreate && (
                 <VehicleChoice
@@ -312,14 +338,16 @@ function ConvertTypedQuote({
               >
                 {choice === 'saved' && (
                   <VehicleCombobox
-                    value={savedVehicleId}
+                    value={picked?.id ?? ''}
+                    initialVehicle={picked}
                     placeholder={text('selectVehicle')}
                     emptyLabel={text('noVehicles')}
                     allowNone={false}
                     excludeId={match?.id}
-                    onChange={(id) => setSavedVehicleId(id)}
+                    onChange={(_id, vehicle) => setPicked(vehicle)}
                   />
                 )}
+                {choice === 'saved' && whoseJob}
               </VehicleChoice>
             </fieldset>
             <fieldset>

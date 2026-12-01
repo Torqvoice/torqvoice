@@ -43,7 +43,7 @@ import { isPriceOverridden, lineTotal, repricePartRow } from '@/features/invento
 import type { QuoteRecord, QuotePartInput, QuoteLaborInput } from './quote-page-types'
 import { emptyPart, makeEmptyLabor, makeEmptyService } from './quote-page-types'
 import { useConvertTargets } from './useConvertTargets'
-import { isEmptyDraft, useTypedVehicleCheck } from './TypedVehicleFields'
+import { useTypedVehicleCheck } from './TypedVehicleFields'
 import { useTypedVehicleState } from './useTypedVehicleState'
 import type { CustomFieldsSave } from '@/features/custom-fields/Components/CustomFieldsForm'
 
@@ -597,17 +597,19 @@ export function useQuoteFormState({
       return
     }
 
-    // The vehicle typed on the quote, said here for the same reason. Boxes
-    // opened and left empty are no vehicle.
-    const typedDraft = typed.draft && !isEmptyDraft(typed.draft) ? typed.draft : null
-    const typedVehicle = typedDraft ? checkTyped(typedDraft) : null
-    if (!locked && typedVehicle?.errors) {
-      isSavingRef.current = false
-      typed.showErrors(typedVehicle.errors)
-      const message = Object.values(typedVehicle.errors)[0] ?? t('page.failedSave')
-      failed(message, () => toast.error(message))
-      return
-    }
+    // What the save says about the vehicle: the one typed, the one picked, or
+    // that it was taken off. Until it is one of those, nothing, and the quote
+    // keeps the vehicle it has: half-filled boxes, and a list somebody is
+    // still looking through, are not an answer.
+    const vehicleFields = typed.vehicle
+      ? { vehicleId: '', typedVehicle: typed.vehicle }
+      : vehicleId
+        ? { vehicleId, typedVehicle: null }
+        : typed.cleared
+          ? { vehicleId: '', typedVehicle: null }
+          : {}
+    const vehicleLeftOut =
+      !locked && typed.incomplete && typed.draft ? checkTyped(typed.draft).errors : null
 
     setSaving(true)
     try {
@@ -622,9 +624,7 @@ export function useQuoteFormState({
         status,
         validUntil: (formData.get('validUntil') as string | null) ?? '',
         customerId,
-        // A saved vehicle or a typed one; the other is taken off with it.
-        vehicleId: typedVehicle?.vehicle ? '' : vehicleId,
-        typedVehicle: typedVehicle?.vehicle ?? null,
+        ...vehicleFields,
         notes,
         partItems: partItems.filter((p) => p.name),
         laborItems: shopFeeLinesLast(laborItems.filter((l) => l.description)),
@@ -645,6 +645,17 @@ export function useQuoteFormState({
       if (result.success && editRevisionRef.current !== revision) {
         // Edited while this save ran: still unsaved, and the autosave that
         // edit queued (or a link waiting to leave) saves it next.
+        router.refresh()
+      } else if (result.success && vehicleLeftOut) {
+        // Everything but the vehicle is saved, and the boxes are still to be
+        // finished: unsaved, so leaving or converting does not lose them. An
+        // autosave does not say so to somebody in the middle of typing.
+        const message = Object.values(vehicleLeftOut)[0] ?? t('page.failedSave')
+        lastSaveErrorRef.current = message
+        if (!autosave) {
+          typed.showErrors(vehicleLeftOut)
+          failed(message, () => toast.error(message))
+        }
         router.refresh()
       } else if (result.success) {
         hasUnsavedChangesRef.current = false

@@ -345,6 +345,48 @@ describe('converting a quote whose vehicle is only on it', () => {
     )
   })
 
+  const bob = { id: 'c-2', name: 'ZZ Bob Other' }
+
+  it('offers somebody else’s vehicle with their name, but does not choose it', async () => {
+    mocks.findSavedVehicle.mockResolvedValue({ success: true, data: { ...match, customer: bob } })
+    openConvert()
+    expect(await screen.findByRole('radio', { name: /Save as a new vehicle/ })).toBeChecked()
+    expect(screen.getByText('Saved vehicle, ZZ Bob Other. 3 earlier jobs')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: /Use 2017 Ford Focus/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This vehicle belongs to ZZ Bob Other, so its work order would be for ZZ Bob Other, not ZZ Jane Example.'
+    )
+    expect(screen.getByRole('button', { name: 'Convert' })).toBeDisabled()
+    expect(mocks.targets).not.toHaveBeenCalled()
+  })
+
+  it('says the same of one picked by hand', async () => {
+    mocks.searchVehicles.mockResolvedValue({
+      success: true,
+      data: [{ ...golf, customerId: 'c-2', customer: bob }],
+    })
+    openConvert()
+    fireEvent.click(await screen.findByRole('radio', { name: 'Use a vehicle you already have' }))
+    fireEvent.click(screen.getByRole('combobox'))
+    fireEvent.click(await screen.findByText('2018 Volkswagen Golf'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('belongs to ZZ Bob Other')
+    expect(screen.getByRole('button', { name: 'Convert' })).toBeDisabled()
+  })
+
+  it('says who the job is for when the vehicle has no owner', async () => {
+    mocks.findSavedVehicle.mockResolvedValue({ success: true, data: { ...match, customer: null } })
+    openConvert()
+    expect(await screen.findByRole('radio', { name: /Use 2017 Ford Focus/ })).toBeChecked()
+    expect(screen.getByText('The work order will be for ZZ Jane Example')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Convert' })).toBeEnabled()
+  })
+
+  it('chooses anybody’s match for a quote with no customer', async () => {
+    mocks.findSavedVehicle.mockResolvedValue({ success: true, data: { ...match, customer: bob } })
+    openConvert({ customer: null })
+    expect(await screen.findByRole('radio', { name: /Use 2017 Ford Focus/ })).toBeChecked()
+  })
+
   it('waits for a vehicle when another one is to be used', async () => {
     mocks.searchVehicles.mockResolvedValue({ success: true, data: [golf] })
     openConvert()

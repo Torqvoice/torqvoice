@@ -142,14 +142,51 @@ describe('the quote page', () => {
     expect(hook.result.current.hasUnsavedChanges).toBe(true)
   })
 
-  it('refuses a plate with no make or model, says so and opens the boxes', async () => {
-    const { save, typed } = quotePage(typedColumns)
+  it('saves the rest of the quote around half-filled boxes, and says what they need', async () => {
+    const { hook, save, typed } = quotePage(typedColumns)
     act(() => typed().change({ ...typed().draft!, make: '', model: '' }))
     expect(await save()).toBe(false)
-    expect(updateQuote).not.toHaveBeenCalled()
+    // Everything but the vehicle went, and the stored one stays.
+    expect(updateQuote).toHaveBeenCalledTimes(1)
+    expect(sent()).not.toHaveProperty('vehicleId')
+    expect(sent()).not.toHaveProperty('typedVehicle')
     expect(toastError).toHaveBeenCalledWith('Enter a make or a model.')
     expect(typed().editing).toBe(true)
     expect(typed().errors.make).toBe('Enter a make or a model.')
+    expect(hook.result.current.hasUnsavedChanges).toBe(true)
+  })
+
+  it('keeps the saved vehicle while empty boxes are open, whatever else is saved', async () => {
+    const { save, typed } = quotePage({ vehicle: golf })
+    act(() => typed().start(''))
+    expect(await save()).toBe(true)
+    expect(sent()).not.toHaveProperty('vehicleId')
+    expect(sent()).not.toHaveProperty('typedVehicle')
+  })
+
+  it('keeps the typed vehicle while the list is looked through, whatever else is saved', async () => {
+    const { hook, save, typed } = quotePage(typedColumns)
+    act(() => typed().edit())
+    act(() => typed().chooseSaved())
+    act(() => hook.result.current.setDescription('ZZ changed'))
+    expect(await save()).toBe(true)
+    expect(sent().description).toBe('ZZ changed')
+    expect(sent()).not.toHaveProperty('vehicleId')
+    expect(sent()).not.toHaveProperty('typedVehicle')
+  })
+
+  it('an autosave of half-filled boxes keeps the stored vehicle without a word', async () => {
+    vi.useFakeTimers()
+    const { typed } = quotePage({ vehicle: golf })
+    act(() => typed().start(''))
+    act(() => typed().change({ ...typed().draft!, licensePlate: 'ZZ1' }))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5500)
+    })
+    vi.useRealTimers()
+    expect(updateQuote).toHaveBeenCalledTimes(1)
+    expect(sent()).not.toHaveProperty('vehicleId')
+    expect(toastError).not.toHaveBeenCalled()
   })
 
   it('goes to the list without saving anything, or letting one be picked by itself', () => {

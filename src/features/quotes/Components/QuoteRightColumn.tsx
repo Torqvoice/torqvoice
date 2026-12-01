@@ -28,7 +28,7 @@ import { VehicleCombobox } from './VehicleCombobox'
 import { CustomerCombobox } from './CustomerCombobox'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useServiceType } from '@/components/service-type-context'
-import { quoteInspectionId, typedVehicleLabel } from '../Lib/typedVehicle'
+import { quoteInspectionId, typedVehicleLabel, typedVehicleOf } from '../Lib/typedVehicle'
 import {
   type TypedVehicleDraft,
   TypedVehicleFields,
@@ -75,6 +75,9 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
   const checkTyped = useTypedVehicleCheck()
   const VehicleIcon = useServiceType() === 'marine' ? Ship : Car
   const typedVehicle = state.typed.vehicle
+  // While the list is looked through, the quote still has the one it was saved with.
+  const keptVehicle =
+    typedVehicle ?? (state.vehicleId || state.typed.cleared ? null : typedVehicleOf(quote))
   const [validUntil, setValidUntil] = useState(state.defaultValidDate)
   const locked = lockReason !== null
   const statusAllowed = (value: string) => !lockReason || quoteStatusKeepsLock(lockReason, value)
@@ -128,7 +131,9 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 state.setCustomerId(id)
                 state.setSelectedCustomer(customer)
                 // A vehicle belonging to another customer no longer fits
+                state.typed.customerChanged(id)
                 if (id && state.selectedVehicle && state.selectedVehicle.customerId !== id) {
+                  state.typed.clear()
                   state.setVehicleId('')
                   state.setSelectedVehicle(null)
                 }
@@ -214,9 +219,10 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 noneLabel={t('details.none')}
                 emptyLabel={text('noVehicles')}
                 autoPick={!state.typed.hadTyped}
-                standIn={typedVehicle && typedVehicleLabel(typedVehicle)}
+                standIn={keptVehicle && typedVehicleLabel(keptVehicle)}
                 onChange={(id, vehicle) => {
-                  state.typed.clear()
+                  if (id) state.typed.replace()
+                  else state.typed.clear()
                   state.setVehicleId(id)
                   state.setSelectedVehicle(vehicle)
                   if (vehicle?.customerId) {
@@ -303,6 +309,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 size="icon"
                 className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
                 onClick={() => {
+                  state.typed.clear()
                   state.setVehicleId('')
                   state.setSelectedVehicle(null)
                   state.markDirty()

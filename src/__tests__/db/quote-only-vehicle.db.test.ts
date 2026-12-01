@@ -309,6 +309,117 @@ describe('converting', () => {
     ).toBe(true)
   })
 
+  const another = () =>
+    db.customer.create({
+      data: { name: 'ZZ Bob Other', userId: signedIn.userId, organizationId: org },
+    })
+  const useSaved = (quoteId: string, vehicleId: string, jobId?: string) =>
+    convert({
+      quoteId,
+      vehicle: { kind: 'saved', vehicleId },
+      ...(jobId ? { workOrder: { id: jobId } } : {}),
+    })
+  const openJob = (vehicleId: string, data: Record<string, unknown> = {}) =>
+    db.serviceRecord.create({
+      data: {
+        organizationId: org,
+        vehicleId,
+        title: 'ZZ Diagnosis',
+        status: 'in-progress',
+        type: 'repair',
+        serviceDate: new Date(),
+        ...data,
+      } as never,
+    })
+
+  it('refuses another customer’s vehicle, for a new job and an open one', async () => {
+    const bob = await another()
+    const vehicle = await newVehicle({ customerId: bob.id })
+    const job = await openJob(vehicle.id)
+    const quote = await newQuote()
+    for (const result of [
+      await useSaved(quote.id, vehicle.id),
+      await useSaved(quote.id, vehicle.id, job.id),
+    ]) {
+      expect(result.success).toBe(false)
+      expect(result.error).toContain('belongs to another customer')
+    }
+    expect(await jobs()).toHaveLength(1)
+    expect(await db.quote.findUniqueOrThrow({ where: { id: quote.id } })).toMatchObject({
+      status: 'accepted',
+      vehicleId: null,
+      typedVehicleMake: 'Ford',
+    })
+  })
+
+  it('names the quote’s customer on the job for a vehicle with no owner, and leaves it unowned', async () => {
+    const vehicle = await newVehicle()
+    const quote = await newQuote()
+    expect((await useSaved(quote.id, vehicle.id)).success).toBe(true)
+    expect((await jobs())[0].customerId).toBe(customerId)
+    expect((await vehicles())[0].customerId).toBeNull()
+  })
+
+  it('finds the customer through the vehicle when it is theirs, as every other job does', async () => {
+    const vehicle = await newVehicle({ customerId })
+    const quote = await newQuote()
+    expect((await useSaved(quote.id, vehicle.id)).success).toBe(true)
+    expect((await jobs())[0].customerId).toBeNull()
+  })
+
+  it('takes anybody’s vehicle for a quote with no customer, as ever', async () => {
+    const bob = await another()
+    const vehicle = await newVehicle({ customerId: bob.id })
+    const quote = await newQuote({ customerId: null })
+    expect((await useSaved(quote.id, vehicle.id)).success).toBe(true)
+    expect((await jobs())[0].customerId).toBeNull()
+  })
+
+  it('refuses an open job that is another customer’s, and names one that is nobody’s', async () => {
+    const bob = await another()
+    const vehicle = await newVehicle()
+    const theirs = await openJob(vehicle.id, { customerId: bob.id })
+    const quote = await newQuote()
+    expect((await useSaved(quote.id, vehicle.id, theirs.id)).error).toBe(
+      'That work order is for another customer than the quote'
+    )
+    expect((await db.quote.findUniqueOrThrow({ where: { id: quote.id } })).status).toBe('accepted')
+    const nobodys = await openJob(vehicle.id)
+    expect((await useSaved(quote.id, vehicle.id, nobodys.id)).success).toBe(true)
+    expect(
+      (await db.serviceRecord.findUniqueOrThrow({ where: { id: nobodys.id } })).customerId
+    ).toBe(customerId)
+  })
+
+  it('keeps the quote’s inspection only when it is of the vehicle settled on', async () => {
+    const template = await db.inspectionTemplate.create({
+      data: { name: 'ZZ', organizationId: org } as never,
+    })
+    const inspected = await newVehicle({ customerId })
+    const other = await newVehicle({ customerId })
+    const inspection = await db.inspection.create({
+      data: {
+        organizationId: org,
+        vehicleId: inspected.id,
+        templateId: template.id,
+        status: 'completed',
+      } as never,
+    })
+    const after = async (data: Record<string, unknown>) => {
+      const quote = await newQuote({ inspectionId: inspection.id })
+      const result = await convert({ quoteId: quote.id, ...data })
+      expect(result.success).toBe(true)
+      return (await db.quote.findUniqueOrThrow({ where: { id: quote.id } })).inspectionId
+    }
+    expect(await after({ vehicle: { kind: 'saved', vehicleId: inspected.id } })).toBe(inspection.id)
+    expect(await after({ vehicle: { kind: 'saved', vehicleId: other.id } })).toBeNull()
+    expect(await after({ vehicle: { kind: 'save' } })).toBeNull()
+    await db.quote.deleteMany({ where: { organizationId: org } })
+    await db.serviceRecord.deleteMany({ where: { organizationId: org } })
+    await db.inspection.deleteMany({ where: { organizationId: org } })
+    await db.inspectionTemplate.deleteMany({ where: { organizationId: org } })
+  })
+
   it('refuses a new vehicle on an open work order, which it cannot have', async () => {
     const quote = await newQuote()
     expect((await save(quote.id, { workOrder: { id: 'job' } })).success).toBe(false)
@@ -442,6 +553,62 @@ describe('the quote list', () => {
       ).toEqual(named)
       const inOrder = [...named].sort()
       expect(named).toEqual(sortOrder === 'asc' ? inOrder : inOrder.reverse())
+    }
+  })
+
+  it('reads no more than a batch of each kind, and breaks ties across them by id', async () => {
+    // One name, saved and typed, across every batch boundary; and names whose
+    // order is the database's to say (case, accents, punctuation).
+    const names = ['Škoda', 'skoda', 'Opel', 'opel', 'Ö-Car', 'O Car', 'Zz', 'ab', 'A B']
+    for (let i = 0; i < 130; i++) {
+      const make = i < 110 ? 'Same' : names[i % names.length]
+      if (i % 2 === 0) {
+        const vehicle = await newVehicle({ make, model: 'M', year: 2020 })
+        await newQuote({ ...none, vehicleId: vehicle.id })
+      } else {
+        await newQuote({ typedVehicleMake: make, typedVehicleModel: 'M', typedVehicleYear: 2020 })
+      }
+    }
+    for (let i = 0; i < 60; i++) await newQuote(none)
+    const { quoteIdsByVehicle } = await import('@/features/quotes/Lib/quoteVehicleSort.server')
+    const { vehicleSortCursor } = await import('@/features/quotes/Lib/quoteVehicleSort.server')
+
+    for (const dir of ['asc', 'desc'] as const) {
+      const flip = dir === 'asc' ? 'ASC' : 'DESC'
+      const whole = await db.$queryRawUnsafe<{ id: string }[]>(
+        `SELECT q.id FROM quotes q LEFT JOIN vehicles v ON v.id = q."vehicleId"
+         WHERE q."organizationId" = $1
+         ORDER BY (v.id IS NULL AND q."typedVehicleMake" IS NULL) ${flip},
+           coalesce(v.make, q."typedVehicleMake", '') ${flip},
+           coalesce(v.model, q."typedVehicleModel", '') ${flip},
+           coalesce(v.year, q."typedVehicleYear", 0) ${flip}, q.id ASC`,
+        org
+      )
+      const findMany = vi.spyOn(db.quote, 'findMany')
+      for (const take of [7, 51]) {
+        const seen: string[] = []
+        let cursor: Parameters<typeof quoteIdsByVehicle>[0]['cursor'] = null
+        for (let turn = 0; turn < 60; turn++) {
+          const ids: string[] = await quoteIdsByVehicle({
+            organizationId: org,
+            where: { organizationId: org },
+            dir,
+            cursor,
+            take,
+          })
+          seen.push(...ids)
+          if (ids.length < take) break
+          const last = await db.quote.findUniqueOrThrow({
+            where: { id: ids[ids.length - 1] },
+            include: { vehicle: true },
+          })
+          cursor = vehicleSortCursor(last)
+        }
+        expect(seen).toEqual(whole.map((row) => row.id))
+      }
+      for (const [args] of findMany.mock.calls) expect(args?.take).toBeLessThanOrEqual(51)
+      expect(findMany.mock.calls.length).toBeGreaterThan(0)
+      findMany.mockRestore()
     }
   })
 
