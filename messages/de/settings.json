@@ -2772,6 +2772,48 @@
         "styling_frame": "rahmen, rand, schatten, ecken, eckenradius",
         "styling_orgNumberLabel": "ust-idnr, steuernummer, firmennummer, handelsregister, beschriftung"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Rechnung {number}",
+        "quote": "Angebot {number}",
+        "certificate": "Inspektionszertifikat {number}"
+      },
+      "locked": "Gesperrt",
+      "design": "Design: {name}",
+      "back": {
+        "invoice": "Zurück zur Rechnung",
+        "quote": "Zurück zum Angebot",
+        "certificate": "Zurück zur Inspektion"
+      },
+      "saveOwn": "Nicht dein Standard. Speichern aktualisiert nur „{name}“",
+      "saveDefault": {
+        "invoice": "Speichern aktualisiert dein Standarddesign für Rechnungen",
+        "quote": "Speichern aktualisiert dein Standarddesign für Angebote",
+        "certificate": "Speichern aktualisiert dein Standarddesign für Zertifikate"
+      },
+      "saveDefaultLockedCertificate": "Speichern aktualisiert dein Standarddesign für neue Zertifikate",
+      "saveReplace": {
+        "invoice": "Speichern macht „{name}“ zum Standarddesign für Rechnungen",
+        "quote": "Speichern macht „{name}“ zum Standarddesign für Angebote",
+        "certificate": "Speichern macht „{name}“ zum Standarddesign für Zertifikate"
+      },
+      "saveTemplate": {
+        "invoice": "Speichern legt dies als neues Design an und macht es zum Standard für Rechnungen",
+        "quote": "Speichern legt dies als neues Design an und macht es zum Standard für Angebote",
+        "certificate": "Speichern legt dies als neues Design an und macht es zum Standard für Zertifikate"
+      },
+      "keepsOwn": "Diese Rechnung behält „{name}“",
+      "updateTitle": "Diese Rechnung auch aktualisieren?",
+      "updateBodyDefault": "Dein Standarddesign ist gespeichert, neue Rechnungen verwenden es. Rechnung {number} ist gesperrt und hat noch das Design, mit dem sie gesendet wurde.",
+      "updateBodyOwn": "„{name}“ ist gespeichert, dein Standarddesign bleibt unverändert. Rechnung {number} ist gesperrt und hat noch das Design, mit dem sie gesendet wurde.",
+      "updateOnlyLooks": "Nur das Aussehen ändert sich. Text, Angaben und Summen bleiben gleich.",
+      "updateCustomerSees": "Der Kunde sieht das neue Aussehen auf der geteilten Seite und im Portal.",
+      "updateNoWayBack": "Das alte Aussehen lässt sich nicht wiederherstellen.",
+      "updateConfirm": "Rechnung aktualisieren",
+      "updateCancel": "Wie gesendet behalten",
+      "updated": "Rechnung {number} hat jetzt das neue Aussehen",
+      "updateFailed": "Die Rechnung konnte nicht aktualisiert werden"
     }
   },
   "preview": {

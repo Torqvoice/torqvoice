@@ -300,14 +300,15 @@ export function certificateDataFor(input: {
   }
 }
 
-export function buildCertificatePrintSpec(input: CertificatePrintInput): DocumentSpec {
-  const { data, workshop, template } = input
+/** What a certificate says, for a layout to place; see invoiceDocumentData. */
+export function certificateDocumentData(
+  input: CertificatePrintInput,
+  layout: InvoiceLayoutConfig
+): DocumentData {
+  const { data, workshop } = input
   const labels = input.labels ?? {}
   const nums = documentNumbers(input.locale)
   const L = (key: string, fallback: string) => labels[key] || fallback
-  const layout = input.layoutConfig
-    ? mergeWithDefaults({ ...input.layoutConfig, documentType: 'certificate' })
-    : getDefaultLayout('certificate')
   const doc = layout.document ?? {}
 
   const df = input.dateFormat || DEFAULT_DATE_FORMAT
@@ -402,7 +403,7 @@ export function buildCertificatePrintSpec(input: CertificatePrintInput): Documen
         })
       : null
 
-  const documentData: DocumentData = {
+  return {
     fields,
     logoUrl: input.logoDataUri,
     labels,
@@ -445,6 +446,14 @@ export function buildCertificatePrintSpec(input: CertificatePrintInput): Documen
       image: input.signatureDataUri,
     },
   }
+}
+
+export function buildCertificatePrintSpec(input: CertificatePrintInput): DocumentSpec {
+  const { template } = input
+  const layout = input.layoutConfig
+    ? mergeWithDefaults({ ...input.layoutConfig, documentType: 'certificate' })
+    : getDefaultLayout('certificate')
+  const doc = layout.document ?? {}
 
   const primary = template?.primaryColor || '#d97706'
   const headerStyle = template?.headerStyle || 'standard'
@@ -476,7 +485,7 @@ export function buildCertificatePrintSpec(input: CertificatePrintInput): Documen
     classic: false,
   }
 
-  return buildDocumentSpec(layout, theme, documentData)
+  return buildDocumentSpec(layout, theme, certificateDocumentData(input, layout))
 }
 
 /**

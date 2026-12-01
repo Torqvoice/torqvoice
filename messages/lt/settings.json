@@ -2772,6 +2772,48 @@
         "styling_frame": "rėmelis, kraštinė, šešėlis, kampai, apvalinimas",
         "styling_orgNumberLabel": "įmonės kodas, pvm kodas, registracijos numeris, užrašas"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Sąskaita {number}",
+        "quote": "Pasiūlymas {number}",
+        "certificate": "Apžiūros sertifikatas {number}"
+      },
+      "locked": "Užrakinta",
+      "design": "Dizainas: {name}",
+      "back": {
+        "invoice": "Atgal į sąskaitą",
+        "quote": "Atgal į pasiūlymą",
+        "certificate": "Atgal į apžiūrą"
+      },
+      "saveOwn": "Ne numatytasis dizainas. Išsaugojus keičiamas tik „{name}“",
+      "saveDefault": {
+        "invoice": "Išsaugojus keičiamas numatytasis sąskaitų dizainas",
+        "quote": "Išsaugojus keičiamas numatytasis pasiūlymų dizainas",
+        "certificate": "Išsaugojus keičiamas numatytasis sertifikatų dizainas"
+      },
+      "saveDefaultLockedCertificate": "Išsaugojus keičiamas numatytasis naujų sertifikatų dizainas",
+      "saveReplace": {
+        "invoice": "Išsaugojus „{name}“ taps numatytuoju sąskaitų dizainu",
+        "quote": "Išsaugojus „{name}“ taps numatytuoju pasiūlymų dizainu",
+        "certificate": "Išsaugojus „{name}“ taps numatytuoju sertifikatų dizainu"
+      },
+      "saveTemplate": {
+        "invoice": "Išsaugojus tai taps nauju dizainu ir numatytuoju sąskaitoms",
+        "quote": "Išsaugojus tai taps nauju dizainu ir numatytuoju pasiūlymams",
+        "certificate": "Išsaugojus tai taps nauju dizainu ir numatytuoju sertifikatams"
+      },
+      "keepsOwn": "Ši sąskaita lieka su „{name}“",
+      "updateTitle": "Atnaujinti ir šią sąskaitą?",
+      "updateBodyDefault": "Numatytasis dizainas išsaugotas, naujos sąskaitos jį naudoja. Sąskaita {number} užrakinta ir tebeturi dizainą, su kuriuo buvo išsiųsta.",
+      "updateBodyOwn": "„{name}“ išsaugotas, numatytasis dizainas nepakito. Sąskaita {number} užrakinta ir tebeturi dizainą, su kuriuo buvo išsiųsta.",
+      "updateOnlyLooks": "Keičiasi tik išvaizda. Tekstas, duomenys ir sumos lieka tokie patys.",
+      "updateCustomerSees": "Klientas naują išvaizdą mato bendrinamame puslapyje ir portale.",
+      "updateNoWayBack": "Senosios išvaizdos atkurti negalima.",
+      "updateConfirm": "Atnaujinti sąskaitą",
+      "updateCancel": "Palikti kaip išsiųsta",
+      "updated": "Sąskaita {number} dabar turi naują išvaizdą",
+      "updateFailed": "Nepavyko atnaujinti sąskaitos"
     }
   },
   "preview": {

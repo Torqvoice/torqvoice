@@ -2772,6 +2772,48 @@
         "styling_frame": "contorno, moldura, sombra, cantos, arredondamento",
         "styling_orgNumberLabel": "nipc, nif, contribuinte, número de empresa, legenda"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Fatura {number}",
+        "quote": "Orçamento {number}",
+        "certificate": "Certificado de inspeção {number}"
+      },
+      "locked": "Bloqueado",
+      "design": "Design: {name}",
+      "back": {
+        "invoice": "Voltar à fatura",
+        "quote": "Voltar ao orçamento",
+        "certificate": "Voltar à inspeção"
+      },
+      "saveOwn": "Não é o seu design predefinido. Guardar atualiza apenas \"{name}\"",
+      "saveDefault": {
+        "invoice": "Guardar atualiza o seu design predefinido de faturas",
+        "quote": "Guardar atualiza o seu design predefinido de orçamentos",
+        "certificate": "Guardar atualiza o seu design predefinido de certificados"
+      },
+      "saveDefaultLockedCertificate": "Guardar atualiza o seu design predefinido para novos certificados",
+      "saveReplace": {
+        "invoice": "Guardar torna \"{name}\" o seu design predefinido de faturas",
+        "quote": "Guardar torna \"{name}\" o seu design predefinido de orçamentos",
+        "certificate": "Guardar torna \"{name}\" o seu design predefinido de certificados"
+      },
+      "saveTemplate": {
+        "invoice": "Guardar cria um novo design e torna-o o predefinido de faturas",
+        "quote": "Guardar cria um novo design e torna-o o predefinido de orçamentos",
+        "certificate": "Guardar cria um novo design e torna-o o predefinido de certificados"
+      },
+      "keepsOwn": "Esta fatura mantém \"{name}\"",
+      "updateTitle": "Atualizar também esta fatura?",
+      "updateBodyDefault": "O seu design predefinido foi guardado e as novas faturas usam-no. A fatura {number} está bloqueada e ainda tem o design com que foi enviada.",
+      "updateBodyOwn": "\"{name}\" foi guardado e o seu design predefinido não mudou. A fatura {number} está bloqueada e ainda tem o design com que foi enviada.",
+      "updateOnlyLooks": "Só muda o aspeto. O texto, os dados e os totais mantêm-se iguais.",
+      "updateCustomerSees": "O cliente vê o novo aspeto na página partilhada e no portal.",
+      "updateNoWayBack": "O aspeto antigo não pode ser reposto.",
+      "updateConfirm": "Atualizar esta fatura",
+      "updateCancel": "Manter como enviada",
+      "updated": "A fatura {number} tem agora o novo aspeto",
+      "updateFailed": "Não foi possível atualizar a fatura"
     }
   },
   "preview": {

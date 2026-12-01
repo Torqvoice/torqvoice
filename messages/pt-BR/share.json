@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Este link funciona até {date}. Depois disso, entre em contato com {workshop} para receber um novo.",
     "textNoName": "Este link funciona até {date}. Depois disso, entre em contato com a oficina para receber um novo."
+  },
+  "designBar": {
+    "open": "Abrir no designer",
+    "live": "As mudanças no design aparecem aqui assim que você salva.",
+    "customersDont": "Os clientes não veem esta barra.",
+    "onlyWorkshop": "Só a sua oficina vê isto.",
+    "invoice": {
+      "locked": "Esta fatura está bloqueada",
+      "lockedBody": "Mantém o design com que foi enviada em {date}.",
+      "default": "Esta fatura segue o seu design padrão",
+      "own": "Esta fatura segue \"{design}\""
+    },
+    "quote": {
+      "default": "Este orçamento segue o seu design padrão"
+    },
+    "certificate": {
+      "locked": "Este certificado de inspeção está bloqueado",
+      "lockedBody": "Mantém o design com que foi concluído em {date}. As mudanças no design valem para novos certificados.",
+      "reopenedBody": "Mantém o design até a inspeção ser concluída novamente.",
+      "default": "Este certificado de inspeção segue o seu design padrão"
+    }
   }
 }

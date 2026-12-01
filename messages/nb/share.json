@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Denne lenken virker til og med {date}. Etter det kan du be {workshop} om en ny.",
     "textNoName": "Denne lenken virker til og med {date}. Etter det kan du be verkstedet om en ny."
+  },
+  "designBar": {
+    "open": "Åpne i designeren",
+    "live": "Endringer i designet vises her så snart du lagrer.",
+    "customersDont": "Kundene ser ikke denne linjen.",
+    "onlyWorkshop": "Bare verkstedet ser dette.",
+    "invoice": {
+      "locked": "Denne fakturaen er låst",
+      "lockedBody": "Beholder designet den ble sendt med {date}.",
+      "default": "Denne fakturaen følger standarddesignet",
+      "own": "Denne fakturaen følger «{design}»"
+    },
+    "quote": {
+      "default": "Dette tilbudet følger standarddesignet"
+    },
+    "certificate": {
+      "locked": "Dette inspeksjonssertifikatet er låst",
+      "lockedBody": "Beholder designet det ble fullført med {date}. Endringer i designet gjelder nye sertifikater.",
+      "reopenedBody": "Beholder designet sitt til inspeksjonen fullføres på nytt.",
+      "default": "Dette inspeksjonssertifikatet følger standarddesignet"
+    }
   }
 }

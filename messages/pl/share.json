@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Ten link działa do {date} włącznie. Potem skontaktuj się z {workshop}, aby otrzymać nowy.",
     "textNoName": "Ten link działa do {date} włącznie. Potem skontaktuj się z warsztatem, aby otrzymać nowy."
+  },
+  "designBar": {
+    "open": "Otwórz w kreatorze",
+    "live": "Zmiany projektu pojawiają się tutaj zaraz po zapisaniu.",
+    "customersDont": "Klienci nie widzą tego paska.",
+    "onlyWorkshop": "Widzi to tylko Twój warsztat.",
+    "invoice": {
+      "locked": "Ta faktura jest zablokowana",
+      "lockedBody": "Zachowuje projekt, z którym została wysłana {date}.",
+      "default": "Ta faktura korzysta z projektu domyślnego",
+      "own": "Ta faktura korzysta z projektu „{design}”"
+    },
+    "quote": {
+      "default": "Ta wycena korzysta z projektu domyślnego"
+    },
+    "certificate": {
+      "locked": "Ten certyfikat przeglądu jest zablokowany",
+      "lockedBody": "Zachowuje projekt, z którym został ukończony {date}. Zmiany projektu dotyczą nowych certyfikatów.",
+      "reopenedBody": "Zachowuje swój projekt do czasu ponownego ukończenia przeglądu.",
+      "default": "Ten certyfikat przeglądu korzysta z projektu domyślnego"
+    }
   }
 }

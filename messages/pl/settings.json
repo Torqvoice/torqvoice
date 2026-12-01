@@ -2772,6 +2772,48 @@
         "styling_frame": "obramowanie, ramka, cień, narożniki, zaokrąglenie",
         "styling_orgNumberLabel": "nip, regon, krs, numer firmy, etykieta"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Faktura {number}",
+        "quote": "Wycena {number}",
+        "certificate": "Certyfikat przeglądu {number}"
+      },
+      "locked": "Zablokowane",
+      "design": "Projekt: {name}",
+      "back": {
+        "invoice": "Wróć do faktury",
+        "quote": "Wróć do wyceny",
+        "certificate": "Wróć do przeglądu"
+      },
+      "saveOwn": "To nie jest projekt domyślny. Zapis zmieni tylko „{name}”",
+      "saveDefault": {
+        "invoice": "Zapis zmieni domyślny projekt faktur",
+        "quote": "Zapis zmieni domyślny projekt wycen",
+        "certificate": "Zapis zmieni domyślny projekt certyfikatów"
+      },
+      "saveDefaultLockedCertificate": "Zapis zmieni domyślny projekt dla nowych certyfikatów",
+      "saveReplace": {
+        "invoice": "Zapis ustawi „{name}” jako domyślny projekt faktur",
+        "quote": "Zapis ustawi „{name}” jako domyślny projekt wycen",
+        "certificate": "Zapis ustawi „{name}” jako domyślny projekt certyfikatów"
+      },
+      "saveTemplate": {
+        "invoice": "Zapis utworzy nowy projekt i ustawi go jako domyślny dla faktur",
+        "quote": "Zapis utworzy nowy projekt i ustawi go jako domyślny dla wycen",
+        "certificate": "Zapis utworzy nowy projekt i ustawi go jako domyślny dla certyfikatów"
+      },
+      "keepsOwn": "Ta faktura zachowuje „{name}”",
+      "updateTitle": "Zaktualizować też tę fakturę?",
+      "updateBodyDefault": "Projekt domyślny został zapisany i korzystają z niego nowe faktury. Faktura {number} jest zablokowana i nadal ma projekt, z którym została wysłana.",
+      "updateBodyOwn": "Projekt „{name}” został zapisany, a projekt domyślny się nie zmienił. Faktura {number} jest zablokowana i nadal ma projekt, z którym została wysłana.",
+      "updateOnlyLooks": "Zmieni się tylko wygląd. Tekst, dane i sumy pozostaną takie same.",
+      "updateCustomerSees": "Klient zobaczy nowy wygląd na udostępnionej stronie i w portalu.",
+      "updateNoWayBack": "Starego wyglądu nie można przywrócić.",
+      "updateConfirm": "Zaktualizuj fakturę",
+      "updateCancel": "Zostaw jak wysłano",
+      "updated": "Faktura {number} ma teraz nowy wygląd",
+      "updateFailed": "Nie udało się zaktualizować faktury"
     }
   },
   "preview": {

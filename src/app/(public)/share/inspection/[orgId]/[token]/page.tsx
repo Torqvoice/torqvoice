@@ -12,6 +12,7 @@ import { headers } from 'next/headers'
 import { getAppBaseUrl } from '@/lib/app-url'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
+import { shareDesignBar } from '@/features/invoice-designer/Lib/shareDesignBar.server'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { templateConfigFromSource } from '@/features/invoice-designer/Lib/designSource'
 import type { DocumentSpec } from '@/features/invoice-designer/Spec/documentSpec'
@@ -23,6 +24,7 @@ import {
 } from '@/features/condition-map/Lib/loadMarks.server'
 import { certificateSignatureDataUri } from '@/features/signatures/Lib/memberSignature.server'
 import {
+  certificateDesignFrozen,
   certificateDesignSource,
   loadCertificateLabels,
 } from '@/features/inspections/Pdf/certificateDesign'
@@ -34,7 +36,9 @@ import {
   gateFleetNumber,
 } from '@/features/vehicles/Lib/fleetNumberSetting'
 
-export const revalidate = 60
+// Whether the reader is a member of the workshop is asked on every request,
+// so no copy of the page is ever kept for the next one.
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,
@@ -246,7 +250,15 @@ export default async function PublicInspectionPage({
     })
   }
 
-  return (
+  const designBar = await shareDesignBar(orgId, async () => ({
+    type: 'certificate',
+    recordId: inspection.id,
+    locked: (await certificateDesignFrozen(orgId, inspection))
+      ? { at: inspection.completedAt }
+      : null,
+  }))
+
+  const view = (
     <InspectionView
       expiryNote={<ShareLinkOpenUntil organizationId={orgId} expiry={shared.expiry} />}
       inspection={publicView}
@@ -264,5 +276,13 @@ export default async function PublicInspectionPage({
       portalUrl={portalUrl}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
     />
+  )
+  return designBar ? (
+    <>
+      {designBar}
+      {view}
+    </>
+  ) : (
+    view
   )
 }

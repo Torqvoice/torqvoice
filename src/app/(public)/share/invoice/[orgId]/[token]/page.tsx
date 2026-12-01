@@ -7,7 +7,11 @@ import { buildInvoicePrintSpec } from '@/features/invoice-designer/Pdf/buildInvo
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { visitConditionMapIn } from '@/features/condition-map/Lib/loadMarks.server'
 import { linkedCertificateInspectionId } from '@/features/inspections/Lib/linkedCertificate.server'
-import { assembleInvoicePrint } from '@/features/invoices/Lib/assembleInvoicePrint'
+import { shareDesignBar } from '@/features/invoice-designer/Lib/shareDesignBar.server'
+import {
+  assembleInvoicePrint,
+  resolveLiveDesign,
+} from '@/features/invoices/Lib/assembleInvoicePrint'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { headers } from 'next/headers'
@@ -28,7 +32,9 @@ function toPublicFileUrl(fileUrl: string, token: string): string {
   return fileUrl
 }
 
-export const revalidate = 60
+// Whether the reader is a member of the workshop is asked on every request,
+// so no copy of the page is ever kept for the next one.
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,
@@ -150,7 +156,25 @@ export default async function PublicInvoicePage({
   const portalEnabled = settingsMap['portal.enabled'] === 'true'
   const portalUrl = portalEnabled ? `${appUrl}/portal/${portalSlug || orgId}` : undefined
 
-  return (
+  const designBar = await shareDesignBar(orgId, async () => {
+    const locked = assembly.designFrozen
+    const customer = record.customer ?? record.vehicle?.customer
+    const design = locked
+      ? null
+      : await resolveLiveDesign(orgId, settingsMap, record, customer?.invoiceDesignId)
+    return {
+      type: 'invoice',
+      recordId: record.id,
+      locked: locked ? { at: assembly.issuedAt } : null,
+      // One that is also the workshop default is the default to whoever reads this.
+      designName:
+        design?.id && settingsMap['invoice.activeDesign'] !== `design:${design.id}`
+          ? design.name
+          : null,
+    }
+  })
+
+  const view = (
     <InvoiceView
       spec={spec}
       record={publicRecord}
@@ -182,5 +206,13 @@ export default async function PublicInvoicePage({
           : undefined
       }
     />
+  )
+  return designBar ? (
+    <>
+      {designBar}
+      {view}
+    </>
+  ) : (
+    view
   )
 }

@@ -15,63 +15,17 @@
  * appended whole where they are PDFs.
  */
 
-import { printableMeterReadings } from '@/features/meters/Lib/meters.server'
-import { vehiclePhotoForDocument } from '@/features/invoice-designer/Lib/vehiclePhoto.server'
-import { printableEquipment } from '@/features/equipment/Lib/equipmentPrint.server'
-import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { readFile } from 'node:fs/promises'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import { PDFDocument } from 'pdf-lib'
 import React from 'react'
-import {
-  getCustomFieldsForPrint,
-  getRecordCustomFieldsForPrint,
-} from '@/features/custom-fields/Lib/getCustomFieldsForPrint'
-import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/fleetNumberSetting'
-import { documentSigner } from '@/features/signatures/Lib/memberSignature.server'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
-import { quoteConditionMap } from '@/features/condition-map/Lib/loadMarks.server'
-import { inspectionResultsFor } from '@/features/inspections/Lib/linkedInspectionResults.server'
-import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { QuotePDF } from '@/features/quotes/Components/QuotePDF'
-import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
-import { db } from '@/lib/db'
-import { getFeatures } from '@/lib/features'
-import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
-import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
-import {
-  customerReferenceEnabledIn,
-  gateCustomerReference,
-} from '@/features/customer-reference/Lib/referenceSetting'
+import { assembleQuotePrint, quoteNumberOf } from './assembleQuotePrint'
 
-/** What the quote number is when the workshop's numbering never gave it one. */
-export function quoteNumberOf(quote: { id: string; quoteNumber?: string | null }): string {
-  return quote.quoteNumber || `QT-${quote.id.slice(-8).toUpperCase()}`
-}
-
-const QUOTE_INCLUDE = {
-  // The sheet lists the lines in the order the workshop arranged them.
-  partItems: { orderBy: { sortOrder: 'asc' as const } },
-  laborItems: { orderBy: { sortOrder: 'asc' as const } },
-  attachments: true,
-  customer: {
-    select: { name: true, email: true, phone: true, address: true, company: true, taxId: true },
-  },
-  vehicle: {
-    select: {
-      make: true,
-      model: true,
-      year: true,
-      vin: true,
-      licensePlate: true,
-      hsn: true,
-      tsn: true,
-      fleetNumber: true,
-    },
-  },
-} as const
+export { quoteNumberOf }
 
 /** The workshop's own document logo, as bytes the renderer can draw. */
 async function logoDataUriFor(settingsMap: Record<string, string>): Promise<string | undefined> {
@@ -94,29 +48,6 @@ async function logoDataUriFor(settingsMap: Record<string, string>): Promise<stri
   }
 }
 
-/** The palette and page furniture, the quote's own where it has one and the invoice's otherwise. */
-function templateFor(settingsMap: Record<string, string>) {
-  const of = (key: string) => settingsMap[`quote.${key}`] || settingsMap[`invoice.${key}`]
-  return {
-    primaryColor: of('primaryColor') || '#d97706',
-    backgroundColor: of('backgroundColor') || undefined,
-    textColor: of('textColor') || undefined,
-    companyTextColor: of('companyTextColor') || undefined,
-    frameBorderColor: of('frameBorderColor') || undefined,
-    frameShadow: settingsMap['quote.frameShadow'] ?? settingsMap['invoice.frameShadow'],
-    frameRadius:
-      Number(settingsMap['quote.frameRadius'] ?? settingsMap['invoice.frameRadius']) || 0,
-    frameSide: ((settingsMap['quote.frameSide'] ?? settingsMap['invoice.frameSide']) === 'right'
-      ? 'right'
-      : 'left') as 'left' | 'right',
-    fontFamily: of('fontFamily') || 'Helvetica',
-    showLogo: settingsMap['invoice.showLogo'] !== 'false',
-    showCompanyName: settingsMap['invoice.showCompanyName'] !== 'false',
-    headerStyle: of('headerStyle') || 'standard',
-    logoSize: Number(settingsMap['quote.logoSize']) || 100,
-  }
-}
-
 /**
  * Renders one quote, whoever is asking for it. The caller decides that the
  * requester may see it; this only checks that it exists.
@@ -126,15 +57,9 @@ export async function buildQuotePdfBuffer(
   organizationId: string,
   locale: string
 ): Promise<{ buffer: Uint8Array; filename: string } | null> {
-  const [quote, settings, org] = await Promise.all([
-    db.quote.findFirst({ where: { id: quoteId, organizationId }, include: QUOTE_INCLUDE }),
-    db.appSetting.findMany({ where: { organizationId } }),
-    db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
-  ])
-  if (!quote) return null
-
-  const settingsMap: Record<string, string> = {}
-  for (const row of settings) settingsMap[row.key] = row.value
+  const assembly = await assembleQuotePrint(quoteId, organizationId, locale)
+  if (!assembly) return null
+  const { quote, settingsMap } = assembly
 
   // The quote's own files: photographs printed as a gallery, PDFs appended
   // whole, and anything else listed by name.
@@ -166,86 +91,12 @@ export async function buildQuotePdfBuffer(
     }
   }
 
-  const [labels, logoDataUri, features, customFields, layoutRow, signer, conditionMap] =
-    await Promise.all([
-      // The same words the invoice and the public quote page use, marine
-      // vocabulary and the workshop's tax and registration captions included.
-      loadPrintLabels(locale, settingsMap, 'quote'),
-      logoDataUriFor(settingsMap),
-      getFeatures(organizationId),
-      getCustomFieldsForPrint(organizationId, quote.id, 'quote'),
-      db.appSetting.findUnique({
-        where: { organizationId_key: { organizationId, key: 'quote.layoutConfig' } },
-      }),
-      // Whoever wrote the quote signs it.
-      documentSigner(organizationId, quote.userId),
-      quoteConditionMap(organizationId, quote, locale),
-    ])
-  const layoutConfig = mergeWithDefaults(layoutRow?.value ? JSON.parse(layoutRow.value) : {})
-  // What the inspection the quote was raised from found, as it stands now and
-  // only for a design that prints it: a quote keeps no copy of its own.
-  const inspectionResults = await inspectionResultsFor(organizationId, quote, layoutConfig)
-  const template = templateFor(settingsMap)
-  // The vehicle's photo, only for a design that prints it.
-  const vehiclePhoto = await vehiclePhotoForDocument(
-    organizationId,
-    quote.vehicleId,
-    layoutConfig,
-    template
-  )
-
   const element = React.createElement(QuotePDF, {
-    lineItemsInclTax: settingsMap['invoice.lineItemsInclTax'] === 'true',
-    data: gateCustomerReference(
-      {
-        ...quote,
-        vehicle: quote.vehicle && {
-          ...gateFleetNumber(
-            gateTypeKey(quote.vehicle, typeKeyEnabledIn(settingsMap)),
-            fleetNumberEnabledIn(settingsMap, features)
-          ),
-          // The vehicle's current meter readings, for a workshop that has meters.
-          meterReadings: await printableMeterReadings(organizationId, {
-            vehicleId: quote.vehicleId,
-          }),
-        },
-        // What is fitted to the vehicle, and the items the quote works on.
-        equipment: await printableEquipment(organizationId, {
-          quoteId: quote.id,
-          vehicleId: quote.vehicleId,
-        }),
-        vehiclePhoto,
-      },
-      customerReferenceEnabledIn(settingsMap, features)
-    ),
-    workshop: {
-      name: org?.name || '',
-      address: settingsMap['workshop.address'] || '',
-      phone: settingsMap['workshop.phone'] || '',
-      email: settingsMap['workshop.email'] || '',
-      slogan: settingsMap['workshop.slogan'] || undefined,
-    },
-    currencyCode: resolveCurrencyCode(settingsMap['workshop.currencyCode']),
-    currencyFormat: resolveCurrencyFormat(settingsMap['workshop.currencyFormat']),
-    logoDataUri,
-    signer,
-    // The mark comes off for the plans that paid to remove it.
-    torqvoiceLogoDataUri: features.brandingRemoved ? undefined : await getTorqvoiceLogoDataUri(),
-    dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
-    // The same fallback the invoice prints its distances with.
-    unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
-    template,
+    ...assembly.input,
+    logoDataUri: await logoDataUriFor(settingsMap),
     imageAttachments,
     otherAttachments,
     pdfAttachmentNames: pdfAttachments.map((att) => att.fileName),
-    customFields,
-    recordCustomFields: await getRecordCustomFieldsForPrint(organizationId, quote),
-    labels,
-    locale,
-    layoutConfig,
-    conditionMap,
-    inspectionResults,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }) as any
 

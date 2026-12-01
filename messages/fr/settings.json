@@ -2772,6 +2772,48 @@
         "styling_frame": "bordure, cadre, ombre, coins arrondis, rayon",
         "styling_orgNumberLabel": "siret, siren, tva, numéro d'entreprise, libellé"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Facture {number}",
+        "quote": "Devis {number}",
+        "certificate": "Certificat d'inspection {number}"
+      },
+      "locked": "Verrouillé",
+      "design": "Design : {name}",
+      "back": {
+        "invoice": "Retour à la facture",
+        "quote": "Retour au devis",
+        "certificate": "Retour à l'inspection"
+      },
+      "saveOwn": "Pas votre design par défaut. L'enregistrement ne modifie que « {name} »",
+      "saveDefault": {
+        "invoice": "L'enregistrement modifie votre design de facture par défaut",
+        "quote": "L'enregistrement modifie votre design de devis par défaut",
+        "certificate": "L'enregistrement modifie votre design de certificat par défaut"
+      },
+      "saveDefaultLockedCertificate": "L'enregistrement modifie votre design par défaut pour les nouveaux certificats",
+      "saveReplace": {
+        "invoice": "L'enregistrement fait de « {name} » votre design de facture par défaut",
+        "quote": "L'enregistrement fait de « {name} » votre design de devis par défaut",
+        "certificate": "L'enregistrement fait de « {name} » votre design de certificat par défaut"
+      },
+      "saveTemplate": {
+        "invoice": "L'enregistrement en fait un nouveau design et votre design de facture par défaut",
+        "quote": "L'enregistrement en fait un nouveau design et votre design de devis par défaut",
+        "certificate": "L'enregistrement en fait un nouveau design et votre design de certificat par défaut"
+      },
+      "keepsOwn": "Cette facture conserve « {name} »",
+      "updateTitle": "Mettre à jour aussi cette facture ?",
+      "updateBodyDefault": "Votre design par défaut est enregistré et les nouvelles factures l'utilisent. La facture {number} est verrouillée et garde le design avec lequel elle a été envoyée.",
+      "updateBodyOwn": "« {name} » est enregistré et votre design par défaut ne change pas. La facture {number} est verrouillée et garde le design avec lequel elle a été envoyée.",
+      "updateOnlyLooks": "Seule l'apparence change. Le texte, les informations et les totaux restent les mêmes.",
+      "updateCustomerSees": "Le client voit la nouvelle apparence sur la page partagée et dans le portail.",
+      "updateNoWayBack": "L'ancienne apparence ne peut pas être rétablie.",
+      "updateConfirm": "Mettre à jour la facture",
+      "updateCancel": "Garder comme envoyée",
+      "updated": "La facture {number} a maintenant la nouvelle apparence",
+      "updateFailed": "Impossible de mettre à jour la facture"
     }
   },
   "preview": {

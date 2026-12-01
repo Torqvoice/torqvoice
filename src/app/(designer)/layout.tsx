@@ -2,7 +2,7 @@ import { SaveShortcutListener } from '@/components/save-shortcut-listener'
 import { redirect } from 'next/navigation'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getCachedMembership } from '@/lib/cached-session'
-import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { mayUseDesigner } from '@/features/invoice-designer/Lib/designerAccess'
 import { ServiceTypeProvider } from '@/components/service-type-context'
 import { TypeKeyProvider } from '@/components/type-key-context'
 import { CustomerReferenceProvider } from '@/components/customer-reference-context'
@@ -30,20 +30,8 @@ export default async function DesignerLayout({ children }: { children: React.Rea
   if (data.status === 'unauthenticated') redirect('/auth/sign-in')
   if (data.status === 'no-organization') redirect('/onboarding')
 
-  const isOwnerOrAdmin =
-    data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
-  if (!isOwnerOrAdmin) {
-    const membership = await getCachedMembership(data.userId)
-    // A member with no custom role keeps full access, as everywhere else.
-    if (membership?.roleId) {
-      const permissions = membership?.customRole?.permissions ?? []
-      const canEdit = hasPermission(permissions, {
-        action: PermissionAction.UPDATE,
-        subject: PermissionSubject.SETTINGS,
-      })
-      if (!canEdit) redirect('/')
-    }
-  }
+  const membership = await getCachedMembership(data.userId)
+  if (!mayUseDesigner(data.role, membership)) redirect('/')
 
   const page = (
     <ServiceTypeProvider serviceType={data.serviceType ?? 'automotive'}>

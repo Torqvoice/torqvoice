@@ -344,12 +344,49 @@ export async function vehiclePhotoPrint(
   if (!source || !style) return undefined
   try {
     if (style === 'beside') {
-      return {
-        beside: { src: photoSourceDataUri(source), aspect: source.width / source.height },
-      }
+      return sharpPhotoPrint(source)
     }
     const faded = await fadedDataUri(source, tone(), waitMs)
     return faded ? { faded } : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The photo of one of this workshop's vehicles, resized. Null when there is none to print. */
+async function vehiclePhotoSourceOf(
+  organizationId: string,
+  vehicleId: string,
+  wait: PhotoWait
+): Promise<PhotoSource | null> {
+  const vehicle = await withTimeout(
+    db.vehicle.findFirst({
+      where: { id: vehicleId, organizationId },
+      select: { imageUrl: true },
+    }),
+    wait.waitMs
+  )
+  return loadVehiclePhotoSource(organizationId, vehicle?.imageUrl, wait)
+}
+
+/** The sharp copy alone, as a print takes it. */
+export function sharpPhotoPrint(source: PhotoSource | null): VehiclePhotoPrint | undefined {
+  if (!source) return undefined
+  return { beside: { src: photoSourceDataUri(source), aspect: source.width / source.height } }
+}
+
+/**
+ * The photo whatever the design does with it, for the designer showing a real
+ * document: only the sharp copy travels, and the canvas washes it out itself
+ * as the colours around it change.
+ */
+export async function vehiclePhotoForDesigner(
+  organizationId: string,
+  vehicleId: string | null | undefined
+): Promise<VehiclePhotoPrint | undefined> {
+  if (!vehicleId) return undefined
+  try {
+    return sharpPhotoPrint(await vehiclePhotoSourceOf(organizationId, vehicleId, {}))
   } catch {
     return undefined
   }
@@ -371,14 +408,7 @@ export async function vehiclePhotoForDesign(
   try {
     const style = vehiclePhotoStyleOf(layout)
     if (!style || !vehicleId || !layout) return {}
-    const vehicle = await withTimeout(
-      db.vehicle.findFirst({
-        where: { id: vehicleId, organizationId },
-        select: { imageUrl: true },
-      }),
-      wait.waitMs
-    )
-    const source = await loadVehiclePhotoSource(organizationId, vehicle?.imageUrl, wait)
+    const source = await vehiclePhotoSourceOf(organizationId, vehicleId, wait)
     if (!source) return {}
     const print = await vehiclePhotoPrint(
       source,

@@ -4,6 +4,7 @@ import { printableMeterReadings } from '@/features/meters/Lib/meters.server'
 import { printableEquipment } from '@/features/equipment/Lib/equipmentPrint.server'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { shareFileUrl } from '@/lib/share-file-url'
+import { shareDesignBar } from '@/features/invoice-designer/Lib/shareDesignBar.server'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { db } from '@/lib/db'
 import { notFound } from 'next/navigation'
@@ -37,7 +38,9 @@ import {
   gateCustomerReference,
 } from '@/features/customer-reference/Lib/referenceSetting'
 
-export const revalidate = 60
+// Whether the reader is a member of the workshop is asked on every request,
+// so no copy of the page is ever kept for the next one.
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,
@@ -285,7 +288,13 @@ export default async function PublicQuotePage({
   const portalEnabled = settingsMap['portal.enabled'] === 'true'
   const portalUrl = portalEnabled ? `${appUrl}/portal/${portalSlug || orgId}` : undefined
 
-  return (
+  const designBar = await shareDesignBar(orgId, async () => ({
+    type: 'quote',
+    recordId: quote.id,
+    locked: null,
+  }))
+
+  const view = (
     <QuoteView
       spec={spec}
       quote={publicQuoteRecord(quote)}
@@ -314,5 +323,13 @@ export default async function PublicQuotePage({
           : undefined
       }
     />
+  )
+  return designBar ? (
+    <>
+      {designBar}
+      {view}
+    </>
+  ) : (
+    view
   )
 }

@@ -7,6 +7,14 @@ import { redirect } from 'next/navigation'
 import { defaultCertificateDesign } from '@/features/inspections/Lib/defaultCertificateDesign'
 
 import { db } from '@/lib/db'
+import { getCachedMembership } from '@/lib/cached-session'
+import {
+  type DesignerRecordType,
+  isWorkshopAdmin,
+  mayReadDesignerRecord,
+} from '@/features/invoice-designer/Lib/designerAccess'
+import { loadDesignerRecord } from '@/features/invoice-designer/Lib/designerRecord.server'
+import type { DesignerRecord } from '@/features/invoice-designer/Lib/recordDocument'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures } from '@/lib/features'
 import { getSettings } from '@/features/settings/Actions/settingsActions'
@@ -38,10 +46,36 @@ export function generateMetadata() {
   return titleFrom('settings.designer', 'eyebrow')
 }
 
+async function openRecord(
+  type: DesignerRecordType,
+  recordId: string,
+  viewer: { organizationId: string; userId: string; role: string }
+): Promise<DesignerRecord | null> {
+  const membership = await getCachedMembership(viewer.userId)
+  if (!membership || membership.organizationId !== viewer.organizationId) return null
+  if (!mayReadDesignerRecord(viewer.role, membership, type)) return null
+  try {
+    return await loadDesignerRecord(type, recordId, {
+      organizationId: viewer.organizationId,
+      isAdmin: isWorkshopAdmin(viewer.role, membership),
+    })
+  } catch (error) {
+    // The designer works without it, on the sample it always had.
+    console.error('[designer] Could not open the document:', error)
+    return null
+  }
+}
+
 export default async function InvoiceDesignerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ doc?: string; view?: string; preset?: string; design?: string }>
+  searchParams: Promise<{
+    doc?: string
+    view?: string
+    preset?: string
+    design?: string
+    record?: string
+  }>
 }) {
   const data = await getLayoutData()
   if (data.status === 'unauthenticated') redirect('/auth/sign-in')
@@ -114,7 +148,15 @@ export default async function InvoiceDesignerPage({
     // The work order's designs are a family of their own for the same reason.
     ...(workOrderDesigns.success && workOrderDesigns.data ? workOrderDesigns.data : []),
   ]
-  const { doc, view, preset, design } = await searchParams
+  const { doc, view, preset, design, record: recordId } = await searchParams
+
+  // A real document to design with, when the link names one of this
+  // workshop's. Anything else opens the designer as from settings.
+  const recordType = doc === 'invoice' || doc === 'quote' || doc === 'certificate' ? doc : undefined
+  const record =
+    recordType && typeof recordId === 'string' && recordId && !preset && !design
+      ? await openRecord(recordType, recordId, data)
+      : null
 
   const templateFor = (prefix: 'invoice' | 'quote' | 'certificate' | 'work_order') => ({
     // A work order does not borrow the invoice's colour: it starts black on
@@ -164,7 +206,8 @@ export default async function InvoiceDesignerPage({
                   ? 'work_order'
                   : 'invoice'
           }
-          initialView={view === 'designer' ? 'designer' : 'gallery'}
+          initialView={view === 'designer' || record ? 'designer' : 'gallery'}
+          record={record}
           initialPresetId={preset}
           initialDesignId={design}
           initialActiveDesigns={{

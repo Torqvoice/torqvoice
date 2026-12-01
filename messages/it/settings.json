@@ -2772,6 +2772,48 @@
         "styling_frame": "bordo, cornice, ombra, angoli arrotondati, raggio",
         "styling_orgNumberLabel": "partita iva, p.iva, numero azienda, codice fiscale, etichetta"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Fattura {number}",
+        "quote": "Preventivo {number}",
+        "certificate": "Certificato di ispezione {number}"
+      },
+      "locked": "Bloccato",
+      "design": "Design: {name}",
+      "back": {
+        "invoice": "Torna alla fattura",
+        "quote": "Torna al preventivo",
+        "certificate": "Torna all'ispezione"
+      },
+      "saveOwn": "Non è il predefinito. Il salvataggio aggiorna solo «{name}»",
+      "saveDefault": {
+        "invoice": "Il salvataggio aggiorna il design predefinito delle fatture",
+        "quote": "Il salvataggio aggiorna il design predefinito dei preventivi",
+        "certificate": "Il salvataggio aggiorna il design predefinito dei certificati"
+      },
+      "saveDefaultLockedCertificate": "Il salvataggio aggiorna il design predefinito per i nuovi certificati",
+      "saveReplace": {
+        "invoice": "Il salvataggio rende «{name}» il design predefinito delle fatture",
+        "quote": "Il salvataggio rende «{name}» il design predefinito dei preventivi",
+        "certificate": "Il salvataggio rende «{name}» il design predefinito dei certificati"
+      },
+      "saveTemplate": {
+        "invoice": "Il salvataggio crea un nuovo design e lo rende predefinito per le fatture",
+        "quote": "Il salvataggio crea un nuovo design e lo rende predefinito per i preventivi",
+        "certificate": "Il salvataggio crea un nuovo design e lo rende predefinito per i certificati"
+      },
+      "keepsOwn": "Questa fattura mantiene «{name}»",
+      "updateTitle": "Aggiornare anche questa fattura?",
+      "updateBodyDefault": "Il design predefinito è salvato e le nuove fatture lo usano. La fattura {number} è bloccata e ha ancora il design con cui è stata inviata.",
+      "updateBodyOwn": "«{name}» è salvato e il design predefinito non cambia. La fattura {number} è bloccata e ha ancora il design con cui è stata inviata.",
+      "updateOnlyLooks": "Cambia solo l'aspetto. Testo, dati e totali restano gli stessi.",
+      "updateCustomerSees": "Il cliente vede il nuovo aspetto nella pagina condivisa e nel portale.",
+      "updateNoWayBack": "L'aspetto precedente non può essere ripristinato.",
+      "updateConfirm": "Aggiorna questa fattura",
+      "updateCancel": "Lascia come inviata",
+      "updated": "La fattura {number} ha ora il nuovo aspetto",
+      "updateFailed": "Impossibile aggiornare la fattura"
     }
   },
   "preview": {

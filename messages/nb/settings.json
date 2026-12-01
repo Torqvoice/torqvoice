@@ -2772,6 +2772,48 @@
         "styling_frame": "kant, ramme, skygge, hjørner, avrunding",
         "styling_orgNumberLabel": "orgnr, organisasjonsnummer, mva-nummer, foretaksregisteret, etikett"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Faktura {number}",
+        "quote": "Tilbud {number}",
+        "certificate": "Inspeksjonssertifikat {number}"
+      },
+      "locked": "Låst",
+      "design": "Design: {name}",
+      "back": {
+        "invoice": "Tilbake til fakturaen",
+        "quote": "Tilbake til tilbudet",
+        "certificate": "Tilbake til inspeksjonen"
+      },
+      "saveOwn": "Ikke standarddesignet. Lagre oppdaterer bare «{name}»",
+      "saveDefault": {
+        "invoice": "Lagre oppdaterer standarddesignet for fakturaer",
+        "quote": "Lagre oppdaterer standarddesignet for tilbud",
+        "certificate": "Lagre oppdaterer standarddesignet for sertifikater"
+      },
+      "saveDefaultLockedCertificate": "Lagre oppdaterer standarddesignet for nye sertifikater",
+      "saveReplace": {
+        "invoice": "Lagre gjør «{name}» til standarddesign for fakturaer",
+        "quote": "Lagre gjør «{name}» til standarddesign for tilbud",
+        "certificate": "Lagre gjør «{name}» til standarddesign for sertifikater"
+      },
+      "saveTemplate": {
+        "invoice": "Lagre tar vare på dette som et nytt design og gjør det til standard for fakturaer",
+        "quote": "Lagre tar vare på dette som et nytt design og gjør det til standard for tilbud",
+        "certificate": "Lagre tar vare på dette som et nytt design og gjør det til standard for sertifikater"
+      },
+      "keepsOwn": "Denne fakturaen beholder «{name}»",
+      "updateTitle": "Oppdatere denne fakturaen også?",
+      "updateBodyDefault": "Standarddesignet er lagret, og nye fakturaer bruker det. Faktura {number} er låst og har fortsatt designet den ble sendt med.",
+      "updateBodyOwn": "«{name}» er lagret, og standarddesignet er uendret. Faktura {number} er låst og har fortsatt designet den ble sendt med.",
+      "updateOnlyLooks": "Bare utseendet endres. Tekst, opplysninger og summer er de samme.",
+      "updateCustomerSees": "Kunden ser det nye utseendet på den delte siden og i portalen.",
+      "updateNoWayBack": "Det gamle utseendet kan ikke hentes tilbake.",
+      "updateConfirm": "Oppdater fakturaen",
+      "updateCancel": "Behold som sendt",
+      "updated": "Faktura {number} har nå det nye utseendet",
+      "updateFailed": "Kunne ikke oppdatere fakturaen"
     }
   },
   "preview": {

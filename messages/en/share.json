@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "This link works until {date}. After that, ask {workshop} for a new one.",
     "textNoName": "This link works until {date}. After that, ask the workshop for a new one."
+  },
+  "designBar": {
+    "open": "Open in designer",
+    "live": "Design changes show here as soon as you save.",
+    "customersDont": "Customers don't see this bar.",
+    "onlyWorkshop": "Only your workshop sees this.",
+    "invoice": {
+      "locked": "This invoice is locked",
+      "lockedBody": "Keeps the design it was sent with on {date}.",
+      "default": "This invoice follows your default design",
+      "own": "This invoice follows “{design}”"
+    },
+    "quote": {
+      "default": "This quote follows your default design"
+    },
+    "certificate": {
+      "locked": "This inspection certificate is locked",
+      "lockedBody": "Keeps the design it was completed with on {date}. Design changes apply to new certificates.",
+      "reopenedBody": "Keeps its design until the inspection is completed again.",
+      "default": "This inspection certificate follows your default design"
+    }
   }
 }
