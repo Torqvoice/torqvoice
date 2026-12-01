@@ -33,8 +33,11 @@ export interface DesignerRecord {
   customer: string | null
   /** It keeps the look it went out with, whatever Save does. */
   locked: boolean
-  /** The share page it came from; null sends "back" to settings as usual. */
-  backPath: string | null
+  /**
+   * Where "back" goes: its own page in the app. Never the share page, which is
+   * the customer's and whose only way on is into the designer again.
+   */
+  backPath: string
   /** The saved design it resolves to today, or null for the workshop default. */
   design: { id: string; name: string } | null
   /**

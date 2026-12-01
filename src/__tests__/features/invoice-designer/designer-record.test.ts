@@ -138,12 +138,12 @@ describe('which record opens', () => {
     })
   })
 
-  it('builds the way back itself, and has none for a document that is not shared', async () => {
+  it('goes back to the document in the app, never to the page the customer sees', async () => {
     expect((await loadDesignerRecord('invoice', 'rec-1', admin))?.backPath).toBe(
-      '/share/invoice/org-1/tok'
+      '/vehicles/veh-1/service/rec-1'
     )
-    assembleInvoicePrint.mockResolvedValue(assembly({ publicToken: null }))
-    expect((await loadDesignerRecord('invoice', 'rec-1', admin))?.backPath).toBeNull()
+    assembleInvoicePrint.mockResolvedValue(assembly({ vehicleId: null }))
+    expect((await loadDesignerRecord('invoice', 'rec-1', admin))?.backPath).toBe('/sales/rec-1')
   })
 
   it('sends nothing the sheet does not print', async () => {
@@ -316,7 +316,7 @@ describe('updating a locked invoice’s look', () => {
       update: null,
       design: null,
       number: 'CERT-1',
-      backPath: '/share/inspection/org-1/t',
+      backPath: '/inspections/insp-0001',
     })
   })
 })

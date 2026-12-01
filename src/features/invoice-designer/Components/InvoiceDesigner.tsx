@@ -241,12 +241,9 @@ export function InvoiceDesigner({
   // including a template just carried in from settings — and then shows the
   // saved layout, which reads as the design changing by itself. The browser
   // asks first, so losing the work is a choice rather than a surprise.
-  const leaving = useRef(false)
   useEffect(() => {
     if (!dirty.invoice && !dirty.quote && !dirty.certificate && !dirty.work_order) return
     const warn = (event: BeforeUnloadEvent) => {
-      // Already asked, and answered, in the designer's own words.
-      if (leaving.current) return
       event.preventDefault()
       // Chrome still wants the legacy channel to show the dialog.
       event.returnValue = ''
@@ -783,16 +780,9 @@ export function InvoiceDesigner({
       })
       if (!go) return
     }
-    if (record?.backPath) {
-      // A whole page load, because a share page is in the customer's language
-      // and this page's words must not follow it there.
-      leaving.current = true
-      window.location.assign(record.backPath)
-      return
-    }
-    router.push('/settings/templates')
+    router.push(record?.backPath ?? '/settings/templates')
   }
-  const backLabel = record?.backPath ? t(`record.back.${record.type}`) : t('backToSettings')
+  const backLabel = record ? t(`record.back.${record.type}`) : t('backToSettings')
 
   /**
    * A locked invoice keeps the look it went out with, so saving the design it
@@ -1058,7 +1048,7 @@ export function InvoiceDesigner({
           <div className="mb-7 flex items-center justify-between gap-4">
             <button
               type="button"
-              onClick={() => (record?.backPath ? void leave() : router.push('/settings/templates'))}
+              onClick={() => (record ? void leave() : router.push('/settings/templates'))}
               className="text-sm text-[#71767e] hover:text-[#1a1d21]"
             >
               ◂ {backLabel}
