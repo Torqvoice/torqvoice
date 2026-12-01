@@ -286,9 +286,6 @@ export async function loadDesignerRecord(
   return loadCertificate(id, options)
 }
 
-const backPath = (kind: string, organizationId: string, token: string | null | undefined) =>
-  token ? `/share/${kind}/${organizationId}/${encodeURIComponent(token)}` : null
-
 async function loadInvoice(
   id: string,
   { organizationId, isAdmin }: LoadOptions
@@ -335,7 +332,9 @@ async function loadInvoice(
     number: invoiceNumberOf(record),
     customer: data.customer?.name ?? data.vehicle?.customer?.name ?? null,
     locked,
-    backPath: backPath('invoice', organizationId, record.publicToken),
+    backPath: record.vehicleId
+      ? `/vehicles/${record.vehicleId}/service/${record.id}`
+      : `/sales/${record.id}`,
     design: design.id ? { id: design.id, name: design.name ?? '' } : null,
     // Not for a cancelled invoice, which stays as it went out, nor for one
     // whose own choice is not what it resolves to: handing that choice back
@@ -397,7 +396,7 @@ async function loadQuote(
     number: quoteNumberOf(quote),
     customer: quote.customer?.name ?? null,
     locked: false,
-    backPath: backPath('quote', organizationId, quote.publicToken),
+    backPath: `/quotes/${quote.id}`,
     design: null,
     update: null,
     content: {
@@ -439,7 +438,7 @@ async function loadCertificate(
     number: inspection.certificateNumber || inspection.id.slice(-8).toUpperCase(),
     customer: inspection.vehicle.customer?.name ?? null,
     locked: await certificateDesignFrozen(organizationId, inspection),
-    backPath: backPath('inspection', organizationId, inspection.publicToken),
+    backPath: `/inspections/${inspection.id}`,
     design: null,
     update: null,
     content: {

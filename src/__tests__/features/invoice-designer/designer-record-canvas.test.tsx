@@ -90,7 +90,7 @@ const record = (over: Partial<DesignerRecord> = {}): DesignerRecord => ({
   number: '2026-1099',
   customer: 'Nordvik Transport',
   locked: false,
-  backPath: '/share/invoice/org-1/tok',
+  backPath: '/vehicles/veh-1/service/rec-1',
   design: null,
   update: null,
   content: {
@@ -249,9 +249,17 @@ describe('what is on the canvas', () => {
     expect(actions.push).toHaveBeenCalledWith('/settings/templates')
   })
 
-  it('says where it goes back to', () => {
+  it('goes back to the invoice in the app', async () => {
     open(record())
-    expect(screen.getByRole('button', { name: /Back to invoice/ })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Back to invoice/ }))
+    expect(actions.push).toHaveBeenCalledWith('/vehicles/veh-1/service/rec-1')
+  })
+
+  it('goes back to it from the templates too', async () => {
+    open(record())
+    await userEvent.click(screen.getByRole('button', { name: /Templates/ }))
+    await userEvent.click(screen.getByRole('button', { name: /Back to invoice/ }))
+    expect(actions.push).toHaveBeenCalledWith('/vehicles/veh-1/service/rec-1')
   })
 })
 
