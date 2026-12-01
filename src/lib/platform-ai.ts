@@ -244,15 +244,36 @@ async function dayAndMonth(organizationId: string, now = new Date()) {
   }
 }
 
-/**
- * Less than this left of the day and no request fits: the smallest one
- * reserves its answer and the thinking before it.
- */
-const SMALLEST_REQUEST_TOKENS = 5_500
+/** The shortest answer any AI feature asks for: what a photo is read into. */
+const SMALLEST_ANSWER_TOKENS = 1_000
 
-/** Whether the next request would be refused, and by which of the two limits. */
+/**
+ * The least a request can reserve on a model: an empty prompt, and the answer
+ * with the thinking the model does before it. Less than this left and no
+ * request fits. The torqvoice.com admin shows workshops at their limit by the
+ * same numbers; change them there too.
+ */
+export function smallestRequest(
+  model: string,
+  answerTokens = SMALLEST_ANSWER_TOKENS
+): { inputTokens: number; outputTokens: number } {
+  return { inputTokens: OVERHEAD_TOKENS, outputTokens: outputTokensOf(model, answerTokens) }
+}
+
+/** The output cap a request is sent with, and reserved at. */
+function outputTokensOf(model: string, answerTokens: number): number {
+  const config = { provider: 'anthropic', apiKey: '', model }
+  return completionTuning(config, answerTokens).max_tokens ?? answerTokens
+}
+
+/**
+ * Which of the two limits leaves no room for even the smallest request with
+ * this answer, or null. Only what a screen says: whether a request is sent is
+ * decided when it is counted.
+ */
 export async function platformAiLimit(
-  organizationId: string
+  organizationId: string,
+  answerTokens = SMALLEST_ANSWER_TOKENS
 ): Promise<typeof PLATFORM_AI_DAILY | typeof PLATFORM_AI_PAUSED | null> {
   const account = await accountForDisplay()
   if (!account) return null
@@ -262,8 +283,10 @@ export async function platformAiLimit(
   ])
   if (tokensPerDay === null) return null
   const used = await aiUseSoFar(organizationId, day, month)
-  if (used.tokens + SMALLEST_REQUEST_TOKENS > tokensPerDay) return PLATFORM_AI_DAILY
-  if (used.costMicros + SMALLEST_REQUEST_TOKENS * account.inputPrice > account.ceilingMicros) {
+  const { inputTokens, outputTokens } = smallestRequest(account.model, answerTokens)
+  if (used.tokens + inputTokens + outputTokens > tokensPerDay) return PLATFORM_AI_DAILY
+  const cost = inputTokens * account.inputPrice + outputTokens * account.outputPrice
+  if (used.costMicros + cost > account.ceilingMicros) {
     return PLATFORM_AI_PAUSED
   }
   return null
@@ -419,7 +442,7 @@ async function startJob(organizationId: string, request: AiRequest): Promise<Job
   const reserved: AiReservation = {
     organizationId,
     ...(await dayAndMonth(organizationId)),
-    ...price(inputTokens, tuning.max_tokens ?? request.maxTokens),
+    ...price(inputTokens, outputTokensOf(account.model, request.maxTokens)),
   }
   const answer = await reserveAiUse(reserved, {
     tokensPerDay,
@@ -474,13 +497,30 @@ async function startJob(organizationId: string, request: AiRequest): Promise<Job
   }
 }
 
+/** What a socket error says when no connection was ever made. */
+const NEVER_CONNECTED = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED'])
+
+function neverConnected(error: unknown, depth = 0): boolean {
+  if (!(error instanceof Error) || depth > 4) return false
+  // Every address of a name tried and failed: only when each one did.
+  if (error instanceof AggregateError && error.errors.length > 0) {
+    return error.errors.every((each) => neverConnected(each, depth + 1))
+  }
+  const { code, syscall } = error as Error & { code?: unknown; syscall?: unknown }
+  if (NEVER_CONNECTED.has(String(code)) || syscall === 'connect') return true
+  return neverConnected(error.cause, depth + 1)
+}
+
 /**
- * Whether a request that never started answering cost nothing. A refusal and
- * a line that never connected do; one that timed out or was given up on may
- * have been answered all the same.
+ * Whether a request certainly cost nothing: the provider answered with a
+ * refusal, or was never reached. A line that dropped, a reply that could not
+ * be read, a timeout and a request given up on may all have been answered,
+ * and paid for, so they stay counted.
  */
 const refusedOutright = (error: unknown) =>
-  !isAbort(error) && !(error instanceof OpenAI.APIConnectionTimeoutError)
+  error instanceof OpenAI.APIConnectionError
+    ? !(error instanceof OpenAI.APIConnectionTimeoutError) && neverConnected(error.cause)
+    : error instanceof OpenAI.APIError && error.status !== undefined && error.status >= 400
 
 async function* metered(
   job: Job,
@@ -488,15 +528,14 @@ async function* metered(
   signal: AbortSignal | undefined
 ): AsyncGenerator<OpenAI.ChatCompletionChunk> {
   let usage: OpenAI.CompletionUsage | null = null
-  let started = false
   try {
     for await (const chunk of chunks) {
       if (chunk.usage) usage = chunk.usage
-      started = true
       yield chunk
     }
   } catch (error) {
-    throw await job.failed(error, !started && refusedOutright(error))
+    // It was accepted, so it is paid for, first word or none.
+    throw await job.failed(error, false)
   }
   // Only a reply that ran to its end says what it used. One the reader closed
   // half way is paid for too, and keeps the estimate.

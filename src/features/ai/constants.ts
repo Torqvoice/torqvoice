@@ -1,3 +1,6 @@
+/** Longest answer Ask AI asks for. Plenty for a summary, short enough to stay cheap. */
+export const ASK_AI_ANSWER_TOKENS = 1500
+
 export const AI_MESSAGE_TYPES = {
   SUMMARY: 'summary',
   COMMON_ISSUES: 'common_issues',

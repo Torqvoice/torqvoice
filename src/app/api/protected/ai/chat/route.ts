@@ -24,6 +24,7 @@ import {
   type AskAiStreamEvent,
   CHAT_HISTORY_TURNS,
 } from '@/features/ai/Schema/aiChatSchema'
+import { ASK_AI_ANSWER_TOKENS } from '@/features/ai/constants'
 import {
   type AskAiSubject,
   askAiSystemPrompt,
@@ -32,9 +33,6 @@ import {
 
 export const maxDuration = 120
 export const dynamic = 'force-dynamic'
-
-/** Longest answer we ask for. Plenty for a summary, short enough to stay cheap. */
-const ANSWER_TOKENS = 1500
 
 const EARLIER_TURNS_LEFT_OUT =
   'The earliest messages of this chat were left out for length. If a question depends on them, say that you can no longer see them and ask for what you need.'
@@ -165,25 +163,24 @@ export async function POST(request: NextRequest) {
   })
   // The oldest turns go first when a chat outgrows one request, and the model
   // is told, so it says so rather than guessing at what it no longer sees.
-  const fitted = client.fit([
-    { role: 'system', content: systemPrompt },
+  // Fitted again with that note in, which takes room of its own.
+  const chat = (system: string): OpenAI.ChatCompletionMessageParam[] => [
+    { role: 'system', content: system },
     ...history,
     { role: 'user', content: message },
-  ])
-  const apiMessages: OpenAI.ChatCompletionMessageParam[] =
-    fitted.dropped === 0
-      ? fitted.messages
-      : [
-          { role: 'system', content: `${systemPrompt}\n\n${EARLIER_TURNS_LEFT_OUT}` },
-          ...fitted.messages.slice(1),
-        ]
+  ]
+  let fitted = client.fit(chat(systemPrompt))
+  if (fitted.dropped > 0) {
+    fitted = client.fit(chat(`${systemPrompt}\n\n${EARLIER_TURNS_LEFT_OUT}`))
+  }
+  const apiMessages = fitted.messages
 
   // Fetched now: the stream below can fail after this request has returned.
   const describeAiError = await aiErrorDescriber()
   let stream: AsyncIterable<OpenAI.ChatCompletionChunk>
   try {
     stream = await client.stream(
-      { messages: apiMessages, maxTokens: ANSWER_TOKENS, temperature: 0.4 },
+      { messages: apiMessages, maxTokens: ASK_AI_ANSWER_TOKENS, temperature: 0.4 },
       { signal: request.signal }
     )
   } catch (err) {

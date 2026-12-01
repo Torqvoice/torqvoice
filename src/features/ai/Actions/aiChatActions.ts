@@ -2,6 +2,7 @@
 
 import { usesIncludedAi } from '@/features/integrations/Lib/ai'
 import { platformAiLimit } from '@/lib/platform-ai'
+import { ASK_AI_ANSWER_TOKENS } from '../constants'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { db } from '@/lib/db'
@@ -86,7 +87,9 @@ export async function deleteAskAiChat(chatId: string) {
 export async function getIncludedAiLimit() {
   return withAuth(
     async ({ organizationId }) =>
-      (await usesIncludedAi(organizationId)) ? platformAiLimit(organizationId) : null,
+      (await usesIncludedAi(organizationId))
+        ? platformAiLimit(organizationId, ASK_AI_ANSWER_TOKENS)
+        : null,
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.AI_ASSISTANT },

@@ -152,8 +152,12 @@ const { isAiConfigured, configuredAiProvider, usesIncludedAi, aiSetup } = await 
 )
 const { configuredDictation, speechSetup } = await import('@/features/integrations/Lib/speech')
 const { sealCredentials } = await import('@/features/integrations/Lib/vault')
-const { platformAiIncludedInEnterprise, platformAiLimit, resetPlatformAiCacheForTests } =
-  await import('@/lib/platform-ai')
+const {
+  platformAiIncludedInEnterprise,
+  platformAiLimit,
+  resetPlatformAiCacheForTests,
+  smallestRequest,
+} = await import('@/lib/platform-ai')
 
 // ─── Anthropic ──────────────────────────────────────────────────────────────
 
@@ -713,6 +717,62 @@ describe('when the provider refuses', () => {
     expect([...months.values()]).toEqual([0])
   })
 
+  const broken = (code: string, syscall: string) =>
+    new TypeError('fetch failed', { cause: Object.assign(new Error(code), { code, syscall }) })
+  const allAddresses = (...errors: Error[]) =>
+    new TypeError('fetch failed', { cause: new AggregateError(errors.map((e) => e.cause)) })
+
+  it.each<[string, () => Error, boolean]>([
+    ['the name is not found', () => broken('ENOTFOUND', 'getaddrinfo'), true],
+    ['the connection is refused', () => broken('ECONNREFUSED', 'connect'), true],
+    [
+      'no address can be reached',
+      () => allAddresses(broken('ECONNREFUSED', 'connect'), broken('ENETUNREACH', 'connect')),
+      true,
+    ],
+    ['the line drops', () => broken('ECONNRESET', 'read'), false],
+    ['the other end closes it', () => broken('UND_ERR_SOCKET', ''), false],
+    [
+      'one address dropped the line',
+      () => allAddresses(broken('ECONNREFUSED', 'connect'), broken('ECONNRESET', 'read')),
+      false,
+    ],
+    ['it times out', () => new Error('The operation timed out'), false],
+    ['nobody can say what went wrong', () => new TypeError('fetch failed'), false],
+  ])('when %s, gives back only what certainly cost nothing', async (_what, failure, free) => {
+    answer = () => Promise.reject(failure())
+    await expect(ask()).rejects.toMatchObject({ kind: 'platformBusy' })
+    expect(today()?.requests).toBe(free ? 0 : 1)
+    expect(today()?.output).toBe(free ? 0 : reservations[0].outputTokens)
+    expect(sent).toHaveLength(1)
+  })
+
+  it('keeps a request whose answer could not be read', async () => {
+    const body = { 'content-type': 'application/json' }
+    const unreadable: (() => Response)[] = [
+      () => new Response('{"choices": [', { headers: body }),
+      () =>
+        new Response(
+          new ReadableStream({
+            start: (out) => out.error(Object.assign(new Error('read'), { code: 'ECONNRESET' })),
+          }),
+          { headers: body }
+        ),
+    ]
+    for (const [n, response] of unreadable.entries()) {
+      answer = response
+      await expect(ask()).rejects.toMatchObject({ kind: 'platformBusy' })
+      expect(today()?.requests).toBe(n + 1)
+    }
+  })
+
+  it('keeps it when the second try drops after the first was refused', async () => {
+    answer = () =>
+      sent.length === 1 ? refusal(529, 'Overloaded') : Promise.reject(broken('ECONNRESET', 'read'))
+    await expect(ask()).rejects.toMatchObject({ kind: 'platformBusy' })
+    expect(today()?.requests).toBe(1)
+  })
+
   it('tries once more when it is overloaded, and counts the request once', async () => {
     answer = () => (sent.length === 1 ? refusal(529, 'Overloaded') : reply())
     await ask()
@@ -806,6 +866,62 @@ describe('at the daily limit', () => {
     await expect(ask()).rejects.toMatchObject({ feature: 'platformAiDaily' })
     vi.setSystemTime(new Date('2026-12-02T00:00:01Z'))
     await expect(ask()).resolves.toBeTruthy()
+  })
+})
+
+describe('the smallest request', () => {
+  it.each([
+    ['claude-haiku-5-5', 5000],
+    ['claude-sonnet-5-5', 5000],
+    ['claude-opus-5-5', 5000],
+    ['claude-opus-4-7', 5000],
+    ['claude-haiku-4-5', 1000],
+    ['claude-haiku-4-5-20251001', 1000],
+    ['claude-sonnet-4-6', 1000],
+    ['claude-3-5-sonnet-20241022', 1000],
+  ])('on %s is an empty prompt and an answer capped at %i', (model, outputTokens) => {
+    expect(smallestRequest(model)).toEqual({ inputTokens: 600, outputTokens })
+  })
+
+  const used = (tokens: number) => {
+    const day = new Date().toISOString().slice(0, 10)
+    days.set(`${ORG}:${day}`, { requests: 1, input: tokens, output: 0, cost: 0 })
+  }
+  const spent = (micros: number) => months.set(new Date().toISOString().slice(0, 7), micros)
+
+  it.each([
+    ['claude-haiku-5-5', 5600],
+    ['claude-haiku-4-5', 1600],
+  ])('is all %s needs left of the day', async (model, needed) => {
+    systemSettings['platformAi.model'] = model
+    systemSettings['platformAi.tokensPerDay'] = '100000'
+    used(100_000 - needed)
+    expect(await platformAiLimit(ORG)).toBeNull()
+    used(100_001 - needed)
+    expect(await platformAiLimit(ORG)).toBe('platformAiDaily')
+  })
+
+  it('costs its answer at the price of answers', async () => {
+    systemSettings['platformAi.monthlyCeilingUsd'] = '1'
+    // 600 at 0.1 and 5,000 at 0.5.
+    spent(1_000_000 - 2_560)
+    expect(await platformAiLimit(ORG)).toBeNull()
+    spent(1_000_001 - 2_560)
+    expect(await platformAiLimit(ORG)).toBe('platformAiPaused')
+  })
+
+  it('never closes Ask AI to a question that fits', async () => {
+    systemSettings['platformAi.model'] = 'claude-haiku-4-5'
+    systemSettings['platformAi.tokensPerDay'] = '100000'
+    // A one-word question, and Ask AI's own answer of 1,500.
+    await ask('Hi')
+    const needed = reservations[0].inputTokens + reservations[0].outputTokens
+    used(100_000 - needed)
+    expect(await platformAiLimit(ORG, 1500)).toBeNull()
+    await expect(ask('Hi')).resolves.toBeTruthy()
+    // And it is closed once not even the smallest of its own would.
+    used(100_001 - 2_100)
+    expect(await platformAiLimit(ORG, 1500)).toBe('platformAiDaily')
   })
 })
 
@@ -919,11 +1035,30 @@ describe('a streamed answer', () => {
     expect(today()?.output).toBe(reservations[0].outputTokens)
   })
 
-  it('is given back when the provider fails before the first word', async () => {
-    answer = () =>
-      streamed(`event: error\ndata: ${JSON.stringify({ error: { message: 'Overloaded' } })}\n\n`)
-    await expect(stream().then(read)).rejects.toMatchObject({ kind: 'platformBusy' })
-    expect(today()).toEqual({ requests: 0, input: 0, output: 0, cost: 0 })
+  it('stays counted when it dies before its first word, since it was accepted', async () => {
+    const deaths: (() => Response)[] = [
+      () =>
+        streamed(
+          new ReadableStream({
+            start: (out) => out.error(Object.assign(new Error('read'), { code: 'ECONNRESET' })),
+          })
+        ),
+      () =>
+        streamed(`event: error\ndata: ${JSON.stringify({ error: { message: 'Overloaded' } })}\n\n`),
+      () => streamed('data: {"choices": [\n\n'),
+    ]
+    for (const [n, death] of deaths.entries()) {
+      answer = death
+      await expect(stream().then(read)).rejects.toMatchObject({ kind: 'platformBusy' })
+      expect(today()?.requests).toBe(n + 1)
+    }
+    expect(today()?.output).toBe(reservations.reduce((sum, r) => sum + r.outputTokens, 0))
+  })
+
+  it('is given back when it was refused instead of started', async () => {
+    answer = () => refusal(400, 'no')
+    await expect(stream()).rejects.toMatchObject({ kind: 'unexpected' })
+    expect(today()?.requests).toBe(0)
   })
 
   it('stays counted when the provider fails in the middle of the answer', async () => {
