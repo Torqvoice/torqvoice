@@ -49,6 +49,10 @@
     "dailyBody": "Den starter igjen ved midnatt. Koble til din egen AI-leverandør for å fortsette nå.",
     "pausedTitle": "AI er satt på pause inntil videre",
     "pausedBody": "Koble til din egen AI-leverandør for å fortsette.",
-    "connect": "Koble til en leverandør"
+    "connect": "Koble til en leverandør",
+    "chatTooBig": "Denne samtalen trenger mer enn det som er igjen av dagens AI. Start en ny samtale, eller koble til din egen AI-leverandør.",
+    "questionTooBig": "Dette spørsmålet trenger mer enn det som er igjen av dagens AI. Still et kortere spørsmål, eller koble til din egen AI-leverandør.",
+    "chatTooBigPaused": "Denne samtalen trenger mer enn det som er igjen av den inkluderte AI-en inntil videre. Start en ny samtale, eller koble til din egen AI-leverandør.",
+    "questionTooBigPaused": "Dette spørsmålet trenger mer enn det som er igjen av den inkluderte AI-en inntil videre. Still et kortere spørsmål, eller koble til din egen AI-leverandør."
   }
 }

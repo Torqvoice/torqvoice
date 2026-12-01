@@ -49,6 +49,10 @@
     "dailyBody": "Elle reprend à minuit. Connectez votre propre fournisseur d'IA pour continuer dès maintenant.",
     "pausedTitle": "L'IA est en pause pour le moment",
     "pausedBody": "Connectez votre propre fournisseur d'IA pour continuer.",
-    "connect": "Connecter un fournisseur"
+    "connect": "Connecter un fournisseur",
+    "chatTooBig": "Cette conversation demande plus que ce qu'il reste de l'IA d'aujourd'hui. Commencez une nouvelle conversation ou connectez votre propre fournisseur d'IA.",
+    "questionTooBig": "Cette question demande plus que ce qu'il reste de l'IA d'aujourd'hui. Posez une question plus courte ou connectez votre propre fournisseur d'IA.",
+    "chatTooBigPaused": "Cette conversation demande plus que ce qu'il reste de l'IA incluse pour le moment. Commencez une nouvelle conversation ou connectez votre propre fournisseur d'IA.",
+    "questionTooBigPaused": "Cette question demande plus que ce qu'il reste de l'IA incluse pour le moment. Posez une question plus courte ou connectez votre propre fournisseur d'IA."
   }
 }

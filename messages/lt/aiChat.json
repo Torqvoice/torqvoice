@@ -49,6 +49,10 @@
     "dailyBody": "Vėl veiks nuo vidurnakčio. Prijunkite savo DI paslaugų teikėją, kad galėtumėte tęsti dabar.",
     "pausedTitle": "DI laikinai pristabdytas",
     "pausedBody": "Prijunkite savo DI paslaugų teikėją, kad galėtumėte tęsti.",
-    "connect": "Prijungti teikėją"
+    "connect": "Prijungti teikėją",
+    "chatTooBig": "Šiam pokalbiui reikia daugiau, nei liko šiandienos DI. Pradėkite naują pokalbį arba prijunkite savo DI paslaugų teikėją.",
+    "questionTooBig": "Šiam klausimui reikia daugiau, nei liko šiandienos DI. Užduokite trumpesnį klausimą arba prijunkite savo DI paslaugų teikėją.",
+    "chatTooBigPaused": "Šiam pokalbiui reikia daugiau, nei šiuo metu liko į planą įtraukto DI. Pradėkite naują pokalbį arba prijunkite savo DI paslaugų teikėją.",
+    "questionTooBigPaused": "Šiam klausimui reikia daugiau, nei šiuo metu liko į planą įtraukto DI. Užduokite trumpesnį klausimą arba prijunkite savo DI paslaugų teikėją."
   }
 }

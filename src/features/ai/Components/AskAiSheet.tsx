@@ -65,6 +65,17 @@ function limitOf(feature: unknown): 'daily' | 'paused' | null {
   return null
 }
 
+interface TooMuch {
+  limit: 'daily' | 'paused'
+  /** Nothing was asked in this chat before, so a new one would not be smaller. */
+  newChat: boolean
+}
+
+function tooMuchKey({ limit, newChat }: TooMuch) {
+  if (limit === 'daily') return newChat ? 'limit.questionTooBig' : 'limit.chatTooBig'
+  return newChat ? 'limit.questionTooBigPaused' : 'limit.chatTooBigPaused'
+}
+
 interface Bubble extends ChatMessage {
   /** An answer that never arrived; shown in the assistant's place, not saved. */
   failed?: boolean
@@ -97,6 +108,8 @@ export function AskAiSheet({
   const included = useIncludedAi()
   /** Which limit of the included AI is reached, so the box says so instead of failing. */
   const [limit, setLimit] = useState<'daily' | 'paused' | null>(null)
+  /** The last question did not fit in what is left, though a smaller one would. */
+  const [tooMuch, setTooMuch] = useState<TooMuch | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -115,21 +128,32 @@ export function AskAiSheet({
     return () => window.clearTimeout(id)
   }, [open, refreshChats])
 
-  // Asked again each time the sheet opens: yesterday's answer is no answer
-  // after midnight. Not knowing is no reason to stop a question.
-  useEffect(() => {
-    if (!open || !included) return
-    let active = true
+  /**
+   * Which limit leaves no room for any question, asked afresh. Not knowing is
+   * no reason to stop one: the server decides again when it is asked.
+   */
+  const readLimit = useCallback(async () => {
+    const result = await getIncludedAiLimit().catch(() => null)
+    return result?.success ? limitOf(result.data) : null
+  }, [])
+
+  // A refusal belongs to the chat it was made in, and to the moment: on
+  // opening the sheet, another record, another chat or a new one, what was
+  // said is taken away and asked again. A slower, older answer is dropped.
+  const limitCheck = useRef(0)
+  const refreshLimit = useCallback(() => {
+    const check = ++limitCheck.current
     setLimit(null)
-    getIncludedAiLimit()
-      .catch(() => null)
-      .then((result) => {
-        if (active && result?.success) setLimit(limitOf(result.data))
-      })
-    return () => {
-      active = false
-    }
-  }, [open, included])
+    setTooMuch(null)
+    if (!included) return
+    readLimit().then((reached) => {
+      if (check === limitCheck.current) setLimit(reached)
+    })
+  }, [included, readLimit])
+
+  useEffect(() => {
+    if (open) refreshLimit()
+  }, [open, subjectKey, refreshLimit])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -146,6 +170,7 @@ export function AskAiSheet({
     setChatId(null)
     setMessages([])
     setInput('')
+    refreshLimit()
     textareaRef.current?.focus()
   }
 
@@ -155,6 +180,7 @@ export function AskAiSheet({
     if (result.success && result.data) {
       setChatId(id)
       setMessages(result.data)
+      refreshLimit()
     }
   }
 
@@ -183,6 +209,7 @@ export function AskAiSheet({
       { role: 'assistant', content: '' },
     ])
     setInput('')
+    setTooMuch(null)
     setStreaming(true)
     const controller = new AbortController()
     abortRef.current = controller
@@ -211,10 +238,20 @@ export function AskAiSheet({
         } | null
         const reached = limitOf(data?.gated?.feature)
         if (reached) {
-          // The question goes back into the box, for when there is AI again.
+          // Refused is not used up: a long chat may not fit where a new one
+          // would. Only when nothing fits is the box closed.
+          const check = ++limitCheck.current
+          const nothingFits = await readLimit()
+          if (controller.signal.aborted || check !== limitCheck.current) {
+            patchAnswer((b) => ({ ...b, content: b.content || t('stopped'), failed: true }))
+            return
+          }
+          // The question goes back into the box, to be asked another way or
+          // when there is AI again.
           setMessages((prev) => prev.slice(0, -2))
           setInput(question)
-          setLimit(reached)
+          if (nothingFits) setLimit(nothingFits)
+          else setTooMuch({ limit: reached, newChat: chatId === null })
           return
         }
         fail(data?.error || t('error'))
@@ -347,7 +384,7 @@ export function AskAiSheet({
         </SheetHeader>
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-4">
-          {messages.length === 0 ? (
+          {messages.length === 0 && !tooMuch ? (
             <div className="flex h-full flex-col items-center justify-center gap-5">
               <div className="rounded-full bg-primary/10 p-3">
                 <Sparkles className="h-7 w-7 text-primary" />
@@ -435,6 +472,16 @@ export function AskAiSheet({
                   )}
                 </div>
               ))}
+              {tooMuch && (
+                <div className="flex gap-2.5" role="status">
+                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <Sparkles className="h-3 w-3 text-primary" />
+                  </div>
+                  <p className="min-w-0 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+                    {t(tooMuchKey(tooMuch))}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

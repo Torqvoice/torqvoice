@@ -49,6 +49,10 @@
     "dailyBody": "Ela volta à meia-noite. Conecte seu próprio provedor de IA para continuar agora.",
     "pausedTitle": "A IA está pausada por enquanto",
     "pausedBody": "Conecte seu próprio provedor de IA para continuar.",
-    "connect": "Conectar um provedor"
+    "connect": "Conectar um provedor",
+    "chatTooBig": "Esta conversa precisa de mais do que resta da IA de hoje. Comece uma nova conversa ou conecte seu próprio provedor de IA.",
+    "questionTooBig": "Esta pergunta precisa de mais do que resta da IA de hoje. Faça uma pergunta mais curta ou conecte seu próprio provedor de IA.",
+    "chatTooBigPaused": "Esta conversa precisa de mais do que resta da IA incluída por enquanto. Comece uma nova conversa ou conecte seu próprio provedor de IA.",
+    "questionTooBigPaused": "Esta pergunta precisa de mais do que resta da IA incluída por enquanto. Faça uma pergunta mais curta ou conecte seu próprio provedor de IA."
   }
 }

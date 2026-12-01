@@ -49,6 +49,10 @@
     "dailyBody": "Gece yarısı yenilenir. Şimdi devam etmek için kendi yapay zekâ sağlayıcınızı bağlayın.",
     "pausedTitle": "Yapay zekâ şimdilik duraklatıldı",
     "pausedBody": "Devam etmek için kendi yapay zekâ sağlayıcınızı bağlayın.",
-    "connect": "Sağlayıcı bağla"
+    "connect": "Sağlayıcı bağla",
+    "chatTooBig": "Bu sohbet, bugünden kalan yapay zekâ hakkından fazlasını gerektiriyor. Yeni bir sohbet başlatın veya kendi yapay zekâ sağlayıcınızı bağlayın.",
+    "questionTooBig": "Bu soru, bugünden kalan yapay zekâ hakkından fazlasını gerektiriyor. Daha kısa bir soru sorun veya kendi yapay zekâ sağlayıcınızı bağlayın.",
+    "chatTooBigPaused": "Bu sohbet, plana dahil yapay zekâdan şimdilik kalandan fazlasını gerektiriyor. Yeni bir sohbet başlatın veya kendi yapay zekâ sağlayıcınızı bağlayın.",
+    "questionTooBigPaused": "Bu soru, plana dahil yapay zekâdan şimdilik kalandan fazlasını gerektiriyor. Daha kısa bir soru sorun veya kendi yapay zekâ sağlayıcınızı bağlayın."
   }
 }

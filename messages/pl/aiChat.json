@@ -49,6 +49,10 @@
     "dailyBody": "Odnowi się o północy. Podłącz własnego dostawcę AI, aby kontynuować teraz.",
     "pausedTitle": "AI jest na razie wstrzymane",
     "pausedBody": "Podłącz własnego dostawcę AI, aby kontynuować.",
-    "connect": "Podłącz dostawcę"
+    "connect": "Podłącz dostawcę",
+    "chatTooBig": "Ten czat wymaga więcej, niż zostało z dzisiejszego limitu AI. Rozpocznij nowy czat lub podłącz własnego dostawcę AI.",
+    "questionTooBig": "To pytanie wymaga więcej, niż zostało z dzisiejszego limitu AI. Zadaj krótsze pytanie lub podłącz własnego dostawcę AI.",
+    "chatTooBigPaused": "Ten czat wymaga więcej, niż na razie zostało z AI w cenie planu. Rozpocznij nowy czat lub podłącz własnego dostawcę AI.",
+    "questionTooBigPaused": "To pytanie wymaga więcej, niż na razie zostało z AI w cenie planu. Zadaj krótsze pytanie lub podłącz własnego dostawcę AI."
   }
 }

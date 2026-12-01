@@ -49,6 +49,10 @@
     "dailyBody": "Om middernacht begint het opnieuw. Koppel uw eigen AI-aanbieder om nu door te gaan.",
     "pausedTitle": "AI is voorlopig gepauzeerd",
     "pausedBody": "Koppel uw eigen AI-aanbieder om door te gaan.",
-    "connect": "Aanbieder koppelen"
+    "connect": "Aanbieder koppelen",
+    "chatTooBig": "Deze chat heeft meer nodig dan er vandaag nog aan AI over is. Begin een nieuwe chat of koppel uw eigen AI-aanbieder.",
+    "questionTooBig": "Deze vraag heeft meer nodig dan er vandaag nog aan AI over is. Stel een kortere vraag of koppel uw eigen AI-aanbieder.",
+    "chatTooBigPaused": "Deze chat heeft meer nodig dan er voorlopig van de inbegrepen AI over is. Begin een nieuwe chat of koppel uw eigen AI-aanbieder.",
+    "questionTooBigPaused": "Deze vraag heeft meer nodig dan er voorlopig van de inbegrepen AI over is. Stel een kortere vraag of koppel uw eigen AI-aanbieder."
   }
 }

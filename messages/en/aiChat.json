@@ -49,6 +49,10 @@
     "dailyBody": "It starts again at midnight. Connect your own AI provider to keep going now.",
     "pausedTitle": "AI is paused for now",
     "pausedBody": "Connect your own AI provider to keep going.",
-    "connect": "Connect a provider"
+    "connect": "Connect a provider",
+    "chatTooBig": "This chat needs more than is left of today's AI. Start a new chat, or connect your own AI provider.",
+    "questionTooBig": "This question needs more than is left of today's AI. Ask a shorter question, or connect your own AI provider.",
+    "chatTooBigPaused": "This chat needs more than is left of the included AI for now. Start a new chat, or connect your own AI provider.",
+    "questionTooBigPaused": "This question needs more than is left of the included AI for now. Ask a shorter question, or connect your own AI provider."
   }
 }

@@ -5,7 +5,7 @@
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const getIncludedAiLimit = vi.fn()
 
@@ -13,8 +13,20 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/features/ai/Actions/aiChatActions', () => ({
-  listAskAiChats: async () => ({ success: true, data: [] }),
-  loadAskAiChat: vi.fn(),
+  listAskAiChats: async () => ({
+    success: true,
+    data: [
+      { id: 'long', title: 'A long chat', updatedAt: new Date('2026-12-01T09:00:00Z') },
+      { id: 'short', title: 'A short chat', updatedAt: new Date('2026-12-01T08:00:00Z') },
+    ],
+  }),
+  loadAskAiChat: async (id: string) => ({
+    success: true,
+    data: [
+      { role: 'user', content: `asked in ${id}` },
+      { role: 'assistant', content: `answered in ${id}` },
+    ],
+  }),
   deleteAskAiChat: vi.fn(),
   getIncludedAiLimit: () => getIncludedAiLimit(),
 }))
@@ -112,24 +124,161 @@ describe('Ask AI', () => {
     expect(screen.queryByText(/midnight/)).not.toBeInTheDocument()
   })
 
-  it('hands back the question that reached the limit', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () =>
-        Response.json({ error: 'no', gated: { feature: 'platformAiDaily' } }, { status: 403 })
+  describe('refused a question', () => {
+    const QUESTION = 'When were the brakes done?'
+    const CHAT_TOO_BIG =
+      "This chat needs more than is left of today's AI. Start a new chat, or connect your own AI provider."
+    const QUESTION_TOO_BIG =
+      "This question needs more than is left of today's AI. Ask a shorter question, or connect your own AI provider."
+    const box = () => screen.getByPlaceholderText('Ask a question...')
+    const says = (data: string | null) => ({ success: true, data })
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () =>
+          Response.json({ error: 'no', gated: { feature: refusedAs } }, { status: 403 })
+        )
       )
-    )
-    await openSheet()
-    const box = screen.getByPlaceholderText('Ask a question...')
-    fireEvent.change(box, { target: { value: 'When were the brakes done?' } })
-    await act(async () => {
-      fireEvent.keyDown(box, { key: 'Enter' })
+      refusedAs = 'platformAiDaily'
     })
-    expect(await screen.findByText("Today's AI is used up")).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Ask a question...')).toHaveValue(
-      'When were the brakes done?'
-    )
-    vi.unstubAllGlobals()
+    afterEach(() => vi.unstubAllGlobals())
+    let refusedAs = 'platformAiDaily'
+
+    async function askIt() {
+      fireEvent.change(box(), { target: { value: QUESTION } })
+      await act(async () => {
+        fireEvent.keyDown(box(), { key: 'Enter' })
+      })
+      await waitFor(() => expect(box()).toHaveValue(QUESTION))
+    }
+    async function openChat(title: string) {
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Previous chats' }), { key: 'Enter' })
+      const item = await screen.findByRole('menuitem', { name: new RegExp(title) })
+      await act(async () => {
+        fireEvent.click(item)
+      })
+      await screen.findByText(/answered in/)
+    }
+
+    it('closes the box and hands the question back when the day is really used up', async () => {
+      await openSheet()
+      getIncludedAiLimit.mockResolvedValue(says('platformAiDaily'))
+      await askIt()
+      expect(await screen.findByText("Today's AI is used up")).toBeInTheDocument()
+      expect(box()).toBeDisabled()
+      expect(screen.queryByText(QUESTION_TOO_BIG)).not.toBeInTheDocument()
+    })
+
+    it('keeps the box open when only this chat is too long, and says to start a new one', async () => {
+      await openSheet()
+      await openChat('A long chat')
+      await askIt()
+      expect(await screen.findByText(CHAT_TOO_BIG)).toBeInTheDocument()
+      expect(box()).not.toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Send' })).not.toBeDisabled()
+      expect(screen.queryByText("Today's AI is used up")).not.toBeInTheDocument()
+      // What was said before is still there; the question is in the box, not twice.
+      expect(screen.getByText('answered in long')).toBeInTheDocument()
+      expect(screen.getAllByText(QUESTION)).toHaveLength(1)
+    })
+
+    it('says to ask a shorter question when the chat is already new', async () => {
+      await openSheet()
+      await askIt()
+      expect(await screen.findByText(QUESTION_TOO_BIG)).toBeInTheDocument()
+      expect(box()).not.toBeDisabled()
+    })
+
+    it('does not speak of today when the ceiling refused it', async () => {
+      refusedAs = 'platformAiPaused'
+      await openSheet()
+      await askIt()
+      expect(await screen.findByText(/left of the included AI for now/)).toBeInTheDocument()
+      expect(screen.queryByText(/today/)).not.toBeInTheDocument()
+      expect(box()).not.toBeDisabled()
+    })
+
+    it.each<[string, () => Promise<unknown>]>([
+      ['cannot be reached', () => Promise.reject(new Error('offline'))],
+      ['is refused', async () => ({ success: false, error: 'no' })],
+    ])('is not closed when the second look %s', async (_what, second) => {
+      await openSheet()
+      getIncludedAiLimit.mockImplementation(second)
+      await askIt()
+      expect(await screen.findByText(QUESTION_TOO_BIG)).toBeInTheDocument()
+      expect(box()).not.toBeDisabled()
+    })
+
+    it('is forgotten by a new chat, which looks again', async () => {
+      await openSheet()
+      await openChat('A long chat')
+      await askIt()
+      await screen.findByText(CHAT_TOO_BIG)
+      const looked = getIncludedAiLimit.mock.calls.length
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+      })
+      expect(screen.queryByText(CHAT_TOO_BIG)).not.toBeInTheDocument()
+      expect(getIncludedAiLimit.mock.calls.length).toBe(looked + 1)
+      expect(screen.getByText('Summarize the service history')).toBeInTheDocument()
+    })
+
+    it('opens a closed box in a new chat once there is AI again', async () => {
+      await openSheet()
+      getIncludedAiLimit.mockResolvedValueOnce(says('platformAiDaily'))
+      await askIt()
+      await waitFor(() => expect(box()).toBeDisabled())
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+      })
+      expect(box()).not.toBeDisabled()
+      expect(screen.queryByText("Today's AI is used up")).not.toBeInTheDocument()
+    })
+
+    it('is forgotten by another chat', async () => {
+      await openSheet()
+      await openChat('A long chat')
+      await askIt()
+      await screen.findByText(CHAT_TOO_BIG)
+      await openChat('A short chat')
+      expect(await screen.findByText('answered in short')).toBeInTheDocument()
+      expect(screen.queryByText(CHAT_TOO_BIG)).not.toBeInTheDocument()
+    })
+
+    it('is forgotten by another record', async () => {
+      const { rerender } = render(inWorkshop(sheet))
+      fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
+      await screen.findByPlaceholderText('Ask a question...')
+      await askIt()
+      await screen.findByText(QUESTION_TOO_BIG)
+
+      rerender(
+        inWorkshop(<AskAiSheet subject={{ type: 'vehicle', id: 'v2' }} title="2019 Volvo V70" />)
+      )
+      await waitFor(() => expect(screen.queryByText(QUESTION_TOO_BIG)).not.toBeInTheDocument())
+      expect(box()).not.toBeDisabled()
+    })
+
+    it('does not reach into a new chat started while it was looking', async () => {
+      await openSheet()
+      let answer: (value: unknown) => void = () => undefined
+      getIncludedAiLimit.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+      fireEvent.change(box(), { target: { value: QUESTION } })
+      await act(async () => {
+        fireEvent.keyDown(box(), { key: 'Enter' })
+      })
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+      })
+      await act(async () => answer(says('platformAiDaily')))
+
+      expect(box()).not.toBeDisabled()
+      expect(box()).toHaveValue('')
+      expect(screen.queryByText("Today's AI is used up")).not.toBeInTheDocument()
+    })
   })
 
   it('asks again each time it is opened, since a day goes by', async () => {

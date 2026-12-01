@@ -49,6 +49,10 @@
     "dailyBody": "Um Mitternacht geht es weiter. Verbinden Sie Ihren eigenen KI-Anbieter, um sie jetzt weiter zu nutzen.",
     "pausedTitle": "Die KI ist vorerst pausiert",
     "pausedBody": "Verbinden Sie Ihren eigenen KI-Anbieter, um sie weiter zu nutzen.",
-    "connect": "Anbieter verbinden"
+    "connect": "Anbieter verbinden",
+    "chatTooBig": "Dieser Chat braucht mehr, als heute noch an KI übrig ist. Beginnen Sie einen neuen Chat oder verbinden Sie Ihren eigenen KI-Anbieter.",
+    "questionTooBig": "Diese Frage braucht mehr, als heute noch an KI übrig ist. Stellen Sie eine kürzere Frage oder verbinden Sie Ihren eigenen KI-Anbieter.",
+    "chatTooBigPaused": "Dieser Chat braucht mehr, als von der enthaltenen KI vorerst übrig ist. Beginnen Sie einen neuen Chat oder verbinden Sie Ihren eigenen KI-Anbieter.",
+    "questionTooBigPaused": "Diese Frage braucht mehr, als von der enthaltenen KI vorerst übrig ist. Stellen Sie eine kürzere Frage oder verbinden Sie Ihren eigenen KI-Anbieter."
   }
 }
