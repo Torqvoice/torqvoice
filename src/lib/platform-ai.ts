@@ -227,12 +227,23 @@ async function tokensPerDayFor(organizationId: string, account: Account): Promis
 }
 
 /**
+ * Whether this workshop could be given the included AI without its plan
+ * changing: switched on in the admin, say, or its own provider disconnected.
+ */
+export async function platformAiPossible(organizationId: string): Promise<boolean> {
+  return isCloudInstance() && !isDemoMode && (await hasPaidEnterprise(organizationId))
+}
+
+/**
  * Whether this workshop gets the included AI, as long as it has no provider of
  * its own; that half of the question is `ownAiProvider`'s.
  */
-export async function platformAiOffered(organizationId: string): Promise<boolean> {
+export async function platformAiOffered(
+  organizationId: string,
+  { fresh = false }: { fresh?: boolean } = {}
+): Promise<boolean> {
   if (!isCloudInstance() || isDemoMode) return false
-  const account = await accountForDisplay()
+  const account = await (fresh ? readAccount() : accountForDisplay())
   return account !== null && (await tokensPerDayFor(organizationId, account)) !== null
 }
 

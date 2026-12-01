@@ -42,7 +42,9 @@
     "commonIssues": "Included AI, run by Anthropic. The make, model and year are sent there. Check the answers.",
     "document": "Included AI, run by Anthropic. The photo is sent there. Check what it filled in.",
     "partPhoto": "Included AI, run by Anthropic. The photos of this part are sent there. Check what it filled in.",
-    "importMapping": "Included AI, run by Anthropic. The column names and a few values from each are sent there. Check the result."
+    "importMapping": "Included AI, run by Anthropic. The column names and a few values from each are sent there. Check the result.",
+    "changedTitle": "AI included in your plan",
+    "changed": "AI here now runs on the AI included in your plan. Read what is sent, then try again."
   },
   "limit": {
     "dailyTitle": "Today's AI is used up",

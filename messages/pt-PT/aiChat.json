@@ -42,7 +42,9 @@
     "commonIssues": "IA incluída, fornecida pela Anthropic. A marca, o modelo e o ano são enviados para lá. Confirme as respostas.",
     "document": "IA incluída, fornecida pela Anthropic. A fotografia é enviada para lá. Confirme o que foi preenchido.",
     "partPhoto": "IA incluída, fornecida pela Anthropic. As fotografias desta peça são enviadas para lá. Confirme o que foi preenchido.",
-    "importMapping": "IA incluída, fornecida pela Anthropic. Os nomes das colunas e alguns valores de cada uma são enviados para lá. Confirme o resultado."
+    "importMapping": "IA incluída, fornecida pela Anthropic. Os nomes das colunas e alguns valores de cada uma são enviados para lá. Confirme o resultado.",
+    "changedTitle": "IA incluída no seu plano",
+    "changed": "A IA usa agora aqui a IA incluída no seu plano. Leia o que é enviado e tente novamente."
   },
   "limit": {
     "dailyTitle": "A IA de hoje esgotou-se",

@@ -42,7 +42,9 @@
     "commonIssues": "Inbegrepen AI, geleverd door Anthropic. Het merk, model en bouwjaar worden daarheen gestuurd. Controleer de antwoorden.",
     "document": "Inbegrepen AI, geleverd door Anthropic. De foto wordt daarheen gestuurd. Controleer wat er is ingevuld.",
     "partPhoto": "Inbegrepen AI, geleverd door Anthropic. De foto's van dit onderdeel worden daarheen gestuurd. Controleer wat er is ingevuld.",
-    "importMapping": "Inbegrepen AI, geleverd door Anthropic. De kolomnamen en een paar waarden uit elke kolom worden daarheen gestuurd. Controleer het resultaat."
+    "importMapping": "Inbegrepen AI, geleverd door Anthropic. De kolomnamen en een paar waarden uit elke kolom worden daarheen gestuurd. Controleer het resultaat.",
+    "changedTitle": "AI inbegrepen in uw abonnement",
+    "changed": "AI gebruikt hier nu de AI die in uw abonnement is inbegrepen. Lees wat er wordt verstuurd en probeer het opnieuw."
   },
   "limit": {
     "dailyTitle": "De AI van vandaag is op",

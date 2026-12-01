@@ -19,7 +19,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
-import { IncludedAiNotice } from '@/features/ai/Components/IncludedAi'
+import { IncludedAiNotice, useAiSurface } from '@/features/ai/Components/IncludedAi'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -130,6 +130,11 @@ export function ImportWizard({
   const [result, setResult] = useState<CommitResult | null>(null)
   const [undone, setUndone] = useState(false)
 
+  const aiSurface = useAiSurface(step === 'mapping' && analysis?.aiAvailable === true)
+  // An answer about one file must not be put on the next.
+  const currentToken = useRef<string | null>(null)
+  currentToken.current = analysis?.token ?? null
+
   const reset = useCallback(() => {
     setStep('upload')
     setEntity(initialEntity)
@@ -236,8 +241,10 @@ export function ImportWizard({
   const suggestWithAi = async () => {
     if (!analysis) return
     setBusy(true)
-    const res = await suggestMappingWithAi(analysis.token)
+    const { token } = analysis
+    const res = await suggestMappingWithAi(token, aiSurface.included)
     setBusy(false)
+    if (currentToken.current !== token) return
     if (handleGated(res)) return
     if (!res.success || !res.data) {
       toast.error(res.error || t('errors.aiFailed'))
@@ -557,7 +564,12 @@ export function ImportWizard({
               </div>
               <div className="flex gap-2">
                 {analysis.aiAvailable && (
-                  <Button variant="outline" size="sm" onClick={suggestWithAi} disabled={busy}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={suggestWithAi}
+                    disabled={busy || !aiSurface.ready}
+                  >
                     {busy ? (
                       <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
                     ) : (

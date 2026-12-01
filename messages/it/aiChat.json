@@ -42,7 +42,9 @@
     "commonIssues": "IA inclusa, fornita da Anthropic. Marca, modello e anno vengono inviati ad Anthropic. Controllare le risposte.",
     "document": "IA inclusa, fornita da Anthropic. La foto viene inviata ad Anthropic. Controllare i campi compilati.",
     "partPhoto": "IA inclusa, fornita da Anthropic. Le foto di questo ricambio vengono inviate ad Anthropic. Controllare i campi compilati.",
-    "importMapping": "IA inclusa, fornita da Anthropic. I nomi delle colonne e alcuni valori di ciascuna vengono inviati ad Anthropic. Controllare il risultato."
+    "importMapping": "IA inclusa, fornita da Anthropic. I nomi delle colonne e alcuni valori di ciascuna vengono inviati ad Anthropic. Controllare il risultato.",
+    "changedTitle": "IA inclusa nel piano",
+    "changed": "Qui ora viene usata l'IA inclusa nel piano. Leggere che cosa viene inviato, poi riprovare."
   },
   "limit": {
     "dailyTitle": "L'IA di oggi è esaurita",

@@ -40,9 +40,16 @@ import {
   type IncludedAiUse,
 } from '@/features/ai/Components/IncludedAi'
 
-const inWorkshop = (children: ReactNode, { included = true, type = 'automotive' } = {}) => (
+const status = vi.fn()
+
+const inWorkshop = (
+  children: ReactNode,
+  { included = true, possible = true, type = 'automotive', workshop = 'org' } = {}
+) => (
   <ServiceTypeProvider serviceType={type}>
-    <IncludedAiProvider included={included}>{children}</IncludedAiProvider>
+    <IncludedAiProvider workshop={workshop} possible={possible} included={included} status={status}>
+      {children}
+    </IncludedAiProvider>
   </ServiceTypeProvider>
 )
 
@@ -51,14 +58,24 @@ const DISCLAIMER = /Answers are generated from the records/
 const NOTICE =
   "Included AI, run by Anthropic. Your question and this vehicle's details are sent there. Check the answers."
 
+const ready = () =>
+  waitFor(() => expect(screen.getByText('Summarize the service history')).not.toBeDisabled())
+
+/** The sheet, opened in a tab whose layout said the same as the server says now. */
 async function openSheet(options?: Parameters<typeof inWorkshop>[1]) {
+  if (options?.included === false) {
+    status.mockResolvedValue({ success: true, data: { included: false } })
+  }
   render(inWorkshop(sheet, options))
   fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
   await screen.findByPlaceholderText('Ask a question...')
+  await waitFor(() => expect(status).toHaveBeenCalled())
+  await act(async () => undefined)
 }
 
 beforeEach(() => {
   getIncludedAiLimit.mockReset().mockResolvedValue({ success: true, data: null })
+  status.mockReset().mockResolvedValue({ success: true, data: { included: true } })
   useUpgradeGate.setState({ isOpen: false, gate: null })
 })
 
@@ -252,6 +269,7 @@ describe('Ask AI', () => {
       const { rerender } = render(inWorkshop(sheet))
       fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
       await screen.findByPlaceholderText('Ask a question...')
+      await ready()
       await askIt()
       await screen.findByText(QUESTION_TOO_BIG)
 
@@ -297,6 +315,187 @@ describe('Ask AI', () => {
     getIncludedAiLimit.mockRejectedValue(new Error('offline'))
     await openSheet()
     expect(screen.getByPlaceholderText('Ask a question...')).not.toBeDisabled()
+  })
+})
+
+describe('a tab kept open while something changed', () => {
+  const box = () => screen.getByPlaceholderText('Ask a question...')
+  const says = (included: boolean) => ({ success: true, data: { included } })
+  const open = () => fireEvent.click(screen.getByRole('button', { name: 'Ask AI' }))
+
+  it('shows the notice once the AI in the plan was switched on', async () => {
+    render(inWorkshop(sheet, { included: false }))
+    open()
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument()
+  })
+
+  it('drops the notice once the workshop connected its own provider', async () => {
+    status.mockResolvedValue(says(false))
+    render(inWorkshop(sheet))
+    open()
+    expect(await screen.findByText(DISCLAIMER)).toBeInTheDocument()
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+  })
+
+  it('asks again each time it is opened', async () => {
+    status.mockResolvedValueOnce(says(false))
+    render(inWorkshop(sheet, { included: false }))
+    open()
+    await screen.findByText(DISCLAIMER)
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    open()
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument()
+  })
+
+  it('sends nothing before it knows, and says what it knew', async () => {
+    let answer: (value: unknown) => void = () => undefined
+    status.mockImplementation(() => new Promise((resolve) => (answer = resolve)))
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(''))
+    vi.stubGlobal('fetch', fetchMock)
+    render(inWorkshop(sheet, { included: false }))
+    open()
+    await screen.findByPlaceholderText('Ask a question...')
+    fireEvent.change(box(), { target: { value: 'Brakes?' } })
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: 'Enter' })
+    })
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    await act(async () => answer(says(true)))
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: 'Enter' })
+    })
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toMatchObject({ includedAi: true })
+    vi.unstubAllGlobals()
+  })
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['the server cannot be reached', () => Promise.reject(new Error('offline'))],
+    ['the answer is a refusal', async () => ({ success: false, error: 'no' })],
+    ['an older build is asked', async () => undefined],
+  ])('shows the notice when %s', async (_what, failing) => {
+    status.mockImplementation(failing)
+    render(inWorkshop(sheet, { included: false }))
+    open()
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument()
+    await ready()
+  })
+
+  it('does not wait for an answer that never comes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    status.mockImplementation(() => new Promise(() => undefined))
+    render(inWorkshop(sheet, { included: false }))
+    open()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_100)
+    })
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+    await ready()
+    vi.useRealTimers()
+  })
+
+  it('never asks where the AI in the plan cannot be', async () => {
+    render(inWorkshop(sheet, { included: false, possible: false }))
+    open()
+    expect(await screen.findByText(DISCLAIMER)).toBeInTheDocument()
+    await ready()
+    expect(status).not.toHaveBeenCalled()
+    expect(getIncludedAiLimit).not.toHaveBeenCalled()
+  })
+
+  it('shows the notice and keeps the question when the server refuses it unsaid', async () => {
+    status.mockResolvedValue(says(false))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ error: 'no', gated: { feature: 'platformAiNotice' } }, { status: 403 })
+      )
+    )
+    render(inWorkshop(sheet, { included: false }))
+    open()
+    await ready()
+    fireEvent.change(box(), { target: { value: 'Brakes?' } })
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: 'Enter' })
+    })
+    expect(await screen.findByText(/Read what is sent, then try again/)).toBeInTheDocument()
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+    expect(box()).toHaveValue('Brakes?')
+    expect(box()).not.toBeDisabled()
+    vi.unstubAllGlobals()
+  })
+
+  it('learns it from any other button that is refused', async () => {
+    render(
+      inWorkshop(
+        <>
+          <IncludedAiNotice use="document" />
+          <UpgradeGateDialog />
+        </>,
+        { included: false }
+      )
+    )
+    act(() => {
+      handleGated({ gated: { feature: 'platformAiNotice' } })
+    })
+    expect(screen.getByText(/The photo is sent/)).toBeInTheDocument()
+    expect(await screen.findByText('AI included in your plan')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('starts over from the layout in another workshop', async () => {
+    status.mockResolvedValue(says(false))
+    const { rerender } = render(inWorkshop(<IncludedAiNotice use="document" />))
+    rerender(inWorkshop(<IncludedAiNotice use="document" />, { workshop: 'other' }))
+    expect(screen.getByText(/The photo is sent/)).toBeInTheDocument()
+  })
+})
+
+describe('an answer that comes back late', () => {
+  const box = () => screen.getByPlaceholderText('Ask a question...')
+
+  it('about the limit does not close the box after a good answer', async () => {
+    let late: (value: unknown) => void = () => undefined
+    getIncludedAiLimit.mockImplementationOnce(() => new Promise((resolve) => (late = resolve)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('{"t":"delta","d":"In May."}\n{"t":"chat","id":"c1"}\n{"t":"done"}\n')
+      )
+    )
+    await openSheet()
+    const looked = getIncludedAiLimit.mock.calls.length
+    fireEvent.change(box(), { target: { value: 'Brakes?' } })
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: 'Enter' })
+    })
+    expect(await screen.findByText('In May.')).toBeInTheDocument()
+    await act(async () => late({ success: true, data: 'platformAiDaily' }))
+
+    expect(box()).not.toBeDisabled()
+    expect(screen.queryByText("Today's AI is used up")).not.toBeInTheDocument()
+    // Asked again now that the answer is in.
+    expect(getIncludedAiLimit.mock.calls.length).toBe(looked + 1)
+    vi.unstubAllGlobals()
+  })
+
+  it('closes the box when the answer used up the day', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"t":"delta","d":"In May."}\n{"t":"done"}\n'))
+    )
+    await openSheet()
+    getIncludedAiLimit.mockResolvedValue({ success: true, data: 'platformAiDaily' })
+    fireEvent.change(box(), { target: { value: 'Brakes?' } })
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: 'Enter' })
+    })
+    expect(await screen.findByText("Today's AI is used up")).toBeInTheDocument()
+    expect(screen.getByText('In May.')).toBeInTheDocument()
+    vi.unstubAllGlobals()
   })
 })
 

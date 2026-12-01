@@ -37,7 +37,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import type { AskAiSubject } from '../Lib/askAiContext'
-import { IncludedAiNotice, useIncludedAi } from './IncludedAi'
+import { AI_NOTICE_NEEDED_EVENT, PLATFORM_AI_NOTICE } from '../constants'
+import { IncludedAiNotice, useAiSurface } from './IncludedAi'
 import type { AskAiStreamEvent } from '../Schema/aiChatSchema'
 import {
   type ChatMessage,
@@ -71,7 +72,9 @@ interface TooMuch {
   newChat: boolean
 }
 
-function tooMuchKey({ limit, newChat }: TooMuch) {
+function tooMuchKey(tooMuch: TooMuch | 'notice') {
+  if (tooMuch === 'notice') return 'included.changed'
+  const { limit, newChat } = tooMuch
   if (limit === 'daily') return newChat ? 'limit.questionTooBig' : 'limit.chatTooBig'
   return newChat ? 'limit.questionTooBigPaused' : 'limit.chatTooBigPaused'
 }
@@ -105,11 +108,16 @@ export function AskAiSheet({
   const [streaming, setStreaming] = useState(false)
   const [chatId, setChatId] = useState<string | null>(null)
   const [chats, setChats] = useState<ChatSummary[]>([])
-  const included = useIncludedAi()
+  const { included, ready } = useAiSurface(open)
   /** Which limit of the included AI is reached, so the box says so instead of failing. */
   const [limit, setLimit] = useState<'daily' | 'paused' | null>(null)
-  /** The last question did not fit in what is left, though a smaller one would. */
-  const [tooMuch, setTooMuch] = useState<TooMuch | null>(null)
+  /**
+   * The last question did not fit in what is left, though a smaller one would;
+   * or the AI in the plan is used here since, which had to be said first.
+   */
+  const [tooMuch, setTooMuch] = useState<TooMuch | 'notice' | null>(null)
+  /** Raised by whatever makes a chat still loading the wrong one to show. */
+  const chatLoad = useRef(0)
   const abortRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -137,23 +145,42 @@ export function AskAiSheet({
     return result?.success ? limitOf(result.data) : null
   }, [])
 
-  // A refusal belongs to the chat it was made in, and to the moment: on
-  // opening the sheet, another record, another chat or a new one, what was
-  // said is taken away and asked again. A slower, older answer is dropped.
   const limitCheck = useRef(0)
-  const refreshLimit = useCallback(() => {
+  /** A question is out: what is reserved for it would look like a limit. */
+  const asking = useRef(false)
+  const live = useRef({ included, open })
+  live.current = { included, open }
+
+  // A slower, older answer is dropped. While a question is out nothing is
+  // asked; it is when the answer is in.
+  const recheckLimit = useCallback(() => {
     const check = ++limitCheck.current
-    setLimit(null)
-    setTooMuch(null)
-    if (!included) return
+    if (asking.current || !live.current.open) return
+    if (!live.current.included) {
+      setLimit(null)
+      return
+    }
     readLimit().then((reached) => {
       if (check === limitCheck.current) setLimit(reached)
     })
-  }, [included, readLimit])
+  }, [readLimit])
+
+  // A refusal belongs to the chat it was made in, and to the moment: on
+  // opening the sheet, another record, another chat or a new one, what was
+  // said is taken away.
+  const forgetRefusal = useCallback(() => {
+    limitCheck.current += 1
+    setLimit(null)
+    setTooMuch(null)
+  }, [])
 
   useEffect(() => {
-    if (open) refreshLimit()
-  }, [open, subjectKey, refreshLimit])
+    if (open) forgetRefusal()
+  }, [open, subjectKey, forgetRefusal])
+
+  useEffect(() => {
+    if (open && ready) recheckLimit()
+  }, [open, subjectKey, ready, included, recheckLimit])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -167,20 +194,26 @@ export function AskAiSheet({
 
   const startNewChat = () => {
     abortRef.current?.abort()
+    chatLoad.current += 1
     setChatId(null)
     setMessages([])
     setInput('')
-    refreshLimit()
+    forgetRefusal()
+    recheckLimit()
     textareaRef.current?.focus()
   }
 
   const openChat = async (id: string) => {
     if (id === chatId || streaming) return
+    const load = ++chatLoad.current
     const result = await loadAskAiChat(id, subject)
+    // Another chat, a new one or a question came first.
+    if (load !== chatLoad.current) return
     if (result.success && result.data) {
       setChatId(id)
       setMessages(result.data)
-      refreshLimit()
+      forgetRefusal()
+      recheckLimit()
     }
   }
 
@@ -201,7 +234,7 @@ export function AskAiSheet({
 
   const send = async (text: string) => {
     const question = text.trim()
-    if (!question || streaming || limit) return
+    if (!question || streaming || limit || !ready) return
 
     setMessages((prev) => [
       ...prev,
@@ -211,6 +244,10 @@ export function AskAiSheet({
     setInput('')
     setTooMuch(null)
     setStreaming(true)
+    asking.current = true
+    limitCheck.current += 1
+    chatLoad.current += 1
+    let refused = false
     const controller = new AbortController()
     abortRef.current = controller
 
@@ -228,7 +265,7 @@ export function AskAiSheet({
       const res = await fetch('/api/protected/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject, chatId, message: question }),
+        body: JSON.stringify({ subject, chatId, message: question, includedAi: included }),
         signal: controller.signal,
       })
       if (!res.ok || !res.body) {
@@ -236,8 +273,17 @@ export function AskAiSheet({
           error?: string
           gated?: { feature?: string }
         } | null
+        if (data?.gated?.feature === PLATFORM_AI_NOTICE && !controller.signal.aborted) {
+          // Nothing was sent. The notice appears, and the question waits.
+          window.dispatchEvent(new Event(AI_NOTICE_NEEDED_EVENT))
+          setMessages((prev) => prev.slice(0, -2))
+          setInput(question)
+          setTooMuch('notice')
+          return
+        }
         const reached = limitOf(data?.gated?.feature)
         if (reached) {
+          refused = true
           // Refused is not used up: a long chat may not fit where a new one
           // would. Only when nothing fits is the box closed.
           const check = ++limitCheck.current
@@ -285,7 +331,7 @@ export function AskAiSheet({
           }
         }
       }
-      if (savedTo) {
+      if (savedTo && !controller.signal.aborted) {
         if (savedTo !== chatId) setChatId(savedTo)
         refreshChats()
       }
@@ -299,6 +345,8 @@ export function AskAiSheet({
     } finally {
       if (abortRef.current === controller) abortRef.current = null
       setStreaming(false)
+      asking.current = false
+      if (!refused) recheckLimit()
       textareaRef.current?.focus()
     }
   }
@@ -395,8 +443,11 @@ export function AskAiSheet({
                     key={key}
                     type="button"
                     onClick={() => send(t(key))}
-                    disabled={limit !== null}
-                    className="disabled:pointer-events-none disabled:opacity-50 rounded-lg border bg-card px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                    disabled={limit !== null || !ready}
+                    className={cn(
+                      'disabled:pointer-events-none rounded-lg border bg-card px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                      limit && 'opacity-50'
+                    )}
                   >
                     {t(key)}
                   </button>
@@ -529,7 +580,7 @@ export function AskAiSheet({
                 size="icon"
                 className="shrink-0"
                 onClick={() => send(input)}
-                disabled={!input.trim() || limit !== null}
+                disabled={!input.trim() || limit !== null || !ready}
                 aria-label={t('send')}
               >
                 <Send className="h-4 w-4" />

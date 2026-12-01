@@ -63,7 +63,7 @@ import {
 } from '@/features/ai/Actions/aiActions'
 import { AI_MESSAGE_TYPES } from '@/features/ai/constants'
 import { AskAiSheet } from '@/features/ai/Components/AskAiSheet'
-import { IncludedAiNotice } from '@/features/ai/Components/IncludedAi'
+import { IncludedAiNotice, useAiSurface } from '@/features/ai/Components/IncludedAi'
 import { handleGated } from '@/components/upgrade-gate'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import {
@@ -352,6 +352,7 @@ export function VehicleDetailClassic({
   const [aiSummaryLoading, setAiSummaryLoading] = useState(false)
   const [commonIssuesLoading, setCommonIssuesLoading] = useState(false)
   const [activeAiPanel, setActiveAiPanel] = useState<'summary' | 'issues' | null>(null)
+  const aiSurface = useAiSurface(activeAiPanel !== null)
 
   const storedSummary = vehicle.aiMessages.find((m) => m.type === AI_MESSAGE_TYPES.SUMMARY)
   const storedCommonIssues = vehicle.aiMessages.find(
@@ -500,7 +501,7 @@ export function VehicleDetailClassic({
   const handleAiSummary = async () => {
     setAiSummaryLoading(true)
     try {
-      const result = await aiSummarizeVehicleHistory(vehicle.id)
+      const result = await aiSummarizeVehicleHistory(vehicle.id, aiSurface.included)
       if (result.success && result.data) {
         toast.success(t('aiSummaryGenerated'))
         router.refresh()
@@ -518,7 +519,7 @@ export function VehicleDetailClassic({
     setActiveAiPanel('issues')
     setCommonIssuesLoading(true)
     try {
-      const result = await aiGetCommonIssues(vehicle.id)
+      const result = await aiGetCommonIssues(vehicle.id, aiSurface.included)
       if (result.success && result.data) {
         router.refresh()
       } else if (!handleGated(result)) {
@@ -962,7 +963,7 @@ export function VehicleDetailClassic({
                 size="sm"
                 className="h-7 gap-1.5 text-xs"
                 onClick={handleAiSummary}
-                disabled={aiSummaryLoading}
+                disabled={aiSummaryLoading || !aiSurface.ready}
               >
                 {aiSummaryLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1124,7 +1125,7 @@ export function VehicleDetailClassic({
                 size="sm"
                 className="h-7 gap-1.5 text-xs"
                 onClick={handleCommonIssues}
-                disabled={commonIssuesLoading}
+                disabled={commonIssuesLoading || !aiSurface.ready}
               >
                 {commonIssuesLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

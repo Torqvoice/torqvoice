@@ -42,7 +42,9 @@
     "commonIssues": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Marka, model ve yıl oraya gönderilir. Yanıtları kontrol edin.",
     "document": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Fotoğraf oraya gönderilir. Doldurulan alanları kontrol edin.",
     "partPhoto": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Bu parçanın fotoğrafları oraya gönderilir. Doldurulan alanları kontrol edin.",
-    "importMapping": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Sütun adları ve her sütundan birkaç değer oraya gönderilir. Sonucu kontrol edin."
+    "importMapping": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Sütun adları ve her sütundan birkaç değer oraya gönderilir. Sonucu kontrol edin.",
+    "changedTitle": "Planınıza dahil yapay zekâ",
+    "changed": "Burada artık planınıza dahil yapay zekâ kullanılıyor. Nelerin gönderildiğini okuyun, ardından tekrar deneyin."
   },
   "limit": {
     "dailyTitle": "Bugünkü yapay zekâ hakkı doldu",

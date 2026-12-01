@@ -6,9 +6,11 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getLocale } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { generateServiceDescription, summarizeServiceHistory, getCommonIssues } from '@/lib/ai'
+// The last argument of each: whether the notice of the AI in the plan was on
+// screen. Left out by a tab that never knew of it, which is then refused.
 import { AI_MESSAGE_TYPES } from '@/features/ai/constants'
 
-export async function aiGenerateServiceNotes(serviceRecordId: string) {
+export async function aiGenerateServiceNotes(serviceRecordId: string, includedAi?: boolean) {
   return withAuth(
     async ({ organizationId }) => {
       const locale = (await getLocale()) as Locale
@@ -38,7 +40,8 @@ export async function aiGenerateServiceNotes(serviceRecordId: string) {
             hours: l.hours,
           })),
         },
-        locale
+        locale,
+        includedAi === true
       )
     },
     {
@@ -57,7 +60,7 @@ async function upsertAiMessage(vehicleId: string, type: string, content: string)
   })
 }
 
-export async function aiSummarizeVehicleHistory(vehicleId: string) {
+export async function aiSummarizeVehicleHistory(vehicleId: string, includedAi?: boolean) {
   return withAuth(
     async ({ organizationId }) => {
       const locale = (await getLocale()) as Locale
@@ -94,7 +97,8 @@ export async function aiSummarizeVehicleHistory(vehicleId: string) {
         organizationId,
         vehicle,
         vehicle.serviceRecords,
-        locale
+        locale,
+        includedAi === true
       )
 
       await upsertAiMessage(vehicle.id, AI_MESSAGE_TYPES.SUMMARY, summary)
@@ -107,7 +111,7 @@ export async function aiSummarizeVehicleHistory(vehicleId: string) {
   )
 }
 
-export async function aiGetCommonIssues(vehicleId: string) {
+export async function aiGetCommonIssues(vehicleId: string, includedAi?: boolean) {
   return withAuth(
     async ({ organizationId }) => {
       const locale = (await getLocale()) as Locale
@@ -118,7 +122,7 @@ export async function aiGetCommonIssues(vehicleId: string) {
 
       if (!vehicle) throw new Error('Vehicle not found')
 
-      const issues = await getCommonIssues(organizationId, vehicle, locale)
+      const issues = await getCommonIssues(organizationId, vehicle, locale, includedAi === true)
 
       await upsertAiMessage(vehicle.id, AI_MESSAGE_TYPES.COMMON_ISSUES, issues)
 

@@ -75,6 +75,7 @@ describe('a long Ask AI chat', () => {
           subject: { type: 'vehicle', id: 'v1' },
           chatId: 'chat',
           message: question,
+          includedAi: true,
         }),
       })
     )

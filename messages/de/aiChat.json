@@ -42,7 +42,9 @@
     "commonIssues": "Enthaltene KI, betrieben von Anthropic. Marke, Modell und Baujahr werden dorthin gesendet. Prüfen Sie die Antworten.",
     "document": "Enthaltene KI, betrieben von Anthropic. Das Foto wird dorthin gesendet. Prüfen Sie die ausgefüllten Felder.",
     "partPhoto": "Enthaltene KI, betrieben von Anthropic. Die Fotos dieses Teils werden dorthin gesendet. Prüfen Sie die ausgefüllten Felder.",
-    "importMapping": "Enthaltene KI, betrieben von Anthropic. Die Spaltennamen und je einige Werte werden dorthin gesendet. Prüfen Sie das Ergebnis."
+    "importMapping": "Enthaltene KI, betrieben von Anthropic. Die Spaltennamen und je einige Werte werden dorthin gesendet. Prüfen Sie das Ergebnis.",
+    "changedTitle": "KI in Ihrem Tarif enthalten",
+    "changed": "Die KI läuft hier jetzt über die in Ihrem Tarif enthaltene KI. Lesen Sie, was gesendet wird, und versuchen Sie es dann noch einmal."
   },
   "limit": {
     "dailyTitle": "Die KI für heute ist aufgebraucht",

@@ -42,7 +42,9 @@
     "commonIssues": "Inkludert AI, drevet av Anthropic. Merke, modell og årsmodell sendes dit. Sjekk svarene.",
     "document": "Inkludert AI, drevet av Anthropic. Bildet sendes dit. Sjekk det som ble fylt ut.",
     "partPhoto": "Inkludert AI, drevet av Anthropic. Bildene av delen sendes dit. Sjekk det som ble fylt ut.",
-    "importMapping": "Inkludert AI, drevet av Anthropic. Kolonnenavnene og noen verdier fra hver kolonne sendes dit. Sjekk resultatet."
+    "importMapping": "Inkludert AI, drevet av Anthropic. Kolonnenavnene og noen verdier fra hver kolonne sendes dit. Sjekk resultatet.",
+    "changedTitle": "AI inkludert i planen din",
+    "changed": "AI her kjører nå på den inkluderte AI-en i planen din. Les hva som sendes, og prøv igjen."
   },
   "limit": {
     "dailyTitle": "Dagens AI er brukt opp",

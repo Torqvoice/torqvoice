@@ -5,7 +5,8 @@ import OpenAI from 'openai'
 import { type AiClient, type AiConfig, completionTuning, createClient } from '@/lib/ai-client'
 import { isAccountLimitError } from '@/lib/ai-error'
 import { aiErrorDescriber } from '@/lib/ai-error-message'
-import { requireFeature } from '@/lib/features'
+import { PLATFORM_AI_NOTICE } from '@/features/ai/constants'
+import { FeatureGatedError, requireFeature } from '@/lib/features'
 import { platformAiClient } from '@/lib/platform-ai'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -46,8 +47,13 @@ function ownClient(config: AiConfig): AiClient {
  * says so; it is never quietly replaced, because what is sent would then go to
  * a company the workshop did not choose. Only a workshop with none may get the
  * AI included in its plan (lib/platform-ai).
+ *
+ * `noticeShown` is whether the screen that asks had said that the AI in the
+ * plan is used and what is sent where. A tab is kept open for days, so one that
+ * did not know is refused, not answered: it shows the notice and asks again.
+ * It changes nothing for a workshop with its own provider.
  */
-export async function aiClient(organizationId: string): Promise<AiClient> {
+export async function aiClient(organizationId: string, noticeShown = false): Promise<AiClient> {
   await requireFeature(organizationId, 'ai')
 
   const setup = await aiSetup(organizationId)
@@ -63,6 +69,12 @@ export async function aiClient(organizationId: string): Promise<AiClient> {
   if (await ownAiProvider(organizationId)) throw new Error(NOT_CONNECTED)
   const included = await platformAiClient(organizationId)
   if (!included) throw new Error(NOT_CONNECTED)
+  if (!noticeShown) {
+    throw new FeatureGatedError(
+      PLATFORM_AI_NOTICE,
+      'This workshop now uses the AI included in its plan, run by Anthropic. Reload the page and try again.'
+    )
+  }
   return included
 }
 
@@ -86,9 +98,10 @@ function languageInstruction(locale: Locale): string {
 async function chatCompletion(
   organizationId: string,
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  noticeShown: boolean
 ): Promise<string> {
-  const client = await aiClient(organizationId)
+  const client = await aiClient(organizationId, noticeShown)
 
   try {
     const response = await client.complete({
@@ -112,9 +125,10 @@ export async function visionCompletion(
   organizationId: string,
   systemPrompt: string,
   userText: string,
-  imageUrls: string | string[]
+  imageUrls: string | string[],
+  noticeShown = false
 ): Promise<string> {
-  const client = await aiClient(organizationId)
+  const client = await aiClient(organizationId, noticeShown)
 
   const urls = Array.isArray(imageUrls) ? imageUrls : [imageUrls]
   const content: Array<
@@ -158,7 +172,8 @@ export interface ServiceContext {
 export async function generateServiceDescription(
   organizationId: string,
   context: ServiceContext,
-  locale: Locale = 'en'
+  locale: Locale = 'en',
+  noticeShown = false
 ): Promise<string> {
   const systemPrompt = `You are a professional automotive service writer. Generate a clear, professional service description for a customer-facing invoice. Be concise but thorough. Do not include pricing. Write in plain text, no markdown.${languageInstruction(locale)}`
 
@@ -188,7 +203,7 @@ ${laborStr}
 
 Write a professional service description and diagnostic notes for the invoice.`
 
-  return chatCompletion(organizationId, systemPrompt, userPrompt)
+  return chatCompletion(organizationId, systemPrompt, userPrompt, noticeShown)
 }
 
 export interface ServiceHistoryRecord {
@@ -205,7 +220,8 @@ export async function summarizeServiceHistory(
   organizationId: string,
   vehicle: { make: string; model: string; year: number; licensePlate?: string | null },
   records: ServiceHistoryRecord[],
-  locale: Locale = 'en'
+  locale: Locale = 'en',
+  noticeShown = false
 ): Promise<string> {
   const systemPrompt = `You are an automotive service advisor. Summarize a vehicle's complete service history as structured JSON.
 
@@ -230,13 +246,14 @@ ${recordsStr || 'No service records found.'}
 
 Return JSON only.`
 
-  return chatCompletion(organizationId, systemPrompt, userPrompt)
+  return chatCompletion(organizationId, systemPrompt, userPrompt, noticeShown)
 }
 
 export async function getCommonIssues(
   organizationId: string,
   vehicle: { make: string; model: string; year: number },
-  locale: Locale = 'en'
+  locale: Locale = 'en',
+  noticeShown = false
 ): Promise<string> {
   const systemPrompt = `You are an expert automotive technician. Return a JSON array of exactly 5 critical known issues for the requested vehicle, sorted by severity and cost (highest first). Only serious, well-documented problems.
 
@@ -247,7 +264,7 @@ severity is 1-5 based on how widely reported the issue is (5 = extremely common/
 
   const userPrompt = `What are the 5 most critical and common issues with the ${vehicleName(vehicle)}? Return JSON only.`
 
-  return chatCompletion(organizationId, systemPrompt, userPrompt)
+  return chatCompletion(organizationId, systemPrompt, userPrompt, noticeShown)
 }
 
 /**

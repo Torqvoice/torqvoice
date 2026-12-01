@@ -93,7 +93,10 @@ function validTsn(value: string): string | undefined {
 
 const FUEL_TYPES = ['gasoline', 'diesel', 'electric', 'hybrid', 'two-stroke', 'other']
 
-export async function aiAnalyzeVehicleDocument(imageDataUris: string | string[]) {
+export async function aiAnalyzeVehicleDocument(
+  imageDataUris: string | string[],
+  includedAi?: boolean
+) {
   return withAuth(
     async ({ organizationId }) => {
       const locale = (await getLocale()) as Locale
@@ -145,7 +148,13 @@ Leave "make", "model", "vin", "licensePlate" and the owner details in their orig
           ? `Read these ${imageCount} images of a vehicle registration document and extract the vehicle and keeper details.`
           : 'Read this vehicle registration document and extract the vehicle and keeper details.'
 
-      const raw = await visionCompletion(organizationId, systemPrompt, userText, uris)
+      const raw = await visionCompletion(
+        organizationId,
+        systemPrompt,
+        userText,
+        uris,
+        includedAi === true
+      )
 
       const cleaned = raw.replace(/^```json?\n?|\n?```$/g, '').trim()
 

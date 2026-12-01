@@ -42,7 +42,9 @@
     "commonIssues": "IA incluida, ofrecida por Anthropic. Se le envían la marca, el modelo y el año. Revise las respuestas.",
     "document": "IA incluida, ofrecida por Anthropic. Se le envía la foto. Revise lo que se ha rellenado.",
     "partPhoto": "IA incluida, ofrecida por Anthropic. Se le envían las fotos de esta pieza. Revise lo que se ha rellenado.",
-    "importMapping": "IA incluida, ofrecida por Anthropic. Se le envían los nombres de las columnas y algunos valores de cada una. Revise el resultado."
+    "importMapping": "IA incluida, ofrecida por Anthropic. Se le envían los nombres de las columnas y algunos valores de cada una. Revise el resultado.",
+    "changedTitle": "IA incluida en su plan",
+    "changed": "La IA funciona ahora aquí con la IA incluida en su plan. Lea qué se envía y vuelva a intentarlo."
   },
   "limit": {
     "dailyTitle": "La IA de hoy se ha agotado",

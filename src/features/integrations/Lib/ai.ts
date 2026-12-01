@@ -13,7 +13,7 @@
  */
 
 import { db } from '@/lib/db'
-import { platformAiOffered } from '@/lib/platform-ai'
+import { platformAiOffered, platformAiPossible } from '@/lib/platform-ai'
 import { isUniqueViolation, writeAdoptionMarker } from './adoption-marker'
 import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { openCredentials, sealCredentials } from './vault'
@@ -274,12 +274,37 @@ export async function ownAiProvider(organizationId: string): Promise<boolean> {
 
 /**
  * Whether this workshop's AI is the one included in its plan rather than a
- * provider of its own. Never throws: a page asks it to draw a line of text.
+ * provider of its own. Throws when that cannot be told: who is asked must not
+ * take "unknown" for "its own".
  */
+export async function includedAi(
+  organizationId: string,
+  options?: { fresh?: boolean }
+): Promise<boolean> {
+  if (!(await platformAiOffered(organizationId, options))) return false
+  return !(await ownAiProvider(organizationId))
+}
+
+/**
+ * What the layout tells the screens under it: whether the AI in the plan could
+ * ever be used here, and whether it is. Not knowing shows the notice.
+ */
+export async function includedAiForLayout(
+  organizationId: string
+): Promise<{ possible: boolean; included: boolean }> {
+  try {
+    if (!(await platformAiPossible(organizationId))) return { possible: false, included: false }
+    return { possible: true, included: await includedAi(organizationId) }
+  } catch (err) {
+    console.error('[platform-ai] could not tell whether AI is included:', err)
+    return { possible: true, included: true }
+  }
+}
+
+/** The same, for a page that offers something or not, and offers it not. */
 export async function usesIncludedAi(organizationId: string): Promise<boolean> {
   try {
-    if (!(await platformAiOffered(organizationId))) return false
-    return !(await ownAiProvider(organizationId))
+    return await includedAi(organizationId)
   } catch (err) {
     console.error('[platform-ai] could not tell whether AI is included:', err)
     return false

@@ -147,9 +147,14 @@ vi.mock('@/lib/platform-ai-usage', () => {
 })
 
 const { aiClient, generateServiceDescription, visionCompletion } = await import('@/lib/ai')
-const { isAiConfigured, configuredAiProvider, usesIncludedAi, aiSetup } = await import(
-  '@/features/integrations/Lib/ai'
-)
+const {
+  isAiConfigured,
+  configuredAiProvider,
+  usesIncludedAi,
+  aiSetup,
+  includedAi,
+  includedAiForLayout,
+} = await import('@/features/integrations/Lib/ai')
 const { configuredDictation, speechSetup } = await import('@/features/integrations/Lib/speech')
 const { sealCredentials } = await import('@/features/integrations/Lib/vault')
 const {
@@ -231,7 +236,7 @@ const account = (): Record<string, string> => ({
 })
 
 const ask = (text = 'What was done last?') =>
-  aiClient(ORG).then((client) =>
+  aiClient(ORG, true).then((client) =>
     client.complete({
       messages: [
         { role: 'system', content: 'Help.' },
@@ -540,7 +545,7 @@ describe('an account that is not ready', () => {
 
   it('stops the very next request when switched off, whatever a page still shows', async () => {
     expect(await isAiConfigured(ORG)).toBe(true)
-    const client = await aiClient(ORG)
+    const client = await aiClient(ORG, true)
     systemSettings['platformAi.enabled'] = 'false'
 
     await expect(
@@ -590,7 +595,7 @@ describe('a workshop with an AI provider of its own', () => {
   it('still hears that its own key was rejected, and is not moved to the platform key', async () => {
     connections = [own('active')]
     answer = () => refusal(401, 'invalid x-api-key')
-    await expect(generateServiceDescription(ORG, SERVICE)).rejects.toThrow(
+    await expect(generateServiceDescription(ORG, SERVICE, 'en', true)).rejects.toThrow(
       'The AI provider rejected the API key'
     )
     expect(sent.every((request) => request.authorization.includes(OWN_KEY))).toBe(true)
@@ -622,6 +627,78 @@ describe('a workshop with an AI provider of its own', () => {
   it.each(['pending', 'disconnected'])('gets the included AI once it is %s', async (status) => {
     connections = [own(status)]
     await expectAi(true)
+  })
+})
+
+// ─── A screen that did not know ─────────────────────────────────────────────
+
+describe('a tab that had not said the AI in the plan is used', () => {
+  it.each<[string, () => Promise<unknown>]>([
+    ['a chat', () => aiClient(ORG)],
+    ['a description', () => generateServiceDescription(ORG, SERVICE)],
+    ['a photo', () => visionCompletion(ORG, 'Read.', 'This.', 'data:image/png;base64,AA')],
+  ])('is refused %s, with nothing sent or counted', async (_what, attempt) => {
+    await expect(attempt()).rejects.toMatchObject({
+      name: 'FeatureGatedError',
+      feature: 'platformAiNotice',
+    })
+    expect(sent).toHaveLength(0)
+    expect(reservations).toHaveLength(0)
+  })
+
+  it("is answered as ever by the workshop's own provider, whatever it said", async () => {
+    connections = [
+      {
+        id: 'c1',
+        connectorId: 'anthropic',
+        status: 'active',
+        credentials: sealCredentials({ apiKey: OWN_KEY }),
+        settings: { model: 'claude-sonnet-5-5' },
+      },
+    ]
+    for (const noticeShown of [undefined, false, true]) {
+      const client = await aiClient(ORG, noticeShown)
+      await client.complete({ messages: [{ role: 'user', content: 'Hi' }], maxTokens: 100 })
+    }
+    expect(sent).toHaveLength(3)
+  })
+})
+
+describe('what a screen is told', () => {
+  it('is that it is possible and used, for a workshop that has it', async () => {
+    expect(await includedAiForLayout(ORG)).toEqual({ possible: true, included: true })
+  })
+
+  it('is that it is possible while it is off, so the tab asks again later', async () => {
+    systemSettings['platformAi.enabled'] = 'false'
+    expect(await includedAiForLayout(ORG)).toEqual({ possible: true, included: false })
+  })
+
+  it.each<[string, () => void]>([
+    ['a self-hosted install', () => isCloudInstance.mockReturnValue(false)],
+    [
+      'a Pro workshop',
+      () => {
+        subscription = { status: 'active', currentPeriodEnd: null, plan: { name: 'Pro' } }
+      },
+    ],
+  ])('is that it cannot be, for %s, so it never asks', async (_who, arrange) => {
+    arrange()
+    expect(await includedAiForLayout(ORG)).toEqual({ possible: false, included: false })
+  })
+
+  it('is that it is used, when that cannot be told', async () => {
+    systemSettingFindMany.mockRejectedValueOnce(new Error('database is away'))
+    expect(await includedAiForLayout(ORG)).toEqual({ possible: true, included: true })
+    systemSettingFindMany.mockRejectedValueOnce(new Error('database is away'))
+    await expect(includedAi(ORG, { fresh: true })).rejects.toThrow()
+  })
+
+  it('is what holds now when asked, not what a page was drawn with', async () => {
+    systemSettings['platformAi.enabled'] = 'false'
+    expect(await includedAi(ORG)).toBe(false)
+    systemSettings['platformAi.enabled'] = 'true'
+    expect(await includedAi(ORG, { fresh: true })).toBe(true)
   })
 })
 
@@ -703,7 +780,7 @@ describe('what a request is counted as', () => {
 
   it('counts a photo as a photo, not as the letters it travels in', async () => {
     const photo = `data:image/jpeg;base64,${'A'.repeat(1_000_000)}`
-    await visionCompletion(ORG, 'Read it.', 'This one.', photo)
+    await visionCompletion(ORG, 'Read it.', 'This one.', photo, true)
     expect(reservations[0].inputTokens).toBeLessThan(7_000)
     expect(reservations[0].inputTokens).toBeGreaterThan(5_000)
   })
@@ -801,20 +878,24 @@ describe('when the provider refuses', () => {
     ['is down', () => refusal(503, 'unavailable')],
   ])('only ever says AI is busy when the account %s', async (_what, failure) => {
     answer = failure
-    const error = (await generateServiceDescription(ORG, SERVICE).catch((e) => e)) as Error
+    const error = (await generateServiceDescription(ORG, SERVICE, 'en', true).catch(
+      (e) => e
+    )) as Error
     expect(error.message).toBe('AI is busy right now. Try again in a moment.')
   })
 
   it('says what is wrong with the photo, which the workshop can do something about', async () => {
     answer = () => refusal(413, 'request too large')
     await expect(
-      visionCompletion(ORG, 'Read it.', 'This.', 'data:image/jpeg;base64,AAAA')
+      visionCompletion(ORG, 'Read it.', 'This.', 'data:image/jpeg;base64,AAAA', true)
     ).rejects.toThrow('The image was too large')
   })
 
   it('tells us, and never with the key', async () => {
     answer = () => refusal(401, `invalid key ${PLATFORM_KEY} given`)
-    const error = (await generateServiceDescription(ORG, SERVICE).catch((e) => e)) as Error
+    const error = (await generateServiceDescription(ORG, SERVICE, 'en', true).catch(
+      (e) => e
+    )) as Error
     const logged = output.join('\n')
     expect(logged).toContain('[platform-ai] request failed: workshop=org')
     expect(logged).toContain('status=401')
@@ -831,7 +912,7 @@ describe('at the daily limit', () => {
     answer = () => reply({ prompt_tokens: 900, completion_tokens: 5_000 })
     await ask() // 6,400 used
 
-    for (const attempt of [ask, () => generateServiceDescription(ORG, SERVICE)]) {
+    for (const attempt of [ask, () => generateServiceDescription(ORG, SERVICE, 'en', true)]) {
       await expect(attempt()).rejects.toMatchObject({
         name: 'FeatureGatedError',
         feature: 'platformAiDaily',
@@ -950,13 +1031,13 @@ describe('a request too big for one go', () => {
 
   it('never asks Anthropic to fetch an address', async () => {
     await expect(
-      visionCompletion(ORG, 'Read it.', 'This.', 'https://example.com/photo.jpg')
+      visionCompletion(ORG, 'Read it.', 'This.', 'https://example.com/photo.jpg', true)
     ).rejects.toThrow()
     expect(sent).toHaveLength(0)
   })
 
   it('loses a long chat its oldest turns, never the question just asked', async () => {
-    const client = await aiClient(ORG)
+    const client = await aiClient(ORG, true)
     const turn = (n: number) => [
       { role: 'user' as const, content: `question ${n} ${'x'.repeat(8_000)}` },
       { role: 'assistant' as const, content: `answer ${n} ${'x'.repeat(8_000)}` },
@@ -977,7 +1058,7 @@ describe('a request too big for one go', () => {
   })
 
   it('keeps a chat that fits whole', async () => {
-    const client = await aiClient(ORG)
+    const client = await aiClient(ORG, true)
     const chat = [
       { role: 'system' as const, content: 'Help.' },
       { role: 'user' as const, content: 'Hi' },
@@ -990,7 +1071,7 @@ describe('a request too big for one go', () => {
 
 describe('a streamed answer', () => {
   const stream = async (signal?: AbortSignal) =>
-    (await aiClient(ORG)).stream(
+    (await aiClient(ORG, true)).stream(
       { messages: [{ role: 'user', content: 'Hi' }], maxTokens: 1500 },
       { signal }
     )

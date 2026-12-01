@@ -968,7 +968,7 @@ const aiMappingSchema = z.object({
  * answer is filtered to the fields the entity allows before it reaches the
  * user, who still confirms every column.
  */
-export async function suggestMappingWithAi(token: string) {
+export async function suggestMappingWithAi(token: string, includedAi?: boolean) {
   if (!tokenSchema.safeParse(token).success) return invalid('Invalid import token')
   return withAuth(
     async (
@@ -987,7 +987,7 @@ export async function suggestMappingWithAi(token: string) {
       if (!features.ai)
         throw new FeatureGatedError('ai', 'AI features are not included in your plan.')
 
-      const client = await aiClient(organizationId)
+      const client = await aiClient(organizationId, includedAi === true)
       const fields = fieldsFor(staged.entity, {
         typeKey: await isTypeKeyEnabled(organizationId),
         customerReference: await isCustomerReferenceEnabled(organizationId),

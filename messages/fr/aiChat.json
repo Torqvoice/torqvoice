@@ -42,7 +42,9 @@
     "commonIssues": "IA incluse, assurée par Anthropic. La marque, le modèle et l'année lui sont envoyés. Vérifiez les réponses.",
     "document": "IA incluse, assurée par Anthropic. La photo lui est envoyée. Vérifiez les champs remplis.",
     "partPhoto": "IA incluse, assurée par Anthropic. Les photos de cette pièce lui sont envoyées. Vérifiez les champs remplis.",
-    "importMapping": "IA incluse, assurée par Anthropic. Les noms des colonnes et quelques valeurs de chacune lui sont envoyés. Vérifiez le résultat."
+    "importMapping": "IA incluse, assurée par Anthropic. Les noms des colonnes et quelques valeurs de chacune lui sont envoyés. Vérifiez le résultat.",
+    "changedTitle": "IA incluse dans votre offre",
+    "changed": "L'IA utilise désormais ici l'IA incluse dans votre offre. Lisez ce qui est envoyé, puis réessayez."
   },
   "limit": {
     "dailyTitle": "L'IA d'aujourd'hui est épuisée",

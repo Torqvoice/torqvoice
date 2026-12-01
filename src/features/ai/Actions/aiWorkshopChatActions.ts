@@ -173,6 +173,8 @@ export async function aiChat(rawChatId: string | null, rawMessages: ChatMessage[
       const hidden = ALLOWED_TABLES.filter((t) => !visible.has(t))
 
       const locale = (await getLocale()) as Locale
+      // The parked page has no notice of the AI in the plan, so it runs on a
+      // workshop's own provider only until it has one.
       const client = await aiClient(organizationId)
       const complete = (request: Parameters<typeof client.complete>[0]) =>
         client.complete(request).catch(async (error: unknown) => {

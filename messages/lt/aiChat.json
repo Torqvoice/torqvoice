@@ -42,7 +42,9 @@
     "commonIssues": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiama markė, modelis ir metai. Patikrinkite atsakymus.",
     "document": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiama nuotrauka. Patikrinkite, kas užpildyta.",
     "partPhoto": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiamos šios dalies nuotraukos. Patikrinkite, kas užpildyta.",
-    "importMapping": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami stulpelių pavadinimai ir po kelias reikšmes iš jų. Patikrinkite rezultatą."
+    "importMapping": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami stulpelių pavadinimai ir po kelias reikšmes iš jų. Patikrinkite rezultatą.",
+    "changedTitle": "DI įtrauktas į jūsų planą",
+    "changed": "Čia dabar naudojamas į jūsų planą įtrauktas DI. Perskaitykite, kas siunčiama, ir bandykite dar kartą."
   },
   "limit": {
     "dailyTitle": "Šiandienos DI išnaudotas",

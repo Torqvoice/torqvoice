@@ -41,6 +41,10 @@ function json(status: number, error: string) {
   return NextResponse.json({ error }, { status })
 }
 
+function gatedResponse(err: FeatureGatedError) {
+  return NextResponse.json({ error: err.message, gated: { feature: err.feature } }, { status: 403 })
+}
+
 /**
  * One turn of a chat about one vehicle or one customer, streamed back as
  * newline-delimited JSON.
@@ -65,7 +69,7 @@ export async function POST(request: NextRequest) {
   }
   const parsed = askAiRequestSchema.safeParse(body)
   if (!parsed.success) return json(400, 'Invalid request.')
-  const { subject, chatId, message } = parsed.data
+  const { subject, chatId, message, includedAi } = parsed.data
 
   // The same gate the buttons that open the chat sit behind, checked again
   // here because a URL can be called without a button.
@@ -94,8 +98,9 @@ export async function POST(request: NextRequest) {
 
   let client: Awaited<ReturnType<typeof aiClient>>
   try {
-    client = await aiClient(organizationId)
+    client = await aiClient(organizationId, includedAi === true)
   } catch (err) {
+    if (err instanceof FeatureGatedError) return gatedResponse(err)
     return json(409, err instanceof Error ? err.message : 'AI is not connected.')
   }
 
@@ -187,10 +192,7 @@ export async function POST(request: NextRequest) {
     // The day's share of the included AI is used up: the sheet says so in its
     // own words, so it is told which limit it was.
     if (err instanceof FeatureGatedError) {
-      return NextResponse.json(
-        { error: err.message, gated: { feature: err.feature } },
-        { status: 403 }
-      )
+      return gatedResponse(err)
     }
     console.error('[ai] ask-ai stream failed to start:', err)
     return json(502, describeAiError(err))

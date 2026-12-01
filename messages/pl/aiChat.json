@@ -42,7 +42,9 @@
     "commonIssues": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam marka, model i rok. Sprawdź odpowiedzi.",
     "document": "AI w cenie planu, dostarczane przez Anthropic. Trafia tam zdjęcie. Sprawdź wypełnione pola.",
     "partPhoto": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam zdjęcia tej części. Sprawdź wypełnione pola.",
-    "importMapping": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam nazwy kolumn i po kilka wartości z każdej. Sprawdź wynik."
+    "importMapping": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam nazwy kolumn i po kilka wartości z każdej. Sprawdź wynik.",
+    "changedTitle": "AI w cenie planu",
+    "changed": "AI działa tu teraz w ramach AI w cenie planu. Przeczytaj, co jest wysyłane, i spróbuj ponownie."
   },
   "limit": {
     "dailyTitle": "Dzisiejszy limit AI został wykorzystany",

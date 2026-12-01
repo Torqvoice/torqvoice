@@ -16,7 +16,7 @@ export interface PartAnalysisResult {
   unit?: string
 }
 
-export async function aiAnalyzePartImage(imageDataUris: string | string[]) {
+export async function aiAnalyzePartImage(imageDataUris: string | string[], includedAi?: boolean) {
   return withAuth(
     async ({ organizationId }) => {
       const locale = (await getLocale()) as Locale
@@ -50,7 +50,13 @@ Return ONLY valid JSON with these fields (omit fields you cannot determine):
           ? `Analyze these ${imageCount} images of the same automotive/repair part from different angles and extract all identifiable information.`
           : 'Analyze this automotive/repair part image and extract all identifiable information.'
 
-      const raw = await visionCompletion(organizationId, systemPrompt, userText, uris)
+      const raw = await visionCompletion(
+        organizationId,
+        systemPrompt,
+        userText,
+        uris,
+        includedAi === true
+      )
 
       const cleaned = raw.replace(/^```json?\n?|\n?```$/g, '').trim()
       const result: PartAnalysisResult = JSON.parse(cleaned)
