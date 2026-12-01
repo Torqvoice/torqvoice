@@ -6,6 +6,7 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { logAudit } from '@/lib/audit'
 import { onboardingSchema } from '../Schema/onboardingSchema'
+import { ALREADY_MEMBER_MESSAGE } from '../Lib/alreadyMember'
 import {
   installDefaultInspectionTemplates,
   installDefaultLaborPresets,
@@ -37,7 +38,7 @@ export async function createOnboardingOrg(
       where: { userId: session.user.id },
     })
     if (existingMembership) {
-      return { success: false, error: 'You already belong to an organization' }
+      return { success: false, error: ALREADY_MEMBER_MESSAGE }
     }
 
     const allowance = await organizationAllowance(session.user.id)

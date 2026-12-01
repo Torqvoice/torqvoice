@@ -14,6 +14,7 @@ import { currencyName, SELECTABLE_CURRENCIES } from '@/lib/currencies'
 import { formatCurrency } from '@/lib/format'
 import { safeRedirectPath } from '@/lib/safe-redirect'
 import { createOnboardingOrg } from '../../Actions/createOnboardingOrg'
+import { ALREADY_MEMBER_MESSAGE } from '../../Lib/alreadyMember'
 import {
   initialDraft,
   type SetupDraft,
@@ -336,6 +337,12 @@ function SetupWizardSteps({ redirectTo, facts }: { redirectTo?: string; facts: B
     )
   }
 
+  /** The button stays busy from here: the next page takes this one away. */
+  const openWorkshop = () => {
+    router.push(safeRedirectPath(redirectTo))
+    router.refresh()
+  }
+
   const create = async () => {
     const incomplete = firstIncompleteStep(draft)
     if (incomplete) {
@@ -346,7 +353,14 @@ function SetupWizardSteps({ redirectTo, facts }: { redirectTo?: string; facts: B
     try {
       const result = await createOnboardingOrg(setupPayload(draft))
       if (!result.success) {
+        // Made by an earlier press whose answer never came back.
+        if (result.error === ALREADY_MEMBER_MESSAGE) {
+          track('workshop:setup_create_fail', { reason: 'already_member' })
+          openWorkshop()
+          return
+        }
         track('workshop:setup_create_fail', { reason: 'refused' })
+        setSaving(false)
         modal.open('error', tForm('setupFailed'), result.error || tForm('couldNotCreate'))
         return
       }
@@ -363,13 +377,11 @@ function SetupWizardSteps({ redirectTo, facts }: { redirectTo?: string; facts: B
         tax: draft.taxChoice,
         seconds: Math.round((Date.now() - startedAt.current) / 1000),
       })
-      router.push(safeRedirectPath(redirectTo))
-      router.refresh()
+      openWorkshop()
     } catch {
       track('workshop:setup_create_fail', { reason: 'error' })
-      modal.open('error', tForm('setupFailed'), tForm('unexpectedError'))
-    } finally {
       setSaving(false)
+      modal.open('error', tForm('setupFailed'), tForm('unexpectedError'))
     }
   }
 
