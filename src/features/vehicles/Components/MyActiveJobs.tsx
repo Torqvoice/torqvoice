@@ -127,6 +127,46 @@ export function MyActiveJobs({
     serviceRecordId: string
   } | null>(null)
 
+  // Every hook stays above the return for an empty list: this card is mounted
+  // through both, and a job coming or going must not change how many run.
+  const handleBarcodeScan = useCallback(
+    async (barcode: string) => {
+      if (!scanJobId) return
+      setScannerOpen(false)
+
+      const result = await lookupPartByBarcode(barcode)
+      setPendingBarcode(barcode)
+      if (result.success && result.data) {
+        setScannedPart(result.data)
+        setAddQty(1)
+        setShowAddDialog(true)
+      } else {
+        // Part not found — offer to create it
+        setScannedPart(null)
+        setShowPartForm(true)
+      }
+    },
+    [scanJobId]
+  )
+
+  const handlePartFormClose = useCallback(
+    async (open: boolean) => {
+      setShowPartForm(open)
+      if (!open && pendingBarcode && scanJobId) {
+        // After creating a part, look it up and add to job
+        const result = await lookupPartByBarcode(pendingBarcode)
+        if (result.success && result.data) {
+          setScannedPart(result.data)
+          setAddQty(1)
+          setShowAddDialog(true)
+        }
+        setPendingBarcode('')
+        router.refresh()
+      }
+    },
+    [pendingBarcode, scanJobId, router]
+  )
+
   if (jobs.length === 0) {
     if (!showEmpty) return null
     return (
@@ -216,44 +256,6 @@ export function MyActiveJobs({
       toast.error(addResult.error || t('partAddFailed'))
     }
   }
-
-  const handleBarcodeScan = useCallback(
-    async (barcode: string) => {
-      if (!scanJobId) return
-      setScannerOpen(false)
-
-      const result = await lookupPartByBarcode(barcode)
-      setPendingBarcode(barcode)
-      if (result.success && result.data) {
-        setScannedPart(result.data)
-        setAddQty(1)
-        setShowAddDialog(true)
-      } else {
-        // Part not found — offer to create it
-        setScannedPart(null)
-        setShowPartForm(true)
-      }
-    },
-    [scanJobId]
-  )
-
-  const handlePartFormClose = useCallback(
-    async (open: boolean) => {
-      setShowPartForm(open)
-      if (!open && pendingBarcode && scanJobId) {
-        // After creating a part, look it up and add to job
-        const result = await lookupPartByBarcode(pendingBarcode)
-        if (result.success && result.data) {
-          setScannedPart(result.data)
-          setAddQty(1)
-          setShowAddDialog(true)
-        }
-        setPendingBarcode('')
-        router.refresh()
-      }
-    },
-    [pendingBarcode, scanJobId, router]
-  )
 
   const handleFileSelect = async (jobId: string, files: FileList | null) => {
     if (!files || files.length === 0) return
