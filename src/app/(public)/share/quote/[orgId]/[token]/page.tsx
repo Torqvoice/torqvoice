@@ -1,3 +1,4 @@
+import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { getTranslations } from 'next-intl/server'
 import { vehiclePhotoForDocument } from '@/features/invoice-designer/Lib/vehiclePhoto.server'
 import { printableMeterReadings } from '@/features/meters/Lib/meters.server'
@@ -78,7 +79,7 @@ export default async function PublicQuotePage({
 
   // Only the columns a customer's copy is built from are read: the
   // workshop's own notes and a line's cost and markup never leave the database.
-  const quote = await db.quote.findFirst({
+  const row = await db.quote.findFirst({
     where: { publicToken: token, organizationId: orgId },
     select: {
       ...PUBLIC_QUOTE_SELECT,
@@ -95,7 +96,9 @@ export default async function PublicQuotePage({
     },
   })
 
-  if (!quote) return <ShareLinkClosed organizationId={orgId} status="gone" kind="quote" />
+  if (!row) return <ShareLinkClosed organizationId={orgId} status="gone" kind="quote" />
+  // A vehicle typed on the quote shows as a saved one does.
+  const quote = { ...row, vehicle: row.vehicle ?? typedVehicleAsSaved(row) }
 
   const [settings, org, features] = await Promise.all([
     db.appSetting.findMany({
@@ -229,7 +232,7 @@ export default async function PublicQuotePage({
   const [labels, conditionMap, certificateInspection, inspectionResults] = await Promise.all([
     loadPrintLabels(locale, settingsMap, 'quote'),
     quoteConditionMap(orgId, quote, locale),
-    linkedCertificateInspectionId(orgId, quote.inspectionId),
+    linkedCertificateInspectionId(orgId, quoteInspectionId(row)),
     // The same results the PDF prints, read the same way.
     inspectionResultsFor(orgId, quote, layoutConfig),
   ])

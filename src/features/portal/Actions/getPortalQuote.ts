@@ -29,6 +29,7 @@ import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { db } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
+import { typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { PUBLIC_QUOTE_SELECT } from '@/lib/public-payload'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { resolveWorkshopTimeZone } from '@/lib/timezone'
@@ -66,13 +67,15 @@ async function logoDataUri(settingsMap: Record<string, string>): Promise<string 
  */
 export async function getPortalQuote(quoteId: string) {
   return withPortalAuth(async ({ customerId, organizationId }) => {
-    const quote = await db.quote.findFirst({
+    const row = await db.quote.findFirst({
       where: { id: quoteId, customerId, organizationId, ...SENT_TO_CUSTOMER },
       // Only the columns a customer's copy is built from; the workshop's
       // own notes and a line's cost and markup are never read.
       select: PUBLIC_QUOTE_SELECT,
     })
-    if (!quote) return null
+    if (!row) return null
+    // A vehicle typed on the quote shows as a saved one does.
+    const quote = { ...row, vehicle: row.vehicle ?? typedVehicleAsSaved(row) }
 
     const [settings, org, features] = await Promise.all([
       db.appSetting.findMany({ where: { organizationId } }),

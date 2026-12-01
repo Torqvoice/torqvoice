@@ -31,6 +31,11 @@ import { assertOwnedCustomer } from '@/lib/owned-records'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createVehicleSchema, updateVehicleSchema } from '../Schema/vehicleSchema'
+import {
+  CREATE_VEHICLE_PERMISSION,
+  createVehicleRow,
+  vehicleCreatedAudit,
+} from '../Lib/createVehicleRow'
 import { holdsRegistryDate, lookupAppliesTo, type RegistryLookup } from '../Lib/registryLookup'
 import { revalidatePath } from 'next/cache'
 import { normalizePlate } from '@/lib/license-plate'
@@ -352,7 +357,7 @@ export async function createVehicle(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
       await refuseLongFleetNumber(input)
-      const { inspectionDueAt, registryLookup, customFields, ...data } =
+      const { inspectionDueAt, registryLookup, customFields, purchaseDate, ...data } =
         createVehicleSchema.parse(input)
       assertOwnUploads(data, organizationId)
       // The owner the vehicle is filed under must be one of our customers.
@@ -368,19 +373,12 @@ export async function createVehicle(input: unknown) {
       const timeZone = await workshopTimeZone(organizationId)
       const fleetNumberOn = await isFleetNumberEnabled(organizationId)
       const createWith = (store: Pick<typeof db, 'vehicle'>) =>
-        store.vehicle.create({
-          data: {
-            ...data,
-            licensePlate: normalizePlate(data.licensePlate),
-            hsn: data.hsn || null,
-            tsn: data.tsn || null,
-            // Only a workshop that has the field: nobody else has a box for it.
-            fleetNumber: fleetNumberOn ? normalizeFleetNumber(data.fleetNumber) : null,
-            purchaseDate: toSafeWorkshopDate(data.purchaseDate, timeZone) ?? null,
-            customerId: data.customerId || null,
-            userId,
-            organizationId,
-          },
+        createVehicleRow(store, {
+          organizationId,
+          userId,
+          fleetNumberOn,
+          purchaseDate: toSafeWorkshopDate(purchaseDate, timeZone) ?? null,
+          data,
         })
       // With its fields, in one transaction: both are saved or neither is.
       const vehicle = writeCustomFields
@@ -396,19 +394,8 @@ export async function createVehicle(input: unknown) {
       return vehicle
     },
     {
-      requiredPermissions: [
-        { action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES },
-      ],
-      audit: ({ result }) => ({
-        action: 'vehicle.create',
-        entity: 'Vehicle',
-        entityId: result.id,
-        details: {
-          key: 'vehicle_create',
-          params: { year: result.year, make: result.make, model: result.model },
-        },
-        metadata: { vehicleId: result.id },
-      }),
+      requiredPermissions: [CREATE_VEHICLE_PERMISSION],
+      audit: ({ result }) => vehicleCreatedAudit(result),
     }
   )
 }

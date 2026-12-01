@@ -28,6 +28,7 @@ import type { QuotePrintInput } from '@/features/invoice-designer/Pdf/buildQuote
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { db } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
+import { typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import {
@@ -86,7 +87,12 @@ function templateFor(settingsMap: Record<string, string>) {
 }
 
 async function loadQuote(quoteId: string, organizationId: string) {
-  return db.quote.findFirst({ where: { id: quoteId, organizationId }, include: QUOTE_INCLUDE })
+  const quote = await db.quote.findFirst({
+    where: { id: quoteId, organizationId },
+    include: QUOTE_INCLUDE,
+  })
+  // A vehicle typed on the quote prints as a saved one does.
+  return quote && { ...quote, vehicle: quote.vehicle ?? typedVehicleAsSaved(quote) }
 }
 
 export interface QuotePrintAssembly {

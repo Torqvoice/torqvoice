@@ -12,6 +12,7 @@
  * row with a marker and fail when one shows up in what a page sends.
  */
 
+import { TYPED_VEHICLE_SELECT } from '@/features/quotes/Lib/typedVehicle'
 import { normalizeFleetNumber } from '@/features/vehicles/Lib/fleetNumber'
 
 /**
@@ -154,6 +155,8 @@ export const PUBLIC_QUOTE_SELECT = {
   // Whose signature the sheet carries, and which car and inspection it reads.
   userId: true,
   vehicleId: true,
+  // A vehicle that is only on the quote: printed as any other, never sent as it is.
+  ...TYPED_VEHICLE_SELECT,
   // Whose custom fields a design may place on the sheet; never sent as it is.
   customerId: true,
   inspectionId: true,

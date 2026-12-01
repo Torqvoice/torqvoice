@@ -75,7 +75,8 @@ export interface HomeQuoteRow {
   status: string
   totalAmount: number
   validUntil: Date | null
-  vehicle: VehicleRow
+  /** Saved or only on the quote: the customer sees no difference, so no id. */
+  vehicle: Omit<NonNullable<VehicleRow>, 'id'> | null
 }
 
 export interface HomeRequestRow {
@@ -157,6 +158,14 @@ export interface PortalHomeInput {
 
 const iso = (date: Date | null) => (date ? date.toISOString() : null)
 const cents = (amount: number) => Math.round(amount * 100) / 100
+
+function quoteVehicleOf(row: HomeQuoteRow['vehicle']): PortalHomeQuote['vehicle'] {
+  if (!row) return null
+  return {
+    label: `${row.make} ${row.model}`.trim(),
+    licensePlate: row.licensePlate,
+  }
+}
 
 function vehicleOf(row: VehicleRow): PortalHomeVehicle | null {
   if (!row) return null
@@ -318,7 +327,7 @@ export function buildPortalHome(input: PortalHomeInput): PortalHomeData {
         id: row.id,
         quoteNumber: row.quoteNumber,
         title: row.title,
-        vehicle: vehicleOf(row.vehicle),
+        vehicle: quoteVehicleOf(row.vehicle),
         total: row.totalAmount,
         validUntil: iso(row.validUntil),
         url: `/portal/${orgParam}/quotes/${row.id}`,

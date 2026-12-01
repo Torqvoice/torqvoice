@@ -29,6 +29,7 @@ import { resolveInvoicePrefix } from '@/lib/invoice-utils'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import type { CreateQuoteInput } from '../Schema/quoteSchema'
+import { assertOneVehicle, typedVehicleColumns } from './typedVehicle'
 
 export function defaultValidUntil(validDaysSetting: string | undefined): Date | undefined {
   const days = validDaysSetting === undefined ? 30 : Number.parseInt(validDaysSetting, 10)
@@ -132,6 +133,7 @@ export async function createQuoteRecord(
   let defaultTaxRate = workshopTax.rate
   const taxInclusive = workshopTax.inclusive
 
+  assertOneVehicle(data)
   // The customer and vehicle the quote points at must be the workshop's own.
   await assertOwnedVehicle(data.vehicleId, organizationId)
   // Tax-exempt customer: force the rate to 0 regardless of org default.
@@ -205,6 +207,7 @@ export async function createQuoteRecord(
   const {
     partItems,
     laborItems,
+    typedVehicle,
     warrantyStatus,
     warrantyMonths,
     warrantyMileage,
@@ -227,6 +230,7 @@ export async function createQuoteRecord(
     const created = await tx.quote.create({
       data: {
         ...quoteData,
+        ...(typedVehicle ? typedVehicleColumns(typedVehicle) : {}),
         ...warranty,
         quoteNumber,
         userId,

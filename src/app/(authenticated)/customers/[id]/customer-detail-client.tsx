@@ -1,5 +1,6 @@
 'use client'
 
+import { typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import {
   type RecordCustomField,
   RecordCustomFields,
@@ -126,6 +127,12 @@ interface QuoteRow {
   totalAmount: number
   createdAt: Date
   vehicle: { make: string; model: string; year: number; licensePlate: string | null } | null
+  /** A vehicle that is only on the quote, in its own columns. */
+  typedVehicleYear?: number | null
+  typedVehicleMake?: string | null
+  typedVehicleModel?: string | null
+  typedVehiclePlate?: string | null
+  typedVehicleVin?: string | null
 }
 
 interface CustomerDetail {
@@ -315,7 +322,7 @@ export function CustomerDetailClient({
         href: `/quotes/${q.id}`,
         number: q.quoteNumber,
         title: q.title,
-        vehicle: q.vehicle,
+        vehicle: q.vehicle ?? typedVehicleAsSaved(q),
         status: q.status,
         date: new Date(q.createdAt),
         total: q.totalAmount,

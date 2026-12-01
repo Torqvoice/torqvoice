@@ -1,4 +1,5 @@
 import 'server-only'
+import { TYPED_VEHICLE_SELECT, typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
 import { printableMeterReadings } from '@/features/meters/Lib/meters.server'
 import {
   type EquipmentItemView,
@@ -567,6 +568,7 @@ async function customerContext(
           totalAmount: true,
           createdAt: true,
           vehicle: { select: { year: true, make: true, model: true } },
+          ...TYPED_VEHICLE_SELECT,
         },
         orderBy: { createdAt: 'desc' },
         take: MAX_QUOTES,
@@ -653,7 +655,7 @@ async function customerContext(
           ['number', q.quoteNumber],
           ['status', q.status],
           ['date', dayOf(q.createdAt, o.timeZone)],
-          ['vehicle', q.vehicle ? `${vehicleName(q.vehicle)}` : undefined],
+          ['vehicle', vehicleName(q.vehicle ?? typedVehicleOf(q) ?? {}) || undefined],
           ['total', o.showMoney ? money(q.totalAmount, o.currencyCode) : undefined],
           ['link', `/quotes/${q.id}`],
         ])}]`

@@ -34,6 +34,7 @@ import {
 import { formatQuantity } from '@/lib/format-quantity'
 import { cn } from '@/lib/utils'
 import { globalSearch, getRecentCustomers } from '@/features/search/Actions/searchActions'
+import { typedVehicleLabel, typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
 import { formatTypeKey } from '@/features/vehicles/Lib/typeKey'
 import { useTypeKeyEnabled } from '@/components/type-key-context'
 import { openPlateLookup, usePlateLookupAccess } from '@/components/plate-lookup-context'
@@ -117,6 +118,12 @@ interface SearchResult {
     status: string
     /** The customer's reference / PO; only sent for a workshop that uses the field. */
     customerReference?: string | null
+    /** A vehicle that is only on the quote. */
+    typedVehicleYear?: number | null
+    typedVehicleMake?: string | null
+    typedVehicleModel?: string | null
+    typedVehiclePlate?: string | null
+    typedVehicleVin?: string | null
   }[]
   reminders: {
     id: string
@@ -1134,17 +1141,29 @@ export function SearchCommand({
         )}
         {hasQuery && results.quotes.length > 0 && (
           <CommandGroup heading={tNav('quotes')}>
-            {results.quotes.map((q) => (
-              <Row
-                key={q.id}
-                value={`quote:${q.id}`}
-                onSelect={() => pickRecord(`/quotes/${q.id}`, q.title, q.quoteNumber ?? undefined)}
-                icon={FileText}
-                title={q.title}
-                subtitle={[q.status, q.customerReference].filter(Boolean).join(' · ')}
-                trailing={q.quoteNumber}
-              />
-            ))}
+            {results.quotes.map((q) => {
+              const quoteOnly = typedVehicleOf(q)
+              return (
+                <Row
+                  key={q.id}
+                  value={`quote:${q.id}`}
+                  onSelect={() =>
+                    pickRecord(`/quotes/${q.id}`, q.title, q.quoteNumber ?? undefined)
+                  }
+                  icon={FileText}
+                  title={q.title}
+                  subtitle={[
+                    q.status,
+                    // What a search by vehicle matched, when it is only on the quote.
+                    quoteOnly && typedVehicleLabel(quoteOnly),
+                    q.customerReference,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  trailing={q.quoteNumber}
+                />
+              )
+            })}
           </CommandGroup>
         )}
         {hasQuery && results.parts.length > 0 && (

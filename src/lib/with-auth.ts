@@ -63,7 +63,11 @@ export type AuthContext = {
   isAdmin: boolean
 }
 
-type AuditBuilder<T> = (args: { ctx: AuthContext; result: T }) => AuditEvent | null | undefined
+/** More than one event when one action did more than one thing worth a line of its own. */
+type AuditBuilder<T> = (args: {
+  ctx: AuthContext
+  result: T
+}) => AuditEvent | AuditEvent[] | null | undefined
 
 type WithAuthOptions<T = unknown> = {
   requiredPermissions?: PermissionInput[]
@@ -213,11 +217,12 @@ export async function withAuth<T>(
     if (options.audit) {
       getRequestMeta()
         .then((meta) => {
-          const event =
+          const built =
             typeof options.audit === 'function'
               ? (options.audit as AuditBuilder<T>)({ ctx, result: data })
               : options.audit
-          if (event && event.action) {
+          for (const event of Array.isArray(built) ? built : [built]) {
+            if (!event?.action) continue
             logAudit(ctx, {
               ...event,
               ip: event.ip ?? meta.ip,

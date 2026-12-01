@@ -1,5 +1,6 @@
 'use server'
 
+import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import {
   heldFromCustomerIds,
   notAwaitingReference,
@@ -301,10 +302,25 @@ export async function getPortalQuotes() {
         validUntil: true,
         publicToken: true,
         vehicle: { select: { make: true, model: true } },
+        ...TYPED_VEHICLE_SELECT,
       },
       orderBy: { createdAt: 'desc' },
     })
-    return quotes
+    // Named field by field: the customer's copy does not say whether the
+    // vehicle is one the workshop has saved.
+    return quotes.map((quote) => {
+      const vehicle = quote.vehicle ?? typedVehicleAsSaved(quote)
+      return {
+        id: quote.id,
+        title: quote.title,
+        quoteNumber: quote.quoteNumber,
+        status: quote.status,
+        totalAmount: quote.totalAmount,
+        validUntil: quote.validUntil,
+        publicToken: quote.publicToken,
+        vehicle: vehicle && { make: vehicle.make, model: vehicle.model },
+      }
+    })
   })
 }
 

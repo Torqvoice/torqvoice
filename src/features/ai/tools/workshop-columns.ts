@@ -289,6 +289,11 @@ export const TABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
     'customerId',
     'tireSetId',
     'vehicleId',
+    'typedVehicleYear',
+    'typedVehicleMake',
+    'typedVehicleModel',
+    'typedVehiclePlate',
+    'typedVehicleVin',
     'inspectionId',
   ],
   quote_parts: [

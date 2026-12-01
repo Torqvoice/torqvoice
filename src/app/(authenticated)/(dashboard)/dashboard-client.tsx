@@ -105,6 +105,8 @@ import { isEventDone } from '@/features/calendar/Components/calendar-utils'
 import type { CalendarEvent } from '@/features/calendar/Actions/calendarActions'
 import { ServiceRequestFiles } from '@/features/portal/Components/ServiceRequestFiles'
 import type { RequestTextParts } from '@/features/portal/Lib/requestText'
+import { typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
+import { ConvertTypedQuoteDialog } from '@/features/quotes/Components/ConvertTypedQuoteDialog'
 import { vehicleName } from '@/lib/vehicle-name'
 
 interface ServiceItem {
@@ -243,6 +245,13 @@ interface DashboardQuoteResponse {
   vehicleId: string | null
   customer: { name: string } | null
   vehicle: { id: string; make: string; model: string; year: number } | null
+  /** Whose quote it is, and a vehicle that is only on it. */
+  customerId?: string | null
+  typedVehicleYear?: number | null
+  typedVehicleMake?: string | null
+  typedVehicleModel?: string | null
+  typedVehiclePlate?: string | null
+  typedVehicleVin?: string | null
 }
 
 interface SmsThread {
@@ -404,6 +413,9 @@ export function DashboardClient({
   // A dismissed response leaves the list at once rather than waiting for the
   // server's next render of it, and comes back if the dismissal is refused.
   const [dismissedResponseIds, setDismissedResponseIds] = useState<string[]>([])
+  // An accepted quote whose vehicle is only on the quote, being converted.
+  const [convertingResponse, setConvertingResponse] = useState<DashboardQuoteResponse | null>(null)
+  const convertingVehicle = convertingResponse && typedVehicleOf(convertingResponse)
   const visibleQuoteResponses = quoteResponses.filter((r) => !dismissedResponseIds.includes(r.id))
   const [maintenanceTab, setMaintenanceTab] = useState<'active' | 'dismissed'>('active')
   const [restoringId, setRestoringId] = useState<string | null>(null)
@@ -1554,32 +1566,39 @@ export function DashboardClient({
                               {t('quoteResponses.changesRequested')}
                             </Badge>
                           )}
-                          {resp.status === 'accepted' && resp.vehicleId && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-7 text-xs"
-                              onClick={() => {
-                                startTransition(async () => {
-                                  const result = await convertQuoteToServiceRecord(
-                                    resp.id,
-                                    resp.vehicleId!
-                                  )
-                                  if (result.success && result.data) {
-                                    router.push(
-                                      `/vehicles/${resp.vehicleId}/service/${result.data.id}`
-                                    )
+                          {resp.status === 'accepted' &&
+                            (resp.vehicleId || typedVehicleOf(resp)) && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => {
+                                  // A work order needs a saved vehicle: asked
+                                  // for one that is only on the quote.
+                                  if (!resp.vehicleId) {
+                                    setConvertingResponse(resp)
+                                    return
                                   }
-                                })
-                              }}
-                            >
-                              <ArrowRight className="mr-1 h-3 w-3" />
-                              <span className="hidden sm:inline">
-                                {t('quoteResponses.convertToWorkOrder')}
-                              </span>
-                              <span className="sm:hidden">{t('quoteResponses.convert')}</span>
-                            </Button>
-                          )}
+                                  startTransition(async () => {
+                                    const result = await convertQuoteToServiceRecord(
+                                      resp.id,
+                                      resp.vehicleId!
+                                    )
+                                    if (result.success && result.data) {
+                                      router.push(
+                                        `/vehicles/${resp.vehicleId}/service/${result.data.id}`
+                                      )
+                                    }
+                                  })
+                                }}
+                              >
+                                <ArrowRight className="mr-1 h-3 w-3" />
+                                <span className="hidden sm:inline">
+                                  {t('quoteResponses.convertToWorkOrder')}
+                                </span>
+                                <span className="sm:hidden">{t('quoteResponses.convert')}</span>
+                              </Button>
+                            )}
                           <Button
                             variant="outline"
                             size="sm"
@@ -2402,6 +2421,23 @@ export function DashboardClient({
           widget={editingWidget}
           onSaved={handleWidgetSaved}
         />
+        {convertingResponse && convertingVehicle && (
+          <ConvertTypedQuoteDialog
+            open
+            onOpenChange={(open) => {
+              if (!open) setConvertingResponse(null)
+            }}
+            quoteId={convertingResponse.id}
+            vehicle={convertingVehicle}
+            customer={
+              convertingResponse.customerId && convertingResponse.customer
+                ? { id: convertingResponse.customerId, name: convertingResponse.customer.name }
+                : null
+            }
+            currencyCode={currencyCode}
+            distanceUnit={distUnit}
+          />
+        )}
       </div>
     </TooltipProvider>
   )

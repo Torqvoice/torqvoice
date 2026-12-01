@@ -62,6 +62,7 @@ import { useFormatCurrency } from '@/components/currency-settings-context'
 import { NewQuoteDialog } from '@/features/quotes/Components/NewQuoteDialog'
 import { ListEmpty } from '@/components/list-empty'
 import { vehicleName } from '@/lib/vehicle-name'
+import { typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
 
 interface QuoteRecord {
   id: string
@@ -81,7 +82,16 @@ interface QuoteRecord {
     year: number
     licensePlate: string | null
   } | null
+  /** A vehicle that is only on the quote, in its own columns. */
+  typedVehicleYear?: number | null
+  typedVehicleMake?: string | null
+  typedVehicleModel?: string | null
+  typedVehiclePlate?: string | null
+  typedVehicleVin?: string | null
 }
+
+/** The vehicle as the row says it, saved or only on the quote. */
+const shownVehicle = (q: QuoteRecord) => q.vehicle ?? typedVehicleOf(q)
 
 /** One batch of the list; the first also carries the total and the tab counts. */
 interface QuoteBatch {
@@ -314,7 +324,7 @@ export function QuotesClient({
                     {formatCurrency(q.totalAmount, currencyCode)}
                   </span>
                 </div>
-                {(q.customer || q.vehicle) && (
+                {(q.customer || shownVehicle(q)) && (
                   <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
                     {q.customer && (
                       <p className="flex items-center gap-1.5 truncate">
@@ -322,11 +332,11 @@ export function QuotesClient({
                         {q.customer.name}
                       </p>
                     )}
-                    {q.vehicle && (
+                    {shownVehicle(q) && (
                       <p className="flex items-center gap-1.5 truncate">
                         <Car className="h-3 w-3 shrink-0" />
-                        {vehicleName(q.vehicle)}
-                        {q.vehicle.licensePlate && ` · ${q.vehicle.licensePlate}`}
+                        {vehicleName(shownVehicle(q) ?? {})}
+                        {shownVehicle(q)?.licensePlate && ` · ${shownVehicle(q)?.licensePlate}`}
                       </p>
                     )}
                   </div>
@@ -481,7 +491,8 @@ export function QuotesClient({
                             {vehicleName(q.vehicle)}
                           </TableCellLink>
                         ) : (
-                          '-'
+                          // One that is only on the quote has no page to link to.
+                          vehicleName(typedVehicleOf(q) ?? {}) || '-'
                         )}
                       </TableCell>
                       <TableCell>

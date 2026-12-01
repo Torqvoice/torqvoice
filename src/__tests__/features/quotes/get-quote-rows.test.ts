@@ -93,8 +93,7 @@ const sorts: [string | undefined, 'asc' | 'desc'][] = [
   ['title', 'asc'],
   ['customer', 'asc'],
   ['customer', 'desc'],
-  ['vehicle', 'asc'],
-  ['vehicle', 'desc'],
+  // By vehicle is ordered in SQL: src/__tests__/db/quote-only-vehicle.db.test.ts.
   ['status', 'asc'],
   ['totalAmount', 'desc'],
   ['createdAt', 'asc'],

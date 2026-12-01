@@ -1,5 +1,10 @@
 'use server'
 
+import {
+  TYPED_VEHICLE_SELECT,
+  typedVehicleAsSaved,
+  typedVehicleOf,
+} from '@/features/quotes/Lib/typedVehicle'
 import { getTranslations } from 'next-intl/server'
 import { connectorName } from '@/features/integrations/Lib/display-name'
 import { db } from '@/lib/db'
@@ -193,6 +198,7 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
                       customer: { select: { name: true } },
                     },
                   },
+                  ...TYPED_VEHICLE_SELECT,
                   customer: { select: { name: true } },
                 },
                 orderBy: { validUntil: 'asc' },
@@ -462,7 +468,9 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
             amount: null,
           })),
         ...quotes
-          .filter((q) => q.validUntil !== null && q.vehicleId !== null)
+          .filter(
+            (q) => q.validUntil !== null && (q.vehicleId !== null || typedVehicleOf(q) !== null)
+          )
           .map((q) => ({
             id: q.id,
             title: q.title,
@@ -470,8 +478,8 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
             time: null,
             type: 'quote' as const,
             status: q.status,
-            vehicleId: q.vehicleId!,
-            vehicleLabel: vehicleLabel(q.vehicle),
+            vehicleId: q.vehicleId,
+            vehicleLabel: vehicleLabel(q.vehicle ?? typedVehicleAsSaved(q)),
             customerName: q.customer?.name ?? q.vehicle?.customer?.name ?? null,
             invoiceNumber: q.quoteNumber,
             amount: q.totalAmount > 0 ? q.totalAmount : null,
