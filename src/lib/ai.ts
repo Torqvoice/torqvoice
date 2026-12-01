@@ -1,187 +1,80 @@
 import 'server-only'
-import { aiSetup } from '@/features/integrations/Lib/ai'
+import { aiSetup, ownAiProvider } from '@/features/integrations/Lib/ai'
 import { localeNames, type Locale } from '@/i18n/config'
 import OpenAI from 'openai'
+import { type AiClient, type AiConfig, completionTuning, createClient } from '@/lib/ai-client'
 import { isAccountLimitError } from '@/lib/ai-error'
 import { aiErrorDescriber } from '@/lib/ai-error-message'
-import {
-  ANTHROPIC_BASE,
-  ANTHROPIC_VERSION,
-  OPENAI_BASE,
-  normalizeBaseUrl,
-} from '@/integrations/ai/models'
+import { requireFeature } from '@/lib/features'
+import { platformAiClient } from '@/lib/platform-ai'
 import { vehicleName } from '@/lib/vehicle-name'
 
-interface AiConfig {
-  provider: string
-  apiKey: string
-  model: string
-  /** API root of an OpenAI-compatible server, for the connector that takes one. */
-  baseUrl?: string
-}
+/** The same client under the name the rest of the app knows. */
+export {
+  AI_REQUEST_TIMEOUT_MS,
+  completionTuning,
+  createClient,
+  MAX_RETRY_AFTER_MS,
+  SELF_HOSTED_TIMEOUT_MS,
+} from '@/lib/ai-client'
 
-/**
- * The AI vendor this workshop sends to. Either an active connection in the
- * integrations catalog, or the settings a workshop saved before AI moved
- * there, adopted into one on this first call.
- */
-export async function getAiConfig(organizationId: string): Promise<AiConfig> {
-  const setup = await aiSetup(organizationId)
+const NOT_CONNECTED = 'AI is not connected. Connect an AI provider in Settings → Integrations.'
 
-  if (!setup) {
-    throw new Error('AI is not connected. Connect an AI provider in Settings → Integrations.')
-  }
-
-  return {
-    provider: setup.provider,
-    apiKey: setup.apiKey,
-    model: setup.model,
-    ...(setup.baseUrl && { baseUrl: setup.baseUrl }),
-  }
-}
-
-/**
- * How long one request may go unanswered. Somebody is waiting on every AI
- * request with a spinner, and the SDK's own default is ten minutes. A
- * reasoning model writing a long summary answers well inside two; a model
- * running on the workshop's own hardware may be a lot slower, so a
- * self-hosted server gets longer. For a streamed answer this is the wait for
- * the first words, not for the whole reply.
- */
-export const AI_REQUEST_TIMEOUT_MS = 120_000
-export const SELF_HOSTED_TIMEOUT_MS = 300_000
-
-/** One more try when the provider hiccuped: a 500, an overloaded server. */
-const AI_MAX_RETRIES = 1
-
-/**
- * The longest pause a provider may ask for before that one retry. The SDK
- * otherwise sleeps for whatever Retry-After says, minutes if a rate-limited
- * account is told so, with nothing on screen. A provider that wants a longer
- * pause gets no retry, and the person hears at once that it is busy.
- */
-export const MAX_RETRY_AFTER_MS = 5_000
-
-function retryAfterMs(headers: Headers): number | undefined {
-  const ms = Number.parseFloat(headers.get('retry-after-ms') ?? '')
-  if (!Number.isNaN(ms)) return ms
-  const value = headers.get('retry-after')
-  if (!value) return undefined
-  const seconds = Number.parseFloat(value)
-  if (!Number.isNaN(seconds)) return seconds * 1000
-  const at = Date.parse(value)
-  return Number.isNaN(at) ? undefined : at - Date.now()
-}
-
-/**
- * `fetch` for the SDK, marking a refusal that asks for a long pause as not
- * worth retrying (the SDK obeys `x-should-retry`). Everything else passes
- * through untouched.
- */
-async function fetchWithoutLongWaits(
-  input: string | URL | Request,
-  init?: RequestInit
-): Promise<Response> {
-  const response = await fetch(input, init)
-  if (response.ok) return response
-  const wait = retryAfterMs(response.headers)
-  if (wait === undefined || wait <= MAX_RETRY_AFTER_MS) return response
-  const headers = new Headers(response.headers)
-  headers.set('x-should-retry', 'false')
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
+/** The workshop's own provider, as something to send requests with. */
+function ownClient(config: AiConfig): AiClient {
+  const client = createClient(config)
+  const params = (request: Parameters<AiClient['complete']>[0]) => ({
+    model: config.model,
+    messages: request.messages,
+    ...(request.tools && { tools: request.tools }),
+    ...completionTuning(config, request.maxTokens, request.temperature),
   })
-}
-
-/**
- * Every provider gets its address spelled out. Left blank, the SDK would
- * read OPENAI_BASE_URL from the environment on its own, and completions
- * would quietly go somewhere the connector's key check never looked.
- */
-export function createClient(config: AiConfig): OpenAI {
-  const limits = {
-    maxRetries: AI_MAX_RETRIES,
-    timeout: AI_REQUEST_TIMEOUT_MS,
-    fetch: fetchWithoutLongWaits,
-  }
-  if (config.provider === 'anthropic') {
-    return new OpenAI({
-      ...limits,
-      apiKey: config.apiKey,
-      baseURL: `${ANTHROPIC_BASE}/`,
-      defaultHeaders: {
-        'anthropic-version': ANTHROPIC_VERSION,
-      },
-    })
-  }
-  if (config.provider === 'openai-compatible') {
-    return new OpenAI({
-      ...limits,
-      timeout: SELF_HOSTED_TIMEOUT_MS,
-      // The SDK refuses to start without a key; a server that wants none
-      // ignores whatever the header says.
-      apiKey: config.apiKey || 'none',
-      baseURL: normalizeBaseUrl(config.baseUrl ?? ''),
-    })
-  }
-  return new OpenAI({ ...limits, apiKey: config.apiKey, baseURL: OPENAI_BASE })
-}
-
-/**
- * OpenAI's reasoning models (the o-series and the GPT-5 family) reject the
- * classic `max_tokens` parameter with a 400 and only accept
- * `max_completion_tokens`; they likewise refuse any temperature other than the
- * default. Every current OpenAI chat model accepts `max_completion_tokens`, so
- * it is used across the board there. The Anthropic compatibility endpoint
- * keeps the classic parameter, and so does a self-hosted OpenAI-compatible
- * server: Ollama and LocalAI still only read `max_tokens`.
- *
- * Reasoning models spend billed-but-hidden thinking tokens inside the same
- * cap before producing a visible answer, so they get headroom on top of the
- * requested answer budget; without it the reply comes back truncated or empty.
- */
-const REASONING_HEADROOM = 4000
-
-/**
- * The o-series and GPT-5 and every later major version (5.6, 6, 6.1, 7, 10 and
- * on) reason before they answer; GPT-4.x, GPT-4o and GPT-3.5 do not.
- */
-function isReasoningModel(model: string): boolean {
-  return /^(?:o\d|gpt-(?:[5-9]|[1-9]\d+)(?=[.-]|$))/i.test(model)
-}
-
-/**
- * The Claude models that still take a temperature: the 3.x line and Claude 4
- * up to 4.6, with or without a date in the id. Claude 4.7 and every later
- * model (the 5 family, Fable, whatever comes next) answer a temperature with
- * a 400, so it is only sent to the models listed here. Those later models
- * also think before they answer, inside the same token cap, so they get the
- * same headroom as OpenAI's reasoning models.
- */
-function isLegacyClaude(model: string): boolean {
-  return /^claude-(?:[23]|instant)|^claude-(?:opus|sonnet|haiku)-4(?:-[0-6])?(?:-\d{8})?$/i.test(
-    model
-  )
-}
-
-export function completionTuning(
-  config: AiConfig,
-  maxTokens: number,
-  temperature?: number
-): { max_tokens?: number; max_completion_tokens?: number; temperature?: number } {
-  if (config.provider === 'anthropic' && !isLegacyClaude(config.model)) {
-    return { max_tokens: maxTokens + REASONING_HEADROOM }
-  }
-  if (config.provider !== 'openai') {
-    return { max_tokens: maxTokens, ...(temperature !== undefined && { temperature }) }
-  }
-  const reasoning = isReasoningModel(config.model)
   return {
-    max_completion_tokens: reasoning ? maxTokens + REASONING_HEADROOM : maxTokens,
-    ...(temperature !== undefined && !reasoning && { temperature }),
+    complete: (request) => client.chat.completions.create(params(request)),
+    stream: (request, options) =>
+      client.chat.completions.create({ ...params(request), stream: true }, options),
+    fit: (messages) => ({ messages, dropped: 0 }),
   }
+}
+
+/**
+ * What this workshop's AI requests go out through. The one way to a model.
+ *
+ * Its own provider when it has one: an active connection in the integrations
+ * catalog, or the settings saved before AI moved there, adopted into one on
+ * this first call. A provider that is connected but broken stays broken, and
+ * says so; it is never quietly replaced, because what is sent would then go to
+ * a company the workshop did not choose. Only a workshop with none may get the
+ * AI included in its plan (lib/platform-ai).
+ */
+export async function aiClient(organizationId: string): Promise<AiClient> {
+  await requireFeature(organizationId, 'ai')
+
+  const setup = await aiSetup(organizationId)
+  if (setup) {
+    return ownClient({
+      provider: setup.provider,
+      apiKey: setup.apiKey,
+      model: setup.model,
+      ...(setup.baseUrl && { baseUrl: setup.baseUrl }),
+    })
+  }
+
+  if (await ownAiProvider(organizationId)) throw new Error(NOT_CONNECTED)
+  const included = await platformAiClient(organizationId)
+  if (!included) throw new Error(NOT_CONNECTED)
+  return included
+}
+
+/**
+ * What a failed request is thrown on as: the workshop's limit exactly as it
+ * is, which `withAuth` turns into `gated`, and everything else as one line in
+ * the language of whoever asked.
+ */
+export async function aiFailure(error: unknown): Promise<Error> {
+  // By name, as `withAuth` does: tests replace the module the class is from.
+  if (error instanceof Error && error.name === 'FeatureGatedError') return error
+  return new Error((await aiErrorDescriber())(error))
 }
 
 function languageInstruction(locale: Locale): string {
@@ -195,23 +88,23 @@ async function chatCompletion(
   systemPrompt: string,
   userPrompt: string
 ): Promise<string> {
-  const config = await getAiConfig(organizationId)
-  const client = createClient(config)
+  const client = await aiClient(organizationId)
 
   try {
-    const response = await client.chat.completions.create({
-      model: config.model,
+    const response = await client.complete({
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      ...completionTuning(config, 2000, 0.7),
+      maxTokens: 2000,
+      temperature: 0.7,
     })
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
-    console.error('[ai] chat completion failed:', error)
-    throw new Error((await aiErrorDescriber())(error))
+    const failure = await aiFailure(error)
+    if (failure !== error) console.error('[ai] chat completion failed:', error)
+    throw failure
   }
 }
 
@@ -221,8 +114,7 @@ export async function visionCompletion(
   userText: string,
   imageUrls: string | string[]
 ): Promise<string> {
-  const config = await getAiConfig(organizationId)
-  const client = createClient(config)
+  const client = await aiClient(organizationId)
 
   const urls = Array.isArray(imageUrls) ? imageUrls : [imageUrls]
   const content: Array<
@@ -233,19 +125,20 @@ export async function visionCompletion(
   ]
 
   try {
-    const response = await client.chat.completions.create({
-      model: config.model,
+    const response = await client.complete({
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content },
       ],
-      ...completionTuning(config, 1000, 0.3),
+      maxTokens: 1000,
+      temperature: 0.3,
     })
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
-    console.error('[ai] vision completion failed:', error)
-    throw new Error((await aiErrorDescriber())(error))
+    const failure = await aiFailure(error)
+    if (failure !== error) console.error('[ai] vision completion failed:', error)
+    throw failure
   }
 }
 

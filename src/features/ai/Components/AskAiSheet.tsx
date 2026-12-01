@@ -37,11 +37,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import type { AskAiSubject } from '../Lib/askAiContext'
+import { IncludedAiNotice, useIncludedAi } from './IncludedAi'
 import type { AskAiStreamEvent } from '../Schema/aiChatSchema'
 import {
   type ChatMessage,
   type ChatSummary,
   deleteAskAiChat,
+  getIncludedAiLimit,
   listAskAiChats,
   loadAskAiChat,
 } from '../Actions/aiChatActions'
@@ -55,6 +57,13 @@ const SUGGESTIONS = {
     'customerSuggestion4',
   ],
 } as const
+
+/** The limit a refusal names, when it is one of the included AI's. */
+function limitOf(feature: unknown): 'daily' | 'paused' | null {
+  if (feature === 'platformAiDaily') return 'daily'
+  if (feature === 'platformAiPaused') return 'paused'
+  return null
+}
 
 interface Bubble extends ChatMessage {
   /** An answer that never arrived; shown in the assistant's place, not saved. */
@@ -85,6 +94,9 @@ export function AskAiSheet({
   const [streaming, setStreaming] = useState(false)
   const [chatId, setChatId] = useState<string | null>(null)
   const [chats, setChats] = useState<ChatSummary[]>([])
+  const included = useIncludedAi()
+  /** Which limit of the included AI is reached, so the box says so instead of failing. */
+  const [limit, setLimit] = useState<'daily' | 'paused' | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -102,6 +114,22 @@ export function AskAiSheet({
     const id = window.setTimeout(() => textareaRef.current?.focus(), 150)
     return () => window.clearTimeout(id)
   }, [open, refreshChats])
+
+  // Asked again each time the sheet opens: yesterday's answer is no answer
+  // after midnight. Not knowing is no reason to stop a question.
+  useEffect(() => {
+    if (!open || !included) return
+    let active = true
+    setLimit(null)
+    getIncludedAiLimit()
+      .catch(() => null)
+      .then((result) => {
+        if (active && result?.success) setLimit(limitOf(result.data))
+      })
+    return () => {
+      active = false
+    }
+  }, [open, included])
 
   useEffect(() => {
     const el = scrollRef.current
@@ -147,7 +175,7 @@ export function AskAiSheet({
 
   const send = async (text: string) => {
     const question = text.trim()
-    if (!question || streaming) return
+    if (!question || streaming || limit) return
 
     setMessages((prev) => [
       ...prev,
@@ -177,7 +205,18 @@ export function AskAiSheet({
         signal: controller.signal,
       })
       if (!res.ok || !res.body) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null
+        const data = (await res.json().catch(() => null)) as {
+          error?: string
+          gated?: { feature?: string }
+        } | null
+        const reached = limitOf(data?.gated?.feature)
+        if (reached) {
+          // The question goes back into the box, for when there is AI again.
+          setMessages((prev) => prev.slice(0, -2))
+          setInput(question)
+          setLimit(reached)
+          return
+        }
         fail(data?.error || t('error'))
         return
       }
@@ -319,7 +358,8 @@ export function AskAiSheet({
                     key={key}
                     type="button"
                     onClick={() => send(t(key))}
-                    className="rounded-lg border bg-card px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                    disabled={limit !== null}
+                    className="disabled:pointer-events-none disabled:opacity-50 rounded-lg border bg-card px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
                   >
                     {t(key)}
                   </button>
@@ -400,6 +440,19 @@ export function AskAiSheet({
         </div>
 
         <div className="shrink-0 border-t bg-background p-3">
+          {limit && (
+            <div
+              role="status"
+              className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2.5"
+            >
+              <p className="text-sm font-semibold">
+                {t(limit === 'daily' ? 'limit.dailyTitle' : 'limit.pausedTitle')}
+              </p>
+              <p className="text-xs">
+                {t(limit === 'daily' ? 'limit.dailyBody' : 'limit.pausedBody')}
+              </p>
+            </div>
+          )}
           <div className="flex items-end gap-2">
             <Textarea
               ref={textareaRef}
@@ -409,7 +462,7 @@ export function AskAiSheet({
               placeholder={t('placeholder')}
               rows={1}
               className="max-h-32 min-h-[40px] resize-none"
-              disabled={streaming}
+              disabled={streaming || limit !== null}
             />
             {streaming ? (
               <Button
@@ -429,14 +482,21 @@ export function AskAiSheet({
                 size="icon"
                 className="shrink-0"
                 onClick={() => send(input)}
-                disabled={!input.trim()}
+                disabled={!input.trim() || limit !== null}
                 aria-label={t('send')}
               >
                 <Send className="h-4 w-4" />
               </Button>
             )}
           </div>
-          <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t('disclaimer')}</p>
+          {included ? (
+            <IncludedAiNotice
+              use={subject.type === 'vehicle' ? 'askVehicle' : 'askCustomer'}
+              className="mt-2 leading-snug"
+            />
+          ) : (
+            <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t('disclaimer')}</p>
+          )}
         </div>
       </SheetContent>
     </Sheet>

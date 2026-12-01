@@ -54,10 +54,20 @@ export function handleGated(
 export function UpgradeGateDialog() {
   const t = useTranslations('common.upgrade')
   const ts = useTranslations('common.shared')
+  const tAi = useTranslations('aiChat.limit')
   const { isOpen, gate, close } = useUpgradeGate()
+  // The AI in the plan is used up or paused. No plan lifts that, the
+  // workshop's own provider does, so the way on is to connect one.
+  const ai =
+    gate?.feature === 'platformAiDaily'
+      ? 'daily'
+      : gate?.feature === 'platformAiPaused'
+        ? 'paused'
+        : null
 
-  const description =
-    gate?.feature === 'maxCustomers' && gate.limit != null
+  const description = ai
+    ? tAi(ai === 'daily' ? 'dailyBody' : 'pausedBody')
+    : gate?.feature === 'maxCustomers' && gate.limit != null
       ? t('maxCustomers', { limit: gate.limit })
       : gate?.feature === 'maxUsers' && gate.limit != null
         ? t('maxUsers', { limit: gate.limit })
@@ -78,7 +88,7 @@ export function UpgradeGateDialog() {
             </div>
             <DialogHeader className="min-w-0 flex-1 gap-0.5 self-center pr-6 text-left sm:text-left">
               <DialogTitle className="text-sm font-semibold tracking-tight">
-                {t('title')}
+                {ai ? tAi(ai === 'daily' ? 'dailyTitle' : 'pausedTitle') : t('title')}
               </DialogTitle>
               <DialogDescription className="text-sm leading-relaxed">
                 {description}
@@ -99,7 +109,11 @@ export function UpgradeGateDialog() {
               close()
             }}
           >
-            <Link href="/settings/subscription">{ts('viewPlans')}</Link>
+            {ai ? (
+              <Link href="/settings/integrations?category=ai">{tAi('connect')}</Link>
+            ) : (
+              <Link href="/settings/subscription">{ts('viewPlans')}</Link>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

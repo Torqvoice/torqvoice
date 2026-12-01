@@ -2,7 +2,7 @@
 
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { getAiConfig, createClient, completionTuning } from '@/lib/ai'
+import { aiClient, aiFailure } from '@/lib/ai'
 import { getLocale } from 'next-intl/server'
 import { localeNames, type Locale } from '@/i18n/config'
 import {
@@ -15,7 +15,6 @@ import {
 import { getCachedMembership } from '@/lib/cached-session'
 import { aiChatInputSchema } from '../Schema/aiChatSchema'
 import { db } from '@/lib/db'
-import type OpenAI from 'openai'
 import { WORKSHOP_CHAT_ENABLED } from '../constants'
 
 export interface ChatMessage {
@@ -174,26 +173,29 @@ export async function aiChat(rawChatId: string | null, rawMessages: ChatMessage[
       const hidden = ALLOWED_TABLES.filter((t) => !visible.has(t))
 
       const locale = (await getLocale()) as Locale
-      const config = await getAiConfig(organizationId)
-      const client = createClient(config)
+      const client = await aiClient(organizationId)
+      const complete = (request: Parameters<typeof client.complete>[0]) =>
+        client.complete(request).catch(async (error: unknown) => {
+          throw await aiFailure(error)
+        })
 
       const systemPrompt = buildSystemPrompt(locale, hidden)
 
-      const apiMessages: OpenAI.ChatCompletionMessageParam[] = [
+      const { messages: apiMessages } = client.fit([
         { role: 'system', content: systemPrompt },
         ...messages.map((m) => ({ role: m.role, content: m.content })),
-      ]
+      ])
 
       // Tool-calling loop
       let rounds = 0
       while (rounds < MAX_TOOL_ROUNDS) {
         rounds++
 
-        const response = await client.chat.completions.create({
-          model: config.model,
+        const response = await complete({
           messages: apiMessages,
           tools: workshopTools,
-          ...completionTuning(config, 3000, 0.3),
+          maxTokens: 3000,
+          temperature: 0.3,
         })
 
         const choice = response.choices[0]
@@ -269,10 +271,10 @@ export async function aiChat(rawChatId: string | null, rawMessages: ChatMessage[
       }
 
       // If we hit the limit, do one final call without tools
-      const finalResponse = await client.chat.completions.create({
-        model: config.model,
+      const finalResponse = await complete({
         messages: apiMessages,
-        ...completionTuning(config, 3000, 0.3),
+        maxTokens: 3000,
+        temperature: 0.3,
       })
 
       const assistantContent = finalResponse.choices[0]?.message?.content || ''

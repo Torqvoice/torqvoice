@@ -5,7 +5,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { isRestoring, RESTORE_IN_PROGRESS_MESSAGE } from '@/lib/backup/freeze'
 import { isDemoMode } from '@/lib/demo'
 import { db } from '@/lib/db'
-import { getAiConfig } from '@/lib/ai'
+import { isAiConfigured } from '@/features/integrations/Lib/ai'
 import { getFeatures } from '@/lib/features'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { normalizeCountryCode } from '@/lib/portal-phone'
@@ -106,10 +106,7 @@ export async function POST(request: NextRequest) {
       select: { value: true },
     }),
     getFeatures(organizationId),
-    getAiConfig(organizationId).then(
-      () => true,
-      () => false
-    ),
+    isAiConfigured(organizationId).catch(() => false),
   ])
 
   return NextResponse.json({

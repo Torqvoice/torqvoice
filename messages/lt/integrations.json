@@ -21,7 +21,8 @@
     "suggestTitle": "Trūksta paslaugos, kurią naudojate?",
     "suggestDescription": "Pasakykite, kokia integracija padėtų jūsų dirbtuvėms, ir mes ją apsvarstysime.",
     "suggest": "Pasiūlyti integraciją",
-    "suggestSubject": "Integracijos pasiūlymas"
+    "suggestSubject": "Integracijos pasiūlymas",
+    "aiIncluded": "DI įtrauktas į jūsų planą, jį teikia „Anthropic“. Prijungus savo DI paslaugų teikėją, bus naudojamas jis."
   },
   "categories": {
     "calendar": "Kalendorius",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "Vaizdas buvo per didelis DI paslaugų teikėjui.",
     "rateLimited": "DI paslaugų teikėjas riboja šio API rakto užklausas. Netrukus bandykite dar kartą.",
     "providerDown": "DI paslaugų teikėjas šiuo metu nepasiekiamas. Netrukus bandykite dar kartą.",
-    "unexpected": "DI paslaugų teikėjas grąžino netikėtą atsakymą."
+    "unexpected": "DI paslaugų teikėjas grąžino netikėtą atsakymą.",
+    "platformBusy": "DI šiuo metu užimtas. Netrukus bandykite dar kartą.",
+    "platformTooLarge": "Tai per ilgas tekstas, kad į planą įtrauktas DI jį perskaitytų vienu kartu. Siųskite mažiau arba pradėkite naują pokalbį."
   }
 }

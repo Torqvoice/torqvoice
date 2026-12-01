@@ -28,6 +28,8 @@ import {
   deleteOrphanedUploads,
 } from '../Actions/inventoryActions'
 import { aiAnalyzePartImage } from '../Actions/aiAnalyzePartImage'
+import { IncludedAiNotice } from '@/features/ai/Components/IncludedAi'
+import { handleGated } from '@/components/upgrade-gate'
 import { isSupplierUrl, normalizeSupplierUrl } from '../Lib/supplierUrl'
 import {
   Camera,
@@ -374,6 +376,10 @@ export function InventoryPartForm({
         )
       )
       const result = await aiAnalyzePartImage(dataUris)
+      if (handleGated(result)) {
+        toast.dismiss(toastId)
+        return
+      }
       if (!result.success || !result.data) {
         toast.error(result.error || t('form.aiAnalyzeFailed'), { id: toastId })
         return
@@ -736,6 +742,9 @@ export function InventoryPartForm({
                     )}
                     {t('form.aiAnalyze')}
                   </Button>
+                )}
+                {gallery.length > 0 && (
+                  <IncludedAiNotice use="partPhoto" className="mt-1.5 leading-snug" />
                 )}
               </div>
 

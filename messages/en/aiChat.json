@@ -30,5 +30,25 @@
   "suggestion1": "Which vehicles are due for service?",
   "suggestion2": "Show me unpaid invoices",
   "suggestion3": "What's the revenue this month?",
-  "suggestion4": "Give me a workshop overview"
+  "suggestion4": "Give me a workshop overview",
+  "included": {
+    "askVehicle": "Included AI, run by Anthropic. Your question and this vehicle's details are sent there. Check the answers.",
+    "askVehicleMarine": "Included AI, run by Anthropic. Your question and this vessel's details are sent there. Check the answers.",
+    "askCustomer": "Included AI, run by Anthropic. Your question and this customer's details are sent there. Check the answers.",
+    "serviceDescription": "Included AI, run by Anthropic. The vehicle, parts and labor on this job are sent there. Check the text.",
+    "serviceDescriptionMarine": "Included AI, run by Anthropic. The vessel, parts and labor on this job are sent there. Check the text.",
+    "historySummary": "Included AI, run by Anthropic. This vehicle and its service history are sent there. Check the summary.",
+    "historySummaryMarine": "Included AI, run by Anthropic. This vessel and its service history are sent there. Check the summary.",
+    "commonIssues": "Included AI, run by Anthropic. The make, model and year are sent there. Check the answers.",
+    "document": "Included AI, run by Anthropic. The photo is sent there. Check what it filled in.",
+    "partPhoto": "Included AI, run by Anthropic. The photos of this part are sent there. Check what it filled in.",
+    "importMapping": "Included AI, run by Anthropic. The column names and a few values from each are sent there. Check the result."
+  },
+  "limit": {
+    "dailyTitle": "Today's AI is used up",
+    "dailyBody": "It starts again at midnight. Connect your own AI provider to keep going now.",
+    "pausedTitle": "AI is paused for now",
+    "pausedBody": "Connect your own AI provider to keep going.",
+    "connect": "Connect a provider"
+  }
 }

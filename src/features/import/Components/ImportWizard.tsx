@@ -19,6 +19,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { IncludedAiNotice } from '@/features/ai/Components/IncludedAi'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -237,6 +238,7 @@ export function ImportWizard({
     setBusy(true)
     const res = await suggestMappingWithAi(analysis.token)
     setBusy(false)
+    if (handleGated(res)) return
     if (!res.success || !res.data) {
       toast.error(res.error || t('errors.aiFailed'))
       return
@@ -539,7 +541,7 @@ export function ImportWizard({
 
         {/* ── Mapping ────────────────────────────────────────────────────── */}
         {step === 'mapping' && analysis && (
-          <div className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className="flex min-h-0 flex-1 -mx-4 flex-col gap-3 overflow-y-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
                 <span className="font-medium text-foreground">{analysis.fileName}</span>
@@ -570,7 +572,9 @@ export function ImportWizard({
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-auto rounded-lg border">
+            {analysis.aiAvailable && <IncludedAiNotice use="importMapping" />}
+
+            <div className="min-h-40 flex-1 overflow-auto sm:min-h-0 rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -701,7 +705,7 @@ export function ImportWizard({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="sticky bottom-0 flex items-center justify-between gap-2 bg-background pt-1 sm:static">
               <p className="text-xs text-muted-foreground">{t('mapping.dryRunHint')}</p>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => handleClose(false)}>

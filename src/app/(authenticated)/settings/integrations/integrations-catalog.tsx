@@ -15,6 +15,7 @@ import {
   Plug,
   Search,
   Settings2,
+  Sparkles,
 } from 'lucide-react'
 import { AppCard } from '@/components/app-card'
 import { Badge } from '@/components/ui/badge'
@@ -60,10 +61,13 @@ function normalize(value: string): string {
 export function IntegrationsCatalog({
   entries,
   canSuggest,
+  includedAi = false,
 }: {
   entries: CatalogEntry[]
   /** Whether the support widget is there to receive a suggestion. */
   canSuggest: boolean
+  /** Whether the plan's own AI is what this workshop runs on until it connects one. */
+  includedAi?: boolean
 }) {
   const t = useTranslations('integrations')
   const tSettings = useTranslations('settings')
@@ -250,6 +254,16 @@ export function IntegrationsCatalog({
               </Button>
             ))}
           </div>
+        )}
+
+        {includedAi && visible.some((e) => e.manifest.category === 'ai') && (
+          <p
+            id="integrations-ai-included"
+            className="mb-4 flex items-start gap-2 text-xs text-muted-foreground"
+          >
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+            {t('catalog.aiIncluded')}
+          </p>
         )}
 
         {visible.length === 0 ? (

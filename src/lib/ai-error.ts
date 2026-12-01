@@ -36,10 +36,23 @@ export function isAccountLimitError(error: unknown): boolean {
 export type AiErrorKind = keyof typeof en.aiErrors
 
 /**
+ * A failure of the AI included in a plan (lib/platform-ai). The account behind
+ * it is the platform's, so nothing the provider said reaches the workshop,
+ * only what kind of failure it was.
+ */
+export class PlatformAiError extends Error {
+  constructor(readonly kind: AiErrorKind) {
+    super(en.aiErrors[kind])
+    this.name = 'PlatformAiError'
+  }
+}
+
+/**
  * Which known failure this is, or null when only the provider's own message
  * can say. `unexpected` covers a reply with nothing a workshop can read.
  */
 export function aiErrorKind(error: unknown): AiErrorKind | null {
+  if (error instanceof PlatformAiError) return error.kind
   const apiError = error instanceof OpenAI.APIError ? error : undefined
   const status = apiError?.status
   const code = typeof apiError?.code === 'string' ? apiError.code : ''

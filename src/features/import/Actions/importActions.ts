@@ -12,10 +12,10 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { FeatureGatedError, getFeatures } from '@/lib/features'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
-import { completionTuning, createClient, getAiConfig } from '@/lib/ai'
-import { aiErrorDescriber } from '@/lib/ai-error-message'
+import { aiClient, aiFailure } from '@/lib/ai'
 import { demoGuard } from '@/lib/demo'
 import { type ImportEntity, type ImportFieldOptions, fieldsFor } from '../Lib/fields'
+import { canImportAnything } from '../Lib/importAccess.server'
 import { permissionsFor } from '../Lib/permissions'
 import {
   type DuplicateRule,
@@ -971,21 +971,23 @@ const aiMappingSchema = z.object({
 export async function suggestMappingWithAi(token: string) {
   if (!tokenSchema.safeParse(token).success) return invalid('Invalid import token')
   return withAuth(
-    async ({
-      organizationId,
-    }): Promise<{
+    async (
+      ctx
+    ): Promise<{
       mapping: ColumnMapping
       dateFormat: DateFormat
       decimalSeparator: DecimalSeparator
     }> => {
+      const { organizationId } = ctx
+      // The same door the upload that made the token came through.
+      if (!(await canImportAnything(ctx))) throw new Error('Insufficient permissions')
       const staged = await readStagedImport(organizationId, token)
       if (!staged) throw new Error('The uploaded file has expired. Upload it again.')
       const features = await getFeatures(organizationId)
       if (!features.ai)
         throw new FeatureGatedError('ai', 'AI features are not included in your plan.')
 
-      const config = await getAiConfig(organizationId)
-      const client = createClient(config)
+      const client = await aiClient(organizationId)
       const fields = fieldsFor(staged.entity, {
         typeKey: await isTypeKeyEnabled(organizationId),
         customerReference: await isCustomerReferenceEnabled(organizationId),
@@ -1021,17 +1023,17 @@ export async function suggestMappingWithAi(token: string) {
 
       let content = ''
       try {
-        const response = await client.chat.completions.create({
-          model: config.model,
+        const response = await client.complete({
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
-          ...completionTuning(config, 1500, 0),
+          maxTokens: 1500,
+          temperature: 0,
         })
         content = response.choices[0]?.message?.content ?? ''
       } catch (error) {
-        throw new Error((await aiErrorDescriber())(error))
+        throw await aiFailure(error)
       }
 
       const json = content.match(/\{[\s\S]*\}/)?.[0]

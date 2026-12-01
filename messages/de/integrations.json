@@ -21,7 +21,8 @@
     "suggestTitle": "Fehlt ein Dienst, den Sie nutzen?",
     "suggestDescription": "Sagen Sie uns, welche Integration Ihrer Werkstatt helfen würde, und wir prüfen sie.",
     "suggest": "Integration vorschlagen",
-    "suggestSubject": "Integrationsvorschlag"
+    "suggestSubject": "Integrationsvorschlag",
+    "aiIncluded": "KI ist in Ihrem Tarif enthalten, betrieben von Anthropic. Wenn Sie Ihren eigenen KI-Anbieter verbinden, wird dieser stattdessen verwendet."
   },
   "categories": {
     "calendar": "Kalender",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "Das Bild war für den KI-Anbieter zu groß.",
     "rateLimited": "Der KI-Anbieter begrenzt die Anfragen dieses API-Schlüssels. Versuchen Sie es gleich noch einmal.",
     "providerDown": "Der KI-Anbieter ist gerade nicht erreichbar. Versuchen Sie es gleich noch einmal.",
-    "unexpected": "Der KI-Anbieter hat eine unerwartete Antwort geliefert."
+    "unexpected": "Der KI-Anbieter hat eine unerwartete Antwort geliefert.",
+    "platformBusy": "Die KI ist gerade ausgelastet. Versuchen Sie es gleich noch einmal.",
+    "platformTooLarge": "Das ist zu lang, als dass die enthaltene KI es auf einmal lesen kann. Senden Sie weniger auf einmal oder beginnen Sie einen neuen Chat."
   }
 }

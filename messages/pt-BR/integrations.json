@@ -21,7 +21,8 @@
     "suggestTitle": "Falta um serviço que você usa?",
     "suggestDescription": "Conte para nós qual integração ajudaria sua oficina e vamos analisar.",
     "suggest": "Sugerir uma integração",
-    "suggestSubject": "Sugestão de integração"
+    "suggestSubject": "Sugestão de integração",
+    "aiIncluded": "A IA está incluída no seu plano, fornecida pela Anthropic. Se você conectar seu próprio provedor de IA, ele será usado no lugar dela."
   },
   "categories": {
     "calendar": "Calendário",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "A imagem era grande demais para o provedor de IA.",
     "rateLimited": "O provedor de IA está limitando as solicitações desta chave de API. Tente novamente em instantes.",
     "providerDown": "O provedor de IA está indisponível no momento. Tente novamente em instantes.",
-    "unexpected": "O provedor de IA retornou uma resposta inesperada."
+    "unexpected": "O provedor de IA retornou uma resposta inesperada.",
+    "platformBusy": "A IA está ocupada no momento. Tente novamente em instantes.",
+    "platformTooLarge": "Isto é longo demais para a IA incluída ler de uma vez. Envie menos por vez ou comece uma nova conversa."
   }
 }

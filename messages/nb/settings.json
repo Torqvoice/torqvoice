@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Takk! Planen din er nå aktiv.",
     "purchaseActivating": "Betaling mottatt. Planen din aktiveres, siden oppdateres om et øyeblikk.",
     "accountOnTorqvoice": "Fakturaer og kvitteringer ligger på torqvoice.com, der du er logget inn med denne kontoen.",
-    "openTorqvoiceAccount": "Åpne kontoen din på torqvoice.com"
+    "openTorqvoiceAccount": "Åpne kontoen din på torqvoice.com",
+    "aiIncluded": "AI inkludert, ingen nøkkel nødvendig"
   },
   "ai": {
     "title": "AI-assistent",

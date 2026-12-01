@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Obrigado! Seu plano já está ativo.",
     "purchaseActivating": "Pagamento recebido. Seu plano está sendo ativado, esta página será atualizada em instantes.",
     "accountOnTorqvoice": "Faturas e recibos ficam em torqvoice.com, onde você entra com esta conta.",
-    "openTorqvoiceAccount": "Abrir sua conta em torqvoice.com"
+    "openTorqvoiceAccount": "Abrir sua conta em torqvoice.com",
+    "aiIncluded": "IA incluída, sem necessidade de chave"
   },
   "ai": {
     "title": "Assistente de IA",

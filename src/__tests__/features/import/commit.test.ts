@@ -150,12 +150,10 @@ vi.mock('@/lib/features', () => ({
   getFeatures: async () => ({ maxCustomers: 1000 }),
 }))
 vi.mock('@/lib/customer-limit', () => ({ countCustomersTowardLimit: async () => 0 }))
-vi.mock('@/lib/ai', () => ({
-  completionTuning: vi.fn(),
-  createClient: vi.fn(),
-  getAiConfig: vi.fn(),
+vi.mock('@/lib/ai', () => ({ aiClient: vi.fn(), aiFailure: vi.fn() }))
+vi.mock('@/features/import/Lib/importAccess.server', () => ({
+  canImportAnything: async () => true,
 }))
-vi.mock('@/lib/ai-error', () => ({ describeAiError: vi.fn() }))
 vi.mock('@/lib/files/manager', () => ({ releaseFiles: vi.fn() }))
 vi.mock('@/lib/files/collect', () => ({
   serviceRecordFileUrls: vi.fn(),

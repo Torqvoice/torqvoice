@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Teşekkürler! Planınız artık etkin.",
     "purchaseActivating": "Ödeme alındı. Planınız etkinleştiriliyor, bu sayfa birazdan yenilenecek.",
     "accountOnTorqvoice": "Faturalar ve makbuzlar torqvoice.com'da; oraya bu hesapla giriş yaparsınız.",
-    "openTorqvoiceAccount": "torqvoice.com'daki hesabınızı açın"
+    "openTorqvoiceAccount": "torqvoice.com'daki hesabınızı açın",
+    "aiIncluded": "Yapay zekâ dahil, anahtar gerekmez"
   },
   "ai": {
     "title": "Yapay Zeka Asistani",

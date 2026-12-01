@@ -13,6 +13,7 @@
  */
 
 import { db } from '@/lib/db'
+import { platformAiOffered } from '@/lib/platform-ai'
 import { isUniqueViolation, writeAdoptionMarker } from './adoption-marker'
 import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { openCredentials, sealCredentials } from './vault'
@@ -249,11 +250,49 @@ export async function aiSetup(organizationId: string): Promise<AiSetup | null> {
 }
 
 /**
+ * Whether the workshop has an AI provider of its own, working or not.
+ *
+ * A provider that failed its last test, or whose model was never picked, is
+ * still the one the workshop chose; only a workshop that has none, never
+ * finished connecting one, or disconnected it, counts as without. The same
+ * rule as the torqvoice.com admin shows its workshops by.
+ */
+export async function ownAiProvider(organizationId: string): Promise<boolean> {
+  const row = await db.integrationConnection.findFirst({
+    where: {
+      organizationId,
+      connectorId: { in: [...AI_CONNECTOR_IDS] },
+      status: { in: ['active', 'error'] },
+    },
+    select: { id: true },
+  })
+  if (row) return true
+  // Adopted once already: the connection it became was disconnected since.
+  const { setup, adopted } = await legacyAiSetup(organizationId)
+  return setup !== null && !adopted
+}
+
+/**
+ * Whether this workshop's AI is the one included in its plan rather than a
+ * provider of its own. Never throws: a page asks it to draw a line of text.
+ */
+export async function usesIncludedAi(organizationId: string): Promise<boolean> {
+  try {
+    if (!(await platformAiOffered(organizationId))) return false
+    return !(await ownAiProvider(organizationId))
+  } catch (err) {
+    console.error('[platform-ai] could not tell whether AI is included:', err)
+    return false
+  }
+}
+
+/**
  * Whether a completion would find a vendor, without adopting anything.
  *
  * Pages call this to decide whether to offer an AI button, and a page render
  * is no place to create a connection; the adoption happens on the first real
- * use, or when the catalog is opened.
+ * use, or when the catalog is opened. True as well for a workshop whose plan
+ * includes AI, its daily limit reached or not.
  */
 export async function isAiConfigured(organizationId: string): Promise<boolean> {
   const rows = await db.integrationConnection.findMany({
@@ -266,14 +305,17 @@ export async function isAiConfigured(organizationId: string): Promise<boolean> {
   })
   if (rows.some((row) => modelOf(row.settings))) return true
   const { setup } = await legacyAiSetup(organizationId)
-  return setup !== null
+  if (setup !== null) return true
+  return usesIncludedAi(organizationId)
 }
 
 /**
  * Which vendor a completion would go to, without adopting anything and
  * without opening any credentials. For pages that offer something only some
  * vendors can do (speech to text is one), and for the same reason as
- * `isAiConfigured` must not create a connection while rendering.
+ * `isAiConfigured` must not create a connection while rendering. Only the
+ * workshop's own: the AI included in a plan has no speech model and is never
+ * one of these.
  */
 export async function configuredAiProvider(organizationId: string): Promise<AiConnectorId | null> {
   const rows = await db.integrationConnection.findMany({

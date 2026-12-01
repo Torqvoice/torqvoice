@@ -19,8 +19,15 @@ import { useModernWorkOrder } from '@/components/work-order-layout-context'
 import { RichTextEditor } from './RichTextEditor'
 import type { InitialData } from './form-types'
 import { aiGenerateServiceNotes } from '@/features/ai/Actions/aiActions'
+import { IncludedAiNotice, useIncludedAi } from '@/features/ai/Components/IncludedAi'
+import { handleGated } from '@/components/upgrade-gate'
 
 const SKIP_AI_DIALOG_KEY = 'torqvoice:skipAiWriteDialog'
+/**
+ * Kept apart for the AI in the plan: whoever skipped the dialog while the
+ * workshop had its own provider has not been told where this one sends things.
+ */
+const SKIP_INCLUDED_AI_DIALOG_KEY = 'torqvoice:skipIncludedAiWriteDialog'
 
 interface NotesSectionProps {
   initialData: InitialData
@@ -57,6 +64,7 @@ export function NotesSection({
 }: NotesSectionProps) {
   const t = useTranslations('service.notes')
   const modern = useModernWorkOrder()
+  const skipKey = useIncludedAi() ? SKIP_INCLUDED_AI_DIALOG_KEY : SKIP_AI_DIALOG_KEY
   const [noteType, setNoteType] = useState<'public' | 'internal'>('public')
   const [publicNotes, setPublicNotes] = useState(initialData.invoiceNotes || '')
   const [internalNotes, setInternalNotes] = useState(initialData.diagnosticNotes || '')
@@ -104,7 +112,7 @@ export function NotesSection({
           onNotesChange('diagnosticNotes', finalHtml)
         }
         toast.success(t('aiGenerated'))
-      } else {
+      } else if (!handleGated(result)) {
         toast.error(result.error ?? t('aiGenerateFailed'))
       }
     } catch (err) {
@@ -118,7 +126,7 @@ export function NotesSection({
   // one it writes to; the classic page writes to the open tab.
   const handleAiClick = (target: 'public' | 'internal' = noteType) => {
     setNoteType(target)
-    const skipDialog = localStorage.getItem(SKIP_AI_DIALOG_KEY) === 'true'
+    const skipDialog = localStorage.getItem(skipKey) === 'true'
     const currentNotes = target === 'public' ? publicNotes : internalNotes
 
     if (skipDialog && !hasContent(currentNotes)) {
@@ -131,7 +139,7 @@ export function NotesSection({
 
   const handleGenerate = (mode: 'replace' | 'append') => {
     if (dontShowAgain) {
-      localStorage.setItem(SKIP_AI_DIALOG_KEY, 'true')
+      localStorage.setItem(skipKey, 'true')
     }
     setShowDialog(false)
     runAiGenerate(mode)
@@ -163,6 +171,7 @@ export function NotesSection({
     >
       <ConfirmFrameText className={notesHaveContent ? 'pb-1' : undefined}>
         <p>{t('aiDialogDescription')}</p>
+        <IncludedAiNotice use="serviceDescription" className="mt-2" />
       </ConfirmFrameText>
       {notesHaveContent && (
         <ConfirmConsequenceList lines={[{ text: t('aiOverwriteDescription'), emphasis: true }]} />

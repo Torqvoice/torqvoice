@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Благодарим! Планът Ви вече е активен.",
     "purchaseActivating": "Плащането е получено. Планът се активира и страницата ще се обнови след момент.",
     "accountOnTorqvoice": "Фактурите и разписките са в torqvoice.com, където сте влезли с този профил.",
-    "openTorqvoiceAccount": "Отвори профила в torqvoice.com"
+    "openTorqvoiceAccount": "Отвори профила в torqvoice.com",
+    "aiIncluded": "AI е включен, без нужда от ключ"
   },
   "ai": {
     "title": "AI асистент",

@@ -6,6 +6,7 @@ import { isCloudLinked } from '@/lib/torqvoice-com-link'
 import { SubscriptionSettings } from '@/features/subscription/Components/subscription-settings'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
 import { fetchBillingPrices, isTorqvoiceComBillingConfigured } from '@/lib/torqvoice-com'
+import { platformAiIncludedInEnterprise } from '@/lib/platform-ai'
 import { settingsPageTitle } from '@/lib/page-title'
 import { currentPlan } from '@/features/subscription/Lib/currentPlan'
 
@@ -45,11 +46,12 @@ export default async function SubscriptionPage({
   const features = { ...PLAN_FEATURES[plan], maxUsers: enforced.maxUsers }
 
   const canBuy = plan === 'free' || isDemo
-  const [customerCount, memberCount, prices] = await Promise.all([
+  const [customerCount, memberCount, aiIncluded, prices] = await Promise.all([
     countCustomersTowardLimit(authContext.organizationId),
     db.organizationMember.count({
       where: { organizationId: authContext.organizationId },
     }),
+    platformAiIncludedInEnterprise(),
     // Only a page with buy buttons needs the amounts.
     canBuy ? fetchBillingPrices(authContext.organizationId) : Promise.resolve(null),
   ])
@@ -70,6 +72,7 @@ export default async function SubscriptionPage({
       usage={{ customers: customerCount, members: memberCount }}
       features={features}
       prices={prices}
+      aiIncluded={aiIncluded}
     />
   )
 }

@@ -30,5 +30,25 @@
   "suggestion1": "Które pojazdy wkrótce wymagają serwisu?",
   "suggestion2": "Pokaż mi nieopłacone faktury",
   "suggestion3": "Jaki jest przychód w tym miesiącu?",
-  "suggestion4": "Daj mi przegląd warsztatu"
+  "suggestion4": "Daj mi przegląd warsztatu",
+  "included": {
+    "askVehicle": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam Twoje pytanie i dane tego pojazdu. Sprawdź odpowiedzi.",
+    "askVehicleMarine": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam Twoje pytanie i dane tej łodzi. Sprawdź odpowiedzi.",
+    "askCustomer": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam Twoje pytanie i dane tego klienta. Sprawdź odpowiedzi.",
+    "serviceDescription": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam dane pojazdu, części i robocizny z tego zlecenia. Sprawdź tekst.",
+    "serviceDescriptionMarine": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam dane łodzi, części i robocizny z tego zlecenia. Sprawdź tekst.",
+    "historySummary": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam dane tego pojazdu i jego historia serwisowa. Sprawdź podsumowanie.",
+    "historySummaryMarine": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam dane tej łodzi i jej historia serwisowa. Sprawdź podsumowanie.",
+    "commonIssues": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam marka, model i rok. Sprawdź odpowiedzi.",
+    "document": "AI w cenie planu, dostarczane przez Anthropic. Trafia tam zdjęcie. Sprawdź wypełnione pola.",
+    "partPhoto": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam zdjęcia tej części. Sprawdź wypełnione pola.",
+    "importMapping": "AI w cenie planu, dostarczane przez Anthropic. Trafiają tam nazwy kolumn i po kilka wartości z każdej. Sprawdź wynik."
+  },
+  "limit": {
+    "dailyTitle": "Dzisiejszy limit AI został wykorzystany",
+    "dailyBody": "Odnowi się o północy. Podłącz własnego dostawcę AI, aby kontynuować teraz.",
+    "pausedTitle": "AI jest na razie wstrzymane",
+    "pausedBody": "Podłącz własnego dostawcę AI, aby kontynuować.",
+    "connect": "Podłącz dostawcę"
+  }
 }

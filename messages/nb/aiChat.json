@@ -30,5 +30,25 @@
   "suggestion1": "Hvilke kjøretøy trenger snart service?",
   "suggestion2": "Vis meg ubetalte fakturaer",
   "suggestion3": "Hva er inntekten denne måneden?",
-  "suggestion4": "Gi meg en verkstedoversikt"
+  "suggestion4": "Gi meg en verkstedoversikt",
+  "included": {
+    "askVehicle": "Inkludert AI, drevet av Anthropic. Spørsmålet ditt og opplysningene om denne bilen sendes dit. Sjekk svarene.",
+    "askVehicleMarine": "Inkludert AI, drevet av Anthropic. Spørsmålet ditt og opplysningene om denne båten sendes dit. Sjekk svarene.",
+    "askCustomer": "Inkludert AI, drevet av Anthropic. Spørsmålet ditt og opplysningene om denne kunden sendes dit. Sjekk svarene.",
+    "serviceDescription": "Inkludert AI, drevet av Anthropic. Bilen, delene og arbeidet på jobben sendes dit. Sjekk teksten.",
+    "serviceDescriptionMarine": "Inkludert AI, drevet av Anthropic. Båten, delene og arbeidet på jobben sendes dit. Sjekk teksten.",
+    "historySummary": "Inkludert AI, drevet av Anthropic. Bilen og servicehistorikken sendes dit. Sjekk sammendraget.",
+    "historySummaryMarine": "Inkludert AI, drevet av Anthropic. Båten og servicehistorikken sendes dit. Sjekk sammendraget.",
+    "commonIssues": "Inkludert AI, drevet av Anthropic. Merke, modell og årsmodell sendes dit. Sjekk svarene.",
+    "document": "Inkludert AI, drevet av Anthropic. Bildet sendes dit. Sjekk det som ble fylt ut.",
+    "partPhoto": "Inkludert AI, drevet av Anthropic. Bildene av delen sendes dit. Sjekk det som ble fylt ut.",
+    "importMapping": "Inkludert AI, drevet av Anthropic. Kolonnenavnene og noen verdier fra hver kolonne sendes dit. Sjekk resultatet."
+  },
+  "limit": {
+    "dailyTitle": "Dagens AI er brukt opp",
+    "dailyBody": "Den starter igjen ved midnatt. Koble til din egen AI-leverandør for å fortsette nå.",
+    "pausedTitle": "AI er satt på pause inntil videre",
+    "pausedBody": "Koble til din egen AI-leverandør for å fortsette.",
+    "connect": "Koble til en leverandør"
+  }
 }

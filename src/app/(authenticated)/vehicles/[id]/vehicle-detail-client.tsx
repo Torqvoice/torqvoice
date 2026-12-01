@@ -70,6 +70,8 @@ import {
 } from '@/features/ai/Actions/aiActions'
 import { AI_MESSAGE_TYPES } from '@/features/ai/constants'
 import { AskAiSheet } from '@/features/ai/Components/AskAiSheet'
+import { IncludedAiNotice } from '@/features/ai/Components/IncludedAi'
+import { handleGated } from '@/components/upgrade-gate'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import {
   AlertTriangle,
@@ -922,7 +924,7 @@ export function VehicleDetailClient({
       if (result.success && result.data) {
         toast.success(t('aiSummaryGenerated'))
         router.refresh()
-      } else {
+      } else if (!handleGated(result)) {
         toast.error(result.error ?? t('aiSummaryError'))
       }
     } catch {
@@ -938,7 +940,7 @@ export function VehicleDetailClient({
       const result = await aiGetCommonIssues(vehicle.id)
       if (result.success && result.data) {
         router.refresh()
-      } else {
+      } else if (!handleGated(result)) {
         toast.error(result.error ?? t('aiSummaryError'))
       }
     } catch {
@@ -2098,6 +2100,7 @@ export function VehicleDetailClient({
                     </Button>
                   </div>
                 </div>
+                <IncludedAiNotice use="historySummary" className="px-4 pt-3" />
                 <div className="px-4 py-3">
                   {aiSummaryLoading && !storedSummary ? (
                     <div className="flex items-center justify-center py-6">
@@ -2283,6 +2286,7 @@ export function VehicleDetailClient({
                     </Button>
                   </div>
                 </div>
+                <IncludedAiNotice use="commonIssues" className="px-4 pt-3" />
                 {commonIssuesLoading && !storedCommonIssues ? (
                   <div className="flex items-center justify-center py-8">
                     <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />

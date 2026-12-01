@@ -30,5 +30,25 @@
   "suggestion1": "Quels véhicules doivent bientôt être révisés ?",
   "suggestion2": "Montrez-moi les factures impayées",
   "suggestion3": "Quel est le chiffre d'affaires ce mois-ci ?",
-  "suggestion4": "Donnez-moi un aperçu de l'atelier"
+  "suggestion4": "Donnez-moi un aperçu de l'atelier",
+  "included": {
+    "askVehicle": "IA incluse, assurée par Anthropic. Votre question et les informations de ce véhicule lui sont envoyées. Vérifiez les réponses.",
+    "askVehicleMarine": "IA incluse, assurée par Anthropic. Votre question et les informations de ce bateau lui sont envoyées. Vérifiez les réponses.",
+    "askCustomer": "IA incluse, assurée par Anthropic. Votre question et les informations de ce client lui sont envoyées. Vérifiez les réponses.",
+    "serviceDescription": "IA incluse, assurée par Anthropic. Le véhicule, les pièces et la main-d'œuvre de cette intervention lui sont envoyés. Vérifiez le texte.",
+    "serviceDescriptionMarine": "IA incluse, assurée par Anthropic. Le bateau, les pièces et la main-d'œuvre de cette intervention lui sont envoyés. Vérifiez le texte.",
+    "historySummary": "IA incluse, assurée par Anthropic. Ce véhicule et son historique d'entretien lui sont envoyés. Vérifiez le résumé.",
+    "historySummaryMarine": "IA incluse, assurée par Anthropic. Ce bateau et son historique d'entretien lui sont envoyés. Vérifiez le résumé.",
+    "commonIssues": "IA incluse, assurée par Anthropic. La marque, le modèle et l'année lui sont envoyés. Vérifiez les réponses.",
+    "document": "IA incluse, assurée par Anthropic. La photo lui est envoyée. Vérifiez les champs remplis.",
+    "partPhoto": "IA incluse, assurée par Anthropic. Les photos de cette pièce lui sont envoyées. Vérifiez les champs remplis.",
+    "importMapping": "IA incluse, assurée par Anthropic. Les noms des colonnes et quelques valeurs de chacune lui sont envoyés. Vérifiez le résultat."
+  },
+  "limit": {
+    "dailyTitle": "L'IA d'aujourd'hui est épuisée",
+    "dailyBody": "Elle reprend à minuit. Connectez votre propre fournisseur d'IA pour continuer dès maintenant.",
+    "pausedTitle": "L'IA est en pause pour le moment",
+    "pausedBody": "Connectez votre propre fournisseur d'IA pour continuer.",
+    "connect": "Connecter un fournisseur"
+  }
 }

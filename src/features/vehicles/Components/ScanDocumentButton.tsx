@@ -13,6 +13,7 @@ import {
   type VehicleDocumentScan,
   type VehicleScanAvailability,
 } from '../Actions/aiAnalyzeVehicleDocument'
+import { IncludedAiNotice, useIncludedAi } from '@/features/ai/Components/IncludedAi'
 import { documentToDataUri } from '../Lib/documentImage'
 import { cn } from '@/lib/utils'
 
@@ -38,6 +39,7 @@ export function ScanDocumentButton({
   stacked = false,
 }: ScanDocumentButtonProps) {
   const t = useTranslations('vehicles.form')
+  const included = useIncludedAi()
   const [scanning, setScanning] = useState(false)
   /** null while the availability check is still in flight. */
   const [availability, setAvailability] = useState<VehicleScanAvailability | null>(null)
@@ -73,6 +75,10 @@ export function ScanDocumentButton({
       try {
         const dataUri = await documentToDataUri(file)
         const result = await aiAnalyzeVehicleDocument(dataUri)
+        if (handleGated(result)) {
+          toast.dismiss(toastId)
+          return
+        }
         if (!result.success || !result.data) {
           toast.error(result.error || t('scanFailed'), { id: toastId })
           return
@@ -120,12 +126,17 @@ export function ScanDocumentButton({
           <ScanUnavailableReason availability={availability} />
         </p>
       ) : (
-        showHint && (
-          <p
-            className={cn('text-xs text-muted-foreground', stacked ? 'leading-snug' : 'sm:flex-1')}
-          >
-            {t('scanDocumentHint')}
-          </p>
+        (showHint || included) && (
+          <div className={cn('space-y-1', !stacked && 'sm:flex-1')}>
+            {showHint && (
+              <p className={cn('text-xs text-muted-foreground', stacked && 'leading-snug')}>
+                {t('scanDocumentHint')}
+              </p>
+            )}
+            {available && (
+              <IncludedAiNotice use="document" className={stacked ? 'leading-snug' : ''} />
+            )}
+          </div>
         )
       )}
       <input

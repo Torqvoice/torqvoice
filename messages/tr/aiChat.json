@@ -30,5 +30,25 @@
   "suggestion1": "Hangi araçların yakında servise ihtiyacı var?",
   "suggestion2": "Ödenmemiş faturaları göster",
   "suggestion3": "Bu ayın geliri ne kadar?",
-  "suggestion4": "Bana bir atölye özeti ver"
+  "suggestion4": "Bana bir atölye özeti ver",
+  "included": {
+    "askVehicle": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Sorunuz ve bu aracın bilgileri oraya gönderilir. Yanıtları kontrol edin.",
+    "askVehicleMarine": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Sorunuz ve bu teknenin bilgileri oraya gönderilir. Yanıtları kontrol edin.",
+    "askCustomer": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Sorunuz ve bu müşterinin bilgileri oraya gönderilir. Yanıtları kontrol edin.",
+    "serviceDescription": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Bu işteki araç, parça ve işçilik bilgileri oraya gönderilir. Metni kontrol edin.",
+    "serviceDescriptionMarine": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Bu işteki tekne, parça ve işçilik bilgileri oraya gönderilir. Metni kontrol edin.",
+    "historySummary": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Bu araç ve servis geçmişi oraya gönderilir. Özeti kontrol edin.",
+    "historySummaryMarine": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Bu tekne ve servis geçmişi oraya gönderilir. Özeti kontrol edin.",
+    "commonIssues": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Marka, model ve yıl oraya gönderilir. Yanıtları kontrol edin.",
+    "document": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Fotoğraf oraya gönderilir. Doldurulan alanları kontrol edin.",
+    "partPhoto": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Bu parçanın fotoğrafları oraya gönderilir. Doldurulan alanları kontrol edin.",
+    "importMapping": "Plana dahil yapay zekâ, Anthropic tarafından sunulur. Sütun adları ve her sütundan birkaç değer oraya gönderilir. Sonucu kontrol edin."
+  },
+  "limit": {
+    "dailyTitle": "Bugünkü yapay zekâ hakkı doldu",
+    "dailyBody": "Gece yarısı yenilenir. Şimdi devam etmek için kendi yapay zekâ sağlayıcınızı bağlayın.",
+    "pausedTitle": "Yapay zekâ şimdilik duraklatıldı",
+    "pausedBody": "Devam etmek için kendi yapay zekâ sağlayıcınızı bağlayın.",
+    "connect": "Sağlayıcı bağla"
+  }
 }
