@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Bu bağlantı {date} tarihine kadar çalışır. Sonrasında yeni bir bağlantı için {workshop} ile iletişime geçin.",
     "textNoName": "Bu bağlantı {date} tarihine kadar çalışır. Sonrasında yeni bir bağlantı için atölyeyle iletişime geçin."
+  },
+  "designBar": {
+    "open": "Tasarımcıda aç",
+    "live": "Tasarım değişiklikleri kaydettiğiniz anda burada görünür.",
+    "customersDont": "Müşteriler bu çubuğu görmez.",
+    "onlyWorkshop": "Bunu yalnızca servisiniz görür.",
+    "invoice": {
+      "locked": "Bu fatura kilitli",
+      "lockedBody": "{date} tarihinde gönderildiği tasarımı korur.",
+      "default": "Bu fatura varsayılan tasarımınızı izliyor",
+      "own": "Bu fatura \"{design}\" tasarımını izliyor"
+    },
+    "quote": {
+      "default": "Bu teklif varsayılan tasarımınızı izliyor"
+    },
+    "certificate": {
+      "locked": "Bu muayene sertifikası kilitli",
+      "lockedBody": "{date} tarihinde tamamlandığı tasarımı korur. Tasarım değişiklikleri yeni sertifikalara uygulanır.",
+      "reopenedBody": "Muayene yeniden tamamlanana kadar tasarımını korur.",
+      "default": "Bu muayene sertifikası varsayılan tasarımınızı izliyor"
+    }
   }
 }

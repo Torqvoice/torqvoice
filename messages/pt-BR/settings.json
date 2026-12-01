@@ -2772,6 +2772,48 @@
         "styling_frame": "borda, moldura, sombra, cantos, arredondamento",
         "styling_orgNumberLabel": "cnpj, inscrição estadual, número da empresa, rótulo"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Fatura {number}",
+        "quote": "Orçamento {number}",
+        "certificate": "Certificado de inspeção {number}"
+      },
+      "locked": "Bloqueado",
+      "design": "Design: {name}",
+      "back": {
+        "invoice": "Voltar à fatura",
+        "quote": "Voltar ao orçamento",
+        "certificate": "Voltar à inspeção"
+      },
+      "saveOwn": "Não é o seu padrão. Salvar atualiza só \"{name}\"",
+      "saveDefault": {
+        "invoice": "Salvar atualiza o seu design padrão de faturas",
+        "quote": "Salvar atualiza o seu design padrão de orçamentos",
+        "certificate": "Salvar atualiza o seu design padrão de certificados"
+      },
+      "saveDefaultLockedCertificate": "Salvar atualiza o seu design padrão para novos certificados",
+      "saveReplace": {
+        "invoice": "Salvar torna \"{name}\" o seu design padrão de faturas",
+        "quote": "Salvar torna \"{name}\" o seu design padrão de orçamentos",
+        "certificate": "Salvar torna \"{name}\" o seu design padrão de certificados"
+      },
+      "saveTemplate": {
+        "invoice": "Salvar guarda isto como um novo design e o torna o padrão de faturas",
+        "quote": "Salvar guarda isto como um novo design e o torna o padrão de orçamentos",
+        "certificate": "Salvar guarda isto como um novo design e o torna o padrão de certificados"
+      },
+      "keepsOwn": "Esta fatura mantém \"{name}\"",
+      "updateTitle": "Atualizar esta fatura também?",
+      "updateBodyDefault": "O seu design padrão foi salvo e as novas faturas o usam. A fatura {number} está bloqueada e ainda tem o design com que foi enviada.",
+      "updateBodyOwn": "\"{name}\" foi salvo e o seu design padrão não mudou. A fatura {number} está bloqueada e ainda tem o design com que foi enviada.",
+      "updateOnlyLooks": "Só a aparência muda. O texto, os dados e os totais continuam iguais.",
+      "updateCustomerSees": "O cliente vê a nova aparência na página compartilhada e no portal.",
+      "updateNoWayBack": "A aparência antiga não pode ser restaurada.",
+      "updateConfirm": "Atualizar esta fatura",
+      "updateCancel": "Manter como enviada",
+      "updated": "A fatura {number} agora tem a nova aparência",
+      "updateFailed": "Não foi possível atualizar a fatura"
     }
   },
   "preview": {

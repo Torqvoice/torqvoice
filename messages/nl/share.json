@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Deze link werkt tot en met {date}. Vraag daarna een nieuwe aan {workshop}.",
     "textNoName": "Deze link werkt tot en met {date}. Vraag daarna een nieuwe aan de werkplaats."
+  },
+  "designBar": {
+    "open": "Openen in de ontwerper",
+    "live": "Wijzigingen in het ontwerp verschijnen hier zodra je opslaat.",
+    "customersDont": "Klanten zien deze balk niet.",
+    "onlyWorkshop": "Alleen je werkplaats ziet dit.",
+    "invoice": {
+      "locked": "Deze factuur is vergrendeld",
+      "lockedBody": "Houdt het ontwerp waarmee ze op {date} is verzonden.",
+      "default": "Deze factuur volgt je standaardontwerp",
+      "own": "Deze factuur volgt \"{design}\""
+    },
+    "quote": {
+      "default": "Deze offerte volgt je standaardontwerp"
+    },
+    "certificate": {
+      "locked": "Dit inspectiecertificaat is vergrendeld",
+      "lockedBody": "Houdt het ontwerp waarmee het op {date} is afgerond. Wijzigingen in het ontwerp gelden voor nieuwe certificaten.",
+      "reopenedBody": "Houdt zijn ontwerp tot de inspectie opnieuw is afgerond.",
+      "default": "Dit inspectiecertificaat volgt je standaardontwerp"
+    }
   }
 }

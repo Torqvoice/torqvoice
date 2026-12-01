@@ -64,7 +64,9 @@ import { memberSignatureDataUri } from '@/features/signatures/Lib/memberSignatur
 import {
   photoSourceDataUri,
   photoSourceFromSnapshot,
+  sharpPhotoPrint,
   vehiclePhotoForDesign,
+  vehiclePhotoForDesigner,
   vehiclePhotoPrint,
 } from '@/features/invoice-designer/Lib/vehiclePhoto.server'
 import { vehicleBlockTone, vehiclePhotoStyleOf } from '@/features/invoice-designer/Lib/vehiclePhoto'
@@ -95,6 +97,7 @@ import {
 import {
   inspectionResultsFor,
   loadDefectPhotos,
+  loadLinkedInspectionResults,
 } from '@/features/inspections/Lib/linkedInspectionResults.server'
 
 const PARTY_SELECT = {
@@ -174,6 +177,13 @@ export interface AssembleOptions {
    * for good; every other sheet waits the usual few seconds.
    */
   photoWaitMs?: number
+  /**
+   * `printed`, the default, reads what the design prints. `all` also reads
+   * what it leaves off today, for the designer, where a section can be
+   * switched on over the real document: the inspection's results, without
+   * their photographs, and the vehicle's photo in its sharp form alone.
+   */
+  content?: 'printed' | 'all'
 }
 
 export interface InvoicePrintAssembly {
@@ -184,6 +194,11 @@ export interface InvoicePrintAssembly {
   settingsMap: Record<string, string>
   /** Set when the sheet comes from what was issued rather than live rows. */
   issuedAt: Date | null
+  /**
+   * Whether the look is frozen too. An issued invoice whose frozen design
+   * cannot be read prints its issued content in the workshop's current look.
+   */
+  designFrozen: boolean
   data: InvoiceData
   workshop: WorkshopInfo
   invoiceSettings: InvoiceSettingsProps
@@ -247,33 +262,41 @@ export interface DesignSubject {
   vehicleId: string | null
 }
 
+/** The design an invoice resolves to: a saved one by id and name, or the workshop default. */
+export interface ResolvedDesign {
+  source: DesignSource
+  /** Null for the workshop default, which is settings rather than a saved design. */
+  id: string | null
+  name: string | null
+}
+
 /**
  * The design a draft prints with: the invoice's own choice, then the
  * customer's, then whatever the settings describe. A choice that points at
  * a design of another workshop or of the wrong document type is ignored,
  * not trusted.
  */
-async function resolveLiveDesign(
+export async function resolveLiveDesign(
   organizationId: string,
   settingsMap: Record<string, string>,
   record: DesignSubject,
   customerDesignId: string | null | undefined
-): Promise<DesignSource> {
+): Promise<ResolvedDesign> {
   // The invoice's own choice, then its customer's, then whichever design
   // volunteers for this kind of invoice, then the workshop default.
   for (const id of [record.designId, customerDesignId]) {
     if (!id) continue
     const row = await db.documentDesign.findFirst({
       where: { id, organizationId, documentType: 'invoice' },
-      select: { layout: true, template: true },
+      select: { id: true, name: true, layout: true, template: true },
     })
     const source = row ? designSourceFromStored(row.layout, row.template) : null
-    if (source) return source
+    if (row && source) return { source, id: row.id, name: row.name }
   }
   const byRule = await findRuleDesign(organizationId, designRuleSubjectOf(record))
   const ruled = byRule ? designSourceFromStored(byRule.layout, byRule.template) : null
-  if (ruled) return ruled
-  return designSourceFromSettings(settingsMap, 'invoice')
+  if (byRule && ruled) return { source: ruled, id: byRule.id, name: byRule.name }
+  return { source: designSourceFromSettings(settingsMap, 'invoice'), id: null, name: null }
 }
 
 /**
@@ -292,7 +315,7 @@ export async function invoiceDesignPrintsConditionMap(
   })
   const settingsMap: Record<string, string> = {}
   for (const s of settings) settingsMap[s.key] = s.value
-  const source = await resolveLiveDesign(organizationId, settingsMap, record, customerDesignId)
+  const { source } = await resolveLiveDesign(organizationId, settingsMap, record, customerDesignId)
   const layout = mergeWithDefaults(source.layout)
   return layout.sections.find((s) => s.id === 'condition_map')?.visible === true
 }
@@ -328,10 +351,8 @@ export async function currentLook(
   record: DesignSubject,
   customerDesignId: string | null | undefined
 ): Promise<DesignLook> {
-  return designLook(
-    settingsMap,
-    await resolveLiveDesign(organizationId, settingsMap, record, customerDesignId)
-  )
+  const { source } = await resolveLiveDesign(organizationId, settingsMap, record, customerDesignId)
+  return designLook(settingsMap, source)
 }
 
 /** Exported for the tests that pin down what an absent setting means. */
@@ -444,9 +465,19 @@ export async function assembleInvoicePrint(
 
   const results = options.inspectionResults ?? 'print'
   const photo = options.vehiclePhoto !== false
+  const all = options.content === 'all'
   if (frozen)
-    return assembleFrozen(record, organizationId, org, settingsMap, frozen, results, photo)
-  return assembleLive(record, organizationId, org, settingsMap, results, photo, options.photoWaitMs)
+    return assembleFrozen(record, organizationId, org, settingsMap, frozen, results, photo, all)
+  return assembleLive(
+    record,
+    organizationId,
+    org,
+    settingsMap,
+    results,
+    photo,
+    options.photoWaitMs,
+    all
+  )
 }
 
 async function assembleLive(
@@ -456,7 +487,8 @@ async function assembleLive(
   settingsMap: Record<string, string>,
   results: NonNullable<AssembleOptions['inspectionResults']>,
   photo: boolean,
-  photoWaitMs: number | undefined
+  photoWaitMs: number | undefined,
+  all: boolean
 ): Promise<InvoicePrintAssembly> {
   const customerRow = record.customer ?? record.vehicle?.customer ?? null
   const [findings, customFields, look, signatureDataUri, conditionMap] = await Promise.all([
@@ -516,12 +548,16 @@ async function assembleLive(
   const inspectionResults =
     results === 'none'
       ? null
-      : await inspectionResultsFor(
-          organizationId,
-          { vehicleId: record.vehicleId, inspectionId: record.inspectionId },
-          template.layoutConfig!,
-          { photos: results === 'print' }
-        )
+      : all
+        ? await loadLinkedInspectionResults(organizationId, record.vehicleId, record.inspectionId, {
+            photos: false,
+          })
+        : await inspectionResultsFor(
+            organizationId,
+            { vehicleId: record.vehicleId, inspectionId: record.inspectionId },
+            template.layoutConfig!,
+            { photos: results === 'print' }
+          )
 
   // The fleet number for a workshop that has that field on, and the vehicle's
   // and customer's own custom fields for one that has defined any.
@@ -548,7 +584,7 @@ async function assembleLive(
     : NO_EQUIPMENT
   // The vehicle's photo, read only for a design that prints it.
   const vehiclePhoto: Awaited<ReturnType<typeof vehiclePhotoForDesign>> =
-    photo && record.vehicle
+    photo && record.vehicle && !all
       ? await vehiclePhotoForDesign(
           organizationId,
           record.vehicleId,
@@ -590,7 +626,10 @@ async function assembleLive(
     recordCustomFields,
     findings,
     equipment,
-    vehiclePhoto: vehiclePhoto.print,
+    vehiclePhoto:
+      photo && all
+        ? await vehiclePhotoForDesigner(organizationId, record.vehicle ? record.vehicleId : null)
+        : vehiclePhoto.print,
   }
 
   return {
@@ -599,6 +638,7 @@ async function assembleLive(
     org,
     settingsMap,
     issuedAt: null,
+    designFrozen: false,
     data,
     workshop,
     invoiceSettings,
@@ -628,7 +668,8 @@ async function assembleFrozen(
   settingsMap: Record<string, string>,
   frozen: IssuedInvoiceData,
   results: NonNullable<AssembleOptions['inspectionResults']>,
-  photo: boolean
+  photo: boolean,
+  all: boolean
 ): Promise<InvoicePrintAssembly> {
   const snapshot = record.issuedDesignSnapshot
   const frozenSource = snapshot && designSourceFromSnapshot(snapshot.layout, snapshot.template)
@@ -702,11 +743,13 @@ async function assembleFrozen(
     // today, and a photo deleted since changes nothing.
     vehiclePhoto:
       photo && record.issuedVehiclePhotoSnapshot
-        ? await vehiclePhotoPrint(
-            await photoSourceFromSnapshot(record.issuedVehiclePhotoSnapshot),
-            vehiclePhotoStyleOf(template.layoutConfig),
-            () => vehicleBlockTone(template.layoutConfig ?? {}, template)
-          )
+        ? all
+          ? sharpPhotoPrint(await photoSourceFromSnapshot(record.issuedVehiclePhotoSnapshot))
+          : await vehiclePhotoPrint(
+              await photoSourceFromSnapshot(record.issuedVehiclePhotoSnapshot),
+              vehiclePhotoStyleOf(template.layoutConfig),
+              () => vehicleBlockTone(template.layoutConfig ?? {}, template)
+            )
         : undefined,
   }
 
@@ -719,9 +762,11 @@ async function assembleFrozen(
   // uploads is ever read for it.
   const wanted = inspectionResultsWanted(template.layoutConfig!)
   const thawed =
-    results !== 'none' && wanted.wanted ? thawInspectionResults(frozen.inspectionResults) : null
+    results !== 'none' && (all || wanted.wanted)
+      ? thawInspectionResults(frozen.inspectionResults)
+      : null
   const inspectionResults =
-    thawed && wanted.photos && results === 'print'
+    thawed && !all && wanted.photos && results === 'print'
       ? {
           ...thawed,
           itemPhotos: await loadDefectPhotos(
@@ -741,6 +786,7 @@ async function assembleFrozen(
     org,
     settingsMap,
     issuedAt: record.issuedAt,
+    designFrozen: Boolean(frozenSource),
     data,
     workshop: { ...frozen.workshop, slogan: frozen.workshop.slogan || undefined },
     invoiceSettings,

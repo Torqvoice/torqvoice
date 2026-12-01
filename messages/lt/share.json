@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Ši nuoroda veikia iki {date} imtinai. Po to susisiekite su {workshop}, kad gautumėte naują.",
     "textNoName": "Ši nuoroda veikia iki {date} imtinai. Po to susisiekite su dirbtuvėmis, kad gautumėte naują."
+  },
+  "designBar": {
+    "open": "Atidaryti kūrimo įrankyje",
+    "live": "Dizaino pakeitimai čia matomi vos išsaugojus.",
+    "customersDont": "Klientai šios juostos nemato.",
+    "onlyWorkshop": "Tai mato tik jūsų servisas.",
+    "invoice": {
+      "locked": "Ši sąskaita užrakinta",
+      "lockedBody": "Išlaiko dizainą, su kuriuo buvo išsiųsta {date}.",
+      "default": "Ši sąskaita naudoja numatytąjį dizainą",
+      "own": "Ši sąskaita naudoja „{design}“"
+    },
+    "quote": {
+      "default": "Šis pasiūlymas naudoja numatytąjį dizainą"
+    },
+    "certificate": {
+      "locked": "Šis apžiūros sertifikatas užrakintas",
+      "lockedBody": "Išlaiko dizainą, su kuriuo buvo užbaigtas {date}. Dizaino pakeitimai galioja naujiems sertifikatams.",
+      "reopenedBody": "Išlaiko savo dizainą, kol apžiūra bus vėl užbaigta.",
+      "default": "Šis apžiūros sertifikatas naudoja numatytąjį dizainą"
+    }
   }
 }

@@ -77,7 +77,7 @@ async function workshopLocaleSettings(
  * choice from the user menu, else their browser's. The same order the app's
  * screens use. Undefined outside a request, such as in a scheduled job.
  */
-async function requesterLocale(): Promise<Locale | undefined> {
+export async function requesterLocale(): Promise<Locale | undefined> {
   try {
     const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
     const chosen = cookieStore.get('locale')?.value

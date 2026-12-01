@@ -2772,6 +2772,48 @@
         "styling_frame": "rand, kader, schaduw, hoeken, afronding",
         "styling_orgNumberLabel": "kvk-nummer, btw-nummer, ondernemingsnummer, label"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Factuur {number}",
+        "quote": "Offerte {number}",
+        "certificate": "Inspectiecertificaat {number}"
+      },
+      "locked": "Vergrendeld",
+      "design": "Ontwerp: {name}",
+      "back": {
+        "invoice": "Terug naar de factuur",
+        "quote": "Terug naar de offerte",
+        "certificate": "Terug naar de inspectie"
+      },
+      "saveOwn": "Niet je standaard. Opslaan werkt alleen \"{name}\" bij",
+      "saveDefault": {
+        "invoice": "Opslaan werkt je standaardontwerp voor facturen bij",
+        "quote": "Opslaan werkt je standaardontwerp voor offertes bij",
+        "certificate": "Opslaan werkt je standaardontwerp voor certificaten bij"
+      },
+      "saveDefaultLockedCertificate": "Opslaan werkt je standaardontwerp voor nieuwe certificaten bij",
+      "saveReplace": {
+        "invoice": "Opslaan maakt \"{name}\" je standaardontwerp voor facturen",
+        "quote": "Opslaan maakt \"{name}\" je standaardontwerp voor offertes",
+        "certificate": "Opslaan maakt \"{name}\" je standaardontwerp voor certificaten"
+      },
+      "saveTemplate": {
+        "invoice": "Opslaan bewaart dit als nieuw ontwerp en maakt het de standaard voor facturen",
+        "quote": "Opslaan bewaart dit als nieuw ontwerp en maakt het de standaard voor offertes",
+        "certificate": "Opslaan bewaart dit als nieuw ontwerp en maakt het de standaard voor certificaten"
+      },
+      "keepsOwn": "Deze factuur houdt \"{name}\"",
+      "updateTitle": "Deze factuur ook bijwerken?",
+      "updateBodyDefault": "Je standaardontwerp is opgeslagen en nieuwe facturen gebruiken het. Factuur {number} is vergrendeld en heeft nog het ontwerp waarmee ze is verzonden.",
+      "updateBodyOwn": "\"{name}\" is opgeslagen en je standaardontwerp is ongewijzigd. Factuur {number} is vergrendeld en heeft nog het ontwerp waarmee ze is verzonden.",
+      "updateOnlyLooks": "Alleen het uiterlijk verandert. Tekst, gegevens en totalen blijven gelijk.",
+      "updateCustomerSees": "De klant ziet het nieuwe uiterlijk op de gedeelde pagina en in het portaal.",
+      "updateNoWayBack": "Het oude uiterlijk kan niet worden hersteld.",
+      "updateConfirm": "Factuur bijwerken",
+      "updateCancel": "Laten zoals verzonden",
+      "updated": "Factuur {number} heeft nu het nieuwe uiterlijk",
+      "updateFailed": "De factuur kon niet worden bijgewerkt"
     }
   },
   "preview": {

@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Dieser Link funktioniert bis einschließlich {date}. Wenden Sie sich danach an {workshop}, um einen neuen zu erhalten.",
     "textNoName": "Dieser Link funktioniert bis einschließlich {date}. Wenden Sie sich danach an die Werkstatt, um einen neuen zu erhalten."
+  },
+  "designBar": {
+    "open": "Im Designer öffnen",
+    "live": "Änderungen am Design erscheinen hier, sobald du speicherst.",
+    "customersDont": "Kunden sehen diese Leiste nicht.",
+    "onlyWorkshop": "Nur deine Werkstatt sieht das.",
+    "invoice": {
+      "locked": "Diese Rechnung ist gesperrt",
+      "lockedBody": "Behält das Design, mit dem sie am {date} gesendet wurde.",
+      "default": "Diese Rechnung folgt deinem Standarddesign",
+      "own": "Diese Rechnung folgt „{design}“"
+    },
+    "quote": {
+      "default": "Dieses Angebot folgt deinem Standarddesign"
+    },
+    "certificate": {
+      "locked": "Dieses Inspektionszertifikat ist gesperrt",
+      "lockedBody": "Behält das Design, mit dem es am {date} abgeschlossen wurde. Änderungen am Design gelten für neue Zertifikate.",
+      "reopenedBody": "Behält sein Design, bis die Inspektion erneut abgeschlossen wird.",
+      "default": "Dieses Inspektionszertifikat folgt deinem Standarddesign"
+    }
   }
 }

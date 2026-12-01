@@ -2772,6 +2772,48 @@
         "styling_frame": "kenarlık, çerçeve, gölge, köşeler, yuvarlatma",
         "styling_orgNumberLabel": "vergi no, vkn, mersis no, şirket numarası, etiket"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Fatura {number}",
+        "quote": "Teklif {number}",
+        "certificate": "Muayene sertifikası {number}"
+      },
+      "locked": "Kilitli",
+      "design": "Tasarım: {name}",
+      "back": {
+        "invoice": "Faturaya dön",
+        "quote": "Teklife dön",
+        "certificate": "Muayeneye dön"
+      },
+      "saveOwn": "Varsayılanınız değil. Kaydet yalnızca \"{name}\" tasarımını günceller",
+      "saveDefault": {
+        "invoice": "Kaydet, varsayılan fatura tasarımınızı günceller",
+        "quote": "Kaydet, varsayılan teklif tasarımınızı günceller",
+        "certificate": "Kaydet, varsayılan sertifika tasarımınızı günceller"
+      },
+      "saveDefaultLockedCertificate": "Kaydet, yeni sertifikalar için varsayılan tasarımınızı günceller",
+      "saveReplace": {
+        "invoice": "Kaydet, \"{name}\" tasarımını varsayılan fatura tasarımınız yapar",
+        "quote": "Kaydet, \"{name}\" tasarımını varsayılan teklif tasarımınız yapar",
+        "certificate": "Kaydet, \"{name}\" tasarımını varsayılan sertifika tasarımınız yapar"
+      },
+      "saveTemplate": {
+        "invoice": "Kaydet, bunu yeni bir tasarım olarak saklar ve varsayılan fatura tasarımınız yapar",
+        "quote": "Kaydet, bunu yeni bir tasarım olarak saklar ve varsayılan teklif tasarımınız yapar",
+        "certificate": "Kaydet, bunu yeni bir tasarım olarak saklar ve varsayılan sertifika tasarımınız yapar"
+      },
+      "keepsOwn": "Bu fatura \"{name}\" tasarımını korur",
+      "updateTitle": "Bu fatura da güncellensin mi?",
+      "updateBodyDefault": "Varsayılan tasarımınız kaydedildi ve yeni faturalar onu kullanıyor. {number} numaralı fatura kilitli ve hâlâ gönderildiği tasarımda.",
+      "updateBodyOwn": "\"{name}\" kaydedildi, varsayılan tasarımınız değişmedi. {number} numaralı fatura kilitli ve hâlâ gönderildiği tasarımda.",
+      "updateOnlyLooks": "Yalnızca görünüm değişir. Metin, bilgiler ve toplamlar aynı kalır.",
+      "updateCustomerSees": "Müşteri yeni görünümü paylaşılan sayfada ve portalda görür.",
+      "updateNoWayBack": "Eski görünüm geri getirilemez.",
+      "updateConfirm": "Faturayı güncelle",
+      "updateCancel": "Gönderildiği gibi bırak",
+      "updated": "{number} numaralı fatura artık yeni görünümde",
+      "updateFailed": "Fatura güncellenemedi"
     }
   },
   "preview": {

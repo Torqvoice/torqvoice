@@ -35,19 +35,34 @@ export async function certificateDesignSource(
   inspection: { designSnapshotId: string | null; completedAt?: Date | null },
   settingsMap: Record<string, string>
 ): Promise<DesignSource | null> {
-  if (inspection.designSnapshotId) {
-    const snapshot = await db.documentDesignSnapshot.findFirst({
-      where: { id: inspection.designSnapshotId, organizationId },
-      select: { layout: true, template: true },
-    })
-    const frozen = snapshot ? designSourceFromSnapshot(snapshot.layout, snapshot.template) : null
-    if (frozen) return frozen
-  }
+  const frozen = await frozenCertificateDesign(organizationId, inspection.designSnapshotId)
+  if (frozen) return frozen
   if (inspection.completedAt) {
     const live = designSourceFromSettings(settingsMap, 'certificate')
     return isDesignerLayout(live.layout) ? live : null
   }
   return liveCertificateDesign(settingsMap)
+}
+
+/** The design an inspection was completed with, or null when none is kept or it cannot be read. */
+async function frozenCertificateDesign(
+  organizationId: string,
+  designSnapshotId: string | null
+): Promise<DesignSource | null> {
+  if (!designSnapshotId) return null
+  const snapshot = await db.documentDesignSnapshot.findFirst({
+    where: { id: designSnapshotId, organizationId },
+    select: { layout: true, template: true },
+  })
+  return snapshot ? designSourceFromSnapshot(snapshot.layout, snapshot.template) : null
+}
+
+/** Whether the certificate keeps the design it was completed with, whatever is saved since. */
+export async function certificateDesignFrozen(
+  organizationId: string,
+  inspection: { designSnapshotId: string | null }
+): Promise<boolean> {
+  return (await frozenCertificateDesign(organizationId, inspection.designSnapshotId)) !== null
 }
 
 /**

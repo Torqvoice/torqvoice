@@ -2772,6 +2772,48 @@
         "styling_frame": "borde, marco, sombra, esquinas, radio",
         "styling_orgNumberLabel": "cif, nif, rfc, número de empresa, etiqueta"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Factura {number}",
+        "quote": "Presupuesto {number}",
+        "certificate": "Certificado de inspección {number}"
+      },
+      "locked": "Bloqueado",
+      "design": "Diseño: {name}",
+      "back": {
+        "invoice": "Volver a la factura",
+        "quote": "Volver al presupuesto",
+        "certificate": "Volver a la inspección"
+      },
+      "saveOwn": "No es tu diseño predeterminado. Guardar solo actualiza «{name}»",
+      "saveDefault": {
+        "invoice": "Guardar actualiza tu diseño predeterminado de facturas",
+        "quote": "Guardar actualiza tu diseño predeterminado de presupuestos",
+        "certificate": "Guardar actualiza tu diseño predeterminado de certificados"
+      },
+      "saveDefaultLockedCertificate": "Guardar actualiza tu diseño predeterminado para los certificados nuevos",
+      "saveReplace": {
+        "invoice": "Guardar convierte «{name}» en tu diseño predeterminado de facturas",
+        "quote": "Guardar convierte «{name}» en tu diseño predeterminado de presupuestos",
+        "certificate": "Guardar convierte «{name}» en tu diseño predeterminado de certificados"
+      },
+      "saveTemplate": {
+        "invoice": "Guardar crea un diseño nuevo con esto y lo convierte en el predeterminado de facturas",
+        "quote": "Guardar crea un diseño nuevo con esto y lo convierte en el predeterminado de presupuestos",
+        "certificate": "Guardar crea un diseño nuevo con esto y lo convierte en el predeterminado de certificados"
+      },
+      "keepsOwn": "Esta factura conserva «{name}»",
+      "updateTitle": "¿Actualizar también esta factura?",
+      "updateBodyDefault": "Tu diseño predeterminado se ha guardado y las facturas nuevas lo usan. La factura {number} está bloqueada y sigue con el diseño con el que se envió.",
+      "updateBodyOwn": "«{name}» se ha guardado y tu diseño predeterminado no cambia. La factura {number} está bloqueada y sigue con el diseño con el que se envió.",
+      "updateOnlyLooks": "Solo cambia el aspecto. El texto, los datos y los totales siguen igual.",
+      "updateCustomerSees": "El cliente ve el nuevo aspecto en la página compartida y en el portal.",
+      "updateNoWayBack": "El aspecto anterior no se puede recuperar.",
+      "updateConfirm": "Actualizar esta factura",
+      "updateCancel": "Dejar como se envió",
+      "updated": "La factura {number} ya tiene el nuevo aspecto",
+      "updateFailed": "No se pudo actualizar la factura"
     }
   },
   "preview": {

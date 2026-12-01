@@ -8,9 +8,9 @@ import { parseTaxComponents } from '@/lib/tax-components'
 import { taxLines } from './taxLines'
 import { printFigures } from './printFigures'
 import { LABOR_GROUP, lineGroupsFor, partGroupKey } from './lineGroups'
+import { withUnassignedCustomFields } from './unassignedCustomFields'
 import {
   getDefaultInvoiceLayout,
-  isCustomFieldId,
   isDesignerLayout,
   mergeWithDefaults,
   toCustomFieldId,
@@ -176,42 +176,17 @@ function fillTemplate(template: string, values: Record<string, string>): string 
   return Object.entries(values).reduce((str, [key, val]) => str.replace(`{${key}}`, val), template)
 }
 
-export function buildQuotePrintSpec(input: QuotePrintInput): DocumentSpec {
-  const { workshop, template } = input
+/** What a quote says, for a layout to place; see invoiceDocumentData. */
+export function quoteDocumentData(
+  input: QuotePrintInput,
+  layout: InvoiceLayoutConfig
+): DocumentData {
+  const { workshop } = input
   // The fee under the work, and a fee of nothing left out.
   const data = { ...input.data, laborItems: documentLaborLines(input.data.laborItems) }
   const labels = input.labels ?? {}
   const nums = documentNumbers(input.locale)
   const L = (key: string, fallback: string) => labels[key] || fallback
-
-  const saved = input.layoutConfig
-  let layout = saved ? mergeWithDefaults(saved) : getDefaultInvoiceLayout()
-
-  // Custom fields no section claims still print in the extras panel.
-  const assigned = new Set(
-    layout.sections.flatMap((s) =>
-      (s.fields ?? []).filter((f) => isCustomFieldId(f.id)).map((f) => f.id)
-    )
-  )
-  const unassigned = (input.customFields ?? [])
-    .map((cf) => toCustomFieldId(cf.fieldId))
-    .filter((id) => !assigned.has(id))
-  if (unassigned.length) {
-    layout = {
-      ...layout,
-      sections: layout.sections.map((section) =>
-        section.id === 'general'
-          ? {
-              ...section,
-              fields: [
-                ...(section.fields ?? []),
-                ...unassigned.map((id) => ({ id, visible: true })),
-              ],
-            }
-          : section
-      ),
-    }
-  }
 
   const doc = layout.document ?? {}
   const cc = resolveCurrencyCode(input.currencyCode)
@@ -423,7 +398,7 @@ export function buildQuotePrintSpec(input: QuotePrintInput): DocumentSpec {
     ),
   ]
 
-  const documentData: DocumentData = {
+  return {
     fields,
     logoUrl: input.logoDataUri,
     labels: {
@@ -481,6 +456,17 @@ export function buildQuotePrintSpec(input: QuotePrintInput): DocumentSpec {
       results_table: L('allResults', 'All results'),
     },
   }
+}
+
+export function buildQuotePrintSpec(input: QuotePrintInput): DocumentSpec {
+  const { template } = input
+  const saved = input.layoutConfig
+  // Custom fields no section claims still print in the extras panel.
+  const layout = withUnassignedCustomFields(
+    saved ? mergeWithDefaults(saved) : getDefaultInvoiceLayout(),
+    input.customFields
+  )
+  const doc = layout.document ?? {}
 
   const primary = template?.primaryColor || '#d97706'
   const headerStyle = template?.headerStyle || 'standard'
@@ -513,5 +499,5 @@ export function buildQuotePrintSpec(input: QuotePrintInput): DocumentSpec {
     classic: !isDesignerLayout(input.layoutConfig) && headerStyle !== 'framed',
   }
 
-  return buildDocumentSpec(layout, theme, documentData)
+  return buildDocumentSpec(layout, theme, quoteDocumentData(input, layout))
 }

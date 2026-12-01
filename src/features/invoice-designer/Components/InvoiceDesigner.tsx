@@ -3,7 +3,7 @@
 import { useMeterTypes } from '@/components/meter-types-context'
 import { useEquipmentTypes } from '@/components/equipment-types-context'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Eye, EyeOff, PenLine, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, FileText, Info, Lock, PenLine, Trash2 } from 'lucide-react'
 import { useMessages, useTranslations } from 'next-intl'
 import { withOrgNumberLabel } from '../Lib/labelOverrides'
 import { RAIL_FOCUS, railArrow } from './railKeys'
@@ -79,6 +79,10 @@ import {
   stylingGroupTitleKey,
 } from '../Lib/designerSearch'
 import { designerFieldName } from '../Lib/sectionFields'
+import { type DesignerRecord, recordDocument } from '../Lib/recordDocument'
+import { saveTargetOf } from '../Lib/saveTarget'
+import { DesignerRecordBar } from './DesignerRecordBar'
+import { reapplyDesignToInvoice } from '@/features/invoices/Actions/invoiceDesignActions'
 
 /** The template fields a preset carries, over whatever is already set. */
 function presetTemplatePatch(preset: (typeof layoutPresets)[number]) {
@@ -111,6 +115,7 @@ export function InvoiceDesigner({
   customFields: serviceCustomFields,
   quoteCustomFields = [],
   telegramBotLink,
+  record,
 }: {
   initialDocumentType: DocumentType
   initialView: 'gallery' | 'designer'
@@ -136,6 +141,8 @@ export function InvoiceDesigner({
   quoteCustomFields?: DesignerFieldDef[]
   /** The connected Telegram bot's t.me link, or nothing when no bot is set up. */
   telegramBotLink?: string
+  /** A real document to design with, opened from its share page. */
+  record?: DesignerRecord | null
 }) {
   const router = useRouter()
   const t = useTranslations('settings.designer')
@@ -164,6 +171,13 @@ export function InvoiceDesigner({
       ? presetsFor(initialDocumentType).find((p) => p.id === initialPresetId)
       : undefined
   const arrivedWith = initialDesign ?? initialPreset
+  // The open document's own design is what the canvas starts from. Unlike an
+  // arrival with ?design= it is already in use, so nothing is unsaved yet.
+  const recordRow =
+    !arrivedWith && record?.design
+      ? initialSavedDesigns.find((d) => d.id === record.design?.id)
+      : undefined
+  const openedDesign = initialDesign ?? recordRow
   const [view, setView] = useState<'gallery' | 'designer'>(arrivedWith ? 'designer' : initialView)
   const [docType, setDocType] = useState<DocumentType>(initialDocumentType)
   // Each document places its own entity's fields: quotes carry quote fields.
@@ -177,7 +191,7 @@ export function InvoiceDesigner({
       certificate: certificateLayout ?? getDefaultLayout('certificate'),
       work_order: workOrderLayout ?? getDefaultLayout('work_order'),
     }
-    if (initialDesign) base[initialDocumentType] = mergeWithDefaults(initialDesign.layout)
+    if (openedDesign) base[initialDocumentType] = mergeWithDefaults(openedDesign.layout)
     else if (initialPreset) base[initialDocumentType] = buildLayoutFromPreset(initialPreset)
     return base
   })
@@ -188,8 +202,8 @@ export function InvoiceDesigner({
       certificate: certificateTemplate ?? invoiceTemplate,
       work_order: workOrderTemplate ?? invoiceTemplate,
     }
-    if (initialDesign) {
-      base[initialDocumentType] = { ...initialDesign.template }
+    if (openedDesign) {
+      base[initialDocumentType] = { ...openedDesign.template }
     } else if (initialPreset) {
       base[initialDocumentType] = {
         ...base[initialDocumentType],
@@ -227,9 +241,12 @@ export function InvoiceDesigner({
   // including a template just carried in from settings — and then shows the
   // saved layout, which reads as the design changing by itself. The browser
   // asks first, so losing the work is a choice rather than a surprise.
+  const leaving = useRef(false)
   useEffect(() => {
     if (!dirty.invoice && !dirty.quote && !dirty.certificate && !dirty.work_order) return
     const warn = (event: BeforeUnloadEvent) => {
+      // Already asked, and answered, in the designer's own words.
+      if (leaving.current) return
       event.preventDefault()
       // Chrome still wants the legacy channel to show the dialog.
       event.returnValue = ''
@@ -246,10 +263,25 @@ export function InvoiceDesigner({
       certificate: initialActiveDesigns?.certificate ?? '',
       work_order: initialActiveDesigns?.work_order ?? '',
     }
-    if (initialDesign) base[initialDocumentType] = `design:${initialDesign.id}`
+    if (openedDesign) base[initialDocumentType] = `design:${openedDesign.id}`
     else if (initialPreset) base[initialDocumentType] = `preset:${initialPreset.id}`
     return base
   })
+  /** What each document's workshop default is based on, moved only by a Save that writes it. */
+  const [defaultDesigns, setDefaultDesigns] = useState<Record<DocumentType, string>>(() => ({
+    invoice: initialActiveDesigns?.invoice ?? '',
+    quote: initialActiveDesigns?.quote ?? '',
+    certificate: initialActiveDesigns?.certificate ?? '',
+    work_order: initialActiveDesigns?.work_order ?? '',
+  }))
+  /** The document on the canvas: the one the designer was opened with, on its own tab only. */
+  const showing = record && record.type === docType ? record : null
+  // Its saved design, until that is deleted here: what it resolves to then is
+  // the server's to say, so nothing is assumed about it any more.
+  const [recordDesign, setRecordDesign] = useState(
+    recordRow ? { id: recordRow.id, name: recordRow.name } : null
+  )
+  const [recordDesignLost, setRecordDesignLost] = useState(Boolean(record?.design && !recordRow))
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>(initialSavedDesigns)
   // An invoice design is a starting point for a quote and the other way
   // round; a certificate's and a work order's sections are their own, so
@@ -261,7 +293,7 @@ export function InvoiceDesigner({
   )
   /** Open state and draft name for the save-design dialog. */
   const [namingDesign, setNamingDesign] = useState(false)
-  const [designName, setDesignName] = useState(initialDesign?.name ?? '')
+  const [designName, setDesignName] = useState(openedDesign?.name ?? '')
   const confirm = useConfirm()
 
   const layout = layouts[docType]
@@ -274,6 +306,8 @@ export function InvoiceDesigner({
   // the bank account beside them.
   const placeholderIds = useMemo(() => {
     const ids: string[] = []
+    // A real document has no stand-ins: what it does not have, it prints nothing for.
+    if (showing) return new Set(ids)
     if (!companyWorkshop.slogan?.trim()) ids.push('slogan')
     if (!companyWorkshop.paymentTerms?.trim()) ids.push('payment_terms')
     if (!telegramBotLink) ids.push('telegram_qr')
@@ -284,6 +318,7 @@ export function InvoiceDesigner({
     companyWorkshop.paymentTerms,
     companyWorkshop.signatureUrl,
     telegramBotLink,
+    showing,
   ])
   // What this document actually prints: its own mark when it has one, the
   // company logo otherwise. The same fallback the print routes apply, so the
@@ -294,6 +329,7 @@ export function InvoiceDesigner({
   // same place the company page writes it. Edited here all the same, because
   // the number is looked at where it prints.
   const [orgNumberLabel, setOrgNumberLabelState] = useState(companyWorkshop.orgNumberLabel ?? '')
+  const savedOrgNumberLabel = useRef((companyWorkshop.orgNumberLabel ?? '').trim())
   const setOrgNumberLabel = useCallback(
     (next: string) => {
       setOrgNumberLabelState(next)
@@ -372,7 +408,7 @@ export function InvoiceDesigner({
 
   /** What a workshop's own sheet says, with the sample standing in for a job. */
   const sampleFormat = useSampleFormat()
-  const data: DocumentData = useMemo(
+  const sampleData: DocumentData = useMemo(
     () => ({
       ...buildSampleData(
         {
@@ -412,9 +448,31 @@ export function InvoiceDesigner({
     ]
   )
 
+  /**
+   * The real document for a layout and a look, or nothing while the sample
+   * stands in. Worked out again for every layout, because what there is to
+   * say depends on it: the totals beside a combined table, an inspection's
+   * results.
+   */
+  const realDocument = useCallback(
+    (forLayout: InvoiceLayoutConfig, forTemplate: DesignerTemplate) =>
+      showing
+        ? recordDocument(showing.content, forLayout, forTemplate, {
+            logoUrl: forTemplate.logoUrl || companyWorkshop.logoUrl,
+            orgNumberLabel,
+          })
+        : null,
+    [showing, companyWorkshop.logoUrl, orgNumberLabel]
+  )
+
+  const { layout: sheetLayout, data } = useMemo(
+    () => realDocument(layout, template) ?? { layout, data: sampleData },
+    [realDocument, layout, template, sampleData]
+  )
+
   const spec = useMemo(
-    () => buildDocumentSpec(layout, themeOf(template, layout), data),
-    [layout, template, data]
+    () => buildDocumentSpec(sheetLayout, themeOf(template, layout), data),
+    [sheetLayout, layout, template, data]
   )
 
   /** A template is the whole look, not only which sections are on. */
@@ -457,9 +515,14 @@ export function InvoiceDesigner({
       const layout = mergeWithDefaults(
         JSON.parse(JSON.stringify(design.layout)) as InvoiceLayoutConfig
       )
-      return buildDocumentSpec(layout, themeOf(design.template, layout), data)
+      const real = realDocument(layout, design.template)
+      return buildDocumentSpec(
+        real?.layout ?? layout,
+        themeOf(design.template, layout),
+        real?.data ?? sampleData
+      )
     },
-    [data]
+    [realDocument, sampleData]
   )
 
   /**
@@ -506,9 +569,13 @@ export function InvoiceDesigner({
       if (designName.trim().toLowerCase() === design.name.trim().toLowerCase()) {
         setDesignName('')
       }
+      if (recordDesign?.id === design.id) {
+        setRecordDesign(null)
+        setRecordDesignLost(true)
+      }
       return true
     },
-    [confirm, t, designName]
+    [confirm, t, designName, recordDesign]
   )
 
   /** The saved design this document is based on, when it is based on one. */
@@ -521,8 +588,15 @@ export function InvoiceDesigner({
 
   /** What a template would produce, for its card in the gallery. */
   const specFor = useCallback(
-    (preset: (typeof layoutPresets)[number]) => specForPreset(preset, data),
-    [data]
+    (preset: (typeof layoutPresets)[number]) =>
+      specForPreset(
+        preset,
+        realDocument(buildLayoutFromPreset(preset), {
+          ...template,
+          ...presetTemplatePatch(preset),
+        })?.data ?? sampleData
+      ),
+    [realDocument, template, sampleData]
   )
 
   // A drop that references a section drawn while hidden (the borrowed
@@ -683,15 +757,22 @@ export function InvoiceDesigner({
     [layout, setLayout]
   )
 
+  /** What Save would write for the sheet being looked at. */
+  const saveTarget = saveTargetOf({
+    ownDesignId: showing ? (recordDesign?.id ?? null) : null,
+    active: activeDesigns[docType] ?? '',
+    defaultActive: defaultDesigns[docType] ?? '',
+  })
+
   /**
-   * Leave for the settings page, asking first when there is unsaved work.
+   * Leave the way the designer was entered, asking first when there is unsaved work.
    *
    * A design is only on the sheet until Save writes it, and this tab was
    * opened fresh from settings, so walking away is the one click that can
    * throw away an afternoon with nothing to undo it.
    */
-  const leaveForSettings = async () => {
-    if (dirty.invoice || dirty.quote) {
+  const leave = async () => {
+    if (Object.values(dirty).some(Boolean)) {
       const go = await confirm({
         title: t('leaveTitle'),
         description: t('leaveBody'),
@@ -702,7 +783,47 @@ export function InvoiceDesigner({
       })
       if (!go) return
     }
+    if (record?.backPath) {
+      // A whole page load, because a share page is in the customer's language
+      // and this page's words must not follow it there.
+      leaving.current = true
+      window.location.assign(record.backPath)
+      return
+    }
     router.push('/settings/templates')
+  }
+  const backLabel = record?.backPath ? t(`record.back.${record.type}`) : t('backToSettings')
+
+  /**
+   * A locked invoice keeps the look it went out with, so saving the design it
+   * follows changes everything but this invoice. Asked only of someone who
+   * may change it, and the invoice's own way of choosing its design is handed
+   * back as it was.
+   */
+  const offerUpdate = async (locked: DesignerRecord, ownName: string | null) => {
+    if (!locked.update) return
+    const go = await confirm({
+      title: t('record.updateTitle'),
+      description: ownName
+        ? t('record.updateBodyOwn', { name: ownName, number: locked.number })
+        : t('record.updateBodyDefault', { number: locked.number }),
+      consequences: [
+        { text: t('record.updateOnlyLooks'), icon: FileText },
+        { text: t('record.updateCustomerSees'), icon: Info },
+        { text: t('record.updateNoWayBack'), icon: Lock, emphasis: true },
+      ],
+      confirmLabel: t('record.updateConfirm'),
+      cancelLabel: t('record.updateCancel'),
+      destructive: true,
+    })
+    if (!go) return
+    try {
+      const result = await reapplyDesignToInvoice(locked.id, locked.update.designId)
+      if (result.success) toast.success(t('record.updated', { number: locked.number }))
+      else toast.error(t('record.updateFailed'))
+    } catch {
+      toast.error(t('record.updateFailed'))
+    }
   }
 
   const save = async (nameOverride?: string) => {
@@ -731,6 +852,7 @@ export function InvoiceDesigner({
     }
 
     setSaving(true)
+    let offer: (() => Promise<void>) | null = null
     try {
       const prefix = docType
 
@@ -762,37 +884,62 @@ export function InvoiceDesigner({
         setActiveDesigns((prev) => ({ ...prev, [docType]: active }))
       }
 
-      await Promise.all([
-        docType === 'invoice'
-          ? saveInvoiceLayoutConfig(stamped)
-          : docType === 'quote'
-            ? saveQuoteLayoutConfig(stamped)
-            : docType === 'certificate'
-              ? saveCertificateLayoutConfig(stamped)
-              : saveWorkOrderLayoutConfig(stamped),
-        setSettings({
-          [`${prefix}.primaryColor`]: template.primaryColor,
-          [`${prefix}.backgroundColor`]: template.backgroundColor,
-          [`${prefix}.textColor`]: template.textColor,
-          [`${prefix}.companyTextColor`]: template.companyTextColor,
-          [`${prefix}.frameBorderColor`]: template.frameBorderColor,
-          [`${prefix}.frameShadow`]: template.frameShadow,
-          [`${prefix}.frameRadius`]: String(template.frameRadius),
-          [`${prefix}.activeDesign`]: active,
-          [`${prefix}.frameSide`]: template.frameSide,
-          [`${prefix}.fontFamily`]: template.fontFamily,
-          [`${prefix}.headerStyle`]: template.headerStyle,
-          [`${prefix}.logoSize`]: String(template.logoSize),
-          [`${prefix}.logo`]: template.logoUrl,
-          [SETTING_KEYS.ORG_NUMBER_LABEL]: orgNumberLabel.trim(),
-        }),
-      ])
+      const own = saveTarget === 'own'
+      if (own && saved.id !== existing?.id) {
+        // Somebody deleted the design meanwhile, and the save kept it under a
+        // new id: no document follows it.
+        setActiveDesigns((prev) => ({ ...prev, [docType]: `design:${saved.id}` }))
+        setRecordDesign(null)
+        setRecordDesignLost(true)
+      }
+      // The document's own design is the row just saved and nothing else. The
+      // number's caption is the one company fact edited here, written only
+      // when it was changed.
+      const writes = own
+        ? orgNumberLabel.trim() === savedOrgNumberLabel.current
+          ? []
+          : [setSettings({ [SETTING_KEYS.ORG_NUMBER_LABEL]: orgNumberLabel.trim() })]
+        : [
+            docType === 'invoice'
+              ? saveInvoiceLayoutConfig(stamped)
+              : docType === 'quote'
+                ? saveQuoteLayoutConfig(stamped)
+                : docType === 'certificate'
+                  ? saveCertificateLayoutConfig(stamped)
+                  : saveWorkOrderLayoutConfig(stamped),
+            setSettings({
+              [`${prefix}.primaryColor`]: template.primaryColor,
+              [`${prefix}.backgroundColor`]: template.backgroundColor,
+              [`${prefix}.textColor`]: template.textColor,
+              [`${prefix}.companyTextColor`]: template.companyTextColor,
+              [`${prefix}.frameBorderColor`]: template.frameBorderColor,
+              [`${prefix}.frameShadow`]: template.frameShadow,
+              [`${prefix}.frameRadius`]: String(template.frameRadius),
+              [`${prefix}.activeDesign`]: active,
+              [`${prefix}.frameSide`]: template.frameSide,
+              [`${prefix}.fontFamily`]: template.fontFamily,
+              [`${prefix}.headerStyle`]: template.headerStyle,
+              [`${prefix}.logoSize`]: String(template.logoSize),
+              [`${prefix}.logo`]: template.logoUrl,
+              [SETTING_KEYS.ORG_NUMBER_LABEL]: orgNumberLabel.trim(),
+            }),
+          ]
+      const results = await Promise.all(writes)
+      savedOrgNumberLabel.current = orgNumberLabel.trim()
+      if (!own) setDefaultDesigns((prev) => ({ ...prev, [docType]: active }))
       setDirty((prev) => ({ ...prev, [docType]: false }))
       toast.success(t('saved'))
+      // Only when the invoice follows what was saved, so saying yes really
+      // gives it this look.
+      const followed = showing && !recordDesignLost && (recordDesign?.id ?? saved.id) === saved.id
+      if (showing?.update && followed && results.every((r) => r?.success !== false)) {
+        offer = () => offerUpdate(showing, own ? name : null)
+      }
     } catch {
       toast.error(t('couldNotSave'))
     }
     setSaving(false)
+    await offer?.()
   }
 
   // The Equipment section only for a workshop that records equipment: for
@@ -911,10 +1058,10 @@ export function InvoiceDesigner({
           <div className="mb-7 flex items-center justify-between gap-4">
             <button
               type="button"
-              onClick={() => router.push('/settings/templates')}
+              onClick={() => (record?.backPath ? void leave() : router.push('/settings/templates'))}
               className="text-sm text-[#71767e] hover:text-[#1a1d21]"
             >
-              ◂ {t('backToSettings')}
+              ◂ {backLabel}
             </button>
             {/* Outlined rather than filled: it must be easy to find without
                 shouting over the templates somebody may have come to browse. */}
@@ -1112,10 +1259,10 @@ export function InvoiceDesigner({
             land somewhere else entirely. */}
         <button
           type="button"
-          onClick={leaveForSettings}
+          onClick={leave}
           className="rounded-[7px] border border-[#e3e5e9] px-3 py-1.5 text-[13px] font-medium hover:bg-[#f4f5f7]"
         >
-          ◂ {t('backToSettings')}
+          ◂ {backLabel}
         </button>
 
         {/* The tool is large enough that the manual is worth one click from
@@ -1177,6 +1324,19 @@ export function InvoiceDesigner({
           {saving ? t('saving') : dirty[docType] ? `♡ ${t('saveDesign')}` : t('saved')}
         </button>
       </div>
+
+      {showing && (
+        <DesignerRecordBar
+          record={showing}
+          target={saveTarget}
+          basis={currentDesign ?? null}
+          ownDesign={
+            recordDesign && defaultDesigns[docType] !== `design:${recordDesign.id}`
+              ? recordDesign
+              : null
+          }
+        />
+      )}
 
       <div className="relative flex min-h-0 flex-1">
         <div className="flex w-[252px] flex-none flex-col border-r border-[#e3e5e9] bg-white">

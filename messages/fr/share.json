@@ -278,5 +278,26 @@
   "openUntil": {
     "text": "Ce lien est valable jusqu'au {date}. Ensuite, demandez-en un nouveau à {workshop}.",
     "textNoName": "Ce lien est valable jusqu'au {date}. Ensuite, demandez-en un nouveau à l'atelier."
+  },
+  "designBar": {
+    "open": "Ouvrir dans le concepteur",
+    "live": "Les changements de design s'affichent ici dès que vous enregistrez.",
+    "customersDont": "Les clients ne voient pas cette barre.",
+    "onlyWorkshop": "Seul votre atelier voit ceci.",
+    "invoice": {
+      "locked": "Cette facture est verrouillée",
+      "lockedBody": "Conserve le design avec lequel elle a été envoyée le {date}.",
+      "default": "Cette facture suit votre design par défaut",
+      "own": "Cette facture suit « {design} »"
+    },
+    "quote": {
+      "default": "Ce devis suit votre design par défaut"
+    },
+    "certificate": {
+      "locked": "Ce certificat d'inspection est verrouillé",
+      "lockedBody": "Conserve le design avec lequel il a été terminé le {date}. Les changements de design s'appliquent aux nouveaux certificats.",
+      "reopenedBody": "Conserve son design jusqu'à ce que l'inspection soit de nouveau terminée.",
+      "default": "Ce certificat d'inspection suit votre design par défaut"
+    }
   }
 }

@@ -8,9 +8,9 @@ import { parseTaxComponents } from '@/lib/tax-components'
 import { taxLines } from './taxLines'
 import { printFigures } from './printFigures'
 import { LABOR_GROUP, lineGroupsFor, partGroupKey } from './lineGroups'
+import { withUnassignedCustomFields } from './unassignedCustomFields'
 import {
   getDefaultInvoiceLayout,
-  isCustomFieldId,
   isDesignerLayout,
   mergeWithDefaults,
   toCustomFieldId,
@@ -140,35 +140,26 @@ function resolveLayout(input: InvoicePrintInput): InvoiceLayoutConfig {
     )
   }
 
-  const assigned = new Set(
-    sections.flatMap((s) => (s.fields ?? []).filter((f) => isCustomFieldId(f.id)).map((f) => f.id))
-  )
-  const unassigned = (input.data.customFields ?? [])
-    .map((cf) => toCustomFieldId(cf.fieldId))
-    .filter((id) => !assigned.has(id))
-  if (unassigned.length) {
-    sections = sections.map((section) =>
-      section.id === 'general'
-        ? {
-            ...section,
-            fields: [...(section.fields ?? []), ...unassigned.map((id) => ({ id, visible: true }))],
-          }
-        : section
-    )
-  }
-
-  return { ...layout, sections }
+  return withUnassignedCustomFields({ ...layout, sections }, input.data.customFields)
 }
 
-export function buildInvoicePrintSpec(input: InvoicePrintInput): DocumentSpec {
-  const { workshop, invoiceSettings, paymentSummary, template } = input
+/**
+ * What an invoice says, worded and formatted for a layout to place. Apart
+ * from the look: the template is never asked, so the designer draws the same
+ * content with whichever layout is on its canvas. The layout is asked where
+ * it changes what there is to say (the totals beside a combined table, the
+ * map's width, the inspection's results).
+ */
+export function invoiceDocumentData(
+  input: InvoicePrintInput,
+  layout: InvoiceLayoutConfig
+): DocumentData {
+  const { workshop, invoiceSettings, paymentSummary } = input
   // The fee under the work, and a fee of nothing left out.
   const data = { ...input.data, laborItems: documentLaborLines(input.data.laborItems) }
   const labels = input.labels ?? {}
   const L = (key: string, fallback: string) => labels[key] || fallback
   const nums = documentNumbers(input.locale)
-
-  const layout = resolveLayout(input)
   const doc = layout.document ?? {}
 
   const cc = resolveCurrencyCode(invoiceSettings?.currencyCode)
@@ -518,7 +509,7 @@ export function buildInvoicePrintSpec(input: InvoicePrintInput): DocumentSpec {
     payment.push({ id: 'due_date', label: L('dueDateLabel', 'Due Date'), value: dueDate })
   }
 
-  const documentData: DocumentData = {
+  return {
     fields,
     logoUrl: input.logoDataUri,
     labels,
@@ -581,6 +572,12 @@ export function buildInvoicePrintSpec(input: InvoicePrintInput): DocumentSpec {
       results_table: L('allResults', 'All results'),
     },
   }
+}
+
+export function buildInvoicePrintSpec(input: InvoicePrintInput): DocumentSpec {
+  const { template } = input
+  const layout = resolveLayout(input)
+  const doc = layout.document ?? {}
 
   const primary = template?.primaryColor || '#d97706'
   const headerStyle = template?.headerStyle || 'standard'
@@ -613,5 +610,5 @@ export function buildInvoicePrintSpec(input: InvoicePrintInput): DocumentSpec {
     classic: !isDesignerLayout(input.template?.layoutConfig) && headerStyle !== 'framed',
   }
 
-  return buildDocumentSpec(layout, theme, documentData)
+  return buildDocumentSpec(layout, theme, invoiceDocumentData(input, layout))
 }

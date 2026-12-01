@@ -2772,6 +2772,48 @@
         "styling_frame": "border, rail, shadow, corner radius",
         "styling_orgNumberLabel": "abn, vat no, company number, org number caption"
       }
+    },
+    "record": {
+      "title": {
+        "invoice": "Invoice {number}",
+        "quote": "Quote {number}",
+        "certificate": "Inspection certificate {number}"
+      },
+      "locked": "Locked",
+      "design": "Design: {name}",
+      "back": {
+        "invoice": "Back to invoice",
+        "quote": "Back to quote",
+        "certificate": "Back to inspection"
+      },
+      "saveOwn": "Not your default. Save updates “{name}” only",
+      "saveDefault": {
+        "invoice": "Save updates your default invoice design",
+        "quote": "Save updates your default quote design",
+        "certificate": "Save updates your default certificate design"
+      },
+      "saveDefaultLockedCertificate": "Save updates your default certificate design, for new certificates",
+      "saveReplace": {
+        "invoice": "Save makes “{name}” your default invoice design",
+        "quote": "Save makes “{name}” your default quote design",
+        "certificate": "Save makes “{name}” your default certificate design"
+      },
+      "saveTemplate": {
+        "invoice": "Save keeps this as a new design and makes it your default invoice design",
+        "quote": "Save keeps this as a new design and makes it your default quote design",
+        "certificate": "Save keeps this as a new design and makes it your default certificate design"
+      },
+      "keepsOwn": "This invoice keeps “{name}”",
+      "updateTitle": "Update this invoice too?",
+      "updateBodyDefault": "Your default design is saved, and new invoices use it. Invoice {number} is locked and still has the design it was sent with.",
+      "updateBodyOwn": "“{name}” is saved, and your default design is unchanged. Invoice {number} is locked and still has the design it was sent with.",
+      "updateOnlyLooks": "Updating changes only how it looks. Its text, details and totals stay the same.",
+      "updateCustomerSees": "The customer sees the new look on the shared page and in the portal.",
+      "updateNoWayBack": "The old look can't be restored.",
+      "updateConfirm": "Update this invoice",
+      "updateCancel": "Keep as sent",
+      "updated": "Invoice {number} now has the new look",
+      "updateFailed": "Could not update the invoice"
     }
   },
   "preview": {
