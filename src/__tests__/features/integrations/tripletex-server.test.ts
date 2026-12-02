@@ -731,6 +731,24 @@ describe('Tripletex: customers', () => {
     expect(put?.body).toMatchObject({ name: 'Test Kunde Nytt Navn' })
   })
 
+  it('clears a detail in Tripletex that was cleared here', async () => {
+    const tx = fakeTripletex()
+    const t = makeCtx({ tx })
+    await push(t)
+    const [created] = tx.customers
+    expect(created).toMatchObject({ email: customer.email, invoiceEmail: customer.email })
+    loadCustomer.mockResolvedValue({ ...customer, email: null })
+    expect(
+      (await connector.jobs['accounting.customer'](t.ctx, { entityId: 'cus1' }))?.summary
+    ).toBe('customer updated')
+    expect(tx.customers[0]).toMatchObject({ email: '', invoiceEmail: '' })
+    // Cleared once: the next run has nothing left to send.
+    await connector.jobs['accounting.customer'](t.ctx, { entityId: 'cus1' })
+    expect(
+      tx.calls.filter((c) => c.method === 'PUT' && c.path.startsWith('/v2/customer'))
+    ).toHaveLength(1)
+  })
+
   it('still books the invoice when Tripletex will not take a customer change, and says so once', async () => {
     const tx = fakeTripletex({ customersReadOnly: true })
     const t = makeCtx({ tx })

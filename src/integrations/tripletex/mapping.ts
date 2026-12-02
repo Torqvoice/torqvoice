@@ -231,6 +231,22 @@ export function buildCustomer(c: AccountingCustomer): Record<string, unknown> {
   }
 }
 
+/**
+ * The customer as an update to the one Tripletex holds. Tripletex keeps a
+ * field the PUT leaves out, so a detail cleared here is sent empty. Seen on
+ * the test company on 2 Dec 2026: "" and null both clear a field there, and
+ * it reads back as "".
+ */
+export function buildCustomerUpdate(c: AccountingCustomer): Record<string, unknown> {
+  return {
+    email: '',
+    invoiceEmail: '',
+    organizationNumber: '',
+    phoneNumber: '',
+    ...buildCustomer(c),
+  }
+}
+
 /** Lower case, accents and punctuation gone, single spaces: for telling names apart. */
 export function normalName(value: string | null | undefined): string {
   return (value ?? '')
@@ -541,7 +557,8 @@ export function matchVat(
   const out = [...shares]
   const lineVat = (i: number) => (taxed[i] ? tripletexLineVat(out[i], rate, inclusive) : 0)
   const total = () => out.reduce((sum, _, i) => sum + lineVat(i), 0)
-  for (let round = 0; round < 50; round++) {
+  // Each move brings the VAT closer without passing it, so this ends.
+  for (;;) {
     const gap = vat - total()
     if (gap === 0) break
     let moved = false
@@ -586,7 +603,9 @@ export function bookedTotals(remote: TxInvoice): { gross: number; vat: number } 
     return null
   }
   const gross = Math.round(remote.amount * 100)
-  return { gross, vat: gross - Math.round(remote.amountExcludingVat * 100) }
+  // A rounded-off invoice carries the rounding in its amount, not in its VAT.
+  const roundoff = Math.round((remote.amountRoundoff ?? 0) * 100)
+  return { gross, vat: gross - Math.round(remote.amountExcludingVat * 100) - roundoff }
 }
 
 /**

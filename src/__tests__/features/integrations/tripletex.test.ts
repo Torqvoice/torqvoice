@@ -9,9 +9,12 @@ import {
   type OrderLineBody,
   type TxInvoice,
   buildCustomer,
+  bookedTotals,
   buildInvoice,
   errorMessage,
+  invoiceDifferences,
   localPaymentMethod,
+  matchVat,
   methodPaymentTypeKey,
   paymentsOn,
   referenceFor,
@@ -409,6 +412,41 @@ describe('VAT the way Tripletex works it out', () => {
     expect(tripletexLineVat(11, 25, true)).toBe(2)
     expect(tripletexLineVat(13, 25, true)).toBe(3)
     expect(tripletexLineVat(14, 25, true)).toBe(3)
+  })
+})
+
+describe('VAT on a long invoice', () => {
+  it('keeps moving øre until the VAT matches, however many moves that takes', () => {
+    // 202 lines at 100.02 without VAT, 25 %: billed VAT 5,051.01, while each
+    // line on its own rounds to 25.01 and adds up to 5,052.02.
+    const shares = Array.from({ length: 202 }, () => 10_002)
+    const taxed = shares.map(() => true)
+    const vat = Math.round((202 * 10_002 * 25) / 100)
+    expect(vat).toBe(505_101)
+    const out = matchVat(shares, taxed, vat, 25, false)
+    expect(out.reduce((sum, n) => sum + tripletexLineVat(n, 25, false), 0)).toBe(505_101)
+    expect(out.reduce((sum, n) => sum + n, 0)).toBe(202 * 10_002)
+    expect(Math.max(...out.map((n) => Math.abs(n - 10_002)))).toBeLessThanOrEqual(4)
+  })
+})
+
+describe('what Tripletex booked', () => {
+  // Rounded to whole kroner: 1,500.32 + 375.08 VAT = 1,875.40, booked as 1,875.00.
+  const rounded: TxInvoice = {
+    id: 1,
+    amount: 1875,
+    amountExcludingVat: 1500.32,
+    amountRoundoff: -0.4,
+  }
+
+  it('reads the VAT without the rounding', () => {
+    expect(bookedTotals(rounded)).toEqual({ gross: 187_500, vat: 37_508 })
+  })
+
+  it('reports the rounded total, not a VAT difference', () => {
+    expect(
+      invoiceDifferences(rounded, { invoiceDate: '2026-12-02' }, { gross: 187_540, vat: 37_508 })
+    ).toEqual(['total 1875.00 there, 1875.40 here'])
   })
 })
 

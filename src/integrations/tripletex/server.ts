@@ -42,6 +42,7 @@ import {
   billedTotals,
   bookedTotals,
   buildCustomer,
+  buildCustomerUpdate,
   buildInvoice,
   carriesVat,
   checksumOf,
@@ -508,7 +509,10 @@ async function ensureCustomer(
   if (link) {
     if (link.checksum === checksum || !settings.updateContacts) return Number(link.remoteId)
     try {
-      await read<TxCustomer>(ctx, `/customer/${link.remoteId}`, { method: 'PUT', body })
+      await read<TxCustomer>(ctx, `/customer/${link.remoteId}`, {
+        method: 'PUT',
+        body: buildCustomerUpdate(c),
+      })
       await ctx.links.set(CUSTOMER_ENTITY, c.id, { ...link, checksum })
       return Number(link.remoteId)
     } catch (err) {
