@@ -1005,8 +1005,11 @@ export interface ConnectorServer {
    * client retries them by default; a vendor that says the caller is
    * blocked for a while or out of calls for the day (Zoho) is only held
    * longer by retries, so the call fails at once with the vendor's words.
+   * A call that got no answer at all comes here with status 0. `method` lets
+   * a connector refuse to repeat a write the vendor may already have done,
+   * such as a payment, and leave it to the job to look before trying again.
    */
-  shouldRetry?(status: number, body: string): boolean
+  shouldRetry?(status: number, body: string, method: string): boolean
   /**
    * Send a real message to the signed-in user, for vendors where a key check
    * is not proof that mail or texts actually go out. Throws with the vendor's

@@ -26,6 +26,7 @@ import { manifest as paypal } from './paypal/manifest'
 import { manifest as paystack } from './paystack/manifest'
 import { manifest as postmark } from './postmark/manifest'
 import { manifest as quickbooks } from './quickbooks/manifest'
+import { manifest as tripletex } from './tripletex/manifest'
 import { manifest as xero } from './xero/manifest'
 import { manifest as zohoBooks } from './zoho-books/manifest'
 import { manifest as rdw } from './rdw/manifest'
@@ -88,6 +89,7 @@ const ALL_ENTRIES: readonly RegistryEntry[] = [
   { manifest: xero, load: () => import('./xero/server') },
   { manifest: zohoBooks, load: () => import('./zoho-books/server') },
   { manifest: fiken, load: () => import('./fiken/server') },
+  { manifest: tripletex, load: () => import('./tripletex/server') },
   { manifest: s3, load: () => import('./s3/server') },
   { manifest: localFolder, load: () => import('./local-folder/server') },
 ]
