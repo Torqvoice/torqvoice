@@ -57,6 +57,12 @@ import { StatusReportList } from '@/features/status-reports/Components/StatusRep
 import { ServiceHeaderActions } from './ServiceHeaderActions'
 import { CancelInvoiceDialog, type CancelInvoiceRequest } from './CancelInvoiceDialog'
 import { CancelledInvoiceBanner } from './CancelledInvoiceBanner'
+import {
+  EInvoiceStatusLines,
+  sentEInvoiceOf,
+  useJobEInvoices,
+} from '@/features/einvoice/Components/EInvoiceStatusLines'
+import { useReasonText } from '@/features/einvoice/Components/useReasonText'
 import { cancelServiceRecord } from '@/features/vehicles/Actions/cancelServiceRecord'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { invoiceWentOut } from '@/features/invoices/Lib/issuedInvoice'
@@ -163,6 +169,8 @@ export function ServicePageClient({
   jobClock = { entries: [], viewerTechnicianIds: [], canEdit: false, timeZone: 'UTC' },
 }: ServicePageClientProps) {
   const t = useTranslations('service')
+  const tEInvoice = useTranslations('einvoice')
+  const reasonText = useReasonText()
   const router = useRouter()
 
   // An invoice that went out is cancelled rather than deleted, and a
@@ -180,6 +188,11 @@ export function ServicePageClient({
   const removal: 'delete' | 'cancel' | 'none' = cancelled ? 'none' : wentOut ? 'cancel' : 'delete'
   const pageLocked = lockState.locked || cancelled
   const [showCancelDialog, setShowCancelDialog] = useState(false)
+  // The job's e-invoices, read again after a send or a cancel.
+  const [eInvoiceVersion, setEInvoiceVersion] = useState(0)
+  const { rows: eInvoices } = useJobEInvoices(record.id, eInvoiceVersion)
+  const refreshEInvoices = () => setEInvoiceVersion((v) => v + 1)
+  const sentEInvoice = sentEInvoiceOf(eInvoices)
 
   // Counter sales carry the customer directly; vehicle jobs resolve it via the vehicle.
   const customer = record.customer ?? record.vehicle?.customer ?? null
@@ -626,6 +639,18 @@ export function ServicePageClient({
       setCancelledHere(true)
       formState.setStatus('cancelled')
       toast.success(t('cancelInvoice.done'))
+      const credit = result.data?.creditNote
+      if (credit && credit.status === 'failed') {
+        toast.error(
+          tEInvoice('cancel.creditNoteFailed', {
+            number: credit.number,
+            reason: reasonText(credit.detail),
+          })
+        )
+      } else if (credit) {
+        toast.success(tEInvoice('cancel.creditNoteSent', { number: credit.number }))
+      }
+      refreshEInvoices()
       router.refresh()
     } else {
       toast.error(result?.error || t('cancelInvoice.failed'))
@@ -879,6 +904,11 @@ export function ServicePageClient({
               onOpenChange={setShowCancelDialog}
               invoiceNumber={record.invoiceNumber}
               paid={refundableAmount({ ...record, payments: record.payments ?? [] })}
+              creditNote={
+                sentEInvoice
+                  ? { buyerName: sentEInvoice.buyerName, amount: sentEInvoice.amount }
+                  : null
+              }
               onConfirm={confirmCancel}
             />
 
@@ -892,6 +922,16 @@ export function ServicePageClient({
             {cancelled && (
               <div className="shrink-0 px-4 pt-3">
                 <CancelledInvoiceBanner invoiceNumber={record.invoiceNumber} />
+              </div>
+            )}
+            {eInvoices.length > 0 && (
+              <div className="shrink-0 px-4 pt-3">
+                <EInvoiceStatusLines
+                  recordId={record.id}
+                  rows={eInvoices}
+                  onChanged={refreshEInvoices}
+                  onSendByEmail={() => void onShowEmail()}
+                />
               </div>
             )}
             {!cancelled && (lockState.locked || lockState.unlockedAt) && (
@@ -1037,7 +1077,10 @@ export function ServicePageClient({
               // Deliberately not awaited: the dialog should say "sent" the
               // moment it is, not sit behind the "mark completed" confirmation
               // that handleInvoiceSent may raise.
-              onSent={() => void handleInvoiceSent()}
+              onSent={() => {
+                refreshEInvoices()
+                void handleInvoiceSent()
+              }}
             />
 
             <ShareDialog

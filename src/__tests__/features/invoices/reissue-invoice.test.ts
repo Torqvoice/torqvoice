@@ -11,7 +11,8 @@
 import { it, expect, vi, beforeEach } from 'vitest'
 
 const serviceRecord = { findFirst: vi.fn(), update: vi.fn() }
-vi.mock('@/lib/db', () => ({ db: { serviceRecord } }))
+const eInvoice = { findFirst: vi.fn().mockResolvedValue(null) }
+vi.mock('@/lib/db', () => ({ db: { serviceRecord, eInvoice } }))
 
 const assembleInvoicePrint = vi.fn()
 vi.mock('@/features/invoices/Lib/assembleInvoicePrint', () => ({
@@ -140,4 +141,17 @@ it('tells an unsent invoice apart from one that could not be assembled', async (
   })
   const unsent = await refreshIssuedInvoice('rec-1')
   expect(unsent).toMatchObject({ success: false, error: 'This invoice has not been sent yet' })
+})
+
+it('refuses an invoice that went out as an e-invoice: the buyer holds it as it was dated', async () => {
+  serviceRecord.findFirst.mockResolvedValue({
+    id: 'rec-1',
+    vehicleId: 'veh-1',
+    invoiceNumber: '2026-1071',
+    issuedAt: issuedLastWeek,
+  })
+  eInvoice.findFirst.mockResolvedValueOnce({ id: 'e1' })
+  const refused = await refreshIssuedInvoice('rec-1')
+  expect(refused).toMatchObject({ success: false, error: expect.stringContaining('e-invoice') })
+  expect(serviceRecord.update).not.toHaveBeenCalled()
 })

@@ -103,6 +103,8 @@ const serviceRecordTree = {
   statusReports: true,
   timeEntries: true,
   helpers: true,
+  // The e-invoices as they went out: the legal copy of each, kept with the job.
+  eInvoices: true,
 } as const
 
 /** In file order. */
@@ -252,6 +254,7 @@ const DATASETS: readonly Dataset[] = [
           statusReports: true,
           timeEntries: true,
           helpers: true,
+          eInvoices: true,
         },
       }),
   },

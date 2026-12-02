@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Diese Rechnung ist gesperrt, weil sie gesendet wurde",
-      "paid": "Diese Rechnung ist gesperrt, weil sie bezahlt wurde"
+      "paid": "Diese Rechnung ist gesperrt, weil sie bezahlt wurde",
+      "einvoiced": "Diese Rechnung ist gesperrt, weil sie als E-Rechnung an den Käufer ging"
     },
     "quote": {
       "sent": "Dieses Angebot ist gesperrt, weil es gesendet wurde",
@@ -12,6 +13,7 @@
   "lockedBody": "Teile, Arbeitsleistung, Preise, Rabatt, Steuer, Nummer und Datum können nicht mehr geändert werden. Zahlungen, Statusänderungen, Versand und Anhänge funktionieren weiterhin.",
   "lockedAdminHint": "Als Inhaber oder Admin können Sie die Sperre aufheben, wenn wirklich etwas korrigiert werden muss. Das Entsperren wird im Prüfprotokoll festgehalten.",
   "lockedMemberHint": "Bitten Sie einen Inhaber oder Admin, die Sperre aufzuheben, wenn etwas korrigiert werden muss.",
+  "lockedEInvoiceHint": "Um sie zu ändern, stornieren Sie die Rechnung: Eine Gutschrift geht auf demselben Weg an den Käufer. Stellen Sie die Arbeit dann neu in Rechnung.",
   "unlock": "Zum Bearbeiten entsperren",
   "relock": "Wieder sperren",
   "unlockConfirmTitle": "Dieses Dokument entsperren?",

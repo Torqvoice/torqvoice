@@ -85,6 +85,7 @@ export default getRequestConfig(async () => {
   const email = (await import(`../../messages/${locale}/email.json`)).default
   const realtime = (await import(`../../messages/${locale}/realtime.json`)).default
   const faultCodes = (await import(`../../messages/${locale}/faultCodes.json`)).default
+  const einvoice = (await import(`../../messages/${locale}/einvoice.json`)).default
 
   return {
     locale,
@@ -138,6 +139,7 @@ export default getRequestConfig(async () => {
       email,
       realtime,
       faultCodes,
+      einvoice,
     },
   }
 })

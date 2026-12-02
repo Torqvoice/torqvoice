@@ -10,6 +10,7 @@
 import type { ConnectorManifest, ConnectorServer } from '@/features/integrations/Lib/types'
 import { isCloudInstance } from '@/lib/cloud-instance'
 import { manifest as amazonSes } from './amazon-ses/manifest'
+import { manifest as billit } from './billit/manifest'
 import { manifest as anthropic } from './anthropic/manifest'
 import { manifest as fiken } from './fiken/manifest'
 import { manifest as checkCarDetails } from './checkcardetails/manifest'
@@ -88,6 +89,7 @@ const ALL_ENTRIES: readonly RegistryEntry[] = [
   { manifest: xero, load: () => import('./xero/server') },
   { manifest: zohoBooks, load: () => import('./zoho-books/server') },
   { manifest: fiken, load: () => import('./fiken/server') },
+  { manifest: billit, load: () => import('./billit/server') },
   { manifest: s3, load: () => import('./s3/server') },
   { manifest: localFolder, load: () => import('./local-folder/server') },
 ]

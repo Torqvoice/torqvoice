@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Cette facture est verrouillée car elle a été envoyée",
-      "paid": "Cette facture est verrouillée car elle a été payée"
+      "paid": "Cette facture est verrouillée car elle a été payée",
+      "einvoiced": "Cette facture est verrouillée car elle a été envoyée à l'acheteur comme facture électronique"
     },
     "quote": {
       "sent": "Ce devis est verrouillé car il a été envoyé",
@@ -12,6 +13,7 @@
   "lockedBody": "Ses pièces, sa main-d'œuvre, ses prix, sa remise, sa taxe, son numéro et sa date ne peuvent plus être modifiés. Les paiements, les changements de statut, l'envoi et les pièces jointes restent possibles.",
   "lockedAdminHint": "En tant que propriétaire ou administrateur, vous pouvez le déverrouiller si une correction est vraiment nécessaire. Le déverrouillage est consigné dans le journal d'audit.",
   "lockedMemberHint": "Demandez à un propriétaire ou à un administrateur de le déverrouiller si une correction est nécessaire.",
+  "lockedEInvoiceHint": "Pour la modifier, annulez la facture : un avoir part à l'acheteur par le même canal. Facturez ensuite le travail à nouveau.",
   "unlock": "Déverrouiller pour modifier",
   "relock": "Verrouiller à nouveau",
   "unlockConfirmTitle": "Déverrouiller ce document ?",

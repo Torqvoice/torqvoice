@@ -12,6 +12,8 @@ import { stopJobClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { invoiceWentOut } from '@/features/invoices/Lib/issuedInvoice'
 import { refundableAmount } from '@/features/invoices/Lib/cancelInvoice'
 import { CANCELLED, isCancelled, statusColumns } from '@/features/work-order-statuses/Lib/stages'
+import { reasonCode } from '@/features/einvoice/Lib/status'
+import { isDemoMode } from '@/lib/demo'
 
 const cancelSchema = z.object({
   recordId: z.string().min(1),
@@ -114,6 +116,24 @@ export async function cancelServiceRecord(input: unknown) {
       // stops now, as finishing a job stops them.
       await stopJobClocks({ organizationId, serviceRecordId: record.id })
 
+      // An invoice that went to the buyer as an e-invoice sits in their books,
+      // so it is reversed the same way: a credit note for all of it
+      // (bokføringsforskriften § 5-2-7). The cancel stands whatever becomes of
+      // the credit note; one that did not go out shows on the job with a retry.
+      // The public demo sends nothing to a paid provider (src/lib/demo.ts), and
+      // no e-invoice can have gone out from it, so there is nothing to credit.
+      let creditNote: { number: string; status: string; detail: string | null } | null = null
+      if (!isDemoMode) {
+        try {
+          const { sendCreditNoteFor } = await import('@/features/einvoice/Lib/einvoice.server')
+          const sent = await sendCreditNoteFor(organizationId, ctx.userId, record.id)
+          if (sent) creditNote = { number: sent.number, status: sent.status, detail: sent.detail }
+        } catch (error) {
+          console.error('[cancel] credit note', error)
+          creditNote = { number: '', status: 'failed', detail: reasonCode('unexpected') }
+        }
+      }
+
       notificationBus.emit('workboard', {
         type: 'job_status_changed',
         organizationId,
@@ -140,6 +160,7 @@ export async function cancelServiceRecord(input: unknown) {
         recordId: record.id,
         invoiceNumber: record.invoiceNumber,
         refunded: refundAmount,
+        creditNote,
       }
     },
     {

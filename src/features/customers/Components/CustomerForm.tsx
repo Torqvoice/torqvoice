@@ -39,6 +39,8 @@ import { Loader2 } from 'lucide-react'
 import { clearableInput } from '@/lib/clearable'
 import { handleGated } from '@/components/upgrade-gate'
 import { useCustomerReferenceEnabled } from '@/components/customer-reference-context'
+import { useEInvoicingEnabled } from '@/components/einvoicing-context'
+import { CountryPicker } from '@/features/team/Components/CountryPicker'
 import { openBooking, useBookingAccess } from '@/components/booking-launcher'
 import { useHasRecordCustomFields } from '@/components/record-custom-fields-context'
 import {
@@ -74,6 +76,8 @@ interface CustomerFormProps {
     address?: string | null
     company?: string | null
     taxId?: string | null
+    /** ISO 3166-1; undefined when the caller did not load it, and then never sent. */
+    countryCode?: string | null
     taxExempt?: boolean
     reminderOptOut?: boolean
     poRequired?: boolean
@@ -96,6 +100,7 @@ export function CustomerForm({
   onCreated,
 }: CustomerFormProps) {
   const t = useTranslations('customers.form')
+  const tEInvoice = useTranslations('einvoice.customer')
   const { canBook } = useBookingAccess()
   const tc = useTranslations('common')
   const router = useRouter()
@@ -143,6 +148,14 @@ export function CustomerForm({
   // form stays mounted while the list opens it for one customer after
   // another, so the switch follows whichever customer is open.
   const referenceEnabled = useCustomerReferenceEnabled()
+  // The customer's country, for a workshop that sends e-invoices. Follows the
+  // open customer like the PO switch below.
+  const eInvoicing = useEInvoicingEnabled()
+  const [countryCode, setCountryCode] = useState(customer?.countryCode ?? '')
+  const openCustomerCountry = customer?.countryCode ?? ''
+  useEffect(() => {
+    if (open) setCountryCode(openCustomerCountry)
+  }, [open, openCustomerCountry])
   const [poRequired, setPoRequired] = useState(customer?.poRequired ?? false)
   const openCustomerId = customer?.id ?? null
   const openCustomerPoRequired = customer?.poRequired ?? false
@@ -321,6 +334,9 @@ export function CustomerForm({
       address: optional('address'),
       company: optional('company'),
       taxId: optional('taxId'),
+      // Sent only where the field is drawn, and when editing only if the
+      // customer came with its value: a save must never clear one it did not show.
+      ...(eInvoicing && (!customer || customer.countryCode !== undefined) ? { countryCode } : {}),
       taxExempt,
       reminderOptOut,
       // Sent only where the switch is drawn, and when editing only if the
@@ -591,6 +607,18 @@ export function CustomerForm({
                 {fieldErrors.message('taxId')}
                 <p className="text-xs text-muted-foreground">{t('taxIdHint')}</p>
               </div>
+
+              {eInvoicing && (!customer || customer.countryCode !== undefined) && (
+                <div className="space-y-2">
+                  <Label>{tEInvoice('country')}</Label>
+                  <CountryPicker
+                    value={countryCode}
+                    onChange={setCountryCode}
+                    showDialCode={false}
+                  />
+                  <p className="text-xs text-muted-foreground">{tEInvoice('countryHelp')}</p>
+                </div>
+              )}
 
               <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
                 <div className="space-y-0.5">

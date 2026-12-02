@@ -48,6 +48,11 @@ vi.mock('@/features/custom-fields/Lib/deleteCustomFieldValues', () => ({
   workOrderIdsOfVehicles: vi.fn(async () => ['job-1']),
 }))
 
+const sendCreditNoteFor = vi.fn()
+vi.mock('@/features/einvoice/Lib/einvoice.server', () => ({
+  sendCreditNoteFor: (...args: unknown[]) => sendCreditNoteFor(...args),
+}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
@@ -63,6 +68,7 @@ vi.mock('@/lib/db', () => ({
     servicePart: { findMany: vi.fn() },
     payment: { create: vi.fn(), findFirst: vi.fn(), delete: vi.fn(), aggregate: vi.fn() },
     $queryRaw: vi.fn(),
+    eInvoice: { findFirst: vi.fn() },
     workOrderStatus: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   },

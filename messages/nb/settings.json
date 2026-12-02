@@ -43,6 +43,10 @@
         "title": "Avgift",
         "description": "Avgiftssats og standarder"
       },
+      "einvoicing": {
+        "title": "E-faktura",
+        "description": "E-faktura over Peppol og EHF"
+      },
       "warranty": {
         "title": "Garanti",
         "description": "Standard garanti på tilbud og fakturaer"

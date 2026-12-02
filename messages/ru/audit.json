@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Дизайн счёта применён заново",
     "invoice_reapplyDesign": "Дизайн счёта применён заново",
     "invoice_reissue": "Отправленный счёт обновлён до текущих данных",
+    "invoice_einvoice_send": "Счёт отправлен как электронный",
     "inspection_reminders_sent": "Отправлены напоминания о техосмотре",
     "inspection_reminders_send": "Отправлены напоминания о техосмотре",
     "service_videoCall_send": "Отправлена ссылка на видеозвонок",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "{name} ({email}) назначен суперадмином",
     "platform_revokeSuperAdmin": "С {name} ({email}) сняты права суперадмина",
     "service_cancel": "Счёт {ref} аннулирован",
-    "service_cancelRefund": "Счёт {ref} аннулирован, записан возврат {amount}"
+    "service_cancelRefund": "Счёт {ref} аннулирован, записан возврат {amount}",
+    "einvoice_send": "Счёт отправлен как электронный",
+    "einvoice_resend": "Электронный счёт отправлен повторно"
   }
 }

@@ -43,6 +43,10 @@
         "title": "Taxe",
         "description": "Taux de taxe et valeurs par défaut"
       },
+      "einvoicing": {
+        "title": "Facturation électronique",
+        "description": "Factures électroniques Peppol et EHF"
+      },
       "warranty": {
         "title": "Garantie",
         "description": "Garantie par défaut sur les devis et factures"

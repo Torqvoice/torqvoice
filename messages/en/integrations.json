@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Fault code meanings"
+    },
+    "einvoice": {
+      "send": "E-invoices out (Peppol)"
     }
   },
   "statuses": {
@@ -989,6 +992,23 @@
         "pullPaymentsHelp": "Every 30 minutes. A payment received in Fiken against an invoice from Torqvoice is recorded on the invoice here."
       }
     },
+    "billit": {
+      "description": "Send invoices and credit notes as e-invoices over Peppol (EHF in Norway) through your own Billit account. Torqvoice builds each e-invoice, checks the buyer can receive it, and Billit delivers it to the buyer's accounting system. Billit checks every document against the Peppol rules before it goes, and bills your account for what you send.",
+      "fields": {
+        "apiKey": "API key",
+        "apiKeyHelp": "Copy the API key from your Billit account (my.billit.be). A sandbox account (my.sandbox.billit.be) has a key of its own.",
+        "partyId": "Party ID",
+        "partyIdHelp": "The ID of the company that sends, shown in Billit next to the company. Sandbox and production have different IDs."
+      },
+      "settings": {
+        "environment": "Account",
+        "environmentHelp": "Use the sandbox to try e-invoices without sending real ones. Billit must have verified your company before production can send.",
+        "environmentProduction": "Production",
+        "environmentSandbox": "Sandbox (test)",
+        "attachPdf": "Attach the invoice PDF",
+        "attachPdfHelp": "Most buyers show the PDF next to the e-invoice, with your layout and the vehicle. Can be changed for each send."
+      }
+    },
     "nhtsa": {
       "description": "Fill in a vehicle from its VIN, and see recalls, owner complaints and crash ratings for every model year, from the US safety authority. Free, no key.",
       "fields": {},
@@ -1184,6 +1204,9 @@
     },
     "repair": {
       "checkPlan": "Check that stored lookups may be kept"
+    },
+    "einvoice": {
+      "status": "E-invoice delivery status"
     }
   },
   "backupAlerts": {

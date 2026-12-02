@@ -168,6 +168,7 @@ export async function createCustomer(input: unknown) {
               ...data,
               customerNumber,
               email: data.email || null,
+              countryCode: data.countryCode || null,
               userId,
               organizationId,
             },
@@ -235,6 +236,7 @@ export async function updateCustomer(input: unknown) {
             phone: clearedToNull(data.phone),
             address: clearedToNull(data.address),
             taxId: clearedToNull(data.taxId),
+            countryCode: clearedToNull(data.countryCode),
             notes: clearedToNull(data.notes),
           },
         })

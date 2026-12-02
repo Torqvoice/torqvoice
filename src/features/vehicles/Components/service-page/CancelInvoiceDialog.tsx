@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Ban, Loader2 } from 'lucide-react'
+import { Ban, FileMinus2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -40,6 +40,7 @@ export function CancelInvoiceDialog({
   onOpenChange,
   invoiceNumber,
   paid,
+  creditNote,
   onConfirm,
 }: {
   open: boolean
@@ -47,10 +48,13 @@ export function CancelInvoiceDialog({
   invoiceNumber: string | null
   /** What the customer has paid on it; nothing to refund when 0. */
   paid: number
+  /** Set when the invoice went to the buyer as an e-invoice: a credit note follows it there. */
+  creditNote?: { buyerName: string; amount: number } | null
   /** Resolves once the cancel has been answered; a refusal is shown by the caller. */
   onConfirm: (request: CancelInvoiceRequest) => Promise<void>
 }) {
   const t = useTranslations('service.cancelInvoice')
+  const te = useTranslations('einvoice.cancel')
   const tPay = useTranslations('service.payments')
   const fmt = useFormatCurrency()
   const [refund, setRefund] = useState(false)
@@ -101,6 +105,22 @@ export function CancelInvoiceDialog({
             <li>{t('pointReports')}</li>
             <li>{t('pointLedger')}</li>
           </ul>
+          {creditNote && (
+            <p
+              className="flex items-start gap-2 rounded-lg border bg-muted/40 p-3 text-sm"
+              data-testid="cancel-invoice-credit-note"
+            >
+              <FileMinus2
+                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              {te('creditNote', {
+                amount: fmt(creditNote.amount),
+                name: creditNote.buyerName,
+                number: invoiceNumber ?? '',
+              })}
+            </p>
+          )}
           {paid > 0 && (
             <div className="space-y-3 rounded-lg border p-3">
               <p className="text-sm font-medium" data-testid="cancel-invoice-paid">

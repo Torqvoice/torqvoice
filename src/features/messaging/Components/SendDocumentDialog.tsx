@@ -30,6 +30,13 @@ import {
   revealRequiredMeters,
 } from '@/features/meters/Lib/requiredMetersReveal'
 import { useShareChannels, useWhatsappReach } from '../Lib/useShareChannels'
+import {
+  EInvoiceSendRow,
+  type EInvoiceRowState,
+  useEInvoiceChannel,
+} from '@/features/einvoice/Components/EInvoiceSendRow'
+import { sendEInvoice } from '@/features/einvoice/Actions/eInvoiceActions'
+import { useReasonText } from '@/features/einvoice/Components/useReasonText'
 
 export type SendDocumentKind = 'quote' | 'invoice' | 'inspection'
 
@@ -94,7 +101,19 @@ export function SendDocumentDialog({
   const t = useTranslations('common.sendDocument')
   const ts = useTranslations('common.shareLink')
   const tb = useTranslations('common.buttons')
+  const te = useTranslations('einvoice')
+  const reasonText = useReasonText()
   const channels = useShareChannels(open)
+  // Only an invoice goes as an e-invoice; the row is not there for the others.
+  const { channel: einvoiceChannel, reload: reloadEInvoice } = useEInvoiceChannel(
+    open && kind === 'invoice',
+    documentId
+  )
+  const [einvoice, setEInvoice] = useState<EInvoiceRowState>({
+    on: false,
+    reference: '',
+    attachPdf: true,
+  })
 
   const [emailOn, setEmailOn] = useState(false)
   const [email, setEmail] = useState('')
@@ -127,6 +146,19 @@ export function SendDocumentDialog({
     setMessage('')
   }, [open, customerEmail, customerPhone])
 
+  // A buyer who receives e-invoices gets the invoice that way, and the email
+  // starts unticked so the same invoice does not reach their books twice.
+  const einvoiceReady = einvoiceChannel?.state === 'ready'
+  useEffect(() => {
+    if (einvoiceChannel?.state !== 'ready') return
+    setEInvoice({
+      on: true,
+      reference: einvoiceChannel.reference,
+      attachPdf: einvoiceChannel.attachPdf,
+    })
+    setEmailOn(false)
+  }, [einvoiceChannel])
+
   const emailReady = channels?.email === 'ready'
   const smsReady = channels?.sms === 'ready'
   const whatsappSetUp = channels?.whatsapp === 'ready'
@@ -141,7 +173,8 @@ export function SendDocumentDialog({
   const wantsEmail = emailReady && emailOn && email.trim() !== ''
   const wantsSms = smsReady && smsOn && smsTo.trim() !== ''
   const wantsWhatsapp = whatsappReady && whatsappOn && whatsappTo.trim() !== ''
-  const canSend = wantsEmail || wantsSms || wantsWhatsapp
+  const wantsEInvoice = einvoiceReady && einvoice.on && einvoice.reference.trim() !== ''
+  const canSend = wantsEmail || wantsSms || wantsWhatsapp || wantsEInvoice
 
   const handleCopy = () => {
     if (!shareUrl) return
@@ -174,6 +207,38 @@ export function SendDocumentDialog({
       return false
     }
 
+    if (wantsEInvoice) {
+      const result = await sendEInvoice({
+        recordId: documentId,
+        buyerReference: einvoice.reference.trim(),
+        attachPdf: einvoice.attachPdf,
+      }).catch(() => null)
+      const outcome = result?.success ? result.data : null
+      if (
+        outcome?.outcome === 'sent' &&
+        (outcome.status === 'sending' || outcome.status === 'delivered')
+      ) {
+        sent.push(
+          te('send.sent', {
+            name: einvoiceChannel?.state === 'ready' ? einvoiceChannel.buyerName : '',
+          })
+        )
+        setEInvoice((v) => ({ ...v, on: false }))
+        reloadEInvoice()
+      } else {
+        failed = true
+        if (outcome?.outcome === 'sent' && outcome.status === 'uncertain') {
+          toast.error(te('send.uncertain', { reason: reasonText(outcome.detail) }))
+          reloadEInvoice()
+        } else if (outcome?.outcome === 'sent') {
+          toast.error(te('send.refusedByAccessPoint', { reason: reasonText(outcome.detail) }))
+        } else if (outcome?.outcome === 'refused') {
+          toast.error(te(`problems.${outcome.problem}`))
+        } else if (!result || !handleGated(result)) {
+          toast.error(result?.error || te('send.failed'))
+        }
+      }
+    }
     if (wantsEmail) {
       const result = await sendEmail(email.trim(), message.trim() || undefined, attachPdf).catch(
         () => null
@@ -240,10 +305,23 @@ export function SendDocumentDialog({
               <Send className="h-5 w-5" />
               {t(TITLE[kind])}
             </DialogTitle>
-            <DialogDescription>{t('description')}</DialogDescription>
+            <DialogDescription>
+              {/* Only the e-invoice ticked: no link goes anywhere, so the usual line would be wrong. */}
+              {einvoiceReady && einvoice.on && !emailOn && !smsOn && !whatsappOn
+                ? te('send.descriptionOnly')
+                : t('description')}
+            </DialogDescription>
           </DialogHeader>
           <DialogBody className="space-y-4">
             <div className="space-y-3 rounded-lg border p-3">
+              {kind === 'invoice' && (
+                <EInvoiceSendRow
+                  channel={einvoiceChannel}
+                  value={einvoice}
+                  onChange={setEInvoice}
+                  onRetry={reloadEInvoice}
+                />
+              )}
               <ChannelRow
                 id="send-email"
                 icon={<Mail className="h-3.5 w-3.5" />}
@@ -274,6 +352,14 @@ export function SendDocumentDialog({
                     {t('attachPdf')}
                   </Label>
                 </div>
+                {einvoiceReady && einvoice.on && !emailOn && (
+                  <p className="pl-6 text-xs text-muted-foreground">{te('send.emailOffHint')}</p>
+                )}
+                {einvoiceReady && einvoice.on && emailOn && (
+                  <p className="pl-6 text-xs text-amber-700 dark:text-amber-400">
+                    {te('send.bothWarning')}
+                  </p>
+                )}
               </ChannelRow>
               <ChannelRow
                 id="send-sms"

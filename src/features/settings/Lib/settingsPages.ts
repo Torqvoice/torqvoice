@@ -19,6 +19,7 @@ export type SettingsPageKey =
   | 'invoice'
   | 'templates'
   | 'payment'
+  | 'einvoicing'
   | 'tax'
   | 'warranty'
   | 'emailTemplates'
@@ -85,6 +86,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { key: 'templates', href: '/settings/templates', category: 'billing', gate: 'customTemplates' },
   { key: 'payment', href: '/settings/payment', category: 'billing', gate: 'payments' },
   { key: 'tax', href: '/settings/tax', category: 'billing' },
+  { key: 'einvoicing', href: '/settings/einvoicing', category: 'billing' },
   { key: 'warranty', href: '/settings/warranty', category: 'billing' },
 
   {

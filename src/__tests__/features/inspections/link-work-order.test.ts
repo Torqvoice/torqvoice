@@ -48,6 +48,10 @@ vi.mock('@/lib/with-auth', () => ({
   },
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+const assertInvoiceEditable = vi.fn()
+vi.mock('@/lib/document-lock.server', () => ({
+  assertInvoiceEditable: (...args: unknown[]) => assertInvoiceEditable(...args),
+}))
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }))
 vi.mock('@/features/vehicles/Lib/retotalServiceRecord', () => ({
   retotalServiceRecord: vi.fn(async () => undefined),
@@ -227,5 +231,27 @@ describe('starting an inspection from a booked job', () => {
     })
     expect(result.success).toBe(false)
     expect(tx.inspection.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('linking to a job whose invoice is locked', () => {
+  it('adds no lines to a job whose invoice went out as an e-invoice', async () => {
+    db.serviceRecord.findFirst.mockResolvedValue({
+      id: 'job-1',
+      vehicleId: 'veh-1',
+      invoiceNumber: '2026-1007',
+      inspectionId: null,
+      mileage: null,
+      startDateTime: new Date('2026-11-19T09:00:00Z'),
+      serviceDate: new Date('2026-11-19T09:00:00Z'),
+      laborItems: [],
+    })
+    const { DocumentLockedError } = await import('@/lib/document-lock')
+    assertInvoiceEditable.mockRejectedValueOnce(new DocumentLockedError('einvoiced'))
+    const result = await linkWorkOrderToInspection('insp-1', 'job-1', { includeDefects: true })
+    expect(result.success).toBe(false)
+    expect(assertInvoiceEditable).toHaveBeenCalledWith('job-1', 'org')
+    expect(tx.serviceLabor.createMany).not.toHaveBeenCalled()
+    expect(retotalServiceRecord).not.toHaveBeenCalled()
   })
 })

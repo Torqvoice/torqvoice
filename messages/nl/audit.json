@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Factuurontwerp opnieuw toegepast",
     "invoice_reapplyDesign": "Factuurontwerp opnieuw toegepast",
     "invoice_reissue": "Verzonden factuur bijgewerkt naar de huidige gegevens",
+    "invoice_einvoice_send": "Factuur als e-factuur verstuurd",
     "inspection_reminders_sent": "Keuringsherinneringen verstuurd",
     "inspection_reminders_send": "Keuringsherinneringen verstuurd",
     "service_videoCall_send": "Link videogesprek verstuurd",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "{name} ({email}) superbeheerder gemaakt",
     "platform_revokeSuperAdmin": "Superbeheerder ingetrokken voor {name} ({email})",
     "service_cancel": "Factuur {ref} geannuleerd",
-    "service_cancelRefund": "Factuur {ref} geannuleerd en terugbetaling van {amount} geregistreerd"
+    "service_cancelRefund": "Factuur {ref} geannuleerd en terugbetaling van {amount} geregistreerd",
+    "einvoice_send": "Factuur als e-factuur verstuurd",
+    "einvoice_resend": "E-factuur opnieuw verstuurd"
   }
 }

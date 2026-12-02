@@ -50,6 +50,13 @@ export type PlanFeatures = {
    * install.
    */
   faultCodes: boolean
+  /**
+   * Sending invoices and credit notes over Peppol (EHF in Norway). Its own
+   * flag, on for every plan: from 1 Jan 2027 a Norwegian workshop must send
+   * e-invoices to buyers who can receive them (bokføringsloven § 10), so a
+   * plan cannot take it away. The workshop pays its own access point.
+   */
+  eInvoicing: boolean
 }
 
 // The admin on torqvoice.com shows the Pro and Enterprise limits a workshop
@@ -86,6 +93,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     backups: false,
     platformBackups: false,
     faultCodes: true,
+    eInvoicing: true,
   },
   pro: {
     // One shop and a small team. A bigger team or several locations is what
@@ -118,6 +126,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     backups: true,
     platformBackups: true,
     faultCodes: true,
+    eInvoicing: true,
   },
   enterprise: {
     maxOrganizations: 10,
@@ -146,6 +155,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     backups: true,
     platformBackups: true,
     faultCodes: true,
+    eInvoicing: true,
   },
   'white-label': {
     maxOrganizations: 999999,
@@ -174,6 +184,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     backups: true,
     platformBackups: true,
     faultCodes: true,
+    eInvoicing: true,
   },
 }
 

@@ -39,6 +39,7 @@
     "invoice": "Invoice",
     "payment": "Payment",
     "tax": "Tax",
+    "einvoicing": "E-invoicing",
     "warranty": "Warranty",
     "workshop": "Workshop",
     "appearance": "Appearance",

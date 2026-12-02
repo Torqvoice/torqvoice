@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Приложен отново дизайнът на фактурата",
     "invoice_reapplyDesign": "Приложен отново дизайнът на фактурата",
     "invoice_reissue": "Изпратената фактура е обновена с актуалните данни",
+    "invoice_einvoice_send": "Изпратена фактура като електронна фактура",
     "inspection_reminders_sent": "Изпратени напомняния за инспекции",
     "inspection_reminders_send": "Изпратени напомняния за инспекции",
     "service_videoCall_send": "Изпратена връзка за видеоразговор",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "{name} ({email}) стана супер администратор",
     "platform_revokeSuperAdmin": "Премахнати правата на супер администратор на {name} ({email})",
     "service_cancel": "Анулирана фактура {ref}",
-    "service_cancelRefund": "Анулирана фактура {ref} и записано възстановяване на {amount}"
+    "service_cancelRefund": "Анулирана фактура {ref} и записано възстановяване на {amount}",
+    "einvoice_send": "Фактурата е изпратена като електронна фактура",
+    "einvoice_resend": "Електронна фактура е изпратена отново"
   }
 }

@@ -43,6 +43,10 @@
         "title": "Imposto",
         "description": "Taxa de imposto e padrões"
       },
+      "einvoicing": {
+        "title": "Faturamento eletrônico",
+        "description": "Faturas eletrônicas Peppol e EHF"
+      },
       "warranty": {
         "title": "Garantia",
         "description": "Garantia padrão em orçamentos e faturas"

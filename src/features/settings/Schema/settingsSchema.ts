@@ -277,6 +277,24 @@ export const SETTING_KEYS = {
   SERVICE_TYPE: 'workshop.serviceType',
   WORKSHOP_LOCALE: 'workshop.locale',
   WORKSHOP_DEFAULT_COUNTRY_CODE: 'workshop.defaultCountryCode',
+  /// The country the workshop is registered in, ISO 3166-1 alpha-2. Read by
+  /// e-invoices, which name the seller's country and check its org number by
+  /// that country's rules. Unset falls back to the holiday calendar's country.
+  WORKSHOP_COUNTRY_CODE: 'workshop.countryCode',
+  /// E-invoicing over Peppol (src/features/einvoice). 'true' offers the
+  /// E-invoice row in the Send dialog.
+  EINVOICE_ENABLED: 'einvoice.enabled',
+  /// 'true': the workshop is an AS, ASA or NUF and its e-invoices state
+  /// "Foretaksregisteret" (foretaksregisterloven § 10-2, rule NO-R-002).
+  EINVOICE_FORETAKSREGISTERET: 'einvoice.foretaksregisteret',
+  /// 'E' (exempt, unntatt) or 'Z' (zero-rated, fritatt): the VAT category of
+  /// lines without VAT on an e-invoice from a VAT-registered workshop.
+  EINVOICE_UNTAXED_CATEGORY: 'einvoice.untaxedCategory',
+  /// The seller's VAT number for countries where it is not derived from the
+  /// org number (in Norway it is NO + org number + MVA).
+  EINVOICE_VAT_NUMBER: 'einvoice.vatNumber',
+  /// Prefix of the credit note numbers, a series of their own (CN-1001, …).
+  EINVOICE_CREDIT_NOTE_PREFIX: 'einvoice.creditNotePrefix',
   FORCE_CUSTOMER_LOCALE: 'workshop.forceCustomerLocale',
   /// Feature hints the workshop has already been shown, as a JSON array of
   /// ids. Kept per workshop rather than per person: the hint announces that

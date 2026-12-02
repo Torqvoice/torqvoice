@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Ponownie nałożono projekt faktury",
     "invoice_reapplyDesign": "Ponownie nałożono projekt faktury",
     "invoice_reissue": "Zaktualizowano wysłaną fakturę do bieżących danych",
+    "invoice_einvoice_send": "Wysłano fakturę jako e-fakturę",
     "inspection_reminders_sent": "Wysłano przypomnienia o przeglądzie",
     "inspection_reminders_send": "Wysłano przypomnienia o przeglądzie",
     "service_videoCall_send": "Wysłano link do rozmowy wideo",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "Nadano uprawnienia superadmina: {name} ({email})",
     "platform_revokeSuperAdmin": "Odebrano uprawnienia superadmina: {name} ({email})",
     "service_cancel": "Anulowano fakturę {ref}",
-    "service_cancelRefund": "Anulowano fakturę {ref} i zapisano zwrot {amount}"
+    "service_cancelRefund": "Anulowano fakturę {ref} i zapisano zwrot {amount}",
+    "einvoice_send": "Wysłano fakturę jako e-fakturę",
+    "einvoice_resend": "Ponownie wysłano e-fakturę"
   }
 }

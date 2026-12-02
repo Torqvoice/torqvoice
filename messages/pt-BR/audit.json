@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Design de fatura reaplicado",
     "invoice_reapplyDesign": "Design de fatura reaplicado",
     "invoice_reissue": "Fatura enviada atualizada para os dados atuais",
+    "invoice_einvoice_send": "Fatura enviada como fatura eletrônica",
     "inspection_reminders_sent": "Enviou lembretes de inspeção",
     "inspection_reminders_send": "Enviou lembretes de inspeção",
     "service_videoCall_send": "Link da videochamada enviado",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "{name} ({email}) agora é super admin",
     "platform_revokeSuperAdmin": "Super admin removido de {name} ({email})",
     "service_cancel": "Fatura {ref} cancelada",
-    "service_cancelRefund": "Fatura {ref} cancelada e reembolso de {amount} registrado"
+    "service_cancelRefund": "Fatura {ref} cancelada e reembolso de {amount} registrado",
+    "einvoice_send": "Fatura enviada como fatura eletrônica",
+    "einvoice_resend": "Fatura eletrônica reenviada"
   }
 }

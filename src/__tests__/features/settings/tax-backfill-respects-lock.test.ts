@@ -139,3 +139,54 @@ it('touches everything while locking is off', async () => {
     SETTINGS[SETTING_KEYS.QUOTE_LOCK_ENABLED] = 'true'
   }
 })
+
+it('never adds tax to an invoice that went out as an e-invoice, lock setting or not', async () => {
+  SETTINGS[SETTING_KEYS.INVOICE_LOCK_ENABLED] = 'false'
+  try {
+    // Like Prisma: the job carries its e-invoices only when the invoice query
+    // selects them. A filter written on some other query never sees them.
+    vi.mocked(db.serviceRecord.findMany).mockImplementation((async (args: any) => {
+      const row: Record<string, unknown> = {
+        id: 'rec-einvoiced',
+        ...MONEY,
+        sentAt: new Date(),
+        manuallyPaid: false,
+        totalAmount: 100,
+        cost: 0,
+        editUnlockedAt: null,
+        payments: [],
+      }
+      const asked = args?.select?.eInvoices
+      if (asked) {
+        expect(asked.where).toEqual({
+          kind: 'invoice',
+          status: { in: ['queued', 'sending', 'delivered', 'uncertain'] },
+        })
+        row.eInvoices = [{ id: 'e1' }]
+      }
+      return [row]
+    }) as any)
+    vi.mocked(db.quote.findMany).mockResolvedValue([])
+    const result = await applyTaxRateToExisting()
+    expect(db.serviceRecord.update).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ success: true })
+  } finally {
+    SETTINGS[SETTING_KEYS.INVOICE_LOCK_ENABLED] = 'true'
+  }
+})
+
+it('never rescales the prices of an invoice that went out as an e-invoice', async () => {
+  vi.mocked(db.serviceRecord.findMany).mockResolvedValue([])
+  vi.mocked(db.quote.findMany).mockResolvedValue([])
+  const { convertRecordsToInclusive, convertRecordsToExclusive } = await import(
+    '@/features/settings/Actions/applyTaxRateToExisting'
+  )
+  await convertRecordsToInclusive()
+  await convertRecordsToExclusive()
+  for (const call of vi.mocked(db.serviceRecord.findMany).mock.calls) {
+    expect((call[0] as any).where.eInvoices).toEqual({
+      none: { kind: 'invoice', status: { in: ['queued', 'sending', 'delivered', 'uncertain'] } },
+    })
+  }
+  expect(vi.mocked(db.serviceRecord.findMany)).toHaveBeenCalledTimes(2)
+})

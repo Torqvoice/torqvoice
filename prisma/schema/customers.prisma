@@ -1,26 +1,36 @@
 model Customer {
-  id             String   @id @default(cuid())
+  id               String    @id @default(cuid())
   /// Human-facing customer number: auto-assigned sequentially on create,
   /// editable afterwards. Unique per organization (nulls allowed for
   /// legacy customers).
-  customerNumber String?
-  name           String
-  email          String?
-  phone          String?
-  address        String?
-  company        String?
-  taxId          String?
-  taxExempt      Boolean  @default(false)
+  customerNumber   String?
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  company          String?
+  taxId            String?
+  /// ISO 3166-1 alpha-2. Null means the workshop's own country. An e-invoice
+  /// must name the buyer's country (EN 16931 BR-11) and reads the org number
+  /// (taxId) by that country's rules to find the buyer's Peppol address.
+  countryCode      String?
+  /// The buyer's Peppol address as last found in the SML/SMP ("0192:…"), and
+  /// whether it took BIS Billing 3.0 invoices then. Refreshed when old or when
+  /// the org number changes; see src/features/einvoice/Lib/peppolLookup.ts.
+  peppolId         String?
+  peppolCanReceive Boolean?
+  peppolCheckedAt  DateTime?
+  taxExempt        Boolean   @default(false)
   /// Asked not to receive reminders and campaigns. Honoured by every outreach flow.
-  reminderOptOut Boolean  @default(false)
+  reminderOptOut   Boolean   @default(false)
   /// This customer's invoices need their reference or purchase order number:
   /// a job for them cannot be invoiced while ServiceRecord.customerReference
   /// is empty. Only enforced while the workshop has the field switched on.
-  poRequired     Boolean  @default(false)
-  notes          String?
-  telegramChatId String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  poRequired       Boolean   @default(false)
+  notes            String?
+  telegramChatId   String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

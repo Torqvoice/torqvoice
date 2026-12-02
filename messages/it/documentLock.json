@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Questa fattura è bloccata perché è stata inviata",
-      "paid": "Questa fattura è bloccata perché è stata pagata"
+      "paid": "Questa fattura è bloccata perché è stata pagata",
+      "einvoiced": "Questa fattura è bloccata perché è andata all'acquirente come fattura elettronica"
     },
     "quote": {
       "sent": "Questo preventivo è bloccato perché è stato inviato",
@@ -12,6 +13,7 @@
   "lockedBody": "Ricambi, manodopera, prezzi, sconto, imposta, numero e data non possono più essere modificati. Pagamenti, cambi di stato, invio e allegati funzionano ancora.",
   "lockedAdminHint": "Come proprietario o amministratore puoi sbloccarlo se qualcosa deve davvero essere corretto. Lo sblocco viene registrato nel registro attività.",
   "lockedMemberHint": "Chiedi a un proprietario o a un amministratore di sbloccarlo se qualcosa deve essere corretto.",
+  "lockedEInvoiceHint": "Per modificarla, annulla la fattura: una nota di credito va all'acquirente nello stesso modo. Poi fattura di nuovo il lavoro.",
   "unlock": "Sblocca per modificare",
   "relock": "Blocca di nuovo",
   "unlockConfirmTitle": "Sbloccare questo documento?",
