@@ -65,6 +65,17 @@ interface SendDocumentDialogProps {
   sendEmail: (to: string, message: string | undefined, attachPdf: boolean) => Promise<SendResult>
   /** Called once the document has actually gone out on at least one channel. */
   onSent?: () => void
+  /**
+   * Called whenever an e-invoice send was recorded on the job, whatever its
+   * outcome (sent, refused by the access point, or uncertain), so the job's
+   * e-invoice lines can be read again.
+   */
+  onEInvoiceRecorded?: () => void
+  /**
+   * Opened to send by email after an e-invoice did not go: email starts
+   * ticked and the e-invoice unticked, even for a buyer who takes them.
+   */
+  preferEmail?: boolean
 }
 
 const SEND_LINK = {
@@ -97,6 +108,8 @@ export function SendDocumentDialog({
   customer,
   sendEmail,
   onSent,
+  onEInvoiceRecorded,
+  preferEmail = false,
 }: SendDocumentDialogProps) {
   const t = useTranslations('common.sendDocument')
   const ts = useTranslations('common.shareLink')
@@ -148,16 +161,17 @@ export function SendDocumentDialog({
 
   // A buyer who receives e-invoices gets the invoice that way, and the email
   // starts unticked so the same invoice does not reach their books twice.
+  // Opened to send by email instead, the choice is left as asked.
   const einvoiceReady = einvoiceChannel?.state === 'ready'
   useEffect(() => {
     if (einvoiceChannel?.state !== 'ready') return
     setEInvoice({
-      on: true,
+      on: !preferEmail,
       reference: einvoiceChannel.reference,
       attachPdf: einvoiceChannel.attachPdf,
     })
-    setEmailOn(false)
-  }, [einvoiceChannel])
+    if (!preferEmail) setEmailOn(false)
+  }, [einvoiceChannel, preferEmail])
 
   const emailReady = channels?.email === 'ready'
   const smsReady = channels?.sms === 'ready'
@@ -174,7 +188,11 @@ export function SendDocumentDialog({
   const wantsSms = smsReady && smsOn && smsTo.trim() !== ''
   const wantsWhatsapp = whatsappReady && whatsappOn && whatsappTo.trim() !== ''
   const wantsEInvoice = einvoiceReady && einvoice.on && einvoice.reference.trim() !== ''
-  const canSend = wantsEmail || wantsSms || wantsWhatsapp || wantsEInvoice
+  // Ticked without its reference, the e-invoice would be left out without a
+  // word while the other channels go: nothing is sent until it has one or is
+  // unticked, and the field is marked.
+  const einvoiceIncomplete = einvoiceReady && einvoice.on && einvoice.reference.trim() === ''
+  const canSend = !einvoiceIncomplete && (wantsEmail || wantsSms || wantsWhatsapp || wantsEInvoice)
 
   const handleCopy = () => {
     if (!shareUrl) return
@@ -214,6 +232,8 @@ export function SendDocumentDialog({
         attachPdf: einvoice.attachPdf,
       }).catch(() => null)
       const outcome = result?.success ? result.data : null
+      // A row was written whatever came of it: the job shows how it went.
+      if (outcome?.outcome === 'sent') onEInvoiceRecorded?.()
       if (
         outcome?.outcome === 'sent' &&
         (outcome.status === 'sending' || outcome.status === 'delivered')
@@ -237,9 +257,13 @@ export function SendDocumentDialog({
         } else if (!result || !handleGated(result)) {
           toast.error(result?.error || te('send.failed'))
         }
+        // Held back for readings the job requires: the same flow as the
+        // other channels, which are then not tried.
+        if (!result?.success && result?.requiredMeters?.length)
+          missingMeters = result.requiredMeters
       }
     }
-    if (wantsEmail) {
+    if (wantsEmail && !missingMeters) {
       const result = await sendEmail(email.trim(), message.trim() || undefined, attachPdf).catch(
         () => null
       )
@@ -317,7 +341,11 @@ export function SendDocumentDialog({
               {kind === 'invoice' && (
                 <EInvoiceSendRow
                   channel={einvoiceChannel}
-                  value={einvoice}
+                  value={
+                    einvoiceIncomplete && (emailOn || smsOn || whatsappOn)
+                      ? { ...einvoice, touched: true }
+                      : einvoice
+                  }
                   onChange={setEInvoice}
                   onRetry={reloadEInvoice}
                 />

@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
 
 /**
  * An e-invoice or e-credit note of a job, as the XML that went to the buyer:
- * the stored copy, byte for byte, never built again.
+ * the stored copy, byte for byte, never built again. Readable by whoever may
+ * read the job, as its status lines are (getJobEInvoices).
  */
 export async function GET(
   _request: Request,
@@ -12,6 +15,14 @@ export async function GET(
 ) {
   const ctx = await getAuthContext()
   if (!ctx) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const membership = ctx.isAdmin ? null : await getCachedMembership(ctx.userId)
+  const allowed =
+    ctx.isAdmin ||
+    hasPermission(membership?.customRole?.permissions ?? [], {
+      action: PermissionAction.READ,
+      subject: PermissionSubject.SERVICES,
+    })
+  if (!allowed) return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
 
   const { id, eInvoiceId } = await params
   const row = await db.eInvoice.findFirst({

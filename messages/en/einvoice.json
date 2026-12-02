@@ -107,12 +107,15 @@
     "creditUncertain": "Not known whether credit note {number} reached the access point: {reason}",
     "resendTitle": "Send the same e-invoice again?",
     "resendBody": "Only do this if {name} does not have it. The access point does not stop a second copy, so they would get it twice.",
-    "resendConfirm": "Send again"
+    "resendConfirm": "Send again",
+    "retryFailed": "It was not sent again. Try again in a moment."
   },
   "cancel": {
     "creditNote": "A credit note for {amount} goes to {name} as an e-invoice, reversing invoice {number} in their books.",
     "creditNoteSent": "Credit note {number} sent to the buyer",
-    "creditNoteFailed": "The invoice is cancelled, but credit note {number} was not delivered: {reason}"
+    "creditNoteFailed": "The invoice is cancelled, but credit note {number} was not delivered: {reason}",
+    "stillSending": "The e-invoice is still being sent. Cancel again in a moment, once it has gone.",
+    "creditNoteUncertain": "The invoice is cancelled, but it is not known whether credit note {number} reached the access point: {reason} Check the job before sending it again."
   },
   "customer": {
     "country": "Country",
@@ -139,6 +142,7 @@
     "numbering": "the credit note could not be numbered.",
     "unexpected": "something went wrong.",
     "accessPointKey": "the access point did not accept the API key. Check it in Settings, Integrations.",
-    "accessPointAuth": "the access point did not accept the connection. Connect it again in Settings, Integrations."
+    "accessPointAuth": "the access point did not accept the connection. Connect it again in Settings, Integrations.",
+    "einvoiceSending": "the e-invoice is still being sent."
   }
 }

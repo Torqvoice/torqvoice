@@ -91,7 +91,15 @@ export async function cancelServiceRecord(input: unknown) {
       }
 
       const refundAmount = refund ? Math.round(refund.amount * 100) / 100 : 0
-      await db.$transaction(async (tx) => {
+      // An invoice that went to the buyer as an e-invoice sits in their books,
+      // so it is reversed the same way: a credit note for all of it
+      // (bokføringsforskriften § 5-2-7). It is written with the cancel, in the
+      // same transaction, so a cancel never stands without its credit note;
+      // it is sent once the cancel is committed. The public demo sends nothing
+      // to a paid provider (src/lib/demo.ts), and no e-invoice can have gone
+      // out from it, so there is nothing to credit.
+      const einvoice = isDemoMode ? null : await import('@/features/einvoice/Lib/einvoice.server')
+      const prepared = await db.$transaction(async (tx) => {
         // Conditional on the status it was read with: two cancels at once
         // book one refund.
         const moved = await tx.serviceRecord.updateMany({
@@ -110,27 +118,29 @@ export async function cancelServiceRecord(input: unknown) {
             },
           })
         }
+        return einvoice
+          ? einvoice.prepareCreditNote(tx, organizationId, ctx.userId, record.id)
+          : null
       })
 
       // No work is done on a cancelled job: every clock still running on it
       // stops now, as finishing a job stops them.
       await stopJobClocks({ organizationId, serviceRecordId: record.id })
 
-      // An invoice that went to the buyer as an e-invoice sits in their books,
-      // so it is reversed the same way: a credit note for all of it
-      // (bokføringsforskriften § 5-2-7). The cancel stands whatever becomes of
-      // the credit note; one that did not go out shows on the job with a retry.
-      // The public demo sends nothing to a paid provider (src/lib/demo.ts), and
-      // no e-invoice can have gone out from it, so there is nothing to credit.
+      // The cancel stands whatever becomes of the send; a credit note that did
+      // not go out shows on the job with a retry.
       let creditNote: { number: string; status: string; detail: string | null } | null = null
-      if (!isDemoMode) {
+      if (einvoice && prepared) {
         try {
-          const { sendCreditNoteFor } = await import('@/features/einvoice/Lib/einvoice.server')
-          const sent = await sendCreditNoteFor(organizationId, ctx.userId, record.id)
-          if (sent) creditNote = { number: sent.number, status: sent.status, detail: sent.detail }
+          const sent = await einvoice.deliverCreditNote(organizationId, prepared)
+          creditNote = { number: sent.number, status: sent.status, detail: sent.detail }
         } catch (error) {
           console.error('[cancel] credit note', error)
-          creditNote = { number: '', status: 'failed', detail: reasonCode('unexpected') }
+          creditNote = {
+            number: prepared.number,
+            status: 'uncertain',
+            detail: reasonCode('unexpected'),
+          }
         }
       }
 

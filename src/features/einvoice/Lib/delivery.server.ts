@@ -16,18 +16,29 @@ export async function refreshDeliveries(
   statusOf: (ctx: ConnectorContext, messageId: string) => Promise<EInvoiceDeliveryStatus>
 ): Promise<number> {
   const since = new Date(Date.now() - WATCH_DAYS * 86_400_000)
-  const rows = await db.eInvoice.findMany({
-    where: {
-      organizationId: ctx.connection.organizationId,
-      connectorId: ctx.connection.connectorId,
-      status: 'sending',
-      providerMessageId: { not: null },
-      createdAt: { gte: since },
-    },
-    select: { id: true, providerMessageId: true },
-    orderBy: { createdAt: 'asc' },
-    take: BATCH,
-  })
+  // Every send still on its way is asked about on each run, a page at a time,
+  // so ones that stay unresolved never keep newer ones from being asked. The
+  // watch window bounds how many there are.
+  const rows: { id: string; providerMessageId: string | null }[] = []
+  let cursor: string | null = null
+  for (;;) {
+    const page: { id: string; providerMessageId: string | null }[] = await db.eInvoice.findMany({
+      where: {
+        organizationId: ctx.connection.organizationId,
+        connectorId: ctx.connection.connectorId,
+        status: 'sending',
+        providerMessageId: { not: null },
+        createdAt: { gte: since },
+      },
+      select: { id: true, providerMessageId: true },
+      orderBy: { id: 'asc' },
+      take: BATCH,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    })
+    rows.push(...page)
+    if (page.length < BATCH) break
+    cursor = page[page.length - 1].id
+  }
   let changed = 0
   for (const row of rows) {
     const answer = await statusOf(ctx, row.providerMessageId as string)

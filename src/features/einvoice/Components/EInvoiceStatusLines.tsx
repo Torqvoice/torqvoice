@@ -91,7 +91,16 @@ export function EInvoiceStatusLines({
     const outcome = result?.success ? result.data : null
     if (outcome?.outcome === 'refused') toast.error(tp(outcome.problem))
     else if (outcome?.outcome === 'sent' && outcome.status === 'failed') {
-      toast.error(t('creditFailed', { number: row.number, reason: reasonText(outcome.detail) }))
+      const reason = reasonText(outcome.detail)
+      toast.error(
+        row.kind === 'invoice'
+          ? t('invoiceFailed', { reason })
+          : t('creditFailed', { number: row.number, reason })
+      )
+    } else if (!outcome) {
+      // Not sent at all: no answer, a refusal by the server, or someone else
+      // took it first. The line is read again either way.
+      toast.error(result && !result.success && result.error ? result.error : t('retryFailed'))
     }
     onChanged()
   }

@@ -107,12 +107,15 @@
     "creditUncertain": "{number} numaralı iade faturasının erişim noktasına ulaşıp ulaşmadığı bilinmiyor: {reason}",
     "resendTitle": "Aynı e-fatura tekrar gönderilsin mi?",
     "resendBody": "Bunu yalnızca {name} e-faturayı almadıysa yapın. Erişim noktası ikinci bir kopyayı engellemez, bu yüzden alıcı onu iki kez alır.",
-    "resendConfirm": "Tekrar gönder"
+    "resendConfirm": "Tekrar gönder",
+    "retryFailed": "Yeniden gönderilmedi. Birazdan tekrar deneyin."
   },
   "cancel": {
     "creditNote": "{amount} tutarında bir iade faturası e-fatura olarak {name} alıcısına gider ve {number} numaralı faturayı alıcının muhasebesinde tersine çevirir.",
     "creditNoteSent": "{number} numaralı iade faturası alıcıya gönderildi",
-    "creditNoteFailed": "Fatura iptal edildi, ancak {number} numaralı iade faturası teslim edilmedi: {reason}"
+    "creditNoteFailed": "Fatura iptal edildi, ancak {number} numaralı iade faturası teslim edilmedi: {reason}",
+    "stillSending": "E-fatura hâlâ gönderiliyor. Gönderildikten sonra birazdan yeniden iptal edin.",
+    "creditNoteUncertain": "Fatura iptal edildi, ancak {number} numaralı iade faturasının erişim noktasına ulaşıp ulaşmadığı bilinmiyor: {reason} Yeniden göndermeden önce işi kontrol edin."
   },
   "customer": {
     "country": "Ülke",
@@ -139,6 +142,7 @@
     "numbering": "iade faturasına numara verilemedi.",
     "unexpected": "bir şeyler ters gitti.",
     "accessPointKey": "erişim noktası API anahtarını kabul etmedi. Ayarlar, Entegrasyonlar bölümünden kontrol edin.",
-    "accessPointAuth": "erişim noktası bağlantıyı kabul etmedi. Ayarlar, Entegrasyonlar bölümünden yeniden bağlayın."
+    "accessPointAuth": "erişim noktası bağlantıyı kabul etmedi. Ayarlar, Entegrasyonlar bölümünden yeniden bağlayın.",
+    "einvoiceSending": "e-fatura hâlâ gönderiliyor."
   }
 }

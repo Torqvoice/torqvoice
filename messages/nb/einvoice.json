@@ -107,12 +107,15 @@
     "creditUncertain": "Ukjent om kreditnota {number} nådde tilgangspunktet: {reason}",
     "resendTitle": "Sende den samme e-fakturaen på nytt?",
     "resendBody": "Gjør dette bare hvis {name} ikke har den. Tilgangspunktet stopper ikke en ekstra kopi, så de ville fått den to ganger.",
-    "resendConfirm": "Send på nytt"
+    "resendConfirm": "Send på nytt",
+    "retryFailed": "Den ble ikke sendt på nytt. Prøv igjen om litt."
   },
   "cancel": {
     "creditNote": "En kreditnota på {amount} går til {name} som e-faktura og reverserer faktura {number} i regnskapet deres.",
     "creditNoteSent": "Kreditnota {number} sendt til kjøperen",
-    "creditNoteFailed": "Fakturaen er kansellert, men kreditnota {number} ble ikke levert: {reason}"
+    "creditNoteFailed": "Fakturaen er kansellert, men kreditnota {number} ble ikke levert: {reason}",
+    "stillSending": "E-fakturaen holder fortsatt på å sendes. Kanseller igjen om litt, når den er sendt.",
+    "creditNoteUncertain": "Fakturaen er kansellert, men det er ukjent om kreditnota {number} nådde tilgangspunktet: {reason} Sjekk jobben før du sender den på nytt."
   },
   "customer": {
     "country": "Land",
@@ -139,6 +142,7 @@
     "numbering": "kreditnotaen kunne ikke få nummer.",
     "unexpected": "noe gikk galt.",
     "accessPointKey": "tilgangspunktet godtok ikke API-nøkkelen. Sjekk den under Innstillinger, Integrasjoner.",
-    "accessPointAuth": "tilgangspunktet godtok ikke tilkoblingen. Koble til på nytt under Innstillinger, Integrasjoner."
+    "accessPointAuth": "tilgangspunktet godtok ikke tilkoblingen. Koble til på nytt under Innstillinger, Integrasjoner.",
+    "einvoiceSending": "e-fakturaen holder fortsatt på å sendes."
   }
 }

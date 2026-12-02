@@ -107,12 +107,15 @@
     "creditUncertain": "No se sabe si la factura rectificativa {number} llegó al punto de acceso: {reason}",
     "resendTitle": "¿Enviar de nuevo la misma factura electrónica?",
     "resendBody": "Hazlo solo si {name} no la tiene. El punto de acceso no impide una segunda copia, así que la recibiría dos veces.",
-    "resendConfirm": "Enviar de nuevo"
+    "resendConfirm": "Enviar de nuevo",
+    "retryFailed": "No se volvió a enviar. Inténtalo de nuevo en un momento."
   },
   "cancel": {
     "creditNote": "Una factura rectificativa de {amount} se envía a {name} como factura electrónica y anula la factura {number} en su contabilidad.",
     "creditNoteSent": "Factura rectificativa {number} enviada al comprador",
-    "creditNoteFailed": "La factura está anulada, pero la factura rectificativa {number} no se entregó: {reason}"
+    "creditNoteFailed": "La factura está anulada, pero la factura rectificativa {number} no se entregó: {reason}",
+    "stillSending": "La factura electrónica todavía se está enviando. Vuelve a anular en un momento, cuando se haya enviado.",
+    "creditNoteUncertain": "La factura está anulada, pero no se sabe si la factura rectificativa {number} llegó al punto de acceso: {reason} Revisa el trabajo antes de volver a enviarla."
   },
   "customer": {
     "country": "País",
@@ -139,6 +142,7 @@
     "numbering": "no se pudo numerar la factura rectificativa.",
     "unexpected": "algo salió mal.",
     "accessPointKey": "el punto de acceso no aceptó la clave de API. Revísala en Configuración, Integraciones.",
-    "accessPointAuth": "el punto de acceso no aceptó la conexión. Vuelve a conectarlo en Configuración, Integraciones."
+    "accessPointAuth": "el punto de acceso no aceptó la conexión. Vuelve a conectarlo en Configuración, Integraciones.",
+    "einvoiceSending": "la factura electrónica todavía se está enviando."
   }
 }

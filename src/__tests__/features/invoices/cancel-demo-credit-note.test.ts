@@ -24,9 +24,11 @@ vi.mock('@/lib/audit', () => ({
 vi.mock('@/features/time-tracking/Lib/timeEntries', () => ({
   stopJobClocks: vi.fn(async () => []),
 }))
-const sendCreditNoteFor = vi.fn()
+const prepareCreditNote = vi.fn()
+const deliverCreditNote = vi.fn()
 vi.mock('@/features/einvoice/Lib/einvoice.server', () => ({
-  sendCreditNoteFor: (...args: unknown[]) => sendCreditNoteFor(...args),
+  prepareCreditNote: (...args: unknown[]) => prepareCreditNote(...args),
+  deliverCreditNote: (...args: unknown[]) => deliverCreditNote(...args),
 }))
 vi.mock('@/lib/db', () => ({
   db: {
@@ -60,5 +62,6 @@ const { cancelServiceRecord } = await import('@/features/vehicles/Actions/cancel
 it('cancels without sending a credit note anywhere', async () => {
   const result = await cancelServiceRecord({ recordId: 'job-1' })
   expect(result).toMatchObject({ success: true, data: { creditNote: null } })
-  expect(sendCreditNoteFor).not.toHaveBeenCalled()
+  expect(prepareCreditNote).not.toHaveBeenCalled()
+  expect(deliverCreditNote).not.toHaveBeenCalled()
 })

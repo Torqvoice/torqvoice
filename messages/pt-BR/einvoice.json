@@ -107,12 +107,15 @@
     "creditUncertain": "Não se sabe se a nota de crédito {number} chegou ao ponto de acesso: {reason}",
     "resendTitle": "Enviar a mesma fatura eletrônica de novo?",
     "resendBody": "Faça isso só se {name} não a tiver recebido. O ponto de acesso não impede uma segunda cópia, então ela chegaria duas vezes.",
-    "resendConfirm": "Enviar de novo"
+    "resendConfirm": "Enviar de novo",
+    "retryFailed": "Não foi enviada de novo. Tente novamente em instantes."
   },
   "cancel": {
     "creditNote": "Uma nota de crédito de {amount} vai para {name} como fatura eletrônica, estornando a fatura {number} na contabilidade deles.",
     "creditNoteSent": "Nota de crédito {number} enviada ao comprador",
-    "creditNoteFailed": "A fatura está cancelada, mas a nota de crédito {number} não foi entregue: {reason}"
+    "creditNoteFailed": "A fatura está cancelada, mas a nota de crédito {number} não foi entregue: {reason}",
+    "stillSending": "A fatura eletrônica ainda está sendo enviada. Cancele de novo em instantes, quando ela tiver sido enviada.",
+    "creditNoteUncertain": "A fatura está cancelada, mas não se sabe se a nota de crédito {number} chegou ao ponto de acesso: {reason} Confira o serviço antes de enviá-la de novo."
   },
   "customer": {
     "country": "País",
@@ -139,6 +142,7 @@
     "numbering": "não foi possível numerar a nota de crédito.",
     "unexpected": "algo deu errado.",
     "accessPointKey": "o ponto de acesso não aceitou a chave de API. Confira-a em Configurações, Integrações.",
-    "accessPointAuth": "o ponto de acesso não aceitou a conexão. Conecte-o de novo em Configurações, Integrações."
+    "accessPointAuth": "o ponto de acesso não aceitou a conexão. Conecte-o de novo em Configurações, Integrações.",
+    "einvoiceSending": "a fatura eletrônica ainda está sendo enviada."
   }
 }

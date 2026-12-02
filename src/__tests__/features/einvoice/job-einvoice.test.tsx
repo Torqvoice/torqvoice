@@ -4,7 +4,8 @@
  * saying a credit note follows; and the invoice locked against changes no
  * unlock can undo, because the buyer already has it in their books.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const getJobEInvoices = vi.fn()
@@ -17,7 +18,7 @@ class NoResize {
 }
 vi.stubGlobal('ResizeObserver', NoResize)
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/features/einvoice/Actions/eInvoiceActions', () => ({
   getJobEInvoices: async (id: string) => getJobEInvoices(id),
@@ -34,6 +35,7 @@ import { db } from '@/lib/db'
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { DocumentLockBanner } from '@/components/document-lock-banner'
 import { EInvoiceStatusLines } from '@/features/einvoice/Components/EInvoiceStatusLines'
+import { useCancelNotices } from '@/features/einvoice/Components/useCancelNotices'
 import { CancelInvoiceDialog } from '@/features/vehicles/Components/service-page/CancelInvoiceDialog'
 import type { JobEInvoice } from '@/features/einvoice/Actions/eInvoiceActions'
 import { getInvoiceLockState } from '@/lib/document-lock.server'
@@ -148,11 +150,77 @@ describe('the e-invoice lines on a job', () => {
     expect(resendEInvoice).not.toHaveBeenCalled()
   })
 
+  it('says so when Try again sends nothing, instead of stopping without a word', async () => {
+    const failedCredit = row({
+      id: 'c1',
+      kind: 'creditNote',
+      number: 'CN-1001',
+      status: 'failed',
+      detail: 'Timeout',
+    })
+    const onChanged = vi.fn()
+    renderLines(
+      <EInvoiceStatusLines
+        recordId="job1"
+        rows={[row({}), failedCredit]}
+        onChanged={onChanged}
+        onSendByEmail={vi.fn()}
+      />
+    )
+    // No answer at all.
+    resendEInvoice.mockRejectedValueOnce(new Error('network'))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    })
+    expect(toast.error).toHaveBeenLastCalledWith('It was not sent again. Try again in a moment.')
+    // Refused by the server, in its words.
+    resendEInvoice.mockResolvedValueOnce({ success: false, error: 'Insufficient permissions' })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    })
+    expect(toast.error).toHaveBeenLastCalledWith('Insufficient permissions')
+    // Taken by another tab first.
+    resendEInvoice.mockResolvedValueOnce({ success: true, data: null })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    })
+    expect(toast.error).toHaveBeenLastCalledWith('It was not sent again. Try again in a moment.')
+    expect(onChanged).toHaveBeenCalledTimes(3)
+  })
+
   it('shows nothing for a job never sent as an e-invoice', () => {
     const { container } = renderLines(
       <EInvoiceStatusLines recordId="job1" rows={[]} onChanged={vi.fn()} onSendByEmail={vi.fn()} />
     )
     expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('what cancelling says about the credit note', () => {
+  const notices = () => renderHook(() => useCancelNotices()).result.current
+
+  it('warns, not confirms, when it is not known whether the credit note went', () => {
+    notices().creditNote({ number: 'CN-1001', status: 'uncertain', detail: 'code:unreachable' })
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(toast.warning).toHaveBeenCalledWith(
+      'The invoice is cancelled, but it is not known whether credit note CN-1001 reached the access point: the access point did not answer in time, or the connection broke. Check the job before sending it again.'
+    )
+  })
+
+  it('confirms one the access point accepted, and reports one it refused', () => {
+    notices().creditNote({ number: 'CN-1001', status: 'sending', detail: null })
+    expect(toast.success).toHaveBeenCalledWith('Credit note CN-1001 sent to the buyer')
+    notices().creditNote({ number: 'CN-1002', status: 'failed', detail: 'Unknown receiver' })
+    expect(toast.error).toHaveBeenCalledWith(
+      'The invoice is cancelled, but credit note CN-1002 was not delivered: Unknown receiver'
+    )
+  })
+
+  it('words a cancel refused while the invoice is still being sent', () => {
+    expect(notices().refusal('code:einvoiceSending')).toBe(
+      'The e-invoice is still being sent. Cancel again in a moment, once it has gone.'
+    )
+    expect(notices().refusal('This invoice is already cancelled')).toBeNull()
   })
 })
 

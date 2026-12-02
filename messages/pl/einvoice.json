@@ -107,12 +107,15 @@
     "creditUncertain": "Nie wiadomo, czy faktura korygująca {number} dotarła do punktu dostępowego: {reason}",
     "resendTitle": "Wysłać tę samą e-fakturę ponownie?",
     "resendBody": "Zrób to tylko wtedy, gdy {name} jej nie ma. Punkt dostępowy nie blokuje drugiej kopii, więc odbiorca dostałby ją dwa razy.",
-    "resendConfirm": "Wyślij ponownie"
+    "resendConfirm": "Wyślij ponownie",
+    "retryFailed": "Nie została wysłana ponownie. Spróbuj za chwilę."
   },
   "cancel": {
     "creditNote": "Faktura korygująca na {amount} trafi do: {name} jako e-faktura i odwróci fakturę {number} w ich księgowości.",
     "creditNoteSent": "Wysłano fakturę korygującą {number} do nabywcy",
-    "creditNoteFailed": "Faktura jest anulowana, ale faktura korygująca {number} nie została doręczona: {reason}"
+    "creditNoteFailed": "Faktura jest anulowana, ale faktura korygująca {number} nie została doręczona: {reason}",
+    "stillSending": "E-faktura jest jeszcze wysyłana. Anuluj ponownie za chwilę, gdy zostanie wysłana.",
+    "creditNoteUncertain": "Faktura jest anulowana, ale nie wiadomo, czy faktura korygująca {number} dotarła do punktu dostępowego: {reason} Sprawdź zlecenie, zanim wyślesz ją ponownie."
   },
   "customer": {
     "country": "Kraj",
@@ -139,6 +142,7 @@
     "numbering": "nie udało się nadać numeru fakturze korygującej.",
     "unexpected": "coś poszło nie tak.",
     "accessPointKey": "punkt dostępowy nie zaakceptował klucza API. Sprawdź go w Ustawienia, Integracje.",
-    "accessPointAuth": "punkt dostępowy nie zaakceptował połączenia. Połącz go ponownie w Ustawienia, Integracje."
+    "accessPointAuth": "punkt dostępowy nie zaakceptował połączenia. Połącz go ponownie w Ustawienia, Integracje.",
+    "einvoiceSending": "e-faktura jest jeszcze wysyłana."
   }
 }

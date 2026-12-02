@@ -16,7 +16,8 @@ import { manifest } from './manifest'
  * - Hosts: api.billit.be, and api.sandbox.billit.be for the sandbox. Sandbox
  *   and production are separate accounts with separate party ids.
  * - Headers: `ApiKey` (the secret), `PartyID` (the company acting),
- *   `Idempotent-Key` (a retry of the same request is not repeated).
+ *   `Idempotent-Key` (documented as making a retry safe; in the sandbox a
+ *   second send with the same key was delivered again, so it is no guard).
  * - POST /v1/peppol/sendxml with `{"XML": "<Invoice …>"}`: Billit validates
  *   the document against the Peppol rules and sends it; 200 returns the
  *   InboxItemID; 400 is a refusal with `Code` and `Description`, and nothing
@@ -191,6 +192,18 @@ async function eInvoiceStatus(
 
 export const connector: ConnectorServer = {
   manifest,
+  /**
+   * A send is never repeated by the HTTP client. Billit delivers a second
+   * copy of a document sent again, Idempotent-Key or not (sandbox, 2 Dec
+   * 2026), so a 5xx or an answer that never came may already have reached
+   * the buyer: it is left to einvoice.server.ts, which records it as
+   * uncertain and sends it again only on the workshop's word. A 429 on a
+   * send is not repeated either: it comes back as a refusal, and nothing
+   * went out. Reads are safe to repeat.
+   */
+  shouldRetry(_status, _body, method) {
+    return method.toUpperCase() === 'GET'
+  },
   async test(ctx) {
     if (!ctx.credentials.apiKey || !ctx.credentials.partyId) {
       return { ok: false, message: 'Enter the API key and the party id from Billit.' }

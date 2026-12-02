@@ -22,6 +22,8 @@ vi.mock('@/lib/db', () => ({
       return fn(db)
     }),
     $queryRaw: vi.fn(async () => [{ status: jobRowStatus() }]),
+    // The credit note series' lock.
+    $executeRaw: vi.fn(async () => 1),
     appSetting: { findMany: vi.fn() },
     integrationConnection: { findMany: vi.fn(), findUnique: vi.fn() },
     customer: { findFirst: vi.fn(), updateMany: vi.fn() },
@@ -72,7 +74,11 @@ vi.mock('@/features/invoices/Pdf/buildInvoicePdfBuffer', () => ({
 
 import { db } from '@/lib/db'
 import { EInvoiceSendRefused } from '@/features/integrations/Lib/types'
-import { sendCreditNoteFor, sendInvoiceAsEInvoice } from '@/features/einvoice/Lib/einvoice.server'
+import {
+  deliverCreditNote,
+  prepareCreditNote,
+  sendInvoiceAsEInvoice,
+} from '@/features/einvoice/Lib/einvoice.server'
 import { EInvoiceProblem } from '@/features/einvoice/Lib/types'
 
 const SETTINGS = {
@@ -385,6 +391,13 @@ describe('sending a job as an e-invoice', () => {
   })
 })
 
+// The cancel's transaction, as prepareCreditNote is handed it.
+const tx = db as unknown as Parameters<typeof prepareCreditNote>[0]
+const creditNoteFor = async () => {
+  const note = await prepareCreditNote(tx, 'org1', 'user1', 'job1')
+  return note ? deliverCreditNote('org1', note) : null
+}
+
 describe('the credit note on cancelling', () => {
   it('reverses what the invoice said, under the next number of its own series', async () => {
     await send()
@@ -397,14 +410,11 @@ describe('the credit note on cancelling', () => {
     // The job has changed since: the credit note must not notice.
     vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(job({ totalAmount: 99999 }) as never)
     vi.mocked(db.eInvoice.findFirst)
-      .mockResolvedValueOnce({ id: 'row1', ...invoiceRow } as never) // the sent invoice
+      .mockResolvedValueOnce({ id: 'row1', ...invoiceRow, status: 'sending' } as never) // the sent invoice
       .mockResolvedValueOnce(null) // no credit note yet
     vi.mocked(db.eInvoice.findMany).mockResolvedValue([{ number: 'CN-1004' }] as never)
-    vi.mocked(db.eInvoice.findUniqueOrThrow).mockImplementation((async () => ({
-      xml: (vi.mocked(db.eInvoice.create).mock.calls[0][0].data as Record<string, string>).xml,
-    })) as never)
 
-    const credit = await sendCreditNoteFor('org1', 'user1', 'job1')
+    const credit = await creditNoteFor()
     expect(credit).toMatchObject({ number: 'CN-1005', status: 'sending' })
     const xml = sendEInvoice.mock.calls[0][1].xml as string
     expect(xml).toContain('<CreditNote')
@@ -415,10 +425,55 @@ describe('the credit note on cancelling', () => {
       kind: 'creditNote',
       receiver: '0192:910142542',
     })
+    // Numbered under the workshop's lock, so a second cancel takes the next number.
+    expect(db.$executeRaw).toHaveBeenCalled()
+  })
+
+  it('is written, queued, inside the cancel before anything is sent, so a crash leaves it to send', async () => {
+    vi.mocked(db.eInvoice.findFirst)
+      .mockResolvedValueOnce({
+        id: 'row1',
+        status: 'sending',
+        buyerPeppolId: '0192:910142542',
+        connectorId: 'billit',
+        input: (await sentInput()) as never,
+      } as never)
+      .mockResolvedValueOnce(null)
+    const note = await prepareCreditNote(tx, 'org1', 'user1', 'job1')
+    expect(note?.number).toBe('CN-1001')
+    expect(vi.mocked(db.eInvoice.create).mock.calls[0][0].data).toMatchObject({
+      kind: 'creditNote',
+      status: 'queued',
+      creditsId: 'row1',
+    })
+    // Nothing goes to the access point until the cancel is committed.
+    expect(sendEInvoice).not.toHaveBeenCalled()
+  })
+
+  it('refuses the cancel while the invoice is still being sent, and writes no credit note', async () => {
+    vi.mocked(db.eInvoice.findFirst).mockResolvedValueOnce({
+      id: 'row1',
+      status: 'queued',
+    } as never)
+    await expect(prepareCreditNote(tx, 'org1', 'user1', 'job1')).rejects.toThrow(
+      'code:einvoiceSending'
+    )
+    expect(db.eInvoice.create).not.toHaveBeenCalled()
+    expect(sendEInvoice).not.toHaveBeenCalled()
   })
 
   it('does nothing for a job whose invoice did not go as an e-invoice', async () => {
-    expect(await sendCreditNoteFor('org1', 'user1', 'job1')).toBeNull()
+    expect(await creditNoteFor()).toBeNull()
     expect(sendEInvoice).not.toHaveBeenCalled()
   })
 })
+
+/** What a sent invoice stored, from a real send. */
+async function sentInput() {
+  await send()
+  const input = (vi.mocked(db.eInvoice.create).mock.calls[0][0].data as { input: unknown }).input
+  vi.mocked(db.eInvoice.create).mockClear()
+  sendEInvoice.mockClear()
+  vi.mocked(db.eInvoice.findFirst).mockReset()
+  return input
+}

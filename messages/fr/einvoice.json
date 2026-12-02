@@ -107,12 +107,15 @@
     "creditUncertain": "On ne sait pas si l'avoir {number} a atteint le point d'accès : {reason}",
     "resendTitle": "Renvoyer la même facture électronique ?",
     "resendBody": "Ne le faites que si {name} ne l'a pas. Le point d'accès n'empêche pas une seconde copie, le destinataire la recevrait donc deux fois.",
-    "resendConfirm": "Renvoyer"
+    "resendConfirm": "Renvoyer",
+    "retryFailed": "Elle n'a pas été renvoyée. Réessayez dans un instant."
   },
   "cancel": {
     "creditNote": "Un avoir de {amount} part à {name} comme facture électronique et annule la facture {number} dans sa comptabilité.",
     "creditNoteSent": "Avoir {number} envoyé à l'acheteur",
-    "creditNoteFailed": "La facture est annulée, mais l'avoir {number} n'a pas été remis : {reason}"
+    "creditNoteFailed": "La facture est annulée, mais l'avoir {number} n'a pas été remis : {reason}",
+    "stillSending": "La facture électronique est encore en cours d'envoi. Annulez de nouveau dans un instant, une fois qu'elle est partie.",
+    "creditNoteUncertain": "La facture est annulée, mais on ne sait pas si l'avoir {number} a atteint le point d'accès : {reason} Vérifiez l'intervention avant de le renvoyer."
   },
   "customer": {
     "country": "Pays",
@@ -139,6 +142,7 @@
     "numbering": "l'avoir n'a pas pu être numéroté.",
     "unexpected": "une erreur s'est produite.",
     "accessPointKey": "le point d'accès n'a pas accepté la clé API. Vérifiez-la dans Paramètres, Intégrations.",
-    "accessPointAuth": "le point d'accès n'a pas accepté la connexion. Reconnectez-le dans Paramètres, Intégrations."
+    "accessPointAuth": "le point d'accès n'a pas accepté la connexion. Reconnectez-le dans Paramètres, Intégrations.",
+    "einvoiceSending": "la facture électronique est encore en cours d'envoi."
   }
 }

@@ -107,12 +107,15 @@
     "creditUncertain": "Niet bekend of creditnota {number} het toegangspunt heeft bereikt: {reason}",
     "resendTitle": "Dezelfde e-factuur opnieuw versturen?",
     "resendBody": "Doe dit alleen als {name} hem niet heeft. Het toegangspunt houdt een tweede exemplaar niet tegen, dus ze zouden hem twee keer krijgen.",
-    "resendConfirm": "Opnieuw versturen"
+    "resendConfirm": "Opnieuw versturen",
+    "retryFailed": "Hij is niet opnieuw verstuurd. Probeer het zo nog eens."
   },
   "cancel": {
     "creditNote": "Een creditnota van {amount} gaat als e-factuur naar {name} en draait factuur {number} terug in hun boekhouding.",
     "creditNoteSent": "Creditnota {number} verstuurd naar de koper",
-    "creditNoteFailed": "De factuur is geannuleerd, maar creditnota {number} is niet afgeleverd: {reason}"
+    "creditNoteFailed": "De factuur is geannuleerd, maar creditnota {number} is niet afgeleverd: {reason}",
+    "stillSending": "De e-factuur wordt nog verstuurd. Annuleer zo nog eens, zodra hij verstuurd is.",
+    "creditNoteUncertain": "De factuur is geannuleerd, maar het is niet bekend of creditnota {number} het toegangspunt heeft bereikt: {reason} Controleer de opdracht voordat je hem opnieuw verstuurt."
   },
   "customer": {
     "country": "Land",
@@ -139,6 +142,7 @@
     "numbering": "de creditnota kon geen nummer krijgen.",
     "unexpected": "er ging iets mis.",
     "accessPointKey": "het toegangspunt accepteerde de API-sleutel niet. Controleer hem bij Instellingen, Integraties.",
-    "accessPointAuth": "het toegangspunt accepteerde de verbinding niet. Koppel het opnieuw bij Instellingen, Integraties."
+    "accessPointAuth": "het toegangspunt accepteerde de verbinding niet. Koppel het opnieuw bij Instellingen, Integraties.",
+    "einvoiceSending": "de e-factuur wordt nog verstuurd."
   }
 }

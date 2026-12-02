@@ -62,7 +62,7 @@ import {
   sentEInvoiceOf,
   useJobEInvoices,
 } from '@/features/einvoice/Components/EInvoiceStatusLines'
-import { useReasonText } from '@/features/einvoice/Components/useReasonText'
+import { useCancelNotices } from '@/features/einvoice/Components/useCancelNotices'
 import { cancelServiceRecord } from '@/features/vehicles/Actions/cancelServiceRecord'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { invoiceWentOut } from '@/features/invoices/Lib/issuedInvoice'
@@ -169,8 +169,7 @@ export function ServicePageClient({
   jobClock = { entries: [], viewerTechnicianIds: [], canEdit: false, timeZone: 'UTC' },
 }: ServicePageClientProps) {
   const t = useTranslations('service')
-  const tEInvoice = useTranslations('einvoice')
-  const reasonText = useReasonText()
+  const cancelNotices = useCancelNotices()
   const router = useRouter()
 
   // An invoice that went out is cancelled rather than deleted, and a
@@ -639,29 +638,26 @@ export function ServicePageClient({
       setCancelledHere(true)
       formState.setStatus('cancelled')
       toast.success(t('cancelInvoice.done'))
-      const credit = result.data?.creditNote
-      if (credit && credit.status === 'failed') {
-        toast.error(
-          tEInvoice('cancel.creditNoteFailed', {
-            number: credit.number,
-            reason: reasonText(credit.detail),
-          })
-        )
-      } else if (credit) {
-        toast.success(tEInvoice('cancel.creditNoteSent', { number: credit.number }))
-      }
+      cancelNotices.creditNote(result.data?.creditNote)
       refreshEInvoices()
       router.refresh()
     } else {
-      toast.error(result?.error || t('cancelInvoice.failed'))
+      toast.error(
+        cancelNotices.refusal(result?.error) || result?.error || t('cancelInvoice.failed')
+      )
     }
   }
-  const onShowEmail = useStableCallback(async () => {
+  // Opened from "Send by email" on an e-invoice that did not go: email it is.
+  const [sendPreferEmail, setSendPreferEmail] = useState(false)
+  const openSendDialog = async (preferEmail: boolean) => {
     if (!checkReference()) return
     if (!(await checkDates())) return
     if (formState.hasUnsavedChanges) await actions.saveNow()
+    setSendPreferEmail(preferEmail)
     actions.setShowEmailDialog(true)
-  })
+  }
+  const onShowEmail = useStableCallback(() => openSendDialog(false))
+  const onSendByEmail = useStableCallback(() => openSendDialog(true))
   const onShowShare = useStableCallback(shareInvoice)
   const onNotifyCustomer = useStableCallback(handleNotifyCustomer)
   const meetingUrl = videoCall.link?.url ?? null
@@ -930,7 +926,7 @@ export function ServicePageClient({
                   recordId={record.id}
                   rows={eInvoices}
                   onChanged={refreshEInvoices}
-                  onSendByEmail={() => void onShowEmail()}
+                  onSendByEmail={() => void onSendByEmail()}
                 />
               </div>
             )}
@@ -1081,6 +1077,8 @@ export function ServicePageClient({
                 refreshEInvoices()
                 void handleInvoiceSent()
               }}
+              onEInvoiceRecorded={refreshEInvoices}
+              preferEmail={sendPreferEmail}
             />
 
             <ShareDialog

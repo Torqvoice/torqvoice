@@ -107,12 +107,15 @@
     "creditUncertain": "Nežinoma, ar kreditinė sąskaita {number} pasiekė prieigos tašką: {reason}",
     "resendTitle": "Siųsti tą pačią e. sąskaitą faktūrą dar kartą?",
     "resendBody": "Darykite tai tik tada, jei {name} jos neturi. Prieigos taškas nesustabdo antros kopijos, todėl gavėjas ją gautų du kartus.",
-    "resendConfirm": "Siųsti dar kartą"
+    "resendConfirm": "Siųsti dar kartą",
+    "retryFailed": "Ji nebuvo išsiųsta dar kartą. Bandykite vėl po akimirkos."
   },
   "cancel": {
     "creditNote": "Kreditinė sąskaita {amount} sumai išsiunčiama gavėjui {name} kaip e. sąskaita faktūra ir atšaukia sąskaitą {number} jų apskaitoje.",
     "creditNoteSent": "Kreditinė sąskaita {number} išsiųsta pirkėjui",
-    "creditNoteFailed": "Sąskaita atšaukta, bet kreditinė sąskaita {number} nepristatyta: {reason}"
+    "creditNoteFailed": "Sąskaita atšaukta, bet kreditinė sąskaita {number} nepristatyta: {reason}",
+    "stillSending": "E. sąskaita dar siunčiama. Atšaukite dar kartą po akimirkos, kai ji bus išsiųsta.",
+    "creditNoteUncertain": "Sąskaita atšaukta, bet nežinoma, ar kreditinė sąskaita {number} pasiekė prieigos tašką: {reason} Patikrinkite darbą prieš siųsdami ją dar kartą."
   },
   "customer": {
     "country": "Šalis",
@@ -139,6 +142,7 @@
     "numbering": "nepavyko suteikti numerio kreditinei sąskaitai.",
     "unexpected": "kažkas nepavyko.",
     "accessPointKey": "prieigos taškas nepriėmė API rakto. Patikrinkite jį skiltyje Nustatymai, Integracijos.",
-    "accessPointAuth": "prieigos taškas nepriėmė ryšio. Prijunkite jį iš naujo skiltyje Nustatymai, Integracijos."
+    "accessPointAuth": "prieigos taškas nepriėmė ryšio. Prijunkite jį iš naujo skiltyje Nustatymai, Integracijos.",
+    "einvoiceSending": "e. sąskaita dar siunčiama."
   }
 }

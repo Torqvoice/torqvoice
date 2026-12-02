@@ -107,12 +107,15 @@
     "creditUncertain": "Nicht bekannt, ob Gutschrift {number} den Zugangspunkt erreicht hat: {reason}",
     "resendTitle": "Dieselbe E-Rechnung erneut senden?",
     "resendBody": "Tun Sie das nur, wenn {name} sie nicht hat. Der Zugangspunkt verhindert keine zweite Kopie, der Empfänger würde sie also doppelt erhalten.",
-    "resendConfirm": "Erneut senden"
+    "resendConfirm": "Erneut senden",
+    "retryFailed": "Sie wurde nicht erneut gesendet. Versuchen Sie es gleich noch einmal."
   },
   "cancel": {
     "creditNote": "Eine Gutschrift über {amount} geht als E-Rechnung an {name} und hebt Rechnung {number} in dessen Buchhaltung auf.",
     "creditNoteSent": "Gutschrift {number} an den Käufer gesendet",
-    "creditNoteFailed": "Die Rechnung ist storniert, aber Gutschrift {number} wurde nicht zugestellt: {reason}"
+    "creditNoteFailed": "Die Rechnung ist storniert, aber Gutschrift {number} wurde nicht zugestellt: {reason}",
+    "stillSending": "Die E-Rechnung wird noch gesendet. Stornieren Sie gleich noch einmal, sobald sie versendet ist.",
+    "creditNoteUncertain": "Die Rechnung ist storniert, aber es ist nicht bekannt, ob Gutschrift {number} den Zugangspunkt erreicht hat: {reason} Prüfen Sie den Auftrag, bevor Sie sie erneut senden."
   },
   "customer": {
     "country": "Land",
@@ -139,6 +142,7 @@
     "numbering": "die Gutschrift konnte keine Nummer erhalten.",
     "unexpected": "etwas ist schiefgelaufen.",
     "accessPointKey": "der Zugangspunkt hat den API-Schlüssel nicht akzeptiert. Prüfen Sie ihn unter Einstellungen, Integrationen.",
-    "accessPointAuth": "der Zugangspunkt hat die Verbindung nicht akzeptiert. Verbinden Sie ihn unter Einstellungen, Integrationen erneut."
+    "accessPointAuth": "der Zugangspunkt hat die Verbindung nicht akzeptiert. Verbinden Sie ihn unter Einstellungen, Integrationen erneut.",
+    "einvoiceSending": "die E-Rechnung wird noch gesendet."
   }
 }

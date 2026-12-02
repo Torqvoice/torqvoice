@@ -37,6 +37,11 @@ vi.mock('@/features/whatsapp/Actions/whatsappActions', () => ({
 vi.mock('@/features/email/Actions/emailPreferenceActions', () => ({
   getAttachPdfDefault: async () => ({ success: true, data: { attachPdf: false } }),
 }))
+const revealRequiredMeters = vi.fn()
+vi.mock('@/features/meters/Lib/requiredMetersReveal', () => ({
+  canRevealRequiredMeters: () => true,
+  revealRequiredMeters: (...a: unknown[]) => revealRequiredMeters(...a),
+}))
 vi.mock('@/features/einvoice/Actions/eInvoiceActions', () => ({
   getEInvoiceChannel: async (id: string) => getEInvoiceChannel(id),
   sendEInvoice: async (input: unknown) => sendEInvoice(input),
@@ -56,20 +61,24 @@ const customer = {
 }
 const sendEmail = vi.fn()
 const onSent = vi.fn()
+const onEInvoiceRecorded = vi.fn()
+const onOpenChange = vi.fn()
 
-async function show(kind: SendDocumentKind = 'invoice') {
+async function show(kind: SendDocumentKind = 'invoice', extra: { preferEmail?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   await act(async () => {
     render(
       <QueryClientProvider client={client}>
         <SendDocumentDialog
           open
-          onOpenChange={vi.fn()}
+          onOpenChange={onOpenChange}
           kind={kind}
           documentId="job1"
           customer={customer}
           sendEmail={sendEmail}
           onSent={onSent}
+          onEInvoiceRecorded={onEInvoiceRecorded}
+          {...extra}
         />
       </QueryClientProvider>
     )
@@ -147,6 +156,74 @@ describe('the E-invoice row', () => {
       expect(screen.getByRole('checkbox', { name: /E-invoice/ })).toBeChecked()
     )
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+  })
+
+  it('does not let email go alone while the ticked e-invoice has no reference', async () => {
+    getEInvoiceChannel.mockResolvedValue({ success: true, data: { ...ready, reference: '' } })
+    await show()
+    await vi.waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: /E-invoice/ })).toBeChecked()
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Email/ }))
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+    expect(screen.getByLabelText(/Their reference/)).toHaveAttribute('aria-invalid', 'true')
+    // Unticked on purpose, the email goes on its own.
+    fireEvent.click(screen.getByRole('checkbox', { name: /E-invoice/ }))
+    expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
+  })
+
+  it('tells the job when a send may have gone, though nothing was confirmed sent', async () => {
+    getEInvoiceChannel.mockResolvedValue({ success: true, data: ready })
+    sendEInvoice.mockResolvedValue({
+      success: true,
+      data: { outcome: 'sent', id: 'e1', status: 'uncertain', detail: 'code:unreachable' },
+    })
+    await show()
+    await vi.waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: /E-invoice/ })).toBeChecked()
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    })
+    expect(onSent).not.toHaveBeenCalled()
+    expect(onEInvoiceRecorded).toHaveBeenCalled()
+  })
+
+  it('holds the invoice for required readings and shows their boxes, sending nothing else', async () => {
+    getEInvoiceChannel.mockResolvedValue({ success: true, data: ready })
+    sendEInvoice.mockResolvedValue({
+      success: false,
+      error: 'Read the odometer before sending the invoice',
+      requiredMeters: [{ vehicleMeterId: 'm1' }],
+    })
+    await show()
+    await vi.waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: /E-invoice/ })).toBeChecked()
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Email/ }))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    })
+    expect(sendEmail).not.toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith('Read the odometer before sending the invoice')
+    // Closed so the boxes can take the focus.
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('opened to send by email instead, starts with email ticked and the e-invoice not', async () => {
+    getEInvoiceChannel.mockResolvedValue({ success: true, data: ready })
+    await show('invoice', { preferEmail: true })
+    await vi.waitFor(() => expect(getEInvoiceChannel).toHaveBeenCalled())
+    await vi.waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: /E-invoice/ })).toBeEnabled()
+    )
+    expect(screen.getByRole('checkbox', { name: /E-invoice/ })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /^Email/ })).toBeChecked()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    })
+    expect(sendEmail).toHaveBeenCalled()
+    expect(sendEInvoice).not.toHaveBeenCalled()
   })
 
   it("shows the access point's refusal in its own words and keeps the dialog for another try", async () => {

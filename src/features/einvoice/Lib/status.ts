@@ -39,6 +39,8 @@ export type ReasonCode =
   | 'unexpected'
   | 'accessPointKey'
   | 'accessPointAuth'
+  /** A cancel refused while the invoice's own send is still under way. */
+  | 'einvoiceSending'
 
 export const reasonCode = (code: ReasonCode) => `code:${code}`
 

@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import type { Prisma } from '@/generated/prisma/client'
 import { getManifest } from '@/integrations/registry'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { resolveWorkshopTimeZone, zonedDayKey } from '@/lib/timezone'
 import { loadConnection } from '@/features/integrations/Lib/connections'
 import { EInvoiceSendRefused } from '@/features/integrations/Lib/types'
@@ -322,8 +322,12 @@ export interface SentEInvoice {
  * Settles sends that were claimed and never finished (the process stopped
  * mid-send) as uncertain: the document may have reached the access point.
  */
-export async function settleInterruptedSends(organizationId: string, serviceRecordId?: string) {
-  await db.eInvoice.updateMany({
+export async function settleInterruptedSends(
+  organizationId: string,
+  serviceRecordId?: string,
+  client: Pick<TxClient, 'eInvoice'> = db
+) {
+  await client.eInvoice.updateMany({
     where: {
       organizationId,
       ...(serviceRecordId ? { serviceRecordId } : {}),
@@ -590,9 +594,18 @@ export async function sendInvoiceAsEInvoice(
   return result
 }
 
-/** The next number in the workshop's credit note series: prefix + 1001, 1002, … */
-async function nextCreditNoteNumber(organizationId: string, prefix: string): Promise<string> {
-  const existing = await db.eInvoice.findMany({
+/**
+ * The next number in the workshop's credit note series: prefix + 1001, 1002, …
+ * Taken under a lock per workshop, held until the caller's transaction ends,
+ * so two cancellations at once never reach for the same number.
+ */
+async function nextCreditNoteNumber(
+  tx: TxClient,
+  organizationId: string,
+  prefix: string
+): Promise<string> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`einvoice-credit-note:${organizationId}`}))`
+  const existing = await tx.eInvoice.findMany({
     where: { organizationId, kind: 'creditNote', number: { startsWith: prefix } },
     select: { number: true },
   })
@@ -603,21 +616,50 @@ async function nextCreditNoteNumber(organizationId: string, prefix: string): Pro
   return `${prefix}${highest + 1}`
 }
 
+export interface PreparedCreditNote {
+  id: string
+  number: string
+  xml: string
+  sender: string
+  receiver: string
+}
+
 /**
- * Reverses a job's e-invoice in full with a credit note sent the same way,
- * when the invoice went out as one, or may have (bokføringsforskriften
- * § 5-2-7). Built from what the invoice said, never from the job. Null when
- * the job's invoice was not sent as an e-invoice.
+ * Writes the credit note that reverses a job's e-invoice in full, when the
+ * invoice went out as one, or may have (bokføringsforskriften § 5-2-7).
+ * Built from what the invoice said, never from the job. Null when the job's
+ * invoice was not sent as an e-invoice.
+ *
+ * Runs inside the cancel's own transaction, after the job is marked
+ * cancelled: the cancel and its credit note are kept together or not at all.
+ * The note is written as queued and sent once the cancel is committed
+ * (deliverCreditNote); if that never happens, the queued row turns uncertain
+ * and the job offers to send it.
+ *
+ * An invoice whose send is still under way is not credited yet: it may still
+ * be refused, and a credit note must not reach the buyer before the invoice
+ * does. The cancel is refused instead, with the reason code
+ * `einvoiceSending`, and can be tried again in a moment.
  */
-export async function sendCreditNoteFor(
+export async function prepareCreditNote(
+  tx: TxClient,
   organizationId: string,
   userId: string,
   recordId: string
-): Promise<(SentEInvoice & { number: string }) | null> {
-  await settleInterruptedSends(organizationId, recordId)
-  const invoice = await sentInvoiceRow(organizationId, recordId)
+): Promise<PreparedCreditNote | null> {
+  await settleInterruptedSends(organizationId, recordId, tx)
+  const invoice = await tx.eInvoice.findFirst({
+    where: {
+      organizationId,
+      serviceRecordId: recordId,
+      kind: 'invoice',
+      status: { in: OUT_STATUSES },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
   if (!invoice) return null
-  const already = await db.eInvoice.findFirst({
+  if (invoice.status === 'queued') throw new Error(reasonCode('einvoiceSending'))
+  const already = await tx.eInvoice.findFirst({
     where: { organizationId, creditsId: invoice.id, status: { in: OUT_STATUSES } },
     select: { id: true },
   })
@@ -631,54 +673,55 @@ export async function sendCreditNoteFor(
   )
   const issueDate = zonedDayKey(new Date(), timeZone)
   const original = invoice.input as unknown as EInvoiceInput
-
-  // Two cancellations at once must not take the same number: the unique
-  // index refuses the second, which then takes the next one.
-  let row: { id: string; number: string; xml: string } | null = null
-  let input: EInvoiceInput | null = null
-  for (let attempt = 0; attempt < 5 && !row; attempt++) {
-    const number = await nextCreditNoteNumber(organizationId, setup.creditNotePrefix)
-    input = creditNoteFrom(original, { number, issueDate })
-    const xml = buildUbl(input)
-    try {
-      row = await db.eInvoice.create({
-        data: {
-          organizationId,
-          serviceRecordId: recordId,
-          kind: 'creditNote',
-          number,
-          issueDate: new Date(`${issueDate}T00:00:00Z`),
-          buyerPeppolId: invoice.buyerPeppolId,
-          input: input as unknown as Prisma.InputJsonValue,
-          xml,
-          sha256: sha256(xml),
-          connectorId: invoice.connectorId,
-          status: 'queued',
-          creditsId: invoice.id,
-          createdById: userId,
-        },
-        select: { id: true, number: true, xml: true },
-      })
-    } catch (error) {
-      if ((error as { code?: string }).code !== 'P2002') throw error
-    }
-  }
-  if (!row || !input) throw new Error('Could not number the credit note')
-
-  const connection = await findEInvoiceConnection(organizationId)
-  if (!connection) {
-    const settled = await settle(organizationId, row.id, 'failed', reasonCode('noAccessPoint'))
-    return { ...settled, number: row.number }
-  }
-  const result = await deliver(organizationId, connection, {
+  const number = await nextCreditNoteNumber(tx, organizationId, setup.creditNotePrefix)
+  const input = creditNoteFrom(original, { number, issueDate })
+  const xml = buildUbl(input)
+  const row = await tx.eInvoice.create({
+    data: {
+      organizationId,
+      serviceRecordId: recordId,
+      kind: 'creditNote',
+      number,
+      issueDate: new Date(`${issueDate}T00:00:00Z`),
+      buyerPeppolId: invoice.buyerPeppolId,
+      input: input as unknown as Prisma.InputJsonValue,
+      xml,
+      sha256: sha256(xml),
+      connectorId: invoice.connectorId,
+      status: 'queued',
+      creditsId: invoice.id,
+      createdById: userId,
+    },
+    select: { id: true },
+  })
+  return {
     id: row.id,
-    kind: 'creditNote',
-    number: row.number,
-    xml: row.xml,
+    number,
+    xml,
     sender: formatPeppolId(input.seller.endpoint),
     receiver: invoice.buyerPeppolId,
+  }
+}
+
+/** Sends a credit note prepareCreditNote wrote, once the cancel is committed. */
+export async function deliverCreditNote(
+  organizationId: string,
+  note: PreparedCreditNote
+): Promise<SentEInvoice & { number: string }> {
+  const connection = await findEInvoiceConnection(organizationId)
+  if (!connection) {
+    const settled = await settle(organizationId, note.id, 'failed', reasonCode('noAccessPoint'))
+    return { ...settled, number: note.number }
+  }
+  const result = await deliver(organizationId, connection, {
+    id: note.id,
+    kind: 'creditNote',
+    number: note.number,
+    xml: note.xml,
+    sender: note.sender,
+    receiver: note.receiver,
   })
-  return { ...result, number: row.number }
+  return { ...result, number: note.number }
 }
 
 /**
