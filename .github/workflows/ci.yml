@@ -43,3 +43,22 @@ jobs:
             next-ci-
 
       - run: npm run build
+
+  einvoice:
+    name: E-invoices pass the Peppol rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The official validator package is built once per rule release and
+      # kept; the script pins the release, the validator image and the schema.
+      - name: Cache the validator
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/torqvoice-einvoice-validator
+          key: einvoice-validator-${{ hashFiles('scripts/einvoice/validate.sh', 'scripts/einvoice/Validate.java') }}
+
+      # Every fixture under src/__tests__/features/einvoice/fixtures, which a
+      # Vitest test keeps equal to what the builder writes.
+      - run: bash scripts/einvoice/validate.sh

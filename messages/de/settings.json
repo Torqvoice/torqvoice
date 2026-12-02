@@ -43,6 +43,10 @@
         "title": "Steuer",
         "description": "Steuersatz & Standardwerte"
       },
+      "einvoicing": {
+        "title": "E-Rechnungen",
+        "description": "E-Rechnungen über Peppol und EHF"
+      },
       "warranty": {
         "title": "Garantie",
         "description": "Standardgarantie auf Angeboten & Rechnungen"

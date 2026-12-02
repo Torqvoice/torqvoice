@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Bu fatura gönderildiği için kilitli",
-      "paid": "Bu fatura ödendiği için kilitli"
+      "paid": "Bu fatura ödendiği için kilitli",
+      "einvoiced": "Bu fatura, alıcıya e-fatura olarak gittiği için kilitli"
     },
     "quote": {
       "sent": "Bu teklif gönderildiği için kilitli",
@@ -12,6 +13,7 @@
   "lockedBody": "Parçaları, işçiliği, fiyatları, indirimi, vergisi, numarası ve tarihi artık değiştirilemez. Ödemeler, durum değişiklikleri, gönderim ve ekler çalışmaya devam eder.",
   "lockedAdminHint": "Sahip veya yönetici olarak, gerçekten düzeltilmesi gereken bir şey varsa kilidi açabilirsiniz. Kilidin açılması denetim günlüğüne yazılır.",
   "lockedMemberHint": "Düzeltilmesi gereken bir şey varsa kilidi açması için bir sahip ya da yöneticiye başvurun.",
+  "lockedEInvoiceHint": "Değiştirmek için faturayı iptal edin: alıcıya aynı yolla bir iade faturası gider. Ardından işi yeniden faturalayın.",
   "unlock": "Düzenleme için kilidi aç",
   "relock": "Yeniden kilitle",
   "unlockConfirmTitle": "Bu belgenin kilidi açılsın mı?",

@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Betekenis van foutcodes"
+    },
+    "einvoice": {
+      "send": "Uitgaande e-facturen (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Elke 30 minuten. Een betaling die in Tripletex op een factuur van Torqvoice is geregistreerd, wordt hier op de factuur geregistreerd, en een die daar wordt teruggedraaid, wordt weer verwijderd."
       }
     },
+    "billit": {
+      "description": "Verstuur facturen en creditnota's als e-facturen via Peppol (EHF in Noorwegen) met uw eigen Billit-account. Torqvoice maakt elke e-factuur en controleert of de koper hem kan ontvangen, en Billit levert hem af in het boekhoudsysteem van de koper. Billit controleert elk document aan de Peppol-regels voordat het vertrekt en brengt uw account in rekening voor wat u verstuurt.",
+      "fields": {
+        "apiKey": "API-sleutel",
+        "apiKeyHelp": "Kopieer de API-sleutel uit uw Billit-account (my.billit.be). Een sandbox-account (my.sandbox.billit.be) heeft een eigen sleutel.",
+        "partyId": "Party-ID",
+        "partyIdHelp": "De ID van het bedrijf dat verstuurt, in Billit naast het bedrijf getoond. Sandbox en productie hebben verschillende ID's."
+      },
+      "settings": {
+        "environment": "Account",
+        "environmentHelp": "Gebruik de sandbox om e-facturen uit te proberen zonder echte te versturen. Billit moet uw bedrijf hebben geverifieerd voordat productie kan versturen.",
+        "environmentProduction": "Productie",
+        "environmentSandbox": "Sandbox (test)",
+        "attachPdf": "Factuur-PDF bijvoegen",
+        "attachPdfHelp": "De meeste kopers tonen de PDF naast de e-factuur, met uw opmaak en het voertuig. Per verzending te wijzigen."
+      }
+    },
     "nhtsa": {
       "description": "Vul een voertuig in vanuit het VIN en bekijk terugroepacties, klachten van eigenaren en botsproefscores per modeljaar, van de Amerikaanse verkeersveiligheidsautoriteit. Gratis, zonder sleutel.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Controleren of bewaarde opzoekingen mogen blijven"
+    },
+    "einvoice": {
+      "status": "Afleverstatus van e-facturen"
     }
   },
   "backupAlerts": {

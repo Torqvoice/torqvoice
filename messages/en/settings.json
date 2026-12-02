@@ -43,6 +43,10 @@
         "title": "Tax",
         "description": "Tax rate & defaults"
       },
+      "einvoicing": {
+        "title": "E-invoicing",
+        "description": "Peppol and EHF e-invoices"
+      },
       "warranty": {
         "title": "Warranty",
         "description": "Default warranty on quotes & invoices"

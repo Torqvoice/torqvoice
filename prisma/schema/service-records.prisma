@@ -207,6 +207,8 @@ model ServiceRecord {
   equipment                ServiceRecordEquipment[]
   discoveredFindings       VehicleFinding[]          @relation("FindingDiscoveredIn")
   resolvedFindings         VehicleFinding[]          @relation("FindingResolvedIn")
+  /// The e-invoices sent for this job: the invoice, and a credit note if it was cancelled.
+  eInvoices                EInvoice[]
 
   importBatchId String?
   importBatch   ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)

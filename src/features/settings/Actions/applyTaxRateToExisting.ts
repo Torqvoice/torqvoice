@@ -1,5 +1,6 @@
 'use server'
 
+import { NOT_EINVOICED, OUT_STATUSES } from '@/features/einvoice/Lib/status'
 import { taxModeConversion } from '@/lib/tax-mode-conversion'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
@@ -66,6 +67,12 @@ export async function applyTaxRateToExisting() {
           cost: true,
           editUnlockedAt: true,
           payments: { select: { amount: true } },
+          // An invoice that went out as an e-invoice is in the buyer's books.
+          eInvoices: {
+            where: { kind: 'invoice', status: { in: OUT_STATUSES } },
+            select: { id: true },
+            take: 1,
+          },
         },
       })
 
@@ -92,7 +99,7 @@ export async function applyTaxRateToExisting() {
       // eligible: unlock it (or turn locking off) and run the backfill again.
       const lockSettings = await getDocumentLockSettings(organizationId)
       const serviceRecords = allServiceRecords.filter(
-        (r) => !invoiceLockState(r, lockSettings).locked
+        (r) => !r.eInvoices?.length && !invoiceLockState(r, lockSettings).locked
       )
       const quotes = allQuotes.filter((q) => !quoteLockState(q, lockSettings).locked)
       const serviceRecordsSkipped = allServiceRecords.length - serviceRecords.length
@@ -280,6 +287,8 @@ export async function convertRecordsToInclusive() {
         where: {
           organizationId,
           taxInclusive: false,
+          // Never one that went out as an e-invoice: its prices are in the buyer's books.
+          ...NOT_EINVOICED,
         },
         select: {
           id: true,
@@ -467,6 +476,8 @@ export async function convertRecordsToExclusive() {
         where: {
           organizationId,
           taxInclusive: true,
+          // Never one that went out as an e-invoice: its prices are in the buyer's books.
+          ...NOT_EINVOICED,
         },
         select: {
           id: true,

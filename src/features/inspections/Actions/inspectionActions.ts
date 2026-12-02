@@ -1,5 +1,6 @@
 'use server'
 
+import { assertInvoiceEditable } from '@/lib/document-lock.server'
 import { loadMarkTypeRows } from '@/features/condition-map/Lib/loadMarks.server'
 
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
@@ -1018,6 +1019,11 @@ export async function linkWorkOrderToInspection(
         select: { value: true },
       })
       const laborRate = Number(rate?.value) || 0
+      // Lines for the job are a change to what it owes, so they wait for the
+      // invoice's lock like any other edit; a link that adds none does not.
+      if (!hasInspectionLine || defects.length > 0) {
+        await assertInvoiceEditable(job.id, organizationId)
+      }
 
       await db.$transaction(async (tx) => {
         // What the job read before, under its row lock (vehicleReading.ts).

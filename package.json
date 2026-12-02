@@ -14,6 +14,7 @@
     "check:fix": "biome check . --write",
     "prepare": "next-ws patch --yes",
     "test": "vitest run",
+    "validate:einvoice": "bash scripts/einvoice/validate.sh",
     "test:coverage": "vitest --coverage",
     "test:db": "vitest run --config vitest.db.config.ts",
     "test:e2e": "playwright test",
@@ -104,7 +105,7 @@
     "stripe": "^20.3.1",
     "tailwind-merge": "^3.4.0",
     "vaul": "^1.1.2",
-    "ws": "^8.21.0",
+    "ws": "^8.23.1",
     "yauzl": "^3.4.0",
     "zod": "^4.6.7",
     "zustand": "^5.0.11"

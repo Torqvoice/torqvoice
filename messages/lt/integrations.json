@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Gedimų kodų reikšmės"
+    },
+    "einvoice": {
+      "send": "Siunčiamos e. sąskaitos faktūros (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Kas 30 minučių. Tripletex užregistruotas mokėjimas už Torqvoice sąskaitą užregistruojamas čia prie sąskaitos, o ten atšauktas vėl pašalinamas."
       }
     },
+    "billit": {
+      "description": "Siųskite sąskaitas faktūras ir kreditines sąskaitas kaip e. sąskaitas faktūras per Peppol (Norvegijoje EHF) iš savo Billit paskyros. Torqvoice parengia kiekvieną e. sąskaitą faktūrą ir patikrina, ar pirkėjas gali ją gauti, o Billit pristato ją į pirkėjo apskaitos sistemą. Billit prieš siuntimą patikrina kiekvieną dokumentą pagal Peppol taisykles ir išrašo jūsų paskyrai sąskaitą už tai, ką siunčiate.",
+      "fields": {
+        "apiKey": "API raktas",
+        "apiKeyHelp": "Nukopijuokite API raktą iš savo Billit paskyros (my.billit.be). Smėlio dėžės paskyra (my.sandbox.billit.be) turi savo raktą.",
+        "partyId": "Party ID",
+        "partyIdHelp": "Siunčiančios įmonės ID, rodomas Billit šalia įmonės. Smėlio dėžės ir gamybinė aplinka turi skirtingus ID."
+      },
+      "settings": {
+        "environment": "Paskyra",
+        "environmentHelp": "Naudokite smėlio dėžę, kad išbandytumėte e. sąskaitas faktūras nesiųsdami tikrų. Billit turi patvirtinti jūsų įmonę, kad gamybinė aplinka galėtų siųsti.",
+        "environmentProduction": "Gamybinė aplinka",
+        "environmentSandbox": "Smėlio dėžė (testas)",
+        "attachPdf": "Pridėti sąskaitos PDF",
+        "attachPdfHelp": "Dauguma pirkėjų rodo PDF šalia e. sąskaitos faktūros, su jūsų maketu ir transporto priemone. Galima keisti kiekvieno siuntimo metu."
+      }
+    },
     "nhtsa": {
       "description": "Užpildykite transporto priemonę pagal VIN ir matykite kiekvienų modelio metų atšaukimus, savininkų skundus ir smūgio bandymų įvertinimus iš JAV saugos institucijos. Nemokamai, be rakto.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Patikrinti, ar išsaugotas užklausas galima laikyti"
+    },
+    "einvoice": {
+      "status": "E. sąskaitų faktūrų pristatymo būsena"
     }
   },
   "backupAlerts": {

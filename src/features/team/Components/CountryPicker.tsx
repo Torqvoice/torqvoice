@@ -31,11 +31,14 @@ export function CountryPicker({
   value,
   onChange,
   disabled,
+  showDialCode = true,
 }: {
   /** ISO region code, not a dial code: Canada and the US are both +1. */
   value: string
   onChange: (region: string) => void
   disabled?: boolean
+  /** Off where the country is a place of business, not a phone number's. */
+  showDialCode?: boolean
 }) {
   const t = useTranslations('settings')
   const locale = useLocale()
@@ -59,7 +62,8 @@ export function CountryPicker({
         >
           {selected ? (
             <span>
-              {selected.name} <span className="text-muted-foreground">({selected.dial})</span>
+              {selected.name}
+              {showDialCode && <span className="text-muted-foreground"> ({selected.dial})</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">{t('team.workshopCountryPlaceholder')}</span>
@@ -90,7 +94,7 @@ export function CountryPicker({
                     className={cn('mr-2 h-4 w-4', c.region === value ? 'opacity-100' : 'opacity-0')}
                   />
                   <span className="flex-1">{c.name}</span>
-                  <span className="text-muted-foreground text-xs">{c.dial}</span>
+                  {showDialCode && <span className="text-muted-foreground text-xs">{c.dial}</span>}
                 </CommandItem>
               ))}
             </CommandGroup>

@@ -43,6 +43,10 @@
         "title": "Podatek",
         "description": "Stawka podatku i wartości domyślne"
       },
+      "einvoicing": {
+        "title": "E-fakturowanie",
+        "description": "E-faktury Peppol i EHF"
+      },
       "warranty": {
         "title": "Gwarancja",
         "description": "Domyślna gwarancja na wycenach i fakturach"

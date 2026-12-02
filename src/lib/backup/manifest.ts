@@ -127,6 +127,10 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     nestedUnder: 'ServiceRecord',
     restore: 'replace',
   },
+  // The e-invoices sent for a job, each with the XML the buyer received. They
+  // are the workshop's copy of what is in the buyer's books, kept for years
+  // (bokføringsloven § 13), so they travel with the job.
+  { model: 'EInvoice', option: 'vehicles', nestedUnder: 'ServiceRecord', restore: 'replace' },
   {
     model: 'Reminder',
     key: 'orgReminders',

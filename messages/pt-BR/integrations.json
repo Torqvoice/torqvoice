@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Significado dos códigos de falha"
+    },
+    "einvoice": {
+      "send": "Envio de faturas eletrônicas (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "A cada 30 minutos. Um pagamento registrado no Tripletex para uma fatura do Torqvoice é registrado aqui na fatura, e um estornado lá é removido de novo."
       }
     },
+    "billit": {
+      "description": "Envie faturas e notas de crédito como faturas eletrônicas pela rede Peppol (EHF na Noruega) usando sua própria conta Billit. O Torqvoice monta cada fatura eletrônica e verifica se o comprador pode recebê-la, e o Billit a entrega no sistema contábil do comprador. O Billit confere cada documento com as regras Peppol antes do envio e cobra da sua conta o que você envia.",
+      "fields": {
+        "apiKey": "Chave de API",
+        "apiKeyHelp": "Copie a chave de API da sua conta Billit (my.billit.be). Uma conta sandbox (my.sandbox.billit.be) tem uma chave própria.",
+        "partyId": "Party ID",
+        "partyIdHelp": "O ID da empresa que envia, exibido no Billit ao lado da empresa. Sandbox e produção têm IDs diferentes."
+      },
+      "settings": {
+        "environment": "Conta",
+        "environmentHelp": "Use o sandbox para testar faturas eletrônicas sem enviar faturas reais. O Billit precisa ter verificado sua empresa antes que a produção possa enviar.",
+        "environmentProduction": "Produção",
+        "environmentSandbox": "Sandbox (teste)",
+        "attachPdf": "Anexar o PDF da fatura",
+        "attachPdfHelp": "A maioria dos compradores mostra o PDF ao lado da fatura eletrônica, com o seu layout e o veículo. Pode ser alterado a cada envio."
+      }
+    },
     "nhtsa": {
       "description": "Preencha um veículo a partir do VIN e veja recalls, reclamações de proprietários e notas de testes de colisão de cada ano-modelo, da autoridade de segurança dos EUA. Grátis, sem chave.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Verificar se as consultas guardadas podem ser mantidas"
+    },
+    "einvoice": {
+      "status": "Status de entrega das faturas eletrônicas"
     }
   },
   "backupAlerts": {

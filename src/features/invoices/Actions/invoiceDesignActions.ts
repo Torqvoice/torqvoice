@@ -1,5 +1,7 @@
 'use server'
 
+import { OUT_STATUSES } from '@/features/einvoice/Lib/status'
+import { DocumentLockedError } from '@/lib/document-lock'
 import { CancelledInvoiceError } from '@/features/invoices/Lib/cancelInvoice'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { revalidatePath } from 'next/cache'
@@ -227,6 +229,18 @@ export async function refreshIssuedInvoice(recordId: string) {
       // A cancelled invoice stays as it went out.
       if (isCancelled(record.status)) throw new CancelledInvoiceError()
       if (!record.issuedAt) throw new Error('This invoice has not been sent yet')
+      // An invoice that went out as an e-invoice keeps the date and details it
+      // went with: the buyer's copy cannot be redated, so the PDF must not be.
+      const sentAsEInvoice = await db.eInvoice.findFirst({
+        where: {
+          organizationId,
+          serviceRecordId: record.id,
+          kind: 'invoice',
+          status: { in: OUT_STATUSES },
+        },
+        select: { id: true },
+      })
+      if (sentAsEInvoice) throw new DocumentLockedError('einvoiced')
 
       const updated = await reissueInvoice(record.id, organizationId)
       if (!updated) throw new Error('The invoice could not be assembled')

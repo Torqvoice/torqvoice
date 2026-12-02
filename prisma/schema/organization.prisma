@@ -95,6 +95,7 @@ model Organization {
   tireMovements               TireMovement[]
   tireTreatments              TireTreatment[]
   integrationConnections      IntegrationConnection[]
+  eInvoices                   EInvoice[]
   externalCalendarEvents      ExternalCalendarEvent[]
   importBatches               ImportBatch[]
   vehicleInspectionStatuses   VehicleInspectionStatus[]

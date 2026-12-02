@@ -1,0 +1,48 @@
+/// One e-invoice or e-credit note as it went out over Peppol.
+///
+/// `xml` is the legal copy: what reached the buyer's books, kept byte for
+/// byte (bokføringsloven § 13) and handed back as the download. `input` is
+/// what it was built from, so a credit note can reverse exactly what the
+/// invoice said rather than what the job says today.
+model EInvoice {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  serviceRecordId String
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+
+  /// "invoice" | "creditNote"
+  kind          String
+  /// The invoice number, or the credit note's own number from its own series.
+  number        String
+  issueDate     DateTime
+  /// The buyer's Peppol address it was sent to, "0192:999999999".
+  buyerPeppolId String
+  input         Json
+  xml           String
+  sha256        String
+
+  /// The connector (access point) it went through, and its id for the message.
+  connectorId       String
+  providerMessageId String?
+  /// "sending" | "delivered" | "failed"
+  status            String    @default("sending")
+  /// The access point's words when it failed, kept as it said them.
+  statusDetail      String?
+  deliveredAt       DateTime?
+
+  /// On a credit note: the e-invoice it reverses.
+  creditsId  String?
+  credits    EInvoice?  @relation("EInvoiceCredit", fields: [creditsId], references: [id], onDelete: NoAction)
+  creditedBy EInvoice[] @relation("EInvoiceCredit")
+
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([organizationId, kind, number])
+  @@index([serviceRecordId])
+  @@index([organizationId, status])
+  @@map("e_invoices")
+}

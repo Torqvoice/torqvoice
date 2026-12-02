@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Znaczenia kodów usterek"
+    },
+    "einvoice": {
+      "send": "Wysyłane e-faktury (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Co 30 minut. Płatność zarejestrowana w Tripletex za fakturę z Torqvoice zostaje zarejestrowana tutaj na fakturze, a płatność tam cofnięta zostaje ponownie usunięta."
       }
     },
+    "billit": {
+      "description": "Wysyłaj faktury i faktury korygujące jako e-faktury przez sieć Peppol (w Norwegii EHF) z własnego konta Billit. Torqvoice tworzy każdą e-fakturę i sprawdza, czy nabywca może ją odebrać, a Billit dostarcza ją do systemu księgowego nabywcy. Billit sprawdza każdy dokument według zasad Peppol przed wysyłką i obciąża Twoje konto za to, co wysyłasz.",
+      "fields": {
+        "apiKey": "Klucz API",
+        "apiKeyHelp": "Skopiuj klucz API ze swojego konta Billit (my.billit.be). Konto sandbox (my.sandbox.billit.be) ma własny klucz.",
+        "partyId": "Party ID",
+        "partyIdHelp": "Identyfikator firmy, która wysyła, widoczny w Billit obok firmy. Sandbox i produkcja mają różne identyfikatory."
+      },
+      "settings": {
+        "environment": "Konto",
+        "environmentHelp": "Użyj sandboxa, aby wypróbować e-faktury bez wysyłania prawdziwych. Billit musi zweryfikować Twoją firmę, zanim produkcja będzie mogła wysyłać.",
+        "environmentProduction": "Produkcja",
+        "environmentSandbox": "Sandbox (test)",
+        "attachPdf": "Dołącz PDF faktury",
+        "attachPdfHelp": "Większość nabywców pokazuje PDF obok e-faktury, z Twoim układem i pojazdem. Można to zmienić przy każdej wysyłce."
+      }
+    },
     "nhtsa": {
       "description": "Uzupełnij pojazd na podstawie VIN i zobacz akcje serwisowe, skargi właścicieli i oceny z testów zderzeniowych dla każdego rocznika, z amerykańskiego urzędu bezpieczeństwa ruchu. Za darmo, bez klucza.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Sprawdzenie, czy zapisane wyszukiwania mogą zostać"
+    },
+    "einvoice": {
+      "status": "Status doręczenia e-faktur"
     }
   },
   "backupAlerts": {

@@ -48,6 +48,13 @@ vi.mock('@/features/custom-fields/Lib/deleteCustomFieldValues', () => ({
   workOrderIdsOfVehicles: vi.fn(async () => ['job-1']),
 }))
 
+const prepareCreditNote = vi.fn()
+const deliverCreditNote = vi.fn()
+vi.mock('@/features/einvoice/Lib/einvoice.server', () => ({
+  prepareCreditNote: (...args: unknown[]) => prepareCreditNote(...args),
+  deliverCreditNote: (...args: unknown[]) => deliverCreditNote(...args),
+}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
@@ -63,6 +70,7 @@ vi.mock('@/lib/db', () => ({
     servicePart: { findMany: vi.fn() },
     payment: { create: vi.fn(), findFirst: vi.fn(), delete: vi.fn(), aggregate: vi.fn() },
     $queryRaw: vi.fn(),
+    eInvoice: { findFirst: vi.fn() },
     workOrderStatus: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
@@ -332,6 +340,68 @@ describe('deleting a vehicle', () => {
     expect(result.success).toBe(true)
     expect(db.vehicle.deleteMany).toHaveBeenCalledWith({
       where: { id: 'veh-1', organizationId: ORG },
+    })
+  })
+})
+
+describe('the credit note for an invoice that went as an e-invoice', () => {
+  const NOTE = {
+    id: 'cn-1',
+    number: 'CN-1001',
+    xml: '<CreditNote/>',
+    sender: '0192:910079190',
+    receiver: '0192:910142542',
+  }
+
+  it('is written inside the cancel itself, then sent once the cancel is kept', async () => {
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(ISSUED_AND_PAID as any)
+    const order: string[] = []
+    vi.mocked(db.$transaction).mockImplementation(async (cb: any) => {
+      order.push('begin')
+      const out = await cb(db)
+      order.push('commit')
+      return out
+    })
+    prepareCreditNote.mockImplementation(async () => {
+      order.push('write credit note')
+      return NOTE
+    })
+    deliverCreditNote.mockImplementation(async () => {
+      order.push('send credit note')
+      return { id: 'cn-1', number: 'CN-1001', status: 'sending', detail: null }
+    })
+
+    const result = await cancelServiceRecord({ recordId: 'job-1' })
+
+    expect(order).toEqual(['begin', 'write credit note', 'commit', 'send credit note'])
+    expect(prepareCreditNote.mock.calls[0]).toEqual([db, ORG, expect.any(String), 'job-1'])
+    expect(result).toMatchObject({
+      success: true,
+      data: { creditNote: { number: 'CN-1001', status: 'sending' } },
+    })
+  })
+
+  it('refuses the cancel while the invoice itself is still being sent', async () => {
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(ISSUED_AND_PAID as any)
+    prepareCreditNote.mockRejectedValue(new Error('code:einvoiceSending'))
+
+    const result = await cancelServiceRecord({ recordId: 'job-1' })
+
+    expect(result).toMatchObject({ success: false, error: 'code:einvoiceSending' })
+    expect(deliverCreditNote).not.toHaveBeenCalled()
+    expect(stopJobClocks).not.toHaveBeenCalled()
+  })
+
+  it('keeps the cancel when the send breaks, and says the credit note may not have gone', async () => {
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(ISSUED_AND_PAID as any)
+    prepareCreditNote.mockResolvedValue(NOTE)
+    deliverCreditNote.mockRejectedValue(new Error('connection reset'))
+
+    const result = await cancelServiceRecord({ recordId: 'job-1' })
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { creditNote: { number: 'CN-1001', status: 'uncertain' } },
     })
   })
 })

@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Bedeutungen von Fehlercodes"
+    },
+    "einvoice": {
+      "send": "Ausgehende E-Rechnungen (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Alle 30 Minuten. Eine in Tripletex gegen eine Rechnung aus Torqvoice erfasste Zahlung wird hier auf der Rechnung erfasst, und eine dort stornierte wird wieder entfernt."
       }
     },
+    "billit": {
+      "description": "Senden Sie Rechnungen und Gutschriften als E-Rechnungen über Peppol (in Norwegen EHF) mit Ihrem eigenen Billit-Konto. Torqvoice erstellt jede E-Rechnung und prüft, ob der Käufer sie empfangen kann, und Billit stellt sie in das Buchhaltungssystem des Käufers zu. Billit prüft jedes Dokument vor dem Versand gegen die Peppol-Regeln und stellt Ihrem Konto in Rechnung, was Sie senden.",
+      "fields": {
+        "apiKey": "API-Schlüssel",
+        "apiKeyHelp": "Kopieren Sie den API-Schlüssel aus Ihrem Billit-Konto (my.billit.be). Ein Sandbox-Konto (my.sandbox.billit.be) hat einen eigenen Schlüssel.",
+        "partyId": "Party-ID",
+        "partyIdHelp": "Die ID des sendenden Unternehmens, in Billit neben dem Unternehmen angezeigt. Sandbox und Produktion haben unterschiedliche IDs."
+      },
+      "settings": {
+        "environment": "Konto",
+        "environmentHelp": "Nutzen Sie die Sandbox, um E-Rechnungen auszuprobieren, ohne echte zu senden. Billit muss Ihr Unternehmen verifiziert haben, bevor die Produktion senden kann.",
+        "environmentProduction": "Produktion",
+        "environmentSandbox": "Sandbox (Test)",
+        "attachPdf": "Rechnungs-PDF anhängen",
+        "attachPdfHelp": "Die meisten Käufer zeigen das PDF neben der E-Rechnung an, mit Ihrem Layout und dem Fahrzeug. Lässt sich bei jedem Versand ändern."
+      }
+    },
     "nhtsa": {
       "description": "Fülle ein Fahrzeug aus seiner FIN aus und sieh Rückrufe, Halterbeschwerden und Crashtest-Bewertungen für jedes Modelljahr, von der US-Sicherheitsbehörde. Kostenlos, ohne Schlüssel.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Prüfen, ob gespeicherte Abfragen bleiben dürfen"
+    },
+    "einvoice": {
+      "status": "Zustellstatus der E-Rechnungen"
     }
   },
   "backupAlerts": {

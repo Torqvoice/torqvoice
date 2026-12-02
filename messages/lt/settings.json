@@ -43,6 +43,10 @@
         "title": "Mokestis",
         "description": "Mokesčių tarifas ir numatytosios reikšmės"
       },
+      "einvoicing": {
+        "title": "E. sąskaitos faktūros",
+        "description": "Peppol ir EHF e. sąskaitos faktūros"
+      },
       "warranty": {
         "title": "Garantija",
         "description": "Numatytoji garantija pasiūlymuose ir sąskaitose"

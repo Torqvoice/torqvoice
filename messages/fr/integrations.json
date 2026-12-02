@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Signification des codes défaut"
+    },
+    "einvoice": {
+      "send": "Factures électroniques sortantes (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Toutes les 30 minutes. Un paiement enregistré dans Tripletex sur une facture Torqvoice est enregistré ici sur la facture, et un paiement annulé là-bas est de nouveau retiré."
       }
     },
+    "billit": {
+      "description": "Envoyez factures et avoirs comme factures électroniques via Peppol (EHF en Norvège) avec votre propre compte Billit. Torqvoice crée chaque facture électronique et vérifie que l'acheteur peut la recevoir, puis Billit la remet dans le système comptable de l'acheteur. Billit contrôle chaque document selon les règles Peppol avant l'envoi et facture votre compte pour ce que vous envoyez.",
+      "fields": {
+        "apiKey": "Clé API",
+        "apiKeyHelp": "Copiez la clé API depuis votre compte Billit (my.billit.be). Un compte sandbox (my.sandbox.billit.be) a sa propre clé.",
+        "partyId": "Party ID",
+        "partyIdHelp": "L'identifiant de l'entreprise qui envoie, affiché dans Billit à côté de l'entreprise. La sandbox et la production ont des identifiants différents."
+      },
+      "settings": {
+        "environment": "Compte",
+        "environmentHelp": "Utilisez la sandbox pour essayer les factures électroniques sans en envoyer de vraies. Billit doit avoir vérifié votre entreprise avant que la production puisse envoyer.",
+        "environmentProduction": "Production",
+        "environmentSandbox": "Sandbox (test)",
+        "attachPdf": "Joindre le PDF de la facture",
+        "attachPdfHelp": "La plupart des acheteurs affichent le PDF à côté de la facture électronique, avec votre mise en page et le véhicule. Modifiable à chaque envoi."
+      }
+    },
     "nhtsa": {
       "description": "Remplissez un véhicule à partir de son VIN et consultez les rappels, les plaintes de propriétaires et les notes aux crash-tests pour chaque année-modèle, auprès de l'autorité de sécurité américaine. Gratuit, sans clé.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Vérifier que les recherches enregistrées peuvent être conservées"
+    },
+    "einvoice": {
+      "status": "Statut de remise des factures électroniques"
     }
   },
   "backupAlerts": {

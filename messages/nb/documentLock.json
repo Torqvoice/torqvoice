@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Denne fakturaen er låst fordi den er sendt",
-      "paid": "Denne fakturaen er låst fordi den er betalt"
+      "paid": "Denne fakturaen er låst fordi den er betalt",
+      "einvoiced": "Denne fakturaen er låst fordi den gikk til kjøperen som e-faktura"
     },
     "quote": {
       "sent": "Dette tilbudet er låst fordi det er sendt",
@@ -12,6 +13,7 @@
   "lockedBody": "Deler, arbeid, priser, rabatt, avgift, nummer og dato kan ikke lenger endres. Betalinger, statusendringer, sending og vedlegg virker fortsatt.",
   "lockedAdminHint": "Som eier eller administrator kan du låse opp dokumentet hvis noe virkelig må rettes. Opplåsingen loggføres.",
   "lockedMemberHint": "Be en eier eller administrator låse opp dokumentet hvis noe må rettes.",
+  "lockedEInvoiceHint": "For å endre den, kanseller fakturaen: en kreditnota går til kjøperen på samme måte. Fakturer deretter arbeidet på nytt.",
   "unlock": "Lås opp for redigering",
   "relock": "Lås igjen",
   "unlockConfirmTitle": "Låse opp dette dokumentet?",

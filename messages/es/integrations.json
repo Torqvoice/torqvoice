@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Significado de los códigos de avería"
+    },
+    "einvoice": {
+      "send": "Facturas electrónicas salientes (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Cada 30 minutos. Un pago registrado en Tripletex contra una factura de Torqvoice se registra aquí en la factura, y uno revertido allí se vuelve a quitar."
       }
     },
+    "billit": {
+      "description": "Envía facturas y facturas rectificativas como facturas electrónicas a través de Peppol (EHF en Noruega) con tu propia cuenta de Billit. Torqvoice crea cada factura electrónica y comprueba que el comprador puede recibirla, y Billit la entrega en el sistema contable del comprador. Billit revisa cada documento según las reglas de Peppol antes de enviarlo y cobra a tu cuenta lo que envías.",
+      "fields": {
+        "apiKey": "Clave de API",
+        "apiKeyHelp": "Copia la clave de API de tu cuenta de Billit (my.billit.be). Una cuenta sandbox (my.sandbox.billit.be) tiene su propia clave.",
+        "partyId": "Party ID",
+        "partyIdHelp": "El ID de la empresa que envía, mostrado en Billit junto a la empresa. Sandbox y producción tienen ID distintos."
+      },
+      "settings": {
+        "environment": "Cuenta",
+        "environmentHelp": "Usa el sandbox para probar facturas electrónicas sin enviar facturas reales. Billit debe haber verificado tu empresa antes de que producción pueda enviar.",
+        "environmentProduction": "Producción",
+        "environmentSandbox": "Sandbox (pruebas)",
+        "attachPdf": "Adjuntar el PDF de la factura",
+        "attachPdfHelp": "La mayoría de los compradores muestran el PDF junto a la factura electrónica, con tu diseño y el vehículo. Se puede cambiar en cada envío."
+      }
+    },
     "nhtsa": {
       "description": "Rellena un vehículo a partir de su VIN y consulta llamadas a revisión, quejas de propietarios y calificaciones de choque de cada año de modelo, de la autoridad de seguridad de EE. UU. Gratis, sin clave.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Comprobar que las consultas guardadas pueden conservarse"
+    },
+    "einvoice": {
+      "status": "Estado de entrega de facturas electrónicas"
     }
   },
   "backupAlerts": {

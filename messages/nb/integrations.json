@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Betydning av feilkoder"
+    },
+    "einvoice": {
+      "send": "Utgående e-faktura (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Hvert 30. minutt. En betaling registrert i Tripletex mot en faktura fra Torqvoice registreres her på fakturaen, og en som reverseres der, fjernes igjen."
       }
     },
+    "billit": {
+      "description": "Send fakturaer og kreditnotaer som e-faktura over Peppol (EHF i Norge) gjennom din egen Billit-konto. Torqvoice lager hver e-faktura, sjekker at kjøperen kan ta imot den, og Billit leverer den til kjøperens regnskapssystem. Billit kontrollerer hvert dokument mot Peppol-reglene før det sendes, og fakturerer kontoen din for det du sender.",
+      "fields": {
+        "apiKey": "API-nøkkel",
+        "apiKeyHelp": "Kopier API-nøkkelen fra Billit-kontoen din (my.billit.be). En sandkassekonto (my.sandbox.billit.be) har sin egen nøkkel.",
+        "partyId": "Party-ID",
+        "partyIdHelp": "ID-en til bedriften som sender, vist i Billit ved siden av bedriften. Sandkasse og produksjon har ulike ID-er."
+      },
+      "settings": {
+        "environment": "Konto",
+        "environmentHelp": "Bruk sandkassen for å prøve e-faktura uten å sende ekte. Billit må ha verifisert bedriften din før produksjon kan sende.",
+        "environmentProduction": "Produksjon",
+        "environmentSandbox": "Sandkasse (test)",
+        "attachPdf": "Legg ved faktura-PDF",
+        "attachPdfHelp": "De fleste kjøpere viser PDF-en ved siden av e-fakturaen, med ditt oppsett og kjøretøyet. Kan endres for hver sending."
+      }
+    },
     "nhtsa": {
       "description": "Fyll ut et kjøretøy fra VIN, og se tilbakekallinger, eierklager og kollisjonsvurderinger for hver årsmodell, fra den amerikanske trafikksikkerhetsmyndigheten. Gratis, uten nøkkel.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Sjekk at lagrede oppslag kan beholdes"
+    },
+    "einvoice": {
+      "status": "Leveringsstatus for e-faktura"
     }
   },
   "backupAlerts": {

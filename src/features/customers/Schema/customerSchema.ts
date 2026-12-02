@@ -26,6 +26,13 @@ export const createCustomerSchema = z.object({
   address: z.string().max(ADDRESS_MAX_LENGTH).optional(),
   company: z.string().max(NAME_MAX_LENGTH).optional(),
   taxId: z.string().max(SHORT_TEXT_MAX_LENGTH).optional(),
+  /** ISO 3166-1 alpha-2, '' to clear: an e-invoice names the buyer's country. */
+  countryCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^([A-Z]{2})?$/)
+    .optional(),
   taxExempt: z.boolean().optional(),
   reminderOptOut: z.boolean().optional(),
   /** Invoices wait for a reference / PO. Kept only by a workshop that uses the field. */

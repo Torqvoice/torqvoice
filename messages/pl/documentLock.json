@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Ta faktura jest zablokowana, ponieważ została wysłana",
-      "paid": "Ta faktura jest zablokowana, ponieważ została opłacona"
+      "paid": "Ta faktura jest zablokowana, ponieważ została opłacona",
+      "einvoiced": "Ta faktura jest zablokowana, ponieważ trafiła do nabywcy jako e-faktura"
     },
     "quote": {
       "sent": "Ta wycena jest zablokowana, ponieważ została wysłana",
@@ -12,6 +13,7 @@
   "lockedBody": "Nie można już zmieniać części, robocizny, cen, rabatu, podatku, numeru ani daty. Płatności, zmiany statusu, wysyłanie i załączniki nadal działają.",
   "lockedAdminHint": "Jako właściciel lub administrator możesz go odblokować, jeśli coś naprawdę wymaga poprawki. Odblokowanie zostanie zapisane w dzienniku audytu.",
   "lockedMemberHint": "Poproś właściciela lub administratora o odblokowanie, jeśli coś wymaga poprawki.",
+  "lockedEInvoiceHint": "Aby ją zmienić, anuluj fakturę: faktura korygująca trafi do nabywcy tą samą drogą. Następnie zafakturuj pracę ponownie.",
   "unlock": "Odblokuj do edycji",
   "relock": "Zablokuj ponownie",
   "unlockConfirmTitle": "Odblokować ten dokument?",

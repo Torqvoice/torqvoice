@@ -43,6 +43,10 @@
         "title": "Imposta",
         "description": "Aliquota fiscale e predefiniti"
       },
+      "einvoicing": {
+        "title": "Fatturazione elettronica",
+        "description": "Fatture elettroniche Peppol ed EHF"
+      },
       "warranty": {
         "title": "Garanzia",
         "description": "Garanzia predefinita su preventivi e fatture"

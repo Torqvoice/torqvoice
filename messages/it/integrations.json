@@ -84,6 +84,9 @@
     },
     "diagnostics": {
       "codes": "Significato dei codici di errore"
+    },
+    "einvoice": {
+      "send": "Fatture elettroniche in uscita (Peppol)"
     }
   },
   "statuses": {
@@ -1052,6 +1055,23 @@
         "pullPaymentsHelp": "Ogni 30 minuti. Un pagamento registrato in Tripletex su una fattura di Torqvoice viene registrato qui sulla fattura, e uno stornato lì viene di nuovo rimosso."
       }
     },
+    "billit": {
+      "description": "Invia fatture e note di credito come fatture elettroniche tramite Peppol (EHF in Norvegia) con il tuo account Billit. Torqvoice crea ogni fattura elettronica e verifica che l'acquirente possa riceverla, e Billit la consegna nel sistema contabile dell'acquirente. Billit controlla ogni documento secondo le regole Peppol prima dell'invio e addebita al tuo account ciò che invii.",
+      "fields": {
+        "apiKey": "Chiave API",
+        "apiKeyHelp": "Copia la chiave API dal tuo account Billit (my.billit.be). Un account sandbox (my.sandbox.billit.be) ha una chiave propria.",
+        "partyId": "Party ID",
+        "partyIdHelp": "L'ID dell'azienda che invia, mostrato in Billit accanto all'azienda. Sandbox e produzione hanno ID diversi."
+      },
+      "settings": {
+        "environment": "Account",
+        "environmentHelp": "Usa la sandbox per provare le fatture elettroniche senza inviarne di reali. Billit deve aver verificato la tua azienda prima che la produzione possa inviare.",
+        "environmentProduction": "Produzione",
+        "environmentSandbox": "Sandbox (test)",
+        "attachPdf": "Allega il PDF della fattura",
+        "attachPdfHelp": "La maggior parte degli acquirenti mostra il PDF accanto alla fattura elettronica, con il tuo layout e il veicolo. Modificabile a ogni invio."
+      }
+    },
     "nhtsa": {
       "description": "Compila un veicolo dal suo VIN e consulta richiami, reclami dei proprietari e valutazioni dei crash test per ogni anno modello, dall'autorità per la sicurezza statunitense. Gratuito, senza chiave.",
       "fields": {},
@@ -1247,6 +1267,9 @@
     },
     "repair": {
       "checkPlan": "Verifica che le ricerche salvate possano restare"
+    },
+    "einvoice": {
+      "status": "Stato di consegna delle fatture elettroniche"
     }
   },
   "backupAlerts": {
