@@ -30,5 +30,31 @@
   "suggestion1": "Welke voertuigen moeten binnenkort onderhouden worden?",
   "suggestion2": "Toon me onbetaalde facturen",
   "suggestion3": "Wat is de omzet deze maand?",
-  "suggestion4": "Geef me een werkplaatsoverzicht"
+  "suggestion4": "Geef me een werkplaatsoverzicht",
+  "included": {
+    "askVehicle": "Inbegrepen AI, geleverd door Anthropic. Je vraag en de gegevens van dit voertuig worden daarheen gestuurd. Controleer de antwoorden.",
+    "askVehicleMarine": "Inbegrepen AI, geleverd door Anthropic. Je vraag en de gegevens van deze boot worden daarheen gestuurd. Controleer de antwoorden.",
+    "askCustomer": "Inbegrepen AI, geleverd door Anthropic. Je vraag en de gegevens van deze klant worden daarheen gestuurd. Controleer de antwoorden.",
+    "serviceDescription": "Inbegrepen AI, geleverd door Anthropic. Het voertuig, de onderdelen en het arbeidsloon van deze opdracht worden daarheen gestuurd. Controleer de tekst.",
+    "serviceDescriptionMarine": "Inbegrepen AI, geleverd door Anthropic. De boot, de onderdelen en het arbeidsloon van deze opdracht worden daarheen gestuurd. Controleer de tekst.",
+    "historySummary": "Inbegrepen AI, geleverd door Anthropic. Dit voertuig en zijn onderhoudshistorie worden daarheen gestuurd. Controleer de samenvatting.",
+    "historySummaryMarine": "Inbegrepen AI, geleverd door Anthropic. Deze boot en zijn onderhoudshistorie worden daarheen gestuurd. Controleer de samenvatting.",
+    "commonIssues": "Inbegrepen AI, geleverd door Anthropic. Het merk, model en bouwjaar worden daarheen gestuurd. Controleer de antwoorden.",
+    "document": "Inbegrepen AI, geleverd door Anthropic. De foto wordt daarheen gestuurd. Controleer wat er is ingevuld.",
+    "partPhoto": "Inbegrepen AI, geleverd door Anthropic. De foto's van dit onderdeel worden daarheen gestuurd. Controleer wat er is ingevuld.",
+    "importMapping": "Inbegrepen AI, geleverd door Anthropic. De kolomnamen en een paar waarden uit elke kolom worden daarheen gestuurd. Controleer het resultaat.",
+    "changedTitle": "AI inbegrepen in uw abonnement",
+    "changed": "AI gebruikt hier nu de AI die in uw abonnement is inbegrepen. Lees wat er wordt verstuurd en probeer het opnieuw."
+  },
+  "limit": {
+    "dailyTitle": "De AI van vandaag is op",
+    "dailyBody": "Om middernacht begint het opnieuw. Koppel uw eigen AI-aanbieder om nu door te gaan.",
+    "pausedTitle": "AI is voorlopig gepauzeerd",
+    "pausedBody": "Koppel uw eigen AI-aanbieder om door te gaan.",
+    "connect": "Aanbieder koppelen",
+    "chatTooBig": "Deze chat heeft meer nodig dan er vandaag nog aan AI over is. Begin een nieuwe chat of koppel uw eigen AI-aanbieder.",
+    "questionTooBig": "Deze vraag heeft meer nodig dan er vandaag nog aan AI over is. Stel een kortere vraag of koppel uw eigen AI-aanbieder.",
+    "chatTooBigPaused": "Deze chat heeft meer nodig dan er voorlopig van de inbegrepen AI over is. Begin een nieuwe chat of koppel uw eigen AI-aanbieder.",
+    "questionTooBigPaused": "Deze vraag heeft meer nodig dan er voorlopig van de inbegrepen AI over is. Stel een kortere vraag of koppel uw eigen AI-aanbieder."
+  }
 }

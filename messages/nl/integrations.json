@@ -21,7 +21,8 @@
     "suggestTitle": "Mist u een dienst die u gebruikt?",
     "suggestDescription": "Vertel ons welke integratie uw werkplaats zou helpen en we bekijken het.",
     "suggest": "Een integratie voorstellen",
-    "suggestSubject": "Integratievoorstel"
+    "suggestSubject": "Integratievoorstel",
+    "aiIncluded": "AI is inbegrepen in uw abonnement, geleverd door Anthropic. Koppelt u uw eigen AI-aanbieder, dan komt die ervoor in de plaats."
   },
   "categories": {
     "calendar": "Agenda",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "De afbeelding was te groot voor de AI-aanbieder.",
     "rateLimited": "De AI-aanbieder beperkt de verzoeken van deze API-sleutel. Probeer het zo meteen opnieuw.",
     "providerDown": "De AI-aanbieder is op dit moment niet beschikbaar. Probeer het zo meteen opnieuw.",
-    "unexpected": "De AI-aanbieder gaf een onverwacht antwoord."
+    "unexpected": "De AI-aanbieder gaf een onverwacht antwoord.",
+    "platformBusy": "De AI is nu bezet. Probeer het zo meteen opnieuw.",
+    "platformTooLarge": "Dit is te lang voor de inbegrepen AI om in één keer te lezen. Stuur minder tegelijk of begin een nieuwe chat."
   }
 }

@@ -11,9 +11,9 @@ import {
   PermissionAction,
   PermissionSubject,
 } from '@/lib/permissions'
-import { getFeatures } from '@/lib/features'
+import { FeatureGatedError, getFeatures } from '@/lib/features'
 import { db } from '@/lib/db'
-import { completionTuning, createClient, getAiConfig } from '@/lib/ai'
+import { aiClient } from '@/lib/ai'
 import { aiErrorDescriber } from '@/lib/ai-error-message'
 import { localeNames, type Locale } from '@/i18n/config'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -24,6 +24,7 @@ import {
   type AskAiStreamEvent,
   CHAT_HISTORY_TURNS,
 } from '@/features/ai/Schema/aiChatSchema'
+import { ASK_AI_ANSWER_TOKENS } from '@/features/ai/constants'
 import {
   type AskAiSubject,
   askAiSystemPrompt,
@@ -33,11 +34,15 @@ import {
 export const maxDuration = 120
 export const dynamic = 'force-dynamic'
 
-/** Longest answer we ask for. Plenty for a summary, short enough to stay cheap. */
-const ANSWER_TOKENS = 1500
+const EARLIER_TURNS_LEFT_OUT =
+  'The earliest messages of this chat were left out for length. If a question depends on them, say that you can no longer see them and ask for what you need.'
 
 function json(status: number, error: string) {
   return NextResponse.json({ error }, { status })
+}
+
+function gatedResponse(err: FeatureGatedError) {
+  return NextResponse.json({ error: err.message, gated: { feature: err.feature } }, { status: 403 })
 }
 
 /**
@@ -64,7 +69,7 @@ export async function POST(request: NextRequest) {
   }
   const parsed = askAiRequestSchema.safeParse(body)
   if (!parsed.success) return json(400, 'Invalid request.')
-  const { subject, chatId, message } = parsed.data
+  const { subject, chatId, message, includedAi } = parsed.data
 
   // The same gate the buttons that open the chat sit behind, checked again
   // here because a URL can be called without a button.
@@ -91,10 +96,11 @@ export async function POST(request: NextRequest) {
       subject: PermissionSubject.WORK_ORDERS,
     })
 
-  let config: Awaited<ReturnType<typeof getAiConfig>>
+  let client: Awaited<ReturnType<typeof aiClient>>
   try {
-    config = await getAiConfig(organizationId)
+    client = await aiClient(organizationId, includedAi === true)
   } catch (err) {
+    if (err instanceof FeatureGatedError) return gatedResponse(err)
     return json(409, err instanceof Error ? err.message : 'AI is not connected.')
   }
 
@@ -160,27 +166,34 @@ export async function POST(request: NextRequest) {
     today: zonedDayKey(new Date(), timeZone),
     languageName: locale === 'en' ? null : (localeNames[locale] ?? locale),
   })
-  const apiMessages: OpenAI.ChatCompletionMessageParam[] = [
-    { role: 'system', content: systemPrompt },
+  // The oldest turns go first when a chat outgrows one request, and the model
+  // is told, so it says so rather than guessing at what it no longer sees.
+  // Fitted again with that note in, which takes room of its own.
+  const chat = (system: string): OpenAI.ChatCompletionMessageParam[] => [
+    { role: 'system', content: system },
     ...history,
     { role: 'user', content: message },
   ]
+  let fitted = client.fit(chat(systemPrompt))
+  if (fitted.dropped > 0) {
+    fitted = client.fit(chat(`${systemPrompt}\n\n${EARLIER_TURNS_LEFT_OUT}`))
+  }
+  const apiMessages = fitted.messages
 
   // Fetched now: the stream below can fail after this request has returned.
   const describeAiError = await aiErrorDescriber()
-  const client = createClient(config)
   let stream: AsyncIterable<OpenAI.ChatCompletionChunk>
   try {
-    stream = await client.chat.completions.create(
-      {
-        model: config.model,
-        messages: apiMessages,
-        stream: true,
-        ...completionTuning(config, ANSWER_TOKENS, 0.4),
-      },
+    stream = await client.stream(
+      { messages: apiMessages, maxTokens: ASK_AI_ANSWER_TOKENS, temperature: 0.4 },
       { signal: request.signal }
     )
   } catch (err) {
+    // The day's share of the included AI is used up: the sheet says so in its
+    // own words, so it is told which limit it was.
+    if (err instanceof FeatureGatedError) {
+      return gatedResponse(err)
+    }
     console.error('[ai] ask-ai stream failed to start:', err)
     return json(502, describeAiError(err))
   }

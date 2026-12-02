@@ -36,6 +36,8 @@ export const askAiRequestSchema = z.object({
   subject: askAiSubjectSchema,
   chatId: z.string().min(1).max(64).nullable(),
   message: z.string().trim().min(1).max(MAX_CHAT_MESSAGE_LENGTH),
+  /** Whether the notice of the AI in the plan was on screen. */
+  includedAi: z.boolean().optional(),
 })
 
 export type AskAiRequest = z.infer<typeof askAiRequestSchema>

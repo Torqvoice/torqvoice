@@ -21,7 +21,8 @@
     "suggestTitle": "Missing a service you use?",
     "suggestDescription": "Tell us which integration would help your workshop and we will look into it.",
     "suggest": "Suggest an integration",
-    "suggestSubject": "Integration suggestion"
+    "suggestSubject": "Integration suggestion",
+    "aiIncluded": "AI is included in your plan, run by Anthropic. Connecting your own AI provider replaces it."
   },
   "categories": {
     "calendar": "Calendar",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "The image was too large for the AI provider.",
     "rateLimited": "The AI provider is rate limiting this API key. Try again in a moment.",
     "providerDown": "The AI provider is unavailable right now. Try again in a moment.",
-    "unexpected": "The AI provider returned an unexpected response."
+    "unexpected": "The AI provider returned an unexpected response.",
+    "platformBusy": "AI is busy right now. Try again in a moment.",
+    "platformTooLarge": "This is too long for the included AI to read at once. Send less at a time, or start a new chat."
   }
 }

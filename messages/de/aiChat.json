@@ -30,5 +30,31 @@
   "suggestion1": "Welche Fahrzeuge sind bald fällig für den Service?",
   "suggestion2": "Zeige mir unbezahlte Rechnungen",
   "suggestion3": "Wie ist der Umsatz diesen Monat?",
-  "suggestion4": "Gib mir eine Werkstattübersicht"
+  "suggestion4": "Gib mir eine Werkstattübersicht",
+  "included": {
+    "askVehicle": "Enthaltene KI, betrieben von Anthropic. Ihre Frage und die Daten dieses Fahrzeugs werden dorthin gesendet. Prüfen Sie die Antworten.",
+    "askVehicleMarine": "Enthaltene KI, betrieben von Anthropic. Ihre Frage und die Daten dieses Boots werden dorthin gesendet. Prüfen Sie die Antworten.",
+    "askCustomer": "Enthaltene KI, betrieben von Anthropic. Ihre Frage und die Daten dieses Kunden werden dorthin gesendet. Prüfen Sie die Antworten.",
+    "serviceDescription": "Enthaltene KI, betrieben von Anthropic. Fahrzeug, Teile und Arbeiten dieses Auftrags werden dorthin gesendet. Prüfen Sie den Text.",
+    "serviceDescriptionMarine": "Enthaltene KI, betrieben von Anthropic. Boot, Teile und Arbeiten dieses Auftrags werden dorthin gesendet. Prüfen Sie den Text.",
+    "historySummary": "Enthaltene KI, betrieben von Anthropic. Dieses Fahrzeug und seine Servicehistorie werden dorthin gesendet. Prüfen Sie die Zusammenfassung.",
+    "historySummaryMarine": "Enthaltene KI, betrieben von Anthropic. Dieses Boot und seine Servicehistorie werden dorthin gesendet. Prüfen Sie die Zusammenfassung.",
+    "commonIssues": "Enthaltene KI, betrieben von Anthropic. Marke, Modell und Baujahr werden dorthin gesendet. Prüfen Sie die Antworten.",
+    "document": "Enthaltene KI, betrieben von Anthropic. Das Foto wird dorthin gesendet. Prüfen Sie die ausgefüllten Felder.",
+    "partPhoto": "Enthaltene KI, betrieben von Anthropic. Die Fotos dieses Teils werden dorthin gesendet. Prüfen Sie die ausgefüllten Felder.",
+    "importMapping": "Enthaltene KI, betrieben von Anthropic. Die Spaltennamen und je einige Werte werden dorthin gesendet. Prüfen Sie das Ergebnis.",
+    "changedTitle": "KI in Ihrem Tarif enthalten",
+    "changed": "Die KI läuft hier jetzt über die in Ihrem Tarif enthaltene KI. Lesen Sie, was gesendet wird, und versuchen Sie es dann noch einmal."
+  },
+  "limit": {
+    "dailyTitle": "Die KI für heute ist aufgebraucht",
+    "dailyBody": "Um Mitternacht geht es weiter. Verbinden Sie Ihren eigenen KI-Anbieter, um sie jetzt weiter zu nutzen.",
+    "pausedTitle": "Die KI ist vorerst pausiert",
+    "pausedBody": "Verbinden Sie Ihren eigenen KI-Anbieter, um sie weiter zu nutzen.",
+    "connect": "Anbieter verbinden",
+    "chatTooBig": "Dieser Chat braucht mehr, als heute noch an KI übrig ist. Beginnen Sie einen neuen Chat oder verbinden Sie Ihren eigenen KI-Anbieter.",
+    "questionTooBig": "Diese Frage braucht mehr, als heute noch an KI übrig ist. Stellen Sie eine kürzere Frage oder verbinden Sie Ihren eigenen KI-Anbieter.",
+    "chatTooBigPaused": "Dieser Chat braucht mehr, als von der enthaltenen KI vorerst übrig ist. Beginnen Sie einen neuen Chat oder verbinden Sie Ihren eigenen KI-Anbieter.",
+    "questionTooBigPaused": "Diese Frage braucht mehr, als von der enthaltenen KI vorerst übrig ist. Stellen Sie eine kürzere Frage oder verbinden Sie Ihren eigenen KI-Anbieter."
+  }
 }

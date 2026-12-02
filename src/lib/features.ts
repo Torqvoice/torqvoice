@@ -198,6 +198,15 @@ function cloudPlan(plan: Plan): PlanFeatures {
 // cron time to sync. 3 days covers Stripe's initial retry window.
 const SUBSCRIPTION_GRACE_MS = 3 * 24 * 60 * 60 * 1000
 
+/** Whether a billing period is over and its grace with it. No end never lapses. */
+export function subscriptionLapsed(
+  currentPeriodEnd: Date | null | undefined,
+  now = new Date()
+): boolean {
+  if (!currentPeriodEnd) return false
+  return now.getTime() > currentPeriodEnd.getTime() + SUBSCRIPTION_GRACE_MS
+}
+
 /**
  * The limits that can be raised for one workshop by hand, from the admin on
  * torqvoice.com (its src/lib/app-billing/workshop-limits.ts writes the same
@@ -252,13 +261,8 @@ export const getFeatures = cache(async (organizationId: string): Promise<PlanFea
 
     // Defense-in-depth: if the billing period has ended and grace has elapsed,
     // treat as expired even if status hasn't been updated yet (missed webhook).
-    if (subscription.currentPeriodEnd) {
-      const graceDeadline = new Date(
-        subscription.currentPeriodEnd.getTime() + SUBSCRIPTION_GRACE_MS
-      )
-      if (new Date() > graceDeadline) {
-        return cloudPlan('free')
-      }
+    if (subscriptionLapsed(subscription.currentPeriodEnd)) {
+      return cloudPlan('free')
     }
 
     const name = subscription.plan.name.toLowerCase()

@@ -21,7 +21,8 @@
     "suggestTitle": "Mangler du en tjeneste du bruker?",
     "suggestDescription": "Fortell oss hvilken integrasjon som ville hjulpet verkstedet ditt, så ser vi på det.",
     "suggest": "Foreslå en integrasjon",
-    "suggestSubject": "Forslag til integrasjon"
+    "suggestSubject": "Forslag til integrasjon",
+    "aiIncluded": "AI er inkludert i planen din, drevet av Anthropic. Kobler du til din egen AI-leverandør, brukes den i stedet."
   },
   "categories": {
     "calendar": "Kalender",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "Bildet var for stort for AI-leverandøren.",
     "rateLimited": "AI-leverandøren begrenser forespørslene fra denne API-nøkkelen. Prøv igjen om litt.",
     "providerDown": "AI-leverandøren er utilgjengelig akkurat nå. Prøv igjen om litt.",
-    "unexpected": "AI-leverandøren ga et uventet svar."
+    "unexpected": "AI-leverandøren ga et uventet svar.",
+    "platformBusy": "AI er opptatt akkurat nå. Prøv igjen om litt.",
+    "platformTooLarge": "Dette er for langt til at den inkluderte AI-en kan lese alt på én gang. Send mindre om gangen, eller start en ny samtale."
   }
 }

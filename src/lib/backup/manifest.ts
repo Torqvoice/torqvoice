@@ -490,6 +490,9 @@ export const EXCLUDED_MODELS: Readonly<Record<string, string>> = {
     "A member's own signature, which belongs to the membership a backup does not carry. What an issued document was signed with is in the backup, as a frozen copy on the document; the member draws a new one after joining again.",
   PlatformMailUsage:
     "Today's count of mail sent through the platform address, for the daily cap; it starts again every day.",
+  PlatformAiUsage:
+    "What the workshop used of the AI in its plan each day, for the daily limit and the platform's own accounts; restoring an old count would let a day be used twice.",
+  PlatformAiMonth: "What every workshop together spent on the platform's AI account in a month.",
   PlatformSmsUsage:
     "Today's count of texts sent through the platform's SMS account, for the daily cap; it starts again every day.",
   PushDevice:

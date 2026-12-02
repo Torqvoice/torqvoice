@@ -21,7 +21,8 @@
     "suggestTitle": "Brakuje usługi, z której korzystasz?",
     "suggestDescription": "Powiedz nam, która integracja pomogłaby Twojemu warsztatowi, a przyjrzymy się jej.",
     "suggest": "Zaproponuj integrację",
-    "suggestSubject": "Propozycja integracji"
+    "suggestSubject": "Propozycja integracji",
+    "aiIncluded": "AI jest w cenie Twojego planu, dostarcza je Anthropic. Po podłączeniu własnego dostawcy AI to on będzie używany."
   },
   "categories": {
     "calendar": "Kalendarz",
@@ -1216,6 +1217,8 @@
     "imageTooLarge": "Obraz był za duży dla dostawcy AI.",
     "rateLimited": "Dostawca AI ogranicza liczbę zapytań z tego klucza API. Spróbuj ponownie za chwilę.",
     "providerDown": "Dostawca AI jest teraz niedostępny. Spróbuj ponownie za chwilę.",
-    "unexpected": "Dostawca AI zwrócił nieoczekiwaną odpowiedź."
+    "unexpected": "Dostawca AI zwrócił nieoczekiwaną odpowiedź.",
+    "platformBusy": "AI jest teraz zajęte. Spróbuj ponownie za chwilę.",
+    "platformTooLarge": "To zbyt długie, aby AI w cenie planu przeczytało wszystko naraz. Wysyłaj mniej na raz lub rozpocznij nowy czat."
   }
 }

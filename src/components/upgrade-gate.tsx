@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { AI_NOTICE_NEEDED_EVENT, PLATFORM_AI_NOTICE } from '@/features/ai/constants'
 import type { GatedFeature } from '@/lib/with-auth'
 
 interface GateState {
@@ -45,7 +46,11 @@ export function handleGated(
   result: { success?: boolean; error?: string; gated?: GatedFeature } | null | undefined
 ): boolean {
   if (!result?.gated) return false
-  track('plan:gate_show', { feature: result.gated.feature })
+  if (result.gated.feature === PLATFORM_AI_NOTICE) {
+    window.dispatchEvent(new Event(AI_NOTICE_NEEDED_EVENT))
+  } else {
+    track('plan:gate_show', { feature: result.gated.feature })
+  }
   useUpgradeGate.getState().open(result.gated)
   return true
 }
@@ -54,18 +59,34 @@ export function handleGated(
 export function UpgradeGateDialog() {
   const t = useTranslations('common.upgrade')
   const ts = useTranslations('common.shared')
+  const tAi = useTranslations('aiChat.limit')
+  const tIncluded = useTranslations('aiChat.included')
   const { isOpen, gate, close } = useUpgradeGate()
+  // The AI in the plan is used up or paused. No plan lifts that, the
+  // workshop's own provider does, so the way on is to connect one.
+  const ai =
+    gate?.feature === 'platformAiDaily'
+      ? 'daily'
+      : gate?.feature === 'platformAiPaused'
+        ? 'paused'
+        : null
 
-  const description =
-    gate?.feature === 'maxCustomers' && gate.limit != null
-      ? t('maxCustomers', { limit: gate.limit })
-      : gate?.feature === 'maxUsers' && gate.limit != null
-        ? t('maxUsers', { limit: gate.limit })
-        : gate?.feature === 'platformMailDaily' && gate.limit != null
-          ? t('maxPlatformMail', { limit: gate.limit })
-          : gate?.feature === 'platformSmsDaily' && gate.limit != null
-            ? t('maxPlatformSms', { limit: gate.limit })
-            : t('generic')
+  // Not a limit: only a screen that had not said which AI is used.
+  const notice = gate?.feature === PLATFORM_AI_NOTICE
+
+  const description = notice
+    ? tIncluded('changed')
+    : ai
+      ? tAi(ai === 'daily' ? 'dailyBody' : 'pausedBody')
+      : gate?.feature === 'maxCustomers' && gate.limit != null
+        ? t('maxCustomers', { limit: gate.limit })
+        : gate?.feature === 'maxUsers' && gate.limit != null
+          ? t('maxUsers', { limit: gate.limit })
+          : gate?.feature === 'platformMailDaily' && gate.limit != null
+            ? t('maxPlatformMail', { limit: gate.limit })
+            : gate?.feature === 'platformSmsDaily' && gate.limit != null
+              ? t('maxPlatformSms', { limit: gate.limit })
+              : t('generic')
 
   return (
     <Dialog open={isOpen} onOpenChange={close}>
@@ -78,7 +99,11 @@ export function UpgradeGateDialog() {
             </div>
             <DialogHeader className="min-w-0 flex-1 gap-0.5 self-center pr-6 text-left sm:text-left">
               <DialogTitle className="text-sm font-semibold tracking-tight">
-                {t('title')}
+                {notice
+                  ? tIncluded('changedTitle')
+                  : ai
+                    ? tAi(ai === 'daily' ? 'dailyTitle' : 'pausedTitle')
+                    : t('title')}
               </DialogTitle>
               <DialogDescription className="text-sm leading-relaxed">
                 {description}
@@ -89,18 +114,24 @@ export function UpgradeGateDialog() {
         </div>
         <DialogFooter className="bg-muted/30 px-5 py-3 sm:justify-between">
           <Button size="sm" variant="outline" onClick={close}>
-            {t('notNow')}
+            {notice ? ts('close') : t('notNow')}
           </Button>
-          <Button
-            size="sm"
-            asChild
-            onClick={() => {
-              track('plan:upgrade_click', { feature: gate?.feature ?? null })
-              close()
-            }}
-          >
-            <Link href="/settings/subscription">{ts('viewPlans')}</Link>
-          </Button>
+          {!notice && (
+            <Button
+              size="sm"
+              asChild
+              onClick={() => {
+                track('plan:upgrade_click', { feature: gate?.feature ?? null })
+                close()
+              }}
+            >
+              {ai ? (
+                <Link href="/settings/integrations?category=ai">{tAi('connect')}</Link>
+              ) : (
+                <Link href="/settings/subscription">{ts('viewPlans')}</Link>
+              )}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

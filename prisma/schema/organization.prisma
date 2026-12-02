@@ -237,3 +237,33 @@ model PlatformSmsUsage {
   @@id([organizationId, day])
   @@map("platform_sms_usage")
 }
+
+/// What a workshop has used of the platform's AI account on one day
+/// (src/lib/platform-ai.ts). Tokens are counted before a request is sent and
+/// corrected to what it really used afterwards, so a crash in between leaves
+/// the estimate counted. Read by the torqvoice.com admin.
+model PlatformAiUsage {
+  organizationId String
+  /// The day on the workshop's own clock, YYYY-MM-DD
+  day            String
+  requests       Int      @default(0)
+  inputTokens    BigInt   @default(0)
+  outputTokens   BigInt   @default(0)
+  /// USD millionths, at the prices in force for each request
+  costMicros     BigInt   @default(0)
+  lastUsedAt     DateTime
+
+  @@id([organizationId, day])
+  @@map("platform_ai_usage")
+}
+
+/// What every workshop together has spent on the platform's AI account in one
+/// month, for the ceiling set in the torqvoice.com admin.
+model PlatformAiMonth {
+  /// The UTC month, YYYY-MM
+  month      String @id
+  /// USD millionths
+  costMicros BigInt @default(0)
+
+  @@map("platform_ai_month")
+}

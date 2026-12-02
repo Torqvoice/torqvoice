@@ -47,7 +47,9 @@ import { isDemoMode } from '@/lib/demo'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { findLookupConnection } from '@/features/integrations/Lib/vehicle-lookup'
 import { faultCodesConnected } from '@/features/fault-codes/Lib/service.server'
-import { isAiConfigured } from '@/features/integrations/Lib/ai'
+import { includedAiForLayout, isAiConfigured } from '@/features/integrations/Lib/ai'
+import { getIncludedAiStatus } from '@/features/ai/Actions/getIncludedAiStatus'
+import { IncludedAiProvider } from '@/features/ai/Components/IncludedAi'
 import { WORKSHOP_CHAT_ENABLED } from '@/features/ai/constants'
 import { getManifest, listManifests } from '@/integrations/registry'
 import { isCloudLinked } from '@/lib/torqvoice-com-link'
@@ -111,6 +113,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     WORKSHOP_CHAT_ENABLED &&
     features.ai &&
     (await isAiConfigured(data.organizationId).catch(() => false))
+
+  // Every place that uses the AI in the plan says what is sent where.
+  const includedAi = await includedAiForLayout(data.organizationId)
 
   // Read here so the first paint already knows, and a hint that was dismissed
   // months ago never flashes up before the client can suppress it.
@@ -550,7 +555,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <CustomerReferenceProvider enabled={data.customerReferenceEnabled}>
       <FleetNumberProvider enabled={data.fleetNumberEnabled}>
         <RecordCustomFieldsProvider value={data.recordCustomFields}>
-          {page}
+          <IncludedAiProvider
+            workshop={data.organizationId}
+            possible={includedAi.possible}
+            included={includedAi.included}
+            status={getIncludedAiStatus}
+          >
+            {page}
+          </IncludedAiProvider>
         </RecordCustomFieldsProvider>
       </FleetNumberProvider>
     </CustomerReferenceProvider>

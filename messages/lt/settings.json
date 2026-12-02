@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Ačiū! Jūsų planas dabar aktyvus.",
     "purchaseActivating": "Mokėjimas gautas. Jūsų planas aktyvuojamas, puslapis netrukus atsinaujins.",
     "accountOnTorqvoice": "Sąskaitos ir kvitai yra torqvoice.com, kur prisijungiate šia paskyra.",
-    "openTorqvoiceAccount": "Atidaryti paskyrą torqvoice.com"
+    "openTorqvoiceAccount": "Atidaryti paskyrą torqvoice.com",
+    "aiIncluded": "DI įtrauktas, rakto nereikia"
   },
   "ai": {
     "title": "DI asistentas",

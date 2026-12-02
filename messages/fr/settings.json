@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Merci ! Votre forfait est maintenant actif.",
     "purchaseActivating": "Paiement reçu. Votre forfait est en cours d'activation, cette page se rafraîchit dans un instant.",
     "accountOnTorqvoice": "Les factures et reçus sont sur torqvoice.com, où vous êtes connecté avec ce compte.",
-    "openTorqvoiceAccount": "Ouvrir votre compte sur torqvoice.com"
+    "openTorqvoiceAccount": "Ouvrir votre compte sur torqvoice.com",
+    "aiIncluded": "IA incluse, aucune clé requise"
   },
   "ai": {
     "title": "Assistant IA",

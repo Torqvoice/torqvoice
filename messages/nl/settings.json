@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Bedankt! Je abonnement is nu actief.",
     "purchaseActivating": "Betaling ontvangen. Je abonnement wordt geactiveerd, deze pagina ververst zo.",
     "accountOnTorqvoice": "Facturen en bonnen staan op torqvoice.com, waar je met dit account bent aangemeld.",
-    "openTorqvoiceAccount": "Je account op torqvoice.com openen"
+    "openTorqvoiceAccount": "Je account op torqvoice.com openen",
+    "aiIncluded": "AI inbegrepen, geen sleutel nodig"
   },
   "ai": {
     "title": "AI-assistent",

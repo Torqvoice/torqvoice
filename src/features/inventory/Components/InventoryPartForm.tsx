@@ -28,6 +28,8 @@ import {
   deleteOrphanedUploads,
 } from '../Actions/inventoryActions'
 import { aiAnalyzePartImage } from '../Actions/aiAnalyzePartImage'
+import { IncludedAiNotice, useAiSurface } from '@/features/ai/Components/IncludedAi'
+import { handleGated } from '@/components/upgrade-gate'
 import { isSupplierUrl, normalizeSupplierUrl } from '../Lib/supplierUrl'
 import {
   Camera,
@@ -337,8 +339,10 @@ export function InventoryPartForm({
     [supplierUrl, gallery]
   )
 
+  const aiSurface = useAiSurface(open && gallery.length > 0)
   const handleAiAnalyze = useCallback(async () => {
     if (gallery.length === 0) return
+    const form = formRef.current
     setAnalyzing(true)
     const toastId = toast.loading(t('form.aiAnalyzing'))
     try {
@@ -373,14 +377,21 @@ export function InventoryPartForm({
             })
         )
       )
-      const result = await aiAnalyzePartImage(dataUris)
+      const result = await aiAnalyzePartImage(dataUris, aiSurface.included)
+      if (handleGated(result)) {
+        toast.dismiss(toastId)
+        return
+      }
       if (!result.success || !result.data) {
         toast.error(result.error || t('form.aiAnalyzeFailed'), { id: toastId })
         return
       }
       const data = result.data
-      const form = formRef.current
-      if (!form) return
+      // Closed, or opened on another part, while the photos were being read.
+      if (!form || formRef.current !== form) {
+        toast.dismiss(toastId)
+        return
+      }
 
       const setIfEmpty = (name: string, value: string | undefined) => {
         if (!value) return
@@ -403,7 +414,7 @@ export function InventoryPartForm({
     } finally {
       setAnalyzing(false)
     }
-  }, [gallery, t])
+  }, [gallery, t, aiSurface.included])
 
   // Switching tracking off on a part that has a count: Save takes it to zero.
   const willEmptyStock = Boolean(part?.trackStock) && !trackStock && part?.quantity !== 0
@@ -727,7 +738,7 @@ export function InventoryPartForm({
                     size="sm"
                     className="mt-1 w-full text-xs"
                     onClick={handleAiAnalyze}
-                    disabled={analyzing}
+                    disabled={analyzing || !aiSurface.ready}
                   >
                     {analyzing ? (
                       <Loader2 className="mr-1 h-3 w-3 animate-spin" />
@@ -736,6 +747,9 @@ export function InventoryPartForm({
                     )}
                     {t('form.aiAnalyze')}
                   </Button>
+                )}
+                {gallery.length > 0 && (
+                  <IncludedAiNotice use="partPhoto" className="mt-1.5 leading-snug" />
                 )}
               </div>
 

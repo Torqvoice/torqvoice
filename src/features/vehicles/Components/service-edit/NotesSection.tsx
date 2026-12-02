@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -19,8 +19,15 @@ import { useModernWorkOrder } from '@/components/work-order-layout-context'
 import { RichTextEditor } from './RichTextEditor'
 import type { InitialData } from './form-types'
 import { aiGenerateServiceNotes } from '@/features/ai/Actions/aiActions'
+import { IncludedAiNotice, useIncludedAi } from '@/features/ai/Components/IncludedAi'
+import { handleGated } from '@/components/upgrade-gate'
 
 const SKIP_AI_DIALOG_KEY = 'torqvoice:skipAiWriteDialog'
+/**
+ * Kept apart for the AI in the plan: whoever skipped the dialog while the
+ * workshop had its own provider has not been told where this one sends things.
+ */
+const SKIP_INCLUDED_AI_DIALOG_KEY = 'torqvoice:skipIncludedAiWriteDialog'
 
 interface NotesSectionProps {
   initialData: InitialData
@@ -57,12 +64,19 @@ export function NotesSection({
 }: NotesSectionProps) {
   const t = useTranslations('service.notes')
   const modern = useModernWorkOrder()
+  const { included, check } = useIncludedAi()
+  const skipKeyOf = (isIncluded: boolean) =>
+    isIncluded ? SKIP_INCLUDED_AI_DIALOG_KEY : SKIP_AI_DIALOG_KEY
   const [noteType, setNoteType] = useState<'public' | 'internal'>('public')
   const [publicNotes, setPublicNotes] = useState(initialData.invoiceNotes || '')
   const [internalNotes, setInternalNotes] = useState(initialData.diagnosticNotes || '')
   const [generating, setGenerating] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [showDialog, setShowDialog] = useState(false)
   const [dontShowAgain, setDontShowAgain] = useState(false)
+
+  const notes = useRef({ public: publicNotes, internal: internalNotes })
+  notes.current = { public: publicNotes, internal: internalNotes }
 
   const adoptedPublic = adopted?.invoiceNotes
   const adoptedInternal = adopted?.diagnosticNotes
@@ -85,16 +99,20 @@ export function NotesSection({
 
   const runAiGenerate = async (
     mode: 'replace' | 'append',
-    target: 'public' | 'internal' = noteType
+    target: 'public' | 'internal' = noteType,
+    isIncluded = included
   ) => {
     if (!serviceRecordId) return
     setGenerating(true)
+    const before = notes.current[target]
     try {
-      const result = await aiGenerateServiceNotes(serviceRecordId)
+      const result = await aiGenerateServiceNotes(serviceRecordId, isIncluded)
       if (result.success && result.data) {
         const html = result.data.replace(/\n/g, '<br>')
-        const currentNotes = target === 'public' ? publicNotes : internalNotes
-        const finalHtml = mode === 'append' ? `${currentNotes}<br><br>${html}` : html
+        // What was typed while the text was being written is kept, above it.
+        const currentNotes = notes.current[target]
+        const typedSince = currentNotes !== before && hasContent(currentNotes)
+        const finalHtml = mode === 'append' || typedSince ? `${currentNotes}<br><br>${html}` : html
 
         if (target === 'public') {
           setPublicNotes(finalHtml)
@@ -104,7 +122,7 @@ export function NotesSection({
           onNotesChange('diagnosticNotes', finalHtml)
         }
         toast.success(t('aiGenerated'))
-      } else {
+      } else if (!handleGated(result)) {
         toast.error(result.error ?? t('aiGenerateFailed'))
       }
     } catch (err) {
@@ -116,13 +134,18 @@ export function NotesSection({
 
   // The overhauled page shows both notes at once, so the button says which
   // one it writes to; the classic page writes to the open tab.
-  const handleAiClick = (target: 'public' | 'internal' = noteType) => {
+  const handleAiClick = async (target: 'public' | 'internal' = noteType) => {
     setNoteType(target)
-    const skipDialog = localStorage.getItem(SKIP_AI_DIALOG_KEY) === 'true'
-    const currentNotes = target === 'public' ? publicNotes : internalNotes
+    // Whose AI it is decides which dialog was skipped, so it is asked first.
+    setChecking(true)
+    const isIncluded = await check()
+    setChecking(false)
+    const skipDialog = localStorage.getItem(skipKeyOf(isIncluded)) === 'true'
+    // As they are now: somebody may have typed while it was asked.
+    const currentNotes = notes.current[target]
 
     if (skipDialog && !hasContent(currentNotes)) {
-      runAiGenerate('replace', target)
+      runAiGenerate('replace', target, isIncluded)
     } else {
       setDontShowAgain(false)
       setShowDialog(true)
@@ -131,7 +154,7 @@ export function NotesSection({
 
   const handleGenerate = (mode: 'replace' | 'append') => {
     if (dontShowAgain) {
-      localStorage.setItem(SKIP_AI_DIALOG_KEY, 'true')
+      localStorage.setItem(skipKeyOf(included), 'true')
     }
     setShowDialog(false)
     runAiGenerate(mode)
@@ -163,6 +186,7 @@ export function NotesSection({
     >
       <ConfirmFrameText className={notesHaveContent ? 'pb-1' : undefined}>
         <p>{t('aiDialogDescription')}</p>
+        <IncludedAiNotice use="serviceDescription" className="mt-2" />
       </ConfirmFrameText>
       {notesHaveContent && (
         <ConfirmConsequenceList lines={[{ text: t('aiOverwriteDescription'), emphasis: true }]} />
@@ -190,7 +214,7 @@ export function NotesSection({
         size="sm"
         className="h-7 gap-1.5 text-xs"
         onClick={() => handleAiClick(target)}
-        disabled={generating}
+        disabled={generating || checking}
       >
         {generating && noteType === target ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -280,7 +304,7 @@ export function NotesSection({
               size="sm"
               className="h-7 gap-1.5 text-xs"
               onClick={() => handleAiClick()}
-              disabled={generating}
+              disabled={generating || checking}
             >
               {generating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -19,6 +19,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { IncludedAiNotice, useAiSurface } from '@/features/ai/Components/IncludedAi'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -129,6 +130,13 @@ export function ImportWizard({
   const [result, setResult] = useState<CommitResult | null>(null)
   const [undone, setUndone] = useState(false)
 
+  const aiSurface = useAiSurface(
+    open && step === 'mapping' && analysis?.aiAvailable === true ? analysis.token : null
+  )
+  // An answer about one file must not be put on the next.
+  const currentToken = useRef<string | null>(null)
+  currentToken.current = analysis?.token ?? null
+
   const reset = useCallback(() => {
     setStep('upload')
     setEntity(initialEntity)
@@ -235,8 +243,11 @@ export function ImportWizard({
   const suggestWithAi = async () => {
     if (!analysis) return
     setBusy(true)
-    const res = await suggestMappingWithAi(analysis.token)
+    const { token } = analysis
+    const res = await suggestMappingWithAi(token, aiSurface.included)
     setBusy(false)
+    if (currentToken.current !== token) return
+    if (handleGated(res)) return
     if (!res.success || !res.data) {
       toast.error(res.error || t('errors.aiFailed'))
       return
@@ -539,7 +550,7 @@ export function ImportWizard({
 
         {/* ── Mapping ────────────────────────────────────────────────────── */}
         {step === 'mapping' && analysis && (
-          <div className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className="flex min-h-0 flex-1 -mx-4 flex-col gap-3 overflow-y-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
                 <span className="font-medium text-foreground">{analysis.fileName}</span>
@@ -555,7 +566,12 @@ export function ImportWizard({
               </div>
               <div className="flex gap-2">
                 {analysis.aiAvailable && (
-                  <Button variant="outline" size="sm" onClick={suggestWithAi} disabled={busy}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={suggestWithAi}
+                    disabled={busy || !aiSurface.ready}
+                  >
                     {busy ? (
                       <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
                     ) : (
@@ -570,7 +586,9 @@ export function ImportWizard({
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-auto rounded-lg border">
+            {analysis.aiAvailable && <IncludedAiNotice use="importMapping" />}
+
+            <div className="min-h-40 flex-1 overflow-auto sm:min-h-0 rounded-lg border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -701,7 +719,7 @@ export function ImportWizard({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="sticky bottom-0 flex items-center justify-between gap-2 bg-background pt-1 sm:static">
               <p className="text-xs text-muted-foreground">{t('mapping.dryRunHint')}</p>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => handleClose(false)}>

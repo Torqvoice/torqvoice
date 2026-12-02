@@ -2108,7 +2108,8 @@
     "purchaseSuccess": "Dziękujemy! Twój plan jest już aktywny.",
     "purchaseActivating": "Płatność otrzymana. Twój plan jest aktywowany, strona odświeży się za chwilę.",
     "accountOnTorqvoice": "Faktury i potwierdzenia znajdziesz na torqvoice.com, gdzie logujesz się tym kontem.",
-    "openTorqvoiceAccount": "Otwórz swoje konto na torqvoice.com"
+    "openTorqvoiceAccount": "Otwórz swoje konto na torqvoice.com",
+    "aiIncluded": "AI w cenie, bez klucza"
   },
   "ai": {
     "title": "Asystent AI",

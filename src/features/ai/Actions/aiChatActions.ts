@@ -1,5 +1,8 @@
 'use server'
 
+import { usesIncludedAi } from '@/features/integrations/Lib/ai'
+import { platformAiLimit } from '@/lib/platform-ai'
+import { ASK_AI_ANSWER_TOKENS } from '../constants'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { db } from '@/lib/db'
@@ -73,5 +76,24 @@ export async function deleteAskAiChat(chatId: string) {
       return true
     },
     { requiredPermissions: READ_CHATS }
+  )
+}
+
+/**
+ * Which limit of the AI in the plan stops the next question, if any, so the
+ * sheet can say so before one is typed. Null for a workshop with its own
+ * provider, which has none.
+ */
+export async function getIncludedAiLimit() {
+  return withAuth(
+    async ({ organizationId }) =>
+      (await usesIncludedAi(organizationId))
+        ? platformAiLimit(organizationId, ASK_AI_ANSWER_TOKENS)
+        : null,
+    {
+      requiredPermissions: [
+        { action: PermissionAction.READ, subject: PermissionSubject.AI_ASSISTANT },
+      ],
+    }
   )
 }

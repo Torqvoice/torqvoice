@@ -30,5 +30,31 @@
   "suggestion1": "Kurioms transporto priemonėms reikia aptarnavimo?",
   "suggestion2": "Parodykite neapmokėtas sąskaitas",
   "suggestion3": "Kokios šio mėnesio pajamos?",
-  "suggestion4": "Pateikite dirbtuvių apžvalgą"
+  "suggestion4": "Pateikite dirbtuvių apžvalgą",
+  "included": {
+    "askVehicle": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiamas jūsų klausimas ir šio automobilio duomenys. Patikrinkite atsakymus.",
+    "askVehicleMarine": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiamas jūsų klausimas ir šio laivo duomenys. Patikrinkite atsakymus.",
+    "askCustomer": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiamas jūsų klausimas ir šio kliento duomenys. Patikrinkite atsakymus.",
+    "serviceDescription": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami šio užsakymo automobilio, dalių ir darbų duomenys. Patikrinkite tekstą.",
+    "serviceDescriptionMarine": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami šio užsakymo laivo, dalių ir darbų duomenys. Patikrinkite tekstą.",
+    "historySummary": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami šio automobilio duomenys ir serviso istorija. Patikrinkite santrauką.",
+    "historySummaryMarine": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami šio laivo duomenys ir serviso istorija. Patikrinkite santrauką.",
+    "commonIssues": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiama markė, modelis ir metai. Patikrinkite atsakymus.",
+    "document": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiama nuotrauka. Patikrinkite, kas užpildyta.",
+    "partPhoto": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiamos šios dalies nuotraukos. Patikrinkite, kas užpildyta.",
+    "importMapping": "Į planą įtrauktas DI, teikiamas „Anthropic“. Jai siunčiami stulpelių pavadinimai ir po kelias reikšmes iš jų. Patikrinkite rezultatą.",
+    "changedTitle": "DI įtrauktas į jūsų planą",
+    "changed": "Čia dabar naudojamas į jūsų planą įtrauktas DI. Perskaitykite, kas siunčiama, ir bandykite dar kartą."
+  },
+  "limit": {
+    "dailyTitle": "Šiandienos DI išnaudotas",
+    "dailyBody": "Vėl veiks nuo vidurnakčio. Prijunkite savo DI paslaugų teikėją, kad galėtumėte tęsti dabar.",
+    "pausedTitle": "DI laikinai pristabdytas",
+    "pausedBody": "Prijunkite savo DI paslaugų teikėją, kad galėtumėte tęsti.",
+    "connect": "Prijungti teikėją",
+    "chatTooBig": "Šiam pokalbiui reikia daugiau, nei liko šiandienos DI. Pradėkite naują pokalbį arba prijunkite savo DI paslaugų teikėją.",
+    "questionTooBig": "Šiam klausimui reikia daugiau, nei liko šiandienos DI. Užduokite trumpesnį klausimą arba prijunkite savo DI paslaugų teikėją.",
+    "chatTooBigPaused": "Šiam pokalbiui reikia daugiau, nei šiuo metu liko į planą įtraukto DI. Pradėkite naują pokalbį arba prijunkite savo DI paslaugų teikėją.",
+    "questionTooBigPaused": "Šiam klausimui reikia daugiau, nei šiuo metu liko į planą įtraukto DI. Užduokite trumpesnį klausimą arba prijunkite savo DI paslaugų teikėją."
+  }
 }

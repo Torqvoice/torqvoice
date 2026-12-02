@@ -30,5 +30,31 @@
   "suggestion1": "Quali veicoli sono in scadenza per il tagliando?",
   "suggestion2": "Mostrami le fatture non pagate",
   "suggestion3": "Qual è il fatturato di questo mese?",
-  "suggestion4": "Dammi una panoramica dell'officina"
+  "suggestion4": "Dammi una panoramica dell'officina",
+  "included": {
+    "askVehicle": "IA inclusa, fornita da Anthropic. La domanda e i dati di questo veicolo vengono inviati ad Anthropic. Controllare le risposte.",
+    "askVehicleMarine": "IA inclusa, fornita da Anthropic. La domanda e i dati di questa imbarcazione vengono inviati ad Anthropic. Controllare le risposte.",
+    "askCustomer": "IA inclusa, fornita da Anthropic. La domanda e i dati di questo cliente vengono inviati ad Anthropic. Controllare le risposte.",
+    "serviceDescription": "IA inclusa, fornita da Anthropic. Il veicolo, i ricambi e la manodopera di questo lavoro vengono inviati ad Anthropic. Controllare il testo.",
+    "serviceDescriptionMarine": "IA inclusa, fornita da Anthropic. L'imbarcazione, i ricambi e la manodopera di questo lavoro vengono inviati ad Anthropic. Controllare il testo.",
+    "historySummary": "IA inclusa, fornita da Anthropic. Questo veicolo e il suo storico interventi vengono inviati ad Anthropic. Controllare il riepilogo.",
+    "historySummaryMarine": "IA inclusa, fornita da Anthropic. Questa imbarcazione e il suo storico interventi vengono inviati ad Anthropic. Controllare il riepilogo.",
+    "commonIssues": "IA inclusa, fornita da Anthropic. Marca, modello e anno vengono inviati ad Anthropic. Controllare le risposte.",
+    "document": "IA inclusa, fornita da Anthropic. La foto viene inviata ad Anthropic. Controllare i campi compilati.",
+    "partPhoto": "IA inclusa, fornita da Anthropic. Le foto di questo ricambio vengono inviate ad Anthropic. Controllare i campi compilati.",
+    "importMapping": "IA inclusa, fornita da Anthropic. I nomi delle colonne e alcuni valori di ciascuna vengono inviati ad Anthropic. Controllare il risultato.",
+    "changedTitle": "IA inclusa nel piano",
+    "changed": "Qui ora viene usata l'IA inclusa nel piano. Leggere che cosa viene inviato, poi riprovare."
+  },
+  "limit": {
+    "dailyTitle": "L'IA di oggi è esaurita",
+    "dailyBody": "Riprende a mezzanotte. Collegare il proprio fornitore di IA per continuare subito.",
+    "pausedTitle": "L'IA è in pausa per ora",
+    "pausedBody": "Collegare il proprio fornitore di IA per continuare.",
+    "connect": "Collega un fornitore",
+    "chatTooBig": "Questa chat richiede più IA di quanta ne resti per oggi. Iniziare una nuova chat o collegare il proprio fornitore di IA.",
+    "questionTooBig": "Questa domanda richiede più IA di quanta ne resti per oggi. Fare una domanda più breve o collegare il proprio fornitore di IA.",
+    "chatTooBigPaused": "Questa chat richiede più IA inclusa di quanta ne resti per ora. Iniziare una nuova chat o collegare il proprio fornitore di IA.",
+    "questionTooBigPaused": "Questa domanda richiede più IA inclusa di quanta ne resti per ora. Fare una domanda più breve o collegare il proprio fornitore di IA."
+  }
 }

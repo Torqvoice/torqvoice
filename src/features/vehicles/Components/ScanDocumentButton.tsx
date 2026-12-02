@@ -13,6 +13,7 @@ import {
   type VehicleDocumentScan,
   type VehicleScanAvailability,
 } from '../Actions/aiAnalyzeVehicleDocument'
+import { IncludedAiNotice, useAiSurface } from '@/features/ai/Components/IncludedAi'
 import { documentToDataUri } from '../Lib/documentImage'
 import { cn } from '@/lib/utils'
 
@@ -42,8 +43,16 @@ export function ScanDocumentButton({
   /** null while the availability check is still in flight. */
   const [availability, setAvailability] = useState<VehicleScanAvailability | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const reasonId = useId()
   const available = availability ? availability.available : null
+  const { included, ready } = useAiSurface(available === true)
 
   // Scanning needs an AI provider configured for the organization. Checked
   // here rather than passed in, so no call site has to thread it down.
@@ -72,7 +81,16 @@ export function ScanDocumentButton({
       const toastId = toast.loading(t('scanningDocument'))
       try {
         const dataUri = await documentToDataUri(file)
-        const result = await aiAnalyzeVehicleDocument(dataUri)
+        const result = await aiAnalyzeVehicleDocument(dataUri, included)
+        // The form was closed meanwhile; the next one is about another vehicle.
+        if (!mounted.current) {
+          toast.dismiss(toastId)
+          return
+        }
+        if (handleGated(result)) {
+          toast.dismiss(toastId)
+          return
+        }
         if (!result.success || !result.data) {
           toast.error(result.error || t('scanFailed'), { id: toastId })
           return
@@ -85,7 +103,7 @@ export function ScanDocumentButton({
         setScanning(false)
       }
     },
-    [onScanned, t]
+    [onScanned, t, included]
   )
 
   return (
@@ -99,7 +117,7 @@ export function ScanDocumentButton({
         variant="outline"
         className={stacked ? 'w-full' : 'w-full sm:w-auto'}
         onClick={() => inputRef.current?.click()}
-        disabled={scanning || !available}
+        disabled={scanning || !available || !ready}
         aria-describedby={available === false ? reasonId : undefined}
       >
         {scanning ? (
@@ -120,12 +138,17 @@ export function ScanDocumentButton({
           <ScanUnavailableReason availability={availability} />
         </p>
       ) : (
-        showHint && (
-          <p
-            className={cn('text-xs text-muted-foreground', stacked ? 'leading-snug' : 'sm:flex-1')}
-          >
-            {t('scanDocumentHint')}
-          </p>
+        (showHint || included) && (
+          <div className={cn('space-y-1', !stacked && 'sm:flex-1')}>
+            {showHint && (
+              <p className={cn('text-xs text-muted-foreground', stacked && 'leading-snug')}>
+                {t('scanDocumentHint')}
+              </p>
+            )}
+            {available && (
+              <IncludedAiNotice use="document" className={stacked ? 'leading-snug' : ''} />
+            )}
+          </div>
         )
       )}
       <input

@@ -28,6 +28,7 @@ import {
   X,
   Zap,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react'
 import {
   cancelSubscription,
@@ -54,6 +55,8 @@ type Props = {
   features: PlanFeatures
   /** Today's prices from torqvoice.com, or null when it could not be asked. */
   prices: BillingPriceList | null
+  /** Whether a paid Enterprise plan comes with AI right now. */
+  aiIncluded: boolean
 }
 
 export function SubscriptionSettings({
@@ -71,6 +74,7 @@ export function SubscriptionSettings({
   usage,
   features,
   prices,
+  aiIncluded,
 }: Props) {
   const t = useTranslations('settings')
   const locale = useLocale()
@@ -376,7 +380,18 @@ export function SubscriptionSettings({
     { label: t('subscription.featureCustomerPortal'), on: features.customerPortal },
     { label: t('subscription.featureCustomTemplates'), on: features.customTemplates },
     { label: t('subscription.featureBrandingRemoved'), on: features.brandingRemoved },
+    // Paid for, not tried: a demo of Enterprise has no AI of its own.
+    ...(aiIncluded && plan === 'enterprise' && status === 'active'
+      ? [{ label: t('subscription.aiIncluded'), on: true }]
+      : []),
   ].sort((a, b) => Number(b.on) - Number(a.on))
+
+  const aiIncludedLine = (
+    <p className="flex items-center gap-1.5 text-sm font-medium">
+      <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+      {t('subscription.aiIncluded')}
+    </p>
+  )
 
   return (
     <div className="space-y-6">
@@ -561,6 +576,7 @@ export function SubscriptionSettings({
                       {line}
                     </p>
                   )}
+                  {offer === 'enterprise' && aiIncluded && aiIncludedLine}
                   {ends && <p className="text-xs text-muted-foreground">{ends}</p>}
                   <Button
                     variant={offer === 'pro' ? 'default' : 'outline'}
@@ -695,6 +711,7 @@ export function SubscriptionSettings({
           title={t('subscription.upgradeTitle')}
           description={t('subscription.upgradeToEnterpriseDescription')}
         >
+          {aiIncluded && <div className="mb-3">{aiIncludedLine}</div>}
           <Button
             variant="outline"
             size="sm"

@@ -1129,6 +1129,16 @@ export const TENANCY_SCHEMA: SchemaGraph = {
     foreignKeys: {},
     ownerPaths: [],
   },
+  PlatformAiUsage: {
+    organizationId: true,
+    foreignKeys: {},
+    ownerPaths: [],
+  },
+  PlatformAiMonth: {
+    organizationId: false,
+    foreignKeys: {},
+    ownerPaths: [],
+  },
   Quote: {
     organizationId: true,
     foreignKeys: {

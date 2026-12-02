@@ -32,7 +32,7 @@ import {
   findRuleDesign,
 } from '@/features/invoice-designer/Lib/designRules.server'
 import { getFeatures } from '@/lib/features'
-import { configuredAiProvider } from '@/features/integrations/Lib/ai'
+import { isAiConfigured } from '@/features/integrations/Lib/ai'
 import { configuredDictation } from '@/features/integrations/Lib/speech'
 import { getTireHotelSettings } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { getStatusReportsForService } from '@/features/status-reports/Actions/getStatusReportsForService'
@@ -217,7 +217,7 @@ export async function ServiceRecordPage({
   // Whether the header's "Unpaid" opens the payment form.
   const canTakePayment = await canTakePayments(authContext)
 
-  const [currentUser, features, aiProvider, dictation, tireHotel] = await Promise.all([
+  const [currentUser, features, aiConfigured, dictation, tireHotel] = await Promise.all([
     session?.user?.id
       ? db.user.findUnique({
           where: { id: session.user.id },
@@ -226,8 +226,9 @@ export async function ServiceRecordPage({
       : Promise.resolve(null),
     orgId ? getFeatures(orgId) : Promise.resolve(null),
     // An AI vendor connected in the catalog, or the settings a workshop saved
-    // before AI moved there. Nothing is adopted from a page render.
-    orgId ? configuredAiProvider(orgId).catch(() => null) : Promise.resolve(null),
+    // before AI moved there, or the AI included in its plan. Nothing is
+    // adopted from a page render.
+    orgId ? isAiConfigured(orgId).catch(() => false) : Promise.resolve(false),
     // Whether dictation has a speech model to go to, and who picks the engine.
     orgId
       ? configuredDictation(orgId).catch(() => ({ available: false, mode: 'choice' as const }))
@@ -264,7 +265,7 @@ export async function ServiceRecordPage({
     null
   const designFollowsRule = ruleDesign?.autoRule ?? null
   const designPinnedAt = rendersFromIssue(record) ? (record.issuedAt?.toISOString() ?? null) : null
-  const aiEnabled = features?.ai === true && aiProvider !== null
+  const aiEnabled = features?.ai === true && aiConfigured
   // Dictation is better through a speech model, when the workshop has one:
   // its Speech to text connection, or a chat provider that can transcribe.
   // The browser's own recognition otherwise.

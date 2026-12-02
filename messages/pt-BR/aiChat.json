@@ -30,5 +30,31 @@
   "suggestion1": "Quais veículos precisam de serviço em breve?",
   "suggestion2": "Mostre-me faturas não pagas",
   "suggestion3": "Qual é a receita deste mês?",
-  "suggestion4": "Me dê uma visão geral da oficina"
+  "suggestion4": "Me dê uma visão geral da oficina",
+  "included": {
+    "askVehicle": "IA incluída, fornecida pela Anthropic. Sua pergunta e os dados deste veículo são enviados para lá. Confira as respostas.",
+    "askVehicleMarine": "IA incluída, fornecida pela Anthropic. Sua pergunta e os dados desta embarcação são enviados para lá. Confira as respostas.",
+    "askCustomer": "IA incluída, fornecida pela Anthropic. Sua pergunta e os dados deste cliente são enviados para lá. Confira as respostas.",
+    "serviceDescription": "IA incluída, fornecida pela Anthropic. O veículo, as peças e a mão de obra deste serviço são enviados para lá. Confira o texto.",
+    "serviceDescriptionMarine": "IA incluída, fornecida pela Anthropic. A embarcação, as peças e a mão de obra deste serviço são enviadas para lá. Confira o texto.",
+    "historySummary": "IA incluída, fornecida pela Anthropic. Os dados deste veículo e o histórico de serviços são enviados para lá. Confira o resumo.",
+    "historySummaryMarine": "IA incluída, fornecida pela Anthropic. Os dados desta embarcação e o histórico de serviços são enviados para lá. Confira o resumo.",
+    "commonIssues": "IA incluída, fornecida pela Anthropic. A marca, o modelo e o ano são enviados para lá. Confira as respostas.",
+    "document": "IA incluída, fornecida pela Anthropic. A foto é enviada para lá. Confira o que foi preenchido.",
+    "partPhoto": "IA incluída, fornecida pela Anthropic. As fotos desta peça são enviadas para lá. Confira o que foi preenchido.",
+    "importMapping": "IA incluída, fornecida pela Anthropic. Os nomes das colunas e alguns valores de cada uma são enviados para lá. Confira o resultado.",
+    "changedTitle": "IA incluída no seu plano",
+    "changed": "A IA aqui agora usa a IA incluída no seu plano. Leia o que é enviado e tente novamente."
+  },
+  "limit": {
+    "dailyTitle": "A IA de hoje acabou",
+    "dailyBody": "Ela volta à meia-noite. Conecte seu próprio provedor de IA para continuar agora.",
+    "pausedTitle": "A IA está pausada por enquanto",
+    "pausedBody": "Conecte seu próprio provedor de IA para continuar.",
+    "connect": "Conectar um provedor",
+    "chatTooBig": "Esta conversa precisa de mais do que resta da IA de hoje. Comece uma nova conversa ou conecte seu próprio provedor de IA.",
+    "questionTooBig": "Esta pergunta precisa de mais do que resta da IA de hoje. Faça uma pergunta mais curta ou conecte seu próprio provedor de IA.",
+    "chatTooBigPaused": "Esta conversa precisa de mais do que resta da IA incluída por enquanto. Comece uma nova conversa ou conecte seu próprio provedor de IA.",
+    "questionTooBigPaused": "Esta pergunta precisa de mais do que resta da IA incluída por enquanto. Faça uma pergunta mais curta ou conecte seu próprio provedor de IA."
+  }
 }
