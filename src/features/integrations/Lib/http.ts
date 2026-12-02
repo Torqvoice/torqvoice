@@ -87,8 +87,8 @@ export function createConnectorHttp(input: {
   credentials: Record<string, unknown>
   auth: HttpAuth
   log: (level: LogLevel, message: string, details?: Record<string, unknown>) => Promise<void>
-  /** The connector's say on whether a 429 or 5xx is worth retrying; see ConnectorServer.shouldRetry. */
-  shouldRetry?: (status: number, body: string) => boolean
+  /** The connector's say on whether a 429, 5xx or lost answer is worth retrying; see ConnectorServer.shouldRetry. */
+  shouldRetry?: (status: number, body: string, method: string) => boolean
 }): ConnectorHttp {
   let credentials = input.credentials
 
@@ -128,6 +128,9 @@ export function createConnectorHttp(input: {
         res = await fetch(url, { ...init, headers })
       } catch (err) {
         if (attempt === MAX_RETRIES) throw err
+        // No answer at all: the vendor may have done it. A connector whose
+        // writes must not happen twice says so here, with status 0.
+        if (input.shouldRetry && !input.shouldRetry(0, '', init?.method ?? 'GET')) throw err
         await sleep(retryDelayMs(attempt, null))
         continue
       }
@@ -143,7 +146,8 @@ export function createConnectorHttp(input: {
           .clone()
           .text()
           .catch(() => '')
-        if (input.shouldRetry && !input.shouldRetry(res.status, said)) return res
+        if (input.shouldRetry && !input.shouldRetry(res.status, said, init?.method ?? 'GET'))
+          return res
         await input.log('warn', `Retrying ${res.status} from ${new URL(url).host}`, {
           status: res.status,
           attempt: attempt + 1,

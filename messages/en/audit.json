@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Re-applied Invoice Design",
     "invoice_reapplyDesign": "Re-applied Invoice Design",
     "invoice_reissue": "Updated Sent Invoice to Today's Details",
+    "invoice_einvoice_send": "Sent Invoice as E-invoice",
     "inspection_reminders_sent": "Sent inspection reminders",
     "inspection_reminders_send": "Sent inspection reminders",
     "service_videoCall_send": "Sent video call link",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "Made {name} ({email}) a super admin",
     "platform_revokeSuperAdmin": "Removed super admin from {name} ({email})",
     "service_cancel": "Cancelled invoice {ref}",
-    "service_cancelRefund": "Cancelled invoice {ref} and recorded a refund of {amount}"
+    "service_cancelRefund": "Cancelled invoice {ref} and recorded a refund of {amount}",
+    "einvoice_send": "Sent the invoice as an e-invoice",
+    "einvoice_resend": "Sent an e-invoice again"
   }
 }

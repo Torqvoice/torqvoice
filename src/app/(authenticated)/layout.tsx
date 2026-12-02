@@ -34,6 +34,7 @@ import { ServiceTypeProvider } from '@/components/service-type-context'
 import { TypeKeyProvider } from '@/components/type-key-context'
 import { CustomerReferenceProvider } from '@/components/customer-reference-context'
 import { FleetNumberProvider } from '@/components/fleet-number-context'
+import { EInvoicingProvider } from '@/components/einvoicing-context'
 import { RecordCustomFieldsProvider } from '@/components/record-custom-fields-context'
 import { EngineSizeUnitProvider } from '@/components/engine-size-context'
 import { LicenseExpiryProvider } from '@/components/license-expiry-context'
@@ -554,16 +555,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <CustomerReferenceProvider enabled={data.customerReferenceEnabled}>
       <FleetNumberProvider enabled={data.fleetNumberEnabled}>
-        <RecordCustomFieldsProvider value={data.recordCustomFields}>
-          <IncludedAiProvider
-            workshop={data.organizationId}
-            possible={includedAi.possible}
-            included={includedAi.included}
-            status={getIncludedAiStatus}
-          >
-            {page}
-          </IncludedAiProvider>
-        </RecordCustomFieldsProvider>
+        <EInvoicingProvider enabled={data.eInvoicingEnabled}>
+          <RecordCustomFieldsProvider value={data.recordCustomFields}>
+            <IncludedAiProvider
+              workshop={data.organizationId}
+              possible={includedAi.possible}
+              included={includedAi.included}
+              status={getIncludedAiStatus}
+            >
+              {page}
+            </IncludedAiProvider>
+          </RecordCustomFieldsProvider>
+        </EInvoicingProvider>
       </FleetNumberProvider>
     </CustomerReferenceProvider>
   )

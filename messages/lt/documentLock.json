@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Ši sąskaita užrakinta, nes ji jau išsiųsta",
-      "paid": "Ši sąskaita užrakinta, nes ji jau apmokėta"
+      "paid": "Ši sąskaita užrakinta, nes ji jau apmokėta",
+      "einvoiced": "Ši sąskaita užrakinta, nes pirkėjui išsiųsta kaip e. sąskaita faktūra"
     },
     "quote": {
       "sent": "Šis pasiūlymas užrakintas, nes jis jau išsiųstas",
@@ -12,6 +13,7 @@
   "lockedBody": "Dalių, darbų, kainų, nuolaidos, mokesčių, numerio ir datos nebegalima keisti. Mokėjimai, būsenos keitimai, siuntimas ir priedai vis dar veikia.",
   "lockedAdminHint": "Kaip savininkas ar administratorius galite atrakinti dokumentą, jei tikrai reikia ką nors pataisyti. Atrakinimas įrašomas į audito žurnalą.",
   "lockedMemberHint": "Jei reikia ką nors pataisyti, paprašykite savininko ar administratoriaus atrakinti dokumentą.",
+  "lockedEInvoiceHint": "Norėdami ją pakeisti, atšaukite sąskaitą: pirkėjui tuo pačiu būdu išsiunčiama kreditinė sąskaita. Tada išrašykite sąskaitą už darbą iš naujo.",
   "unlock": "Atrakinti redagavimui",
   "relock": "Vėl užrakinti",
   "unlockConfirmTitle": "Atrakinti šį dokumentą?",

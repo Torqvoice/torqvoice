@@ -43,6 +43,10 @@
         "title": "Vergi",
         "description": "Vergi oranı ve varsayılanlar"
       },
+      "einvoicing": {
+        "title": "E-fatura",
+        "description": "Peppol ve EHF e-faturaları"
+      },
       "warranty": {
         "title": "Garanti",
         "description": "Tekliflerde ve faturalarda varsayılan garanti"

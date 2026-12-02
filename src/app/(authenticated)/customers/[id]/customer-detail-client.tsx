@@ -70,6 +70,7 @@ import { SmsConversation } from '@/features/sms/Components/SmsConversation'
 import { WhatsappConversation } from '@/features/whatsapp/Components/WhatsappConversation'
 import { TelegramConversation } from '@/features/telegram/Components/TelegramConversation'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { EInvoiceCustomerBadge } from '@/features/einvoice/Components/EInvoiceCustomerBadge'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 import {
   updateServiceRequest,
@@ -146,6 +147,7 @@ interface CustomerDetail {
   address: string | null
   company: string | null
   taxId: string | null
+  countryCode?: string | null
   taxExempt: boolean
   poRequired?: boolean
   notes: string | null
@@ -424,6 +426,11 @@ export function CustomerDetailClient({
                     <span>{customer.taxId}</span>
                   </div>
                 )}
+                <EInvoiceCustomerBadge
+                  customerId={customer.id}
+                  taxId={customer.taxId}
+                  countryCode={customer.countryCode}
+                />
                 {customer.taxExempt && (
                   <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                     {t('taxExemptBadge')}

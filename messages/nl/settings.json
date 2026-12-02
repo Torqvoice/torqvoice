@@ -43,6 +43,10 @@
         "title": "Belasting",
         "description": "Belastingtarief en standaardwaarden"
       },
+      "einvoicing": {
+        "title": "E-facturatie",
+        "description": "E-facturen via Peppol en EHF"
+      },
       "warranty": {
         "title": "Garantie",
         "description": "Standaardgarantie op offertes en facturen"

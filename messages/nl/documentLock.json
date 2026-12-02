@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Deze factuur is vergrendeld omdat ze is verzonden",
-      "paid": "Deze factuur is vergrendeld omdat ze is betaald"
+      "paid": "Deze factuur is vergrendeld omdat ze is betaald",
+      "einvoiced": "Deze factuur is vergrendeld omdat hij als e-factuur naar de koper is gegaan"
     },
     "quote": {
       "sent": "Deze offerte is vergrendeld omdat ze is verzonden",
@@ -12,6 +13,7 @@
   "lockedBody": "Onderdelen, arbeid, prijzen, korting, btw, nummer en datum kunnen niet meer worden gewijzigd. Betalingen, statuswijzigingen, versturen en bijlagen werken nog gewoon.",
   "lockedAdminHint": "Als eigenaar of beheerder kunt u het ontgrendelen als er echt iets gecorrigeerd moet worden. Het ontgrendelen wordt vastgelegd in het activiteitenlog.",
   "lockedMemberHint": "Vraag een eigenaar of beheerder om het te ontgrendelen als er iets gecorrigeerd moet worden.",
+  "lockedEInvoiceHint": "Om hem te wijzigen, annuleert u de factuur: er gaat op dezelfde manier een creditnota naar de koper. Factureer het werk daarna opnieuw.",
   "unlock": "Ontgrendelen om te bewerken",
   "relock": "Opnieuw vergrendelen",
   "unlockConfirmTitle": "Dit document ontgrendelen?",

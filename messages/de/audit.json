@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Rechnungsdesign erneut angewendet",
     "invoice_reapplyDesign": "Rechnungsdesign erneut angewendet",
     "invoice_reissue": "Gesendete Rechnung auf aktuelle Angaben aktualisiert",
+    "invoice_einvoice_send": "Rechnung als E-Rechnung gesendet",
     "inspection_reminders_sent": "HU-Erinnerungen gesendet",
     "inspection_reminders_send": "HU-Erinnerungen gesendet",
     "service_videoCall_send": "Link zum Videoanruf gesendet",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "{name} ({email}) zum Super-Admin gemacht",
     "platform_revokeSuperAdmin": "{name} ({email}) den Super-Admin entzogen",
     "service_cancel": "Rechnung {ref} storniert",
-    "service_cancelRefund": "Rechnung {ref} storniert und eine Erstattung von {amount} erfasst"
+    "service_cancelRefund": "Rechnung {ref} storniert und eine Erstattung von {amount} erfasst",
+    "einvoice_send": "Rechnung als E-Rechnung gesendet",
+    "einvoice_resend": "E-Rechnung erneut gesendet"
   }
 }

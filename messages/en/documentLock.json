@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "This invoice is locked because it has been sent",
-      "paid": "This invoice is locked because it has been paid"
+      "paid": "This invoice is locked because it has been paid",
+      "einvoiced": "This invoice is locked because it went to the buyer as an e-invoice"
     },
     "quote": {
       "sent": "This quote is locked because it has been sent",
@@ -12,6 +13,7 @@
   "lockedBody": "Its parts, labor, prices, discount, tax, number and date can no longer be changed. Payments, status changes, sending and attachments all still work.",
   "lockedAdminHint": "As an owner or admin you can unlock it if something genuinely needs correcting. The unlock is recorded in the audit log.",
   "lockedMemberHint": "Ask an owner or admin to unlock it if something needs correcting.",
+  "lockedEInvoiceHint": "To change it, cancel the invoice: a credit note goes to the buyer the same way. Then invoice the work again.",
   "unlock": "Unlock for editing",
   "relock": "Lock again",
   "unlockConfirmTitle": "Unlock this document?",

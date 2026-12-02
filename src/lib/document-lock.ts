@@ -41,7 +41,7 @@ export interface DocumentLockSettings {
  * carried rather than a bare boolean so the screen and the error message can
  * say which rule applied, instead of "you cannot edit this".
  */
-export type LockReason = 'sent' | 'paid' | 'accepted'
+export type LockReason = 'sent' | 'paid' | 'accepted' | 'einvoiced'
 
 export interface LockState {
   locked: boolean
@@ -238,7 +238,11 @@ export function quoteLockState(quote: LockableQuote, settings: DocumentLockSetti
  */
 export class DocumentLockedError extends Error {
   constructor(readonly reason: LockReason) {
-    super(`This document is locked because it has been ${reason}.`)
+    super(
+      reason === 'einvoiced'
+        ? 'This invoice went to the buyer as an e-invoice and is in their books. Cancel it to send a credit note, then invoice the work again.'
+        : `This document is locked because it has been ${reason}.`
+    )
     this.name = 'DocumentLockedError'
   }
 }

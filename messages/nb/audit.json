@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Brukte fakturadesign på nytt",
     "invoice_reapplyDesign": "Brukte fakturadesign på nytt",
     "invoice_reissue": "Oppdaterte sendt faktura til dagens opplysninger",
+    "invoice_einvoice_send": "Sendte faktura som e-faktura",
     "inspection_reminders_sent": "Sendte påminnelser om EU-kontroll",
     "inspection_reminders_send": "Sendte påminnelser om EU-kontroll",
     "service_videoCall_send": "Sendte lenke til videosamtale",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "Gjorde {name} ({email}) til superadmin",
     "platform_revokeSuperAdmin": "Fjernet superadmin fra {name} ({email})",
     "service_cancel": "Kansellerte faktura {ref}",
-    "service_cancelRefund": "Kansellerte faktura {ref} og registrerte en refusjon på {amount}"
+    "service_cancelRefund": "Kansellerte faktura {ref} og registrerte en refusjon på {amount}",
+    "einvoice_send": "Sendte fakturaen som e-faktura",
+    "einvoice_resend": "Sendte en e-faktura på nytt"
   }
 }

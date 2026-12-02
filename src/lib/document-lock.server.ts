@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { OUT_STATUSES } from '@/features/einvoice/Lib/status'
 import { cache } from 'react'
 import { db } from './db'
 import {
@@ -65,11 +66,26 @@ async function loadInvoiceLock(
         cost: true,
         editUnlockedAt: true,
         payments: { select: { amount: true } },
+        // An invoice that went out as an e-invoice is in the buyer's books as
+        // it was sent; only a credit note can change it there (bokføringsforskriften
+        // § 5-2-7), so what it owes is locked whatever the lock setting says,
+        // and no unlock reopens it.
+        eInvoices: {
+          where: { kind: 'invoice', status: { in: OUT_STATUSES } },
+          select: { id: true },
+          take: 1,
+        },
       },
     }),
     getDocumentLockSettings(organizationId),
   ])
   if (!record) return { state: { locked: false, reason: null, unlockedAt: null }, cancelled: false }
+  if ((record.eInvoices?.length ?? 0) > 0) {
+    return {
+      state: { locked: true, reason: 'einvoiced', unlockedAt: null },
+      cancelled: isCancelled(record.status),
+    }
+  }
   return { state: invoiceLockState(record, settings), cancelled: isCancelled(record.status) }
 }
 

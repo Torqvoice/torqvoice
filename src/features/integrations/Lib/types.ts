@@ -994,6 +994,35 @@ export type FaultCodeFixRefusal = 'paused' | 'photo' | 'too_large' | 'invalid'
  */
 export class FaultCodesUnavailable extends Error {}
 
+/** One e-invoice document for an access point to deliver over Peppol. */
+export interface EInvoiceSendRequest {
+  /** The UBL document, Peppol BIS Billing 3.0. */
+  xml: string
+  kind: 'invoice' | 'creditNote'
+  number: string
+  /** Peppol ids, "0192:999999999". */
+  sender: string
+  receiver: string
+  /** The same for a retry of the same document, so the access point never sends it twice. */
+  idempotencyKey: string
+}
+
+export interface EInvoiceDeliveryStatus {
+  /** `unknown`: the access point could not say this time; ask again later. */
+  status: 'sending' | 'delivered' | 'failed' | 'unknown'
+  /** The access point's own words, for a failure. */
+  detail?: string | null
+  at?: Date | null
+}
+
+/** The access point refused the document; nothing was sent. The message is the vendor's. */
+export class EInvoiceSendRefused extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'EInvoiceSendRefused'
+  }
+}
+
 export interface ConnectorServer {
   manifest: ConnectorManifest
   /** After connecting: who the account is, shown on the connection page. */
@@ -1001,12 +1030,26 @@ export interface ConnectorServer {
   /** Cheap round trip that proves the credentials still work. */
   test(ctx: ConnectorContext): Promise<{ ok: boolean; message?: string }>
   /**
+   * Deliver an e-invoice over Peppol, for connectors with the 'einvoice.send'
+   * capability. Throws EInvoiceSendRefused when the access point refuses it.
+   * The message id, when the access point gives one, is what eInvoiceStatus asks about.
+   */
+  sendEInvoice?(
+    ctx: ConnectorContext,
+    request: EInvoiceSendRequest
+  ): Promise<{ messageId: string | null }>
+  /** Where a sent e-invoice stands, for connectors with the 'einvoice.send' capability. */
+  eInvoiceStatus?(ctx: ConnectorContext, messageId: string): Promise<EInvoiceDeliveryStatus>
+  /**
    * Whether a 429 or 5xx is worth retrying, from the vendor's answer. The
    * client retries them by default; a vendor that says the caller is
    * blocked for a while or out of calls for the day (Zoho) is only held
    * longer by retries, so the call fails at once with the vendor's words.
+   * A call that got no answer at all comes here with status 0. `method` lets
+   * a connector refuse to repeat a write the vendor may already have done,
+   * such as a payment, and leave it to the job to look before trying again.
    */
-  shouldRetry?(status: number, body: string): boolean
+  shouldRetry?(status: number, body: string, method: string): boolean
   /**
    * Send a real message to the signed-in user, for vendors where a key check
    * is not proof that mail or texts actually go out. Throws with the vendor's

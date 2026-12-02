@@ -405,6 +405,27 @@ export const TENANCY_SCHEMA: SchemaGraph = {
     },
     ownerPaths: [],
   },
+  EInvoice: {
+    organizationId: true,
+    foreignKeys: {
+      organizationId: {
+        target: 'Organization',
+        required: true,
+        relation: 'organization',
+      },
+      serviceRecordId: {
+        target: 'ServiceRecord',
+        required: true,
+        relation: 'serviceRecord',
+      },
+      creditsId: {
+        target: 'EInvoice',
+        required: false,
+        relation: 'credits',
+      },
+    },
+    ownerPaths: [],
+  },
   EmailTemplate: {
     organizationId: true,
     foreignKeys: {

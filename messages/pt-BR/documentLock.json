@@ -2,7 +2,8 @@
   "lockedTitle": {
     "invoice": {
       "sent": "Esta fatura está bloqueada porque já foi enviada",
-      "paid": "Esta fatura está bloqueada porque já foi paga"
+      "paid": "Esta fatura está bloqueada porque já foi paga",
+      "einvoiced": "Esta fatura está bloqueada porque foi para o comprador como fatura eletrônica"
     },
     "quote": {
       "sent": "Este orçamento está bloqueado porque já foi enviado",
@@ -12,6 +13,7 @@
   "lockedBody": "Peças, mão de obra, preços, desconto, imposto, número e data não podem mais ser alterados. Pagamentos, mudanças de status, envio e anexos continuam funcionando.",
   "lockedAdminHint": "Como proprietário ou administrador, você pode desbloqueá-lo se algo realmente precisar ser corrigido. O desbloqueio fica registrado no log de auditoria.",
   "lockedMemberHint": "Peça a um proprietário ou administrador para desbloqueá-lo se algo precisar ser corrigido.",
+  "lockedEInvoiceHint": "Para alterá-la, cancele a fatura: uma nota de crédito vai para o comprador do mesmo jeito. Depois, fature o trabalho de novo.",
   "unlock": "Desbloquear para edição",
   "relock": "Bloquear novamente",
   "unlockConfirmTitle": "Desbloquear este documento?",

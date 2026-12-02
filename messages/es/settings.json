@@ -43,6 +43,10 @@
         "title": "Impuesto",
         "description": "Tasa de impuesto y predeterminados"
       },
+      "einvoicing": {
+        "title": "Facturación electrónica",
+        "description": "Facturas electrónicas Peppol y EHF"
+      },
       "warranty": {
         "title": "Garantía",
         "description": "Garantía predeterminada en presupuestos y facturas"

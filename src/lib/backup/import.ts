@@ -240,6 +240,11 @@ async function importServiceRecordTree(
     designIds?: ReadonlySet<string>
     designSnapshotIds?: ReadonlySet<string>
     assetSnapshotIds?: ReadonlySet<string>
+    /**
+     * Credit notes and the e-invoice each reverses, written once every job
+     * is back: the invoice may be on a job that comes later in the file.
+     */
+    eInvoiceCredits?: { id: string; creditsId: string; updatedAt: Date | undefined }[]
   }
 ) {
   // Derive startDateTime/endDateTime from backup or fall back to serviceDate + work day start
@@ -495,6 +500,30 @@ async function importServiceRecordTree(
     {
       organizationId: opts.organizationId,
       serviceRecordId: sr.id as string,
+    }
+  )
+
+  // The e-invoices that went out for the job, with the XML the buyer holds.
+  // A credit note's link to the invoice it reverses is written after every
+  // job is in (see eInvoiceCredits).
+  const eInvoices = sr.eInvoices as Record<string, unknown>[] | undefined
+  for (const row of eInvoices ?? []) {
+    if (typeof row.creditsId === 'string' && row.creditsId) {
+      opts.eInvoiceCredits?.push({
+        id: row.id as string,
+        creditsId: row.creditsId,
+        updatedAt: toSafeDate(row.updatedAt as string),
+      })
+    }
+  }
+  await restoreRows(
+    'e-invoices',
+    (rows) => tx.eInvoice.createMany({ data: rows as never }),
+    eInvoices,
+    {
+      organizationId: opts.organizationId,
+      serviceRecordId: sr.id as string,
+      creditsId: null,
     }
   )
 
@@ -839,6 +868,7 @@ export async function restoreBackup(
         // customers and service records, which point at them. Backups from
         // before these existed have none of the keys and restore as before.
         const designIds = new Set<string>()
+        const eInvoiceCredits: { id: string; creditsId: string; updatedAt: Date | undefined }[] = []
         if (data.documentDesigns?.length) {
           const rows = (data.documentDesigns as Record<string, unknown>[]).filter(
             (d) => typeof d.id === 'string' && typeof d.name === 'string'
@@ -945,6 +975,12 @@ export async function restoreBackup(
                 // whether this customer pays tax at all.
                 taxId: (c.taxId as string) || null,
                 taxExempt: (c.taxExempt as boolean) || false,
+                // Where the customer is and whether they take e-invoices.
+                countryCode: (c.countryCode as string) || null,
+                peppolId: (c.peppolId as string) || null,
+                peppolCanReceive:
+                  typeof c.peppolCanReceive === 'boolean' ? c.peppolCanReceive : null,
+                peppolCheckedAt: c.peppolCheckedAt ? toSafeDate(c.peppolCheckedAt as string) : null,
                 // A customer who asked not to be reminded stays unreminded.
                 reminderOptOut: (c.reminderOptOut as boolean) || false,
                 // A customer whose invoices wait for a reference / PO still does.
@@ -1311,6 +1347,7 @@ export async function restoreBackup(
                   designIds,
                   designSnapshotIds,
                   assetSnapshotIds,
+                  eInvoiceCredits,
                 })
               }
             }
@@ -1417,8 +1454,31 @@ export async function restoreBackup(
               designIds,
               designSnapshotIds,
               assetSnapshotIds,
+              eInvoiceCredits,
             })
           }
+        }
+
+        // 6c2. Each credit note's link to the e-invoice it reverses, now that
+        // every job and its e-invoices are in. A link to one the file did not
+        // carry is left empty rather than failing the restore.
+        for (const link of eInvoiceCredits) {
+          await tx.eInvoice.updateMany({
+            where: {
+              id: link.id,
+              organizationId: ctx.organizationId,
+            },
+            data: {
+              creditsId: (await tx.eInvoice.findFirst({
+                where: { id: link.creditsId, organizationId: ctx.organizationId },
+                select: { id: true },
+              }))
+                ? link.creditsId
+                : null,
+              // As it was: setting the link is not a change to the row.
+              updatedAt: link.updatedAt,
+            },
+          })
         }
 
         // 6d. Rows that point at a service record, once every service record

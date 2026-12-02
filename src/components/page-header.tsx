@@ -168,6 +168,7 @@ const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/settings/invoice': [{ key: 'settings', href: '/settings' }, { key: 'invoice' }],
   '/settings/payment': [{ key: 'settings', href: '/settings' }, { key: 'payment' }],
   '/settings/tax': [{ key: 'settings', href: '/settings' }, { key: 'tax' }],
+  '/settings/einvoicing': [{ key: 'settings', href: '/settings' }, { key: 'einvoicing' }],
   '/settings/warranty': [{ key: 'settings', href: '/settings' }, { key: 'warranty' }],
   '/settings/workshop': [{ key: 'settings', href: '/settings' }, { key: 'workshop' }],
   '/settings/appearance': [{ key: 'settings', href: '/settings' }, { key: 'appearance' }],

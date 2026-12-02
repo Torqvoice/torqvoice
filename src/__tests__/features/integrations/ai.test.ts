@@ -206,7 +206,7 @@ describe('AI connection', () => {
  * that feature rather than by the catalog's.
  */
 describe('plan gates', () => {
-  it('lets a plan with AI but no integrations reach the AI connectors only', async () => {
+  it('lets a plan with AI but no integrations reach the AI connectors, and the e-invoice one', async () => {
     const { anyConnectorAllowed, connectorAllowed } = await import(
       '@/features/integrations/Lib/plan'
     )
@@ -224,7 +224,15 @@ describe('plan gates', () => {
       .sort()
     // Speech to text is an AI connector too: dictation is part of what the AI
     // plan feature pays for, so it is reachable wherever the chat vendors are.
-    expect(reachable).toEqual(['anthropic', 'openai', 'openai-compatible', 'speech-to-text'])
+    // The e-invoice access point is on every plan: sending e-invoices is a
+    // legal duty in Norway from 2027, so no plan may take it away.
+    expect(reachable).toEqual([
+      'anthropic',
+      'billit',
+      'openai',
+      'openai-compatible',
+      'speech-to-text',
+    ])
 
     const pro = PLAN_FEATURES.pro
     expect(connectorAllowed(getManifest('openai')!, pro)).toBe(true)

@@ -93,11 +93,16 @@ export function DocumentLockBanner({
           <p className="text-sm font-medium">{t(`lockedTitle.${kind}.${state.reason}`)}</p>
           <p className="text-xs text-muted-foreground">{t('lockedBody')}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {canUnlock ? t('lockedAdminHint') : t('lockedMemberHint')}
+            {/* An e-invoice is in the buyer's books: a credit note, not an unlock, changes it. */}
+            {state.reason === 'einvoiced'
+              ? t('lockedEInvoiceHint')
+              : canUnlock
+                ? t('lockedAdminHint')
+                : t('lockedMemberHint')}
           </p>
         </div>
       </div>
-      {canUnlock && (
+      {canUnlock && state.reason !== 'einvoiced' && (
         <Button variant="outline" size="sm" disabled={working} onClick={() => run(true)}>
           {working ? (
             <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />

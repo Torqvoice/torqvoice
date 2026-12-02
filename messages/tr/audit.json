@@ -188,6 +188,7 @@
     "settings_reapplyInvoiceDesign": "Fatura tasarımı yeniden uygulandı",
     "invoice_reapplyDesign": "Fatura tasarımı yeniden uygulandı",
     "invoice_reissue": "Gönderilen fatura güncel bilgilere güncellendi",
+    "invoice_einvoice_send": "Fatura e-fatura olarak gönderildi",
     "inspection_reminders_sent": "Muayene hatırlatmaları gönderildi",
     "inspection_reminders_send": "Muayene hatırlatmaları gönderildi",
     "service_videoCall_send": "Görüntülü görüşme bağlantısı gönderildi",
@@ -427,6 +428,8 @@
     "platform_grantSuperAdmin": "{name} ({email}) süper yönetici yapıldı",
     "platform_revokeSuperAdmin": "{name} ({email}) kullanıcısının süper yöneticiliği kaldırıldı",
     "service_cancel": "{ref} numaralı fatura iptal edildi",
-    "service_cancelRefund": "{ref} numaralı fatura iptal edildi ve {amount} iade kaydedildi"
+    "service_cancelRefund": "{ref} numaralı fatura iptal edildi ve {amount} iade kaydedildi",
+    "einvoice_send": "Fatura e-fatura olarak gönderildi",
+    "einvoice_resend": "E-fatura tekrar gönderildi"
   }
 }

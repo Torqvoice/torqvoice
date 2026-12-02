@@ -20,6 +20,7 @@ const serviceRecordTree: Record<string, LayoutNode> = {
   statusReports: { model: 'StatusReport' },
   timeEntries: { model: 'TimeEntry' },
   helpers: { model: 'ServiceRecordHelper' },
+  eInvoices: { model: 'EInvoice' },
 }
 
 export const BACKUP_LAYOUT: Record<string, LayoutNode> = {

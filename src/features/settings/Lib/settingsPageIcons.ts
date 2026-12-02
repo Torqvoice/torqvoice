@@ -1,4 +1,5 @@
 import {
+  FileCode2,
   Banknote,
   BellRing,
   Building2,
@@ -46,6 +47,7 @@ export const SETTINGS_PAGE_ICONS: Record<SettingsPageKey, LucideIcon> = {
   templates: Layout,
   payment: Banknote,
   tax: Percent,
+  einvoicing: FileCode2,
   warranty: ShieldCheck,
   emailTemplates: Mail,
   customerPortal: Globe,
