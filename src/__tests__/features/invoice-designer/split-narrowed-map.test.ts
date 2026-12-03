@@ -1,0 +1,155 @@
+/**
+ * A condition map with a long legend, narrowed to a set width or placed in a
+ * left or right column, goes on onto the next pages of the on-screen sheet
+ * (share pages, portal) the way the PDF does, rather than staying whole and
+ * running off the foot of the page. Every piece keeps the width and the
+ * alignment, and in a column every piece stays in its lane.
+ */
+import { describe, expect, it } from 'vitest'
+import { themeOf } from '@/features/invoice-designer/Components/designTheme'
+import { buildSampleData } from '@/features/invoice-designer/Components/sample'
+import { BLOCK_GAP, layoutDocument } from '@/features/invoice-designer/Render/layoutEngine'
+import { sliceBlock, tableOf, type TableSplit } from '@/features/invoice-designer/Render/splitTable'
+import { buildDocumentSpec } from '@/features/invoice-designer/Spec/buildSpec'
+import { conditionMapForPrint } from '@/features/condition-map/Lib/print'
+import type { ConditionMarkData } from '@/features/condition-map/Lib/marks'
+import {
+  getDefaultLayout,
+  type InvoiceSection,
+} from '@/features/settings/Schema/invoiceLayoutSchema'
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+const MARKS = 40
+
+const mark = (i: number): ConditionMarkData => ({
+  id: `m${i}`,
+  vehicleId: 'v',
+  inspectionId: null,
+  inspectionItemId: null,
+  serviceRecordId: null,
+  bodyType: 'sedan',
+  view: 'left',
+  panel: 'left_front_door',
+  x: 0.1 + (i % 8) * 0.1,
+  y: 0.5,
+  kind: 'dent',
+  severity: 'minor',
+  note: `Dent number ${i} along the lower edge of the door`,
+  imageUrls: [],
+  recordedAt: '2026-09-01T00:00:00Z',
+  resolvedAt: null,
+})
+
+const conditionMap = conditionMapForPrint({
+  bodyType: 'sedan',
+  marks: Array.from({ length: MARKS }, (_, i) => mark(i)),
+  includePrevious: false,
+  labels: {
+    views: { top: 'Top', left: 'Left', right: 'Right', front: 'Front', rear: 'Rear' },
+    panels: { left_front_door: 'Left front door' },
+    kinds: { dent: 'Dent' },
+    severities: { minor: 'Minor' },
+    previous: 'earlier',
+  },
+  width: 515,
+})
+
+function specWith(patch: Record<string, Partial<InvoiceSection>>) {
+  const layout = getDefaultLayout('work_order')
+  layout.sections = layout.sections.map((s) => {
+    const base = s.id === 'condition_map' ? { ...s, visible: true } : s
+    return patch[s.id] ? { ...base, ...patch[s.id] } : base
+  })
+  const data = buildSampleData(
+    { name: 'Shop', address: 'A road', phone: '555', email: 's@example.com', logoUrl: '' } as any,
+    [],
+    ((key: string) => key) as any,
+    {},
+    'work_order'
+  )
+  return buildDocumentSpec(layout, themeOf({} as any, layout), {
+    ...data,
+    conditionMap: conditionMap ?? undefined,
+  })
+}
+
+/** What the browser would measure: a 300 point head (the drawing), 24 points a row. */
+const measured: TableSplit = { head: 300, header: 18, rows: Array(MARKS).fill(24), tail: 2 }
+
+function cut(spec: ReturnType<typeof specWith>) {
+  return layoutDocument(spec, (id) => (id === 'condition_map' ? 300 + MARKS * 24 + 2 : 40), {
+    splitOf: (id) => (id === 'condition_map' ? measured : null),
+  }).rows.filter((r) => r.slice)
+}
+
+const mapBlock = (spec: ReturnType<typeof specWith>) =>
+  spec.blocks.find((b) => b.id === 'condition_map') as any
+
+function expectEveryRowOnce(pieces: ReturnType<typeof cut>) {
+  expect(pieces.length).toBeGreaterThan(1)
+  let next = 0
+  for (const [i, piece] of pieces.entries()) {
+    expect(piece.slice?.from).toBe(next)
+    expect(piece.page).toBe(pieces[0].page + i)
+    next = piece.slice?.to ?? next
+  }
+  expect(next).toBe(MARKS)
+}
+
+describe('a narrowed condition map with a long legend', () => {
+  const spec = specWith({ condition_map: { style: { width: 260, align: 'right' } } })
+
+  it('is cut between legend rows across pages', () => {
+    expect(tableOf(mapBlock(spec).content)?.rows).toHaveLength(MARKS)
+    expectEveryRowOnce(cut(spec))
+  })
+
+  it('keeps its width and alignment on every piece', () => {
+    for (const piece of cut(spec)) {
+      const content = sliceBlock(mapBlock(spec), piece.slice!).content as any
+      expect(content.kind).toBe('row')
+      expect(content.justify).toBe('end')
+      expect(content.children[0].width).toBe(260)
+      const inner = content.children[0].node
+      const table = inner.kind === 'table' ? inner : inner.children.at(-1)
+      expect(table.rows).toHaveLength(piece.slice!.to - piece.slice!.from)
+      // The drawing prints with the first piece only.
+      expect(inner.kind === 'stack').toBe(piece.slice!.first)
+    }
+  })
+})
+
+describe.each(['left', 'right'] as const)('a condition map in the %s column', (column) => {
+  const other = column === 'left' ? 'right' : 'left'
+  // The job details beside it, in the other lane.
+  const spec = specWith({
+    condition_map: { column },
+    job_details: { visible: true, column: other, order: 10_000 },
+  })
+  // Placed right after the map, so the two share a row.
+  const order = (spec.blocks.find((b) => b.id === 'condition_map')!.placement as any).order
+  ;(spec.blocks.find((b) => b.id === 'job_details')!.placement as any).order = order + 0.5
+  spec.blocks.sort((a: any, b: any) => (a.placement.order ?? 0) - (b.placement.order ?? 0))
+
+  it('goes on in its own lane on the next pages', () => {
+    const pieces = cut(spec)
+    expectEveryRowOnce(pieces)
+    for (const piece of pieces) expect(piece.lane).toBe(column)
+  })
+
+  it('prints the block beside it once, on the first page', () => {
+    const layout = layoutDocument(
+      spec,
+      (id) => (id === 'condition_map' ? 300 + MARKS * 24 + 2 : 40),
+      { splitOf: (id) => (id === 'condition_map' ? measured : null) }
+    )
+    const pieces = layout.rows.filter((r) => r.slice)
+    const beside = layout.rects.get('job_details')!
+    expect(beside.page).toBe(pieces[0].page)
+    const map = layout.rects.get('condition_map')!
+    const contentWidth = 595 - spec.page.margin.left - spec.page.margin.right
+    expect(map.width).toBeCloseTo((contentWidth - BLOCK_GAP) / 2)
+    expect(map.x < beside.x).toBe(column === 'left')
+  })
+})

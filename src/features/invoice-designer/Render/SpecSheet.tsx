@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Anchor, Block, DocumentSpec } from '../Spec/documentSpec'
 import { BLOCK_GAP, layoutDocument, marginOf } from './layoutEngine'
-import { type TableSplit, measureTable, sliceBlock, tableOf } from './splitTable'
+import { type TableSlice, type TableSplit, measureTable, sliceBlock, tableOf } from './splitTable'
 import { RenderNode, textCss } from './renderHtml'
 import { fontStack } from '../Components/types'
 import './documentFonts.css'
@@ -65,9 +65,7 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
       prev.length === next.length && prev.every((h, i) => h === next[i]) ? prev : next
     )
     const nextSplits = spec.blocks.map((block, i) =>
-      block.placement.mode === 'flow' && !block.placement.column && tableOf(block.content)
-        ? measureTable(children[i])
-        : null
+      block.placement.mode === 'flow' && tableOf(block.content) ? measureTable(children[i]) : null
     )
     setSplits((prev) => (JSON.stringify(prev) === JSON.stringify(nextSplits) ? prev : nextSplits))
     // With the heights, so the sheet is let through in the render that
@@ -261,6 +259,15 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
     </div>
   )
 
+  // One piece of a long table: the first keeps the block's top margin, the
+  // last its bottom one.
+  const slicedBody = (block: Block, slice: TableSlice) =>
+    blockBody(sliceBlock(block, slice), {
+      ...marginCss(block),
+      ...(slice.first ? {} : { marginTop: 0 }),
+      ...(slice.to < (tableOf(block.content)?.rows.length ?? 0) ? { marginBottom: 0 } : {}),
+    })
+
   const sheet = (pageNumber: number) => (
     <div
       key={pageNumber}
@@ -297,15 +304,7 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
             >
               {row.type === 'single' ? (
                 r.slice ? (
-                  // One piece of a long table: the first keeps the block's
-                  // top margin, the last its bottom one.
-                  blockBody(sliceBlock(row.block, r.slice), {
-                    ...marginCss(row.block),
-                    ...(r.slice.first ? {} : { marginTop: 0 }),
-                    ...(r.slice.to < (tableOf(row.block.content)?.rows.length ?? 0)
-                      ? { marginBottom: 0 }
-                      : {}),
-                  })
+                  slicedBody(row.block, r.slice)
                 ) : (
                   blockBody(row.block, marginCss(row.block))
                 )
@@ -323,7 +322,15 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
                         marginTop: r.laneOffsets[side] || undefined,
                       }}
                     >
-                      {row[side].map((block) => blockBody(block, marginCss(block)))}
+                      {r.slice && r.lane
+                        ? // A long table going on in its lane: the other lane
+                          // prints with the first piece only.
+                          side === r.lane
+                          ? row[side].map((block) => slicedBody(block, r.slice as TableSlice))
+                          : r.slice.first
+                            ? row[side].map((block) => blockBody(block, marginCss(block)))
+                            : null
+                        : row[side].map((block) => blockBody(block, marginCss(block)))}
                     </div>
                   ))}
                 </div>
