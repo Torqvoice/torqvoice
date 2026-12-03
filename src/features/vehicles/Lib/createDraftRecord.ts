@@ -24,6 +24,7 @@ import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { atZonedTime, startOfZonedDay, zonedParts } from '@/lib/timezone'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, nextJobNumber } from '@/lib/job-number'
+import { DEFAULT_TECHNICIAN_SETTING_KEYS, resolveDefaultTechnician } from './defaultTechnician'
 import {
   resolveWorkOrderTitle,
   workOrderTitleTemplateFrom,
@@ -84,8 +85,7 @@ export async function createDraftRecord(
         key: {
           in: [
             ...JOB_NUMBER_SETTING_KEYS,
-            'workshop.defaultTechnician',
-            'workshop.defaultTechnicianId',
+            ...DEFAULT_TECHNICIAN_SETTING_KEYS,
             SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE,
             ...WORKSHOP_TAX_SETTING_KEYS,
             ...WARRANTY_SETTING_KEYS,
@@ -133,27 +133,10 @@ export async function createDraftRecord(
     if (!bay) throw new Error('Work bay not found')
   }
   if (!resolvedTechId) {
-    const defaultId = settingsMap['workshop.defaultTechnicianId']
-    if (defaultId) {
-      const defaultTech = await db.technician.findFirst({
-        where: { id: defaultId, organizationId, isActive: true },
-        select: { id: true, name: true },
-      })
-      if (defaultTech) {
-        resolvedTechId = defaultTech.id
-        techName = defaultTech.name
-      }
-    }
-    // Legacy fallback: look up by name
-    if (!resolvedTechId && settingsMap['workshop.defaultTechnician']) {
-      const defaultTech = await db.technician.findFirst({
-        where: { organizationId, name: settingsMap['workshop.defaultTechnician'], isActive: true },
-        select: { id: true, name: true },
-      })
-      if (defaultTech) {
-        resolvedTechId = defaultTech.id
-        techName = defaultTech.name
-      }
+    const defaultTech = await resolveDefaultTechnician(organizationId, settingsMap)
+    if (defaultTech) {
+      resolvedTechId = defaultTech.id
+      techName = defaultTech.name
     }
   }
 
