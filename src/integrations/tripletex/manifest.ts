@@ -88,6 +88,9 @@ export const manifest: ConnectorManifest = {
   countries: ['NO'],
   logo: '/images/integrations/tripletex.svg',
   docs: '/docs/integrations/tripletex',
+  // The cloud connects through Torqvoice's Tripletex partner app only, so
+  // until Tripletex has approved it the card says Coming soon there.
+  cloudRequiresEnv: [CLIENT_ENV.clientId, CLIENT_ENV.clientSecret],
   auth: authFor(process.env),
   capabilities: ['accounting.invoices', 'accounting.customers', 'accounting.payments'],
   settings: [

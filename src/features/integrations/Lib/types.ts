@@ -290,6 +290,14 @@ export interface ConnectorManifest {
    */
   cloudOnly?: boolean
   /**
+   * Environment variables the cloud instance needs before it offers the
+   * connector, such as a partner app the vendor has yet to approve. Until
+   * every one is set the cloud lists it as Coming soon, with nothing behind
+   * the card. A self-hosted install is unaffected: it connects with the
+   * workshop's own key.
+   */
+  cloudRequiresEnv?: string[]
+  /**
    * Connected for every workshop without a visit to the connect page, once
    * there is nothing left for the workshop to type: an api-key connector
    * whose every key the server holds (see `serverKeyEnv`). A workshop that

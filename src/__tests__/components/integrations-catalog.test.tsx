@@ -193,6 +193,17 @@ describe('a cloud-only service on a self-hosted install', () => {
     expect(offered()).toEqual(['OpenAI', 'Google Calendar', 'Twilio'])
   })
 
+  it('shows a connector not offered yet as Coming soon, with nothing to open', () => {
+    const tripletex: CatalogEntry = { ...entry('tripletex'), comingSoon: true }
+    render(<IntegrationsCatalog entries={[...ENTRIES, tripletex]} canSuggest={false} />)
+    expect(screen.getByText('Tripletex')).toBeInTheDocument()
+    expect(screen.getByText('Coming soon')).toBeInTheDocument()
+    expect(screen.getByText('Not available yet')).toBeInTheDocument()
+    const hrefs = screen.queryAllByRole('link').map((l) => l.getAttribute('href'))
+    expect(hrefs).not.toContain('/settings/integrations/tripletex')
+    expect(offered()).toEqual(['OpenAI', 'Google Calendar', 'Twilio'])
+  })
+
   it('is found by search like any other card', () => {
     render(<IntegrationsCatalog entries={[...ENTRIES, codes]} canSuggest={false} />)
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'fault code' } })
