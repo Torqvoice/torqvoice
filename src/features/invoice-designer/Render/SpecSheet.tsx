@@ -308,6 +308,21 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
                 ) : (
                   blockBody(row.block, marginCss(row.block))
                 )
+              ) : r.lane ? (
+                // One block of a pair whose lane holds a cut table, or one
+                // piece of that table, at the spot the layout gave it.
+                <div
+                  style={{
+                    marginLeft: r.lane.side === 'right' ? colWidth + BLOCK_GAP : 0,
+                    width: colWidth,
+                  }}
+                >
+                  {[...row.left, ...row.right]
+                    .filter((block) => r.lane?.ids.includes(block.id))
+                    .map((block) =>
+                      r.slice ? slicedBody(block, r.slice) : blockBody(block, marginCss(block))
+                    )}
+                </div>
               ) : (
                 <div style={{ display: 'flex', gap: BLOCK_GAP, alignItems: 'flex-start' }}>
                   {(['left', 'right'] as const).map((side) => (
@@ -322,22 +337,7 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
                         marginTop: r.laneOffsets[side] || undefined,
                       }}
                     >
-                      {r.lane
-                        ? // A long table going on in its lane: this sheet's
-                          // share of the lane, and the other lane with the
-                          // table's first piece only.
-                          side === r.lane.side
-                          ? row[side]
-                              .filter((block) => r.lane?.ids.includes(block.id))
-                              .map((block) =>
-                                block.id === r.lane?.cut && r.slice
-                                  ? slicedBody(block, r.slice)
-                                  : blockBody(block, marginCss(block))
-                              )
-                          : r.slice?.first
-                            ? row[side].map((block) => blockBody(block, marginCss(block)))
-                            : null
-                        : row[side].map((block) => blockBody(block, marginCss(block)))}
+                      {row[side].map((block) => blockBody(block, marginCss(block)))}
                     </div>
                   ))}
                 </div>

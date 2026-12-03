@@ -221,7 +221,9 @@ describe.each([
     const cut = pieces(l)
     expectEveryRowOnce(cut)
     expectInsidePages(spec, cut)
-    for (const r of l.rows.filter((r) => r.lane)) expect(r.lane?.side).toBe(column)
+    for (const r of cut) expect(r.lane?.side).toBe(column)
+    // The job details stay in the other column.
+    expect(l.rows.find((r) => r.lane?.ids[0] === 'job_details')?.lane?.side).toBe(other)
   })
 
   it('keeps the block above over its first piece and the one below under its last', () => {
@@ -233,27 +235,25 @@ describe.each([
       expect(customer.page).toBe(cut[0].page)
       expect(customer.x).toBe(map.x)
       expect(customer.y + customer.height).toBeLessThan(map.y)
-      expect(cut[0].lane?.ids).toEqual(['customer', 'condition_map'])
-    } else {
-      expect(cut[0].lane?.ids).toEqual(['condition_map'])
     }
+    // The column's rows in reading order: what it holds, top to bottom.
+    const order = l.rows
+      .filter((r) => r.lane?.side === column)
+      .sort((a, b) => a.page - b.page || a.y - b.y)
+      .map((r) => r.lane?.ids[0])
+    expect(order).toEqual([
+      ...(above ? ['customer'] : []),
+      ...cut.map(() => 'condition_map'),
+      ...(below ? ['vehicle'] : []),
+    ])
     const last = cut[cut.length - 1]
     if (below) {
       const vehicle = l.rects.get('vehicle')!
       expect(vehicle.x).toBe(map.x)
-      // Under the table's last rows on its page, or at the top of the next
-      // one when the last piece leaves too little room.
-      const holder = l.rows.find((r) => r.lane?.ids.includes('vehicle'))!
-      expect(holder.page).toBe(vehicle.page)
-      expect(vehicle.y + vehicle.height).toBeLessThanOrEqual(holder.y + holder.height)
-      if (holder === last) {
-        expect(last.lane?.ids).toEqual(['condition_map', 'vehicle'])
-      } else {
-        expect(holder.page).toBe(last.page + 1)
-        expect(holder.lane?.ids).toEqual(['vehicle'])
-      }
-    } else {
-      expect(last.lane?.ids).toEqual(['condition_map'])
+      // Under the table's last rows on its page, or on the next one when the
+      // last piece leaves too little room.
+      if (vehicle.page === last.page) expect(vehicle.y).toBeGreaterThan(last.y + last.height)
+      else expect(vehicle.page).toBe(last.page + 1)
     }
     // The other column prints once, beside the first piece.
     expect(l.rects.get('job_details')!.page).toBe(cut[0].page)
@@ -271,4 +271,94 @@ describe.each([
       expect(l.rects.get('condition_map')!.x).toBe(vehicle.x)
     })
   }
+})
+
+/**
+ * A box placed by hand on a sheet the cut map's column goes on to: the
+ * table's piece starts under it, and the block below the map steps past it,
+ * as the flow does around such a box.
+ */
+describe.each([
+  'left',
+  'right',
+] as const)('a box placed on a later page beside the %s-column map', (column) => {
+  const other = column === 'left' ? 'right' : 'left'
+  const build = () => {
+    const spec = specWith({
+      condition_map: { column },
+      customer: { column },
+      vehicle: { column },
+      job_details: { visible: true, column: other },
+    })
+    const order = (spec.blocks.find((b) => b.id === 'condition_map')!.placement as any).order
+    const at: Record<string, number> = {
+      customer: order - 0.3,
+      vehicle: order + 0.2,
+      job_details: order + 0.3,
+    }
+    for (const b of spec.blocks) if (b.id in at) (b.placement as any).order = at[b.id]
+    return spec
+  }
+  const STAMP = 80
+  const layoutWith = (spec: ReturnType<typeof specWith>, anchor?: any) => {
+    if (anchor) {
+      spec.blocks.push({
+        id: 'stamp',
+        label: 'stamp',
+        placement: { mode: 'anchored', anchor },
+        content: { kind: 'text', text: 'Stamp' },
+      } as any)
+    }
+    return layoutDocument(spec, (id) => (id === 'stamp' ? STAMP : heightOf(false)(id)), {
+      splitOf: (id) => (id === 'condition_map' ? measured : null),
+    })
+  }
+  const pieces = (l: ReturnType<typeof layoutWith>) =>
+    l.rows.filter((r) => r.lane?.cut === 'condition_map' && r.slice)
+  const overlaps = (a: any, b: any) =>
+    a.page === b.page &&
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+
+  it('starts a later piece of the table under the box', () => {
+    const plain = build()
+    const before = pieces(layoutWith(plain))
+    const spec = build()
+    const map = layoutWith(plain).rects.get('condition_map')!
+    const box = { x: map.x, y: before[1].y, width: map.width, page: before[1].page }
+    const l = layoutWith(spec, box)
+    const cut = pieces(l)
+    expectEveryRowOnce(cut)
+    expectInsidePages(spec, cut)
+    const second = cut.find((r) => r.page === box.page)!
+    expect(second.y).toBeGreaterThanOrEqual(box.y + STAMP)
+  })
+
+  it('steps the block below the map past the box, in its column', () => {
+    const plain = build()
+    const first = layoutWith(plain)
+    const last = pieces(first).at(-1)!
+    const vehicleBefore = first.rects.get('vehicle')!
+    // A box right where the vehicle would print, under the last piece.
+    const box = {
+      x: vehicleBefore.x,
+      y: vehicleBefore.y - 4,
+      width: vehicleBefore.width,
+      page: vehicleBefore.page,
+    }
+    expect(vehicleBefore.page).toBe(last.page)
+    const spec = build()
+    const l = layoutWith(spec, box)
+    const vehicle = l.rects.get('vehicle')!
+    const stamp = { ...box, height: STAMP }
+    expect(overlaps(vehicle, stamp)).toBe(false)
+    expect(vehicle.x).toBe(vehicleBefore.x)
+    // Drawn where the layout put it: its row starts at the block's top.
+    const row = l.rows.find((r) => r.lane?.ids[0] === 'vehicle')!
+    expect(row.page).toBe(vehicle.page)
+    expect(row.y).toBe(vehicle.y)
+    expect(row.y + row.height).toBeLessThanOrEqual(spec.page.height - spec.page.margin.bottom)
+  })
 })
