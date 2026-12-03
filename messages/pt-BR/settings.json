@@ -2684,7 +2684,7 @@
     "conditionMapViewsAll": "Todas as cinco",
     "conditionMapViewsTop": "Só de cima",
     "conditionMapViewsSides": "Só as laterais",
-    "conditionMapWidthHint": "Vazio ocupa a linha toda. Informe pontos para reduzir o desenho; ele fica onde o alinhamento colocar e a legenda mantém a largura total.",
+    "conditionMapWidthHint": "Vazio ocupa a linha ou coluna toda. Informe pontos para reduzir o desenho; a legenda estreita junto e os dois ficam onde o alinhamento colocar.",
     "conditionMapDense": "Tabela compacta",
     "conditionMapDenseHint": "Aproxima as linhas da tabela abaixo do desenho, para que ela ocupe menos espaço na página.",
     "equipmentList": "Quais equipamentos",

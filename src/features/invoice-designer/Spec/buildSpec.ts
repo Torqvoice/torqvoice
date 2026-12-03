@@ -2375,7 +2375,7 @@ function blockFor(
       return signatureBlock(section, theme, data)
     // A certificate's and a work order's; see conditionMapBlock.ts.
     case 'condition_map':
-      return conditionMapBlock(section, theme, data)
+      return conditionMapBlock(section, theme, data, width)
     default:
       return null
   }

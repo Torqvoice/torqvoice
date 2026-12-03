@@ -24,16 +24,18 @@ import { type MarkTypeRef, markStyleOf } from '@/features/condition-map/Lib/mark
 export function conditionMapBlock(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  room: number = data.conditionMap?.width ?? 0
 ): Node | null {
   const full = data.conditionMap
   if (!full) return null
-  // The design's own size and views: a narrower drawing, or fewer views of
-  // it, drawn again from what the full sheet was drawn from. The legend
-  // keeps the row's width either way.
+  // The design's own size and views: drawn again from what the full sheet
+  // was drawn from, at the width of the block's lane (a column, an anchored
+  // box) or the narrower width the design sets. A drawing made wider than it
+  // prints shrank inside a box of its old height and left the rest empty.
   const views = isMapViewSet(section.variant) ? section.variant : 'all'
   const wanted = section.style?.width
-  const width = wanted ? Math.min(wanted, full.width) : full.width
+  const width = wanted ? Math.min(wanted, room) : room
   const map =
     views !== 'all' || width !== full.width
       ? (conditionMapForPrint({ ...full.source, width, views }) ?? full)
@@ -75,19 +77,10 @@ export function conditionMapBlock(
         ]
       : map.shapes,
   }
-  // Narrower than the row, the drawing sits where the alignment puts it.
-  const align = section.style?.align ?? 'left'
-  children.push(
-    map.width < full.width
-      ? {
-          kind: 'row',
-          justify: align === 'center' ? 'center' : align === 'right' ? 'end' : 'start',
-          children: [{ width: map.width, node: drawing }],
-        }
-      : drawing
-  )
+  children.push(drawing)
+  const columns = legendColumns(data, map.width)
   if (map.blank) {
-    children.push(markKey(map.blank.key, full.width, look.muted ?? '#374151'))
+    children.push(markKey(map.blank.key, map.width, look.muted ?? '#374151'))
     // Numbered rows to write in, matching the numbers pencilled on the drawing.
     children.push({
       kind: 'table',
@@ -100,13 +93,7 @@ export function conditionMapBlock(
         borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
       },
       headerStyle: tableHead(look, theme, size),
-      columns: [
-        { key: 'n', label: label(data, 'conditionMapNo', '#'), width: 26 },
-        { key: 'area', label: label(data, 'conditionMapArea', 'Area'), width: 'flex' },
-        { key: 'kind', label: label(data, 'conditionMapKind', 'Type'), width: 90 },
-        { key: 'severity', label: label(data, 'conditionMapSeverity', 'Severity'), width: 60 },
-        { key: 'note', label: label(data, 'conditionMapNote', 'Note'), width: 'flex' },
-      ],
+      columns,
       rows: Array.from({ length: BLANK_ROWS }, (_, i) => ({
         n: String(i + 1),
         area: '',
@@ -128,13 +115,7 @@ export function conditionMapBlock(
         borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
       },
       headerStyle: tableHead(look, theme, size),
-      columns: [
-        { key: 'n', label: label(data, 'conditionMapNo', '#'), width: 26 },
-        { key: 'area', label: label(data, 'conditionMapArea', 'Area'), width: 'flex' },
-        { key: 'kind', label: label(data, 'conditionMapKind', 'Type'), width: 90 },
-        { key: 'severity', label: label(data, 'conditionMapSeverity', 'Severity'), width: 60 },
-        { key: 'note', label: label(data, 'conditionMapNote', 'Note'), width: 'flex' },
-      ],
+      columns,
       rows: map.rows.map((row) => ({
         n: row.n,
         area: row.area,
@@ -144,7 +125,45 @@ export function conditionMapBlock(
       })),
     })
   }
+  // Narrower than its lane, the whole block, drawing and legend, is as wide
+  // as the drawing and sits where the alignment puts it.
+  if (map.width < room) {
+    const align = section.style?.align ?? 'left'
+    return {
+      kind: 'row',
+      id: section.id,
+      justify: align === 'center' ? 'center' : align === 'right' ? 'end' : 'start',
+      children: [{ width: map.width, node: { kind: 'stack', gap: 6, children } }],
+    }
+  }
   return { kind: 'stack', id: section.id, gap: 6, children }
+}
+
+/** Below this width the legend's fixed columns would crowd out the area and note. */
+const NARROW_LEGEND = 400
+
+/**
+ * The legend's columns: at a page's width the kind and severity keep fixed
+ * widths; in a half-page column or a narrow box they take a share of it, so
+ * the area and the note are not squeezed to nothing.
+ */
+function legendColumns(data: DocumentData, width: number) {
+  const narrow = width < NARROW_LEGEND
+  return [
+    { key: 'n', label: label(data, 'conditionMapNo', '#'), width: narrow ? 18 : 26 },
+    { key: 'area', label: label(data, 'conditionMapArea', 'Area'), width: 'flex' as const },
+    {
+      key: 'kind',
+      label: label(data, 'conditionMapKind', 'Type'),
+      width: narrow ? Math.round(width * 0.2) : 90,
+    },
+    {
+      key: 'severity',
+      label: label(data, 'conditionMapSeverity', 'Severity'),
+      width: narrow ? Math.round(width * 0.17) : 60,
+    },
+    { key: 'note', label: label(data, 'conditionMapNote', 'Note'), width: 'flex' as const },
+  ]
 }
 
 /** Rows a blank sheet leaves to write in; a walk-round rarely finds more. */
@@ -161,7 +180,7 @@ const DENSE_BLANK_PADDING = 4
  * line, so a mark made with a pen uses the shape the app will draw it with.
  */
 function markKey(types: readonly MarkTypeRef[], width: number, ink: string): Node {
-  const perRow = 4
+  const perRow = width < NARROW_LEGEND ? 2 : 4
   const cell = width / perRow
   const rowHeight = 16
   const shapes: DrawingShape[] = []

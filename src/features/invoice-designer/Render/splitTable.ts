@@ -4,13 +4,23 @@ import type { Block, Node } from '../Spec/documentSpec'
  * A long table on the on-screen sheet, cut between its rows across pages the
  * way the PDF cuts it. Only a block that is a table, or a titled table (a
  * stack whose last child is the table: the parts, labour and equipment
- * lists), can be cut; anything else still moves whole.
+ * lists), can be cut, also when it is narrowed into a box of its own width
+ * (a row holding just that: the condition map at a set width); anything else
+ * still moves whole.
  */
 
 type TableNode = Extract<Node, { kind: 'table' }>
+type RowNode = Extract<Node, { kind: 'row' }>
+
+/** The box a narrowed block sits in: a row with the block as its only child. */
+function boxOf(content: Node): RowNode | null {
+  return content.kind === 'row' && content.children.length === 1 ? content : null
+}
 
 /** Where the block's table is: the block itself, or the last child of its stack. */
 export function tableOf(content: Node): TableNode | null {
+  const box = boxOf(content)
+  if (box) return tableOf(box.children[0].node)
   if (content.kind === 'table') return content
   if (content.kind === 'stack') {
     const last = content.children[content.children.length - 1]
@@ -44,8 +54,17 @@ export interface TableSlice {
  * Banding carries on where the last piece left off.
  */
 export function sliceBlock(block: Block, slice: TableSlice): Block {
-  const table = tableOf(block.content)
-  if (!table) return block
+  return tableOf(block.content) ? { ...block, content: sliceContent(block.content, slice) } : block
+}
+
+function sliceContent(content: Node, slice: TableSlice): Node {
+  // A narrowed block keeps its width and alignment on every piece.
+  const box = boxOf(content)
+  if (box) {
+    const [child] = box.children
+    return { ...box, children: [{ ...child, node: sliceContent(child.node, slice) }] }
+  }
+  const table = tableOf(content) as TableNode
   const bandStart = table.groupKey
     ? table.rows.slice(0, slice.from).filter((row) => !row[table.groupKey as string]).length
     : slice.from
@@ -54,11 +73,9 @@ export function sliceBlock(block: Block, slice: TableSlice): Block {
     rows: table.rows.slice(slice.from, slice.to),
     bandStart,
   }
-  if (!slice.first || block.content.kind === 'table') {
-    return { ...block, content: piece }
-  }
-  const stack = block.content as Extract<Node, { kind: 'stack' }>
-  return { ...block, content: { ...stack, children: [...stack.children.slice(0, -1), piece] } }
+  if (!slice.first || content.kind === 'table') return piece
+  const stack = content as Extract<Node, { kind: 'stack' }>
+  return { ...stack, children: [...stack.children.slice(0, -1), piece] }
 }
 
 /**

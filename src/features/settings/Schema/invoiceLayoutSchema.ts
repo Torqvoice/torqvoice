@@ -862,6 +862,8 @@ export const COLUMN_ELIGIBLE_SECTIONS = new Set<string>([
   'result',
   'job_details',
   'job_qr',
+  // The drawing and its legend redraw at the column's width.
+  'condition_map',
 ])
 
 /** Sections that MUST be full-width (cannot be in columns) */
@@ -879,7 +881,6 @@ export const FULL_WIDTH_ONLY_SECTIONS = new Set<string>([
   'concerns',
   'job_description',
   'work_checklist',
-  'condition_map',
   'equipment',
 ])
 

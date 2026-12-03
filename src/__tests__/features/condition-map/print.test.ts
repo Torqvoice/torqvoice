@@ -486,11 +486,12 @@ describe('the drawing sized by the design', () => {
     width: 515,
   })!
   const drawingOf = (spec: any) => {
+    // Narrower than the row, the whole block (drawing and legend) is a box
+    // of that width, placed by the alignment.
     const block = spec.blocks.find((b: any) => b.id === 'condition_map').content
-    const first = block.children[0]
-    return first.kind === 'row'
-      ? { row: first, drawing: first.children[0].node }
-      : { drawing: first }
+    return block.kind === 'row'
+      ? { row: block, drawing: block.children[0].node.children[0] }
+      : { drawing: block.children[0] }
   }
   const print = (section: Record<string, unknown>) =>
     buildInvoicePrintSpec({

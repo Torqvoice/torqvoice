@@ -2684,7 +2684,7 @@
     "conditionMapViewsAll": "Beşi de",
     "conditionMapViewsTop": "Yalnızca üstten",
     "conditionMapViewsSides": "Yalnızca yanlar",
-    "conditionMapWidthHint": "Boş bırakılırsa satırı doldurur. Çizimi küçültmek için punto girin; hizalamaya göre yerleşir ve açıklama tam genişlikte kalır.",
+    "conditionMapWidthHint": "Boş bırakılırsa satırı veya sütunu doldurur. Çizimi küçültmek için punto girin; açıklama da onunla daralır ve ikisi hizalamaya göre yerleşir.",
     "conditionMapDense": "Sıkışık tablo",
     "conditionMapDenseHint": "Çizimin altındaki tablonun satırlarını birbirine yaklaştırır, böylece sayfada daha az yer kaplar.",
     "equipmentList": "Hangi ekipman",
