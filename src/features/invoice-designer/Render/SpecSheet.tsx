@@ -294,7 +294,7 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
           const row = r.row
           return (
             <div
-              key={`${r.index}-${r.slice?.from ?? 0}`}
+              key={`${r.index}-${r.page}-${r.y}`}
               style={{
                 position: 'absolute',
                 left: spec.page.margin.left,
@@ -322,12 +322,19 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
                         marginTop: r.laneOffsets[side] || undefined,
                       }}
                     >
-                      {r.slice && r.lane
-                        ? // A long table going on in its lane: the other lane
-                          // prints with the first piece only.
-                          side === r.lane
-                          ? row[side].map((block) => slicedBody(block, r.slice as TableSlice))
-                          : r.slice.first
+                      {r.lane
+                        ? // A long table going on in its lane: this sheet's
+                          // share of the lane, and the other lane with the
+                          // table's first piece only.
+                          side === r.lane.side
+                          ? row[side]
+                              .filter((block) => r.lane?.ids.includes(block.id))
+                              .map((block) =>
+                                block.id === r.lane?.cut && r.slice
+                                  ? slicedBody(block, r.slice)
+                                  : blockBody(block, marginCss(block))
+                              )
+                          : r.slice?.first
                             ? row[side].map((block) => blockBody(block, marginCss(block)))
                             : null
                         : row[side].map((block) => blockBody(block, marginCss(block)))}

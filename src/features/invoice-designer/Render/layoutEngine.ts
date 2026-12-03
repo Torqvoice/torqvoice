@@ -36,8 +36,12 @@ export interface PlacedRow {
   laneOffsets: { left: number; right: number }
   /** One piece of a table cut across pages: which of its rows this row draws. */
   slice?: TableSlice
-  /** In a pair, the lane whose single block the slice cuts; a later piece draws only that lane. */
-  lane?: 'left' | 'right'
+  /**
+   * In a pair whose lane holds a table cut across sheets: that lane, the
+   * blocks of it this row draws (in order), and which of them is the cut
+   * table. The other lane draws with the table's first piece only.
+   */
+  lane?: { side: 'left' | 'right'; ids: string[]; cut: string }
 }
 
 /**
@@ -279,26 +283,26 @@ export function layoutDocument(
       y = last.top + last.used + BLOCK_GAP
       return
     }
-    // A pair whose one lane is a single long table, the other lane fitting
-    // beside its start: the table goes on in its lane on the next sheets.
-    const laneAt = (at: typeof placed) =>
-      row.type === 'pair' && at.bottom > flowLimit && at.height > SPLIT_MIN_HEIGHT
-        ? (['left', 'right'] as const).find((side) => {
-            const other = side === 'left' ? 'right' : 'left'
-            const cuttable = row[side].length === 1 ? opts.splitOf?.(row[side][0].id) : null
-            return (
-              !!cuttable &&
-              // Its headings and first row start beside the other lane, which fits whole.
-              at.top +
-                at.laneOffsets[side] +
-                marginOf(row[side][0]).top +
-                cuttable.head +
-                cuttable.rows[0] <=
-                flowLimit &&
-              at.top + at.laneOffsets[other] + laneHeight(row[other]) <= flowLimit
-            )
-          })
-        : undefined
+    // A pair with a long table in one lane, the other lane fitting beside
+    // its start: the table goes on in its lane on the next sheets. Blocks
+    // above it in the lane print over its first piece, blocks below it under
+    // its last. Only the lane's first table is cut.
+    const laneAt = (at: typeof placed) => {
+      if (row.type !== 'pair' || at.bottom <= flowLimit || at.height <= SPLIT_MIN_HEIGHT) return
+      for (const side of ['left', 'right'] as const) {
+        const other = side === 'left' ? 'right' : 'left'
+        const k = row[side].findIndex((b) => opts.splitOf?.(b.id))
+        if (k < 0) continue
+        const split = opts.splitOf?.(row[side][k].id) as TableSplit
+        // Where the table starts: under the blocks above it in its lane.
+        const start =
+          at.top + at.laneOffsets[side] + laneHeight(row[side].slice(0, k)) + (k ? BLOCK_GAP : 0)
+        const fits =
+          start + marginOf(row[side][k]).top + split.head + split.rows[0] <= flowLimit &&
+          at.top + at.laneOffsets[other] + laneHeight(row[other]) <= flowLimit
+        if (fits) return { side, k, split, start }
+      }
+    }
     let lane = laneAt(placed)
     // Too little room left here to start the cut: the pair moves to a fresh
     // sheet and is tried there, rather than printed whole off its foot.
@@ -315,56 +319,78 @@ export function layoutDocument(
       lane = laneAt(placed)
     }
     if (lane && row.type === 'pair') {
-      const block = row[lane][0]
-      const m = marginOf(block)
-      const laneSplit = opts.splitOf?.(block.id) as TableSplit
-      // The pair starts here; the cut may leave `p` on a later sheet.
+      const { side, k, split: laneSplit, start } = lane
+      const other = side === 'left' ? 'right' : 'left'
+      const blocks = row[side]
+      const table = blocks[k]
+      const m = marginOf(table)
+      // The pair starts here; the cut leaves `p` on a later sheet.
       const firstPage = p
-      const pieces = cut(laneSplit, m, placed.top + placed.laneOffsets[lane], laneX(lane), colWidth)
-      const other = lane === 'left' ? 'right' : 'left'
-      let end = y
-      pieces.forEach((piece) => {
-        const height = piece.slice.first
-          ? Math.max(
-              piece.top + piece.used,
-              placed.top + placed.laneOffsets[other] + laneHeight(row[other])
-            ) - placed.top
-          : piece.used
-        if (piece.slice.first) {
-          gaps.push({ index, page: piece.page, y: placed.top - BLOCK_GAP / 2 })
-          rects.set(block.id, {
-            page: piece.page,
-            x: laneX(lane) + m.left,
-            y: piece.top + m.top,
-            width: colWidth - m.left - m.right,
-            height: piece.used - m.top,
-          })
-          let laneY = placed.top + placed.laneOffsets[other]
-          for (const b of row[other]) {
-            const bm = marginOf(b)
-            rects.set(b.id, {
-              page: firstPage,
-              x: laneX(other) + bm.left,
-              y: laneY + bm.top,
-              width: colWidth - bm.left - bm.right,
-              height: heightOf(b.id),
-            })
-            laneY += outerHeight(b) + BLOCK_GAP
-          }
+      const rectIn = (b: Block, lx: number, page: number, top: number, height = heightOf(b.id)) => {
+        const bm = marginOf(b)
+        rects.set(b.id, {
+          page,
+          x: lx + bm.left,
+          y: top + bm.top,
+          width: colWidth - bm.left - bm.right,
+          height,
+        })
+      }
+      gaps.push({ index, page: firstPage, y: placed.top - BLOCK_GAP / 2 })
+      // The other lane, whole, beside the first piece.
+      let otherY = placed.top + placed.laneOffsets[other]
+      for (const b of row[other]) {
+        rectIn(b, laneX(other), firstPage, otherY)
+        otherY += outerHeight(b) + BLOCK_GAP
+      }
+      // The blocks above the table.
+      let laneY = placed.top + placed.laneOffsets[side]
+      for (const b of blocks.slice(0, k)) {
+        rectIn(b, laneX(side), firstPage, laneY)
+        laneY += outerHeight(b) + BLOCK_GAP
+      }
+      const pieces = cut(laneSplit, m, start, laneX(side), colWidth)
+      rectIn(table, laneX(side), pieces[0].page, pieces[0].top, pieces[0].used - m.top)
+      // One placed row per sheet, with the blocks of the lane it draws.
+      const sheets = pieces.map((piece) => ({
+        page: piece.page,
+        top: piece.slice.first ? placed.top : piece.top,
+        bottom: piece.slice.first
+          ? Math.max(piece.top + piece.used, otherY - BLOCK_GAP)
+          : piece.top + piece.used,
+        slice: piece.slice as TableSlice | undefined,
+        ids: [...(piece.slice.first ? blocks.slice(0, k).map((b) => b.id) : []), table.id],
+      }))
+      // The blocks below it, under its last piece; a fresh sheet when one does not fit.
+      let last = sheets[sheets.length - 1]
+      const end = pieces[pieces.length - 1]
+      let afterY = end.top + end.used + BLOCK_GAP
+      for (const b of blocks.slice(k + 1)) {
+        const h = outerHeight(b)
+        if (afterY + h > flowLimit && p < MAX_PAGES) {
+          p += 1
+          afterY = clearOf(p, flowTop(p), h, laneX(side), colWidth)
+          last = { page: p, top: afterY, bottom: afterY, slice: undefined, ids: [] }
+          sheets.push(last)
         }
+        rectIn(b, laneX(side), p, afterY)
+        last.ids.push(b.id)
+        last.bottom = Math.max(last.bottom, afterY + h)
+        afterY += h + BLOCK_GAP
+      }
+      for (const sheet of sheets) {
         placedRows.push({
           index,
           row,
-          page: piece.page,
-          y: piece.slice.first ? placed.top : piece.top,
-          height,
-          laneOffsets: piece.slice.first ? placed.laneOffsets : { left: 0, right: 0 },
-          slice: piece.slice,
-          lane,
+          page: sheet.page,
+          y: sheet.top,
+          height: sheet.bottom - sheet.top,
+          laneOffsets: sheet.slice?.first ? placed.laneOffsets : { left: 0, right: 0 },
+          slice: sheet.slice,
+          lane: { side, ids: sheet.ids, cut: table.id },
         })
-        end = (piece.slice.first ? placed.top : piece.top) + height
-      })
-      y = end + BLOCK_GAP
+      }
+      y = last.bottom + BLOCK_GAP
       return
     }
     // A row that does not fit moves whole to the next sheet, unless it is
