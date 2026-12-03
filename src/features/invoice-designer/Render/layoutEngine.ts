@@ -281,24 +281,39 @@ export function layoutDocument(
     }
     // A pair whose one lane is a single long table, the other lane fitting
     // beside its start: the table goes on in its lane on the next sheets.
-    const lane =
-      row.type === 'pair' && placed.bottom > flowLimit && placed.height > SPLIT_MIN_HEIGHT
+    const laneAt = (at: typeof placed) =>
+      row.type === 'pair' && at.bottom > flowLimit && at.height > SPLIT_MIN_HEIGHT
         ? (['left', 'right'] as const).find((side) => {
             const other = side === 'left' ? 'right' : 'left'
             const cuttable = row[side].length === 1 ? opts.splitOf?.(row[side][0].id) : null
             return (
               !!cuttable &&
               // Its headings and first row start beside the other lane, which fits whole.
-              placed.top +
-                placed.laneOffsets[side] +
+              at.top +
+                at.laneOffsets[side] +
                 marginOf(row[side][0]).top +
                 cuttable.head +
                 cuttable.rows[0] <=
                 flowLimit &&
-              placed.top + placed.laneOffsets[other] + laneHeight(row[other]) <= flowLimit
+              at.top + at.laneOffsets[other] + laneHeight(row[other]) <= flowLimit
             )
           })
         : undefined
+    let lane = laneAt(placed)
+    // Too little room left here to start the cut: the pair moves to a fresh
+    // sheet and is tried there, rather than printed whole off its foot.
+    if (
+      !lane &&
+      row.type === 'pair' &&
+      placed.bottom > flowLimit &&
+      placedRows.some((r) => r.page === p) &&
+      p < MAX_PAGES
+    ) {
+      p += 1
+      y = flowTop(p)
+      placed = placeAt(p, y, row)
+      lane = laneAt(placed)
+    }
     if (lane && row.type === 'pair') {
       const block = row[lane][0]
       const m = marginOf(block)

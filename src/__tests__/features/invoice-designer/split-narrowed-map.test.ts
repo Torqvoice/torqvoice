@@ -77,10 +77,21 @@ function specWith(patch: Record<string, Partial<InvoiceSection>>) {
 /** What the browser would measure: a 300 point head (the drawing), 24 points a row. */
 const measured: TableSplit = { head: 300, header: 18, rows: Array(MARKS).fill(24), tail: 2 }
 
-function cut(spec: ReturnType<typeof specWith>) {
-  return layoutDocument(spec, (id) => (id === 'condition_map' ? 300 + MARKS * 24 + 2 : 40), {
+/** Heights as measured; `crowded` makes the concerns most of page one. */
+const heightOf = (crowded: boolean) => (id: string) =>
+  id === 'condition_map' ? 300 + MARKS * 24 + 2 : crowded && id === 'concerns' ? 500 : 40
+
+function cut(spec: ReturnType<typeof specWith>, crowded = false) {
+  return layoutDocument(spec, heightOf(crowded), {
     splitOf: (id) => (id === 'condition_map' ? measured : null),
   }).rows.filter((r) => r.slice)
+}
+
+/** Every piece ends above the foot of its sheet. */
+function expectInsidePages(spec: ReturnType<typeof specWith>, pieces: ReturnType<typeof cut>) {
+  for (const piece of pieces) {
+    expect(piece.y + piece.height).toBeLessThanOrEqual(spec.page.height - spec.page.margin.bottom)
+  }
 }
 
 const mapBlock = (spec: ReturnType<typeof specWith>) =>
@@ -103,6 +114,13 @@ describe('a narrowed condition map with a long legend', () => {
   it('is cut between legend rows across pages', () => {
     expect(tableOf(mapBlock(spec).content)?.rows).toHaveLength(MARKS)
     expectEveryRowOnce(cut(spec))
+  })
+
+  it('starts on the next page when too little room is left for the drawing, and is still cut', () => {
+    const pieces = cut(spec, true)
+    expect(pieces[0].page).toBe(2)
+    expectEveryRowOnce(pieces)
+    expectInsidePages(spec, pieces)
   })
 
   it('keeps its width and alignment on every piece', () => {
@@ -135,6 +153,14 @@ describe.each(['left', 'right'] as const)('a condition map in the %s column', (c
   it('goes on in its own lane on the next pages', () => {
     const pieces = cut(spec)
     expectEveryRowOnce(pieces)
+    for (const piece of pieces) expect(piece.lane).toBe(column)
+  })
+
+  it('moves to the next page when too little room is left there, and is still cut', () => {
+    const pieces = cut(spec, true)
+    expect(pieces[0].page).toBe(2)
+    expectEveryRowOnce(pieces)
+    expectInsidePages(spec, pieces)
     for (const piece of pieces) expect(piece.lane).toBe(column)
   })
 
