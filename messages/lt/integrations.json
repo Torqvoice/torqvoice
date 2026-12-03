@@ -15,6 +15,8 @@
     "allConnected": "Visos galimos paslaugos prijungtos.",
     "cloudOnly": "Tik debesyje",
     "cloudOnlyHint": "Galima naudoti Torqvoice Cloud",
+    "comingSoon": "Netrukus",
+    "comingSoonHint": "Dar negalima naudoti",
     "searchPlaceholder": "Ieškoti integracijų",
     "noMatches": "Nieko nerasta pagal „{query}“.",
     "readMore": "Skaityti daugiau",

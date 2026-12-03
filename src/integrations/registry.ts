@@ -194,10 +194,33 @@ export function availableOnThisInstall(
   return !manifest.cloudOnly || devAllowed.has(manifest.id)
 }
 
+/**
+ * Whether the cloud instance still waits on a variable the connector needs
+ * there (see `cloudRequiresEnv`). Such a connector is left out of the
+ * registry like any other that does not exist here, and the catalog shows
+ * it as Coming soon. A self-hosted install never waits.
+ */
+export function comingSoonOnThisInstall(
+  manifest: ConnectorManifest,
+  cloud: boolean,
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  if (!cloud || !manifest.cloudRequiresEnv) return false
+  return manifest.cloudRequiresEnv.some((name) => !env[name]?.trim())
+}
+
 const DEV_CLOUD_CONNECTORS = devCloudConnectors()
 
-const ENTRIES: readonly RegistryEntry[] = ALL_ENTRIES.filter((e) =>
-  availableOnThisInstall(e.manifest, IS_CLOUD, DEV_CLOUD_CONNECTORS)
+const COMING_SOON = ALL_ENTRIES.filter(
+  (e) =>
+    availableOnThisInstall(e.manifest, IS_CLOUD, DEV_CLOUD_CONNECTORS) &&
+    comingSoonOnThisInstall(e.manifest, IS_CLOUD)
+).map((e) => e.manifest)
+
+const ENTRIES: readonly RegistryEntry[] = ALL_ENTRIES.filter(
+  (e) =>
+    availableOnThisInstall(e.manifest, IS_CLOUD, DEV_CLOUD_CONNECTORS) &&
+    !COMING_SOON.includes(e.manifest)
 ).map((e) => ({ ...e, manifest: withServerKeys(forThisInstall(e.manifest)) }))
 
 const BY_ID = new Map(ENTRIES.map((e) => [e.manifest.id, e]))
@@ -223,6 +246,14 @@ export function cloudOnlyElsewhere(
   return ALL_ENTRIES.filter((e) => e.manifest.cloudOnly && !present(e.manifest.id)).map(
     (e) => e.manifest
   )
+}
+
+/**
+ * Connectors the catalog lists as Coming soon on this install. Out of the
+ * registry itself, so no settings page, action or job can reach one.
+ */
+export function comingSoon(): ConnectorManifest[] {
+  return COMING_SOON
 }
 
 export async function getConnector(id: string): Promise<ConnectorServer> {

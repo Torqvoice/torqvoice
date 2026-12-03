@@ -15,6 +15,8 @@
     "allConnected": "Wszystkie dostępne usługi są połączone.",
     "cloudOnly": "Tylko w chmurze",
     "cloudOnlyHint": "Dostępne w Torqvoice Cloud",
+    "comingSoon": "Wkrótce",
+    "comingSoonHint": "Jeszcze niedostępne",
     "searchPlaceholder": "Szukaj integracji",
     "noMatches": "Nic nie pasuje do „{query}”.",
     "readMore": "Czytaj więcej",

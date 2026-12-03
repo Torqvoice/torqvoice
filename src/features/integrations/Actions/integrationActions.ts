@@ -19,6 +19,7 @@ import { demoGuard } from '@/lib/demo'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import {
   cloudOnlyElsewhere,
+  comingSoon,
   getConnector,
   getManifest,
   listManifests,
@@ -201,6 +202,11 @@ export interface CatalogEntry {
    * install so it can be seen. Not in the registry here: no page, no connect.
    */
   cloudOnly: boolean
+  /**
+   * Listed on this install but not offered yet, such as a partner app the
+   * vendor has still to approve. Not in the registry here: no page, no connect.
+   */
+  comingSoon?: boolean
 }
 
 function manifestForClient(m: ConnectorManifest): ConnectorManifest {
@@ -287,6 +293,19 @@ export async function getIntegrationCatalog() {
           platformApp: false,
           featured: false,
           cloudOnly: true,
+        })
+      }
+      for (const manifest of comingSoon()) {
+        entries.push({
+          manifest: manifestForClient(manifest),
+          enabled: false,
+          status: null,
+          externalAccountName: null,
+          lastError: null,
+          platformApp: false,
+          featured: false,
+          cloudOnly: false,
+          comingSoon: true,
         })
       }
       return {

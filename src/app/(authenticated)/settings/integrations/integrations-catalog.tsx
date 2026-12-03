@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  Clock,
   Cloud,
   Lightbulb,
   Plug,
@@ -278,9 +279,11 @@ export function IntegrationsCatalog({
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((entry) => {
               const m = entry.manifest
-              // A cloud service seen from a self-hosted install: the same card,
-              // greyed, saying where it is offered, with nothing to open.
-              if (entry.cloudOnly) {
+              // A cloud service seen from a self-hosted install, or one not
+              // offered yet: the same card, greyed, saying why, with nothing
+              // to open.
+              if (entry.cloudOnly || entry.comingSoon) {
+                const HintIcon = entry.comingSoon ? Clock : Cloud
                 return (
                   <div
                     key={m.id}
@@ -302,7 +305,7 @@ export function IntegrationsCatalog({
                             {connectorName(t, m)}
                           </span>
                           <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                            {t('catalog.cloudOnly')}
+                            {t(entry.comingSoon ? 'catalog.comingSoon' : 'catalog.cloudOnly')}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -313,8 +316,8 @@ export function IntegrationsCatalog({
                     <div className="mt-auto flex items-center justify-between gap-2 text-xs">
                       <span className="text-muted-foreground">{t(`categories.${m.category}`)}</span>
                       <span className="inline-flex items-center gap-1 text-muted-foreground">
-                        <Cloud className="h-3.5 w-3.5" />
-                        {t('catalog.cloudOnlyHint')}
+                        <HintIcon className="h-3.5 w-3.5" />
+                        {t(entry.comingSoon ? 'catalog.comingSoonHint' : 'catalog.cloudOnlyHint')}
                       </span>
                     </div>
                   </div>

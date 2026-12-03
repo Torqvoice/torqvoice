@@ -156,7 +156,10 @@ describe('integration registry', () => {
       }
       const cloudOnly = cloud.listManifests().filter((m) => m.cloudOnly)
       expect(cloud.listManifests().length).toBe(
-        listManifests().length - selfHostedOnly.length + cloudOnly.length
+        listManifests().length -
+          selfHostedOnly.length +
+          cloudOnly.length -
+          cloud.comingSoon().length
       )
     } finally {
       vi.unstubAllEnvs()
@@ -179,6 +182,37 @@ describe('integration registry', () => {
     expect(cloudOnly.map((m) => m.id)).toContain('torqvoice-codes')
     expect(cloud.getManifest('torqvoice-codes')?.name).toBe('Torqvoice Codes')
     expect((await cloud.getConnector('torqvoice-codes')).manifest.id).toBe('torqvoice-codes')
+  })
+
+  /**
+   * Tripletex on the cloud connects only through Torqvoice's partner app.
+   * Until Tripletex approves it and its keys are set, the cloud lists it as
+   * Coming soon with nothing to open, while a self-hosted install connects
+   * with the workshop's own key as before.
+   */
+  it('lists Tripletex as Coming soon on the cloud until its partner app is set', async () => {
+    expect(getManifest('tripletex')?.name).toBe('Tripletex')
+
+    const cloud = await cloudRegistry()
+    expect(cloud.comingSoon().map((m) => m.id)).toContain('tripletex')
+    expect(cloud.getManifest('tripletex')).toBeNull()
+    await expect(cloud.getConnector('tripletex')).rejects.toThrow()
+
+    vi.stubEnv('TRIPLETEX_INTEGRATION_CLIENT_ID', 'id')
+    vi.stubEnv('TRIPLETEX_INTEGRATION_CLIENT_SECRET', 'secret')
+    const ready = await cloudRegistry()
+    expect(ready.comingSoon().map((m) => m.id)).not.toContain('tripletex')
+    expect(ready.getManifest('tripletex')?.name).toBe('Tripletex')
+  })
+
+  it('never holds a connector back on a self-hosted install', async () => {
+    const { comingSoon, comingSoonOnThisInstall } = await import('@/integrations/registry')
+    expect(comingSoon()).toEqual([])
+    const waiting = { cloudRequiresEnv: ['SOME_KEY'] } as never
+    expect(comingSoonOnThisInstall(waiting, false, {})).toBe(false)
+    expect(comingSoonOnThisInstall(waiting, true, {})).toBe(true)
+    expect(comingSoonOnThisInstall(waiting, true, { SOME_KEY: ' ' })).toBe(true)
+    expect(comingSoonOnThisInstall(waiting, true, { SOME_KEY: 'x' })).toBe(false)
   })
 
   it('decides per install which connectors exist', async () => {
