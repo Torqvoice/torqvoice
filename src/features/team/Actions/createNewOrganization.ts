@@ -6,10 +6,8 @@ import { saveInitialWorkshopLocale } from '@/features/settings/Lib/initialWorksh
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import {
-  isCloudMode,
   organizationAllowance,
   FeatureGatedError,
-  SINGLE_WORKSHOP_MESSAGE,
 } from '@/lib/features'
 import { demoGuard } from '@/lib/demo'
 import { createOrganizationSchema } from '../Schema/teamSchema'
@@ -25,10 +23,6 @@ export async function createNewOrganization(input: unknown) {
 
       const allowance = await organizationAllowance(userId)
       if (!allowance.allowed) {
-        // On the cloud this is a plan limit and the client offers the way to
-        // a plan; on a self-hosted install it is the licence, and the message
-        // says where that lives.
-        if (!isCloudMode()) throw new Error(SINGLE_WORKSHOP_MESSAGE)
         throw new FeatureGatedError(
           'maxOrganizations',
           `You have reached the maximum number of organizations (${allowance.max}) for your plan. Upgrade to create more.`,
