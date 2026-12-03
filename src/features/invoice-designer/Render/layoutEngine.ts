@@ -399,9 +399,12 @@ export function layoutDocument(
       for (const b of blocks.slice(k + 1)) {
         const h = outerHeight(b)
         let top = clearOf(p, afterY, h, laneX(side), colWidth)
-        if (top + h > flowLimit && p < MAX_PAGES) {
+        // On to the next sheet while it does not fit, a placed box there
+        // included; one taller than an empty sheet prints and overflows.
+        while (top + h > flowLimit && p < MAX_PAGES) {
           p += 1
           top = clearOf(p, flowTop(p), h, laneX(side), colWidth)
+          if (flowTop(p) + h > flowLimit) break
         }
         place(b, side, p, top, h)
         afterY = top + h + BLOCK_GAP

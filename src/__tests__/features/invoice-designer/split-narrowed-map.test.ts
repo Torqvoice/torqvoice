@@ -300,7 +300,11 @@ describe.each([
     return spec
   }
   const STAMP = 80
-  const layoutWith = (spec: ReturnType<typeof specWith>, anchor?: any) => {
+  const layoutWith = (
+    spec: ReturnType<typeof specWith>,
+    anchor?: any,
+    heights: Record<string, number> = {}
+  ) => {
     if (anchor) {
       spec.blocks.push({
         id: 'stamp',
@@ -309,7 +313,8 @@ describe.each([
         content: { kind: 'text', text: 'Stamp' },
       } as any)
     }
-    return layoutDocument(spec, (id) => (id === 'stamp' ? STAMP : heightOf(false)(id)), {
+    const height = (id: string) => (id === 'stamp' ? STAMP : (heights[id] ?? heightOf(false)(id)))
+    return layoutDocument(spec, height, {
       splitOf: (id) => (id === 'condition_map' ? measured : null),
     })
   }
@@ -360,6 +365,24 @@ describe.each([
     expect(row.page).toBe(vehicle.page)
     expect(row.y).toBe(vehicle.y)
     expect(row.y + row.height).toBeLessThanOrEqual(spec.page.height - spec.page.margin.bottom)
+  })
+
+  it('moves the block below on again when a box on its fresh page pushes it past the foot', () => {
+    const tall = { vehicle: 700 }
+    const plain = layoutWith(build(), undefined, tall)
+    const moved = plain.rects.get('vehicle')!
+    // It already moved to a fresh page of its own, under no piece of the table.
+    expect(moved.page).toBe(pieces(plain).at(-1)!.page + 1)
+    // A box at the top of that page, where the vehicle would start.
+    const box = { x: moved.x, y: moved.y, width: moved.width, page: moved.page }
+    const spec = build()
+    const l = layoutWith(spec, box, tall)
+    const vehicle = l.rects.get('vehicle')!
+    expect(vehicle.page).toBe(moved.page + 1)
+    expect(overlaps(vehicle, { ...box, height: STAMP })).toBe(false)
+    expect(vehicle.y + vehicle.height).toBeLessThanOrEqual(
+      spec.page.height - spec.page.margin.bottom
+    )
   })
 
   it('stops the first piece above a box midway down its page and goes on under it', () => {
