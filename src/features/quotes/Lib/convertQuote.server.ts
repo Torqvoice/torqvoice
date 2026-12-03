@@ -38,6 +38,10 @@ import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, nextJobNumber } from '@/lib/job-number'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
+import {
+  DEFAULT_TECHNICIAN_SETTING_KEYS,
+  resolveDefaultTechnician,
+} from '@/features/vehicles/Lib/defaultTechnician'
 import type { TypedVehicleColumns } from './typedVehicle'
 
 /**
@@ -142,7 +146,12 @@ export async function raiseJobFromQuote(
       where: {
         organizationId,
         key: {
-          in: [...JOB_NUMBER_SETTING_KEYS, ...WARRANTY_SETTING_KEYS, ...SHOP_FEE_SETTING_KEYS],
+          in: [
+            ...JOB_NUMBER_SETTING_KEYS,
+            ...WARRANTY_SETTING_KEYS,
+            ...SHOP_FEE_SETTING_KEYS,
+            ...DEFAULT_TECHNICIAN_SETTING_KEYS,
+          ],
         },
       },
     }),
@@ -154,6 +163,10 @@ export async function raiseJobFromQuote(
   const settingsMap: Record<string, string> = {}
   for (const s of settings) settingsMap[s.key] = s.value
   const timeZone = await workshopTimeZone(organizationId)
+  // The workshop's default technician, as any new job gets one. Without it a
+  // converted job was nobody's: it never showed on the dashboard's "My active
+  // jobs" or in the technician app, which list only a technician's own jobs.
+  const technician = await resolveDefaultTechnician(organizationId, settingsMap)
   // The next number in the workshop's format, like any new job; see
   // src/lib/job-number.ts. It ignored "Next invoice number" before.
   const { invoiceNumber, usesNextNumberSetting } = await nextJobNumber({
@@ -192,6 +205,7 @@ export async function raiseJobFromQuote(
         // The customer's reference / PO goes with the work it was given for.
         customerReference: quote.customerReference,
         shopName: org?.name || undefined,
+        ...(technician ? { technicianId: technician.id, techName: technician.name } : {}),
         invoiceNumber,
         subtotal: quote.subtotal,
         taxComponents: taxComponentsForCopy(quote.taxComponents),
@@ -266,6 +280,8 @@ export async function raiseJobFromQuote(
   revalidatePath('/quotes')
   revalidatePath('/work-orders')
   revalidatePath(`/vehicles/${record.vehicleId ?? chosen.id}`)
+  // The dashboard lists the new job among its technician's active ones.
+  revalidatePath('/')
   // Conversion consumed stock for any inventory-linked quote lines.
   await onInventoryChanged(organizationId)
   return record
