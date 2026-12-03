@@ -294,7 +294,7 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
           const row = r.row
           return (
             <div
-              key={`${r.index}-${r.page}-${r.y}`}
+              key={`${r.index}-${r.page}-${r.y}-${r.lane ? `${r.lane.side}-${r.lane.ids.join()}` : (r.slice?.from ?? 0)}`}
               style={{
                 position: 'absolute',
                 left: spec.page.margin.left,

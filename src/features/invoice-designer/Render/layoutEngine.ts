@@ -195,10 +195,22 @@ export function layoutDocument(
   let p = 1
   let y = flowTop(1)
 
+  /** How far down a piece starting at `top` may reach: the foot, or the first placed box below it. */
+  const roomFrom = (p: number, top: number, x: number, width: number) => {
+    let limit = flowLimit
+    for (const band of bandsByPage.get(p) ?? []) {
+      if (band.start >= top && overlaps(band.x, band.width, x, width)) {
+        limit = Math.min(limit, band.start)
+      }
+    }
+    return limit
+  }
+
   /**
    * A block's table cut across sheets, from `start` on the current sheet, in
-   * a strip `x`..`x + width`: each piece's sheet, top, height and rows.
-   * Leaves `p` on the sheet of the last piece.
+   * a strip `x`..`x + width`: each piece's sheet, top, height and rows. A
+   * piece stops above a box placed by hand and the table goes on under the
+   * box, or on the next sheet. Leaves `p` on the sheet of the last piece.
    */
   const cut = (
     split: TableSplit,
@@ -214,13 +226,16 @@ export function layoutDocument(
     while (from < split.rows.length) {
       let used = first ? m.top + split.head : split.header
       let to = from
+      const limit = roomFrom(p, top, x, width)
       // On the last sheet the engine allows, the rest prints there whatever it takes.
-      while (
-        to < split.rows.length &&
-        (p >= MAX_PAGES || top + used + split.rows[to] <= flowLimit)
-      ) {
+      while (to < split.rows.length && (p >= MAX_PAGES || top + used + split.rows[to] <= limit)) {
         used += split.rows[to]
         to += 1
+      }
+      if (to === from && limit < flowLimit) {
+        // A box in the way before even one row: start again under it.
+        top = clearOf(p, top, used + split.rows[to], x, width)
+        continue
       }
       if (to === from) {
         // Not even one row fits here: a fresh sheet, unless this is one.
@@ -239,6 +254,11 @@ export function layoutDocument(
       from = to
       first = false
       if (last) break
+      if (limit < flowLimit && p < MAX_PAGES) {
+        // Stopped by a box: the next piece goes on under it, on this sheet if it fits.
+        top = clearOf(p, top + used, split.header + split.rows[to], x, width)
+        continue
+      }
       p += 1
       top = clearOf(p, flowTop(p), split.header, x, width)
     }

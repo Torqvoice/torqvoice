@@ -361,4 +361,37 @@ describe.each([
     expect(row.y).toBe(vehicle.y)
     expect(row.y + row.height).toBeLessThanOrEqual(spec.page.height - spec.page.margin.bottom)
   })
+
+  it('stops the first piece above a box midway down its page and goes on under it', () => {
+    const plain = build()
+    const first = pieces(layoutWith(plain))[0]
+    const map = layoutWith(plain).rects.get('condition_map')!
+    // Below the drawing and one legend row, well above the foot.
+    const box = {
+      x: map.x,
+      y: Math.round(first.y + measured.head + 24 + BLOCK_GAP + 2),
+      width: map.width,
+      page: first.page,
+    }
+    expect(box.y + STAMP + BLOCK_GAP + measured.header + 24).toBeLessThan(first.y + first.height)
+    const spec = build()
+    const l = layoutWith(spec, box)
+    const cut = pieces(l)
+    // Every legend row once, in order.
+    let next = 0
+    for (const piece of cut) {
+      expect(piece.slice?.from).toBe(next)
+      next = piece.slice?.to ?? next
+    }
+    expect(next).toBe(MARKS)
+    expectInsidePages(spec, cut)
+    // No piece over the box, and the table goes on under it on the same page.
+    const stamp = { ...box, height: STAMP }
+    for (const piece of cut) {
+      expect(overlaps({ x: map.x, width: map.width, ...piece }, stamp)).toBe(false)
+    }
+    expect(cut.some((piece) => piece.page === box.page && piece.y >= box.y + STAMP)).toBe(true)
+    expect(cut[0].page).toBe(box.page)
+    expect(cut[0].y + cut[0].height).toBeLessThanOrEqual(box.y)
+  })
 })
