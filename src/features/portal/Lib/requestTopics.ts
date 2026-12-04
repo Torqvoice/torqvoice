@@ -7,6 +7,7 @@ import es from '../../../../messages/es/portal.json'
 import fr from '../../../../messages/fr/portal.json'
 import it from '../../../../messages/it/portal.json'
 import lt from '../../../../messages/lt/portal.json'
+import lv from '../../../../messages/lv/portal.json'
 import nb from '../../../../messages/nb/portal.json'
 import nl from '../../../../messages/nl/portal.json'
 import pl from '../../../../messages/pl/portal.json'
@@ -29,7 +30,7 @@ import tr from '../../../../messages/tr/portal.json'
  * Server only: this pulls every locale's portal messages in, which must
  * never reach a browser.
  */
-const PORTAL_MESSAGES = [bg, de, en, es, fr, it, lt, nb, nl, pl, ptBR, ptPT, ru, tr]
+const PORTAL_MESSAGES = [bg, de, en, es, fr, it, lt, lv, nb, nl, pl, ptBR, ptPT, ru, tr]
 
 export const REQUEST_TOPIC_LABELS: ReadonlySet<string> = new Set(
   PORTAL_MESSAGES.flatMap((messages) => Object.values(messages.book.topics)).map((label) =>

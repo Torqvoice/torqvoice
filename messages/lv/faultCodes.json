@@ -1,0 +1,599 @@
+{
+  "title": "Kļūdu kodi",
+  "notAvailable": "Pašlaik nav pieejams",
+  "noMeaning": "Vēl nav mūsu kodu sarakstā",
+  "manufacturerUnknown": "Ražotāja specifisks kods: nozīme ir atkarīga no markas.",
+  "chip": {
+    "open": "Atvērt {code}"
+  },
+  "source": {
+    "generic": "Vispārīgs",
+    "manufacturer": "Ražotājs",
+    "report": "No skenēšanas pārskata",
+    "machineTranslated": "Mašīntulkots"
+  },
+  "status": {
+    "stored": "Saglabāts",
+    "pending": "Gaida",
+    "permanent": "Pastāvīgs",
+    "history": "Vēsture"
+  },
+  "flags": {
+    "warningLight": "Brīdinājuma lampiņa",
+    "emissions": "Emisijas",
+    "driveCycle": "Nepieciešams braukšanas cikls",
+    "limpMode": "Avārijas režīms"
+  },
+  "sections": {
+    "how_it_works": "Kā tas darbojas",
+    "meaning": "Ko kods nozīmē",
+    "causes": "Tipiskie cēloņi",
+    "manufacturer": "Ražotāja dati",
+    "related": "Kopā ar citiem kodiem",
+    "diagnosis": "Diagnostikas padoms",
+    "common_issues": "Biežākās problēmas",
+    "resolution": "Kā to novērst",
+    "advisory": "Ieteikumi",
+    "other": "Lietderīga informācija"
+  },
+  "detail": {
+    "whatItMeans": "Ko tas nozīmē",
+    "likelyCauses": "Iespējamie cēloņi",
+    "relatedCodes": "Saistītie kodi",
+    "inYourWorkshop": "Jūsu darbnīcā",
+    "noJobs": "Jūsu darbnīcā vēl nav nolasīts neviens darbs ar šo kodu.",
+    "resolved": "Novērsts",
+    "notConnected": "Savienojiet Torqvoice Codes, lai redzētu, ko kodi nozīmē.",
+    "connect": "Savienot",
+    "serviceDown": "Nozīme pašlaik nav pieejama. Jūsu darbi ir zemāk.",
+    "pendingCheck": "Līdz teksta pārbaudei tiek rādīts tikai nosaukums.",
+    "showMore": "Rādīt vairāk",
+    "showLess": "Rādīt mazāk",
+    "likelihood": {
+      "high": "Augsta",
+      "medium": "Vidēja",
+      "low": "Zema"
+    },
+    "mostLikelyFirst": "Vispirms visticamākais"
+  },
+  "report": {
+    "button": "Ziņot par problēmu",
+    "title": "Kas nav kārtībā ar {code} nozīmi?",
+    "reasons": {
+      "wrong_for_vehicle": "Nepareizi šim automobilim",
+      "wrong_for_vehicleMarine": "Nepareizi šai laivai",
+      "text_mismatch": "Teksts neatbilst kodam",
+      "wrong_position": "Nepareiza puse vai pozīcija",
+      "bad_translation": "Slikts tulkojums",
+      "other": "Cits"
+    },
+    "note": "Piezīme (nav obligāta)",
+    "notePlaceholder": "Ko atradāt",
+    "send": "Nosūtīt",
+    "thanks": "Paldies, mēs to pārbaudīsim",
+    "failed": "Ziņojumu pašlaik nevarēja nosūtīt. Mēģiniet vēlreiz pēc brīža.",
+    "reportedByYou": "Jūsu ziņots",
+    "outcome": {
+      "fixed": "Atjaunināts pēc jūsu ziņojuma",
+      "no_change": "Pārbaudīts, nav izmaiņu",
+      "duplicate": "Jau ziņots"
+    }
+  },
+  "share": {
+    "title": "Dalieties ar savu risinājumu",
+    "description": "Pastāstiet citām darbnīcām, kas novērsa {code}. Torqvoice darbinieks pārbauda katru risinājumu, pirms to redz citi.",
+    "yourFixes": "Jūsu risinājumi kodam {code}",
+    "whatFixedIt": "Kas to novērsa",
+    "placeholder": "Nolūzis vads pie aizmugurējā O2 sensora spraudņa aiz ātrumkārbas. Salabots, kods notīrīts pēc brauciena.",
+    "placeholderMarine": "Korodējuši kontakti trim sensora spraudnī. Notīrīti un izolēti, kods notīrīts pēc jūras izmēģinājuma.",
+    "photos": "Fotogrāfijas (nav obligātas)",
+    "photosHint": "Līdz {max} fotogrāfijām. Attēlā neiekļaujiet sejas, numurzīmes un klientu datus.",
+    "photosHintMarine": "Līdz {max} fotogrāfijām. Attēlā neiekļaujiet sejas, reģistrācijas numurus un klientu datus.",
+    "addPhotos": "Pievienot fotogrāfijas",
+    "removePhoto": "Noņemt fotogrāfiju {n}",
+    "tooManyPhotos": "Ne vairāk kā {max} fotogrāfijas",
+    "notAPhoto": "{name} nav fotogrāfija",
+    "photoTooBig": "{name} ir lielāks par 15 MB",
+    "vehicle": "Transportlīdzeklis",
+    "vehicleMarine": "Laiva",
+    "vehicleOptional": "Transportlīdzeklis (nav obligāts)",
+    "vehicleOptionalMarine": "Laiva (nav obligāta)",
+    "make": "Ražotājs",
+    "model": "Modelis",
+    "year": "Gads",
+    "vehicleHint": "Tiek kopīgoti tikai ražotājs, modelis, gads un motors, nekad numurzīme, VIN, klients vai jūsu darbnīcas nosaukums.",
+    "meaning": "Nozīme",
+    "meaningHint": "Šis kods citās vadības vienībās nozīmē ko citu. Jūsu risinājums tiek kopīgots tikai šai nozīmei.",
+    "vehicleHintMarine": "Tiek kopīgoti tikai ražotājs, modelis, gads un motors, nekad reģistrācijas numurs, korpusa numurs, klients vai jūsu darbnīcas nosaukums.",
+    "send": "Kopīgot risinājumu",
+    "sent": "Paldies. Jūsu risinājums gaida pārbaudi.",
+    "shareAnother": "Kopīgot citu risinājumu",
+    "cancel": "Atcelt",
+    "sentOn": "Nosūtīts {date}",
+    "reason": "Iemesls: {reason}",
+    "withdraw": "Atsaukt",
+    "withdrawTitle": "Atsaukt šo risinājumu?",
+    "withdrawConfirm": "Tas tiek dzēsts kopā ar fotogrāfijām, un neviena cita darbnīca to neredzēs.",
+    "withdrawn": "Risinājums atsaukts",
+    "withdrawFailed": "Risinājumu pašlaik nevarēja atsaukt. Mēģiniet vēlreiz pēc brīža.",
+    "unavailable": "Risinājumu kopīgošana pašlaik nav pieejama.",
+    "status": {
+      "pending": "Gaida pārbaudi",
+      "published": "Publicēts",
+      "rejected": "Nav publicēts"
+    },
+    "errors": {
+      "failed": "Jūsu risinājumu pašlaik nevarēja nosūtīt. Mēģiniet vēlreiz pēc brīža.",
+      "photo": "Vienu no fotogrāfijām nevarēja nolasīt. Izmēģiniet citu.",
+      "too_large": "Fotogrāfijas ir pārāk lielas. Izmēģiniet mazāk vai mazākas fotogrāfijas.",
+      "paused": "Risinājumu kopīgošana pašlaik ir apturēta. Mēģiniet vēlāk.",
+      "demo": "Risinājumu kopīgošana demonstrācijā ir izslēgta."
+    },
+    "invite": "Novērsāt {code}? Pastāstiet citām darbnīcām, kas palīdzēja.",
+    "inviteHint": "Savos vārdos, ja ir, ar dažām fotogrāfijām. Torqvoice darbinieks pārbauda katru risinājumu, pirms to redz citas darbnīcas.",
+    "start": "Dalieties ar savu risinājumu",
+    "dialogTitle": "Dalīties ar risinājumu kodam {code}",
+    "dialogDescription": "Citas darbnīcas to redzēs, kad Torqvoice darbinieks to būs pārbaudījis.",
+    "characters": "{count} / {max}",
+    "writingHint": "Kas bija nepareizi, kā to atradāt un kas palīdzēja. Detaļu numuri un rādījumi citiem palīdz visvairāk.",
+    "dropHere": "vai ievelciet tās šeit",
+    "tooManyPhotosRemove": "Risinājumam var būt ne vairāk kā {max} fotogrāfijas. Noņemiet dažas, lai to kopīgotu.",
+    "phone": {
+      "button": "Pievienot no tālruņa",
+      "hide": "Paslēpt tālruņa kodu",
+      "title": "Uzņemiet fotogrāfijas ar tālruni",
+      "body": "Noskenējiet kodu ar tālruņa kameru. Uzņemtās fotogrāfijas parādīsies šeit, tiklīdz tās tiks saņemtas.",
+      "failed": "Tālruņa kodu nevarēja izveidot. Aizveriet šo logu un mēģiniet vēlreiz.",
+      "expires": "Kods darbojas līdz {time}",
+      "copy": "Kopēt saiti",
+      "copied": "Nokopēts",
+      "received": "{count, plural, one {# fotogrāfija} other {# fotogrāfijas}} no jūsu tālruņa",
+      "badge": "Tālrunis"
+    },
+    "editedNote": "Labots pārskatīšanas laikā"
+  },
+  "fixes": {
+    "title": "Risinājumi no citām darbnīcām",
+    "empty": "Neviena cita darbnīca vēl nav kopīgojusi risinājumu kodam {code}.",
+    "unavailable": "Risinājumi no citām darbnīcām pašlaik nav pieejami.",
+    "sharedOn": "Kopīgots {date}",
+    "unknownVehicle": "Transportlīdzeklis nav norādīts",
+    "unknownVehicleMarine": "Laiva nav norādīta",
+    "writtenIn": "Rakstīts valodā: {language}",
+    "photo": "Fotogrāfija {n} no {count}",
+    "openPhoto": "Atvērt fotogrāfiju {n}"
+  },
+  "sheet": {
+    "description": "Nozīme, iespējamie cēloņi un jūsu darbnīcas darbi ar šo kodu.",
+    "loadFailed": "Nevarēja atvērt šo kodu.",
+    "loading": "Ielādē…",
+    "openPage": "Atvērt koda lapu"
+  },
+  "entry": {
+    "button": "Pievienot kļūdu kodus",
+    "title": "Pievienot kļūdu kodus",
+    "description": "Ierakstiet vai ielīmējiet kodus no skenēšanas ierīces. Katrs kļūst par novērojumu šim darbam, un tā nozīme tiek saglabāta.",
+    "placeholder": "P0420, P0171 saglabāti",
+    "empty": "Ierakstītie vai ielīmētie kodi parādīsies šeit.",
+    "found": "Atrastie kodi",
+    "remove": "Noņemt {code}",
+    "concern": "Atbild uz sūdzību",
+    "concernNone": "Bez sūdzības",
+    "cancel": "Atcelt",
+    "add": "{count, plural, =0 {Pievienot kodus} one {Pievienot # kodu} other {Pievienot # kodus}}",
+    "added": "{count, plural, one {Pievienots # kļūdu kods} other {Pievienoti # kļūdu kodi}}",
+    "skipped": "{count, plural, one {# kods šim darbam jau bija} other {# kodi šim darbam jau bija}}",
+    "failed": "Nevarēja pievienot kodus",
+    "descriptionOem": "Ierakstiet vai ielīmējiet kodus no skenēšanas ierīces: OBD kodus, piemēram, P0420, vai BMW kodus, piemēram, 2A82. Katrs kļūst par novērojumu šim darbam, un tā nozīme tiek saglabāta.",
+    "placeholderOem": "P0420, 2A82 saglabāti",
+    "unrecognised": "{count, plural, one {Nav kļūdas kods, izlaists: {codes}} other {Nav kļūdu kodi, izlaisti: {codes}}}"
+  },
+  "finding": {
+    "seenBefore": "Redzēts {date}",
+    "seenBeforeTitle": "Šajā transportlīdzeklī nolasīts jau agrāk, pēdējo reizi {date}",
+    "seenBeforeTitleMarine": "Šajā laivā nolasīts jau agrāk, pēdējo reizi {date}",
+    "updatedMeaning": "Atjaunināta nozīme",
+    "updatedMeaningTitle": "Nozīme tagad ir: {meaning}. Pieskarieties, lai to izmantotu.",
+    "taken": "Nozīme atjaunināta",
+    "takeFailed": "Nevarēja atjaunināt nozīmi",
+    "noMeaningSaved": "Nozīme vēl nav saglabāta"
+  },
+  "page": {
+    "title": "Kļūdu kodi",
+    "intro": "Meklējiet kodu vai meklējiet nozīmes pēc vārdiem, piemēram, lean bank 1.",
+    "lookupLabel": "Kods vai vārdi",
+    "lookupPlaceholder": "P0420 vai lean bank 1",
+    "lookup": "Meklēt",
+    "cloudOnly": "Kļūdu kodu nozīmes nāk no Torqvoice Codes, kas ir daļa no Torqvoice Cloud. Kodi, ko jūsu darbnīca ir nolasījusi, šeit tiek rādīti jebkurā gadījumā.",
+    "results": "Kodi, kas atbilst „{query}“",
+    "noResults": "Neviens kods neatbilst „{query}“",
+    "recent": "Nesen nolasīti jūsu darbnīcā",
+    "noRecent": "Vēl nav kļūdu kodu nevienā darbā.",
+    "readTimes": "{count, plural, one {Nolasīts vienreiz, {date}} other {Nolasīts # reizes, pēdējo reizi {date}}}",
+    "notACode": "„{text}“ nav kļūdas kods",
+    "notACodeHint": "Kļūdas kods ir burts un četras rakstzīmes, piemēram, P0420 vai U0100.",
+    "recentLookups": "Jūsu nesenie meklējumi",
+    "recentLookupsEmpty": "Kodi, ko atverat, un vārdi, ko meklējat, parādīsies šeit, šajā ierīcē.",
+    "clearRecent": "Notīrīt",
+    "tryExamples": "Izmēģiniet",
+    "exampleWords": "lean bank 1",
+    "searching": "Meklē"
+  },
+  "search": {
+    "group": "Kļūdu kodi",
+    "jobsWith": "Darbi ar {code}",
+    "searchFor": "Meklēt kļūdu kodus „{query}“"
+  },
+  "notice": {
+    "title": "Kļūdu kodi ir jauni",
+    "body": "Šeit ir standarta OBD-II kodi. Strādājam pie ražotāju pašu kodu pievienošanas, un jauni kodi pastāvīgi parādās. Zināt, kur atrast ražotāja kodus? Pastāstiet mums, izmantojot „Palīdzēt uzlabot“.",
+    "bodyBmw": "Šeit ir standarta OBD-II kodi un BMW pašu kodi, ko dalās MINI un Rolls-Royce. Strādājam pie citu ražotāju pievienošanas, un jauni kodi pastāvīgi parādās. Zināt, kur atrast ražotāja kodus? Pastāstiet mums, izmantojot „Palīdzēt uzlabot“.",
+    "bodyMakes": "Šeit ir standarta OBD-II kodi un {makes} pašu kodi. Strādājam pie citu ražotāju pievienošanas, un jauni kodi pastāvīgi parādās. Zināt, kur atrast ražotāja kodus? Pastāstiet mums, izmantojot „Palīdzēt uzlabot“."
+  },
+  "support": {
+    "button": "Sazināties ar atbalstu",
+    "subject": "Kļūdas kods {code}",
+    "subjectGeneral": "Kļūdu kodi",
+    "message": "Kļūdas kods {code}: {title}\n\n"
+  },
+  "systems": {
+    "P": "Piedziņa",
+    "B": "Virsbūve",
+    "C": "Šasija",
+    "U": "Tīkls"
+  },
+  "phone": {
+    "title": "Fotogrāfijas risinājumam",
+    "forCode": "risinājumam, ko rakstāt datorā",
+    "intro": "Uzņemiet vai izvēlieties līdz {max} fotogrāfijām no tā, kas novērsa kodu. Tās parādīsies risinājumā datorā.",
+    "take": "Uzņemt fotogrāfiju",
+    "choose": "Izvēlēties fotogrāfijas",
+    "added": "Pievienotas {count} no {max} fotogrāfijām",
+    "full": "Risinājumam var būt ne vairāk kā {max} fotogrāfijas.",
+    "notAPhoto": "Šis fails nav fotogrāfija.",
+    "failed": "Fotogrāfiju nevarēja pievienot. Mēģiniet vēlreiz.",
+    "done": "Kad esat pabeidzis, atgriezieties pie datora un kopīgojiet risinājumu.",
+    "privacy": "Attēlā neiekļaujiet sejas, numurzīmes un klientu datus.",
+    "expired": "Šī koda derīgums ir beidzies. Datorā parādiet jaunu.",
+    "invalid": "Šis kods nedarbojas. Datorā parādiet jaunu.",
+    "waveform": {
+      "title": "Fotogrāfija no oscilogrāfa ekrāna",
+      "forCode": "signālformai, ko kopīgojat datorā",
+      "intro": "Uzņemiet vai izvēlieties vienu fotogrāfiju no oscilogrāfa ekrāna. Tā parādīsies datorā.",
+      "full": "Signālforma aizņem vienu fotogrāfiju. Lai uzņemtu citu, datorā to noņemiet.",
+      "done": "Atgriezieties pie datora un kopīgojiet signālformu.",
+      "added": "Fotogrāfija pievienota"
+    }
+  },
+  "oem": {
+    "badge": "{make} kods",
+    "summary": "{count, plural, one {# nozīme} other {# nozīmes}}. BMW kods var nozīmēt ko citu katrā vadības vienībā.",
+    "matches": "Atbilst šim automobilim",
+    "noMatch": "Neviena no šīm nozīmēm nav norādīta šī automobiļa motoram. Pārbaudiet, no kuras vadības vienības jūsu skenēšanas ierīce nolasīja kodu.",
+    "inEnglish": "{make} teksts angļu valodā: {text}",
+    "bmwText": "{make} teksts: {text}",
+    "units": "Vadības vienības",
+    "moreUnits": "+{count} vēl",
+    "otherChassis": "Citas šasijas",
+    "years": "{from} līdz {to}",
+    "yearsFrom": "no {from}",
+    "source": "Nozīmes nāk no BMW pašu diagnostikas tekstiem, lielākoties vāciski.",
+    "notServed": "{make} kodi vēl nav pieejami.",
+    "notFound": "{code} nav {make} datos.",
+    "whereUsed": "Kur {make} to izmanto",
+    "models": "Modeļi",
+    "engineList": "Motori",
+    "fewerUnits": "Rādīt mazāk",
+    "fitsThisCar": "Šim automobilim",
+    "meanings": "Nozīmes",
+    "otherMeanings": "un {count, plural, one {# cita nozīme} other {# citas nozīmes}}"
+  },
+  "research": {
+    "inviteTitle": "Meklēt risinājumu tiešsaistē",
+    "invite": "Meklējam ražotāju dokumentos, servisa biļetenos un darbnīcu forumos kodam {code}. Tiek saglabāta tikai konkrēta atbilde ar avotiem, un Torqvoice darbinieks to pārbauda.",
+    "button": "Meklēt risinājumu",
+    "working": "Meklē {code}",
+    "steps": {
+      "bulletins": "Meklē ražotāju dokumentos un servisa biļetenos",
+      "forums": "Lasa darbnīcu forumus par apstiprinātiem risinājumiem",
+      "agree": "Pārbauda, vai avoti saskan",
+      "writing": "Raksta risinājuma soļus"
+    },
+    "workingHint": "Tas aizņem minūti vai divas. Atrastais paliek pie koda visām darbnīcām.",
+    "runningTitle": "Pašlaik tiek meklēts",
+    "runningHint": "Cita darbnīca to pajautāja pirms brīža. Pārbaudiet vēlreiz pēc minūtes.",
+    "checkAgain": "Pārbaudīt vēlreiz",
+    "title": "Atrastais risinājums",
+    "pending": "Gaida, kamēr darbinieks to pārbaudīs",
+    "published": "Pārbaudījis Torqvoice",
+    "pendingHint": "Atrasts ar MI no zemāk norādītajiem avotiem. Pirms detaļu nomaiņas salīdziniet ar automašīnu.",
+    "sources": "Avoti",
+    "helpfulQuestion": "Vai tas novērsa problēmu?",
+    "helpfulYes": "Jā, novērsa",
+    "helpfulNo": "Nē, nenovērsa",
+    "thanks": "Paldies, ņemts vērā",
+    "missedTitle": "Tiešsaistē nav atrasts uzticams risinājums",
+    "missed": "Nekas konkrēts par {code} netika atrasts, tāpēc nekas netika saglabāts. Esam atzīmējuši, ka darbnīcām šis kods ir vajadzīgs.",
+    "searchedOn": "Meklēts {date}",
+    "shareInstead": "Dalieties ar savu risinājumu",
+    "errors": {
+      "busy": "Šis kods pašlaik tiek meklēts. Pārbaudiet vēlreiz pēc minūtes.",
+      "limited": "Jūsu darbnīca šodien ir izmantojusi meklēšanu. Mēģiniet rīt.",
+      "failed": "Meklēšanu pašlaik nevarēja veikt. Mēģiniet vēlāk."
+    }
+  },
+  "waveforms": {
+    "title": "Signālformas",
+    "description": "Oscilogrāfu ieraksti no citām darbnīcām, zināmi labi un bojāti, lai salīdzinātu ar to, ko mērāt.",
+    "share": "Kopīgot signālformu",
+    "unavailable": "Signālformas pašlaik nav pieejamas.",
+    "empty": "Vēl nav signālformu kodam {code}",
+    "emptyHint": "Vai jums ir zināms labs ieraksts? Kopīgojiet to, un nākamais tehniķis, kas meklē šo kodu, varēs salīdzināt.",
+    "filter": {
+      "label": "Rādīt",
+      "all": "Visas",
+      "good": "Zināms labs",
+      "faulty": "Bojāts"
+    },
+    "unknownVehicle": "Transportlīdzeklis nav norādīts",
+    "unknownVehicleMarine": "Laiva nav norādīta",
+    "status": {
+      "pending": "Gaida pārbaudi",
+      "published": "Publicēts",
+      "rejected": "Nav publicēts"
+    },
+    "hasRecording": "PicoScope fails lejupielādei",
+    "hasCsv": "CSV eksports lejupielādei",
+    "kind": {
+      "good": "Zināms labs",
+      "faulty": "Bojāts"
+    },
+    "condition": {
+      "key_on": "Aizdedze ieslēgta, dzinējs izslēgts",
+      "cranking": "Iedarbināšana",
+      "idle": "Tukšgaita",
+      "rpm_2500": "2500 apgr./min",
+      "driving": "Braukšana",
+      "drivingMarine": "Kustībā",
+      "under_load": "Slodzē"
+    },
+    "chart": {
+      "label": "Signālforma: {channels} laikā {span}",
+      "perDivision": "{value}/dal.",
+      "noSample": "nav paraugu",
+      "between": "no {lo} līdz {hi}"
+    },
+    "view": {
+      "label": "Rādīt",
+      "trace": "Signālforma",
+      "picture": "Ekrāna attēls"
+    },
+    "sharedOn": "Kopīgots {date}",
+    "reason": "Iemesls: {reason}",
+    "compare": {
+      "label": "Salīdzināt ar",
+      "none": "Nekas",
+      "close": "Pārtraukt salīdzināšanu"
+    },
+    "note": "Piezīmes",
+    "writtenIn": "Rakstīts valodā: {language}",
+    "files": {
+      "title": "Faili",
+      "psdata": "PicoScope ieraksts",
+      "csv": "CSV eksports",
+      "pssettings": "Oscilogrāfa iestatījumi",
+      "openHint": "Atveriet ierakstu PicoScope, lai tuvinātu, mērītu un redzētu katru kanālu."
+    },
+    "nothingToDraw": "Kopīgots tika tikai ieraksts. Lejupielādējiet to, lai atvērtu PicoScope.",
+    "openPicture": "Atvērt attēlu pilnā izmērā",
+    "close": "Aizvērt",
+    "withdraw": "Atsaukt",
+    "withdrawTitle": "Atsaukt šo signālformu?",
+    "withdrawConfirm": "Tā tiek dzēsta kopā ar failiem, un neviena cita darbnīca to neredzēs.",
+    "withdrawn": "Signālforma atsaukta",
+    "withdrawFailed": "Signālformu pašlaik nevarēja atsaukt. Mēģiniet vēlreiz pēc brīža.",
+    "shareDialog": {
+      "title": "Kopīgot signālformu kodam {code}",
+      "description": "Citas darbnīcas to redzēs, kad Torqvoice darbinieks to būs pārbaudījis.",
+      "meaningHint": "Šis kods citās vadības vienībās nozīmē ko citu. Jūsu signālforma tiek kopīgota tikai šai nozīmei.",
+      "kind": "Ko tā parāda?",
+      "kindHint": {
+        "good": "Kā tā izskatās veselam automobilim",
+        "goodMarine": "Kā tā izskatās veselam motoram",
+        "faulty": "Kāda tā bija ar kļūmi",
+        "faultyMarine": "Kāda tā bija ar kļūmi"
+      },
+      "measured": "Ko jūs mērījāt?",
+      "measuredPlaceholder": "Kloķvārpstas sensors un ieplūdes sadales vārpsta",
+      "measurements": {
+        "crank": "Kloķvārpstas sensors",
+        "camCrank": "Sadales vārpsta un kloķvārpsta",
+        "injector": "Injektors",
+        "ignition": "Aizdedzes spole",
+        "compression": "Relatīvā kompresija",
+        "lambda": "Lambda sensors",
+        "maf": "Gaisa masas mērītājs",
+        "alternator": "Ģeneratora viļņošanās",
+        "canBus": "CAN kopne",
+        "fuelPump": "Degvielas sūkņa strāva"
+      },
+      "condition": "Kā darbojās motors? (nav obligāti)",
+      "files": "Faili",
+      "filesHint": "Pietiek ar vienu. PicoScope fails ļauj citiem to atvērt PicoScope; CSV eksports vai attēls ļauj to redzēt tieši šeit.",
+      "phone": {
+        "button": "Fotogrāfija no tālruņa",
+        "title": "Uzņemiet oscilogrāfa ekrāna fotogrāfiju",
+        "body": "Noskenējiet kodu ar tālruņa kameru un uzņemiet vienu ekrāna fotogrāfiju. Tā parādīsies šeit, kad tiks saņemta.",
+        "received": "Fotogrāfija no jūsu tālruņa ir saņemta"
+      },
+      "drop": "Ievelciet šeit savu PicoScope failu vai noklikšķiniet, lai izvēlētos",
+      "dropMore": "Pievienot citu failu",
+      "dropTypes": ".psdata, .pssettings, CSV eksports vai ekrāna attēls",
+      "role": {
+        "psdata": "PicoScope ieraksts",
+        "csv": "CSV eksports",
+        "image": "Ekrāna attēls",
+        "pssettings": "Oscilogrāfa iestatījumi"
+      },
+      "csvNotScope": "Šis nav oscilogrāfa eksports. Saglabājiet to vēlreiz no PicoScope kā CSV.",
+      "remove": "Noņemt {name}",
+      "fromPhone": "No jūsu tālruņa",
+      "previewHint": "Tā redzēs citas darbnīcas.",
+      "csvTip": "Padoms: pievienojiet arī CSV eksportu, lai citi signālformu varētu redzēt šeit, neatverot PicoScope. PicoScope izvēlnē Save As izvēlieties CSV.",
+      "note": "Piezīmes (nav obligātas)",
+      "notePlaceholder": "Kur mērījāt, kādu mērogu izmantojāt un ko meklēt. Piemēram: pieslēgts aiz spraudņa 2. kontaktam pie sensora; zobu trūkuma sprauga parādās vienu reizi uz apgriezienu.",
+      "notePlaceholderMarine": "Kur mērījāt, kādu mērogu izmantojāt un ko meklēt.",
+      "sending": "Sūta {percent}%",
+      "send": "Kopīgot signālformu",
+      "sent": "Paldies. Jūsu signālforma gaida pārbaudi.",
+      "missing": {
+        "kind": "Izvēlieties zināmi labu vai bojātu",
+        "title": "Norādiet, ko mērījāt",
+        "file": "Pievienojiet failu vai attēlu",
+        "csv": "Noņemiet CSV, kas nav oscilogrāfa eksports"
+      },
+      "notAScopeFile": "{name} nav PicoScope fails, CSV eksports vai attēls",
+      "fileTooBig": "{name} ir lielāks par {size}",
+      "errors": {
+        "failed": "Jūsu signālformu pašlaik nevarēja nosūtīt. Mēģiniet vēlreiz pēc brīža.",
+        "photo": "Attēlu nevarēja nolasīt. Izmēģiniet citu.",
+        "csv": "CSV nav oscilogrāfa eksports. Saglabājiet to vēlreiz no PicoScope kā CSV.",
+        "too_large": "Faili ir pārāk lieli.",
+        "no_file": "Pievienojiet ierakstu, CSV eksportu vai attēlu.",
+        "paused": "Signālformu kopīgošana pašlaik ir apturēta. Mēģiniet vēlāk.",
+        "demo": "Signālformu kopīgošana demonstrācijā ir izslēgta."
+      }
+    }
+  },
+  "improve": {
+    "button": "Palīdzēt uzlabot",
+    "title": "Palīdziet mums uzlabot kļūdu kodus",
+    "description": "Zināt, kur ir publicēti ražotāja pašu kodi, pamanījāt kļūdu vai jums ir ideja? Pastāstiet mums. Tas nonāk tieši pie Torqvoice komandas.",
+    "topic": "Par ko tas ir? (nav obligāti)",
+    "topics": {
+      "makes": "Kodi, kas mums trūkst",
+      "wrong": "Kaut kas nav kārtībā",
+      "source": "Labs avots vai saite",
+      "idea": "Ideja"
+    },
+    "message": "Jūsu ziņojums",
+    "placeholders": {
+      "makes": "Kur tos atrast, piemēram, saite uz ražotāja kodu sarakstu un kuriem modeļiem tas attiecas.",
+      "wrong": "Kurš kods, ko tas saka un ko tam vajadzētu teikt. Palīdz saite uz to, kur to atradāt.",
+      "source": "Ielīmējiet saiti un pastāstiet, kas tajā ir.",
+      "idea": "Kas padarītu kļūdu kodus noderīgākus jūsu darbnīcā? Saites ir gaidītas."
+    },
+    "links": "Saites jūsu ziņojumā",
+    "about": "Par {code}",
+    "leaveOut": "Izlaist",
+    "replyHint": "Atbildam uz e-pastu jūsu kontā.",
+    "cancel": "Atcelt",
+    "send": "Nosūtīt",
+    "sent": "Paldies. Jūsu ziņojums ir ceļā uz Torqvoice komandu.",
+    "errors": {
+      "failed": "Jūsu ziņojumu pašlaik nevarēja nosūtīt. Mēģiniet vēlreiz pēc brīža.",
+      "limited": "Jūs jau esat nosūtījis vairākus ziņojumus. Mēģiniet vēlreiz pēc stundas."
+    }
+  },
+  "import": {
+    "button": "Importēt",
+    "title": "Importēt kļūdu kodus",
+    "description": "Pievienojiet ražotāja pašu kodus vai vairāk informācijas par mums jau esošajiem kodiem. Torqvoice darbinieks pārbauda katru kodu, pirms to redz kāda darbnīca.",
+    "yours": "Jūsu importi",
+    "codes": "{count, plural, one {# kods} other {# kodi}}",
+    "status": {
+      "published": "{count} publicēts",
+      "pending": "{count} gaida",
+      "rejected": "{count} nav publicēts"
+    },
+    "examples": {
+      "title": "Sākt ar piemēru",
+      "sheet": "Tabulas piemērs",
+      "sheetHint": "Excel, viena rinda vienam kodam",
+      "json": "JSON piemērs",
+      "jsonHint": "Katrs lauks nosaukts",
+      "columns": "Saglabājiet kolonnu nosaukumus: Code, Title, Description, Common issues, How to fix, Good to know un Causes. Vajadzīgas tikai Code un Title. Katru cēloni rakstiet atsevišķā rindā, aiz tās pievienojot (high), (medium) vai (low), ja zināt.",
+      "csv": "Lejupielādēt CSV"
+    },
+    "make": "Ražotājs",
+    "pickMake": "Izvēlieties ražotāju",
+    "language": "Teksta valoda",
+    "source": "No kurienes tas nāk (nav obligāts)",
+    "sourcePlaceholder": "Saite vai grāmata",
+    "checking": "Nolasa un pārbauda jūsu kodus",
+    "removeFile": "Noņemt failu",
+    "drop": "Ievelciet failu šeit vai noklikšķiniet, lai izvēlētos",
+    "dropTypes": ".xlsx, .csv vai .json, līdz 2000 kodiem",
+    "fileProblems": {
+      "unreadable": "Failu nevarēja nolasīt. Saglabājiet to vēlreiz kā .xlsx, .csv vai .json.",
+      "empty": "Failā nav kodu.",
+      "no_code_column": "Nav atrasta kolonna Code. Sāciet no tabulas piemēra.",
+      "too_many": "Fails ir pārāk liels: ne vairāk kā 2000 kodi un 5 MB. Sadaliet to daļās.",
+      "format": "Šis failu tips netiek atbalstīts. Izmantojiet .xlsx, .csv vai .json.",
+      "legacy_xls": "Vecie .xls faili netiek atbalstīti. Excel saglabājiet tos kā .xlsx."
+    },
+    "counts": {
+      "new": "{count} jauni",
+      "change": "{count} pievieno mūsējiem",
+      "problem": "{count} jāizlabo",
+      "same": "{count} jau tādi paši"
+    },
+    "rows": "Kodi failā",
+    "row": "Rinda {n}",
+    "more": "un vēl {count}",
+    "problemsLeftOut": "Kodi, kam nepieciešams labojums, tiek izlaisti. Izlabojiet tos failā un ievelciet to vēlreiz vai nosūtiet pārējos tagad.",
+    "rights": "Es drīkstu to kopīgot. Tas nav nokopēts no maksas vai aizsargāta avota.",
+    "missing": {
+      "make": "Vispirms izvēlieties ražotāju",
+      "file": "Pievienojiet failu",
+      "nothing": "Nekas failā nepievieno tam, kas mums jau ir",
+      "rights": "Atzīmējiet lodziņu, lai nosūtītu"
+    },
+    "reviewHint": "Nekas netiek publicēts, kamēr to nav pārbaudījis cilvēks.",
+    "cancel": "Atcelt",
+    "send": "{count, plural, one {Nosūtīt # kodu pārskatīšanai} other {Nosūtīt # kodus pārskatīšanai}}",
+    "sendNone": "Nosūtīt pārskatīšanai",
+    "sent": "{count, plural, one {Nosūtīts. # kods gaida pārskatīšanu.} other {Nosūtīti. # kodi gaida pārskatīšanu.}}",
+    "errors": {
+      "failed": "Jūsu failu pašlaik nevarēja pārbaudīt vai nosūtīt. Mēģiniet vēlreiz pēc brīža.",
+      "paused": "Kodu sūtīšana pašlaik ir apturēta. Mēģiniet vēlāk.",
+      "nothing": "Nekas failā nepievieno tam, kas mums jau ir.",
+      "demo": "Kodu importēšana demonstrācijā ir izslēgta.",
+      "rights": "Atzīmējiet lodziņu, lai apstiprinātu, ka drīkstat to kopīgot.",
+      "too_large": "Fails ir pārāk liels: ne vairāk kā 2000 kodi un 5 MB."
+    },
+    "problems": {
+      "code": "Nav kods, ko {make} izmanto",
+      "duplicate": "Tas pats kods failā divreiz",
+      "title": "Nepieciešams nosaukums",
+      "empty": "Nekas nav uzrakstīts",
+      "too_long": "Par garu: nosaukums līdz 200 rakstzīmēm, katrs teksts līdz 4000",
+      "likelihood": "Varbūtībai jābūt zemai, vidējai vai augstai",
+      "meanings": "{make} šo kodu izmanto vairāk nekā vienai lietai. Kopīgojiet to koda lapā."
+    },
+    "state": {
+      "new": "Jauns",
+      "change": "Pievieno {what}"
+    },
+    "fields": {
+      "title": "nosaukums",
+      "description": "ko tas nozīmē",
+      "common_issues": "biežākās problēmas",
+      "resolution": "kā novērst",
+      "advisory": "lietderīga informācija",
+      "causes": "cēloņi"
+    },
+    "addsCauses": "{count, plural, one {# cēlonis} other {# cēloņi}}",
+    "searchMake": "Meklēt ražotājus",
+    "noMake": "Ražotājs nav atrasts",
+    "useMake": "Izmantot {name}",
+    "groups": {
+      "cars": "Automašīnas un furgoni",
+      "marine": "Laivas un motori"
+    }
+  },
+  "makeCodes": {
+    "heading": "Ražotāji ar savu nozīmi kodam {code}",
+    "thisCar": "Šī automašīnas ražotājs"
+  }
+}

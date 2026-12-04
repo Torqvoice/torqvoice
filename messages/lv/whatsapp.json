@@ -1,0 +1,179 @@
+{
+  "settings": {
+    "title": "WhatsApp",
+    "description": "Sūtiet un saņemiet WhatsApp ziņas ar saviem klientiem.",
+    "helpLink": "Iestatīt: {provider}",
+    "save": "Saglabāt WhatsApp iestatījumus",
+    "saved": "WhatsApp iestatījumi saglabāti",
+    "saveError": "Neizdevās saglabāt WhatsApp iestatījumus",
+    "enable": {
+      "label": "Iespējot WhatsApp",
+      "hint": "Ieslēdziet, kad būs ievietoti pakalpojumu sniedzēja pieslēguma dati.",
+      "disabledInfo": "Ieslēdziet WhatsApp, lai iestatītu pakalpojumu sniedzēju, numuru un veidni."
+    },
+    "provider": {
+      "label": "Pakalpojumu sniedzējs",
+      "hint": "Kas nodrošina jūsu WhatsApp numuru. Mainot, vecā sniedzēja pieslēguma dati tiek saglabāti."
+    },
+    "from": {
+      "label": "Jūsu WhatsApp numurs",
+      "hint": "Uzņēmuma numurs, ko redz klienti, starptautiskajā formātā."
+    },
+    "secret": {
+      "show": "Rādīt",
+      "hide": "Paslēpt",
+      "stored": "Saglabāts un paslēpts. Ierakstiet jaunu vērtību, lai to aizstātu."
+    },
+    "webhook": {
+      "label": "Webhook URL",
+      "description": "Ievietojiet to savā pakalpojumu sniedzējā, lai ienākošās ziņas nonāktu Torqvoice.",
+      "copy": "Kopēt webhook URL",
+      "copied": "Webhook URL nokopēts",
+      "saveFirst": "Pirms pakalpojumu sniedzējs pārbauda URL, saglabājiet šos iestatījumus. Adrese tiek pārbaudīta pret šeit saglabāto, tāpēc nesaglabāta forma pārbaudi neizturēs."
+    },
+    "template": {
+      "title": "Ziņas veidne",
+      "description": "Tiek izmantota, rakstot klientam, kas nesen nav jums rakstījis.",
+      "windowExplainer": "WhatsApp ļauj brīvu tekstu tikai 24 stundas pēc klienta pēdējās ziņas. Ārpus šī loga jūsu ziņai jānosūta kā veidnei, ko apstiprinājis jūsu pakalpojumu sniedzējs.",
+      "nameLabel": "Veidnes nosaukums",
+      "nameHint": "Apstiprinātās veidnes nosaukums vai, pakalpojumu sniedzējiem, kas to izmanto, tās Content SID.",
+      "languageLabel": "Veidnes valoda",
+      "languageHint": "Valodas kods, ar kādu veidne tika apstiprināta, piemēram, de.",
+      "variablesLabel": "Veidnes vērtības, pēc kārtas",
+      "variablesHint": "Izvēlieties vērtības, kas aizpilda veidnes numurētos laukus, tādā pašā secībā. Atstājiet tukšu, ja veidnei nav lauku.",
+      "tokens": {
+        "customer": "klienta vārds",
+        "vehicle": "gads, marka un modelis",
+        "plate": "reģistrācijas numurs",
+        "message": "ko jūs rakstāt",
+        "workshop": "jūsu darbnīcas nosaukums",
+        "photo": "pievienotais foto"
+      },
+      "variablesEmpty": "Vērtību vēl nav. Pievienojiet tās zemāk tādā secībā, kādu sagaida jūsu veidne.",
+      "variablesRemove": "Noņemt {name}",
+      "mediaUrlLabel": "Veidnes multivides URL",
+      "mediaUrlHint": "Ievietojiet to veidnes multivides laukā un aizstājiet n ar foto vērtības numuru.",
+      "mediaUrlCopy": "Kopēt multivides URL",
+      "mediaUrlCopied": "Multivides URL nokopēts",
+      "mediaUrlSample": "Pakalpojumu sniedzēja paraugvērtībai izmantojiet: sample",
+      "textTitle": "Teksta ziņas",
+      "textDescription": "Tiek izmantota, rakstot bez pievienota foto: no Ziņojumiem, no klienta WhatsApp cilnes vai no ieplānotas ziņas.",
+      "mediaTitle": "Ziņas ar foto",
+      "mediaDescription": "Tiek izmantota pogai Sūtīt WhatsApp darba foto, un katru reizi, kad sarunā pievienojat foto.",
+      "textMissing": "Nav iestatīts: nevarat rakstīt klientam, kas pēdējās 24 stundās nav rakstījis.",
+      "mediaMissing": "Nav iestatīts: nevarat sūtīt foto klientam, kas pēdējās 24 stundās nav rakstījis.",
+      "whatIsIt": "Veidne ir fiksēta ziņa, ko vienreiz uzrakstāt un {provider} ir apstiprinājis: teksts nemainās, mainās tikai numurētie lauki, kurus aizpildāt. Uzrakstiet to pakalpojumu sniedzēja konsolē un ievietojiet šeit tās identifikatoru.",
+      "whyTwo": "Vajadzīgas divas, jo WhatsApp fiksē veidnes multivides veidu, kad to apstiprina. Ar foto apstiprināta veidne var nest tikai foto, bet kā teksts apstiprināta — nekad foto.",
+      "exampleLabel": "Paraugteksts, ko uzrakstīt sava pakalpojumu sniedzēja konsolē",
+      "exampleTextValues": "Aizpildiet ar: klienta vārds, ziņa. Rakstiet valodā, kādā lasa jūsu klienti.",
+      "exampleMediaValues": "Aizpildiet ar: klienta vārds, ziņa un foto multivides URL. Rakstiet valodā, kādā lasa jūsu klienti.",
+      "exampleMediaValuesHeader": "Aizpildiet ar: klienta vārds, ziņa. Foto tiek pievienots automātiski, tāpēc tam nav vajadzīgs savs lauks. Rakstiet valodā, kādā lasa jūsu klienti."
+    },
+    "test": {
+      "send": "Nosūtīt testu",
+      "sent": "Testa ziņa nosūtīta",
+      "failed": "Testa ziņu nevarēja nosūtīt",
+      "hint": "Vispirms nosūtiet sev ziņu WhatsApp, citādi tests prasa apstiprinātu veidni."
+    },
+    "disconnect": {
+      "action": "Atvienot WhatsApp",
+      "hint": "Noņem pieslēguma datus no Torqvoice. Sarunas tiek saglabātas.",
+      "done": "WhatsApp atvienots",
+      "title": "Atvienot"
+    },
+    "savedIncomplete": "Saglabāts. Vēl nepieciešams, pirms var sūtīt: {fields}",
+    "fieldStillNeeded": "Vēl nepieciešams, pirms var sūtīt",
+    "steps": {
+      "openProvider": "Atvērt {provider}",
+      "openNumber": "Atrodiet savu sūtītāja numuru",
+      "openToken": "Izveidojiet pastāvīgu marķieri",
+      "consolePath": "Meta lapā dodieties uz:",
+      "provider": {
+        "title": "Izvēlieties pakalpojumu sniedzēju un numuru",
+        "description": "Twilio ir ātrāk sākt, un tas pats kārto Meta. Meta Cloud API ir lētāks, bet uzņēmuma verifikāciju pabeidzat pats. Ievadiet numuru, ko redzēs klienti, starptautiskajā formātā."
+      },
+      "credentials": {
+        "title": "Ievadiet savus pieslēguma datus",
+        "description": "Nokopējiet katru vērtību no {provider}. Katrs lauks zemāk saka, kur to atrast. Saglabājiet, kad tie ir; pārējos varat pievienot vēlāk."
+      },
+      "webhook": {
+        "title": "Reģistrējiet webhook",
+        "description": "Ievietojiet šo adresi {provider}, lai klientu ziņas nonāktu Torqvoice. Vispirms saglabājiet šo lapu: adrese tiek pārbaudīta pret šeit saglabāto.",
+        "open": "Atvērt {provider} webhook iestatījumus",
+        "recheck": "Pārbaudīt vēlreiz",
+        "waiting": "Uz šo adresi vēl nekas nav nācis. Tā kļūst zaļa, tiklīdz pakalpojumu sniedzējs to pārbauda vai piegādā ziņu.",
+        "seen": "Jūsu pakalpojumu sniedzējs ir sasniedzis šo adresi. Ienākošās ziņas parādīsies sadaļā Ziņojumi."
+      },
+      "templates": {
+        "title": "Apstipriniet savas veidnes",
+        "description": "Vajadzīgs tikai tad, ja vispirms rakstāt ārpus 24 stundu loga. Šo var izlaist tagad un atgriezties, kad ziņojumi darbojas.",
+        "open": "Atvērt {provider} veidnes"
+      },
+      "test": {
+        "title": "Nosūtiet testa ziņu",
+        "description": "Vispirms nosūtiet ziņu uz savu WhatsApp numuru no sava tālruņa. Tas pārbauda webhook un atver 24 stundu logu, tāpēc atbildei veidne nav vajadzīga."
+      },
+      "back": "Atpakaļ",
+      "continue": "Turpināt"
+    },
+    "register": {
+      "title": "Reģistrējiet numuru ar Meta",
+      "description": "Meta pēc numura verifikācijas prasa atsevišķu reģistrāciju. Izvēlieties sešciparu PIN vai izmantojiet numura esošo divpakāpju verifikācijas PIN, ja tāds ir. Pierakstiet to: tas vajadzīgs, lai vēlāk pārvietotu vai atkārtoti reģistrētu numuru.",
+      "action": "Reģistrēt numuru",
+      "done": "Numurs reģistrēts",
+      "failed": "Numuru nevarēja reģistrēt",
+      "limit": "Meta atļauj 10 reģistrācijas mēģinājumus vienam numuram 72 stundu laikā. Nepareizs PIN tiek skaitīts, tāpēc pārbaudiet to pirms nospiešanas."
+    }
+  },
+  "messages": {
+    "featureName": "WhatsApp ziņojumi",
+    "featureDescription": "Sūtiet un saņemiet WhatsApp ziņas, arī detaļu foto, tieši no Torqvoice.",
+    "noThreads": "Sarunu vēl nav",
+    "noThreadsHint": "Ziņas parādīsies šeit, tiklīdz klients uzrakstīs jūsu WhatsApp numuram vai jūs rakstīsiet viņam.",
+    "selectThread": "Izvēlieties sarunu",
+    "backToThreads": "Sarunas",
+    "empty": "Šeit vēl nekā nav.",
+    "placeholder": "Rakstiet ziņu",
+    "send": "Sūtīt",
+    "sendFailed": "Ziņu nevarēja nosūtīt",
+    "attach": "Pievienot foto",
+    "attachFailed": "Foto nevarēja pievienot",
+    "removeAttachment": "Noņemt pielikumu",
+    "attachment": "Pielikums",
+    "delete": "Dzēst",
+    "deleteFailed": "Ziņu nevarēja dzēst",
+    "sentAsTemplate": "veidne",
+    "sentAsTemplateNotice": "Nosūtīts kā jūsu apstiprināta veidne, jo klients pēdējās 24 stundās nav rakstījis.",
+    "windowClosed": "Klients pēdējās 24 stundās nav rakstījis, tāpēc šī ziņa tiks nosūtīta kā jūsu apstiprināta veidne.",
+    "unknownNumber": "Šis numurs vēl nepieder nevienam klientam. Pievienojiet to kā klientu, lai atbildētu.",
+    "notConfigured": {
+      "title": "WhatsApp nav pieslēgts",
+      "description": "Pieslēdziet WhatsApp numuru, lai sūtītu un saņemtu ziņas no klientiem.",
+      "action": "Iestatīt WhatsApp"
+    },
+    "title": "Sarunas",
+    "searchPlaceholder": "Meklēt sarunās",
+    "noSearchResults": "Neviena saruna neatbilst meklēšanai.",
+    "compose": {
+      "newMessage": "Jauna ziņa",
+      "title": "Jauna WhatsApp ziņa",
+      "searchPlaceholder": "Meklēt klientus",
+      "noMatches": "Neviens klients neatbilst meklēšanai.",
+      "noRecipients": "Vēl nav klientu ar tālruņa numuru."
+    },
+    "windowBlocked": "Šis klients pēdējās 24 stundās nav rakstījis, tāpēc WhatsApp pašlaik ziņu nepiegādās. Lūdziet, lai viņš jums uzraksta, vai iestatiet apstiprinātu veidni.",
+    "windowBlockedAction": "Iestatīt veidni",
+    "windowBlockedPlaceholder": "Gaida, kad klients pirmais uzrakstīs"
+  },
+  "sendPhoto": {
+    "action": "Sūtīt WhatsApp",
+    "title": "Sūtīt foto WhatsApp",
+    "description": "Klients šo foto saņems savā WhatsApp tērzēšanā.",
+    "captionPlaceholder": "Pievienojiet piezīmi, piemēram, ko foto rāda",
+    "send": "Sūtīt",
+    "cancel": "Atcelt",
+    "sent": "Foto nosūtīts",
+    "sentAsTemplate": "Foto nosūtīts kā jūsu apstiprināta veidne",
+    "failed": "Foto nevarēja nosūtīt"
+  }
+}

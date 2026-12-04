@@ -171,6 +171,8 @@ export interface WorkshopInfo {
 export interface InvoiceSettingsProps {
   bankAccount?: string
   orgNumber?: string
+  /** The workshop's VAT number, printed where a design switches its line on. */
+  vatNumber?: string
   paymentTerms?: string
   footerNote?: string
   showBankAccount?: boolean

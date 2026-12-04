@@ -282,6 +282,10 @@ export function invoiceDocumentData(
           ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
           : `Org: ${invoiceSettings.orgNumber}`
         : '',
+    // Only where a design switches the line on: it is opt-in in every section.
+    company_vat_number: invoiceSettings?.vatNumber
+      ? fillTemplate(labels.vat || 'VAT: {vat}', { vat: invoiceSettings.vatNumber })
+      : '',
     bank_account: invoiceSettings?.bankAccount?.split(/\r?\n/).filter(Boolean).join(' · ') || '',
     footer_note: invoiceSettings?.footerNote || `${shopDisplayName} · ${serviceDate}`,
   }
@@ -485,6 +489,13 @@ export function invoiceDocumentData(
       id: 'org_number',
       label: L('orgNumberLabel', 'Org. Number'),
       value: invoiceSettings.orgNumber,
+    })
+  }
+  if (invoiceSettings?.vatNumber) {
+    payment.push({
+      id: 'vat_number',
+      label: L('vatNumberLabel', 'VAT Number'),
+      value: invoiceSettings.vatNumber,
     })
   }
   // A workshop registered for each of its taxes prints each registration:

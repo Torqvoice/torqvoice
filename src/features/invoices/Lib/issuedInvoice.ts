@@ -57,6 +57,8 @@ export const issuedInvoiceDataSchema = z
       .object({
         bankAccount: z.string().optional(),
         orgNumber: z.string().optional(),
+        // Absent on invoices issued before the VAT number could print.
+        vatNumber: z.string().optional(),
         paymentTerms: z.string().optional(),
         footerNote: z.string().optional(),
         showBankAccount: z.boolean().optional(),

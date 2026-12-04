@@ -1,0 +1,60 @@
+{
+  "presets": {
+    "invoice_sent": {
+      "name": "Rēķins",
+      "subject": "Rēķins {document_number} — {workshop_name}",
+      "heading": "Rēķins {document_number}",
+      "intro": "Labdien, {customer_name}!\n\nPaldies, ka izvēlējāties mūsu servisu. Jūsu rēķins ir sagatavots.",
+      "button": "Skatīt rēķinu",
+      "outro": "Ja rodas jautājumi, atbildiet uz šo e-pastu."
+    },
+    "quote_sent": {
+      "name": "Tāme",
+      "subject": "Tāme {document_number} — {workshop_name}",
+      "heading": "Tāme {document_number}",
+      "intro": "Labdien, {customer_name}!\n\nJūsu pieprasītā tāme ir sagatavota. Lūdzu, dariet mums zināmu, vai varam uzsākt darbus.",
+      "button": "Skatīt tāmi",
+      "outro": "Ja rodas jautājumi, atbildiet uz šo e-pastu."
+    },
+    "inspection_sent": {
+      "name": "Pārbaudes akts",
+      "subject": "Pārbaudes akts — {workshop_name}",
+      "heading": "Transportlīdzekļa pārbaudes akts",
+      "intro": "Labdien, {customer_name}!\n\nPārbaude ir pabeigta. Tās rezultāti ir pieejami pārbaudes aktā.",
+      "button": "Skatīt pārbaudes aktu",
+      "outro": "Ja rodas jautājumi, atbildiet uz šo e-pastu."
+    },
+    "message": {
+      "name": "Ziņa klientam",
+      "subject": "Ziņa no {workshop_name}",
+      "intro": "Labdien, {customer_name}!",
+      "outro": "Ja rodas jautājumi, atbildiet uz šo e-pastu."
+    },
+    "portal_signin": {
+      "name": "Pieslēgšanās portālam",
+      "subject": "Pieslēgšanās — {workshop_name}",
+      "heading": "Pieslēdzieties savam klientu portālam",
+      "intro": "Labdien, {customer_name}!\n\nIzmantojiet zemāk esošo pogu, lai pieslēgtos klientu portālam ({workshop_name}).",
+      "button": "Pieslēgties",
+      "linkFallback": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkprogrammā:\n{signin_link}",
+      "outro": "Saite ir derīga 15 minūtes. Ja neesat to pieprasījis, varat šo e-pastu ignorēt."
+    },
+    "team_invitation": {
+      "name": "Uzaicinājums komandai",
+      "subject": "Uzaicinājums pievienoties komandai — {workshop_name}",
+      "heading": "Pievienojieties komandai — {workshop_name}",
+      "intro": "Jūs esat uzaicināts pievienoties komandai ({workshop_name}) Torqvoice sistēmā. Jūsu loma: {role}.\n\nIzmantojiet zemāk esošo pogu, lai izveidotu kontu un pievienotos komandai.",
+      "button": "Pieņemt uzaicinājumu",
+      "linkFallback": "Ja poga nedarbojas, iekopējiet šo saiti pārlūkprogrammā:\n{invite_link}",
+      "outro": "Uzaicinājums ir spēkā līdz {invite_expires}. Ja to negaidījāt, varat šo e-pastu ignorēt."
+    }
+  },
+  "attachmentNote": "Šī e-pasta pielikumā ir dokumenta PDF kopija.",
+  "summary": {
+    "reference": "Atsauce",
+    "vehicle": "Transportlīdzeklis",
+    "total": "Kopā",
+    "balance": "Atlikums apmaksai",
+    "due": "Apmaksāt līdz"
+  }
+}

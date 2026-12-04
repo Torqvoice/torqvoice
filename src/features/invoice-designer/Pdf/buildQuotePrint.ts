@@ -258,6 +258,7 @@ export function quoteDocumentData(
     company_email: workshop?.email || '',
     // The org number never printed on quote letterheads.
     company_org_number: '',
+    company_vat_number: '',
     bank_account: '',
     footer_note: `${
       validDate

@@ -1,0 +1,20 @@
+{
+  "tire-hotel": {
+    "title": "Riepu glabātava ir ieslēgta",
+    "body": "Glabājiet klientu sezonas riepas. Iekārtojiet plauktus un pēc tam atzīmējiet komplektu."
+  },
+  "telegram": {
+    "title": "Telegram ir ieslēgts",
+    "body": "Klientu sarunas nonāk šeit. Atbildiet, neizejot no lietotnes."
+  },
+  "invoice-designer": {
+    "title": "Rēķini ir pilnībā pārstrādāti",
+    "body": "Iestatiet rēķinu un piedāvājumu izkārtojumu, krāsas un fontus jaunajā dizaineru sadaļā Veidnes.",
+    "cta": "Atvērt veidnes"
+  },
+  "email-designer": {
+    "title": "Jūsu e-pastiem ir jauns izskats",
+    "body": "Klientu e-pasti tagad tiek sūtīti tīrākā dizainā. Mainiet krāsas, tekstu un izkārtojumu jaunajā dizaineros sadaļā E-pasta veidnes.",
+    "cta": "Atvērt e-pasta veidnes"
+  }
+}

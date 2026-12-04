@@ -1,0 +1,43 @@
+{
+  "title": "Meklēt",
+  "description": "Meklējiet transportlīdzekļus, klientus, servisa ierakstus un iestatījumus",
+  "placeholder": "Meklējiet klientus, numurus, rēķinus, iestatījumus…",
+  "noResults": "Rezultāti nav atrasti.",
+  "noResultsFor": "Nekas neatbilst „{query}“",
+  "noResultsHint": "Mēģiniet ievadīt valsts numuru, tālruņa numuru, rēķina numuru vai iestatījuma nosaukumu.",
+  "recentCustomers": "Nesenie klienti",
+  "services": "Servisa ieraksti",
+  "toClose": "lai aizvērtu",
+  "groups": {
+    "recent": "Nesen",
+    "settings": "Iestatījumi",
+    "pages": "Lapas",
+    "actions": "Darbības",
+    "integrations": "Integrācijas",
+    "appointments": "Pieraksti"
+  },
+  "hints": {
+    "navigate": "pārvietoties",
+    "open": "atvērt",
+    "close": "aizvērt",
+    "searching": "Meklē…",
+    "start": "Iestatījumi, lapas, klienti, transportlīdzekļi, rēķini un detaļas — viss no šejienes."
+  },
+  "open": "Atvērt",
+  "pro": "Pro",
+  "actions": {
+    "newWorkOrder": "Jauns darba pasūtījums",
+    "newCustomer": "Jauns klients",
+    "newVehicle": "Jauns transportlīdzeklis",
+    "newQuote": "Jauns piedāvājums",
+    "newPart": "Jauna detaļa",
+    "inviteMember": "Uzaicināt komandas dalībnieku"
+  },
+  "settingsSearch": {
+    "placeholder": "Meklēt iestatījumos…",
+    "label": "Meklēt iestatījumos",
+    "empty": "Neviens iestatījums neatbilst „{query}“",
+    "shortcutHint": "Nospiediet {shortcut}, lai meklētu jebkurā vietā",
+    "resultsHint": "{count, plural, one {# rezultāts} other {# rezultāti}} · ↑↓ pārvietoties · Esc notīrīt"
+  }
+}

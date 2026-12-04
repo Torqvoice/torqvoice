@@ -40,6 +40,11 @@ export function CompanySettings({
   const [orgNumberLabel, setOrgNumberLabel] = useState(
     settings[SETTING_KEYS.ORG_NUMBER_LABEL] || ''
   )
+  // The same value the e-invoicing page edits: one VAT number per workshop.
+  const [vatNumber, setVatNumber] = useState(settings[SETTING_KEYS.EINVOICE_VAT_NUMBER] || '')
+  const [vatNumberLabel, setVatNumberLabel] = useState(
+    settings[SETTING_KEYS.VAT_NUMBER_LABEL] || ''
+  )
   const [logoUrl, setLogoUrl] = useState(settings[SETTING_KEYS.COMPANY_LOGO] || '')
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [showCreateOrg, setShowCreateOrg] = useState(false)
@@ -57,6 +62,8 @@ export function CompanySettings({
         [SETTING_KEYS.WORKSHOP_EMAIL]: workshopEmail,
         [SETTING_KEYS.INVOICE_ORG_NUMBER]: orgNumber,
         [SETTING_KEYS.ORG_NUMBER_LABEL]: orgNumberLabel.trim(),
+        [SETTING_KEYS.EINVOICE_VAT_NUMBER]: vatNumber.trim(),
+        [SETTING_KEYS.VAT_NUMBER_LABEL]: vatNumberLabel.trim(),
       }),
     ])
     setSaving(false)
@@ -177,42 +184,18 @@ export function CompanySettings({
           title={t('company.detailsTitle')}
           contentClassName="space-y-4"
         >
+          <div className="space-y-1">
+            <Label htmlFor="workshopName" className="text-xs">
+              {t('company.shopName')}
+            </Label>
+            <Input
+              id="workshopName"
+              placeholder={t('company.shopNamePlaceholder')}
+              value={workshopName}
+              onChange={(e) => setWorkshopName(e.target.value)}
+            />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label htmlFor="workshopName" className="text-xs">
-                {t('company.shopName')}
-              </Label>
-              <Input
-                id="workshopName"
-                placeholder={t('company.shopNamePlaceholder')}
-                value={workshopName}
-                onChange={(e) => setWorkshopName(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="orgNumber" className="text-xs">
-                {t('company.orgNumber')}
-              </Label>
-              <Input
-                id="orgNumber"
-                placeholder={t('company.orgNumberPlaceholder')}
-                value={orgNumber}
-                onChange={(e) => setOrgNumber(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="orgNumberLabel" className="text-xs">
-                {t('company.orgNumberLabel')}
-              </Label>
-              <Input
-                id="orgNumberLabel"
-                placeholder={t('company.orgNumberLabelPlaceholder')}
-                value={orgNumberLabel}
-                maxLength={40}
-                onChange={(e) => setOrgNumberLabel(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">{t('company.orgNumberLabelHint')}</p>
-            </div>
             <div className="space-y-1">
               <Label htmlFor="workshopPhone" className="text-xs">
                 {t('company.phone')}
@@ -235,6 +218,63 @@ export function CompanySettings({
                 value={workshopEmail}
                 onChange={(e) => setWorkshopEmail(e.target.value)}
               />
+            </div>
+          </div>
+          {/* Each number with its caption, so the two read as one setting:
+              the registration number and the VAT number side by side. */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+              <div className="space-y-1">
+                <Label htmlFor="orgNumber" className="text-xs">
+                  {t('company.orgNumber')}
+                </Label>
+                <Input
+                  id="orgNumber"
+                  placeholder={t('company.orgNumberPlaceholder')}
+                  value={orgNumber}
+                  onChange={(e) => setOrgNumber(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="orgNumberLabel" className="text-xs">
+                  {t('company.orgNumberLabel')}
+                </Label>
+                <Input
+                  id="orgNumberLabel"
+                  placeholder={t('company.orgNumberLabelPlaceholder')}
+                  value={orgNumberLabel}
+                  maxLength={40}
+                  onChange={(e) => setOrgNumberLabel(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">{t('company.orgNumberLabelHint')}</p>
+              </div>
+            </div>
+            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+              <div className="space-y-1">
+                <Label htmlFor="vatNumber" className="text-xs">
+                  {t('company.vatNumber')}
+                </Label>
+                <Input
+                  id="vatNumber"
+                  placeholder={t('company.vatNumberPlaceholder')}
+                  value={vatNumber}
+                  onChange={(e) => setVatNumber(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">{t('company.vatNumberHint')}</p>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="vatNumberLabel" className="text-xs">
+                  {t('company.vatNumberLabel')}
+                </Label>
+                <Input
+                  id="vatNumberLabel"
+                  placeholder={t('company.vatNumberLabelPlaceholder')}
+                  value={vatNumberLabel}
+                  maxLength={40}
+                  onChange={(e) => setVatNumberLabel(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">{t('company.vatNumberLabelHint')}</p>
+              </div>
             </div>
           </div>
           <div className="space-y-1">

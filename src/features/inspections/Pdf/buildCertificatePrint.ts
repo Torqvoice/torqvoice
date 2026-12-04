@@ -366,6 +366,7 @@ export function certificateDocumentData(
       : '',
     company_email: workshop?.email || '',
     company_org_number: '',
+    company_vat_number: '',
     bank_account: '',
     footer_note: fillTemplate(L('footerText', 'Vehicle Inspection — {shopName}'), { shopName }),
   }

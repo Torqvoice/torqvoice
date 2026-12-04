@@ -585,7 +585,13 @@ function framedBandHeight(
     height += line(scale(size, 2.2))
   }
 
-  const hasStrapline = ['company_address', 'company_phone', 'company_email', 'company_org_number']
+  const hasStrapline = [
+    'company_address',
+    'company_phone',
+    'company_email',
+    'company_org_number',
+    'company_vat_number',
+  ]
     .filter((id) => fields.includes(id))
     .some((id) => data.fields[id])
   if (hasStrapline) height += 6 + line(scale(size, 0.9))
@@ -668,6 +674,7 @@ function classicLetterhead(
           case 'company_phone':
           case 'company_email':
           case 'company_org_number':
+          case 'company_vat_number':
             return value
               ? {
                   kind: 'text',
@@ -902,7 +909,13 @@ function letterhead(section: InvoiceSection, theme: DocumentTheme, data: Documen
 
   const strapline = fields
     .filter((id) =>
-      ['company_address', 'company_phone', 'company_email', 'company_org_number'].includes(id)
+      [
+        'company_address',
+        'company_phone',
+        'company_email',
+        'company_org_number',
+        'company_vat_number',
+      ].includes(id)
     )
     .map((id) => data.fields[id])
     .filter(Boolean)

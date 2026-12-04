@@ -36,6 +36,8 @@ export const SETTING_KEYS = {
   TAX_APPLIES_TO_LABOR: 'workshop.taxAppliesToLabor',
   TAX_APPLIES_TO_SHOP_FEE: 'workshop.taxAppliesToShopFee',
   ORG_NUMBER_LABEL: 'workshop.orgNumberLabel',
+  /** The workshop's own caption for its VAT number on paper; empty is the translated one. */
+  VAT_NUMBER_LABEL: 'workshop.vatNumberLabel',
   INVOICE_PREFIX: 'workshop.invoicePrefix',
   INVOICE_START_NUMBER: 'workshop.invoiceStartNumber',
   CURRENCY_SYMBOL: 'workshop.currencySymbol',
@@ -291,7 +293,9 @@ export const SETTING_KEYS = {
   /// lines without VAT on an e-invoice from a VAT-registered workshop.
   EINVOICE_UNTAXED_CATEGORY: 'einvoice.untaxedCategory',
   /// The seller's VAT number for countries where it is not derived from the
-  /// org number (in Norway it is NO + org number + MVA).
+  /// org number (in Norway it is NO + org number + MVA). Also the VAT number
+  /// a design can print beside the registration number, so Company details
+  /// edits the same value.
   EINVOICE_VAT_NUMBER: 'einvoice.vatNumber',
   /// Prefix of the credit note numbers, a series of their own (CN-1001, …).
   EINVOICE_CREDIT_NOTE_PREFIX: 'einvoice.creditNotePrefix',
@@ -371,6 +375,7 @@ export const workshopSettingsSchema = z.object({
   [SETTING_KEYS.WORKSHOP_ADDRESS]: z.string().optional(),
   [SETTING_KEYS.WORKSHOP_SLOGAN]: z.string().max(160).optional(),
   [SETTING_KEYS.ORG_NUMBER_LABEL]: z.string().max(40).optional(),
+  [SETTING_KEYS.VAT_NUMBER_LABEL]: z.string().max(40).optional(),
   [SETTING_KEYS.WORKSHOP_PHONE]: z.string().optional(),
   [SETTING_KEYS.TIMEZONE_DETECTED]: z.string().max(64).optional(),
   [SETTING_KEYS.INSPECTION_DURATION_MINUTES]: z.string().regex(/^\d+$/).optional(),

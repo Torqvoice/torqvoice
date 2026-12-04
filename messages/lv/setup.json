@@ -1,0 +1,8 @@
+{
+  "heavyVehicles": {
+    "command": "Iestatīt flotēm un smagajiem transportlīdzekļiem",
+    "commandMarine": "Iestatīt flotēm un komerciālajiem kuģiem",
+    "docs": "Lasīt ceļvedi flotēm un smagajiem transportlīdzekļiem",
+    "docsMarine": "Lasīt ceļvedi flotēm un komerciālajiem kuģiem"
+  }
+}
