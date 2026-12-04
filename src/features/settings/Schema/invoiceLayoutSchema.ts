@@ -425,6 +425,9 @@ export const BUILTIN_HEADER_FIELDS = [
   { id: 'company_phone', name: 'Phone' },
   { id: 'company_email', name: 'Email' },
   { id: 'company_org_number', name: 'Organization Number' },
+  // The workshop's VAT number, beside the registration number where a country
+  // wants both on the paper. Opt-in (OPT_IN_FIELDS): off until a design asks.
+  { id: 'company_vat_number', name: 'VAT Number' },
 ] as const
 
 /**
@@ -447,6 +450,7 @@ export const BUILTIN_FOOTER_FIELDS = [
   { id: 'company_email', name: 'Email' },
   { id: 'bank_account', name: 'Bank Account' },
   { id: 'company_org_number', name: 'Organization Number' },
+  { id: 'company_vat_number', name: 'VAT Number' },
 ] as const
 
 /**
@@ -480,6 +484,8 @@ export const BUILTIN_JOB_DETAILS_FIELDS = [
 export const BUILTIN_BANK_ACCOUNT_FIELDS = [
   { id: 'bank_account', name: 'Bank Account' },
   { id: 'org_number', name: 'Organization Number' },
+  // Opt-in (OPT_IN_FIELDS), as in the header and the footer.
+  { id: 'vat_number', name: 'VAT Number' },
   { id: 'payment_terms', name: 'Payment Terms' },
   { id: 'due_date', name: 'Due Date' },
 ] as const
@@ -618,6 +624,11 @@ export const GRANDFATHERED_FIELDS: Record<string, readonly string[]> = {
  */
 export const OPT_IN_FIELDS: Record<string, readonly string[]> = {
   vehicle: ['vehicle_photo'],
+  // Most workshops print one registration number, and many already print
+  // their VAT number in it; a second line would repeat it.
+  header: ['company_vat_number'],
+  footer: ['company_vat_number'],
+  bank_account: ['vat_number'],
 }
 
 /** Whether this field waits for a design to switch it on. */
@@ -931,10 +942,17 @@ function getDefaultFieldsForSection(
     case 'header':
       return BUILTIN_HEADER_FIELDS.map((f) => ({
         id: f.id,
-        visible: workOrder ? f.id !== 'company_email' && f.id !== 'company_org_number' : true,
+        visible: !fieldShownUnasked('header', f.id, documentType)
+          ? false
+          : workOrder
+            ? f.id !== 'company_email' && f.id !== 'company_org_number'
+            : true,
       }))
     case 'bank_account':
-      return BUILTIN_BANK_ACCOUNT_FIELDS.map((f) => ({ id: f.id, visible: true }))
+      return BUILTIN_BANK_ACCOUNT_FIELDS.map((f) => ({
+        id: f.id,
+        visible: fieldShownUnasked('bank_account', f.id, documentType),
+      }))
     case 'document_title':
       // The plate cell is the work order's; every other strip keeps the
       // cells it has always had.

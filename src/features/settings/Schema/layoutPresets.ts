@@ -67,8 +67,13 @@ export interface LayoutPreset {
 
 // Derived, not written out: a field added to either list is then carried by
 // the presets that show everything, rather than quietly missing from them.
-const ALL_HEADER_FIELDS = BUILTIN_HEADER_FIELDS.map((f) => f.id as string)
-const ALL_FOOTER_FIELDS = BUILTIN_FOOTER_FIELDS.map((f) => f.id as string)
+// Every line a starting point can show; the opt-in ones wait for a design.
+const ALL_HEADER_FIELDS = BUILTIN_HEADER_FIELDS.map((f) => f.id as string).filter((id) =>
+  fieldShownUnasked('header', id)
+)
+const ALL_FOOTER_FIELDS = BUILTIN_FOOTER_FIELDS.map((f) => f.id as string).filter((id) =>
+  fieldShownUnasked('footer', id)
+)
 
 export const layoutPresets: LayoutPreset[] = [
   {

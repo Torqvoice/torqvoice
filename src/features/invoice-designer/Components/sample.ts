@@ -58,6 +58,8 @@ export const DEFAULT_SAMPLE_FORMAT: SampleFormat = {
 /** The sample job's dates, at noon so no time zone moves them to another day. */
 const SAMPLE_DATE = new Date('2026-08-14T12:00:00Z')
 const SAMPLE_DUE = new Date('2026-08-28T12:00:00Z')
+/** Stands in for a VAT number the workshop has not given. */
+const SAMPLE_VAT_NUMBER = 'XX123456789'
 
 export interface SampleTables {
   items: {
@@ -239,6 +241,11 @@ export function fieldValues(
     company_org_number: workshop.orgNumber
       ? fillTemplate(L('org', 'Org: {org}'), { org: workshop.orgNumber })
       : '',
+    // The workshop's own, or a stand-in, so a line switched on is something
+    // to see: nobody turns it on without meaning to fill it in.
+    company_vat_number: fillTemplate(L('vat', 'VAT: {vat}'), {
+      vat: workshop.vatNumber?.trim() || SAMPLE_VAT_NUMBER,
+    }),
     footer_note: t('sample.footerNote'),
     bank_account: 'XX00 1234 5678 9000 00',
     org_number: workshop.orgNumber
@@ -439,6 +446,11 @@ export function buildSampleData(
         id: 'org_number',
         label: L('orgNumberLabel', 'Org. Number'),
         value: values.org_number || `${L('org', 'Org: {org}').replace('{org}', '123 456 789')}`,
+      },
+      {
+        id: 'vat_number',
+        label: L('vatNumberLabel', 'VAT Number'),
+        value: workshop.vatNumber?.trim() || SAMPLE_VAT_NUMBER,
       },
       {
         // The workshop's own terms, or a stand-in when they have written none,

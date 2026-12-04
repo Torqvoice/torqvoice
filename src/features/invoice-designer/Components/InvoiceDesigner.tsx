@@ -5,7 +5,7 @@ import { useEquipmentTypes } from '@/components/equipment-types-context'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, EyeOff, FileText, Info, Lock, PenLine, Trash2 } from 'lucide-react'
 import { useMessages, useTranslations } from 'next-intl'
-import { withOrgNumberLabel } from '../Lib/labelOverrides'
+import { withOrgNumberLabel, withVatNumberLabel } from '../Lib/labelOverrides'
 import { RAIL_FOCUS, railArrow } from './railKeys'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -352,11 +352,14 @@ export function InvoiceDesigner({
   const printLabels = useMemo<PrintLabels>(() => {
     const pdf = messages.pdf ?? {}
     if (docType === 'certificate') return certificateLabels(pdf)
-    if (docType === 'work_order') {
-      return withOrgNumberLabel(workOrderLabels(pdf), workshop.orgNumberLabel)
-    }
-    return withOrgNumberLabel(invoiceLabels(pdf, docType), workshop.orgNumberLabel)
-  }, [messages, docType, workshop.orgNumberLabel])
+    const captioned = (labels: PrintLabels) =>
+      withVatNumberLabel(
+        withOrgNumberLabel(labels, workshop.orgNumberLabel),
+        workshop.vatNumberLabel
+      )
+    if (docType === 'work_order') return captioned(workOrderLabels(pdf))
+    return captioned(invoiceLabels(pdf, docType))
+  }, [messages, docType, workshop.orgNumberLabel, workshop.vatNumberLabel])
   const L = useCallback(
     (key: string, fallback: string) => printLabels[key] || fallback,
     [printLabels]

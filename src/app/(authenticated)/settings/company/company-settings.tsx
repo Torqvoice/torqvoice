@@ -40,6 +40,11 @@ export function CompanySettings({
   const [orgNumberLabel, setOrgNumberLabel] = useState(
     settings[SETTING_KEYS.ORG_NUMBER_LABEL] || ''
   )
+  // The same value the e-invoicing page edits: one VAT number per workshop.
+  const [vatNumber, setVatNumber] = useState(settings[SETTING_KEYS.EINVOICE_VAT_NUMBER] || '')
+  const [vatNumberLabel, setVatNumberLabel] = useState(
+    settings[SETTING_KEYS.VAT_NUMBER_LABEL] || ''
+  )
   const [logoUrl, setLogoUrl] = useState(settings[SETTING_KEYS.COMPANY_LOGO] || '')
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [showCreateOrg, setShowCreateOrg] = useState(false)
@@ -57,6 +62,8 @@ export function CompanySettings({
         [SETTING_KEYS.WORKSHOP_EMAIL]: workshopEmail,
         [SETTING_KEYS.INVOICE_ORG_NUMBER]: orgNumber,
         [SETTING_KEYS.ORG_NUMBER_LABEL]: orgNumberLabel.trim(),
+        [SETTING_KEYS.EINVOICE_VAT_NUMBER]: vatNumber.trim(),
+        [SETTING_KEYS.VAT_NUMBER_LABEL]: vatNumberLabel.trim(),
       }),
     ])
     setSaving(false)
@@ -212,6 +219,31 @@ export function CompanySettings({
                 onChange={(e) => setOrgNumberLabel(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">{t('company.orgNumberLabelHint')}</p>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="vatNumber" className="text-xs">
+                {t('company.vatNumber')}
+              </Label>
+              <Input
+                id="vatNumber"
+                placeholder={t('company.vatNumberPlaceholder')}
+                value={vatNumber}
+                onChange={(e) => setVatNumber(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">{t('company.vatNumberHint')}</p>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="vatNumberLabel" className="text-xs">
+                {t('company.vatNumberLabel')}
+              </Label>
+              <Input
+                id="vatNumberLabel"
+                placeholder={t('company.vatNumberLabelPlaceholder')}
+                value={vatNumberLabel}
+                maxLength={40}
+                onChange={(e) => setVatNumberLabel(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">{t('company.vatNumberLabelHint')}</p>
             </div>
             <div className="space-y-1">
               <Label htmlFor="workshopPhone" className="text-xs">

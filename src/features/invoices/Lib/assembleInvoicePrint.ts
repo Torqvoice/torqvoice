@@ -360,6 +360,9 @@ export function liveInvoiceSettings(settingsMap: Record<string, string>): Invoic
   return {
     bankAccount: settingsMap['invoice.bankAccount'] || '',
     orgNumber: settingsMap['invoice.orgNumber'] || '',
+    // Shared with e-invoicing, which sends the same number. Printed only where
+    // a design switches the VAT line on.
+    vatNumber: settingsMap['einvoice.vatNumber']?.trim() || '',
     paymentTerms: settingsMap['invoice.paymentTerms'] || '',
     footerNote: settingsMap['invoice.footerNote'] || '',
     // Absent means shown. These two predate the designer, when the invoice
@@ -654,6 +657,7 @@ async function assembleLive(
       'workshop.serviceType': serviceType,
       'workshop.taxLabel': taxLabel ?? '',
       'workshop.orgNumberLabel': settingsMap['workshop.orgNumberLabel'] ?? '',
+      'workshop.vatNumberLabel': settingsMap['workshop.vatNumberLabel'] ?? '',
     },
     conditionMap,
     inspectionResults,
@@ -809,6 +813,7 @@ async function assembleFrozen(
       'workshop.serviceType': serviceType,
       'workshop.taxLabel': taxLabel ?? '',
       'workshop.orgNumberLabel': settingsMap['workshop.orgNumberLabel'] ?? '',
+      'workshop.vatNumberLabel': settingsMap['workshop.vatNumberLabel'] ?? '',
     },
     // As it was when issued. An invoice issued before it printed the map has
     // none, and never borrows today's marks.
