@@ -1,0 +1,1312 @@
+{
+  "catalog": {
+    "title": "Integrācijas",
+    "description": "Pievienojiet pakalpojumus, ko jūsu darbnīca jau izmanto. Katra integrācija tiek iestatīta vienreiz un darbojas fonā.",
+    "all": "Visas",
+    "empty": "Šajā kategorijā vēl nav integrāciju.",
+    "notConnected": "Nav savienots",
+    "connect": "Savienot",
+    "manage": "Pārvaldīt",
+    "connectedTitle": "Savienotās",
+    "connectedDescription": "Pakalpojumi, ko šī darbnīca ir iestatījusi. Atveriet vienu, lai pārbaudītu statusu, mainītu iestatījumus vai atvienotu.",
+    "noneConnected": "Vēl nekas nav savienots. Lai sāktu, zemāk izvēlieties pakalpojumu.",
+    "availableTitle": "Pieejamās",
+    "availableDescription": "Pakalpojumi, ko varat pievienot. Katrs tiek iestatīts vienreiz un darbojas fonā.",
+    "allConnected": "Visi pieejamie pakalpojumi ir savienoti.",
+    "cloudOnly": "Tikai mākonī",
+    "cloudOnlyHint": "Pieejams Torqvoice Cloud",
+    "comingSoon": "Drīzumā",
+    "comingSoonHint": "Vēl nav pieejams",
+    "searchPlaceholder": "Meklēt integrācijas",
+    "noMatches": "Nekas neatbilst „{query}“.",
+    "readMore": "Lasīt vairāk",
+    "suggestTitle": "Trūkst pakalpojuma, ko izmantojat?",
+    "suggestDescription": "Pastāstiet, kura integrācija palīdzētu jūsu darbnīcai, un mēs to izskatīsim.",
+    "suggest": "Ieteikt integrāciju",
+    "suggestSubject": "Integrācijas ieteikums",
+    "aiIncluded": "AI ir iekļauts jūsu plānā, to nodrošina Anthropic. Savienojot savu AI pakalpojumu sniedzēju, tas tiks aizstāts."
+  },
+  "categories": {
+    "calendar": "Kalendārs",
+    "conferencing": "Video zvani",
+    "accounting": "Grāmatvedība",
+    "messaging": "Ziņojumi",
+    "payments": "Maksājumi",
+    "automation": "Automatizācija",
+    "storage": "Faili",
+    "registry": "Transportlīdzekļu reģistrs",
+    "repair": "Remonta dati",
+    "other": "Citi",
+    "ai": "AI"
+  },
+  "capabilities": {
+    "calendar": {
+      "push": "Darba pasūtījumi kalendārā",
+      "pull": "Aizņemtais laiks no kalendāra",
+      "conference": "Video zvanu saites"
+    },
+    "sms": {
+      "send": "Īsziņas izejošas",
+      "receive": "Atbildes ienākošas"
+    },
+    "whatsapp": {
+      "send": "WhatsApp ziņas izejošas",
+      "receive": "Atbildes ienākošas"
+    },
+    "telegram": {
+      "send": "Telegram ziņas izejošas",
+      "receive": "Atbildes ienākošas"
+    },
+    "email": {
+      "send": "E-pasts izejošs"
+    },
+    "vehicle": {
+      "lookup": "Numura un VIN meklēšana",
+      "inspection": "Tehniskās apskates termiņi",
+      "safety": "Atsauktie modeļi un klientu sūdzības"
+    },
+    "ai": {
+      "chat": "Rakstīšana un kopsavilkumi",
+      "transcribe": "Diktēšana"
+    },
+    "payments": {
+      "checkout": "Maksāt no rēķina saites"
+    },
+    "accounting": {
+      "invoices": "Rēķini uz grāmatvedību",
+      "customers": "Klienti uz grāmatvedību",
+      "payments": "Maksājumi abos virzienos"
+    },
+    "backup": {
+      "target": "Dublējumu glabātava"
+    },
+    "repair": {
+      "labor": "Darba laiks darba pasūtījumos un piedāvājumos",
+      "fluids": "Šķidrumu veidi un tilpumi"
+    },
+    "diagnostics": {
+      "codes": "Kļūdu kodu skaidrojumi"
+    },
+    "einvoice": {
+      "send": "E-rēķini izejoši (Peppol)"
+    }
+  },
+  "statuses": {
+    "active": "Savienots",
+    "error": "Nepieciešama uzmanība",
+    "pending": "Iestatīšana notiek",
+    "disconnected": "Atvienots",
+    "needsSetup": "Iestatīšana nav pabeigta"
+  },
+  "connection": {
+    "back": "Visas integrācijas",
+    "account": "Savienotais konts",
+    "lastHealth": "Pēdējo reizi pārbaudīts",
+    "lastSync": "Pēdējā sinhronizācija",
+    "lastError": "Pēdējais darbs neizdevās",
+    "setupMissingTitle": "Iestatīšana nav pabeigta",
+    "setupMissing": "Zemāk iestatījumos izvēlieties {fields}. Līdz tam nekas netiek sinhronizēts.",
+    "connected": "{name} ir savienots.",
+    "connectedShort": "Savienots",
+    "connectWith": "Savienot {name}",
+    "connect": "Savienot",
+    "reconnect": "Savienot atkārtoti",
+    "disconnect": "Atvienot",
+    "disconnectTitle": "Atvienot {name}?",
+    "disconnectDescription": "Torqvoice aizmirsīs kontu un pārtrauks to izmantot. Nekas, kas jau nosūtīts uz vai saglabāts {name}, netiek skarts.",
+    "disconnectDescriptionCalendar": "Torqvoice aizmirsīs kontu un pārtrauks sinhronizāciju. Darba pasūtījumi, kas jau ievietoti {name}, paliks tur. Aizņemtais laiks, kas rādīts no šī kalendāra, tiks noņemts no Torqvoice kalendāra.",
+    "disconnectDescriptionConferencing": "Torqvoice aizmirsīs kontu un pārtrauks tikšanās izveidi. Jau izveidotās tikšanās paliks {name}, un saites darba pasūtījumos tiks saglabātas.",
+    "disconnectDescriptionAccounting": "Torqvoice aizmirsīs kontu un pārtrauks sūtīt un nolasīt datus. Rēķini, klienti un maksājumi, kas jau ir {name}, paliks tur.",
+    "removeSetup": "Noņemt",
+    "removeSetupTitle": "Noņemt {name}?",
+    "removeSetupDescription": "Vēl nekas nav savienots. Torqvoice aizmirsīs ievadīto, un {name} atgriezīsies pieejamo pakalpojumu sarakstā.",
+    "removeSetupDone": "{name} noņemts",
+    "removeSetupHint": "Vai vairs negrasāties to izmantot? Noņemiet, un pakalpojums atgriezīsies zemāk esošajā sarakstā.",
+    "disconnected": "Atvienots",
+    "test": "Pārbaudīt savienojumu",
+    "testPassed": "Savienojums darbojas",
+    "syncNow": "Sinhronizēt tagad",
+    "syncQueued": "Sinhronizācija ieplānota; tā sāksies minūtes laikā",
+    "pullNow": "Nolasīt maksājumus tagad",
+    "pullQueued": "Maksājumu nolasīšana ieplānota; tā sāksies minūtes laikā",
+    "backfill": "Nosūtīt ieplānotos darba pasūtījumus",
+    "backfillQueued": "Ieplānoti ieplānotie darba pasūtījumi no pagājušās nedēļas",
+    "backfillInvoices": "Nosūtīt izrakstītos rēķinus",
+    "backfillInvoicesQueuedCount": "Ieplānoti {count, plural, one {# izrakstīts rēķins} other {# izrakstīti rēķini}} nosūtīšanai",
+    "backfillInvoicesNone": "Nav izrakstītu rēķinu nosūtīšanai. Nosūtīti tiek tikai nosūtītie, kopīgotie vai apmaksātie rēķini, kas datēti ar sākuma datumu vai vēlāk, ja tādu esat iestatījis.",
+    "retryQueued": "Darbs ieplānots atkārtoti",
+    "settingsTitle": "Iestatījumi",
+    "settingsDescription": "Kas un kur tiek sinhronizēts. Izmaiņas stāsies spēkā nākamajā sinhronizācijā.",
+    "settingsSaved": "Iestatījumi saglabāti",
+    "save": "Saglabāt",
+    "loading": "Ielādē...",
+    "choose": "Izvēlieties...",
+    "search": "Meklēt...",
+    "noMatch": "Nekas neatbilst",
+    "leaveEmpty": "Atstāt tukšu",
+    "noLimit": "Bez ierobežojuma",
+    "planLocked": "Integrācijas nav iekļautas jūsu plānā.",
+    "lockedIntegrations": "Pievienojiet darbnīcai kalendārus, video zvanus un citus pakalpojumus.",
+    "lockedPayments": "Ļaujiet klientiem apmaksāt rēķinus tiešsaistē, un katrs maksājums tiek ierakstīts rēķinā.",
+    "lockedAi": "Pievienojiet AI pakalpojumu sniedzēju, lai darbnīcā izmantotu AI funkcijas.",
+    "ownAppTitle": "Šī instalācija izmanto jūsu pašu lietotni ar pakalpojumu sniedzēju",
+    "redirectUri": "Pārvirzīšanas URI, kas jāreģistrē pakalpojumu sniedzējā:",
+    "sendTestEmail": "Nosūtīt testa e-pastu",
+    "testEmailSent": "Testa e-pasts nosūtīts uz {email}",
+    "testEmailHint": "Testa e-pasts tiek sūtīts uz jūsu pašu adresi caur šo pakalpojumu sniedzēju. Tas pārbauda sūtītāja adresi un sūtīšanas noteikumus, ko atslēgas pārbaude nevar.",
+    "inboundUrl": "Ienākošās webhook saite",
+    "inboundHintSecret": "Ielīmējiet šo saiti pakalpojumu sniedzēja ienākošo ziņu iestatījumos. Tā satur noslēpumu, kas identificē jūsu darbnīcu, tāpēc glabājiet to privātu.",
+    "inboundHintMeta": "Ielīmējiet šo saiti kā atzvanīšanas URL savā Meta lietotnē kopā ar augstāk ievadīto verifikācijas marķieri un abonējiet ziņojumus.",
+    "inboundHintStripe": "Pievienojiet šo saiti Stripe panelī: atveriet Workbench, pēc tam Webhooks, izvēlieties Create an event destination un abonējiet to uz checkout.session.completed. Stripe tad parāda paraksta noslēpumu galapunktam; ielīmējiet to šeit paraksta noslēpuma laukā, lai katrs paziņojums tiktu pārbaudīts pēc paraksta. Kamēr tas nav ievadīts, Torqvoice apstiprina katru paziņojumu, pati pieprasot maksājumu no Stripe.",
+    "inboundHintVipps": "Ievadiet šo saiti kā atzvanīšanas URL Vipps MobilePay portālā. Vipps arī prasa publicētus pārdošanas noteikumus, kas tiek iestatīti sadaļā Settings, Payment.",
+    "inboundHintPaypal": "Pievienojiet šo saiti PayPal izstrādātāju panelī sadaļā Webhooks, abonējot uz PAYMENT.CAPTURE.COMPLETED.",
+    "inboundHintPaystack": "Ielīmējiet šo saiti kā Webhook URL Paystack panelī sadaļā Settings, API Keys & Webhooks. Paystack glabā vienu saiti testa režīmam un otru tiešajam režīmam, tāpēc iestatiet to režīmā, kam pieder jūsu atslēga.",
+    "copy": "Kopēt",
+    "copied": "Nokopēts",
+    "updateKeys": "Atjaunot atslēgas",
+    "updateKeysHint": "Pēdējā pārbaude neizdevās. Ievadiet atslēgas vēlreiz, lai mēģinātu vēlreiz.",
+    "awaitingKeys": "Savienots, bet vēl gaida: {keys}.",
+    "awaitingKeysHint": "Webhook jau atbild pakalpojumu sniedzējam, tāpēc reģistrējiet to tagad. Pievienojiet atslēgas šeit, kad pakalpojumu sniedzējs tās būs izsniedzis.",
+    "saveKeys": "Saglabāt atslēgas",
+    "keysSaved": "Atslēgas saglabātas",
+    "inspectionSync": {
+      "title": "Tehniskās apskates sinhronizācija",
+      "vehicles": "{count} transportlīdzekļi ar valsts numuru šajā darbnīcā",
+      "dueNow": "{count} tiks meklēti nākamajā izpildē",
+      "withDate": "{count} jau ir tehniskās apskates datums",
+      "lastPass": "Pēdējā pilnā pārbaude {date}",
+      "never": "Pilnas pārbaudes vēl nav",
+      "inProgress": "Pārbaude notiek",
+      "off": "Ieslēdziet iestatījumu un saglabājiet; līdz tam pārbaude neko nepārbauda.",
+      "syncNowHelp": "Sinhronizēt tagad uzreiz sāk pārbaudi, nevis gaida stundas pārbaudi. Tā meklē 25 transportlīdzekļus vienlaikus un turpina pati, līdz visi nepieciešamie transportlīdzekļi ir apstrādāti. Pirmā pārbaude meklē katru transportlīdzekli ar valsts numuru.",
+      "confirmTitle": "Meklēt transportlīdzekļus tagad?",
+      "confirmDescription": "{count} no {total} transportlīdzekļiem ar valsts numuru tiks meklēti {name} tagad, pa 25, un to tehniskās apskates termiņi tiks saglabāti. Nesen pārbaudītie transportlīdzekļi tiks izlaisti. Ja {name} iekasē maksu par katru meklēšanu, par katru atrasto transportlīdzekli tiks izrakstīts rēķins jūsu kontam.",
+      "confirmLabel": "Meklēt {count} transportlīdzekļus",
+      "nothingDue": "Katrs transportlīdzeklis ar valsts numuru nesen tika pārbaudīts, tāpēc vēl nav ko meklēt."
+    },
+    "supersedes": "{next} savienošana atvieno {current}. Vienlaikus var vadīt tikai viens, tāpēc {current} pārtrauks lietošanu brīdī, kad {next} sāks darboties.",
+    "platformHandlesBackupsTitle": "Dublējumi jau ir iekļauti",
+    "platformHandlesBackups": "Torqvoice šo darbnīcu jau dublē ik stundu un glabā atjaunošanas punktus 30 dienas. Pievienojiet savu glabātavu, ja vēlaties arī savu kopiju, ko var lasīt bez Torqvoice.",
+    "platformHandlesBackupsLink": "Skatīt atjaunošanas punktus",
+    "batchRetried": "{count, plural, =0 {Nav ko atkārtot} one {# darbs ieplānots atkārtoti} other {# darbi ieplānoti atkārtoti}}",
+    "advanced": "Papildu",
+    "generate": "Ģenerēt",
+    "show": "Rādīt",
+    "hide": "Slēpt",
+    "generatedPasswordWarning": "Glabājiet šīs paroles kopiju drošā vietā, prom no šī servera. Bez tās neviens nevarēs atvērt šos dublējumus, pat ne Torqvoice.",
+    "backup": {
+      "title": "Dublējumi",
+      "description": "Kad šī glabātava pēdējo reizi saņēma labu dublējumu, kad notiks nākamais un pēdējās izpildes.",
+      "lastGood": "Pēdējais labais dublējums",
+      "added": "Pievienoti {size}",
+      "never": "Vēl nav",
+      "nextRun": "Nākamā izpilde",
+      "notScheduled": "Nav ieplānots",
+      "repositorySize": "Saglabāts glabātavā",
+      "runNow": "Dublēt tagad",
+      "running": "Notiek dublēšana",
+      "runningHint": "Dublēšana notiek. Šī lapa atjaunojas pati, līdz tā ir pabeigta.",
+      "started": "Dublēšana sākta",
+      "recentTitle": "Pēdējās izpildes",
+      "noRuns": "Dublējumi vēl nav veikti.",
+      "addedNote": "Pirmajā izpildē augšupielādē visu. Katra nākamā izpilde pievieno tikai no pēdējās reizes mainījušās daļas, tāpēc tā ir maza. Katrs dublējums joprojām ir pilnīgs, un to var atjaunot vai pārlūkot atsevišķi.",
+      "notStarted": "Nav sākts",
+      "filesNewCount": "{count, plural, one {# jauns fails} other {# jauni faili}}",
+      "columns": {
+        "status": "Statuss",
+        "started": "Sākts",
+        "trigger": "Sāka",
+        "duration": "Ilgums",
+        "filesNew": "Jauni faili",
+        "bytesAdded": "Pievienots"
+      },
+      "trigger": {
+        "scheduled": "Grafiks",
+        "manual": "Manuāli",
+        "restore": "Atjaunošana"
+      },
+      "status": {
+        "queued": "Rindā",
+        "running": "Darbojas",
+        "done": "Pabeigts",
+        "failed": "Neizdevās",
+        "skipped": "Izlaists"
+      },
+      "restoring": "Notiek atjaunošana",
+      "restoringHint": "Atjaunošana notiek: darbnīcas dati tiek aizstāti ar dublējumu. Šī lapa atjaunojas pati, līdz tā ir pabeigta. Līdz tam nestrādājiet darbnīcā.",
+      "explore": "Pārlūkot",
+      "restore": {
+        "showAll": "Rādīt visus dublējumus",
+        "refresh": "Atsvaidzināt",
+        "loading": "Nolasa dublējumus glabātavā",
+        "loadFailed": "Dublējumus neizdevās uzskaitīt",
+        "empty": "Šajā glabātavā vēl nav dublējumu.",
+        "needsOwner": "Atjaunot dublējumu šeit var tikai darbnīcas īpašnieks.",
+        "needsAdmin": "Atjaunot dublējumu var tikai īpašnieks vai administrators.",
+        "filesIncluded": "Ietverti fotogrāfijas un faili",
+        "filesNotIncluded": "Fotogrāfijas un faili nav ietverti",
+        "earlierInstall": "Iepriekšēja instalācija",
+        "action": "Atjaunot",
+        "dialogTitle": "Atjaunot dublējumu no {time}?",
+        "warning": "Atjaunošana <bold>aizstāj visu, ko šī darbnīca tagad satur</bold>: klientus, transportlīdzekļus, darbus, rēķinus, iestatījumus un, ja dublējumā tie ir iekļauti, fotogrāfijas un failus. Viss, kas pievienots pēc dublējuma izveides, tiks zaudēts. To nevar atsaukt.",
+        "secretsNote": "Slepenās atslēgas, ko dublējums neiekļāva, paliek ar šīs instalācijas pašreizējām vērtībām. Lietotāju konti un paroles netiek skartas.",
+        "confirmPrompt": "Lai apstiprinātu, ierakstiet darbnīcas nosaukumu: <bold>{name}</bold>.",
+        "whileRunning": "Atjaunošana notiek fonā un, ja ir daudz fotogrāfiju, aizņem dažas minūtes. Šī lapa atjaunojas pati, līdz tā ir pabeigta.",
+        "cancel": "Atcelt",
+        "confirm": "Atjaunot šo dublējumu",
+        "started": "Atjaunošana sākta"
+      }
+    },
+    "lockedBackups": "Ieplānoti, šifrēti darbnīcas dublējumi glabātavā, kas pieder jums.",
+    "searchOrType": "Meklēt vai ierakstīt nosaukumu",
+    "useTyped": "Izmantot „{value}“",
+    "listNeedsKeys": "Ievadiet augstāk esošās atslēgas, lai redzētu sarakstu",
+    "listEmpty": "Nekas netika uzskaitīts. Ierakstiet nosaukumu.",
+    "testing": "Pārbauda savienojumu",
+    "testOk": "Savienojums darbojas: testa objekts tika ierakstīts un atkal noņemts.",
+    "testFailed": "Pārbaude neizdevās",
+    "testSteps": {
+      "settings": "Pārbaudiet pakalpojumu sniedzēja iestatījumus",
+      "list": "Atslēga nevar uzskaitīt grozu",
+      "write": "Atslēga nevar ierakstīt grozā",
+      "delete": "Atslēga nevar dzēst no groza",
+      "folder": "Mapi nevar izveidot vai atvērt"
+    },
+    "testHint": "Aizpildiet atslēgas un grozu, lai tās pārbaudītu pirms savienošanas. Pārbaude ieraksta vienu mazu objektu un to noņem."
+  },
+  "activity": {
+    "title": "Aktivitāte",
+    "description": "Pēdējie darbi un žurnāla rindas šim savienojumam.",
+    "retry": "Mēģināt vēlreiz",
+    "jobStatus": {
+      "queued": "Rindā",
+      "running": "Darbojas",
+      "done": "Pabeigts",
+      "failed": "Neizdevās",
+      "dead": "Atteicās"
+    },
+    "jobs": "{count, plural, one {# darbs} other {# darbi}}",
+    "counts": {
+      "queued": "{count} rindā",
+      "running": "{count} darbojas",
+      "done": "{count} pabeigti",
+      "failed": "{count} neizdevās",
+      "dead": "{count} atteicās"
+    },
+    "noFailures": "Nekas neizdevās.",
+    "retryFailed": "Mēģināt vēlreiz neizdevušos darbus",
+    "details": "Rādīt detalizētu informāciju",
+    "loadingMore": "Ielādē vecākus darbus",
+    "loadFailed": "Vecākos darbus neizdevās ielādēt.",
+    "cleared": "Pabeigtie darbi tiek notīrīti pēc 7 dienām."
+  },
+  "errors": {
+    "generic": "Radās kļūda",
+    "demo": "Integrācijas demonstrācijā nevar savienot.",
+    "forbidden": "Integrācijas var savienot tikai administrators.",
+    "unknown": "Nezināma integrācija.",
+    "plan": "Šī integrācija nav iekļauta jūsu plānā.",
+    "no-client": "Šim pakalpojumu sniedzējam nav konfigurētas lietotnes akreditācijas datu.",
+    "denied": "Jūs atcēlāt pieteikšanos pie pakalpojumu sniedzēja.",
+    "vendor": "Pakalpojumu sniedzējs atgrieza kļūdu. Mēģiniet vēlreiz.",
+    "invalid": "Pakalpojumu sniedzēja atbilde bija nepilnīga. Mēģiniet vēlreiz.",
+    "state": "Šī pieteikšanās ir beigusies vai pieder citai sesijai. Sāciet no jauna.",
+    "exchange": "Pakalpojumu sniedzējs noraidīja pieteikšanos. Pārbaudiet lietotnes akreditācijas datus un mēģiniet vēlreiz.",
+    "identify": "Savienots, bet kontu nevarēja nolasīt. Mēģiniet savienot atkārtoti.",
+    "backupRunning": "Dublēšana jau notiek.",
+    "restoreOwnerOnly": "Torqvoice Cloud dublējumu var atjaunot tikai darbnīcas īpašnieks.",
+    "restoreBusy": "Šajā serverī jau notiek dublēšana vai atjaunošana. Mēģiniet vēlreiz, kad tā būs pabeigta."
+  },
+  "meeting": {
+    "join": "Pievienoties video zvanam",
+    "google-meet": "Google Meet",
+    "teams": "Microsoft Teams",
+    "zoom": "Zoom"
+  },
+  "calendar": {
+    "external": "No savienotajiem kalendāriem",
+    "busy": "Aizņemts"
+  },
+  "connectors": {
+    "google-calendar": {
+      "description": "Ievietojiet ieplānotos darba pasūtījumus Google kalendārā, pievienojiet Google Meet saiti un skatiet kalendāra aizņemto laiku Torqvoice.",
+      "tenantHelp": "Izveidojiet OAuth klientu Google Cloud Console (APIs & Services → Credentials), iespējojiet Google Calendar API, pievienojiet tālāk norādīto pārvirzīšanas URI un ievietojiet šeit klienta ID un noslēpumu.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "calendarId": "Kalendārs",
+        "pushEnabled": "Pievienot ieplānotos darba pasūtījumus šim kalendāram",
+        "includeCustomer": "Iekļaut notikumā klienta vārdu un tālruni",
+        "addConference": "Pievienot Google Meet tikšanos katram ieplānotajam darba pasūtījumam",
+        "addConferenceHelp": "Ieslēgts: katram darba pasūtījumam, kas nosūtīts uz kalendāru, tiek pievienota Google Meet tikšanās, un pievienošanās saite parādās darba pasūtījumā. Izslēgts: Google Meet tikšanos var pievienot vienam darba pasūtījumam no tā lapas. Abos gadījumos klients saiti saņem tikai tad, kad to nosūtāt jūs.",
+        "pullEnabled": "Rādīt šī kalendāra aizņemto laiku Torqvoice kalendārā",
+        "pullEnabledHelp": "Tikai lasīšanai. Atjaunots ik pēc 15 minūtēm, par vienu nedēļu atpakaļ un divus mēnešus uz priekšu."
+      }
+    },
+    "microsoft-365": {
+      "name": "Microsoft 365 kalendārs",
+      "description": "Ievietojiet ieplānotos darba pasūtījumus Outlook kalendārā, pievienojiet Microsoft Teams saiti un skatiet kalendāra aizņemto laiku Torqvoice.",
+      "tenantHelp": "Reģistrējiet lietotni Microsoft Entra (App registrations), atļaujiet personīgos un darba kontus, pievienojiet tālāk norādīto pārvirzīšanas URI kā Web platform, izveidojiet klienta noslēpumu un ievietojiet abus šeit.",
+      "fields": {
+        "clientId": "Lietojumprogrammas (klienta) ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "calendarId": "Kalendārs",
+        "pushEnabled": "Pievienot ieplānotos darba pasūtījumus šim kalendāram",
+        "includeCustomer": "Iekļaut notikumā klienta vārdu un tālruni",
+        "addConference": "Pievienot Microsoft Teams tikšanos katram ieplānotajam darba pasūtījumam",
+        "addConferenceHelp": "Ieslēgts: katram darba pasūtījumam, kas nosūtīts uz kalendāru, tiek pievienota Microsoft Teams tikšanās, un pievienošanās saite parādās darba pasūtījumā. Izslēgts: Microsoft Teams tikšanos var pievienot vienam darba pasūtījumam no tā lapas. Abos gadījumos klients saiti saņem tikai tad, kad to nosūtāt jūs.",
+        "pullEnabled": "Rādīt šī kalendāra aizņemto laiku Torqvoice kalendārā",
+        "pullEnabledHelp": "Tikai lasīšanai. Atjaunots ik pēc 15 minūtēm, par vienu nedēļu atpakaļ un divus mēnešus uz priekšu."
+      }
+    },
+    "zoom": {
+      "description": "Pievienojiet ieplānotam darba pasūtījumam Zoom tikšanos un saglabājiet tajā pievienošanās saiti attālinātai diagnostikai vai klienta vadīšanai cauri atradumiem.",
+      "tenantHelp": "Zoom App Marketplace izveidojiet General app (user-managed), pievienojiet tālāk norādīto pārvirzīšanas URI, pievienojiet atļaujas meeting:write:meeting, meeting:update:meeting, meeting:delete:meeting, meeting:read:meeting un user:read:user un ievietojiet šeit klienta ID un noslēpumu.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "autoCreate": "Automātiski izveidot Zoom tikšanos katram ieplānotajam darba pasūtījumam",
+        "autoCreateHelp": "Izslēgts: video zvanu pie darba pasūtījuma pievienojat pats no tā lapas. Ieslēgts: katram darba pasūtījumam ar sākuma laiku tiek izveidota tikšanās, tā tiek pārvietota, ja darbs tiek pārplānots, un noņemta, ja darbs tiek atcelts. Abos gadījumos klients saiti saņem tikai tad, kad to nosūtāt jūs.",
+        "includeCustomer": "Iekļaut klienta vārdu tikšanās tēmā",
+        "joinBeforeHost": "Ļaut klientam pievienoties pirms jums",
+        "waitingRoom": "Izmantot gaidāmo telpu"
+      }
+    },
+    "twilio-sms": {
+      "description": "Sūtiet un saņemiet īsziņas caur Twilio numuru. Atgādinājumi, ziņas par gatavību saņemšanai un atbildes, kas atnāk atpakaļ.",
+      "fields": {
+        "accountSid": "Account SID",
+        "authToken": "Autentifikācijas marķieris"
+      },
+      "settings": {
+        "phoneNumber": "Sūtīt no šī numura"
+      }
+    },
+    "vonage-sms": {
+      "description": "Sūtiet un saņemiet īsziņas caur Vonage numuru.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiSecret": "API noslēpums",
+        "signatureSecret": "Paraksta noslēpums",
+        "signatureSecretHelp": "No Vonage paneļa, sadaļā API settings. Ja iestatīts, ienākošās ziņas tiek pieņemtas tikai tad, ja Vonage tās parakstījis. Bez tā tiek pārbaudīts tikai noslēpums webhook URL."
+      },
+      "settings": {
+        "phoneNumber": "Sūtīt no šī numura"
+      }
+    },
+    "telnyx-sms": {
+      "description": "Sūtiet un saņemiet īsziņas caur Telnyx numuru.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "webhookPublicKey": "Webhook publiskā atslēga",
+        "webhookPublicKeyHelp": "No Telnyx portāla, sadaļā Account settings, Keys and credentials, Public key. Ja iestatīts, ienākošās ziņas tiek pieņemtas tikai tad, ja Telnyx tās parakstījis. Bez tā tiek pārbaudīts tikai noslēpums webhook URL."
+      },
+      "settings": {
+        "phoneNumber": "Sūtīt no šī numura"
+      }
+    },
+    "whatsapp-meta": {
+      "description": "Rakstiet klientiem WhatsApp tieši caur Meta. Fotogrāfijas no tā, ko atradāt, un sarunas, kas seko.",
+      "fields": {
+        "phoneNumberId": "Tālruņa numura ID",
+        "accessToken": "Piekļuves marķieris",
+        "verifyToken": "Webhook verifikācijas marķieris",
+        "appSecret": "Lietotnes noslēpums",
+        "apiVersion": "Graph API versija",
+        "appSecretHelp": "Meta ar to paraksta katru piegādi. Kamēr tas nav ievadīts, ziņas, kas nosūtītas uz webhook, tiek noraidītas, jo ikviens, kas uzzina URL, varētu rakstīt jūsu klientu vārdā.",
+        "phoneNumberIdHelp": "No WhatsApp Manager, numurā, no kura sūtāt; nevis pats tālruņa numurs. Meta to izsniedz tikai pēc webhook verifikācijas, tāpēc atstājiet tukšu, savienojiet, reģistrējiet webhook un pēc tam atgriezieties un pievienojiet.",
+        "accessTokenHelp": "Pastāvīgs sistēmas lietotāja marķieris. Tas, ko Meta rāda iestatīšanas laikā, beidzas 24 stundu laikā. Pievienojiet to kopā ar tālruņa numura ID, kad webhook ir verificēts.",
+        "verifyTokenHelp": "Jebkura frāze, ko izvēlaties. Ievietojiet to pašu Meta, reģistrējot webhook."
+      },
+      "settings": {
+        "enabled": "Sūtīt ziņas šajā kanālā",
+        "phoneNumber": "Sūtīt no šī numura",
+        "templateName": "Veidne sarunas atsākšanai",
+        "templateLanguage": "Veidnes valoda",
+        "templateVariables": "Veidnes vērtības secībā",
+        "mediaTemplateName": "Veidne ziņai ar fotogrāfiju",
+        "mediaTemplateLanguage": "Fotogrāfijas veidnes valoda",
+        "mediaTemplateVariables": "Fotogrāfijas veidnes vērtības secībā"
+      }
+    },
+    "whatsapp-twilio": {
+      "description": "Rakstiet klientiem WhatsApp caur Twilio numuru, ja Twilio jums to pārdeva.",
+      "fields": {
+        "accountSid": "Account SID",
+        "authToken": "Autentifikācijas marķieris",
+        "messagingServiceSid": "Ziņojumu pakalpojuma SID"
+      },
+      "settings": {
+        "enabled": "Sūtīt ziņas šajā kanālā",
+        "phoneNumber": "Sūtīt no šī numura",
+        "templateName": "Veidne sarunas atsākšanai",
+        "templateLanguage": "Veidnes valoda",
+        "templateVariables": "Veidnes vērtības secībā",
+        "mediaTemplateName": "Veidne ziņai ar fotogrāfiju",
+        "mediaTemplateLanguage": "Fotogrāfijas veidnes valoda",
+        "mediaTemplateVariables": "Fotogrāfijas veidnes vērtības secībā"
+      }
+    },
+    "telegram": {
+      "description": "Telegram bots, kas sasniedz klientus, kuri to lieto, un ieved viņu atbildes ienākošajā kastē.",
+      "fields": {
+        "botToken": "Bota marķieris"
+      },
+      "settings": {
+        "enabled": "Sūtīt ziņas šajā kanālā",
+        "botUsername": "Bota lietotājvārds"
+      }
+    },
+    "smtp": {
+      "description": "Sūtiet rēķinus un atgādinājumus caur savu pasta serveri, nevis platformas pastu.",
+      "fields": {
+        "host": "Serveris",
+        "port": "Ports",
+        "user": "Lietotājvārds",
+        "pass": "Parole"
+      },
+      "settings": {
+        "fromEmail": "Sūtīt no šīs adreses",
+        "fromName": "Vārds, kas redzams kā sūtītājs",
+        "secure": "Savienoties ar TLS no paša sākuma",
+        "requireTls": "Prasīt, lai serveris pārietu uz TLS",
+        "rejectUnauthorized": "Noraidīt sertifikātu, kas neatbilst pārbaudei"
+      }
+    },
+    "resend": {
+      "description": "Sūtiet rēķinus un atgādinājumus caur Resend.",
+      "fields": {
+        "apiKey": "API atslēga"
+      },
+      "settings": {
+        "fromEmail": "Sūtīt no šīs adreses",
+        "fromName": "Vārds, kas redzams kā sūtītājs"
+      }
+    },
+    "postmark": {
+      "description": "Sūtiet rēķinus un atgādinājumus caur Postmark.",
+      "fields": {
+        "apiKey": "Servera marķieris"
+      },
+      "settings": {
+        "fromEmail": "Sūtīt no šīs adreses",
+        "fromName": "Vārds, kas redzams kā sūtītājs"
+      }
+    },
+    "mailgun": {
+      "description": "Sūtiet rēķinus un atgādinājumus caur Mailgun.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "domain": "Sūtīšanas domēns"
+      },
+      "settings": {
+        "fromEmail": "Sūtīt no šīs adreses",
+        "fromName": "Vārds, kas redzams kā sūtītājs",
+        "region": "Domēna reģions"
+      }
+    },
+    "sendgrid": {
+      "description": "Sūtiet rēķinus un atgādinājumus caur SendGrid.",
+      "fields": {
+        "apiKey": "API atslēga"
+      },
+      "settings": {
+        "fromEmail": "Sūtīt no šīs adreses",
+        "fromName": "Vārds, kas redzams kā sūtītājs"
+      }
+    },
+    "amazon-ses": {
+      "description": "Sūtiet rēķinus un atgādinājumus caur Amazon SES.",
+      "fields": {
+        "accessKeyId": "Piekļuves atslēgas ID",
+        "secretAccessKey": "Slepenā piekļuves atslēga",
+        "region": "Reģions"
+      },
+      "settings": {
+        "fromEmail": "Sūtīt no šīs adreses",
+        "fromName": "Vārds, kas redzams kā sūtītājs"
+      }
+    },
+    "vegvesen": {
+      "description": "Aizpildiet transportlīdzekli pēc tā Norvēģijas numura vai VIN: marka, modelis, gads, degviela, ātrumkārba, motors, krāsa, riepu izmēri un nākamais EU-kontroll datums tieši no Statens vegvesen reģistra. Īpašnieka dati netiek atgriezti.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Bezmaksas. Pasūtiet atslēgu vietnē vegvesen.no sadaļā „API for tekniske kjøretøyopplysninger“: pieslēdzieties ar BankID, pārstāvējiet darbnīcu, un atslēga tiek izsniegta uzreiz. Tā atļauj 50,000 meklēšanas dienā."
+      },
+      "settings": {
+        "syncInspections": "Uzturēt aktuālus tehniskās apskates datumus katram šīs darbnīcas transportlīdzeklim",
+        "syncInspectionsHelp": "Reizi stundā transportlīdzekļi, kam nepieciešama pārbaude, tiek meklēti pēc numura un tiek saglabāts to nākamais EU-kontroll datums; cik bieži transportlīdzeklis tiek pārbaudīts, iestatīts zemāk. Tiek sūtīti tikai darbnīcā saglabātie transportlīdzekļi.",
+        "inspectionRecheck": "Pārbaudīt atkārtoti transportlīdzekļus, kuriem jau ir datums",
+        "inspectionRecheckHelp": "Datums mainās tikai tad, kad apskate ir nokārtota. Ikmēneša pārbaude ātrāk pamana agru apskati; tikai tuvojoties termiņam izmaksas ir mazākās. Tuvojoties termiņam, katrs transportlīdzeklis tiek pārbaudīts katru nedēļu neatkarīgi no tā, ko izvēlaties šeit.",
+        "recheckMonthly": "Katru mēnesi",
+        "recheckQuarterly": "Ik pēc trim mēnešiem",
+        "recheckNearDeadline": "Tikai tuvojoties termiņam",
+        "inspectionSoonDays": "Tuvojoties termiņam nozīmē, ka atlikuši",
+        "inspectionSoonDaysHelp": "Šajā logā transportlīdzeklis tiek pārbaudīts katru nedēļu, tāpēc nokārtota apskate to dienu laikā noņem no atgādinājumu saraksta. Īsāks logs nozīmē mazāk meklēšanu.",
+        "soon30": "30 dienas",
+        "soon60": "60 dienas",
+        "soon90": "90 dienas",
+        "inspectionOnlyWithCustomer": "Tikai transportlīdzekļi ar klientu",
+        "inspectionOnlyWithCustomerHelp": "Izlaist transportlīdzekļus, kuriem failā nav klienta. Neviens tiem nevar atgādināt, tāpēc to meklēšana ir veltīga."
+      }
+    },
+    "openapi-automotive": {
+      "description": "Aizpildiet transportlīdzekli pēc franču, itāļu, spāņu, portugāļu vai britu numura: marka, modelis, gads, VIN, degviela, motora tilpums un citi dati no valsts reģistrācijas datiem caur Openapi.com. Katra meklēšana tiek izrakstīta uz darbnīcas pašas Openapi konta. Īpašnieka dati netiek atgriezti.",
+      "fields": {
+        "token": "API marķieris",
+        "tokenHelp": "Izveidojiet kontu vietnē console.openapi.com, ieskaitiet naudu makā un sadaļā Automotive izveidojiet marķieri ražošanas videi. Katra veiksmīga meklēšana maksā dažus desmitus centu; neatrasts rezultāts ir bez maksas."
+      },
+      "settings": {
+        "country": "Valsts",
+        "countryHelp": "Reģistrs, kurā meklēt. Franču un itāļu numuri izskatās vienādi, tāpēc valsti no numura nevar nolasīt.",
+        "cars": "Meklēt automašīnas",
+        "carsHelp": "Meklēt automašīnu reģistrā. Izslēdziet, ja strādājat tikai ar motocikliem, lai meklēšana izlaistu automašīnu reģistru un atbildētu ātrāk.",
+        "bikes": "Meklēt motociklus",
+        "bikesHelp": "Meklēt motociklu reģistrā. Ja automašīnas arī ir ieslēgtas, tas tiek jautāts tikai tad, kad neviena automašīna neatbilst, un nesekmīgs automašīnu meklējums ir bez maksas. Portugālei nav pieejams."
+      }
+    },
+    "checkcardetails": {
+      "description": "Aizpildiet transportlīdzekli pēc britu numura vai VIN: marka, modelis, gads, krāsa, degviela, motora tilpums un MOT termiņš no DVLA datiem caur Check Car Details. Automašīnas un motocikli nāk no viena reģistra. Ja jūsu kontam ir ieslēgti UK Vehicle Data, nāk arī VIN, ātrumkārba un svars. Katra meklēšana tiek izrakstīta uz darbnīcas paša Check Car Details konta. Īpašnieka dati netiek atgriezti.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Izveidojiet kontu vietnē api.checkcardetails.co.uk un nokopējiet aktīvo atslēgu sadaļā API Keys. Vehicle Registration ir iekļauts katrā kontā. Lai saņemtu arī VIN, sadaļā Your Data Points noklikšķiniet uz Request Access blakus UK Vehicle Data; meklējumi to izmanto, tiklīdz tas ir ieslēgts. Testa atslēga atrod tikai numurus, kuros ir burts A."
+      },
+      "settings": {
+        "syncInspections": "Uzturēt aktuālus MOT datumus katram šīs darbnīcas transportlīdzeklim",
+        "syncInspectionsHelp": "Kad tas ir ieslēgts, katrs transportlīdzeklis ar valsts numuru tiek meklēts vienreiz un tā MOT termiņš tiek saglabāts. Pēc tam transportlīdzekļi tiek pārbaudīti atkārtoti, kā iestatīts zemāk. Katrs atrastais transportlīdzeklis tiek izrakstīts kā viena Vehicle Registration meklēšana; numuri, ko reģistrs nepazīst, ir bez maksas. Tiek sūtīti tikai šajā darbnīcā saglabātie transportlīdzekļi.",
+        "inspectionRecheck": "Pārbaudīt atkārtoti transportlīdzekļus, kuriem jau ir datums",
+        "inspectionRecheckHelp": "Datums mainās tikai tad, kad apskate ir nokārtota. Ikmēneša pārbaude ātrāk pamana agru apskati; tikai tuvojoties termiņam izmaksas ir mazākās. Tuvojoties termiņam, katrs transportlīdzeklis tiek pārbaudīts katru nedēļu neatkarīgi no tā, ko izvēlaties šeit.",
+        "recheckMonthly": "Katru mēnesi",
+        "recheckQuarterly": "Ik pēc trim mēnešiem",
+        "recheckNearDeadline": "Tikai tuvojoties termiņam",
+        "inspectionSoonDays": "Tuvojoties termiņam nozīmē, ka atlikuši",
+        "inspectionSoonDaysHelp": "Šajā logā transportlīdzeklis tiek pārbaudīts katru nedēļu, tāpēc nokārtota apskate to dienu laikā noņem no atgādinājumu saraksta. Īsāks logs nozīmē mazāk meklēšanu.",
+        "soon30": "30 dienas",
+        "soon60": "60 dienas",
+        "soon90": "90 dienas",
+        "inspectionOnlyWithCustomer": "Tikai transportlīdzekļi ar klientu",
+        "inspectionOnlyWithCustomerHelp": "Izlaist transportlīdzekļus, kuriem failā nav klienta. Neviens tiem nevar atgādināt, tāpēc to meklēšana ir veltīga."
+      }
+    },
+    "rdw": {
+      "description": "Aizpildiet transportlīdzekļa datus pēc tā Nīderlandes numurzīmes: marka, modelis, gads, degviela, dzinēja tilpums, krāsa, masa un nākamais APK datums, tieši no RDW atvērtā transportlīdzekļu reģistra. Bez maksas, atslēga nav vajadzīga. Īpašnieku dati un VIN netiek publicēti.",
+      "fields": {
+        "appToken": "Lietotnes pilnvara (nav obligāta)",
+        "appTokenHelp": "RDW atvērtie dati darbojas bez atslēgas, bet anonīmi pieprasījumi dalās ierobežotā kopējā rindā. APK datumu sinhronizācijai izveidojiet bezmaksas kontu vietnē opendata.rdw.nl, atveriet sava profila izstrādātāja iestatījumus un izveidojiet lietotnes pilnvaru."
+      },
+      "settings": {
+        "syncInspections": "Uzturēt APK datumus atjauninātus visiem šīs darbnīcas transportlīdzekļiem",
+        "syncInspectionsHelp": "Reizi stundā transportlīdzekļi, kuriem jāveic apskate, tiek meklēti pēc numurzīmes, un to nākamais APK datums tiek saglabāts; cik bieži katru transportlīdzekli pārbaudīt atkārtoti, iestatīts zemāk. Nosūtīti tiek tikai šajā darbnīcā saglabātie transportlīdzekļi.",
+        "inspectionRecheck": "Pārbaudīt atkārtoti transportlīdzekļus, kuriem datums jau ir",
+        "inspectionRecheckHelp": "Datums mainās tikai tad, kad apskate ir nokārtota. Katru mēnesi ļauj agrāk pamanīt agrīnu apskati; tikai tuvojoties termiņam izmaksas ir mazākās. Tuvojoties termiņam, katrs transportlīdzeklis tiek pārbaudīts katru nedēļu neatkarīgi no šeit izvēlētā.",
+        "recheckMonthly": "Katru mēnesi",
+        "recheckQuarterly": "Ik pēc trim mēnešiem",
+        "recheckNearDeadline": "Tikai tuvojoties termiņam",
+        "inspectionSoonDays": "Tuvojoties termiņam nozīmē mazāk par",
+        "inspectionSoonDaysHelp": "Šajā laika posmā transportlīdzeklis tiek pārbaudīts katru nedēļu, tāpēc nokārtota apskate to dažu dienu laikā izņem no atgādinājumu saraksta. Īsāks laika posms nozīmē mazāk pieprasījumu.",
+        "soon30": "30 dienām",
+        "soon60": "60 dienām",
+        "soon90": "90 dienām",
+        "inspectionOnlyWithCustomer": "Tikai transportlīdzekļi ar klientu",
+        "inspectionOnlyWithCustomerHelp": "Izlaist transportlīdzekļus, kuriem nav saglabāta klienta. Neviens par tiem nevar saņemt atgādinājumu, tāpēc to meklēšana ir veltīga izmaksa."
+      }
+    },
+    "regcheck": {
+      "description": "Aizpildiet transportlīdzekļa datus pēc numurzīmes Austrālijā, Jaunzēlandē, ASV, Īrijā, Norvēģijā, Zviedrijā, Dānijā, Somijā, Igaunijā, Čehijā, Slovākijā, Ungārijā vai Horvātijā: marka, modelis, gads, VIN, degviela un dzinēja tilpums, ja valsts tos publicē, caur RegCheck. Katrs veiksmīgs meklējums izmanto vienu kredītu no darbnīcas pašas RegCheck konta. Īpašnieku dati netiek atgriezti.",
+      "fields": {
+        "username": "RegCheck lietotājvārds",
+        "usernameHelp": "Reģistrējieties vietnē regcheck.org.uk; kontam ir 10 bezmaksas meklējumi, bet papildu meklējumi tiek pirkti paketēs pa 100 caur paneli. Šeit vajadzīgs tikai lietotājvārds, nekad parole. Numurzīme, kas nav atrasta, nemaksā neko."
+      },
+      "settings": {
+        "country": "Valsts",
+        "countryHelp": "Reģistrs, kurā meklēt. Katrai valstij ir savs pakalpojums, tāpēc savienojums meklē vienā.",
+        "auState": "Štats vai teritorija",
+        "auStateHelp": "Austrālijā transportlīdzekļi tiek reģistrēti pa štatiem, un reģistram jānorāda, kurā meklēt. Izvēlieties to, kurā ir reģistrēti lielākā daļa jūsu klientu transportlīdzekļu.",
+        "usState": "Štats",
+        "usStateHelp": "Divu burtu kods to štatam, kurā transportlīdzekļi reģistrēti, piemēram, CA vai TX. Amerikas reģistros meklē pa štatiem."
+      }
+    },
+    "openai": {
+      "description": "Pakalpojumu apraksti, vēsturisko darbu kopsavilkumi, dokumentu skenēšana un asistents, ko atbild jūsu pašu OpenAI konts. Katrs izsaukums tiek apmaksāts no šī konta, un modeli izvēlaties jūs.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Izveidojiet to vietnē platform.openai.com sadaļā API keys. Kontam jābūt kredītam; OpenAI iekasē maksu par lietojumu, par katru izsaukumu."
+      },
+      "settings": {
+        "model": "Modelis",
+        "modelHelp": "Kurš modelis atbild. Saraksts tiek nolasīts no jūsu konta, jaunākie augšā. Mazāki modeļi maksā mazāk par izsaukumu un pietiek lielākajai daļai darbnīcas teksta."
+      }
+    },
+    "anthropic": {
+      "description": "Pakalpojumu apraksti, vēsturisko darbu kopsavilkumi, dokumentu skenēšana un asistents, ko atbild Claude jūsu pašu Anthropic kontā. Katrs izsaukums tiek apmaksāts no šī konta, un modeli izvēlaties jūs.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Izveidojiet to vietnē console.anthropic.com sadaļā API keys. Kontam jābūt kredītam; Anthropic iekasē maksu par lietojumu, par katru izsaukumu."
+      },
+      "settings": {
+        "model": "Modelis",
+        "modelHelp": "Kurš modelis atbild. Saraksts tiek nolasīts no jūsu konta, jaunākie augšā. Mazāki modeļi maksā mazāk par izsaukumu un pietiek lielākajai daļai darbnīcas teksta."
+      }
+    },
+    "openai-compatible": {
+      "name": "Ar OpenAI saderīgs",
+      "description": "Pakalpojumu apraksti, vēsturisko darbu kopsavilkumi, dokumentu skenēšana un asistents, ko atbild jebkurš serveris, kas runā ar OpenAI tērzēšanas API: Ollama, Open WebUI, LocalAI, vLLM, LM Studio, LiteLLM un līdzīgi. Jūsu dati paliek jūsu pašu aparatūrā.",
+      "fields": {
+        "baseUrl": "Bāzes URL",
+        "baseUrlHelp": "Kur sākas servera OpenAI stila API, ieskaitot ceļu: /v1 Ollama, vLLM, LocalAI un LM Studio, /api Open WebUI. Torqvoice tam pievieno /models un /chat/completions.",
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Tikai tad, ja serveris to prasa. Ollama un vLLM parasti darbojas bez atslēgas; Open WebUI to izsniedz sadaļā Settings, Account."
+      },
+      "settings": {
+        "model": "Modelis",
+        "modelHelp": "Kurš modelis atbild. Saraksts ir viss, ko serveris ziņo, pēc nosaukuma. Izmantojiet modeli ar redzi, ja vēlaties, lai fotogrāfijas tiek nolasītas."
+      }
+    },
+    "stripe": {
+      "description": "Kartes maksājumi no rēķina saites jūsu pašu Stripe kontā. Klients maksā, Stripe par to paziņo Torqvoice, un rēķins pats atzīmējas kā apmaksāts.",
+      "fields": {
+        "secretKey": "Slepenā atslēga",
+        "secretKeyHelp": "No Stripe paneļa sadaļā Developers, API keys. Testa atslēgas neapstrādā neko īstu, tāpēc vispirms izmēģiniet maksājumu ar tām un pēc tam pārslēdzieties uz īstajām atslēgām.",
+        "publishableKey": "Publiskā atslēga",
+        "webhookSecret": "Webhook parakstīšanas noslēpums",
+        "webhookSecretHelp": "Pēc izvēles, un to var pievienot arī pēc savienošanas. Stripe to rāda sadaļā Reveal secret, kad šajā lapā norādītais paziņojumu URL ir pievienots kā galapunkts. Ar to katrs paziņojums tiek pārbaudīts pēc sava paraksta; bez tā Torqvoice pirms maksājuma ierakstīšanas pieprasa no Stripe norēķinu lapu."
+      },
+      "settings": {
+        "enabled": "Piedāvāt koplietotajās rēķinu saitēs",
+        "enabledHelp": "Izslēdziet, lai uz laiku noņemtu maksāšanas pogu no koplietotajiem rēķiniem, neatvienojot savienojumu. Jau uzsāktie maksājumi joprojām tiek ierakstīti."
+      }
+    },
+    "vipps": {
+      "description": "Vipps MobilePay no rēķina saites. Klients maksā lietotnē, kuru jau lieto, un rēķins pats atzīmējas kā apmaksāts.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums",
+        "subscriptionKey": "Abonementa atslēga",
+        "subscriptionKeyHelp": "Ocp-Apim-Subscription-Key no Vipps MobilePay portāla, zem pārdošanas vienības API atslēgām.",
+        "merchantSerialNumber": "Tirgotāja sērijas numurs"
+      },
+      "settings": {
+        "enabled": "Piedāvāt koplietotajās rēķinu saitēs",
+        "enabledHelp": "Izslēdziet, lai uz laiku noņemtu maksāšanas pogu no koplietotajiem rēķiniem, neatvienojot savienojumu. Jau uzsāktie maksājumi joprojām tiek ierakstīti.",
+        "testMode": "Testa režīms",
+        "testModeHelp": "Izmantojiet Vipps testa vidi ar testa atslēgām. Atstājiet ieslēgtu, līdz ir izdevies pilns maksājums; tad izslēdziet to un ievadiet īstās atslēgas."
+      }
+    },
+    "paypal": {
+      "description": "PayPal norēķini no rēķina saites, izmantojot jūsu pašu PayPal lietotni. Klients maksā ar PayPal kontu vai karti, un rēķins pats atzīmējas kā apmaksāts.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "enabled": "Piedāvāt koplietotajās rēķinu saitēs",
+        "enabledHelp": "Izslēdziet, lai uz laiku noņemtu maksāšanas pogu no koplietotajiem rēķiniem, neatvienojot savienojumu. Jau uzsāktie maksājumi joprojām tiek ierakstīti.",
+        "sandbox": "Testa režīms (sandbox)",
+        "sandboxHelp": "Izmantojiet PayPal sandbox ar sandbox lietotnes atslēgām. Atstājiet ieslēgtu, līdz ir izdevies pilns maksājums; tad izslēdziet to un ievadiet īstās lietotnes atslēgas."
+      }
+    },
+    "paystack": {
+      "description": "Paystack norēķini no rēķina saites jūsu pašu Paystack kontā. Klients maksā ar karti, banku pārskaitījumu vai mobilo naudu atkarībā no valsts, un rēķins pats atzīmējas kā apmaksāts.",
+      "fields": {
+        "secretKey": "Slepenā atslēga",
+        "secretKeyHelp": "No Paystack paneļa sadaļā Settings, API Keys & Webhooks. Testa atslēga (sk_test_) neapstrādā neko īstu, tāpēc vispirms izmēģiniet ar to maksājumu un pēc tam pārslēdzieties uz īsto atslēgu."
+      },
+      "settings": {
+        "enabled": "Piedāvāt koplietotajās rēķinu saitēs",
+        "enabledHelp": "Izslēdziet, lai uz laiku noņemtu maksāšanas pogu no koplietotajiem rēķiniem, neatvienojot savienojumu. Jau uzsāktie maksājumi joprojām tiek ierakstīti."
+      }
+    },
+    "quickbooks": {
+      "description": "Nosūtīt izrakstītos rēķinus, to klientus un maksājumus uz QuickBooks Online un atgriezt tur ierakstītos maksājumus.",
+      "tenantHelp": "Izveidojiet lietotni Intuit Developer portālā. Nokopējiet klienta ID un noslēpumu sadaļā Keys and credentials un ievadiet tālāk norādīto pārvirzes URI sadaļā Settings, Redirect URIs. Izstrādes atslēgas sasniedz testa uzņēmumus, bet produkcijas atslēgas – īstos.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "pushInvoices": "Sūtīt izrakstītos rēķinus uz QuickBooks",
+        "pushOnComplete": "Sūtīt rēķinus arī tad, kad darbs atzīmēts kā pabeigts",
+        "pushOnCompleteHelp": "Bez šā iestatījuma rēķins tiek nosūtīts, tiklīdz tas ir nosūtīts, kopīgots vai apmaksāts. Ar to pabeigts darbs tiek nosūtīts uzreiz un atjaunināts, ja tas mainās.",
+        "startDate": "Tikai rēķini, datēti ar vai pēc",
+        "startDateHelp": "Atstājiet tukšu, lai nosūtītu visus izrakstītos rēķinus. Izmantojiet datumu, kopš kura jūsu grāmatvedība pārcelta uz QuickBooks, lai vecākie rēķini netiktu ievadīti divreiz.",
+        "includeVehicle": "Norādīt transportlīdzekli rēķinā",
+        "includeVehicleHelp": "Teksta rinda virs izmaksām ar gadu, marku, modeli, numurzīmi un nobraukumu, lai grāmatvedībā būtu redzams, par kuru automašīnu runa.",
+        "customerReference": "Klienta atsauce / PO",
+        "customerReferenceHelp": "Kur darba pasūtījuma Reference / PO nonāk QuickBooks rēķinā. QuickBooks rēķinā nav sava pasūtījuma numura lauka, tāpēc tas var būt klienta lasītā ziņojuma sākumā vai aizpildīt vienu no jūsu pielāgotajiem laukiem pārdošanas veidlapās. Ietekmē tikai darba pasūtījumus, kuriem ir atsauce.",
+        "customerReferenceNone": "Netiek sūtīta",
+        "customerReferenceMemo": "Rēķina ziņojumā",
+        "customerReferenceCustomField": "Pielāgotā laukā",
+        "customerReferenceField": "Pielāgotais lauks atsaucei",
+        "customerReferenceFieldHelp": "Pielāgotie lauki, kas ieslēgti pārdošanas veidlapām QuickBooks (Account and settings, Sales, Sales form content). Vispirms tur izveidojiet vai ieslēdziet lauku, piemēram, P.O. Number. Tiek nosūtītas atsauces pirmās 31 rakstzīmes, un atsauce, kas vēlāk šeit tiek noņemta, paliek jau nosūtītajā rēķinā.",
+        "laborItemId": "Prece darba rindām",
+        "laborItemIdHelp": "Atstājiet tukšu, un pirmajā reizē zem jūsu ieņēmumu konta tiks izveidota prece ar nosaukumu „Labour“.",
+        "partsItemId": "Prece detaļu rindām",
+        "partsItemIdHelp": "Atstājiet tukšu, un pirmajā reizē zem jūsu ieņēmumu konta tiks izveidota prece ar nosaukumu Parts.",
+        "taxAmounts": "PVN summas",
+        "taxAmountsHelp": "Kā rēķināts nosūta PVN tieši tādu, kāds tas ir klienta saņemtajā rēķinā, tātad abas sistēmas sakrīt līdz centam. Aprēķina QuickBooks ļauj QuickBooks piemērot nodokļa koda likmi vai ASV klienta adresi, un žurnālā tiek norādīts, kad summas atšķiras.",
+        "taxAmountsBilled": "Kā rēķināts Torqvoice",
+        "taxAmountsQuickbooks": "Aprēķina QuickBooks",
+        "taxCodeId": "PVN kods apliekamajiem rēķiniem",
+        "taxCodeIdHelp": "QuickBooks PVN uzskaita zem nodokļa koda. Torqvoice izvēlas kodu, kura likme atbilst katram rēķinam; šis tiek izmantots, ja neviens neatbilst. ASV uzņēmums izmanto TAX, ja vien neizvēlaties citādi.",
+        "zeroTaxCodeId": "PVN kods rēķiniem bez nodokļa",
+        "zeroTaxCodeIdHelp": "Izmanto, ja rēķinā nav PVN vai klients ir atbrīvots no nodokļa. ASV uzņēmums izmanto NON, ja vien neizvēlaties citādi.",
+        "pushPayments": "Ierakstīt maksājumus QuickBooks",
+        "depositAccountId": "Ieskaitīt maksājumus uz",
+        "depositAccountIdHelp": "Atstājiet tukšu, lai izmantotu Undeposited Funds.",
+        "manualPaidAsPayment": "Ierakstīt maksājumu, kad rēķins ar roku atzīmēts kā apmaksāts",
+        "manualPaidAsPaymentHelp": "Rēķins, kas Torqvoice atzīmēts kā apmaksāts bez maksājuma ieraksta, QuickBooks saņem vienu maksājumu par visu, ko tas vēl rāda kā parādu. Ja izslēgts, tas tur paliek atvērts, līdz maksājums tiek ierakstīts.",
+        "pullPayments": "Atgriezt maksājumus, kas ierakstīti QuickBooks",
+        "pullPaymentsHelp": "Ik pēc 30 minūtēm. Maksājums, kas QuickBooks saņemts par Torqvoice rēķinu, šeit tiek ierakstīts pie rēķina."
+      }
+    },
+    "xero": {
+      "description": "Nosūtīt izrakstītos rēķinus, to klientus un maksājumus uz Xero un atgriezt tur ierakstītos maksājumus.",
+      "tenantHelp": "Izveidojiet Web app lietotni vietnē developer.xero.com sadaļā My Apps. Tās Configuration lapā nokopējiet klienta ID, izveidojiet noslēpumu un pievienojiet tālāk norādīto pārvirzes URI. Lai maksājumi, kas ierakstīti Xero, nonāktu uzreiz, lietotnes Webhooks lapā norādiet savu Torqvoice adresi, kam pievienots /api/webhooks/xero, atzīmējiet Invoices un Payments un ievadiet tālāk norādīto webhook atslēgu.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums",
+        "webhookKey": "Webhook atslēga",
+        "webhookKeyHelp": "Pēc izvēles. Atslēga no jūsu Xero lietotnes Webhooks lapas. Ar to maksājumi, kas ierakstīti Xero, šeit nonāk uzreiz; bez tās – 30 minūšu laikā."
+      },
+      "settings": {
+        "tenantId": "Xero organizācija",
+        "tenantIdHelp": "Organizācija, kurā tiek rakstīti rēķini. Redzamas tikai tās organizācijas, kuras atļāvāt, savienojoties; lai atļautu citu, savienojieties vēlreiz.",
+        "pushInvoices": "Sūtīt izrakstītos rēķinus uz Xero",
+        "pushOnComplete": "Sūtīt rēķinus arī tad, kad darbs atzīmēts kā pabeigts",
+        "pushOnCompleteHelp": "Bez šā iestatījuma rēķins tiek nosūtīts, tiklīdz tas ir nosūtīts, kopīgots vai apmaksāts. Ar to pabeigts darbs tiek nosūtīts uzreiz un atjaunināts, ja tas mainās.",
+        "startDate": "Tikai rēķini, datēti ar vai pēc",
+        "startDateHelp": "Atstājiet tukšu, lai nosūtītu visus izrakstītos rēķinus. Izmantojiet datumu, kopš kura jūsu grāmatvedība pārcelta uz Xero, lai vecākie rēķini netiktu ievadīti divreiz.",
+        "invoiceStatus": "Statuss Xero",
+        "invoiceStatusHelp": "Apstiprinātie rēķini uzreiz skaitās kā pārdošana un var pieņemt maksājumus. Izvēlieties Draft vai Awaiting approval, ja katru rēķinu Xero vispirms pārbauda kāds; maksājumi tad tiek ierakstīti, kad tas tur ir apstiprināts.",
+        "invoiceStatusAuthorised": "Apstiprināts",
+        "invoiceStatusSubmitted": "Gaida apstiprinājumu",
+        "invoiceStatusDraft": "Melnraksts",
+        "invoiceNumbers": "Rēķinu numuri",
+        "invoiceNumbersHelp": "Saglabājiet Torqvoice numuru, lai abas sistēmas sakristu, vai ļaujiet Xero numurēt rēķinu savā secībā. Ja numurē Xero, par atsauci, pēc kuras atrast katru rēķinu, izvēlieties Torqvoice rēķina numuru.",
+        "invoiceNumbersTorqvoice": "Izmantot Torqvoice numuru",
+        "invoiceNumbersXero": "Lai Xero numurē",
+        "reference": "Atsauce",
+        "referenceHelp": "Kas ieliekams rēķina laukā Reference Xero, kur tas redzams rēķinā un sarakstos un meklēšanā.",
+        "referenceVehicle": "Transportlīdzeklis un numurzīme",
+        "referenceTitle": "Darba nosaukums",
+        "referenceInvoiceNumber": "Torqvoice rēķina numurs",
+        "referenceCustomerReference": "Pasūtījuma Reference / PO no darba pasūtījuma (transportlīdzeklis un numurzīme, ja tās nav)",
+        "referenceNone": "Nekas",
+        "includeVehicle": "Norādīt transportlīdzekli rēķinā",
+        "includeVehicleHelp": "Teksta rinda virs izmaksām ar gadu, marku, modeli, numurzīmi un nobraukumu.",
+        "includeNotes": "Iekļaut klienta piezīmes",
+        "includeNotesHelp": "Rēķina piezīmes klientam kā teksta rinda rēķinā.",
+        "notesPosition": "Klienta piezīmju vieta",
+        "notesPositionHelp": "Virs izmaksām piezīmes ieliek uzreiz aiz transportlīdzekļa rindas, pirms darba izmaksām un detaļām. Zem izmaksām – pēdējās.",
+        "notesPositionBelow": "Zem izmaksām",
+        "notesPositionAbove": "Virs izmaksām",
+        "includePartNumbers": "Rādīt detaļu numurus detaļu rindās",
+        "includePartNumbersHelp": "Katras detaļu rindas apraksts sākas ar tās detaļas numuru.",
+        "brandingThemeId": "Zīmola tēma",
+        "brandingThemeIdHelp": "Xero zīmola tēma, ko izmanto rēķins un kas nosaka tā izkārtojumu, kad to skata vai sūta no Xero. Atstājiet tukšu organizācijas noklusējumam.",
+        "laborAccount": "Konts darba izmaksām",
+        "laborAccountHelp": "Pārdošanas konts, uz kuru tiek ierakstītas darba rindas. Atstājiet tukšu, lai izmantotu organizācijas Sales kontu vai zemāk izvēlētās preces kontu.",
+        "partsAccount": "Konts detaļām",
+        "partsAccountHelp": "Pārdošanas konts, uz kuru tiek ierakstītas detaļu rindas. Atstājiet tukšu, lai izmantotu organizācijas Sales kontu vai zemāk izvēlētās preces kontu.",
+        "shopFeeAccount": "Konts darbnīcas maksai",
+        "shopFeeAccountHelp": "Darbnīcas maksas rinda tiek ierakstīta šeit. Atstājiet tukšu, lai ierakstītu kopā ar darba izmaksām.",
+        "laborItem": "Prece darba rindām",
+        "laborItemHelp": "Pēc izvēles. Xero prece, ar kuru tiek atzīmēta katra darba rinda, preču pārskatiem Xero. Augstāk izvēlētais konts joprojām ir svarīgāks.",
+        "partsItem": "Prece detaļu rindām",
+        "partsItemHelp": "Pēc izvēles. Xero prece, ar kuru tiek atzīmēta katra detaļu rinda, preču pārskatiem Xero. Augstāk izvēlētais konts joprojām ir svarīgāks.",
+        "matchItemsByPartNumber": "Saskaņot detaļas ar Xero precēm pēc detaļas numura",
+        "matchItemsByPartNumberHelp": "Detaļa, kuras numurs ir arī Xero preces kods, tiek pārdota kā šī prece, tātad krājumi, kas uzskaitīti Xero, samazinās. Xero noraida rēķinu, ja uzskaitītai precei krājumā nav pietiekami daudz.",
+        "taxAmounts": "PVN summas",
+        "taxAmountsHelp": "Kā rēķināts nosūta PVN katrā rindā tieši tādu, kāds tas ir klienta saņemtajā rēķinā, tātad abas sistēmas sakrīt līdz centam. Aprēķina Xero ļauj Xero piemērot katras rindas PVN likmi, un žurnālā tiek norādīts, kad summas atšķiras.",
+        "taxAmountsBilled": "Kā rēķināts Torqvoice",
+        "taxAmountsXero": "Aprēķina Xero",
+        "taxType": "PVN likme apliekamām rindām",
+        "taxTypeHelp": "Torqvoice izvēlas Xero PVN likmi, kuras procents atbilst katram rēķinam, piemēram, GST on Income. Izvēlieties šeit, lai vienmēr izmantotu to.",
+        "zeroTaxType": "PVN likme neapliekamām rindām",
+        "zeroTaxTypeHelp": "Izmanto rindām bez nodokļa un klientiem, kas atbrīvoti no nodokļa. Atstājiet tukšu, lai izmantotu GST Free Income, Zero Rated vai No GST – ko organizācijai ir.",
+        "tracking1": "Izsekošanas opcija",
+        "tracking1Help": "Atzīmēt katru rindu ar izsekošanas opciju, piemēram, filiāli vai nodaļu, pārskatiem Xero.",
+        "tracking2": "Otrā izsekošanas opcija",
+        "tracking2Help": "Opcija no otras izsekošanas kategorijas, ja organizācijai ir divas.",
+        "sendFromXero": "Sūtīt rēķinu klientam pa e-pastu no Xero",
+        "sendFromXeroHelp": "Xero sūta klientam savu rēķina kopiju uz e-pastu ar visām tiešsaistes maksāšanas iespējām, kas iestatītas Xero. Izslēdziet, ja rēķinu jau sūta Torqvoice, lai klients to nesaņemtu divreiz.",
+        "markAsSent": "Atzīmēt rēķinus Xero kā nosūtītus",
+        "markAsSentHelp": "Rēķinu piegādā Torqvoice, tāpēc Xero to rāda kā nosūtītu, nevis gaida, kad kāds to nosūtīs tur. Attiecas uz apstiprinātiem rēķiniem.",
+        "attachPdf": "Pievienot rēķina PDF",
+        "attachPdfHelp": "Rēķins, ko klients saņēmis no Torqvoice, tiek pievienots rēķinam Xero.",
+        "updateContacts": "Uzturēt klientu datus Xero atjauninātus",
+        "updateContactsHelp": "Izmaiņas klienta vārdā, e-pastā, tālrunī, adresē vai nodokļu numurā šeit tiek kopētas uz viņa kontaktu Xero. Ja izslēgts, kontakti tiek tikai izveidoti un pēc tam atstāti tādi, kādus tos ir iestatījis grāmatvedis.",
+        "sameEmail": "Klienti ar vienu un to pašu e-pastu",
+        "sameEmailHelp": "Vairāki klienti var dalīties ar vienu e-pasta adresi, piemēram, ģimene vai uzņēmuma grāmatvedības pasts. Ar pirmo izvēli Xero kontakts, kas atrasts pēc e-pasta, tiek izmantots tikai tad, ja arī vārds sakrīt ar klientu; citādi klients saņem jaunu kontaktu, un žurnālā nosaukts otrs, lai tos varētu apvienot Xero, ja tas ir tas pats klients.",
+        "sameEmailCreate": "Izveidot jaunu kontaktu, ja vārds ir cits",
+        "sameEmailReuse": "Izmantot esošo kontaktu, pat ja vārds ir cits",
+        "voidOnDelete": "Anulēt Xero rēķinu, kad darbs tiek dzēsts šeit",
+        "voidOnDeleteHelp": "Rēķins ar maksājumiem Xero nekad netiek anulēts; žurnālā norādīts, ka tas atstāts neskarts.",
+        "pushPayments": "Ierakstīt maksājumus Xero",
+        "paymentAccount": "Ieskaitīt kontā",
+        "paymentAccountHelp": "Bankas konts, kurā maksājumi, kas ierakstīti Torqvoice, tiek ieskaitīti Xero. Atstājiet tukšu, lai izmantotu pirmo bankas kontu.",
+        "cashAccount": "Skaidras naudas maksājumi uz kontu",
+        "cardAccount": "Kartes maksājumi uz kontu",
+        "transferAccount": "Banku pārskaitījumi uz kontu",
+        "onlineAccount": "Tiešsaistes maksājumi uz kontu",
+        "methodAccountHelp": "Atstājiet tukšu, lai izmantotu augstāk norādīto kontu.",
+        "onlineAccountHelp": "Maksājumi, kas veikti caur Stripe, PayPal, Vipps un citiem maksājumu savienojumiem, bieži vien norēķinu kontā. Atstājiet tukšu, lai izmantotu augstāk norādīto kontu.",
+        "manualPaidAsPayment": "Ierakstīt maksājumu, kad rēķins ar roku atzīmēts kā apmaksāts",
+        "manualPaidAsPaymentHelp": "Rēķins, kas Torqvoice atzīmēts kā apmaksāts bez maksājuma ieraksta, Xero saņem vienu maksājumu par visu, ko tas vēl rāda kā parādu. Ja izslēgts, tas tur paliek atvērts, līdz maksājums tiek ierakstīts.",
+        "pullPayments": "Atgriezt maksājumus, kas ierakstīti Xero",
+        "pullPaymentsHelp": "Maksājums, kas Xero ierakstīts par Torqvoice rēķinu, šeit tiek ierakstīts pie rēķina – uzreiz ar webhook, citādi 30 minūšu laikā."
+      }
+    },
+    "zoho-books": {
+      "description": "Nosūtīt izrakstītos rēķinus, to klientus un maksājumus uz Zoho Books un atgriezt tur ierakstītos maksājumus.",
+      "tenantHelp": "Izveidojiet Server-based Application lietotni Zoho API Console (api-console.zoho.com vai jūsu reģiona konsolē, piemēram, api-console.zoho.eu). Pievienojiet tālāk norādīto pārvirzes URI, nokopējiet klienta ID un noslēpumu un savas klienta cilnē Settings atzīmējiet „Use the same OAuth credentials for all data centers“, ja darbnīcas pierakstās no citiem reģioniem.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "organizationId": "Zoho Books organizācija",
+        "organizationIdHelp": "Organizācija, kurā tiek rakstīti rēķini. Tiek norādītas visas organizācijas, kurām var piekļūt Zoho lietotājs, kas savienojās.",
+        "pushInvoices": "Sūtīt izrakstītos rēķinus uz Zoho Books",
+        "pushOnComplete": "Sūtīt rēķinus arī tad, kad darbs atzīmēts kā pabeigts",
+        "pushOnCompleteHelp": "Bez šā iestatījuma rēķins tiek nosūtīts, tiklīdz tas ir nosūtīts, kopīgots vai apmaksāts. Ar to pabeigts darbs tiek nosūtīts uzreiz un atjaunināts, ja tas mainās.",
+        "startDate": "Tikai rēķini, datēti ar vai pēc",
+        "startDateHelp": "Atstājiet tukšu, lai nosūtītu visus izrakstītos rēķinus. Izmantojiet datumu, kopš kura jūsu grāmatvedība pārcelta uz Zoho Books, lai vecākie rēķini netiktu ievadīti divreiz.",
+        "invoiceStatus": "Statuss Zoho Books",
+        "invoiceStatusHelp": "Nosūtītie rēķini uzreiz skaitās kā pārdošana un var pieņemt maksājumus. Izvēlieties Draft, ja katru rēķinu Zoho Books vispirms pārbauda kāds; maksājumi tad tiek ierakstīti, kad tas tur ir nosūtīts.",
+        "invoiceStatusSent": "Nosūtīts",
+        "invoiceStatusDraft": "Melnraksts",
+        "invoiceNumbers": "Rēķinu numuri",
+        "invoiceNumbersHelp": "Saglabājiet Torqvoice numuru, lai abas sistēmas sakristu, vai ļaujiet Zoho Books numurēt rēķinu savā secībā. Ja numurē Zoho, par atsauci, pēc kuras atrast katru rēķinu, izvēlieties Torqvoice rēķina numuru.",
+        "invoiceNumbersTorqvoice": "Izmantot Torqvoice numuru",
+        "invoiceNumbersZoho": "Lai Zoho Books numurē",
+        "reference": "Atsauce",
+        "referenceHelp": "Kas ieliekams rēķina laukā Reference# Zoho Books, kur tas redzams rēķinā un sarakstos un meklēšanā.",
+        "referenceVehicle": "Transportlīdzeklis un numurzīme",
+        "referenceTitle": "Darba nosaukums",
+        "referenceInvoiceNumber": "Torqvoice rēķina numurs",
+        "referenceCustomerReference": "Pasūtījuma Reference / PO no darba pasūtījuma (transportlīdzeklis un numurzīme, ja tās nav)",
+        "referenceNone": "Nekas",
+        "includeVehicle": "Norādīt transportlīdzekli rēķinā",
+        "includeVehicleHelp": "Gads, marka, modelis, numurzīme un nobraukums, ievietoti kopā ar klienta piezīmēm.",
+        "includeNotes": "Iekļaut klienta piezīmes",
+        "includeNotesHelp": "Rēķina piezīmes klientam kā vienkāršs teksts.",
+        "notesPosition": "Kur ieliek transportlīdzekli un piezīmes",
+        "notesPositionHelp": "Customer Notes ir Zoho pašu lauks, ko Zoho rēķinā drukā zem izmaksām. Virs vai zem izmaksām tās ieliek teksta rindā starp rēķina rindām.",
+        "notesPositionCustomerNotes": "Zoho lauks Customer Notes",
+        "notesPositionBelow": "Rinda zem izmaksām",
+        "notesPositionAbove": "Rinda virs izmaksām",
+        "includePartNumbers": "Rādīt detaļu numurus detaļu rindās",
+        "includePartNumbersHelp": "Katras detaļu rindas apraksts sākas ar tās detaļas numuru.",
+        "templateId": "Rēķina veidne",
+        "templateIdHelp": "Zoho Books veidne, ko rēķins izmanto, kad to skata vai sūta no Zoho. Atstājiet tukšu organizācijas noklusējumam.",
+        "locationId": "Atrašanās vieta",
+        "locationIdHelp": "Tikai organizācijām, kurās Zoho Books ieslēgtas atrašanās vietas un kur katram rēķinam tā ir jānorāda. Citādi atstājiet tukšu.",
+        "laborAccount": "Konts darba izmaksām",
+        "laborAccountHelp": "Ieņēmumu konts, uz kuru tiek ierakstītas darba rindas. Atstājiet tukšu, lai izmantotu zemāk izvēlētās preces kontu vai Zoho Sales kontu.",
+        "partsAccount": "Konts detaļām",
+        "partsAccountHelp": "Ieņēmumu konts, uz kuru tiek ierakstītas detaļu rindas. Atstājiet tukšu, lai izmantotu zemāk izvēlētās preces kontu vai Zoho Sales kontu.",
+        "shopFeeAccount": "Konts darbnīcas maksai",
+        "shopFeeAccountHelp": "Darbnīcas maksas rinda tiek ierakstīta šeit. Atstājiet tukšu, lai ierakstītu kopā ar darba izmaksām.",
+        "laborItem": "Prece darba rindām",
+        "laborItemHelp": "Pēc izvēles. Zoho Books prece, ar kuru tiek atzīmēta katra darba rinda, preču pārskatiem Zoho. Augstāk izvēlētais konts joprojām ir svarīgāks.",
+        "partsItem": "Prece detaļu rindām",
+        "partsItemHelp": "Pēc izvēles. Zoho Books prece, ar kuru tiek atzīmēta katra detaļu rinda, preču pārskatiem Zoho. Augstāk izvēlētais konts joprojām ir svarīgāks.",
+        "matchItemsByPartNumber": "Saskaņot detaļas ar Zoho precēm pēc detaļas numura",
+        "matchItemsByPartNumberHelp": "Detaļa, kuras numurs ir arī Zoho Books preces SKU, tiek pārdota kā šī prece, tātad krājumi, kas uzskaitīti Zoho, samazinās. Lai tas kaut ko atrastu, ieslēdziet SKU sadaļā Settings, Items in Zoho Books.",
+        "taxId": "PVN apliekamām rindām",
+        "taxIdHelp": "Torqvoice izvēlas Zoho Books PVN, kura procents atbilst katram rēķinam. Izvēlieties šeit gadījumam, kad vairākiem ir vienāds procents vai neviens neatbilst.",
+        "zeroTaxId": "PVN neapliekamām rindām",
+        "zeroTaxIdHelp": "Izmanto rindām bez nodokļa un klientiem, kas atbrīvoti no nodokļa, ja organizācijai tiem ir 0% nodoklis. Atstājiet tukšu, lai šīs rindas sūtītu bez nodokļa.",
+        "roundingAdjustment": "Saskaņot kopsummu līdz centam",
+        "roundingAdjustmentHelp": "Zoho Books pats aprēķina nodokli. Kad tā kopsumma atšķiras par centu vai diviem no klienta saņemtā rēķina, starpība tiek ierakstīta kā Zoho noapaļošanas korekcija, lai abas sistēmas sakristu. Ja izslēgts, žurnālā norādīts, kad tās atšķiras.",
+        "sendFromZoho": "Sūtīt rēķinu klientam pa e-pastu no Zoho Books",
+        "sendFromZohoHelp": "Zoho Books sūta klientam savu rēķina kopiju uz e-pastu ar visām tiešsaistes maksāšanas iespējām, kas iestatītas Zoho. Izslēdziet, ja rēķinu jau sūta Torqvoice, lai klients to nesaņemtu divreiz.",
+        "attachPdf": "Pievienot rēķina PDF",
+        "attachPdfHelp": "Rēķins, ko klients saņēmis no Torqvoice, tiek pievienots rēķinam Zoho Books un nomainīts, kad tas mainās.",
+        "updateContacts": "Uzturēt klientu datus Zoho Books atjauninātus",
+        "updateContactsHelp": "Izmaiņas klienta vārdā, e-pastā, tālrunī vai adresē šeit tiek kopētas uz viņa kontaktu Zoho Books. Ja izslēgts, kontakti tiek tikai izveidoti un pēc tam atstāti tādi, kādus tos ir iestatījis grāmatvedis.",
+        "sameEmail": "Klienti ar vienu un to pašu e-pastu",
+        "sameEmailHelp": "Vairāki klienti var dalīties ar vienu e-pasta adresi, piemēram, ģimene vai uzņēmuma grāmatvedības pasts. Ar pirmo izvēli Zoho kontakts, kas atrasts pēc e-pasta, tiek izmantots tikai tad, ja arī vārds sakrīt ar klientu; citādi klients saņem jaunu kontaktu, un žurnālā nosaukts otrs, lai tos varētu apvienot Zoho, ja tas ir tas pats klients.",
+        "sameEmailCreate": "Izveidot jaunu kontaktu, ja vārds ir cits",
+        "sameEmailReuse": "Izmantot esošo kontaktu, pat ja vārds ir cits",
+        "voidOnDelete": "Anulēt Zoho rēķinu, kad darbs tiek dzēsts šeit",
+        "voidOnDeleteHelp": "Melnraksts tiek dzēsts, bet nosūtīts rēķins tiek anulēts. Rēķins ar maksājumiem Zoho Books nekad netiek aizskarts; žurnālā norādīts, ka tas atstāts neskarts.",
+        "pushPayments": "Ierakstīt maksājumus Zoho Books",
+        "paymentAccount": "Ieskaitīt uz",
+        "paymentAccountHelp": "Konts, uz kuru maksājumi, kas ierakstīti Torqvoice, tiek ieskaitīti Zoho Books. Atstājiet tukšu, lai izmantotu Undeposited Funds.",
+        "cashAccount": "Skaidras naudas maksājumi uz",
+        "cardAccount": "Kartes maksājumi uz",
+        "transferAccount": "Banku pārskaitījumi uz",
+        "onlineAccount": "Tiešsaistes maksājumi uz",
+        "methodAccountHelp": "Atstājiet tukšu, lai izmantotu augstāk norādīto kontu.",
+        "onlineAccountHelp": "Maksājumi, kas veikti caur Stripe, PayPal, Vipps, Paystack un citiem maksājumu savienojumiem, bieži vien norēķinu kontā. Atstājiet tukšu, lai izmantotu augstāk norādīto kontu.",
+        "manualPaidAsPayment": "Ierakstīt maksājumu, kad rēķins ar roku atzīmēts kā apmaksāts",
+        "manualPaidAsPaymentHelp": "Rēķins, kas Torqvoice atzīmēts kā apmaksāts bez maksājuma ieraksta, Zoho Books saņem vienu maksājumu par visu, ko tas vēl rāda kā parādu. Ja izslēgts, tas tur paliek atvērts, līdz maksājums tiek ierakstīts.",
+        "pullPayments": "Atgriezt maksājumus, kas ierakstīti Zoho Books",
+        "pullPaymentsHelp": "Maksājums, kas Zoho Books ierakstīts par Torqvoice rēķinu, šeit tiek ierakstīts pie rēķina 30 minūšu laikā, un tas, kas tur dzēsts, šeit tiek noņemts."
+      }
+    },
+    "fiken": {
+      "description": "Nosūtīt izrakstītos rēķinus, to klientus un maksājumus uz Fiken un atgriezt tur ierakstītos maksājumus.",
+      "tenantHelp": "Izveidojiet lietotni Fiken sadaļā Rediger konto, API, saviem uzņēmumiem. Ievadiet tālāk norādīto pārvirzes URI lietotnē un pēc tam nokopējiet tās klienta ID un klienta noslēpumu šeit. Uzņēmumam jābūt Fiken API modulim.",
+      "fields": {
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums"
+      },
+      "settings": {
+        "companySlug": "Fiken uzņēmums",
+        "companySlugHelp": "Uzņēmums, kura grāmatās ieies rēķini. Jūsu Fiken lietotājam var būt piekļuve vairākiem.",
+        "pushInvoices": "Sūtīt izrakstītos rēķinus uz Fiken",
+        "pushOnComplete": "Sūtīt rēķinus arī tad, kad darbs atzīmēts kā pabeigts",
+        "pushOnCompleteHelp": "Bez šā iestatījuma rēķins tiek nosūtīts, tiklīdz tas ir nosūtīts, kopīgots vai apmaksāts. Ar to pabeigts darbs tiek nosūtīts uzreiz un atjaunināts, ja tas mainās.",
+        "startDate": "Tikai rēķini, datēti ar vai pēc",
+        "startDateHelp": "Atstājiet tukšu, lai nosūtītu visus izrakstītos rēķinus. Izmantojiet datumu, kopš kura jūsu grāmatvedība pārcelta uz Fiken, lai vecākie rēķini netiktu ievadīti divreiz.",
+        "attachPdf": "Pievienot rēķina PDF",
+        "attachPdfHelp": "Rēķins Fiken ieiet kā pārdošana (Annet salg) ar savu Torqvoice numuru. Ja šis ir ieslēgts, PDF, ko klients saņēmis, tiek pievienots pārdošanai kā tās pavaddokuments.",
+        "customerReferenceInText": "Ierakstīt klienta atsauci / PO pārdošanas tekstā",
+        "customerReferenceInTextHelp": "Pārdošanai Fiken nav atsauces lauka, tāpēc pasūtījuma Reference / PO no darba pasūtījuma tiek ielikts pirms pirmās rindas kā Deres ref. Fiken nevar mainīt pārdošanu, kad tā ievadīta: atsauce, kas pievienota pēc tam, kad rēķins aizgājis, netiek nosūtīta.",
+        "laborAccount": "Ieņēmumu konts darba izmaksām",
+        "laborAccountHelp": "Atstājiet tukšu, lai izmantotu 3000.",
+        "partsAccount": "Ieņēmumu konts detaļām",
+        "partsAccountHelp": "Atstājiet tukšu, lai izmantotu 3000.",
+        "zeroVatType": "PVN veids rēķiniem bez PVN",
+        "zeroVatTypeHelp": "Kā Fiken uzskaita pārdošanu bez PVN. Uzņēmumam, kas nav reģistrēts PVN maksātājs, šeit nekas nav jāizvēlas. Reģistrētam jāizvēlas, pirms šāds rēķins tiek nosūtīts; jautājiet grāmatvedim, kurš no tiem attiecas.",
+        "vatNone": "Nav (bez PVN apstrādes)",
+        "vatExempt": "Atbrīvots (fritatt)",
+        "vatOutside": "Ārpus PVN zonas (utenfor)",
+        "vatExport": "Atbrīvots, eksports",
+        "vatReverse": "Atbrīvots, apgrieztā nodokļa maksāšana",
+        "zeroAccount": "Ieņēmumu konts rēķiniem bez PVN",
+        "zeroAccountHelp": "Atstājiet tukšu, lai izmantotu augstāk norādītos darba un detaļu kontus. Ja Fiken noraida kontu kopā ar PVN veidu, iemesls tiek rādīts aktivitāšu žurnālā.",
+        "pushPayments": "Ierakstīt maksājumus Fiken",
+        "paymentAccount": "Ieskaitīt maksājumus uz",
+        "paymentAccountHelp": "Atstājiet tukšu, lai izmantotu uzņēmuma pirmo bankas kontu.",
+        "manualPaidAsPayment": "Ierakstīt maksājumu, kad rēķins ar roku atzīmēts kā apmaksāts",
+        "manualPaidAsPaymentHelp": "Rēķins, kas Torqvoice atzīmēts kā apmaksāts bez maksājuma ieraksta, Fiken saņem vienu maksājumu par visu, ko tas vēl rāda kā parādu. Ja izslēgts, tas tur paliek atvērts, līdz maksājums tiek ierakstīts.",
+        "pullPayments": "Atgriezt maksājumus, kas ierakstīti Fiken",
+        "pullPaymentsHelp": "Ik pēc 30 minūtēm. Maksājums, kas Fiken saņemts par Torqvoice rēķinu, šeit tiek ierakstīts pie rēķina."
+      }
+    },
+    "tripletex": {
+      "description": "Nosūtīt izrakstītos rēķinus, to klientus un maksājumus uz Tripletex un atgriezt tur ierakstītos maksājumus.",
+      "fields": {
+        "apiToken": "Tripletex atslēga",
+        "apiTokenHelpEmployee": "Izveidojiet lietotāja atslēgu Tripletex: atveriet personu sadaļā „Lønn > Ansatte“ (vai „Kunde > Kontakter“), dodieties uz cilni „API-tilgang“ un izvēlieties „Ny nøkkel“. Sadaļā „Applikasjon“ izvēlieties Torqvoice (vai izvēlieties „Tilpasset oppsett“ un ierakstiet Torqvoice kā „Applikasjonsnavn“), aizpildiet „Gi nøkkelen et navn“ un izvēlieties „Opprett nøkkel“. Ievietojiet atslēgu šeit; Tripletex to rāda tikai vienreiz.",
+        "apiTokenHelpCompany": "Izveidojiet API atslēgu Tripletex sadaļā „Selskap > API-nøkler“ ar „Opprett nøkkel“ (to var izdarīt lietotāja administrators; papildinājumam „Integrasjoner“ jābūt aktīvam). Atstājiet derīguma termiņa datumu tukšu, citādi savienojums tajā dienā pārtrūks. Ievietojiet atslēgu šeit; Tripletex to rāda tikai vienreiz."
+      },
+      "settings": {
+        "companyId": "Tripletex uzņēmums",
+        "companyIdHelp": "Uzņēmums, kura grāmatās ieies rēķini. Atstājiet tukšu, lai izmantotu atslēgas īpašnieka paša uzņēmumu; grāmatveža atslēga var sasniegt arī viņa klientu uzņēmumus.",
+        "pushInvoices": "Sūtīt izrakstītos rēķinus uz Tripletex",
+        "pushOnComplete": "Sūtīt rēķinus arī tad, kad darbs atzīmēts kā pabeigts",
+        "pushOnCompleteHelp": "Bez šā iestatījuma rēķins tiek nosūtīts, tiklīdz tas ir nosūtīts, kopīgots vai apmaksāts. Ar to pabeigts darbs tiek nosūtīts uzreiz. Tripletex pēc ievietošanas rēķinu nevar mainīt, tāpēc vēlāka izmaiņa šeit Tripletex netiek iekļauta, un aktivitāšu žurnālā tas norādīts. Kad Tripletex numurē rēķinus, neapmaksātais rēķins tiek kredītēts un ievadīts vēlreiz ar jaunu numuru.",
+        "startDate": "Tikai rēķini, datēti ar vai pēc",
+        "startDateHelp": "Atstājiet tukšu, lai nosūtītu visus izrakstītos rēķinus. Izmantojiet datumu, kopš kura jūsu grāmatvedība pārcelta uz Tripletex, lai vecākie rēķini netiktu ievadīti divreiz.",
+        "invoiceNumbers": "Rēķinu numuri",
+        "invoiceNumbersHelp": "Tripletex pieņem Torqvoice numuru tikai tad, ja tas ir vesels skaitlis, piemēram, 20261043. Numurs ar burtiem vai domuzīmi, piemēram, 2026-1043, netiek nosūtīts: mainiet rēķina numura formātu sadaļā Iestatījumi, Rēķini un piedāvājumi, Vispārīgi, vai ļaujiet Tripletex numurēt rēķinus un glabājiet Torqvoice numuru rēķina komentārā. Tripletex savus kredītrēķinus numurē no 1, tāpēc garš formāts, piemēram, '{year}', tos atdala no rēķinu numuriem.",
+        "invoiceNumbersTorqvoice": "Izmantot Torqvoice numuru",
+        "invoiceNumbersTripletex": "Lai Tripletex numurē",
+        "reference": "Atsauce",
+        "referenceHelp": "Kas ieliekams pasūtījuma laukā Reference Tripletex, kur tas redzams rēķinā.",
+        "referenceVehicle": "Transportlīdzeklis un numurzīme",
+        "referenceTitle": "Darba nosaukums",
+        "referenceInvoiceNumber": "Torqvoice rēķina numurs",
+        "referenceCustomerReference": "Pasūtījuma Reference / PO no darba pasūtījuma (transportlīdzeklis un numurzīme, ja tās nav)",
+        "referenceNone": "Nekas",
+        "includeVehicle": "Norādīt transportlīdzekli rēķinā",
+        "includePartNumbers": "Rādīt detaļu numurus detaļu rindās",
+        "includePartNumbersHelp": "Katras detaļu rindas apraksts sākas ar tās detaļas numuru.",
+        "includeVehicleHelp": "Gads, marka, modelis, numurzīme un nobraukums rēķina komentārā.",
+        "includeNotes": "Iekļaut klienta piezīmes",
+        "includeNotesHelp": "Rēķina piezīmes klientam rēķina komentārā.",
+        "laborProduct": "Produkts darba rindām",
+        "laborProductHelp": "Tripletex ieraksta rindu uz sava produkta ieņēmumu kontu, ja vien produktam ir tāds pats PVN kods kā rindai. Atstājiet tukšu, lai izmantotu rindas PVN koda noklusējuma ieņēmumu kontu, kas iestatīts Tripletex grāmatošanas noteikumos.",
+        "partsProduct": "Produkts detaļu rindām",
+        "partsProductHelp": "Ieņēmumu konts nāk no produkta, kā darba izmaksām. Atstājiet tukšu, lai izmantotu rindas PVN koda noklusējuma ieņēmumu kontu.",
+        "shopFeeProduct": "Produkts darbnīcas maksai",
+        "shopFeeProductHelp": "Atstājiet tukšu, lai darbnīcas maksu ierakstītu kopā ar darba izmaksām.",
+        "zeroVatType": "PVN kods pārdošanai bez PVN",
+        "zeroVatTypeHelp": "Izmanto rēķiniem bez PVN un rindām, kas izslēgtas no PVN. Uzņēmumam, kas reģistrēts PVN maksātājs, šeit jāizvēlas, pirms šāds rēķins tiek nosūtīts; jautājiet grāmatvedim, kurš kods attiecas. Uzņēmumam, kas nav reģistrēts PVN maksātājs, šeit nekas nav jāizvēlas.",
+        "department": "Nodaļa",
+        "departmentHelp": "Pēc izvēles. Katrs rēķins tiek ierakstīts šajā nodaļā Tripletex, pārskatiem pēc atrašanās vietas vai komandas.",
+        "attachPdf": "Pievienot rēķina PDF",
+        "attachPdfHelp": "PDF, ko klients saņēmis no Torqvoice, tiek pievienots rēķina pavaddokumentam Tripletex.",
+        "updateContacts": "Uzturēt klientu datus Tripletex atjauninātus",
+        "updateContactsHelp": "Izmaiņas klienta vārdā, e-pastā, tālrunī vai organizācijas numurā šeit tiek kopētas uz Tripletex. Ja izslēgts, klienti tiek tikai izveidoti un pēc tam atstāti tādi, kādus tos ir iestatījis grāmatvedis.",
+        "creditOnDelete": "Kredītēt Tripletex rēķinu, kad darbs tiek dzēsts šeit",
+        "creditOnDeleteHelp": "Rēķins ar maksājumiem Tripletex nekad netiek kredītēts; žurnālā norādīts, ka tas atstāts neskarts.",
+        "pushPayments": "Ierakstīt maksājumus Tripletex",
+        "paymentType": "Maksājuma veids",
+        "paymentTypeHelp": "Maksājumi, kas ierakstīti Torqvoice, Tripletex tiek reģistrēti ar šo maksājuma veidu, kas nosaka kontu, uz kuru nauda nonāk. Atstājiet tukšu, lai izmantotu pirmo maksājuma veidu tur.",
+        "cashPaymentType": "Maksājuma veids skaidrai naudai",
+        "cardPaymentType": "Maksājuma veids kartei",
+        "transferPaymentType": "Maksājuma veids banku pārskaitījumiem",
+        "onlinePaymentType": "Maksājuma veids tiešsaistes maksājumiem",
+        "methodPaymentTypeHelp": "Atstājiet tukšu, lai izmantotu augstāk norādīto maksājuma veidu.",
+        "onlinePaymentTypeHelp": "Maksājumi, kas veikti caur Stripe, PayPal, Vipps un citiem maksājumu savienojumiem, bieži vien norēķinu kontā. Atstājiet tukšu, lai izmantotu augstāk norādīto maksājuma veidu.",
+        "manualPaidAsPayment": "Ierakstīt maksājumu, kad rēķins ar roku atzīmēts kā apmaksāts",
+        "manualPaidAsPaymentHelp": "Rēķins, kas Torqvoice atzīmēts kā apmaksāts bez maksājuma ieraksta, Tripletex saņem vienu maksājumu par visu, ko tas vēl rāda kā parādu. Ja izslēgts, tas tur paliek atvērts, līdz maksājums tiek ierakstīts.",
+        "pullPayments": "Atgriezt maksājumus, kas ierakstīti Tripletex",
+        "pullPaymentsHelp": "Ik pēc 30 minūtēm. Maksājums, kas Tripletex reģistrēts par Torqvoice rēķinu, šeit tiek ierakstīts pie rēķina, un tas, kas tur atsaukts, šeit tiek noņemts."
+      }
+    },
+    "billit": {
+      "description": "Nosūtīt rēķinus un kredītrēķinus kā e-rēķinus pa Peppol (Norvēģijā EHF) caur jūsu pašu Billit kontu. Torqvoice veido katru e-rēķinu, pārbauda, vai pircējs to var saņemt, un Billit to piegādā pircēja grāmatvedības sistēmai. Pirms sūtīšanas Billit katru dokumentu pārbauda pēc Peppol noteikumiem un par nosūtīto iekasē no jūsu konta.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Nokopējiet API atslēgu no sava Billit konta (my.billit.be). Testa konts (my.sandbox.billit.be) ir savu atslēgu.",
+        "partyId": "Puses ID",
+        "partyIdHelp": "Sūtītāja uzņēmuma ID, kas Billit rādīts blakus uzņēmumam. Sandbox un produkcijai ID ir atšķirīgi."
+      },
+      "settings": {
+        "environment": "Konts",
+        "environmentHelp": "Izmantojiet sandbox, lai izmēģinātu e-rēķinus, neaizsūtot īstus. Pirms produkcijas sūtīšanas Billit jāpārbauda jūsu uzņēmums.",
+        "environmentProduction": "Produkcija",
+        "environmentSandbox": "Testa vide (sandbox)",
+        "attachPdf": "Pievienot rēķina PDF",
+        "attachPdfHelp": "Vairums pircēju parāda PDF blakus e-rēķinam ar jūsu izkārtojumu un transportlīdzekli. To var mainīt katrai nosūtīšanai."
+      }
+    },
+    "nhtsa": {
+      "description": "Aizpildiet transportlīdzekļa datus pēc tā VIN un skatiet atsaukumus, īpašnieku sūdzības un avārijas testu vērtējumus katram modeļa gadam no ASV drošības iestādes. Bez maksas, atslēga nav vajadzīga.",
+      "fields": {},
+      "settings": {
+        "refreshFleet": "Uzturēt atsaukumu un sūdzību datus svaigus visiem šīs darbnīcas transportlīdzekļiem",
+        "refreshFleetHelp": "Reizi dienā modeļi, kas nav atjaunoti pēdējā nedēļā, tiek iegūti atkārtoti, tāpēc transportlīdzekļa lapa nekad negaida, un jauns atsaukums parādās nedēļas laikā pēc tā reģistrēšanas. Tiek sūtīta tikai marka, modelis un gads."
+      }
+    },
+    "openlaborproject": {
+      "description": "Meklējiet grāmatotos darba laikus un šķidrumu tilpumus transportlīdzeklim darba pasūtījumā vai piedāvājumā un pievienojiet darba stundas kā darba rindu vienā klikšķī. Lielākā daļa datu attiecas uz ASV tirgum paredzētiem transportlīdzekļiem, un ceļvedis norāda, kuram tirgum katrs meklējums ir. Katra vērtība rāda, cik pārliecināts ir Open Labor Project, un daudzi ir MI aprēķini, tāpēc pārbaudiet tos, pirms piedāvājat klientam. Meklējumiem tiek izmantota darbnīcas pašas API atslēga. Maksas Open Labor Project plānā transportlīdzeklis, kas reiz meklēts, tiek saglabāts, kamēr plāns ir spēkā, tāpēc atkārtota meklēšana neizmanto izsaukumu.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "Pieprasiet atslēgu vietnē openlaborproject.com sadaļā Developers; tā atnāks e-pastā. Bezmaksas atslēgai ir 10 izsaukumi dienā, un stundas tiek rādītas pa vienam darbam. Plāni Builder un augstāk paaugstina limitu un rāda visu darbu stundas uzreiz.",
+        "apiKeyServerHelp": "Atstājiet tukšu, lai izmantotu šā servera nodrošināto atslēgu, vai ielieciet savu atslēgu no openlaborproject.com, lai izmantotu savu plānu."
+      },
+      "settings": {
+        "minConfidence": "Rādīt darba laikus no",
+        "minConfidenceHelp": "Izlaist laikus, par kuriem avots ir mazāk pārliecināts. Daudzi laiki Eiropas markām ir MI aprēķini, tāpēc stingra izvēle var atstāt maz darbu.",
+        "confidenceAll": "Visi pārliecības līmeņi",
+        "confidenceMedium": "Vidējs un augstāks",
+        "confidenceHigh": "Pārbaudīts un augstāks",
+        "confidenceOem": "Tikai OEM",
+        "hoursFrom": "Stundas, ko pievienot",
+        "hoursFromHelp": "Kurš skaitlis nonāk darba pasūtījumā: grāmatotais laiks vai diapazona augšējā robeža, ko dod Open Labor Project (piemēram, 1.6 h, nevis 1.2 h). Diapazona augšējā robeža atstāj vietu darbiem, kas ilgst ilgāk.",
+        "hoursBook": "Grāmatotais laiks",
+        "hoursHigh": "Diapazona augšējā robeža",
+        "adjustPercent": "Koriģēt laikus par (%)",
+        "adjustPercentHelp": "Procents, kas pieskaitīts katram laikam, pirms tas nonāk darba pasūtījumā: 10 pārvērš 1.2 h par 1.32 h, -10 pārvērš par 1.08 h. No -50 līdz 200.",
+        "rounding": "Noapaļot stundas uz augšu līdz",
+        "roundingHelp": "Katra darba stundas noapaļo uz augšu pēc jebkādas korekcijas: ar 0.25, 1.32 h kļūst par 1.5 h. Laiks, kas jau ir uz soļa, paliek tāds pats.",
+        "roundNone": "Nenoapaļot",
+        "roundTenth": "0.1 stunda",
+        "roundQuarter": "0.25 stunda",
+        "roundHalf": "0.5 stunda",
+        "fluids": "Rādīt šķidrumu specifikācijas",
+        "fluidsHelp": "Pievieno cilni Šķidrumi ar tilpumiem, specifikācijām un nomaiņas intervāliem. Tās atvēršana izmanto savu izsaukumu.",
+        "units": "Šķidrumu mērvienības",
+        "unitsHelp": "Mērvienības, kādās rāda tilpumus un nomaiņas intervālus.",
+        "unitsBoth": "Abas",
+        "unitsMetric": "Metriskās (L, km)",
+        "unitsUs": "ASV (qt, mi)"
+      }
+    },
+    "speech-to-text": {
+      "name": "Runas pārvēršana tekstā",
+      "description": "Diktēšana darba pasūtījumā, ko pieraksta runas modelis, nevis pārlūks: daudz precīzāka, jebkurā valodā, un tas zina darbnīcas vārdus. Atdalīta no jūsu AI pakalpojumu sniedzēja, tāpēc to varat paturēt kā ir. Izmanto jūsu pašu OpenAI atslēgu vai jūsu pašu serveri, kas runā ar OpenAI transkripcijas API. Ieraksts tiek nosūtīts pierakstīšanai un netiek glabāts.",
+      "fields": {
+        "apiKey": "API atslēga",
+        "apiKeyHelp": "OpenAI atslēga no platform.openai.com sadaļā API keys; OpenAI iekasē maksu par lietojumu, pa minūtēm. Savam serverim – tikai tad, ja tas to prasa.",
+        "baseUrl": "Servera adrese",
+        "baseUrlHelp": "Atstājiet tukšu, lai izmantotu OpenAI. Savam serverim (lokālais Whisper, LocalAI, Groq) ierakstiet, kur sākas tā OpenAI stila API, ieskaitot ceļu, piemēram, /v1. Torqvoice tam pievieno /audio/transcriptions."
+      },
+      "settings": {
+        "model": "Modelis",
+        "modelHelp": "Runas modelis, ko pieprasīt. gpt-4o-mini-transcribe ir precīzs un lēts; gpt-4o-transcribe ir lielākais. Savs serveris parasti atbild uz whisper-1.",
+        "mode": "Kas izvēlas, kā diktāts tiek pierakstīts",
+        "modeHelp": "Pārlūks raksta, kamēr runājat, bet ir vājāks, īpaši mazākās valodās. Runas modelis raksta, kad apstājaties.",
+        "modeAi": "Vienmēr runas modelis",
+        "modeChoice": "Katrs izvēlas: runas modelis vai pārlūks"
+      }
+    },
+    "s3": {
+      "name": "Mākoņa krātuves grozs",
+      "description": "Šifrētas darbnīcas dublējumkopijas grozā, kas pieder jums, pie Amazon S3, Cloudflare R2, Backblaze B2, Wasabi, Hetzner Object Storage vai jebkuras citas ar S3 saderīgas krātuves, pēc jūsu izvēlēta grafika. Pēc pirmās reizes augšupielādē tikai to, kas mainījies, tāpēc ik stundas dublējumkopijas ir lētas.",
+      "fields": {
+        "accessKeyId": "Piekļuves atslēgas ID",
+        "accessKeyIdHelp": "Atslēga no jūsu krātuves pakalpojumu sniedzēja ar tiesībām uzskaitīt, lasīt, rakstīt un dzēst objektus grozā. Izveidojiet atslēgu tikai Torqvoice, lai to varētu atsaukt atsevišķi.",
+        "secretAccessKey": "Slepenā piekļuves atslēga",
+        "password": "Dublējumkopijas parole",
+        "passwordHelp": "Katra dublējumkopija tiek šifrēta ar šo paroli. Izdomājiet to vai nospiediet Ģenerēt, un glabājiet kopiju prom no šā servera: bez tās neviens šīs dublējumkopijas neatvērs, pat ne Torqvoice. Lai no jauna savienotu krātuvi, kurā jau ir Torqvoice dublējumkopijas, ievadiet paroli, ar kuru tās izveidotas.",
+        "endpoint": "Pielāgots galapunkts",
+        "endpointHelp": "Tikai opcijai „Cita ar S3 saderīga krātuve“: jūsu krātuves S3 adrese, piemēram, MinIO serveris, kā resursdatora nosaukums ar portu, ja vajag."
+      },
+      "settings": {
+        "provider": "Pakalpojumu sniedzējs",
+        "providerAws": "Amazon S3",
+        "providerR2": "Cloudflare R2",
+        "providerB2": "Backblaze B2",
+        "providerWasabi": "Wasabi",
+        "providerHetzner": "Hetzner Object Storage",
+        "providerOther": "Cita ar S3 saderīga krātuve",
+        "region": "Reģions",
+        "regionHelp": "Kur atrodas grozs. Izvēlieties to no pakalpojumu sniedzēja saraksta; citai krātuvei ierakstiet to, ko tā sagaida, ja kaut ko. Cloudflare R2 to neizmanto.",
+        "accountId": "Cloudflare konta ID",
+        "accountIdHelp": "32 rakstzīmju ID, kas redzams R2 pārskata lapā jūsu Cloudflare panelī.",
+        "bucket": "Grozs",
+        "bucketHelp": "Saraksts tiek ielādēts no atslēgas, tiklīdz tā ievadīta. Atslēga, kas drīkst izmantot vienu grozu, bet nedrīkst tos uzskaitīt, pieņem ierakstīto nosaukumu.",
+        "prefix": "Mape grozā",
+        "prefixHelp": "Dublējumkopijas atrodas šajā mapē. Katrai darbnīcai, kas dala grozu, izmantojiet citu mapi.",
+        "frequency": "Cik bieži",
+        "frequencyHourly": "Katru stundu",
+        "frequencyEvery4h": "Ik pēc 4 stundām",
+        "frequencyDaily": "Katru dienu",
+        "frequencyWeekly": "Katru nedēļu",
+        "frequencyMonthly": "Katru mēnesi",
+        "time": "Dienas laiks",
+        "timeHelp": "Pēc darbnīcas pulksteņa, formātā HH:MM. Izmanto dienas, nedēļas un mēneša dublējumkopijas.",
+        "weekday": "Nedēļas diena",
+        "sunday": "Svētdiena",
+        "monday": "Pirmdiena",
+        "tuesday": "Otrdiena",
+        "wednesday": "Trešdiena",
+        "thursday": "Ceturtdiena",
+        "friday": "Piektdiena",
+        "saturday": "Sestdiena",
+        "monthDay": "Mēneša diena",
+        "monthDayLast": "Pēdējā diena",
+        "contents": "Saturs",
+        "contentsHelp": "Slepenās atslēgas ir tās, ko šī darbnīca ierakstījusi Torqvoice: maksājumu, AI un webhook atslēgas. Katra dublējumkopija neatkarīgi no tā tiek šifrēta ar dublējumkopijas paroli. Dublējumkopijā ir darbnīcas ieraksti un, ja izvēlēts, tās faili. Lietotāju konti un paroles tajā nav: jaunā serverī pierakstāties, uzaicināt komandu un atjaunot datus šajā darbnīcā.",
+        "contentsData": "Tikai dati",
+        "contentsDataAndSecrets": "Dati un slepenās atslēgas",
+        "includeFiles": "Iekļaut fotogrāfijas un failus",
+        "includeFilesHelp": "Katrs fails tiek augšupielādēts vienreiz un atkārtoti izmantots nākamajās dublējumkopijās, tāpēc tas pēc pirmās reizes maksā maz.",
+        "keepHourly": "Saglabāt stundas dublējumkopijas",
+        "keepHourlyHelp": "Cik jaunāko stundas dublējumkopiju paturēt. Ir svarīgi tikai stundas un ik pēc 4 stundām grafikiem.",
+        "keepDaily": "Saglabāt dienas dublējumkopijas",
+        "keepWeekly": "Saglabāt nedēļas dublējumkopijas",
+        "keepMonthly": "Saglabāt mēneša dublējumkopijas",
+        "keepMonthlyHelp": "Vecākās dublējumkopijas tiek noņemtas pēc katras izpildes, paturot jaunāko katra veida. Iestatiet 0, lai šāda veida nepaturētu nevienu."
+      }
+    },
+    "local-folder": {
+      "name": "Lokāla mape",
+      "description": "Šifrētas darbnīcas dublējumkopijas mapē šajā serverī: dublējumkopiju sējums saliktajā failā vai tīkla disks, kas tur piestiprināts. Kopija tajā pašā diskā, kur datubāze, pati par sevi nav droša; savienojiet to ar krātuvi citur.",
+      "fields": {
+        "password": "Dublējumkopijas parole",
+        "passwordHelp": "Katra dublējumkopija tiek šifrēta ar šo paroli. Izdomājiet to vai nospiediet Ģenerēt, un glabājiet kopiju prom no šā servera: bez tās neviens šīs dublējumkopijas neatvērs, pat ne Torqvoice. Lai no jauna savienotu krātuvi, kurā jau ir Torqvoice dublējumkopijas, ievadiet paroli, ar kuru tās izveidotas."
+      },
+      "settings": {
+        "folder": "Mape",
+        "folderHelp": "Mape zem servera dublējumkopiju saknes, kurā atrodas šīs darbnīcas dublējumkopijas. Atstājiet tukšu, lai izmantotu mapi ar šīs darbnīcas nosaukumu. Jaunā serverī ierakstiet mapes nosaukumu, ko agrākā instalācija izmantoja, lai atgūtu dublējumkopijas.",
+        "frequency": "Cik bieži",
+        "frequencyHourly": "Katru stundu",
+        "frequencyEvery4h": "Ik pēc 4 stundām",
+        "frequencyDaily": "Katru dienu",
+        "frequencyWeekly": "Katru nedēļu",
+        "frequencyMonthly": "Katru mēnesi",
+        "time": "Dienas laiks",
+        "timeHelp": "Pēc darbnīcas pulksteņa, formātā HH:MM. Izmanto dienas, nedēļas un mēneša dublējumkopijas.",
+        "weekday": "Nedēļas diena",
+        "sunday": "Svētdiena",
+        "monday": "Pirmdiena",
+        "tuesday": "Otrdiena",
+        "wednesday": "Trešdiena",
+        "thursday": "Ceturtdiena",
+        "friday": "Piektdiena",
+        "saturday": "Sestdiena",
+        "monthDay": "Mēneša diena",
+        "monthDayLast": "Pēdējā diena",
+        "contents": "Saturs",
+        "contentsHelp": "Slepenās atslēgas ir tās, ko šī darbnīca ierakstījusi Torqvoice: maksājumu, AI un webhook atslēgas. Katra dublējumkopija neatkarīgi no tā tiek šifrēta ar dublējumkopijas paroli. Dublējumkopijā ir darbnīcas ieraksti un, ja izvēlēts, tās faili. Lietotāju konti un paroles tajā nav: jaunā serverī pierakstāties, uzaicināt komandu un atjaunot datus šajā darbnīcā.",
+        "contentsData": "Tikai dati",
+        "contentsDataAndSecrets": "Dati un slepenās atslēgas",
+        "includeFiles": "Iekļaut fotogrāfijas un failus",
+        "includeFilesHelp": "Katrs fails tiek augšupielādēts vienreiz un atkārtoti izmantots nākamajās dublējumkopijās, tāpēc tas pēc pirmās reizes maksā maz.",
+        "keepHourly": "Saglabāt stundas dublējumkopijas",
+        "keepHourlyHelp": "Cik jaunāko stundas dublējumkopiju paturēt. Ir svarīgi tikai stundas un ik pēc 4 stundām grafikiem.",
+        "keepDaily": "Saglabāt dienas dublējumkopijas",
+        "keepWeekly": "Saglabāt nedēļas dublējumkopijas",
+        "keepMonthly": "Saglabāt mēneša dublējumkopijas",
+        "keepMonthlyHelp": "Vecākās dublējumkopijas tiek noņemtas pēc katras izpildes, paturot jaunāko katra veida. Iestatiet 0, lai šāda veida nepaturētu nevienu."
+      }
+    },
+    "torqvoice-codes": {
+      "description": "Redziet, ko nozīmē kļūdas kods transportlīdzeklī, kas jums priekšā, savā valodā: nozīmi, iespējamos cēloņus un saistītos kodus. Ierakstiet vai ielieciet kodus darba pasūtījumā, un tie kļūst par novērojumiem ar saglabātu nozīmi, tāpēc izdrukas un vēsture nekad negaida savienojumu. Darbina Torqvoice un ir iekļauts katrā mākoņa plānā. Meklējumā tiek sūtīta tikai marka, modelis, gads un dzinējs, nekad VIN, numurzīme vai klients.",
+      "fields": {
+        "apiToken": "Piekļuves atslēga",
+        "apiTokenHelp": "Atslēga, ko Torqvoice jums deva kodu pakalpojumam."
+      },
+      "settings": {}
+    }
+  },
+  "jobKinds": {
+    "calendar": {
+      "push": "Darba pasūtījumi kalendāram",
+      "pull": "Aizņemtais laiks no kalendāra"
+    },
+    "conference": {
+      "sync": "Video zvanu saites"
+    },
+    "inspection": {
+      "refresh": "Apskates datuma atjaunošana"
+    },
+    "accounting": {
+      "invoice": "Rēķins uz grāmatvedību",
+      "payment": "Maksājums uz grāmatvedību",
+      "customer": "Klients uz grāmatvedību",
+      "pull": "Maksājumi no grāmatvedības"
+    },
+    "safety": {
+      "refresh": "Atsaukumu datu atjaunošana",
+      "vehicle": "Atsaukumu pārbaude jaunam transportlīdzeklim"
+    },
+    "repair": {
+      "checkPlan": "Pārbaudīt, vai saglabātos meklējumus drīkst paturēt"
+    },
+    "einvoice": {
+      "status": "E-rēķina piegādes statuss"
+    }
+  },
+  "backupAlerts": {
+    "destination": "dublējumkopijas galamērķis",
+    "failedTitle": "Dublējumkopija neizdevās",
+    "failedMessage": "Dublējumkopija uz {name} nebeidzās: {reason}",
+    "failedSubject": "Dublējumkopija uz {name} neizdevās",
+    "failedEmailIntro": "Plānotā darbnīcas dublējumkopija uz {name} nebeidzās.",
+    "openToRetry": "Atveriet Iestatījumi, Integrācijas, {name}, lai redzētu izpildi un mēģinātu vēlreiz.",
+    "overdueTitle": "Dublējumkopija kavējas",
+    "overdueSince": "Neviena dublējumkopija uz {name} nav beigusies kopš {time}.",
+    "overdueNever": "Neviena dublējumkopija uz {name} vēl nav beigusies.",
+    "overdueSubject": "Dublējumkopija uz {name} kavējas",
+    "openToSee": "Atveriet Iestatījumi, Integrācijas, {name}, lai redzētu, kas nogāja greizi.",
+    "platformName": "Dublējumkopijas no Torqvoice",
+    "restoredTitle": "Darbnīca atjaunota",
+    "restoredSubject": "Jūsu darbnīca tika atjaunota no dublējumkopijas",
+    "restoredIntro": "{name}: darbnīca atgriezta atjaunošanas punktā {snapshot} ({time}). Viss, kas ievadīts pēc šī punkta, vairs nav darbnīcā.",
+    "restoredByMember": "Jūsu darbnīcas dalībnieks pieprasīja šo atjaunošanu.",
+    "restoredBySupport": "Torqvoice atbalsts to izdarīja pēc jūsu lūguma. Norādītais iemesls: {reason}",
+    "noReason": "nav norādīts",
+    "restoredUndo": "Pirms atjaunošanas vispirms tika izveidota darbnīcas drošības kopija tādā stāvoklī, kādā tā bija tieši pirms atjaunošanas, un tā tiek glabāta 90 dienas. Lai atgrieztos pie tās, sazinieties ar atbalstu."
+  },
+  "aiErrors": {
+    "modelAccess": "Šai API atslēgai nav piekļuves izvēlētajam modelim. Izvēlieties citu sadaļā Iestatījumi → Integrācijas.",
+    "spendLimit": "Šis OpenAI konts ir sasniedzis tēriņu limitu. Pārbaudiet limitus vietnē platform.openai.com.",
+    "noCredit": "Šim OpenAI kontam vairs nav kredīta. Pievienojiet norēķinu informāciju vietnē platform.openai.com.",
+    "keyRejected": "AI pakalpojumu sniedzējs noraidīja API atslēgu. Pārbaudiet to sadaļā Iestatījumi → Integrācijas.",
+    "noUsableCredit": "AI pakalpojumu sniedzējs norāda, ka šai API atslēgai nav izmantojama kredīta.",
+    "modelUnavailable": "AI pakalpojumu sniedzējs nepiedāvā izvēlēto modeli. Izvēlieties citu sadaļā Iestatījumi → Integrācijas.",
+    "imageTooLarge": "Attēls ir pārāk liels AI pakalpojumu sniedzējam.",
+    "rateLimited": "AI pakalpojumu sniedzējs ierobežo šīs API atslēgas pieprasījumus. Mēģiniet vēlreiz pēc brīža.",
+    "providerDown": "AI pakalpojumu sniedzējs šobrīd nav pieejams. Mēģiniet vēlreiz pēc brīža.",
+    "unexpected": "AI pakalpojumu sniedzējs atgrieza neparedzētu atbildi.",
+    "platformBusy": "AI šobrīd ir aizņemts. Mēģiniet vēlreiz pēc brīža.",
+    "platformTooLarge": "Tas ir pārāk garš, lai iekļautais AI to varētu izlasīt uzreiz. Sūtiet mazākas daļas vai sāciet jaunu sarunu."
+  }
+}

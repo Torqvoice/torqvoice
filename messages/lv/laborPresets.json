@@ -1,0 +1,76 @@
+{
+  "searchPlaceholder": "Meklēt darba paketes...",
+  "addPackage": "Pievienot darba sagatavi",
+  "table": {
+    "name": "Nosaukums",
+    "description": "Apraksts",
+    "itemCount": "Pozīcijas",
+    "type": "Veids",
+    "hoursCount": "{hours, plural, one {# stunda} other {# stundas}}",
+    "unitsCount": "{units, plural, one {# vienība} other {# vienības}}"
+  },
+  "empty": {
+    "noMatch": "Neviena pakete neatbilst meklēšanai.",
+    "noPresets": "Darba paketu vēl nav. Noklikšķiniet uz „Pievienot darba sagatavi”, lai izveidotu."
+  },
+  "actions": {
+    "edit": "Rediģēt",
+    "delete": "Dzēst",
+    "openMenu": "Atvērt izvēlni"
+  },
+  "deletePreset": {
+    "title": "Dzēst darba paketi",
+    "description": "Tiks neatgriezeniski dzēsta „{name}” un visas tās pozīcijas. To nevar atsaukt.",
+    "confirm": "Dzēst"
+  },
+  "form": {
+    "singleItem": "Viena pozīcija",
+    "package": "Pakete",
+    "addPackage": "Pievienot darba sagatavi",
+    "editPackage": "Rediģēt darba sagatavi",
+    "singleNameLabel": "Nosaukums",
+    "singleNamePlaceholder": "piem., Eļļas maiņa",
+    "nameLabel": "Paketes nosaukums",
+    "namePlaceholder": "piem., Eļļas maiņas pakete",
+    "descriptionLabel": "Apraksts",
+    "descriptionPlaceholder": "Neobligāts apraksts...",
+    "itemsTitle": "Darba pozīcijas",
+    "itemDescription": "Apraksts",
+    "itemHours": "Stundas",
+    "itemQty": "Daudz.",
+    "itemQtyOrHours": "Vienības / stundas",
+    "itemRate": "Likme",
+    "itemDescriptionPlaceholder": "Apraksts *",
+    "addItem": "Pievienot pozīciju",
+    "cancel": "Atcelt",
+    "create": "Izveidot sagatavi",
+    "saveChanges": "Saglabāt izmaiņas",
+    "hourlyTag": "HR",
+    "serviceTag": "SVC",
+    "partsTitle": "Detaļas",
+    "addPart": "Pievienot detaļu",
+    "partName": "Detaļas nosaukums",
+    "partNumber": "Detaļas nr.",
+    "partQty": "Daudz.",
+    "partPrice": "Vienības cena",
+    "importFromInventory": "Importēt no noliktavas",
+    "searchInventory": "Meklēt noliktavā...",
+    "noPartsFound": "Detaļas nav atrastas"
+  },
+  "picker": {
+    "title": "Atlasīt darba paketi",
+    "search": "Meklēt paketes...",
+    "noPackages": "Darba paketes nav atrastas.",
+    "items": "{count, plural, one {# pozīcija} other {# pozīcijas}}",
+    "totalHours": "{hours} h kopā",
+    "totalUnits": "{units, plural, one {# vienība} other {# vienības}}",
+    "totalParts": "{count, plural, one {# detaļa} other {# detaļas}}"
+  },
+  "errors": {
+    "error": "Kļūda",
+    "saveFailed": "Neizdevās saglabāt darba paketi",
+    "deleteFailed": "Neizdevās dzēst darba paketi",
+    "loadFailed": "Neizdevās ielādēt darba paketi",
+    "itemNameMissing": "Dodiet šai pozīcijai nosaukumu."
+  }
+}

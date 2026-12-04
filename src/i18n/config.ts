@@ -13,6 +13,7 @@ export const locales = [
   'tr',
   'ru',
   'lt',
+  'lv',
 ] as const
 
 export type Locale = (typeof locales)[number]
@@ -34,4 +35,5 @@ export const localeNames: Record<Locale, string> = {
   tr: 'Türkçe',
   ru: 'Русский',
   lt: 'Lietuvių',
+  lv: 'Latviešu',
 }

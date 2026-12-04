@@ -1,0 +1,65 @@
+{
+  "title": "Telegram iestatījumi",
+  "description": "Konfigurējiet savu Telegram botu, lai sūtītu un saņemtu ziņas ar klientiem.",
+  "botToken": {
+    "label": "Bota marķieris",
+    "placeholder": "Ievadiet sava bota marķieri no @BotFather",
+    "help": "Lai saņemtu marķieri, izveidojiet botu Telegram, izmantojot @BotFather.",
+    "show": "Rādīt marķieri",
+    "hide": "Paslēpt marķieri"
+  },
+  "botUsername": {
+    "label": "Bota lietotājvārds",
+    "notConnected": "Nav savienots"
+  },
+  "webhook": {
+    "label": "Webhook URL",
+    "description": "Šī adrese tiek automātiski konfigurēta, kad saglabājat bota marķieri."
+  },
+  "deepLink": {
+    "title": "Klienta savienojuma saite",
+    "description": "Kopīgojiet šo saiti ar klientiem, lai viņi varētu savienoties ar jūsu botu. Aizstājiet klienta ID vietturi ar īsto klienta ID.",
+    "copied": "Saite nokopēta!",
+    "copy": "Kopēt dziļo saiti"
+  },
+  "test": {
+    "title": "Testa ziņojums",
+    "chatId": "Tērzēšanas ID",
+    "chatIdPlaceholder": "Ievadiet Telegram tērzēšanas ID",
+    "message": "Ziņojums",
+    "messagePlaceholder": "Rakstiet testa ziņojumu...",
+    "send": "Sūtīt testu",
+    "success": "Testa ziņojums nosūtīts!",
+    "error": "Neizdevās nosūtīt testa ziņojumu"
+  },
+  "save": "Saglabāt iestatījumus",
+  "saving": "Saglabā...",
+  "saved": "Telegram iestatījumi saglabāti",
+  "saveError": "Neizdevās saglabāt iestatījumus",
+  "disconnect": {
+    "button": "Atvienot botu",
+    "title": "Atvienot Telegram botu?",
+    "description": "Tiks noņemta bota konfigurācija un apturēta ziņu saņemšana. Esošā sarakstes vēsture tiks saglabāta.",
+    "success": "Telegram bots atvienots",
+    "error": "Neizdevās atvienot"
+  },
+  "qr": {
+    "title": "Savienoties Telegram",
+    "description": "Skenējiet šo QR kodu, lai tērzētu ar mums Telegram.",
+    "copyLink": "Kopēt saiti",
+    "copied": "Saite nokopēta!",
+    "sendEmail": "Sūtīt pa e-pastu",
+    "emailSubject": "Savienojieties ar mums Telegram",
+    "emailBody": "Labdien, {name}!\n\nTagad varat tērzēt ar mums Telegram par sava transportlīdzekļa jaunumiem.\n\nLai savienotos, noklikšķiniet uz šīs saites: {link}\n\nPaldies!"
+  },
+  "invoiceQr": {
+    "label": "Rādīt QR kodu rēķinos",
+    "description": "Rādīt Telegram QR kodu koplietotajos digitālajos rēķinos, lai klienti varētu savienoties."
+  },
+  "helpLink": "Uzzināt vairāk",
+  "enable": {
+    "label": "Iespējot Telegram",
+    "hint": "Rādīt Telegram sānjoslā un klientu lapās.",
+    "disabledInfo": "Telegram pašlaik ir atspējots. Iespējojiet to, lai sāktu sūtīt un saņemt ziņas, izmantojot Telegram."
+  }
+}

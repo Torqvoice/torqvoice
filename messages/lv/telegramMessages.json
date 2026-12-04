@@ -1,0 +1,46 @@
+{
+  "page": {
+    "featureName": "Telegram ziņojumapmaiņa",
+    "featureDescription": "Sūtiet un saņemiet Telegram ziņas ar saviem klientiem tieši no Torqvoice."
+  },
+  "notConfigured": {
+    "title": "Telegram nav konfigurēts",
+    "description": "Iestatiet Telegram botu, lai sūtītu un saņemtu ziņas ar saviem klientiem. Izveidojiet botu, izmantojot @BotFather, un konfigurējiet to iestatījumos.",
+    "goToSettings": "Atvērt Telegram iestatījumus"
+  },
+  "threads": {
+    "title": "Sarunas",
+    "empty": "Telegram sarunu vēl nav. Klienti var sākt tērzēt, rakstot jūsu botam.",
+    "loadMore": "Ielādēt vairāk",
+    "selectConversation": "Atlasiet sarunu",
+    "you": "Jūs: ",
+    "deleteConversation": "Dzēst sarunu",
+    "deleteTitle": "Dzēst sarunu?",
+    "deleteDescription": "Tiks neatgriezeniski dzēstas visas Telegram ziņas ar {name}. Šo darbību nevar atsaukt.",
+    "deleted": "Saruna dzēsta",
+    "deleteError": "Neizdevās dzēst sarunu"
+  },
+  "conversation": {
+    "notLinked": "Šis klients vēl nav pieslēdzies jūsu Telegram botam. Kopīgojiet bota saiti, lai viņu pieslēgtu.",
+    "loadOlder": "Ielādēt vecākas",
+    "empty": "Ziņu vēl nav. Nosūtiet pirmo ziņu: {name}.",
+    "placeholder": "Ziņa: {name}...",
+    "deleteMessage": "Dzēst ziņu",
+    "deleteTitle": "Dzēst ziņu?",
+    "deleteDescription": "Šī ziņa tiks neatgriezeniski dzēsta. Šo darbību nevar atsaukt.",
+    "messageDeleted": "Ziņa dzēsta",
+    "deleteError": "Neizdevās dzēst ziņu",
+    "sendError": "Neizdevās nosūtīt ziņu",
+    "sendMessage": "Nosūtīt ziņu"
+  },
+  "sendDialog": {
+    "send": "Sūtīt {label}",
+    "message": "Ziņa",
+    "placeholder": "Rakstiet savu ziņu...",
+    "characters": "{count} / 4096 rakstzīmes",
+    "sendTelegram": "Nosūtīt ziņu",
+    "messageSent": "Ziņa nosūtīta",
+    "sentTo": "Ziņa nosūtīta {name} caur Telegram",
+    "sendError": "Neizdevās nosūtīt ziņu"
+  }
+}

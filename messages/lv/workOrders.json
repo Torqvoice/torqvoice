@@ -1,0 +1,97 @@
+{
+  "page": {
+    "error": "Darba pasūtījumus nevarēja ielādēt"
+  },
+  "list": {
+    "searchPlaceholder": "Meklēt darba pasūtījumus...",
+    "newWorkOrder": "Jauns darba pasūtījums",
+    "selectVehicle": "Izvēlieties transportlīdzekli",
+    "empty": "Darba pasūtījumi nav atrasti.",
+    "statusUpdated": "Statuss atjaunināts",
+    "statusTabs": {
+      "all": "Visi",
+      "active": "Aktīvie",
+      "pending": "Gaida",
+      "inProgress": "Procesā",
+      "waitingParts": "Gaida detaļas",
+      "completed": "Pabeigti"
+    },
+    "statusActions": {
+      "startWork": "Sākt darbu",
+      "waitingParts": "Gaida detaļas",
+      "complete": "Pabeigt",
+      "resumeWork": "Atsākt darbu",
+      "reopen": "Atvērt no jauna"
+    },
+    "table": {
+      "invoice": "Rēķina nr.",
+      "vehicle": "Transportlīdzeklis",
+      "customer": "Klients",
+      "title": "Nosaukums",
+      "status": "Statuss",
+      "tech": "Tehn.",
+      "date": "Datums",
+      "total": "Kopā",
+      "promised": "Solīts",
+      "updated": "Atjaunots",
+      "promisedOverdue": "Solīts {date}, nokavēts"
+    },
+    "emailSubject": "Transportlīdzekļa statusa atjauninājums: {status}",
+    "changeStatus": "Mainīt statusu",
+    "contextMenu": {
+      "open": "Atvērt darba pasūtījumu",
+      "openVehicle": "Atvērt transportlīdzekli",
+      "openCustomer": "Atvērt klientu"
+    },
+    "dueToday": "Jāizpilda šodien",
+    "columns": {
+      "label": "Kolonnas"
+    }
+  },
+  "vehiclePicker": {
+    "title": "Izvēlieties transportlīdzekli darba pasūtījumam",
+    "titleMarine": "Izvēlieties kuģi darba pasūtījumam",
+    "searchPlaceholder": "Meklēt transportlīdzekļus...",
+    "searchPlaceholderMarine": "Meklēt kuģus...",
+    "empty": "Transportlīdzekļi nav atrasti.",
+    "emptyMarine": "Kuģi nav atrasti.",
+    "emptySearch": "Neviens transportlīdzeklis neatbilst meklēšanai.",
+    "emptySearchMarine": "Neviens kuģis neatbilst meklēšanai.",
+    "addNewVehicle": "Pievienot jaunu transportlīdzekli",
+    "addNewVehicleMarine": "Pievienot jaunu kuģi",
+    "noPlate": "Nav numura",
+    "noPlateMarine": "Nav reģistrācijas",
+    "customer": "Klients",
+    "selectCustomer": "Izvēlieties klientu (pēc izvēles)",
+    "createNewCustomer": "Izveidot jaunu klientu",
+    "newCustomer": "Jauns klients",
+    "customerName": "Vārds *",
+    "customerNamePlaceholder": "Klienta vārds",
+    "phone": "Tālrunis",
+    "phonePlaceholder": "Tālruņa numurs",
+    "creating": "Izveido...",
+    "customerNameRequired": "Nepieciešams klienta vārds",
+    "failedCreateCustomer": "Neizdevās izveidot klientu",
+    "somethingWentWrong": "Kaut kas nogāja greizi",
+    "partsSale": "Tikai detaļu pārdošana",
+    "partsSaleDescription": "Izveidot rēķinu bez transportlīdzekļa detaļu pārdošanai pie letes.",
+    "partsSaleDescriptionMarine": "Izveidot rēķinu bez kuģa detaļu pārdošanai pie letes.",
+    "createSale": "Izveidot pārdošanu",
+    "none": "Nav"
+  },
+  "notify": {
+    "title": "Paziņot {name}",
+    "description": "Nosūtīt klientam paziņojumu par šo atjauninājumu.",
+    "sms": "SMS",
+    "email": "E-pasts",
+    "noPhone": "(tālruņa numurs nav reģistrēts)",
+    "noEmail": "(e-pasts nav reģistrēts)",
+    "notAvailable": "(nav pieejams)",
+    "skip": "Izlaist",
+    "send": "Sūtīt",
+    "smsSent": "SMS nosūtīts",
+    "emailSent": "E-pasts nosūtīts",
+    "failedSms": "Neizdevās nosūtīt SMS",
+    "failedEmail": "Neizdevās nosūtīt e-pastu"
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "form": {
+    "title": "Iestatiet savu darbnīcu",
+    "subtitle": "Ievadiet darbnīcas nosaukumu, lai sāktu",
+    "workshopName": "Darbnīcas nosaukums",
+    "workshopNamePlaceholder": "Mans auto serviss",
+    "submit": "Sākt",
+    "sampleDataLabel": "Ielādēt paraugdatus",
+    "sampleDataDescription": "Pievieno dažus paraugklientus, transportlīdzekļus un darbus, lai varētu apskatīties. Tos var noņemt ar vienu klikšķi.",
+    "setupFailed": "Iestatīšana neizdevās",
+    "couldNotCreate": "Darbnīcu nevarēja izveidot",
+    "unexpectedError": "Radās neparedzēta kļūda"
+  },
+  "sample": {
+    "prefix": "Paraugs:",
+    "oilService": "Eļļas un filtra maiņa",
+    "brakeJob": "Priekšējo bremžu uzliku nomaiņa",
+    "annualService": "Gada apkope",
+    "quoteTitle": "Priekšējās balstiekārtas atjaunošana",
+    "inspectionNote": "Priekšējā kreisā riepa ir tuvu nodilumam",
+    "parts": {
+      "oilFilter": "Eļļas filtrs",
+      "engineOil": "Motoreļļa 5W-30",
+      "brakePads": "Priekšējo bremžu uzliku komplekts",
+      "shockAbsorber": "Amortizators"
+    }
+  },
+  "presets": {
+    "oilChange": {
+      "name": "Eļļas maiņa",
+      "description": "Motoreļļas un filtra maiņa"
+    },
+    "frontBrakePads": {
+      "name": "Priekšējās bremžu uzlikas",
+      "description": "Priekšējo bremžu uzliku nomaiņa"
+    },
+    "tireSwap": {
+      "name": "Riepu maiņa",
+      "description": "Sezonas riteņu maiņa ar griezes momenta pārbaudi"
+    },
+    "batteryReplacement": {
+      "name": "Akumulatora nomaiņa",
+      "description": "Startera akumulatora nomaiņa un reģistrācija"
+    },
+    "diagnostics": {
+      "name": "Diagnostika",
+      "description": "Kļūdu kodu nolasīšana un sākotnējā diagnoze"
+    },
+    "annualService": {
+      "name": "Gada apkope",
+      "description": "Pilna gada apkope saskaņā ar grafiku"
+    }
+  },
+  "checklist": {
+    "title": "Darba sākšana",
+    "description": "Trīs soļi, lai {workshop} sāktu darboties",
+    "progress": "{done}/{total}",
+    "steps": {
+      "workOrder": {
+        "title": "Izveidojiet pirmo darba pasūtījumu",
+        "description": "Klients, transportlīdzeklis un darbs vienā dialogā"
+      },
+      "company": {
+        "title": "Pievienojiet darbnīcas datus",
+        "description": "Adrese, tālrunis un reģistrācijas numurs jūsu rēķiniem"
+      },
+      "invoice": {
+        "title": "Nosūtiet vai lejupielādējiet pirmo rēķinu",
+        "description": "Kopīgojiet to ar klientu vai saglabājiet kā PDF"
+      }
+    },
+    "allDoneTitle": "Viss ir gatavs",
+    "allDoneDescription": "Visi soļi ir pabeigti, un jūsu darbnīca darbojas.",
+    "dismiss": "Paslēpt kartīti",
+    "dismissAriaLabel": "Paslēpt šo kontrolsarakstu",
+    "dismissFailed": "Kontrolsarakstu nevarēja paslēpt. Mēģiniet vēlreiz.",
+    "importTitle": "Vai klienti un transportlīdzekļi jau ir kaut kur citur?",
+    "importDescription": "Importējiet tos no tabulas vai savas vecās sistēmas"
+  },
+  "sampleData": {
+    "title": "Paraugdati",
+    "description": "Jūsu darbnīcā joprojām ir iestatīšanas laikā izveidotie paraugklienti, transportlīdzekļi un darbi. To noņemšana dzēš tieši šos ierakstus un neko citu.",
+    "footerNote": "Paraugdati ir ielādēti",
+    "remove": "Noņemt paraugdatus",
+    "removeConfirmTitle": "Noņemt paraugdatus?",
+    "removeConfirmDescription": "Tiks dzēsti iestatīšanas laikā izveidotie paraugklienti, transportlīdzekļi, darba pasūtījumi, piedāvājums un apskate. Jūsu paša dati netiks ietekmēti.",
+    "removed": "Paraugdati noņemti",
+    "removeFailed": "Paraugdatus nevarēja noņemt"
+  },
+  "singleWorkshop": {
+    "title": "Šai instalācijai jau ir sava darbnīca",
+    "description": "Šeit Torqvoice darbojas ar vienu darbnīcu, un tā jau ir iestatīta. Lai tajā strādātu, lūdziet tās īpašniekam uzaicināt {email} no iestatījumiem: Iestatījumi, pēc tam Komanda.",
+    "signOut": "Iziet"
+  },
+  "setup": {
+    "stepsLabel": "Iestatīšanas soļi",
+    "steps": {
+      "workshop": "Darbnīca",
+      "region": "Valoda un reģions",
+      "tax": "Nodokļi",
+      "ready": "Gatavs"
+    },
+    "back": "Atpakaļ",
+    "continue": "Turpināt",
+    "workshop": {
+      "title": "Iestatiet savu darbnīcu",
+      "subtitle": "Četri īsi soļi, lai jūsu pirmais rēķins būtu pareizs. Visu to vēlāk varat mainīt iestatījumos.",
+      "language": "Valoda",
+      "languageBoth": "To izmanto jūsu ekrāni, kā arī jūsu klientu rēķini, piedāvājumi un e-pasti.",
+      "languageFromCountry": "Ieteikts valstij {country}. To izmanto jūsu ekrāni, kā arī jūsu klientu rēķini, piedāvājumi un e-pasti.",
+      "languageMissing": "Torqvoice vēl nav pieejams valodā {language}, tāpēc valstij {country} ieteikta angļu valoda. Ja vēlaties, izvēlieties citu.",
+      "languageScreensOnly": "Tiek izmantota jūsu ekrānos.",
+      "customerLanguageDifferent": "Klientiem izmantot citu valodu",
+      "customerLanguageSame": "Tāda pati kā man ({language})",
+      "customerLanguageFromCountry": "Ieteikts valstij {country}.",
+      "name": "Darbnīcas nosaukums",
+      "namePlaceholder": "Mans auto serviss",
+      "kindLegend": "Ar ko galvenokārt strādājat?",
+      "kinds": {
+        "cars": {
+          "title": "Automašīnas un furgoni",
+          "hint": "Motora tilpums litros"
+        },
+        "motorcycles": {
+          "title": "Motocikli",
+          "hint": "Motora tilpums kubikcentimetros"
+        },
+        "marine": {
+          "title": "Laivas",
+          "hint": "Kuģi, korpusa numuri un motora stundas"
+        }
+      },
+      "country": "Kur atrodas darbnīca?",
+      "countryPlaceholder": "Izvēlieties valsti",
+      "countrySearch": "Meklēt valstis",
+      "noCountry": "Valsts nav atrasta",
+      "countryDetected": "Atrasts pēc jūsu laika joslas: {zone}. Nākamajā solī tiek ieteikts, kas ir parasts valstī {country}, un jūs apstiprināt katru no tiem.",
+      "countryChosen": "Nākamajā solī tiek ieteikts, kas ir parasts valstī {country}, un jūs apstiprināt katru no tiem.",
+      "countryMissing": "Izvēlieties valsti, un nākamajā solī tiks ieteikta tās valoda, valūta un datuma formāts.",
+      "skip": "Izmantot ieteikumus un pāriet uz Gatavs",
+      "nameMissing": "Dodiet darbnīcai nosaukumu, vismaz 2 rakstzīmes."
+    },
+    "region": {
+      "title": "Valoda un reģions",
+      "subtitle": "Ieteikts valstij {country}. Pārbaudiet katru: tie nosaka, ko lasa jūsu klienti.",
+      "subtitleNoCountry": "Pārbaudiet katru: tie nosaka, ko lasa jūsu klienti.",
+      "docLanguage": "Valoda, ko saņem jūsu klienti",
+      "docLanguageHint": "Rēķini, piedāvājumi, darba pasūtījumi un e-pasti tiek rakstīti šajā valodā neatkarīgi no tā, kurš darbnīcā tos drukā vai sūta.",
+      "languageSearch": "Meklēt valodas",
+      "noLanguage": "Valoda nav atrasta",
+      "defaults": "Reģionālie noklusējumi",
+      "change": "Mainīt",
+      "done": "Gatavs",
+      "currency": "Valūta",
+      "currencySearch": "Meklēt valūtas",
+      "noCurrency": "Valūta nav atrasta",
+      "dates": "Datumi un laiks",
+      "dateFormat": "Datuma formāts",
+      "clock": "Pulkstenis",
+      "clock12": "12 stundu",
+      "clock24": "24 stundu",
+      "timeZone": "Laika josla",
+      "zoneSearch": "Meklēt laika joslas",
+      "noZone": "Laika josla nav atrasta",
+      "units": "Mērvienības",
+      "distance": "Attālums",
+      "distanceKm": "Kilometri",
+      "distanceMiles": "Jūdzes",
+      "measure": "Šķidrumi un detaļas",
+      "measureMetric": "Litri un kilogrami",
+      "measureImperial": "Kvarti, galoni un mārciņas",
+      "engine": "Motora tilpums",
+      "engineLitres": "Litri",
+      "engineCc": "Kubikcentimetri",
+      "unitsSummary": "{distance}, {measure}",
+      "unitsSummaryEngine": "{distance}, {measure}, motora tilpums {engine}",
+      "engineLitresShort": "litros",
+      "engineCcShort": "cc",
+      "phone": "Tālruņa numuri",
+      "phoneValue": "{code}, ja nav ievadīts cits",
+      "phoneNone": "Prefikss netiek pievienots",
+      "phonePrefix": "Valsts kods",
+      "phoneHint": "Tiek pievienots klientu numuriem, kas ievadīti bez valsts koda, piemēram, +44.",
+      "phoneInvalid": "Izmantojiet + un ciparus, piemēram, +44.",
+      "later": "Šos varat mainīt vēlāk sadaļā <b>{localization}</b>. Mērvienības un motora tilpums atrodas sadaļā <b>{workshop}</b>."
+    },
+    "tax": {
+      "title": "Nodokļi jūsu rēķinos",
+      "subtitle": "Kā nodoklis tiek pievienots un nosaukts tajā, ko nosūtāt.",
+      "charges": "Vai jūs piemērojat nodokli par savu darbu?",
+      "yes": "Jā",
+      "no": "Nē",
+      "rate": "Standarta likme",
+      "rateHint": "Jūs ievadāt to. Torqvoice nekad nemin nodokļa likmi; pārbaudiet to ar grāmatvedi.",
+      "rateInvalid": "Ievadiet likmi no 0 līdz 100.",
+      "name": "Nosaukums rēķinos",
+      "namePlaceholder": "Nodoklis",
+      "nameHint": "Tiek drukāts kā {example}.",
+      "nameSuggested": "Ieteikts valstij {country}. Tiek drukāts kā {example}.",
+      "pricesLegend": "Cenas, ko ievadāt, ir",
+      "before": "Bez nodokļa",
+      "beforeExample": "Jūs ievadāt {price}. Klients maksā {price} + {tax} {label} = {total}.",
+      "including": "Ar nodokli",
+      "includingExample": "Jūs ievadāt {total}. Klients maksā {total}, no kā {tax} ir {label}.",
+      "noTax": "Nodokļa rindiņa netiek drukāta, un kopsumma ir tāda, kādu ievadījāt.",
+      "skippedHint": "Pagaidām izlaists, tāpēc nodoklis netiek pievienots. Izvēlieties Jā, lai to iestatītu šeit.",
+      "later": "Šo varat mainīt vēlāk sadaļā <b>{tax}</b>. Tur arī iestatāt divus nodokļus vienā rēķinā, piemēram, GST un QST, vai nodokli tikai par detaļām.",
+      "skip": "Izlaist pagaidām",
+      "rateMissing": "Ievadiet nodokļa likmi vai izvēlieties Nē, ja nepiemērojat nodokli."
+    },
+    "ready": {
+      "title": "Gatavs atvērt {name}",
+      "subtitle": "Pēdējais skatiens. Visu zemāk redzamo vēlāk var mainīt iestatījumos.",
+      "rowWorkshop": "Darbnīca",
+      "rowCustomers": "Klienti saņem",
+      "rowScreens": "Jūsu ekrāni: {language}",
+      "rowMoney": "Nauda un datumi",
+      "rowUnits": "Mērvienības",
+      "rowTax": "Nodoklis",
+      "kinds": {
+        "cars": "automašīnas un furgonus",
+        "motorcycles": "motociklus",
+        "marine": "laivas"
+      },
+      "taxBefore": "{label} {rate}%, cenas ievadītas bez nodokļa",
+      "taxIncluding": "{label} {rate}%, cenas ievadītas ar nodokli",
+      "taxOff": "Nav nodokļa",
+      "taxSkipped": "Vēl nav iestatīts",
+      "edit": "Rediģēt",
+      "address": "Adrese jūsu rēķinos",
+      "optional": "(neobligāti)",
+      "addressPlaceholder": "Iela, pasta indekss un pilsēta",
+      "create": "Izveidot darbnīcu"
+    },
+    "preview": {
+      "label": "Rēķina priekšskatījums",
+      "first": "Jūsu pirmais rēķins, kā to saņem klients",
+      "live": "Mainās, kad izvēlaties",
+      "loading": "Zīmē priekšskatījumu",
+      "enlarge": "Rādīt pilnā izmērā"
+    },
+    "sample": {
+      "jobTitle": "Eļļas maiņa un apskate",
+      "serviceType": "Serviss",
+      "customerName": "Sams Teilors",
+      "customerAddress": "Stacijas iela 12, Riverside",
+      "laborLine": "Eļļas maiņa un apskate",
+      "partLine": "Eļļas filtrs",
+      "workshopName": "Torqvoice Auto",
+      "part2": "Motoreļļa 5W-30",
+      "part3": "Gaisa filtrs",
+      "part4": "Stiklu tīrītāju slotiņas",
+      "labor2": "Gaisa filtra nomaiņa",
+      "labor3": "Stiklu tīrītāju slotiņu nomaiņa",
+      "labor4": "Bremžu pārbaude"
+    }
+  }
+}
