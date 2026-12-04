@@ -34,6 +34,7 @@ export function withMarineDocumentLabels(
   if (source.vehicleMarine) next.vehicle = source.vehicleMarine
   if (source.vinMarine) next.vin = source.vinMarine
   if (source.plateMarine) next.plate = source.plateMarine
+  if (source.plateLabelMarine) next.plateLabel = source.plateLabelMarine
   if (source.mileageMarine) next.mileage = source.mileageMarine
   // Engine hours, not distance, whichever unit system the workshop chose.
   const unit = source.mileageUnitMarine || 'hrs'

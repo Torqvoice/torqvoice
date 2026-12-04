@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Tablica: {plate}",
     "plateMarine": "Nr rejestracyjny: {plate}",
+    "plateLabelMarine": "Nr rejestracyjny",
     "mileage": "Przebieg: {mileage}",
     "mileageMarine": "Godziny Pracy: {mileage}",
     "km": "km",

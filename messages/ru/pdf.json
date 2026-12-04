@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Госномер: {plate}",
     "plateMarine": "Рег. номер: {plate}",
+    "plateLabelMarine": "Рег. номер",
     "mileage": "Пробег: {mileage}",
     "mileageMarine": "Моточасы: {mileage}",
     "km": "км",

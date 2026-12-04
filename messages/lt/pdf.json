@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Valst. Nr.: {plate}",
     "plateMarine": "Reg. Nr.: {plate}",
+    "plateLabelMarine": "Reg. Nr.",
     "mileage": "Rida: {mileage}",
     "mileageMarine": "Variklio valandos: {mileage}",
     "km": "km",

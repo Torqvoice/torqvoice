@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Targa: {plate}",
     "plateMarine": "Registrazione: {plate}",
+    "plateLabelMarine": "Registrazione",
     "mileage": "Chilometraggio: {mileage}",
     "mileageMarine": "Ore Motore: {mileage}",
     "km": "km",

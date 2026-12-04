@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Plaka: {plate}",
     "plateMarine": "Tescil No: {plate}",
+    "plateLabelMarine": "Tescil No",
     "mileage": "Kilometre: {mileage}",
     "mileageMarine": "Motor Saatleri: {mileage}",
     "km": "km",

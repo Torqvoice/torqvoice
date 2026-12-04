@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Valsts reģ. nr.: {plate}",
     "plateMarine": "Reģ. nr.: {plate}",
+    "plateLabelMarine": "Reģ. nr.",
     "mileage": "Nobraukums: {mileage}",
     "mileageMarine": "Motora darba stundas: {mileage}",
     "km": "km",

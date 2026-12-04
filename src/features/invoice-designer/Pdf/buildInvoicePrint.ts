@@ -530,6 +530,8 @@ export function invoiceDocumentData(
       customerNumber: customer?.customerNumber ?? undefined,
       date: serviceDate,
       due: dueDate ?? undefined,
+      // For the title strip's Plate cell, which a design can switch on.
+      plate: data.vehicle?.licensePlate || undefined,
     },
     items,
     parts,
