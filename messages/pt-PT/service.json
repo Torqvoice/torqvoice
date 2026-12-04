@@ -422,7 +422,9 @@
       "done": "Fatura liquidada por {amount}",
       "failed": "Não foi possível liquidar a fatura por menos",
       "notLess": "O total da fatura é {amount}. Aceitar menos exige um valor inferior.",
-      "belowPaid": "{amount} já foi pago. O valor aceite não pode ser inferior."
+      "belowPaid": "{amount} já foi pago. O valor aceite não pode ser inferior.",
+      "unreachable": "Devido ao arredondamento do imposto, o total não pode ser exatamente {amount}. Os valores possíveis mais próximos são {below} e {above}.",
+      "unsaved": "A ordem de trabalho tem alterações que não puderam ser guardadas. Guarde-a primeiro e depois aceite menos."
     }
   },
   "attachments": {

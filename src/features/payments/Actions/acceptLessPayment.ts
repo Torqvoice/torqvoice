@@ -16,6 +16,7 @@ import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { CancelledInvoiceError } from '@/features/invoices/Lib/cancelInvoice'
 import { acceptLessSchema } from '../Schema/paymentSchema'
 import { acceptLessTotals } from '../Lib/acceptLess'
+import { notifyIntegrations } from '@/features/integrations/Lib/events'
 
 /**
  * Settles an invoice for less than it says: the customer was invoiced 1800
@@ -50,6 +51,7 @@ export async function acceptLessPayment(input: unknown) {
       const outcome = await db.$transaction(async (tx) => {
         const locked = await tx.$queryRaw<
           {
+            status: string
             totalAmount: number
             taxRate: number
             taxInclusive: boolean
@@ -57,12 +59,16 @@ export async function acceptLessPayment(input: unknown) {
             discountAmount: number
           }[]
         >`
-          SELECT "totalAmount", "taxRate", "taxInclusive", "taxComponents", "discountAmount"
+          SELECT "status", "totalAmount", "taxRate", "taxInclusive", "taxComponents", "discountAmount"
           FROM "public"."service_records"
           WHERE "id" = ${record.id} AND "organizationId" = ${organizationId}
           FOR UPDATE`
         const job = locked[0]
         if (!job) throw new Error('Service record not found')
+        // Asked again now the row is held: a cancel, a send or an unlock that
+        // landed since the check above decides, not the state before it.
+        if (isCancelled(job.status)) throw new CancelledInvoiceError()
+        await assertInvoiceEditable(record.id, organizationId)
         const paidSum = await tx.payment.aggregate({
           where: { serviceRecordId: record.id },
           _sum: { amount: true },
@@ -74,7 +80,7 @@ export async function acceptLessPayment(input: unknown) {
         if (accepted < paid) return { refused: 'belowPaid' as const, total, paid }
 
         const sums = await serviceRecordLineSums(tx, record.id)
-        const totals = acceptLessTotals({
+        const found = acceptLessTotals({
           subtotal: sums.subtotal,
           taxableSubtotal: sums.taxableSubtotal,
           taxRate: job.taxRate,
@@ -82,23 +88,28 @@ export async function acceptLessPayment(input: unknown) {
           taxComponents: job.taxComponents,
           accepted,
         })
-        if (!totals) return { refused: 'notLess' as const, total, paid }
+        if (!found) return { refused: 'notLess' as const, total, paid }
+        // An amount the tax rounding skips over is refused, never settled for
+        // a cent off what the customer paid; the nearest amounts are offered.
+        if ('unreachable' in found) {
+          return { refused: 'unreachable' as const, total, paid, nearest: found.unreachable }
+        }
 
         await tx.serviceRecord.update({
           where: { id: record.id },
           data: {
             subtotal: sums.subtotal,
             discountType: 'fixed',
-            discountValue: totals.discountAmount,
-            discountAmount: totals.discountAmount,
-            taxAmount: totals.taxAmount,
-            totalAmount: totals.totalAmount,
-            taxComponents: totals.taxComponents,
-            taxableSubtotal: totals.taxableSubtotal,
+            discountValue: found.totals.discountAmount,
+            discountAmount: found.totals.discountAmount,
+            taxAmount: found.totals.taxAmount,
+            totalAmount: found.totals.totalAmount,
+            taxComponents: found.totals.taxComponents,
+            taxableSubtotal: found.totals.taxableSubtotal,
           },
         })
 
-        const remaining = roundMoney(totals.totalAmount - paid)
+        const remaining = roundMoney(found.totals.totalAmount - paid)
         const payment =
           remaining > 0
             ? await tx.payment.create({
@@ -115,14 +126,23 @@ export async function acceptLessPayment(input: unknown) {
           refused: null,
           payment,
           previousTotal: total,
-          totalAmount: totals.totalAmount,
-          writtenOff: roundMoney(total - totals.totalAmount),
+          totalAmount: found.totals.totalAmount,
+          writtenOff: roundMoney(total - found.totals.totalAmount),
         }
       })
 
       if (outcome.refused) {
         const t = await getTranslations('service.payments.acceptLess')
         const format = await workshopMoneyFormatter(organizationId)
+        if (outcome.refused === 'unreachable' && outcome.nearest) {
+          throw new Error(
+            t('unreachable', {
+              amount: format(accepted),
+              below: format(outcome.nearest.below),
+              above: format(outcome.nearest.above),
+            })
+          )
+        }
         throw new Error(
           outcome.refused === 'belowPaid'
             ? t('belowPaid', { amount: format(outcome.paid) })
@@ -132,6 +152,25 @@ export async function acceptLessPayment(input: unknown) {
 
       // Money against it makes the invoice the customer's document.
       await issueInvoice(record.id, organizationId, 'paid')
+      // Accounting connectors listen for a changed invoice and a new payment,
+      // not for this action: an invoice already issued is not captured again
+      // above, and the ledger would miss both the discount and the money.
+      // Jobs are keyed by entity, so one also queued by issueInvoice is not
+      // queued twice.
+      await notifyIntegrations({
+        event: 'service.update',
+        organizationId,
+        entity: 'ServiceRecord',
+        entityId: record.id,
+      }).catch((err) => console.error('[integrations] accept less notify failed:', err))
+      if (outcome.payment) {
+        await notifyIntegrations({
+          event: 'payment.create',
+          organizationId,
+          entity: 'Payment',
+          entityId: outcome.payment.id,
+        }).catch((err) => console.error('[integrations] accept less notify failed:', err))
+      }
 
       revalidatePath(
         record.vehicleId

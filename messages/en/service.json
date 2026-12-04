@@ -422,7 +422,9 @@
       "done": "Invoice settled at {amount}",
       "failed": "Could not settle the invoice for less",
       "notLess": "The invoice total is {amount}. Accept less needs an amount below that.",
-      "belowPaid": "{amount} has already been paid. The amount accepted cannot be less than that."
+      "belowPaid": "{amount} has already been paid. The amount accepted cannot be less than that.",
+      "unreachable": "Tax rounding means the total cannot come to exactly {amount}. The nearest amounts that can are {below} and {above}.",
+      "unsaved": "The work order has changes that could not be saved. Save it first, then accept less."
     }
   },
   "attachments": {

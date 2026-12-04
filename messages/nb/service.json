@@ -422,7 +422,9 @@
       "done": "Fakturaen er gjort opp med {amount}",
       "failed": "Kunne ikke gjøre opp fakturaen for mindre",
       "notLess": "Fakturatotalen er {amount}. Godta mindre krever et lavere beløp.",
-      "belowPaid": "{amount} er allerede betalt. Godtatt beløp kan ikke være lavere enn det."
+      "belowPaid": "{amount} er allerede betalt. Godtatt beløp kan ikke være lavere enn det.",
+      "unreachable": "På grunn av avrunding av avgift kan totalen ikke bli nøyaktig {amount}. De nærmeste beløpene som går er {below} og {above}.",
+      "unsaved": "Arbeidsordren har endringer som ikke kunne lagres. Lagre den først, og godta deretter mindre."
     }
   },
   "attachments": {

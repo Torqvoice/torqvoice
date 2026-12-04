@@ -422,7 +422,9 @@
       "done": "Fatura quitada por {amount}",
       "failed": "Não foi possível quitar a fatura por menos",
       "notLess": "O total da fatura é {amount}. Aceitar menos exige um valor menor.",
-      "belowPaid": "{amount} já foi pago. O valor aceito não pode ser menor."
+      "belowPaid": "{amount} já foi pago. O valor aceito não pode ser menor.",
+      "unreachable": "Por causa do arredondamento do imposto, o total não pode ser exatamente {amount}. Os valores possíveis mais próximos são {below} e {above}.",
+      "unsaved": "A ordem de serviço tem alterações que não puderam ser salvas. Salve-a primeiro e depois aceite menos."
     }
   },
   "attachments": {

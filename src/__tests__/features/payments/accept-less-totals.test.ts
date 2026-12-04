@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import { acceptLessTotals } from '@/features/payments/Lib/acceptLess'
 import { calculateTotals } from '@/lib/tax'
+import { roundMoney } from '@/lib/money'
 
 describe('settling an 1800 invoice for 1700 at 25% tax', () => {
   it('takes a net discount off a tax-exclusive invoice and charges the tax on what is left', () => {
@@ -18,7 +19,9 @@ describe('settling an 1800 invoice for 1700 at 25% tax', () => {
       taxComponents: null,
       accepted: 1700,
     })
-    expect(totals).toMatchObject({ discountAmount: 80, taxAmount: 340, totalAmount: 1700 })
+    expect(totals).toMatchObject({
+      totals: { discountAmount: 80, taxAmount: 340, totalAmount: 1700 },
+    })
   })
 
   it('takes a gross discount off a tax-inclusive invoice and backs the tax out of what is left', () => {
@@ -31,7 +34,9 @@ describe('settling an 1800 invoice for 1700 at 25% tax', () => {
       taxComponents: null,
       accepted: 1700,
     })
-    expect(totals).toMatchObject({ discountAmount: 100, taxAmount: 340, totalAmount: 1700 })
+    expect(totals).toMatchObject({
+      totals: { discountAmount: 100, taxAmount: 340, totalAmount: 1700 },
+    })
   })
 })
 
@@ -44,22 +49,32 @@ describe('the total comes to the amount accepted', () => {
     { taxInclusive: true, taxRate: 15 },
     { taxInclusive: false, taxRate: 0 },
   ]
-  it.each(cases)('to the cent, for every amount, %o', ({ taxInclusive, taxRate }) => {
+  it.each(cases)('to the cent, or names the nearest amounts that work, %o', ({
+    taxInclusive,
+    taxRate,
+  }) => {
     const subtotal = 987.65
     const full = calculateTotals({ subtotal, discountAmount: 0, taxRate, taxInclusive }).totalAmount
-    for (let cents = 1; cents < Math.round(full * 100); cents += 997) {
+    const args = { subtotal, taxableSubtotal: null, taxRate, taxInclusive, taxComponents: null }
+    for (let cents = 1; cents < Math.round(full * 100); cents += 97) {
       const accepted = cents / 100
-      const totals = acceptLessTotals({
-        subtotal,
-        taxableSubtotal: null,
-        taxRate,
-        taxInclusive,
-        taxComponents: null,
-        accepted,
-      })
-      expect(totals).not.toBeNull()
-      // A cent the tax rounding skips over is the only way to miss it.
-      expect(Math.abs((totals?.totalAmount ?? 0) - accepted)).toBeLessThanOrEqual(0.01)
+      const result = acceptLessTotals({ ...args, accepted })
+      expect(result).not.toBeNull()
+      if (result && 'unreachable' in result) {
+        // Only tax added on top skips a cent, and both neighbours can be had.
+        expect(taxInclusive).toBe(false)
+        const { below, above } = result.unreachable
+        expect(below).toBeLessThan(accepted)
+        expect(above).toBeGreaterThan(accepted)
+        expect(roundMoney(above - below)).toBeLessThanOrEqual(0.02)
+        for (const near of [below, above]) {
+          const again = acceptLessTotals({ ...args, accepted: near })
+          expect(again && 'totals' in again ? again.totals.totalAmount : null).toBe(near)
+        }
+        continue
+      }
+      const totals = result && 'totals' in result ? result.totals : null
+      expect(totals?.totalAmount).toBe(accepted)
       // And what is stored adds up the way every other total does.
       const again = calculateTotals({
         subtotal,
@@ -67,7 +82,7 @@ describe('the total comes to the amount accepted', () => {
         taxRate,
         taxInclusive,
       })
-      expect(again.totalAmount).toBe(totals?.totalAmount)
+      expect(again.totalAmount).toBe(accepted)
       expect(again.taxAmount).toBe(totals?.taxAmount)
     }
   })
@@ -82,7 +97,9 @@ describe('the total comes to the amount accepted', () => {
       taxComponents: null,
       accepted: 1035,
     })
-    expect(totals).toMatchObject({ discountAmount: 100, taxAmount: 135, totalAmount: 1035 })
+    expect(totals).toMatchObject({
+      totals: { discountAmount: 100, taxAmount: 135, totalAmount: 1035 },
+    })
   })
 
   it('splits the tax across its components', () => {
@@ -98,9 +115,10 @@ describe('the total comes to the amount accepted', () => {
       ],
       accepted: 1034.78,
     })
-    expect(totals?.totalAmount).toBe(1034.78)
-    expect(totals?.discountAmount).toBe(100)
-    const parts = (totals?.taxComponents ?? []).map((c) => c.amount)
+    const found = totals && 'totals' in totals ? totals.totals : null
+    expect(found?.totalAmount).toBe(1034.78)
+    expect(found?.discountAmount).toBe(100)
+    const parts = (found?.taxComponents ?? []).map((c) => c.amount)
     expect(parts).toEqual([45, 89.78])
   })
 

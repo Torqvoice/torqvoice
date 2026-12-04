@@ -422,7 +422,9 @@
       "done": "Fatura {amount} ile kapatıldı",
       "failed": "Fatura daha az tutarla kapatılamadı",
       "notLess": "Fatura toplamı {amount}. Daha az kabul etmek için daha düşük bir tutar gerekir.",
-      "belowPaid": "Zaten {amount} ödendi. Kabul edilen tutar bundan az olamaz."
+      "belowPaid": "Zaten {amount} ödendi. Kabul edilen tutar bundan az olamaz.",
+      "unreachable": "Vergi yuvarlaması nedeniyle toplam tam olarak {amount} olamaz. Mümkün olan en yakın tutarlar {below} ve {above}.",
+      "unsaved": "İş emrinde kaydedilemeyen değişiklikler var. Önce kaydedin, sonra daha az kabul edin."
     }
   },
   "attachments": {

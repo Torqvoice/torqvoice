@@ -422,7 +422,9 @@
       "done": "Fattura saldata a {amount}",
       "failed": "Impossibile saldare la fattura per meno",
       "notLess": "Il totale della fattura è {amount}. Accetta meno richiede un importo inferiore.",
-      "belowPaid": "Sono già stati pagati {amount}. L'importo accettato non può essere inferiore."
+      "belowPaid": "Sono già stati pagati {amount}. L'importo accettato non può essere inferiore.",
+      "unreachable": "Per l'arrotondamento dell'imposta, il totale non può essere esattamente {amount}. Gli importi possibili più vicini sono {below} e {above}.",
+      "unsaved": "L'ordine di lavoro ha modifiche che non è stato possibile salvare. Salvalo prima, poi accetta meno."
     }
   },
   "attachments": {

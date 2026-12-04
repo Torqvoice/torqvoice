@@ -422,7 +422,9 @@
       "done": "Rechnung mit {amount} beglichen",
       "failed": "Rechnung konnte nicht für weniger beglichen werden",
       "notLess": "Der Rechnungsbetrag ist {amount}. Weniger akzeptieren braucht einen niedrigeren Betrag.",
-      "belowPaid": "{amount} wurde bereits bezahlt. Der akzeptierte Betrag kann nicht niedriger sein."
+      "belowPaid": "{amount} wurde bereits bezahlt. Der akzeptierte Betrag kann nicht niedriger sein.",
+      "unreachable": "Wegen der Steuerrundung kann der Gesamtbetrag nicht genau {amount} ergeben. Die nächstmöglichen Beträge sind {below} und {above}.",
+      "unsaved": "Der Auftrag hat Änderungen, die nicht gespeichert werden konnten. Speichern Sie ihn zuerst und akzeptieren Sie dann weniger."
     }
   },
   "attachments": {

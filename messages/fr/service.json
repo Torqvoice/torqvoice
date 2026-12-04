@@ -422,7 +422,9 @@
       "done": "Facture soldée à {amount}",
       "failed": "Impossible de solder la facture pour moins",
       "notLess": "Le total de la facture est de {amount}. Accepter moins nécessite un montant inférieur.",
-      "belowPaid": "{amount} a déjà été payé. Le montant accepté ne peut pas être inférieur."
+      "belowPaid": "{amount} a déjà été payé. Le montant accepté ne peut pas être inférieur.",
+      "unreachable": "En raison de l'arrondi de la taxe, le total ne peut pas être exactement {amount}. Les montants possibles les plus proches sont {below} et {above}.",
+      "unsaved": "L'ordre de travail contient des modifications qui n'ont pas pu être enregistrées. Enregistrez-le d'abord, puis acceptez moins."
     }
   },
   "attachments": {

@@ -422,7 +422,9 @@
       "done": "Factuur voldaan voor {amount}",
       "failed": "Kon de factuur niet voor minder voldoen",
       "notLess": "Het factuurtotaal is {amount}. Minder accepteren vraagt een lager bedrag.",
-      "belowPaid": "Er is al {amount} betaald. Het geaccepteerde bedrag kan niet lager zijn."
+      "belowPaid": "Er is al {amount} betaald. Het geaccepteerde bedrag kan niet lager zijn.",
+      "unreachable": "Door afronding van de btw kan het totaal niet precies {amount} worden. De dichtstbijzijnde mogelijke bedragen zijn {below} en {above}.",
+      "unsaved": "De werkorder heeft wijzigingen die niet konden worden opgeslagen. Sla hem eerst op en accepteer daarna minder."
     }
   },
   "attachments": {

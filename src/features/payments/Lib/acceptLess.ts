@@ -15,14 +15,24 @@ import { roundMoney } from '@/lib/money'
  *
  * Inclusive mode hits the amount exactly, since the total is the subtotal
  * less the discount. Exclusive mode adds rounded tax to the discount's base,
- * so the discount is searched for to the cent: the one whose total is the
- * amount accepted, or failing that (a cent the tax rounding skips over) the
- * one closest to it. `totalAmount` is what the invoice then says, and what
- * the payment settles.
+ * so a cent of discount can move the total by more than a cent and some
+ * amounts cannot be reached at all (at 25%, one cent in five). The discount
+ * is searched for to the cent; when no discount gives the amount exactly,
+ * the result names the nearest totals that can be reached on either side,
+ * so the workshop can pick one, rather than settling for a total the
+ * customer did not pay.
  *
  * Null when the amount cannot be reached: nothing to discount, or more than
  * the job comes to with no discount at all.
  */
+/** The job's figures once the amount accepted is its total. */
+export type AcceptLessTotals = ReturnType<typeof documentTotals> & { discountAmount: number }
+
+export type AcceptLessResult =
+  | { totals: AcceptLessTotals }
+  /** No discount lands on the amount; these are the nearest totals that can. */
+  | { unreachable: { below: number; above: number } }
+
 export function acceptLessTotals(args: {
   /** The job's lines added up, in the same terms as the stored subtotal. */
   subtotal: number
@@ -33,12 +43,12 @@ export function acceptLessTotals(args: {
   taxComponents: unknown
   /** The total the invoice is to come to. */
   accepted: number
-}) {
+}): AcceptLessResult | null {
   const subtotal = roundMoney(args.subtotal)
   const target = roundMoney(args.accepted)
   if (subtotal <= 0 || target <= 0) return null
 
-  const totalsFor = (discountAmount: number) => ({
+  const totalsFor = (discountAmount: number): AcceptLessTotals => ({
     discountAmount,
     ...documentTotals({
       subtotal,
@@ -62,9 +72,9 @@ export function acceptLessTotals(args: {
     else low = mid + 1
   }
   const at = totalsFor(low / 100)
-  if (at.totalAmount === target || low === 0) return at
-  // One cent less discount leaves the total just above the target: take
-  // whichever of the two is nearer, the lower one on a tie.
-  const above = totalsFor((low - 1) / 100)
-  return above.totalAmount - target < target - at.totalAmount ? above : at
+  if (at.totalAmount === target) return { totals: at }
+  // One cent less discount leaves the total just above the target.
+  // (low is above zero here: the undiscounted total was checked to reach it.)
+  const above = totalsFor(Math.max(0, low - 1) / 100).totalAmount
+  return { unreachable: { below: at.totalAmount, above } }
 }

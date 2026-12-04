@@ -511,6 +511,12 @@ export function useServiceActions({
     let result: Awaited<ReturnType<typeof acceptLessPayment>> | null = null
     try {
       if (formState.isDirty()) await formState.saveNow()
+      // A save that was refused, or one already running, leaves edits the
+      // server has not got: settling now would total the old lines.
+      if (formState.isDirty()) {
+        modal.open('error', tc('errors.error'), t('payments.acceptLess.unsaved'))
+        return false
+      }
       result = await acceptLessPayment({ serviceRecordId: record.id, ...data })
     } catch {
       result = null

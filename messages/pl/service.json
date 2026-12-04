@@ -422,7 +422,9 @@
       "done": "Faktura rozliczona na {amount}",
       "failed": "Nie udało się rozliczyć faktury na niższą kwotę",
       "notLess": "Suma faktury to {amount}. Przyjmij mniej wymaga niższej kwoty.",
-      "belowPaid": "Zapłacono już {amount}. Przyjęta kwota nie może być niższa."
+      "belowPaid": "Zapłacono już {amount}. Przyjęta kwota nie może być niższa.",
+      "unreachable": "Z powodu zaokrąglenia podatku suma nie może wynosić dokładnie {amount}. Najbliższe możliwe kwoty to {below} i {above}.",
+      "unsaved": "Zlecenie ma zmiany, których nie udało się zapisać. Najpierw je zapisz, a potem przyjmij mniej."
     }
   },
   "attachments": {

@@ -422,7 +422,9 @@
       "done": "Sąskaita apmokėta už {amount}",
       "failed": "Nepavyko apmokėti sąskaitos už mažesnę sumą",
       "notLess": "Sąskaitos suma yra {amount}. Priimti mažiau galima tik mažesnę sumą.",
-      "belowPaid": "Jau sumokėta {amount}. Priimta suma negali būti mažesnė."
+      "belowPaid": "Jau sumokėta {amount}. Priimta suma negali būti mažesnė.",
+      "unreachable": "Dėl mokesčio apvalinimo bendra suma negali būti lygiai {amount}. Artimiausios galimos sumos yra {below} ir {above}.",
+      "unsaved": "Darbo užsakyme yra pakeitimų, kurių nepavyko išsaugoti. Pirmiausia jį išsaugokite, tada priimkite mažiau."
     }
   },
   "attachments": {

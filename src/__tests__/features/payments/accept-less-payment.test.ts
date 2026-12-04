@@ -23,6 +23,9 @@ vi.mock('@/lib/workshop-timezone', () => ({
 }))
 vi.mock('@/lib/document-lock.server', () => ({ assertInvoiceEditable: vi.fn() }))
 vi.mock('@/features/vehicles/Lib/lineSums', () => ({ serviceRecordLineSums: vi.fn() }))
+vi.mock('@/features/integrations/Lib/events', () => ({
+  notifyIntegrations: vi.fn().mockResolvedValue(undefined),
+}))
 vi.mock('next-intl/server', () => ({
   getTranslations: async (namespace: string) => {
     let messages: unknown = { service }
@@ -56,6 +59,8 @@ import { assertInvoiceEditable } from '@/lib/document-lock.server'
 import { serviceRecordLineSums } from '@/features/vehicles/Lib/lineSums'
 import { DocumentLockedError } from '@/lib/document-lock'
 import { acceptLessPayment } from '@/features/payments/Actions/acceptLessPayment'
+import { acceptLessTotals } from '@/features/payments/Lib/acceptLess'
+import { notifyIntegrations } from '@/features/integrations/Lib/events'
 
 const ORG = 'org-1'
 
@@ -70,6 +75,7 @@ function invoice({ inclusive = false, paid = 0 }: { inclusive?: boolean; paid?: 
   } as any)
   tx.$queryRaw.mockResolvedValue([
     {
+      status: 'completed',
       totalAmount: 1800,
       taxRate: 25,
       taxInclusive: inclusive,
@@ -187,6 +193,74 @@ describe('accepting less than the invoice says', () => {
 
     expect(result.success).toBe(false)
     expect(db.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('tells the accounting connectors about the changed invoice and the payment', async () => {
+    invoice()
+    await accept(1700)
+
+    expect(notifyIntegrations).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'service.update', entityId: 'job-1' })
+    )
+    expect(notifyIntegrations).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'payment.create', entity: 'Payment', entityId: 'pay-1' })
+    )
+  })
+
+  it('refuses an amount tax rounding cannot reach, and names the nearest that can', async () => {
+    invoice()
+    // 1440 net at 25%: find a cent between 1600 and 1700 no discount lands on.
+    const args = {
+      subtotal: 1440,
+      taxableSubtotal: null,
+      taxRate: 25,
+      taxInclusive: false,
+      taxComponents: null,
+    }
+    let skipped = 0
+    for (let cents = 160000; cents < 170000 && !skipped; cents++) {
+      const found = acceptLessTotals({ ...args, accepted: cents / 100 })
+      if (found && 'unreachable' in found) skipped = cents / 100
+    }
+    expect(skipped).toBeGreaterThan(0)
+
+    const result = await accept(skipped)
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(
+      /^Tax rounding means the total cannot come to exactly £1,6\d\d\.\d\d\./
+    )
+    expect(tx.serviceRecord.update).not.toHaveBeenCalled()
+    expect(tx.payment.create).not.toHaveBeenCalled()
+  })
+
+  it('asks again whether the invoice may change once the row is held', async () => {
+    invoice()
+    vi.mocked(assertInvoiceEditable)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new DocumentLockedError('sent'))
+    const result = await accept(1700)
+
+    expect(result.success).toBe(false)
+    expect(tx.serviceRecord.update).not.toHaveBeenCalled()
+    expect(tx.payment.create).not.toHaveBeenCalled()
+  })
+
+  it('refuses an invoice cancelled while it waited for the row', async () => {
+    invoice()
+    tx.$queryRaw.mockResolvedValue([
+      {
+        status: 'cancelled',
+        totalAmount: 1800,
+        taxRate: 25,
+        taxInclusive: false,
+        taxComponents: null,
+        discountAmount: 0,
+      },
+    ])
+    const result = await accept(1700)
+
+    expect(result.success).toBe(false)
+    expect(tx.serviceRecord.update).not.toHaveBeenCalled()
   })
 
   it('refuses a job of another workshop', async () => {
