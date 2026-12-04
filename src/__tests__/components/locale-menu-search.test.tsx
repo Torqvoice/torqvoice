@@ -5,8 +5,15 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LocaleMenuSearch } from '@/components/locale-menu-search'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from '@/components/ui/dropdown-menu'
 
 // biome-ignore lint/suspicious/noEmptyBlockStatements: a stub that measures nothing
 const noop = () => {}
@@ -95,5 +102,25 @@ describe('LocaleMenuSearch', () => {
     fireEvent.keyDown(input, { key: 'ArrowLeft' })
     fireEvent.keyDown(input, { key: 'Escape' })
     expect(outer.mock.calls).toEqual([['Escape']])
+  })
+
+  it('has the search box focused when the submenu is opened from the keyboard', async () => {
+    render(
+      <DropdownMenu open>
+        <DropdownMenuContent>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>English</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <LocaleMenuSearch value="en" onSelect={vi.fn()} />
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+    const trigger = screen.getByRole('menuitem', { name: 'English' })
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: 'ArrowRight' })
+    const input = await screen.findByPlaceholderText('Search...')
+    await waitFor(() => expect(input).toHaveFocus())
   })
 })
