@@ -233,5 +233,10 @@ describe('the designer sample', () => {
     expect(own.payment.find((p) => p.id === 'vat_number')?.value).toBe('LV40003012345')
     const none = buildSampleData(workshop, [], t, {}, 'invoice')
     expect(none.fields.company_vat_number).toContain('VAT: ')
+    // Neither prints it, so the canvas does not promise the line.
+    for (const docType of ['quote', 'certificate'] as const) {
+      const sheet = buildSampleData({ ...workshop, vatNumber: 'LV40003012345' }, [], t, {}, docType)
+      expect(sheet.fields.company_vat_number, docType).toBe('')
+    }
   })
 })

@@ -353,6 +353,9 @@ export function buildSampleData(
   const L = (key: string, fallback: string) => labels[key] || fallback
   const sample = sampleTables(t, labels, format, workshop.unitSystem)
   const values = fieldValues(workshop, t, labels)
+  // Quotes and certificates never print it (buildQuotePrint and
+  // buildCertificatePrint leave it empty), so the canvas shows none either.
+  if (docType === 'quote' || docType === 'certificate') values.company_vat_number = ''
   const tax = sampleTax(workshop, sample, labels, format)
   return {
     fields: {
