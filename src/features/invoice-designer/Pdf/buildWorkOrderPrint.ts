@@ -300,6 +300,9 @@ export function buildWorkOrderPrintSpec(input: WorkOrderPrintInput): DocumentSpe
       invoiceSettings?.showOrgNumber && invoiceSettings?.orgNumber
         ? fillTemplate(L('org', 'Org: {org}'), { org: invoiceSettings.orgNumber })
         : '',
+    company_vat_number: invoiceSettings?.vatNumber
+      ? fillTemplate(L('vat', 'VAT: {vat}'), { vat: invoiceSettings.vatNumber })
+      : '',
     bank_account: '',
     // Every print says when it was taken, because the job keeps moving.
     footer_note: `${invoiceSettings?.footerNote || shopDisplayName} · ${fillTemplate(

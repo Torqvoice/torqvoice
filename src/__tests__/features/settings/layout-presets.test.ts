@@ -78,9 +78,9 @@ describe('layout presets', () => {
     const detailed = layoutPresets.find((p) => p.id === 'detailed')
     const footer = buildLayoutFromPreset(detailed!).sections.find((s) => s.id === 'footer')
     // Every footer field, derived rather than listed, so one added later is
-    // carried here instead of quietly missing.
+    // carried here instead of quietly missing. The opt-in ones wait for a design.
     expect(footer?.fields?.filter((f) => f.visible).map((f) => f.id)).toEqual(
-      BUILTIN_FOOTER_FIELDS.map((f) => f.id)
+      BUILTIN_FOOTER_FIELDS.map((f) => f.id).filter((id) => !isOptInField('footer', id))
     )
   })
 

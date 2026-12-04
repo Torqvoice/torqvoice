@@ -58,6 +58,10 @@ export interface DesignerWorkshop {
   orgNumber: string
   /** The workshop's own caption for the number; empty means the translated one. */
   orgNumberLabel?: string
+  /** The VAT number from Company details, shared with e-invoicing. */
+  vatNumber?: string
+  /** The workshop's own caption for the VAT number; empty means the translated one. */
+  vatNumberLabel?: string
   /** Payment terms from payment settings. Empty prints nothing on the sheet. */
   paymentTerms: string
   /** Whether the workshop records the German type key, so the sample car shows one. */

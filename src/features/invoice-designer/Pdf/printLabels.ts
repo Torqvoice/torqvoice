@@ -5,7 +5,7 @@
  */
 
 import { invoiceLabels } from '../Lib/invoiceLabels'
-import { withOrgNumberLabel } from '../Lib/labelOverrides'
+import { withOrgNumberLabel, withVatNumberLabel } from '../Lib/labelOverrides'
 import { isMarineWorkshop, type PdfMessages, withMarineDocumentLabels } from '../Lib/marineLabels'
 import { withWorkOrderLabels } from '../Lib/workOrderLabels'
 
@@ -46,5 +46,8 @@ export async function loadPrintLabels(
     labels.tax = `${customTaxLabel} ({rate}%)`
   }
 
-  return withOrgNumberLabel(labels, settingsMap['workshop.orgNumberLabel'])
+  return withVatNumberLabel(
+    withOrgNumberLabel(labels, settingsMap['workshop.orgNumberLabel']),
+    settingsMap['workshop.vatNumberLabel']
+  )
 }

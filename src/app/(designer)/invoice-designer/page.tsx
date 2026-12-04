@@ -258,6 +258,8 @@ export default async function InvoiceDesignerPage({
             slogan: settings[SETTING_KEYS.WORKSHOP_SLOGAN] || '',
             orgNumber: settings[SETTING_KEYS.INVOICE_ORG_NUMBER] || '',
             orgNumberLabel: settings[SETTING_KEYS.ORG_NUMBER_LABEL] || '',
+            vatNumber: settings[SETTING_KEYS.EINVOICE_VAT_NUMBER]?.trim() || '',
+            vatNumberLabel: settings[SETTING_KEYS.VAT_NUMBER_LABEL] || '',
             paymentTerms: settings[SETTING_KEYS.INVOICE_PAYMENT_TERMS] || '',
             logoUrl: settings[SETTING_KEYS.COMPANY_LOGO] || '',
             // Unset prints miles, as the invoices themselves do.
