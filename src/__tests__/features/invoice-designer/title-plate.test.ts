@@ -4,6 +4,10 @@
  * on the designer's canvas.
  */
 import { describe, expect, it } from 'vitest'
+import pdfEn from '../../../../messages/en/pdf.json'
+import pdfNb from '../../../../messages/nb/pdf.json'
+import { invoiceLabels } from '@/features/invoice-designer/Lib/invoiceLabels'
+import { withMarineDocumentLabels } from '@/features/invoice-designer/Lib/marineLabels'
 import { buildInvoicePrintSpec } from '@/features/invoice-designer/Pdf/buildInvoicePrint'
 import { buildQuotePrintSpec } from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import type { DocumentSpec } from '@/features/invoice-designer/Spec/documentSpec'
@@ -133,5 +137,21 @@ describe("the title strip's Plate cell", () => {
       } as Parameters<typeof buildQuotePrintSpec>[0])
     )
     expect(on).toContain('AB 12345')
+  })
+})
+
+describe("the Plate cell's caption", () => {
+  it('is in the workshop language on an invoice and a quote', () => {
+    const nb = pdfNb as unknown as Record<string, Record<string, string>>
+    expect(invoiceLabels(nb).plateLabel).toBe(nb.workOrder.plateLabel)
+    expect(invoiceLabels(nb, 'quote').plateLabel).toBe(nb.workOrder.plateLabel)
+  })
+
+  it('says registration on a boat yard document', () => {
+    const en = pdfEn as unknown as Record<string, Record<string, string>>
+    expect(withMarineDocumentLabels(invoiceLabels(en), en).plateLabel).toBe('Registration')
+    expect(withMarineDocumentLabels(invoiceLabels(en, 'quote'), en, 'quote').plateLabel).toBe(
+      'Registration'
+    )
   })
 })

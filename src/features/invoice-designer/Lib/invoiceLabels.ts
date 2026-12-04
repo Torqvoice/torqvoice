@@ -21,7 +21,11 @@ export function invoiceLabels(
   pdfMessages: Record<string, Labels | undefined>,
   documentType: 'invoice' | 'quote' = 'invoice'
 ): Labels {
+  // The title strip's Plate caption is the work order's word for it, the only
+  // section that has one; underneath, so the invoice's own words still win.
+  const plateLabel = pdfMessages.workOrder?.plateLabel
   return {
+    ...(plateLabel ? { plateLabel } : {}),
     ...(pdfMessages.inspection ?? {}),
     ...(pdfMessages.invoice ?? {}),
     ...(documentType === 'quote' ? (pdfMessages.quote ?? {}) : {}),

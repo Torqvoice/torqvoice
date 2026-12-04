@@ -11,6 +11,7 @@
     "typeKey": "HSN/TSN: {typeKey}",
     "plate": "Kenteken: {plate}",
     "plateMarine": "Registratienummer: {plate}",
+    "plateLabelMarine": "Registratienummer",
     "mileage": "Kilometerstand: {mileage}",
     "mileageMarine": "Motoruren: {mileage}",
     "km": "km",
