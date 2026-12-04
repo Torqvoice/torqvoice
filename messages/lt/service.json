@@ -411,7 +411,19 @@
     "nothingDue": "Pagal šią sąskaitą nieko nebeliko mokėti.",
     "paidInFull": "Visiškai apmokėta",
     "nothingToPay": "Kol kas nėra ką mokėti.",
-    "refund": "Grąžinimas"
+    "refund": "Grąžinimas",
+    "acceptLess": {
+      "link": "Priimti mažiau",
+      "intro": "Apmokėti šią sąskaitą už mažesnę nei bendrą sumą. Skirtumas atimamas kaip nuolaida, o mokestis perskaičiuojamas.",
+      "amount": "Priimta suma",
+      "alreadyPaid": "Jau sumokėta: {amount}",
+      "preview": "{discount} atimama iš sąskaitos, o {payment} įrašoma kaip mokėjimas.",
+      "confirm": "Priimti {amount}",
+      "done": "Sąskaita apmokėta už {amount}",
+      "failed": "Nepavyko apmokėti sąskaitos už mažesnę sumą",
+      "notLess": "Sąskaitos suma yra {amount}. Priimti mažiau galima tik mažesnę sumą.",
+      "belowPaid": "Jau sumokėta {amount}. Priimta suma negali būti mažesnė."
+    }
   },
   "attachments": {
     "deleteTitle": "Ištrinti priedą",

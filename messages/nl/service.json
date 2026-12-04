@@ -411,7 +411,19 @@
     "nothingDue": "Er staat niets meer open op deze factuur.",
     "paidInFull": "Volledig betaald",
     "nothingToPay": "Nog niets te betalen.",
-    "refund": "Terugbetaling"
+    "refund": "Terugbetaling",
+    "acceptLess": {
+      "link": "Minder accepteren",
+      "intro": "Deze factuur voldoen voor minder dan het totaal. Het verschil gaat eraf als korting en de btw wordt opnieuw berekend.",
+      "amount": "Geaccepteerd bedrag",
+      "alreadyPaid": "Al betaald: {amount}",
+      "preview": "{discount} gaat van de factuur af en {payment} wordt als betaling geboekt.",
+      "confirm": "{amount} accepteren",
+      "done": "Factuur voldaan voor {amount}",
+      "failed": "Kon de factuur niet voor minder voldoen",
+      "notLess": "Het factuurtotaal is {amount}. Minder accepteren vraagt een lager bedrag.",
+      "belowPaid": "Er is al {amount} betaald. Het geaccepteerde bedrag kan niet lager zijn."
+    }
   },
   "attachments": {
     "deleteTitle": "Bijlage verwijderen",

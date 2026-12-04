@@ -411,7 +411,19 @@
     "nothingDue": "No hay nada pendiente en esta factura.",
     "paidInFull": "Pagado por completo",
     "nothingToPay": "Todavía no hay nada que pagar.",
-    "refund": "Reembolso"
+    "refund": "Reembolso",
+    "acceptLess": {
+      "link": "Aceptar menos",
+      "intro": "Liquida esta factura por menos de su total. La diferencia se descuenta y el impuesto se vuelve a calcular.",
+      "amount": "Importe aceptado",
+      "alreadyPaid": "Ya pagado: {amount}",
+      "preview": "Se descuentan {discount} de la factura y se registra un pago de {payment}.",
+      "confirm": "Aceptar {amount}",
+      "done": "Factura liquidada por {amount}",
+      "failed": "No se pudo liquidar la factura por menos",
+      "notLess": "El total de la factura es {amount}. Aceptar menos requiere un importe inferior.",
+      "belowPaid": "Ya se han pagado {amount}. El importe aceptado no puede ser menor."
+    }
   },
   "attachments": {
     "deleteTitle": "Eliminar Archivo",

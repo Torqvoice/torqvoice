@@ -411,7 +411,19 @@
     "nothingDue": "Não há nada em dívida nesta fatura.",
     "paidInFull": "Pago na totalidade",
     "nothingToPay": "Ainda não há nada a pagar.",
-    "refund": "Reembolso"
+    "refund": "Reembolso",
+    "acceptLess": {
+      "link": "Aceitar menos",
+      "intro": "Liquidar esta fatura por menos do que o total. A diferença é retirada como desconto e o imposto é recalculado.",
+      "amount": "Valor aceite",
+      "alreadyPaid": "Já pago: {amount}",
+      "preview": "{discount} é retirado da fatura e {payment} é registado como pagamento.",
+      "confirm": "Aceitar {amount}",
+      "done": "Fatura liquidada por {amount}",
+      "failed": "Não foi possível liquidar a fatura por menos",
+      "notLess": "O total da fatura é {amount}. Aceitar menos exige um valor inferior.",
+      "belowPaid": "{amount} já foi pago. O valor aceite não pode ser inferior."
+    }
   },
   "attachments": {
     "deleteTitle": "Eliminar anexo",

@@ -60,6 +60,18 @@ interface PaymentsSectionProps {
    * came in, and any refund, stay listed.
    */
   cancelled?: boolean
+  /**
+   * Settles the invoice for less than its total ("Accept less"): the amount
+   * the customer paid in the end becomes the total and the rest of it is
+   * recorded as a payment. Left out where the invoice cannot be changed (a
+   * locked one), and then the link is not drawn.
+   */
+  onAcceptLess?: (data: {
+    amount: number
+    date: string
+    method: string
+    note?: string
+  }) => Promise<boolean>
 }
 
 export function PaymentsSection({
@@ -78,6 +90,7 @@ export function PaymentsSection({
   openFormSignal = 0,
   extraAction = null,
   cancelled = false,
+  onAcceptLess,
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
@@ -94,6 +107,10 @@ export function PaymentsSection({
   const methodName = (method: string) => paymentMethodLabel(method, (m) => t(`methodOptions.${m}`))
   const sectionRef = useRef<HTMLDivElement>(null)
   const [amountError, setAmountError] = useState<string | null>(null)
+  // "Accept less" is rarely wanted, so it stays a quiet link until pressed.
+  const [showAcceptLess, setShowAcceptLess] = useState(false)
+  const [acceptAmount, setAcceptAmount] = useState('')
+  const [acceptError, setAcceptError] = useState<string | null>(null)
   // What may still be paid, counted the way createPayment counts it: recorded
   // payments only, since "Mark as paid" is a status and not money.
   const recorded = payments.reduce((sum, p) => sum + p.amount, 0)
@@ -287,6 +304,159 @@ export function PaymentsSection({
     </div>
   )
 
+  const openAcceptLess = () => {
+    setShowForm(false)
+    setAmountError(null)
+    setAcceptError(null)
+    setAcceptAmount('')
+    setShowAcceptLess(true)
+  }
+  const closeAcceptLess = () => {
+    setShowAcceptLess(false)
+    setAcceptError(null)
+  }
+
+  // What the typed amount would do, for the line under it. The difference is
+  // shown as the customer sees it, with any tax in it; the server works out
+  // the discount and the tax from the lines.
+  const accepted = roundMoney(acceptAmount)
+  const acceptValid = accepted > 0 && accepted < displayTotal && accepted >= recorded
+
+  const handleAcceptLess = async () => {
+    if (!onAcceptLess) return
+    if (!(accepted > 0)) return
+    if (accepted >= displayTotal) {
+      setAcceptError(
+        t('acceptLess.notLess', { amount: formatCurrency(displayTotal, currencyCode) })
+      )
+      return
+    }
+    if (accepted < recorded) {
+      setAcceptError(t('acceptLess.belowPaid', { amount: formatCurrency(recorded, currencyCode) }))
+      return
+    }
+    const success = await onAcceptLess({
+      amount: accepted,
+      date: paymentDate || new Date().toISOString(),
+      method: paymentMethod,
+    })
+    if (success) {
+      closeAcceptLess()
+      setPaymentMethod('other')
+    }
+  }
+
+  const acceptLessLink =
+    onAcceptLess && !showAcceptLess && displayTotal > 0 ? (
+      <button
+        type="button"
+        className="self-center text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        onClick={openAcceptLess}
+        data-testid="accept-less-link"
+      >
+        {t('acceptLess.link')}
+      </button>
+    ) : null
+
+  const acceptLessForm = (
+    <div
+      className="@container space-y-3 rounded-lg border border-dashed p-3"
+      data-testid="accept-less-form"
+      // Typing an amount here is not an edit of the work order: kept from the
+      // form's own input handler, so it neither reads as unsaved nor autosaves.
+      onInput={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+          e.preventDefault()
+          if (!paymentLoading) void handleAcceptLess()
+        }
+      }}
+    >
+      <p className="text-xs text-muted-foreground">{t('acceptLess.intro')}</p>
+      <div className="grid gap-3 @xs:grid-cols-2">
+        <div className="space-y-1 @xs:col-span-2">
+          <Label htmlFor="acceptLessAmount" className="text-xs">
+            {t('acceptLess.amount')}
+          </Label>
+          <Input
+            id="acceptLessAmount"
+            name="acceptLessAmount"
+            type="number"
+            step="0.01"
+            min="0.01"
+            autoFocus
+            value={acceptAmount}
+            onChange={(e) => {
+              setAcceptAmount(e.target.value)
+              setAcceptError(null)
+            }}
+            aria-invalid={acceptError ? true : undefined}
+            aria-describedby={acceptError ? 'acceptLessAmountError' : undefined}
+          />
+          {recorded > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t('acceptLess.alreadyPaid', { amount: formatCurrency(recorded, currencyCode) })}
+            </p>
+          )}
+          {acceptError && (
+            <p id="acceptLessAmountError" role="alert" className="text-xs text-destructive">
+              {acceptError}
+            </p>
+          )}
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="acceptLessDate" className="text-xs">
+            {t('date')}
+          </Label>
+          <DateInput
+            id="acceptLessDate"
+            name="acceptLessDate"
+            value={paymentDate}
+            onChange={setPaymentDate}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs">{t('method')}</Label>
+          <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cash">{t('methodOptions.cash')}</SelectItem>
+              <SelectItem value="card">{t('methodOptions.card')}</SelectItem>
+              <SelectItem value="transfer">{t('methodOptions.transfer')}</SelectItem>
+              <SelectItem value="other">{t('methodOptions.other')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      {acceptValid && (
+        <p className="text-xs text-muted-foreground" data-testid="accept-less-preview">
+          {t('acceptLess.preview', {
+            discount: formatCurrency(roundMoney(displayTotal - accepted), currencyCode),
+            payment: formatCurrency(roundMoney(accepted - recorded), currencyCode),
+          })}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          size="sm"
+          disabled={paymentLoading || !(accepted > 0)}
+          onClick={handleAcceptLess}
+        >
+          {paymentLoading && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}
+          {accepted > 0
+            ? t('acceptLess.confirm', { amount: formatCurrency(accepted, currencyCode) })
+            : t('acceptLess.link')}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={closeAcceptLess}>
+          {tc('cancel')}
+        </Button>
+      </div>
+    </div>
+  )
+
   // The overhauled page draws this inside its invoice card: no frame, what
   // has come in as one line each, the balance as the figure nobody can miss,
   // and taking a payment as the one big button under it.
@@ -393,6 +563,8 @@ export function PaymentsSection({
           settledNotice
         ) : showForm ? (
           paymentForm
+        ) : showAcceptLess ? (
+          acceptLessForm
         ) : (
           <div className="flex flex-col gap-2">
             <Button type="button" className="h-11 w-full" onClick={() => setShowForm(true)}>
@@ -400,6 +572,7 @@ export function PaymentsSection({
               {t('recordPayment')}
             </Button>
             {extraAction && <div className="[&>button]:h-10 [&>button]:w-full">{extraAction}</div>}
+            {acceptLessLink}
           </div>
         )}
       </div>
@@ -451,6 +624,7 @@ export function PaymentsSection({
                 onClick={() => {
                   setShowForm(!showForm)
                   setAmountError(null)
+                  setShowAcceptLess(false)
                 }}
               >
                 <Plus className="mr-1 h-3 w-3" />
@@ -472,7 +646,14 @@ export function PaymentsSection({
             </span>
           </div>
 
-          {!cancelled && (settled ? settledNotice : showForm && paymentForm)}
+          {!cancelled &&
+            (settled
+              ? settledNotice
+              : showForm
+                ? paymentForm
+                : showAcceptLess
+                  ? acceptLessForm
+                  : acceptLessLink && <div className="flex justify-end">{acceptLessLink}</div>)}
 
           {payments.length > 0 && (
             <div className="overflow-x-auto">

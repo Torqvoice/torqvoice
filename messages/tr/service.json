@@ -411,7 +411,19 @@
     "nothingDue": "Bu faturada ödenecek bir şey kalmadı.",
     "paidInFull": "Tamamı ödendi",
     "nothingToPay": "Henüz ödenecek bir şey yok.",
-    "refund": "İade"
+    "refund": "İade",
+    "acceptLess": {
+      "link": "Daha az kabul et",
+      "intro": "Bu faturayı toplamından daha az bir tutarla kapatın. Fark indirim olarak düşülür ve vergi yeniden hesaplanır.",
+      "amount": "Kabul edilen tutar",
+      "alreadyPaid": "Zaten ödenen: {amount}",
+      "preview": "Faturadan {discount} düşülür ve {payment} ödeme olarak kaydedilir.",
+      "confirm": "{amount} kabul et",
+      "done": "Fatura {amount} ile kapatıldı",
+      "failed": "Fatura daha az tutarla kapatılamadı",
+      "notLess": "Fatura toplamı {amount}. Daha az kabul etmek için daha düşük bir tutar gerekir.",
+      "belowPaid": "Zaten {amount} ödendi. Kabul edilen tutar bundan az olamaz."
+    }
   },
   "attachments": {
     "deleteTitle": "Eki Sil",

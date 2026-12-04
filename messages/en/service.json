@@ -411,7 +411,19 @@
     "nothingDue": "Nothing is due on this invoice.",
     "paidInFull": "Paid in full",
     "nothingToPay": "Nothing to pay yet.",
-    "refund": "Refund"
+    "refund": "Refund",
+    "acceptLess": {
+      "link": "Accept less",
+      "intro": "Settle this invoice for less than its total. The difference comes off as a discount and the tax is worked out again.",
+      "amount": "Amount accepted",
+      "alreadyPaid": "Already paid: {amount}",
+      "preview": "{discount} comes off the invoice and {payment} is recorded as a payment.",
+      "confirm": "Accept {amount}",
+      "done": "Invoice settled at {amount}",
+      "failed": "Could not settle the invoice for less",
+      "notLess": "The invoice total is {amount}. Accept less needs an amount below that.",
+      "belowPaid": "{amount} has already been paid. The amount accepted cannot be less than that."
+    }
   },
   "attachments": {
     "deleteTitle": "Delete Attachment",

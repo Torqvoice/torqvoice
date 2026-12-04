@@ -411,7 +411,19 @@
     "nothingDue": "Rien n’est dû sur cette facture.",
     "paidInFull": "Payé en totalité",
     "nothingToPay": "Rien à payer pour l'instant.",
-    "refund": "Remboursement"
+    "refund": "Remboursement",
+    "acceptLess": {
+      "link": "Accepter moins",
+      "intro": "Solder cette facture pour moins que son total. La différence est déduite comme remise et la taxe est recalculée.",
+      "amount": "Montant accepté",
+      "alreadyPaid": "Déjà payé : {amount}",
+      "preview": "{discount} est déduit de la facture et {payment} est enregistré comme paiement.",
+      "confirm": "Accepter {amount}",
+      "done": "Facture soldée à {amount}",
+      "failed": "Impossible de solder la facture pour moins",
+      "notLess": "Le total de la facture est de {amount}. Accepter moins nécessite un montant inférieur.",
+      "belowPaid": "{amount} a déjà été payé. Le montant accepté ne peut pas être inférieur."
+    }
   },
   "attachments": {
     "deleteTitle": "Supprimer la Pièce Jointe",

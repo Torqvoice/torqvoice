@@ -12,6 +12,7 @@ import {
   toggleManuallyPaid,
 } from '@/features/vehicles/Actions/serviceActions'
 import { createPayment, deletePayment } from '@/features/payments/Actions/paymentActions'
+import { acceptLessPayment } from '@/features/payments/Actions/acceptLessPayment'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
@@ -495,6 +496,43 @@ export function useServiceActions({
     return false
   }
 
+  /**
+   * Settles the invoice for the amount the customer paid in the end: the
+   * difference becomes a discount and the rest of it is recorded as a payment.
+   * Unsaved edits go first, so the lines it totals are the lines on screen.
+   */
+  const handleAcceptLess = async (data: {
+    amount: number
+    date: string
+    method: string
+    note?: string
+  }) => {
+    setPaymentLoading(true)
+    let result: Awaited<ReturnType<typeof acceptLessPayment>> | null = null
+    try {
+      if (formState.isDirty()) await formState.saveNow()
+      result = await acceptLessPayment({ serviceRecordId: record.id, ...data })
+    } catch {
+      result = null
+    } finally {
+      setPaymentLoading(false)
+    }
+    if (result?.success && result.data) {
+      toast.success(
+        t('payments.acceptLess.done', {
+          amount: formatCurrency(result.data.totalAmount, currencyCode),
+        })
+      )
+      router.refresh()
+      if (result.data.amount > 0 && (record.customer ?? record.vehicle?.customer)) {
+        await buildPaymentNotifyMessage(formatCurrency(result.data.amount, currencyCode))
+      }
+      return true
+    }
+    modal.open('error', tc('errors.error'), result?.error || t('payments.acceptLess.failed'))
+    return false
+  }
+
   const handleTogglePaid = async () => {
     setPaymentLoading(true)
     const result = await toggleManuallyPaid(record.id).catch(() => null)
@@ -540,6 +578,7 @@ export function useServiceActions({
     handleDownloadPDF,
     handleDeleteAttachment,
     handleCreatePayment,
+    handleAcceptLess,
     handleTogglePaid,
     handleDeletePayment,
     // Dialog/UI state
