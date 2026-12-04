@@ -199,7 +199,7 @@
     "vatNumberHint": "Printed only where your invoice design switches the VAT number on, in the header, the footer or the payment details. E-invoices use the same number.",
     "vatNumberLabel": "Label for VAT number",
     "vatNumberLabelPlaceholder": "VAT Number",
-    "vatNumberLabelHint": "Printed next to the VAT number. Leave empty for the default in your language, or write what it is called where you are, such as GST No. or PVN Nr.",
+    "vatNumberLabelHint": "Printed next to the VAT number. Leave empty for the default in your language, or write what it is called where you are, such as GST No. or TVA no.",
     "phone": "Phone",
     "phonePlaceholder": "(555) 123-4567",
     "email": "Email",

@@ -1,6 +1,6 @@
 /**
  * The workshop's VAT number on paper, beside its registration number. A
- * Latvian invoice wants both, each with its own caption. Opt-in in every
+ * workshop may need both on paper, each with its own caption. Opt-in in every
  * section: no default, starting point or saved design prints it until a
  * design switches its line on, because many workshops already print their
  * VAT number as the registration number.
@@ -29,8 +29,8 @@ const invoice = {
   serviceDate: new Date('2026-09-10'),
   invoiceDate: new Date('2026-09-10'),
   invoiceDueDate: new Date('2026-09-24'),
-  shopName: 'BMW serviss',
-  techName: 'Jānis',
+  shopName: 'Sample Garage',
+  techName: 'Sam',
   mileage: 1000,
   diagnosticNotes: null,
   invoiceNotes: null,
@@ -54,8 +54,8 @@ const invoice = {
   warrantyNotes: null,
   customer: { name: 'Alex', email: null, phone: null, address: null, company: null },
   vehicle: {
-    make: 'BMW',
-    model: '320d',
+    make: 'Volvo',
+    model: 'V60',
     year: 2019,
     vin: null,
     licensePlate: 'AB-1234',
@@ -68,8 +68,8 @@ const invoiceSettings = {
   showOrgNumber: true,
   currencyCode: 'EUR',
   orgNumber: '40003012345',
-  vatNumber: 'LV40003012345',
-  bankAccount: 'LV80BANK0000435195001',
+  vatNumber: 'DE123456789',
+  bankAccount: 'DE89370400440532013000',
 }
 
 function textsOf(spec: DocumentSpec): string[] {
@@ -114,7 +114,7 @@ describe('the VAT number on an invoice', () => {
   it('is not printed by the default layout, which still prints the registration number', async () => {
     const text = await print()
     expect(text).toContain('40003012345')
-    expect(text).not.toContain('LV40003012345')
+    expect(text).not.toContain('DE123456789')
   })
 
   it('stays off in every default section and every starting point', () => {
@@ -154,7 +154,7 @@ describe('the VAT number on an invoice', () => {
       ])
     )
     expect(text).toContain('Org: 40003012345')
-    expect(text).toContain('VAT: LV40003012345')
+    expect(text).toContain('VAT: DE123456789')
   })
 
   it('prints in the footer and in the payment details once switched on', async () => {
@@ -164,7 +164,7 @@ describe('the VAT number on an invoice', () => {
         { id: 'company_vat_number', visible: true },
       ])
     )
-    expect(footer).toContain('VAT: LV40003012345')
+    expect(footer).toContain('VAT: DE123456789')
 
     const payment = await print(
       layoutWith('bank_account', [
@@ -173,14 +173,14 @@ describe('the VAT number on an invoice', () => {
       ])
     )
     expect(payment).toContain('VAT Number')
-    expect(payment).toContain('LV40003012345')
+    expect(payment).toContain('DE123456789')
   })
 
   it("uses the workshop's own caption", async () => {
     const text = await print(layoutWith('header', [{ id: 'company_vat_number', visible: true }]), {
-      'workshop.vatNumberLabel': 'PVN reģ. Nr.',
+      'workshop.vatNumberLabel': 'USt-IdNr.',
     })
-    expect(text).toContain('PVN reģ. Nr.: LV40003012345')
+    expect(text).toContain('USt-IdNr.: DE123456789')
   })
 
   it('prints nothing for a workshop without a VAT number, even when switched on', async () => {
@@ -218,7 +218,7 @@ describe('the VAT number caption', () => {
 describe('the designer sample', () => {
   it("shows the workshop's VAT number, or a stand-in so a line switched on can be seen", () => {
     const workshop = {
-      name: 'BMW serviss',
+      name: 'Sample Garage',
       address: '',
       phone: '',
       email: '',
@@ -228,14 +228,14 @@ describe('the designer sample', () => {
       logoUrl: '',
     }
     const t = ((key: string) => key) as never
-    const own = buildSampleData({ ...workshop, vatNumber: 'LV40003012345' }, [], t, {}, 'invoice')
-    expect(own.fields.company_vat_number).toBe('VAT: LV40003012345')
-    expect(own.payment.find((p) => p.id === 'vat_number')?.value).toBe('LV40003012345')
+    const own = buildSampleData({ ...workshop, vatNumber: 'DE123456789' }, [], t, {}, 'invoice')
+    expect(own.fields.company_vat_number).toBe('VAT: DE123456789')
+    expect(own.payment.find((p) => p.id === 'vat_number')?.value).toBe('DE123456789')
     const none = buildSampleData(workshop, [], t, {}, 'invoice')
     expect(none.fields.company_vat_number).toContain('VAT: ')
     // Neither prints it, so the canvas does not promise the line.
     for (const docType of ['quote', 'certificate'] as const) {
-      const sheet = buildSampleData({ ...workshop, vatNumber: 'LV40003012345' }, [], t, {}, docType)
+      const sheet = buildSampleData({ ...workshop, vatNumber: 'DE123456789' }, [], t, {}, docType)
       expect(sheet.fields.company_vat_number, docType).toBe('')
     }
   })
