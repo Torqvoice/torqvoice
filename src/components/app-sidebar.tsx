@@ -82,7 +82,8 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { switchOrganization } from '@/features/team/Actions/switchOrganization'
 import { setLocale } from '@/i18n/actions'
-import { locales, localeNames } from '@/i18n/config'
+import { localeNames } from '@/i18n/config'
+import { LocaleMenuSearch } from '@/components/locale-menu-search'
 import { createNewOrganization } from '@/features/team/Actions/createNewOrganization'
 import type { PlanFeatures } from '@/lib/features'
 import { useTheme } from '@/components/theme-provider'
@@ -194,6 +195,9 @@ export function AppSidebar({
   const { theme, setTheme } = useTheme()
   const { setOpenMobile, isMobile } = useSidebar()
   const currentLocale = useLocale()
+  // Controlled so picking a language from its searchable list closes the menu,
+  // as picking a radio item would.
+  const [userMenuOpen, setUserMenuOpen] = React.useState(false)
   const t = useTranslations('navigation')
   const tHint = useTranslations('featureHints')
   const tSettings = useTranslations('settings')
@@ -677,7 +681,7 @@ export function AppSidebar({
               the pages above. Only someone who can buy is shown it. */}
           {plan && <SidebarPlan plan={plan} />}
           <SidebarMenuItem>
-            <DropdownMenu>
+            <DropdownMenu open={userMenuOpen} onOpenChange={setUserMenuOpen}>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
@@ -772,20 +776,15 @@ export function AppSidebar({
                     <Globe className="mr-2 size-4" />
                     {localeNames[currentLocale as keyof typeof localeNames] ?? currentLocale}
                   </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    <DropdownMenuRadioGroup
+                  <DropdownMenuSubContent className="w-60 p-0">
+                    <LocaleMenuSearch
                       value={currentLocale}
-                      onValueChange={async (value) => {
+                      onSelect={async (value) => {
+                        setUserMenuOpen(false)
                         await setLocale(value)
                         router.refresh()
                       }}
-                    >
-                      {locales.map((loc) => (
-                        <DropdownMenuRadioItem key={loc} value={loc}>
-                          {localeNames[loc]}
-                        </DropdownMenuRadioItem>
-                      ))}
-                    </DropdownMenuRadioGroup>
+                    />
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 {/* Device conveniences, out of the navigation where they

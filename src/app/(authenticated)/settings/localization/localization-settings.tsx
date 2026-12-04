@@ -41,7 +41,7 @@ import {
   resolveCurrencySettings,
 } from '@/lib/currencies'
 import { setLocale } from '@/i18n/actions'
-import { locales, localeNames } from '@/i18n/config'
+import { locales, localeNames, localeSearchWords } from '@/i18n/config'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 
 const DATE_FORMAT_OPTIONS = [
@@ -229,7 +229,11 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
             onValueChange={handleLanguageChange}
             className="w-64"
             aria-label={t('localization.language')}
-            options={locales.map((loc) => ({ value: loc, label: localeNames[loc], keywords: loc }))}
+            options={locales.map((loc) => ({
+              value: loc,
+              label: localeNames[loc],
+              keywords: localeSearchWords(loc, currentLocale),
+            }))}
           />
         </div>
 
