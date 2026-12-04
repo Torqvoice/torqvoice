@@ -52,7 +52,7 @@
     "rowLabel": "Rinda {line}",
     "untitled": "(bez nosaukuma)",
     "issues": {
-      "missingTitle": "Nosaukums ir tukšs.",
+      "missingTitle": "Title ir tukšs.",
       "missingDue": "Nepieciešams izpildes datums vai nobraukums.",
       "badDate": "Nevarēja nolasīt datumu \"{value}\".",
       "badTime": "Nevarēja nolasīt laiku \"{value}\".",
@@ -76,7 +76,7 @@
       "empty": "Failā nav rindu.",
       "unreadable": "Failu nevarēja nolasīt.",
       "tooManyRows": "Failā ir vairāk nekā {limit} rindu. Sadaliet to un importējiet daļās.",
-      "noTitleColumn": "Failā nav kolonnas Nosaukums. Lejupielādējiet sagatavi, lai redzētu galvenes, ko tas sagaida."
+      "noTitleColumn": "Failā nav kolonnas Title. Lejupielādējiet sagatavi, lai redzētu galvenes, ko tas sagaida."
     },
     "chooseAnother": "Izvēlēties citu failu",
     "downloadSkipped": "Lejupielādēt izlaistās rindas",

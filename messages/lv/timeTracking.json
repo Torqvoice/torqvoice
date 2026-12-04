@@ -3,7 +3,7 @@
     "runningOn": "Hronometrs darbojas: {job}",
     "stop": "Apturēt hronometru",
     "stopped": "Hronometrēts: {minutes}",
-    "switched": "Iepriekšējais darbs apturēts pulksten {minutes}",
+    "switched": "Iepriekšējais darbs apturēts pēc {minutes}",
     "startFailed": "Nevarēja sākt hronometru",
     "stopFailed": "Nevarēja apturēt hronometru"
   },
@@ -107,7 +107,7 @@
     "deleteConfirm": "Dzēst",
     "deleted": "Ieraksts dzēsts",
     "deleteFailed": "Nevarēja dzēst ierakstu",
-    "stoppedByManager": "Hronometrs apturēts pulksten {minutes}",
+    "stoppedByManager": "Hronometrs apturēts pēc {minutes}",
     "csv": {
       "technician": "Tehniķis",
       "date": "Datums",
