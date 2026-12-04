@@ -1,0 +1,33 @@
+{
+  "title": "Atbalsta pieprasījums",
+  "open": "Sazināties ar atbalstu",
+  "close": "Aizvērt",
+  "subjectLabel": "Tēma",
+  "subjectPlaceholder": "Īss problēmas apraksts",
+  "messageLabel": "Apraksts",
+  "messagePlaceholder": "Kas notika un ko jūs sagaidījāt?",
+  "takeScreenshot": "Uzņemt ekrānuzņēmumu",
+  "addFiles": "Pievienot failus",
+  "removeAttachment": "Noņemt pielikumu",
+  "attachmentSummary": "{count} no {max} pielikumiem · {size} MB",
+  "send": "Nosūtīt pieprasījumu",
+  "sending": "Sūta…",
+  "sentTitle": "Pieprasījums nosūtīts",
+  "sentDescription": "Mēs atbildēsim uz e-pasta adresi, kas norādīta jūsu kontā.",
+  "sendAnother": "Sūtīt vēl vienu",
+  "hideButton": "Paslēpt atbalsta pogu",
+  "dragHint": "Velciet, lai pārvietotu",
+  "move": "Pārvietot",
+  "restore": "Rādīt atbalsta pogu",
+  "errors": {
+    "sendFailed": "Pieprasījumu nevarēja nosūtīt. Lūdzu, mēģiniet vēlreiz.",
+    "screenshotFailed": "Ekrānuzņēmumu nevarēja uzņemt.",
+    "subject-required": "Pievienojiet tēmu.",
+    "subject-too-long": "Tēma ir pārāk gara.",
+    "message-required": "Pievienojiet aprakstu.",
+    "message-too-long": "Apraksts ir pārāk garš.",
+    "too-many-attachments": "Varat pievienot līdz {max} failiem.",
+    "attachment-type-not-allowed": "Šāda veida failu nevar pievienot.",
+    "attachments-too-large": "Pielikumi ir pārāk lieli. Kopējais ierobežojums ir 10 MB."
+  }
+}

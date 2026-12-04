@@ -1,0 +1,29 @@
+{
+  "lockedTitle": {
+    "invoice": {
+      "sent": "Šis rēķins ir bloķēts, jo tas ir nosūtīts",
+      "paid": "Šis rēķins ir bloķēts, jo tas ir apmaksāts",
+      "einvoiced": "Šis rēķins ir bloķēts, jo tas nosūtīts pircējam kā e-rēķins"
+    },
+    "quote": {
+      "sent": "Šis piedāvājums ir bloķēts, jo tas ir nosūtīts",
+      "accepted": "Šis piedāvājums ir bloķēts, jo tas ir pieņemts"
+    }
+  },
+  "lockedBody": "Tā detaļas, darbs, cenas, atlaide, nodoklis, numurs un datums vairs nevar tikt mainīti. Maksājumi, statusa maiņa, sūtīšana un pielikumi joprojām darbojas.",
+  "lockedAdminHint": "Kā īpašnieks vai administrators jūs varat to atbloķēt, ja kaut kas patiešām ir jālabo. Atbloķēšana tiek ierakstīta audita žurnālā.",
+  "lockedMemberHint": "Lūdziet īpašniekam vai administratoram to atbloķēt, ja kaut kas ir jālabo.",
+  "lockedEInvoiceHint": "Lai to mainītu, atceliet rēķinu: kredītrēķins pircējam tiek nosūtīts tādā pat veidā. Pēc tam vēlreiz izrakstiet rēķinu par darbu.",
+  "unlock": "Atbloķēt rediģēšanai",
+  "relock": "Bloķēt vēlreiz",
+  "unlockConfirmTitle": "Atbloķēt šo dokumentu?",
+  "unlockConfirmDescription": {
+    "invoice": "Tas atkal kļūs rediģējams, un izmaiņa tiks ierakstīta audita žurnālā ar jūsu vārdu. Ja jūsu vietējie noteikumi to prasa, dodiet priekšroku kredītrēķinam.",
+    "quote": "Tas atkal kļūs rediģējams, un izmaiņa tiks ierakstīta audita žurnālā ar jūsu vārdu."
+  },
+  "unlocked": "Atbloķēts rediģēšanai",
+  "relocked": "Atkal bloķēts",
+  "reopenedTitle": "Šis dokuments ir atbloķēts rediģēšanai",
+  "reopenedBody": "Tas paliek rediģējams, līdz tas tiks atkal bloķēts.",
+  "failed": "Nevarēja mainīt bloķējumu"
+}

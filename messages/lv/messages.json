@@ -1,0 +1,84 @@
+{
+  "page": {
+    "featureName": "SMS ziņojumi",
+    "featureDescription": "Sūtiet un saņemiet SMS ziņojumus ar saviem klientiem tieši no Torqvoice.",
+    "tabs": {
+      "inbox": "Iesūtne",
+      "scheduled": "Ieplānotie",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "campaigns": "Kampaņas"
+    },
+    "smsNotConfiguredTitle": "SMS nav iestatīts",
+    "smsNotConfiguredHint": "Lai šeit sūtītu un saņemtu īsziņas, savienojiet SMS pakalpojumu sniedzēju. Ieplānotais e-pasts darbojas arī bez tā.",
+    "goToSmsSettings": "Atvērt SMS iestatījumus"
+  },
+  "notConfigured": {
+    "title": "SMS nav konfigurēts",
+    "description": "Iestatiet SMS pakalpojumu sniedzēju, lai sūtītu un saņemtu ziņas ar saviem klientiem. Tiek atbalstīti Twilio, Vonage un Telnyx.",
+    "goToSettings": "Atvērt SMS iestatījumus"
+  },
+  "threads": {
+    "title": "Sarunas",
+    "empty": "Sarunu vēl nav. Lai sāktu, nosūtiet SMS no klienta lapas.",
+    "loadMore": "Ielādēt vairāk",
+    "selectConversation": "Izvēlieties sarunu",
+    "you": "Jūs: ",
+    "deleteConversation": "Dzēst sarunu",
+    "deleteTitle": "Dzēst sarunu?",
+    "deleteDescription": "Tiks neatgriezeniski dzēstas visas ziņas ar {name}. To nevar atsaukt.",
+    "deleted": "Saruna izdzēsta",
+    "deleteError": "Sarunu nevarēja dzēst",
+    "back": "Atpakaļ",
+    "conversationMenu": "Sarunas izvēlne",
+    "searchPlaceholder": "Meklēt sarunas",
+    "noSearchResults": "Neviena saruna neatbilst meklēšanai",
+    "now": "tagad"
+  },
+  "conversation": {
+    "noPhone": "Klientam {name} nav reģistrēta tālruņa numura. Pievienojiet tālruņa numuru, lai sāktu sarakstīties.",
+    "loadOlder": "Ielādēt vecākas",
+    "empty": "Ziņu vēl nav. Nosūtiet pirmo ziņu: {name}.",
+    "placeholder": "Ziņa: {name}...",
+    "deleteMessage": "Dzēst ziņu",
+    "deleteTitle": "Dzēst ziņu?",
+    "deleteDescription": "Tiks neatgriezeniski dzēsta šī ziņa no sarunas. To nevar atsaukt.",
+    "messageDeleted": "Ziņa izdzēsta",
+    "deleteError": "Ziņu nevarēja dzēst",
+    "sendError": "SMS nevarēja nosūtīt",
+    "sendMessage": "Sūtīt ziņu",
+    "sharedNumber": "Sūtīts no kopīga Torqvoice numura, līdz {limit} ziņām dienā. Garš teksts tiek skaitīts kā vairāk nekā viena ziņa. Atbildes uz to jums nesasniegs. Divvirzienu sarakstei savienojiet savu SMS pakalpojumu sniedzēju iestatījumos."
+  },
+  "sendDialog": {
+    "send": "Sūtīt {label}",
+    "message": "Ziņa",
+    "placeholder": "Rakstiet ziņu...",
+    "characters": "{count} / 1600 rakstzīmes",
+    "sendSms": "Sūtīt SMS",
+    "smsSent": "SMS nosūtīts",
+    "sentTo": "{label} nosūtīts klientam {name} ({phone})",
+    "sendError": "SMS nevarēja nosūtīt"
+  },
+  "compose": {
+    "newMessage": "Jauna ziņa",
+    "title": "Jauna ziņa",
+    "searchPlaceholder": "Meklēt klientus pēc vārda vai numura",
+    "noMatches": "Neviens klients neatbilst meklēšanai",
+    "noRecipients": "Nav klientu ar tālruņa numuru",
+    "noRecipientsHint": "Pievienojiet klientam tālruņa numuru, lai varētu sūtīt ziņu.",
+    "changeRecipient": "Izvēlēties citu",
+    "messageLabel": "Ziņa",
+    "messagePlaceholder": "Ziņa: {name}...",
+    "segments": "{chars} rakstzīmes · {segments} SMS",
+    "send": "Sūtīt",
+    "scheduleInstead": "Ieplānot",
+    "sent": "Nosūtīts: {name}",
+    "sendError": "Ziņu nevarēja nosūtīt",
+    "templates": "Sagataves"
+  },
+  "errors": {
+    "countryNotAvailable": "Ziņas uz šo valsti no Torqvoice numura nav pieejamas. Lai sūtītu ziņas šim klientam, iestatījumos savienojiet savu SMS pakalpojumu sniedzēju.",
+    "countryNotAllowedOwn": "Jūsu Twilio konts neļauj sūtīt ziņas uz šo valsti. Twilio sadaļā Geo permissions ieslēdziet šo valsti un tad sūtiet vēlreiz."
+  }
+}

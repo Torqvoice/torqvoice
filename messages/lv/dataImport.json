@@ -1,0 +1,249 @@
+{
+  "title": "Importēt {entity}",
+  "cancel": "Atcelt",
+  "done": "Gatavs",
+  "entities": {
+    "customers": "klientus",
+    "vehicles": "transportlīdzekļus",
+    "services": "servisa vēsturi"
+  },
+  "entityHints": {
+    "customers": "Vārdi, kontaktinformācija, adreses. Viena rinda par vienu klientu.",
+    "vehicles": "Marka, modelis, gads, numurs, VIN. Īpašnieka kolonna saista vai izveido klientu.",
+    "services": "Pagājušie darbi un rēķini. Viena rinda par vienu darbu ar transportlīdzekli, kam tas pieder."
+  },
+  "groups": {
+    "customer": "Klients",
+    "vehicle": "Transportlīdzeklis",
+    "service": "Serviss"
+  },
+  "steps": {
+    "upload": "Izvēlieties, ko importēt, un augšupielādējiet failu no savas pašreizējās sistēmas.",
+    "mapping": "Pārbaudiet, kura kolonna kļūst par kuru lauku. Vēl nekas nav ierakstīts.",
+    "preview": "Izmēģinājuma palaišana: tieši tas, ko darīs imports. Pārskatiet to un tad importējiet.",
+    "importing": "Ieraksta rindas. Atstājiet šo logu atvērtu.",
+    "result": "Imports pabeigts."
+  },
+  "upload": {
+    "drop": "Velciet failu šeit",
+    "formats": "CSV, Excel (.xlsx) vai vCard (.vcf), līdz 25 MB un 50 000 rindām",
+    "browse": "Pārlūkot failus",
+    "reading": "Lasa failu...",
+    "templateHint": "Vēl nav eksporta? Aizpildiet veidni un augšupielādējiet to.",
+    "templateXlsx": "Excel veidne",
+    "templateCsv": "CSV veidne",
+    "sourcesHint": "Darbojas ar eksportiem no jebkuras darbnīcas sistēmas, grāmatvedības rīka, Google kontaktiem, Outlook vai izklājlapas. Kolonnu nosaukumi tiek atpazīti daudzās valodās; pirms jebkā ierakstīšanas jūs apstiprināsiet atbilstību."
+  },
+  "mapping": {
+    "rows": "{count, plural, one {# rinda} other {# rindas}}",
+    "colColumn": "Kolonna jūsu failā",
+    "colSample": "Paraugvērtības",
+    "colField": "Kļūst par",
+    "ignore": "Ignorēt šo kolonnu",
+    "source": {
+      "preset": "Atpazīts izkārtojums",
+      "header": "Atbilst galvenei",
+      "values": "Minēts pēc vērtībām"
+    },
+    "suggestWithAi": "Ieteikt ar MI",
+    "aiApplied": "{count, plural, one {# kolonna sasaistīta} other {# kolonnas sasaistītas}} ar MI. Pirms turpināšanas pārbaudiet tās.",
+    "chooseAnother": "Izvēlēties citu failu",
+    "missingRequired": "Vēl nepieciešams: {fields}",
+    "dryRunHint": "Izmēģinājuma palaišana pārbauda katru rindu pret esošajiem datiem, neko neierakstot.",
+    "runDryRun": "Palaist izmēģinājumu",
+    "usedBy": "Izmanto {column}",
+    "searchFields": "Meklēt laukus...",
+    "fieldFor": "Lauks kolonnai {column}",
+    "noJobText": "Neviena kolonna nav sasaistīta ar servisa nosaukumu, aprakstu vai piezīmēm, tāpēc katram darbam tiks dots aizstājvārds. Ja failā ir kolonna, kurā norādīts, kas tika darīts, sasaistiet to."
+  },
+  "options": {
+    "dateFormat": "Datuma formāts",
+    "dateAuto": "Noteikt automātiski",
+    "dateDMY": "Diena / mēnesis / gads",
+    "dateMDY": "Mēnesis / diena / gads",
+    "dateYMD": "Gads / mēnesis / diena",
+    "decimal": "Decimālzīme",
+    "decimalAuto": "Noteikt automātiski",
+    "decimalDot": "Punkts (1,234.56)",
+    "decimalComma": "Komats (1.234,56)",
+    "countryCode": "Valsts kods tālruņu numuriem",
+    "duplicates": "Ja rinda atbilst esošam ierakstam",
+    "duplicatesUpdate": "Atjaunot esošo ierakstu",
+    "duplicatesSkip": "Izlaist rindu",
+    "duplicatesCreate": "Tomēr izveidot jaunu ierakstu",
+    "dateReadsAs": "\"{value}\" tiek nolasīts kā {date}",
+    "dateUnreadable": "\"{value}\" nevar nolasīt kā datumu"
+  },
+  "summary": {
+    "create": "Tiks izveidots",
+    "update": "Tiks atjaunots",
+    "skip": "Tiks izlaists",
+    "error": "Nevar importēt",
+    "warnings": "Ar brīdinājumiem",
+    "customersToCreate": "{count, plural, one {# jauns klients} other {# jauni klienti}}",
+    "customersToUpdate": "{count, plural, one {# klients atjaunots} other {# klienti atjaunoti}}",
+    "vehiclesToCreate": "{count, plural, one {# jauns transportlīdzeklis} other {# jauni transportlīdzekļi}}",
+    "vehiclesToUpdate": "{count, plural, one {# transportlīdzeklis atjaunots} other {# transportlīdzekļi atjaunoti}}",
+    "servicesToCreate": "{count, plural, one {# servisa ieraksts} other {# servisa ieraksti}}"
+  },
+  "actions": {
+    "create": "Izveidot",
+    "update": "Atjaunot",
+    "skip": "Izlaist",
+    "error": "Kļūda"
+  },
+  "matchOn": {
+    "number": "klienta numurs",
+    "email": "e-pasts",
+    "phone": "tālrunis",
+    "name": "vārds",
+    "vin": "VIN",
+    "plate": "numurs",
+    "makeModelYear": "marka, modelis un gads"
+  },
+  "preview": {
+    "colAction": "Darbība",
+    "colOwner": "Īpašnieks",
+    "colDetails": "Informācija",
+    "empty": "Neviena rinda neatbilst šim filtram.",
+    "matchedOn": "Atbilst {name} (pēc: {on})",
+    "linksCustomer": "Saistīts ar klientu {name}",
+    "linksVehicle": "Saistīts ar {label}",
+    "sameCustomerAsRow": "Tas pats klients kā rindā {row}",
+    "sameVehicleAsRow": "Tas pats transportlīdzeklis kā rindā {row}",
+    "createsCustomer": "Izveido klientu",
+    "createsVehicle": "Izveido transportlīdzekli",
+    "downloadReport": "Lejupielādēt izmēģinājuma pārskatu",
+    "limitExceeded": "Jūsu plāns ļauj pievienot vēl {remaining} klientus, bet šis imports izveidotu {needed}. Noņemiet rindas vai jauniniet plānu.",
+    "pageInfo": "{from}–{to} no {total}",
+    "prev": "Iepriekšējā",
+    "next": "Nākamā",
+    "backToMapping": "Atpakaļ pie atbilstības",
+    "import": "Importēt {count, plural, one {# rindu} other {# rindas}}",
+    "nothingWrittenYet": "Vēl nekas nav ierakstīts. Imports pēc tam var tikt atsaukts sadaļā Iestatījumi → Dati.",
+    "issuesTitle": "Kāpēc dažas rindas nevar importēt",
+    "issueCount": "{count, plural, one {# rinda} other {# rindas}}, pirmā rindā {row}",
+    "issuesHint": "Parasti kolonna ir sasaistīta ar nepareizu lauku vai failā ir tukšas šūnas. Atgriezieties pie atbilstības, lai to mainītu, vai importējiet pārējās un pievienojiet šīs vēlāk.",
+    "showIssueRows": "Rādīt šīs rindas"
+  },
+  "importing": {
+    "title": "Notiek importēšana...",
+    "starting": "Sākas",
+    "progress": "{done} no {total} rindām",
+    "keepOpen": "Lieli faili aizņem minūti vai divas."
+  },
+  "result": {
+    "title": "Imports pabeigts",
+    "undoneTitle": "Imports atsaukts",
+    "created": "{count, plural, one {# ieraksts izveidots} other {# ieraksti izveidoti}}",
+    "updated": "{count, plural, one {# ieraksts atjaunots} other {# ieraksti atjaunoti}}",
+    "skipped": "{count, plural, one {# rinda izlaista} other {# rindas izlaistas}}",
+    "failed": "{count, plural, one {# rinda nav importēta} other {# rindas nav importētas}}",
+    "writeFailures": "{count, plural, one {# rindai neizdevās ierakstīt} other {# rindām neizdevās ierakstīt}}",
+    "rowFailure": "Rinda {row}: {error}",
+    "undo": "Atsaukt šo importu",
+    "undone": "Noņemti {customers} klienti, {vehicles} transportlīdzekļi un {services} servisa ieraksti.",
+    "undoHint": "Atsaukšana noņem katru ierakstu, ko šis imports izveidoja. Ieraksti, kas tika tikai atjaunoti, saglabā savas jaunās vērtības."
+  },
+  "history": {
+    "title": "Importu vēsture",
+    "description": "Šajā darbnīcā tiek veikti tabulu importi. Atsaukšana noņem to, ko imports izveidoja.",
+    "loading": "Ielādē...",
+    "statusUndone": "Atsaukts",
+    "counts": "{created} izveidoti, {updated} atjaunoti, {skipped} izlaisti, {failed} neimportēti",
+    "undo": "Atsaukt",
+    "undone": "Noņemti {customers} klienti, {vehicles} transportlīdzekļi un {services} servisa ieraksti.",
+    "undoFailed": "Neizdevās atsaukt importu",
+    "confirmTitle": "Atsaukt šo importu?",
+    "confirmDescription": "Noņem to, ko izveidoja {file}: {customers} klientus, {vehicles} transportlīdzekļus un {services} servisa ierakstus. Ieraksti, kurus imports tikai atjaunoja, tiek saglabāti.",
+    "cancel": "Atcelt",
+    "confirm": "Atsaukt importu"
+  },
+  "fields": {
+    "customer": {
+      "name": "Klienta vārds",
+      "firstName": "Vārds",
+      "lastName": "Uzvārds",
+      "customerNumber": "Klienta numurs",
+      "email": "E-pasts",
+      "phone": "Tālrunis",
+      "company": "Uzņēmums",
+      "address": "Adrese",
+      "street": "Iela",
+      "postalCode": "Pasta indekss",
+      "city": "Pilsēta",
+      "state": "Novads / reģions",
+      "country": "Valsts",
+      "taxId": "Nodokļu numurs",
+      "notes": "Klienta piezīmes"
+    },
+    "vehicle": {
+      "description": "Transportlīdzeklis (gads, marka, modelis vienā kolonnā)",
+      "make": "Marka",
+      "model": "Modelis",
+      "year": "Gads",
+      "vin": "VIN",
+      "licensePlate": "Valsts reģistrācijas numurs",
+      "color": "Krāsa",
+      "mileage": "Nobraukums",
+      "fuelType": "Degvielas tips",
+      "transmission": "Ātrumkārba",
+      "engineSize": "Motora tilpums",
+      "engineCode": "Motora kods",
+      "hsn": "HSN (ražotāja kods)",
+      "tsn": "TSN (tipa kods)",
+      "fleetNumber": "Parka / vienības numurs",
+      "purchaseDate": "Pirkuma datums",
+      "purchasePrice": "Pirkuma cena"
+    },
+    "service": {
+      "date": "Servisa datums",
+      "title": "Servisa nosaukums",
+      "description": "Apraksts",
+      "total": "Kopējā summa",
+      "mileage": "Nobraukums servisa brīdī",
+      "invoiceNumber": "Rēķina numurs",
+      "customerReference": "Atsauce / pasūtījuma Nr.",
+      "notes": "Servisa piezīmes",
+      "technician": "Tehniķis"
+    }
+  },
+  "issues": {
+    "customer_name_required": "Trūkst klienta vārda",
+    "invalid_email": "E-pasts \"{value}\" nav derīgs, un tas tika izlaists",
+    "invalid_vin": "VIN \"{value}\" nav 17 rakstzīmes; saglabāts kā ievadīts",
+    "invalid_type_key": "{field} \"{value}\" nav derīgs HSN vai TSN; izlaists",
+    "fleet_number_too_long": "Parka / vienības numurs \"{value}\" ir garāks par 40 rakstzīmēm; izlaists",
+    "vehicle_make_model_required": "Trūkst markas un modeļa",
+    "vehicle_year_required": "Trūkst gada",
+    "vehicle_year_invalid": "Gads \"{value}\" nav derīgs gads",
+    "vehicle_identifier_required": "Nav numura, VIN vai markas un modeļa, pēc kā identificēt transportlīdzekli",
+    "vehicle_not_found": "Nav esoša transportlīdzekļa, kas atbilstu \"{value}\", un nav pietiekami datu, lai izveidotu jaunu",
+    "service_date_required": "Trūkst servisa datuma",
+    "service_date_invalid": "Datumu \"{value}\" nevarēja nolasīt",
+    "service_title_required": "Trūkst servisa nosaukuma vai apraksta",
+    "invalid_date": "{field} \"{value}\" nevarēja nolasīt, un tas tika izlaists",
+    "invalid_number": "{field} \"{value}\" nav skaitlis, un tas tika izlaists",
+    "duplicate_invoice_number": "Rēķina numurs {value} jau pastāv",
+    "write_failed": "Nevarēja ierakstīt: {value}",
+    "invalid_mileage": "{field} \"{value}\" ir pārāk liels, lai būtu īsts rādījums, un tas tika izlaists",
+    "service_title_placeholder": "Nav nosaukuma vai apraksta, tāpēc tas tiks nosaukts \"{value}\""
+  },
+  "errors": {
+    "uploadFailed": "Failu nevarēja nolasīt",
+    "aiFailed": "MI nevarēja ieteikt atbilstību",
+    "dryRunFailed": "Izmēģinājuma palaišana neizdevās",
+    "importFailed": "Imports neizdevās",
+    "undoFailed": "Neizdevās atsaukt importu"
+  },
+  "entry": {
+    "title": "Imports no izklājlapas",
+    "description": "Importējiet klientus, transportlīdzekļus un servisa vēsturi no jebkuras sistēmas, kas eksportē CSV vai Excel. Sasaistiet kolonnas, palaidiet izmēģinājumu un pēc tam importējiet. Katru importu var atsaukt.",
+    "customers": "Importēt klientus",
+    "vehicles": "Importēt transportlīdzekļus",
+    "services": "Importēt servisa vēsturi"
+  },
+  "placeholders": {
+    "serviceTitle": "Importēts serviss"
+  }
+}

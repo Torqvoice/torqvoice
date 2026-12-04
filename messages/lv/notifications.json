@@ -1,0 +1,15 @@
+{
+  "panel": {
+    "title": "Paziņojumi",
+    "markAllRead": "Atzīmēt visus kā izlasītus",
+    "clearAll": "Notīrīt visu",
+    "confirmClearAll": "Noņemt visus paziņojumus?",
+    "clearAllFailed": "Paziņojumus nevarēja notīrīt",
+    "deleteFailed": "Paziņojumu nevarēja dzēst",
+    "empty": "Paziņojumu vēl nav",
+    "confirmDelete": "Vai esat pārliecināts?",
+    "delete": "Dzēst",
+    "cancel": "Atcelt"
+  },
+  "openNotifications": "Atvērt paziņojumus"
+}

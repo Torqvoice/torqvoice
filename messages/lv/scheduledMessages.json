@@ -1,0 +1,79 @@
+{
+  "dialog": {
+    "title": "Ieplānot ziņu",
+    "editTitle": "Rediģēt ieplānoto ziņu",
+    "channelLabel": "Sūtīt caur",
+    "channels": {
+      "email": "E-pasts",
+      "sms": "SMS",
+      "telegram": "Telegram",
+      "in_app": "Lietotnes piezīme",
+      "whatsapp": "WhatsApp"
+    },
+    "repeatLabel": "Atkārtot",
+    "frequencies": {
+      "once": "Vienreiz",
+      "daily": "Katru dienu",
+      "weekly": "Katru nedēļu",
+      "biweekly": "Ik pēc 2 nedēļām",
+      "monthly": "Katru mēnesi",
+      "yearly": "Katru gadu"
+    },
+    "customerLabel": "Klients",
+    "selectCustomer": "Izvēlieties klientu",
+    "none": "Nav",
+    "recipientEmail": "E-pasta adrese",
+    "recipientPhone": "Tālruņa numurs",
+    "recipientChat": "Telegram čata ID",
+    "recipientOverride": "Sūtīt citai adresei",
+    "recipientHintCustomer": "Atstājiet tukšu, lai izmantotu saglabātos datus.",
+    "recipientHintDirect": "Izvēlieties klientu vai ierakstiet, kur sūtīt.",
+    "subjectLabel": "Tēma",
+    "subjectPlaceholder": "piem., Jūsu automašīna ir gatava",
+    "messageLabel": "Ziņojums",
+    "messagePlaceholder": "Ko mums pateikt?",
+    "characters": "{count} / {max} rakstzīmes",
+    "dateLabel": "Datums",
+    "timeLabel": "Laiks",
+    "endDateLabel": "Atkārtot līdz",
+    "endDateHint": "Atstājiet tukšu, lai atkārtotu bez beigu datuma.",
+    "schedule": "Ieplānot",
+    "scheduled": "Ziņojums ieplānots",
+    "updated": "Ieplānotais ziņojums atjaunots",
+    "saveError": "Ziņojumu nevarēja saglabāt",
+    "inPast": "Šis laiks jau ir pagājis. Izvēlieties laiku nākotnē.",
+    "whatsappNeedsTemplate": "Ziņa tiks nosūtīta ilgi pēc tam, kad klienta 24 stundu logs būs aizvēries, bet WhatsApp teksta veidne nav iestatīta, tādēļ sūtīšana neizdosies. Iestatiet to sadaļā Iestatījumi > Pakalpojumu sniedzēji > WhatsApp."
+  },
+  "list": {
+    "scheduleMessage": "Ieplānot ziņu",
+    "scheduleForCustomer": "Ieplānot ziņu",
+    "filters": {
+      "upcoming": "Gaidāmie",
+      "sent": "Nosūtītie",
+      "failed": "Neizdevās",
+      "cancelled": "Atceltie",
+      "all": "Visi"
+    },
+    "status": {
+      "scheduled": "Ieplānots",
+      "sent": "Nosūtīts",
+      "failed": "Neizdevās",
+      "cancelled": "Atcelts"
+    },
+    "empty": "Nav ieplānotu ziņu",
+    "emptyHint": "Kalendārā noklikšķiniet uz dienas ar peles labo pogu vai izmantojiet Ieplānot ziņu.",
+    "noRecipient": "Nav saņēmēja",
+    "sentCount": "nosūtīts {count}x",
+    "rowMenu": "Ziņas izvēlne",
+    "sendNow": "Sūtīt tagad",
+    "cancel": "Atcelt sūtīšanu",
+    "sentNow": "Ziņojums nosūtīts",
+    "sendError": "Ziņojumu nevarēja nosūtīt",
+    "cancelled": "Sūtīšana atcelta",
+    "cancelError": "Ziņojumu nevarēja atcelt",
+    "deleted": "Ziņojums dzēsts",
+    "deleteError": "Ziņojumu nevarēja dzēst",
+    "deleteTitle": "Dzēst šo ziņojumu?",
+    "deleteDescription": "Ieplānotais ziņojums tiks neatgriezeniski noņemts. Jau nosūtītais paliek sarunā."
+  }
+}

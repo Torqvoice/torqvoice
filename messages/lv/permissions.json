@@ -1,0 +1,28 @@
+{
+  "subjects": {
+    "dashboard": "Infopanelis",
+    "vehicles": "Transportlīdzekļi",
+    "customers": "Klienti",
+    "work_orders": "Darba pasūtījumi",
+    "quotes": "Piedāvājumi",
+    "services": "Pakalpojumi",
+    "billing": "Norēķini",
+    "inventory": "Noliktava",
+    "labor_presets": "Darba sagataves",
+    "inspections": "Apskates",
+    "tire_hotel": "Riepu glabātava",
+    "reports": "Atskaites",
+    "time_tracking": "Darba laika uzskaite",
+    "work_board": "Darba tāfele",
+    "ai_assistant": "AI palīgs",
+    "settings": "Iestatījumi"
+  },
+  "actions": {
+    "create": "Izveidot",
+    "read": "Skatīt",
+    "update": "Rediģēt",
+    "delete": "Dzēst",
+    "manage": "Pārvaldīt",
+    "manage_storage": "Pārvaldīt glabāšanas izkārtojumu"
+  }
+}

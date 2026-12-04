@@ -1,0 +1,355 @@
+{
+  "brandName": "Torqvoice",
+  "buttons": {
+    "signIn": "Pieteikties",
+    "save": "Saglabāt",
+    "saveChanges": "Saglabāt izmaiņas",
+    "cancel": "Atcelt",
+    "delete": "Dzēst",
+    "submit": "Iesniegt",
+    "back": "Atpakaļ",
+    "confirm": "Apstiprināt",
+    "edit": "Rediģēt",
+    "add": "Pievienot",
+    "gotIt": "Sapratu"
+  },
+  "contextMenu": {
+    "hint": "Padoms: ar peles labo pogu noklikšķiniet uz rindas, lai veiktu darbības",
+    "open": "Atvērt",
+    "openVehicle": "Atvērt transportlīdzekli",
+    "openCustomer": "Atvērt klientu",
+    "edit": "Rediģēt",
+    "delete": "Dzēst"
+  },
+  "form": {
+    "email": "E-pasts",
+    "password": "Parole",
+    "emailPlaceholder": "you@example.com",
+    "name": "Vārds",
+    "phone": "Tālrunis",
+    "company": "Uzņēmums",
+    "address": "Adrese",
+    "notes": "Piezīmes"
+  },
+  "passwordFeedback": {
+    "tooShort": "Par īsu, {count, plural, one {# rakstzīme vēl} other {# rakstzīmes vēl}}",
+    "tooLong": "Par garu, {count, plural, one {# rakstzīme} other {# rakstzīmes}} pāri {max} rakstzīmju ierobežojumam",
+    "ok": "Parole ir derīga",
+    "mismatch": "Neatbilst augstāk ievadītajai parolei",
+    "match": "Paroles sakrīt"
+  },
+  "errors": {
+    "unexpected": "Radās neparedzēta kļūda. Lūdzu, mēģiniet vēlreiz.",
+    "error": "Kļūda"
+  },
+  "terms": {
+    "termsOfService": "Pakalpojumu noteikumi"
+  },
+  "errorPage": {
+    "title": "Radās kļūda",
+    "description": "Motors negaidīti apstājās. Mūsu mehāniķi ir informēti un strādā pie tā.",
+    "tryAgain": "Mēģināt vēlreiz",
+    "backToDashboard": "Atpakaļ uz sākumlapu"
+  },
+  "notFoundPage": {
+    "title": "Lapa nav atrasta",
+    "description": "Izskatās, ka šī detaļa vēl ir darbnīcā. Lapa, kuru meklējat, neeksistē vai ir pārvietota.",
+    "backToDashboard": "Atpakaļ uz sākumlapu"
+  },
+  "updateBanner": {
+    "updated": "Torqvoice ir atjaunināts uz versiju {version}",
+    "whatsNew": "Skatīt, kas jauns",
+    "dismiss": "Aizvērt"
+  },
+  "whatsNew": {
+    "title": "Kas jauns",
+    "openUnread": "Kas jauns: atjauninājumi, ko neesat redzējis",
+    "description": "Jaunākie papildinājumi, jaunākie vispirms.",
+    "unread": "Jauns kopš jūsu pēdējās apskates",
+    "newCount": "{count} jauni",
+    "showOlder": "Rādīt vecākus atjauninājumus",
+    "hideTab": "Paslēpt šo cilni",
+    "tabHidden": "Cilne paslēpta. To varat atkal ieslēgt iestatījumos, sadaļā Par.",
+    "kindNew": "Jauns",
+    "kindImproved": "Uzlabots",
+    "open": "Atvērt",
+    "guide": "Lasīt ceļvedi",
+    "video": "Skatīt video",
+    "version": "Versija {version}",
+    "allReleaseNotes": "Visas izlaiduma piezīmes",
+    "feedback": {
+      "question": "Vai tas bija noderīgi?",
+      "up": "Jā, tas ir noderīgi",
+      "down": "Nē, nebija tā, kā gaidīju",
+      "askUp": "Kas jums patīk? (neobligāti)",
+      "askDown": "Kas nedarbojās tā, kā gaidījāt?",
+      "privacyIdentified": "Nosūtīts Torqvoice komandai ar jūsu e-pasta adresi, lai mēs varētu atbildēt.",
+      "privacyAnonymous": "Nosūtīts Torqvoice komandai bez jūsu vārda un e-pasta adreses.",
+      "skip": "Izlaist",
+      "send": "Nosūtīt",
+      "thanks": "Paldies, jūsu komentārs ir nosūtīts.",
+      "failed": "Jūsu atsauksmi nevarēja nosūtīt. Mēģiniet vēlreiz pēc brīža."
+    }
+  },
+  "pagination": {
+    "showing": "Rāda {start}–{end} no {total}",
+    "perPage": "vienā lapā",
+    "pageOf": "Lapa {page} no {pages}",
+    "first": "Pirmā lapa",
+    "previous": "Iepriekšējā lapa",
+    "next": "Nākamā lapa",
+    "last": "Pēdējā lapa"
+  },
+  "infiniteList": {
+    "count": "{shown, number} no {total, number}",
+    "countAll": "{total, plural, one {# rezultāts} other {# rezultāti}}",
+    "allShown": "Rādīti visi {total, number}",
+    "loadFailed": "Nevarēja ielādēt vairāk",
+    "retry": "Mēģināt vēlreiz"
+  },
+  "shared": {
+    "close": "Aizvērt",
+    "viewPlans": "Skatīt plānus",
+    "manageLicense": "Pārvaldīt licenci",
+    "installOwn": "Instalēt savu",
+    "install": "Instalēt",
+    "installApp": "Instalēt lietotni",
+    "installTorqvoice": "Instalēt Torqvoice",
+    "dismiss": "Aizvērt",
+    "useCamera": "Izmantot kameru",
+    "enterManually": "Ievadīt manuāli",
+    "enterBarcode": "Ievadiet svītrkodu...",
+    "scanHint": "Vērsiet kameru uz svītrkodu vai ievadiet to manuāli",
+    "submitBarcode": "Iet",
+    "camera": {
+      "tryAgain": "Mēģināt vēlreiz",
+      "denied": {
+        "title": "Piekļuve kamerai ir bloķēta",
+        "body": "Pārlūkprogrammā atļaujiet šai vietnei izmantot kameru, izmantojot kameras vai slēdzenes ikonu adreses joslā, un pēc tam nospiediet Mēģināt vēlreiz. Vai ierakstiet tālāk redzamo kodu."
+      },
+      "insecure": {
+        "title": "Kamerai nepieciešams HTTPS",
+        "body": "Pārlūkprogrammas kameru atļauj tikai drošā savienojumā, un šī lapa ir HTTP ({host}). Atveriet Torqvoice caur HTTPS, lai skenētu, vai ierakstiet tālāk redzamo kodu."
+      },
+      "notFound": {
+        "title": "Kamera nav atrasta",
+        "body": "Pievienojiet kameru un nospiediet Mēģināt vēlreiz, vai ierakstiet tālāk redzamo kodu."
+      },
+      "failed": {
+        "title": "Kameru nevarēja palaist",
+        "body": "Iespējams, to izmanto cita lietotne. Aizveriet to un nospiediet Mēģināt vēlreiz, vai ierakstiet tālāk redzamo kodu."
+      }
+    },
+    "iosInstallHint": "Pieskarieties Kopīgot > Pievienot sākuma ekrānam",
+    "installDescription": "Pievienojiet sākuma ekrānam ātrai piekļuvei",
+    "enterFullscreen": "Pilnekrāns",
+    "exitFullscreen": "Iziet no pilnekrāna"
+  },
+  "upgrade": {
+    "title": "Jauniniet, lai turpinātu",
+    "maxCustomers": "Jūsu plānā ir iekļauti līdz {limit} klientiem, un šis skaits ir sasniegts. Jauniniet, lai pievienotu, cik vajag.",
+    "maxUsers": "Jūsu plānā ir iekļauts {limit, plural, one {viens komandas dalībnieks} other {# komandas dalībnieki}}. Jauniniet, lai uzaicinātu vairāk cilvēku.",
+    "maxPlatformMail": "Jūsu plāns sūta līdz {limit} e-pastiem dienā no Torqvoice adreses, un šodienas limits ir izmantots. Jauniniet, lai sūtītu, cik vajag, vai nosūtiet pārējos rīt.",
+    "maxPlatformSms": "Jūsu plāns sūta līdz {limit} īsziņām dienā no Torqvoice numura, un šodienas limits ir izmantots. Jauniniet augstāka limita dēļ, pieslēdziet savu SMS pakalpojumu, lai sūtītu bez limita, vai nosūtiet pārējās rīt.",
+    "generic": "Šī funkcija nav iekļauta jūsu pašreizējā plānā.",
+    "featureNotIncluded": "{feature} nav iekļauts jūsu pašreizējā plānā.",
+    "notNow": "Ne tagad"
+  },
+  "broadcast": {
+    "dismiss": "Aizvērt",
+    "title": "Paziņojums visiem",
+    "description": "Tiek rādīts katras lapas augšdaļā visiem, neatkarīgi no tā, vai ir pieteikušies. Atstājiet tukšu, ja paziņojuma nav.",
+    "message": "Ziņojums",
+    "level": "Svarīgums",
+    "post": "Publicēt paziņojumu",
+    "clear": "Notīrīt paziņojumu",
+    "levelInfo": "Informācija",
+    "levelWarning": "Brīdinājums",
+    "levelCritical": "Kritisks",
+    "placeholder": "Piem., mums ir problēmas ar servera infrastruktūru, un mēs to risinām.",
+    "posted": "Paziņojums publicēts",
+    "cleared": "Paziņojums notīrīts"
+  },
+  "pdfPreview": {
+    "title": "PDF priekšskatījums",
+    "preview": "Priekšskatīt",
+    "failed": "Nevarēja izveidot PDF priekšskatījumu."
+  },
+  "sentCopy": {
+    "note": "Nosūtīts {date}. Šeit veiktās izmaiņas tiks iekļautas rēķinā, kad tas tiks nosūtīts vēlreiz.",
+    "confirmTitle": "Šis rēķins jau ir nosūtīts",
+    "confirmBody": "Klienta eksemplārā paliek tas, ar ko tas tika nosūtīts. Jūsu izmaiņas tiek saglabātas darbā un tiks iekļautas rēķinā, kad to atvērsiet un nosūtīsiet vēlreiz.",
+    "confirm": "Saglabāt nākamajai sūtīšanai",
+    "cancel": "Atcelt"
+  },
+  "videoRecorder": {
+    "title": "Ierakstīt video",
+    "starting": "Kamera tiek palaista...",
+    "denied": "Pārlūkprogrammai nav atļauts izmantot kameru vai mikrofonu. Atļaujiet to šai vietnei pārlūkprogrammas adreses joslā un mēģiniet vēlreiz.",
+    "noCamera": "Šajā datorā kamera nav atrasta.",
+    "unsupported": "Šī pārlūkprogramma nevar ierakstīt video. Augšupielādējiet failu.",
+    "camera": "Kamera",
+    "start": "Sākt ierakstīšanu",
+    "stop": "Apturēt",
+    "recording": "Ieraksta",
+    "retake": "Ierakstīt vēlreiz",
+    "use": "Izmantot šo video",
+    "limit": "Ieraksts apstājas pats pēc {minutes} minūtēm."
+  },
+  "photoCapture": {
+    "title": "Uzņemt foto",
+    "description": "Izmantojiet šī datora kameru vai tam pievienotu tīmekļa kameru.",
+    "starting": "Kamera tiek palaista...",
+    "live": "Kameras priekšskatījums",
+    "preview": "Foto, ko tikko uzņēmāt",
+    "camera": "Kamera",
+    "take": "Uzņemt foto",
+    "retake": "Uzņemt vēlreiz",
+    "use": "Izmantot šo foto",
+    "tryAgain": "Mēģināt vēlreiz",
+    "uploadInstead": "Augšupielādēt failu",
+    "denied": {
+      "title": "Piekļuve kamerai ir bloķēta",
+      "body": "Pārlūkprogrammā atļaujiet šai vietnei izmantot kameru, izmantojot kameras vai slēdzenes ikonu adreses joslā, un pēc tam nospiediet Mēģināt vēlreiz."
+    },
+    "insecure": {
+      "title": "Kamerai nepieciešams HTTPS",
+      "body": "Pārlūkprogrammas kameru atļauj tikai drošā savienojumā, un šī lapa ir HTTP ({host}). Atveriet Torqvoice caur HTTPS vai augšupielādējiet failu."
+    },
+    "notFound": {
+      "title": "Kamera nav atrasta",
+      "body": "Pievienojiet tīmekļa kameru un nospiediet Mēģināt vēlreiz, vai augšupielādējiet failu."
+    },
+    "failed": {
+      "title": "Kameru nevarēja palaist",
+      "body": "Iespējams, to izmanto cita lietotne. Aizveriet to un nospiediet Mēģināt vēlreiz."
+    }
+  },
+  "richText": {
+    "openLinkHint": "Turiet {key} un noklikšķiniet, lai atvērtu",
+    "placeholder": "Ierakstiet kaut ko...",
+    "toolbar": "Formatēšana",
+    "editor": "Teksts",
+    "bold": "Treknraksts",
+    "italic": "Kursīvs",
+    "underline": "Pasvītrojums",
+    "strikethrough": "Pārsvītrojums",
+    "bulletList": "Aizzīmju saraksts",
+    "numberedList": "Numurēts saraksts"
+  },
+  "appUpdated": {
+    "title": "Ir pieejama jauna versija",
+    "description": "Pārlādējiet lapu, lai saņemtu jaunākos atjauninājumus.",
+    "reload": "Pārlādēt"
+  },
+  "signedOut": {
+    "title": "Jūs esat izrakstīts",
+    "description": "Pieteikieties vēlreiz, lai turpinātu darbu. Vispirms nokopējiet to, ko rakstījāt.",
+    "signIn": "Pieteikties"
+  },
+  "connectionLost": {
+    "title": "Nevarēja sazināties ar Torqvoice",
+    "description": "Jūsu pēdējā izmaiņa, iespējams, nav saglabāta. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+  },
+  "sendDocument": {
+    "titleQuote": "Nosūtīt piedāvājumu",
+    "titleInvoice": "Nosūtīt rēķinu",
+    "titleInspection": "Nosūtīt apskati",
+    "description": "Klients saņems saiti, lai to skatītu un lejupielādētu.",
+    "email": "E-pasts",
+    "emailAddress": "E-pasta adrese",
+    "emailPlaceholder": "customer@example.com",
+    "attachPdf": "Pievienot arī PDF failu",
+    "sms": "SMS",
+    "smsNumber": "Tālruņa numurs SMS",
+    "whatsappNumber": "Tālruņa numurs WhatsApp",
+    "phonePlaceholder": "Tālruņa numurs",
+    "message": "Ziņojums (neobligāts, tiek pievienots e-pastam)",
+    "messagePlaceholder": "Pievienojiet personīgu ziņojumu...",
+    "copyLink": "Kopēt saiti",
+    "send": "Nosūtīt",
+    "emailSent": "E-pasts nosūtīts",
+    "failedEmail": "Neizdevās nosūtīt e-pastu",
+    "smsSent": "SMS nosūtīts",
+    "failedSms": "Neizdevās nosūtīt SMS"
+  },
+  "shareLink": {
+    "generateFailed": "Nevarēja izveidot saiti. Mēģiniet vēlreiz.",
+    "revokeFailed": "Nevarēja apstiprināt, ka saite ir atsaukta. Tā, iespējams, joprojām darbojas ikvienam, kam tā ir.",
+    "channelNotConnected": "Lai sūtītu šādā veidā, pieslēdziet {channel} sadaļā Integrācijas.",
+    "openIntegrations": "Atvērt integrācijas",
+    "channelNotInPlan": "{channel} nav iekļauts jūsu plānā.",
+    "channelTurnedOff": "{channel} sūtīšana šai darbnīcai ir izslēgta.",
+    "whatsapp": "WhatsApp",
+    "whatsappSent": "WhatsApp nosūtīts",
+    "failedWhatsapp": "Neizdevās nosūtīt WhatsApp ziņojumu",
+    "whatsappWindowClosed": "Šis klients pēdējo 24 stundu laikā jums WhatsApp nav rakstījis, un nav iestatīta apstiprināta veidne, lai sasniegtu viņu.",
+    "expiry": {
+      "never": "Nekad nebeidzas",
+      "untilPaid": "Paliek atvērts līdz apmaksai",
+      "expires": "Beidzas {date}",
+      "expired": "Beidzās {date}",
+      "change": "Mainīt",
+      "openAgain": "Atvērt vēlreiz",
+      "reopened": "Saite atkal ir atvērta",
+      "formTitle": "Saite beidzas",
+      "choice": {
+        "workshop": "Darbnīcas iestatījums",
+        "date": "Noteiktā datumā",
+        "never": "Nekad"
+      },
+      "rule": {
+        "never": "Saites nekad nebeidzas",
+        "afterSharing": "{days, plural, one {# diena} other {# dienas}} pēc nosūtīšanas",
+        "afterPayment": "{days, plural, one {# diena} other {# dienas}} pēc rēķina apmaksas"
+      },
+      "dateHint": "Saite darbojas visu šo dienu.",
+      "chooseDate": "Izvēlieties datumu",
+      "cancel": "Atcelt",
+      "save": "Saglabāt",
+      "saved": "Saites derīguma termiņš saglabāts",
+      "saveFailed": "Nevarēja saglabāt saites derīguma termiņu. Mēģiniet vēlreiz."
+    }
+  },
+  "searchableSelect": {
+    "choose": "Izvēlieties...",
+    "search": "Meklēt...",
+    "noMatch": "Nekas neatbilst"
+  },
+  "a11y": {
+    "skipToContent": "Pāriet uz saturu",
+    "mainNavigation": "Galvenā navigācija",
+    "close": "Aizvērt",
+    "breadcrumb": "Navigācijas ceļš",
+    "more": "Vairāk",
+    "toggleSidebar": "Pārslēgt sānu paneli",
+    "sidebar": "Sānu panelis",
+    "sidebarDescription": "Galvenā izvēlne.",
+    "openCalendar": "Atvērt kalendāru",
+    "dismiss": "Aizvērt",
+    "selectAll": "Atlasīt visus",
+    "selectRow": "Atlasīt {name}"
+  },
+  "confirmDialog": {
+    "title": "Vai esat drošs?",
+    "irreversible": "To nevar atsaukt.",
+    "andMore": "un vēl {count}",
+    "typeToConfirm": "Ierakstiet <b>{text}</b>, lai apstiprinātu"
+  },
+  "fieldErrors": {
+    "required": "Aizpildiet šo lauku.",
+    "email": "Ievadiet e-pasta adresi, piemēram, name@example.com.",
+    "tooShort": "Izmantojiet vismaz {limit} rakstzīmes.",
+    "tooLong": "Izmantojiet ne vairāk kā {limit} rakstzīmes.",
+    "negative": "Nevar būt negatīvs.",
+    "tooSmall": "Jābūt vismaz {limit}.",
+    "tooLarge": "Jābūt {limit} vai mazāk.",
+    "notNumber": "Ievadiet skaitli.",
+    "wholeNumber": "Ievadiet veselu skaitli.",
+    "phone": "Ievadiet tālruņa numuru: tikai cipari, atstarpes un simboli + - ( ) .",
+    "invalid": "Šī vērtība nav derīga.",
+    "notSaved": "Nav saglabāts. Pārbaudiet atzīmētos laukus.",
+    "withLabel": "{label}: {problem}",
+    "positive": "Jābūt lielākam par 0."
+  }
+}
