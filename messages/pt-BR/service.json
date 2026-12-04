@@ -411,7 +411,21 @@
     "nothingDue": "Não há nada a pagar nesta fatura.",
     "paidInFull": "Pago integralmente",
     "nothingToPay": "Ainda não há nada a pagar.",
-    "refund": "Reembolso"
+    "refund": "Reembolso",
+    "acceptLess": {
+      "link": "Aceitar menos",
+      "intro": "Quite esta fatura por menos que o total. A diferença sai como desconto e o imposto é recalculado.",
+      "amount": "Valor aceito",
+      "alreadyPaid": "Já pago: {amount}",
+      "preview": "{discount} sai da fatura e {payment} é registrado como pagamento.",
+      "confirm": "Aceitar {amount}",
+      "done": "Fatura quitada por {amount}",
+      "failed": "Não foi possível quitar a fatura por menos",
+      "notLess": "O total da fatura é {amount}. Aceitar menos exige um valor menor.",
+      "belowPaid": "{amount} já foi pago. O valor aceito não pode ser menor.",
+      "unreachable": "Por causa do arredondamento do imposto, o total não pode ser exatamente {amount}. Os valores possíveis mais próximos são {below} e {above}.",
+      "unsaved": "A ordem de serviço tem alterações que não puderam ser salvas. Salve-a primeiro e depois aceite menos."
+    }
   },
   "attachments": {
     "deleteTitle": "Deletar Anexo",

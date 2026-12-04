@@ -651,6 +651,8 @@ export function ModernDetails(props: ModernDetailsProps) {
                       openFormSignal={props.paymentSignal}
                       extraAction={props.payCode}
                       cancelled={isCancelled(formState.status)}
+                      // Accept less changes the discount, which a locked invoice freezes.
+                      onAcceptLess={locked ? undefined : actions.handleAcceptLess}
                     />
                   </div>
                 </AppCard>

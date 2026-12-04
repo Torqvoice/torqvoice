@@ -411,7 +411,21 @@
     "nothingDue": "Auf dieser Rechnung ist nichts mehr offen.",
     "paidInFull": "Vollständig bezahlt",
     "nothingToPay": "Noch nichts zu bezahlen.",
-    "refund": "Erstattung"
+    "refund": "Erstattung",
+    "acceptLess": {
+      "link": "Weniger akzeptieren",
+      "intro": "Diese Rechnung für weniger als den Gesamtbetrag begleichen. Die Differenz wird als Rabatt abgezogen und die Steuer neu berechnet.",
+      "amount": "Akzeptierter Betrag",
+      "alreadyPaid": "Bereits bezahlt: {amount}",
+      "preview": "{discount} wird von der Rechnung abgezogen und {payment} als Zahlung erfasst.",
+      "confirm": "{amount} akzeptieren",
+      "done": "Rechnung mit {amount} beglichen",
+      "failed": "Rechnung konnte nicht für weniger beglichen werden",
+      "notLess": "Der Rechnungsbetrag ist {amount}. Weniger akzeptieren braucht einen niedrigeren Betrag.",
+      "belowPaid": "{amount} wurde bereits bezahlt. Der akzeptierte Betrag kann nicht niedriger sein.",
+      "unreachable": "Wegen der Steuerrundung kann der Gesamtbetrag nicht genau {amount} ergeben. Die nächstmöglichen Beträge sind {below} und {above}.",
+      "unsaved": "Der Auftrag hat Änderungen, die nicht gespeichert werden konnten. Speichern Sie ihn zuerst und akzeptieren Sie dann weniger."
+    }
   },
   "attachments": {
     "deleteTitle": "Anlage löschen",

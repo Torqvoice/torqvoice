@@ -411,7 +411,21 @@
     "nothingDue": "Na tej fakturze nie ma nic do zapłaty.",
     "paidInFull": "Zapłacono w całości",
     "nothingToPay": "Na razie nie ma nic do zapłaty.",
-    "refund": "Zwrot"
+    "refund": "Zwrot",
+    "acceptLess": {
+      "link": "Przyjmij mniej",
+      "intro": "Rozlicz tę fakturę na kwotę niższą niż jej suma. Różnica zostanie odjęta jako rabat, a podatek przeliczony ponownie.",
+      "amount": "Przyjęta kwota",
+      "alreadyPaid": "Już zapłacono: {amount}",
+      "preview": "{discount} zostanie odjęte od faktury, a {payment} zapisane jako płatność.",
+      "confirm": "Przyjmij {amount}",
+      "done": "Faktura rozliczona na {amount}",
+      "failed": "Nie udało się rozliczyć faktury na niższą kwotę",
+      "notLess": "Suma faktury to {amount}. Przyjmij mniej wymaga niższej kwoty.",
+      "belowPaid": "Zapłacono już {amount}. Przyjęta kwota nie może być niższa.",
+      "unreachable": "Z powodu zaokrąglenia podatku suma nie może wynosić dokładnie {amount}. Najbliższe możliwe kwoty to {below} i {above}.",
+      "unsaved": "Zlecenie ma zmiany, których nie udało się zapisać. Najpierw je zapisz, a potem przyjmij mniej."
+    }
   },
   "attachments": {
     "deleteTitle": "Usuń Załącznik",

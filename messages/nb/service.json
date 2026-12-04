@@ -411,7 +411,21 @@
     "nothingDue": "Det er ingenting utestående på denne fakturaen.",
     "paidInFull": "Fullt betalt",
     "nothingToPay": "Ingenting å betale ennå.",
-    "refund": "Refusjon"
+    "refund": "Refusjon",
+    "acceptLess": {
+      "link": "Godta mindre",
+      "intro": "Gjør opp fakturaen for mindre enn totalen. Differansen trekkes fra som rabatt, og avgiften beregnes på nytt.",
+      "amount": "Godtatt beløp",
+      "alreadyPaid": "Allerede betalt: {amount}",
+      "preview": "{discount} trekkes fra fakturaen og {payment} registreres som betaling.",
+      "confirm": "Godta {amount}",
+      "done": "Fakturaen er gjort opp med {amount}",
+      "failed": "Kunne ikke gjøre opp fakturaen for mindre",
+      "notLess": "Fakturatotalen er {amount}. Godta mindre krever et lavere beløp.",
+      "belowPaid": "{amount} er allerede betalt. Godtatt beløp kan ikke være lavere enn det.",
+      "unreachable": "På grunn av avrunding av avgift kan totalen ikke bli nøyaktig {amount}. De nærmeste beløpene som går er {below} og {above}.",
+      "unsaved": "Arbeidsordren har endringer som ikke kunne lagres. Lagre den først, og godta deretter mindre."
+    }
   },
   "attachments": {
     "deleteTitle": "Slett vedlegg",

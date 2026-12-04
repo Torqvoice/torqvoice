@@ -411,7 +411,21 @@
     "nothingDue": "Non c’è nulla da pagare su questa fattura.",
     "paidInFull": "Pagato per intero",
     "nothingToPay": "Ancora niente da pagare.",
-    "refund": "Rimborso"
+    "refund": "Rimborso",
+    "acceptLess": {
+      "link": "Accetta meno",
+      "intro": "Salda questa fattura per meno del totale. La differenza viene detratta come sconto e l'imposta viene ricalcolata.",
+      "amount": "Importo accettato",
+      "alreadyPaid": "Già pagato: {amount}",
+      "preview": "{discount} viene detratto dalla fattura e {payment} viene registrato come pagamento.",
+      "confirm": "Accetta {amount}",
+      "done": "Fattura saldata a {amount}",
+      "failed": "Impossibile saldare la fattura per meno",
+      "notLess": "Il totale della fattura è {amount}. Accetta meno richiede un importo inferiore.",
+      "belowPaid": "Sono già stati pagati {amount}. L'importo accettato non può essere inferiore.",
+      "unreachable": "Per l'arrotondamento dell'imposta, il totale non può essere esattamente {amount}. Gli importi possibili più vicini sono {below} e {above}.",
+      "unsaved": "L'ordine di lavoro ha modifiche che non è stato possibile salvare. Salvalo prima, poi accetta meno."
+    }
   },
   "attachments": {
     "deleteTitle": "Elimina Allegato",
