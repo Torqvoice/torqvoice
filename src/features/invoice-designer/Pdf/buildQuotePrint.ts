@@ -413,6 +413,8 @@ export function quoteDocumentData(
       number: quoteNum,
       date: createdDate,
       due: validDate ?? undefined,
+      // For the title strip's Plate cell, which a design can switch on.
+      plate: data.vehicle?.licensePlate || undefined,
     },
     items,
     parts,
