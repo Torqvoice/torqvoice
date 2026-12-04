@@ -67,6 +67,8 @@ describe('LocaleMenuSearch', () => {
     expect(names()).toEqual(['Deutsch'])
     search('nb')
     expect(names()).toEqual(['Norsk Bokmål'])
+    search('latvian')
+    expect(names()).toEqual(['Latviešu'])
   })
 
   it('says so when nothing matches', () => {
