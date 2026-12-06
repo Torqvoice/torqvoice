@@ -50,6 +50,7 @@ vi.mock('@/lib/db', () => ({
 }))
 
 import { db } from '@/lib/db'
+import { getAuthContext } from '@/lib/get-auth-context'
 import { loadConnection, writeLog } from '@/features/integrations/Lib/connections'
 import { getIntegrationRemoteOptions } from '@/features/integrations/Actions/integrationActions'
 import { GET as start } from '@/app/api/integrations/[connector]/oauth/start/route'
@@ -102,6 +103,33 @@ describe('reconnecting an OAuth connector', () => {
     const saved = JSON.parse(String(upsert.mock.calls[0][0].update.credentials))
     expect(saved).toMatchObject({ accessToken: 'live-access', refreshToken: 'live-refresh' })
     expect(upsert.mock.calls[0][0].update.status).toBe('active')
+  })
+})
+
+describe('activating from a vendor marketplace', () => {
+  it('starts the sign-in when the vendor opens the return address with nothing on it', async () => {
+    const res = await callback(
+      new NextRequest('https://app.example.com/api/integrations/xero/oauth/callback'),
+      params
+    )
+
+    expect(res.headers.get('location')).toBe(
+      'https://app.example.com/api/integrations/xero/oauth/start'
+    )
+    expect(findUnique).not.toHaveBeenCalled()
+  })
+
+  it('sends someone not signed in to sign in, then to the connector', async () => {
+    vi.mocked(getAuthContext).mockResolvedValueOnce(null)
+
+    const res = await start(
+      new NextRequest('https://app.example.com/api/integrations/xero/oauth/start'),
+      params
+    )
+
+    expect(res.headers.get('location')).toBe(
+      'https://app.example.com/auth/sign-in?redirect=%2Fsettings%2Fintegrations%2Fxero'
+    )
   })
 })
 
