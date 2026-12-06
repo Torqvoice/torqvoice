@@ -34,6 +34,11 @@ export async function GET(
   const params = request.nextUrl.searchParams
   const state = params.get('state')
   const code = params.get('code')
+  // A vendor with a marketplace, such as Tripletex, opens this same address
+  // with nothing on it when the customer clicks Activate there: the sign-in
+  // starts from here, as if Connect had been clicked in settings.
+  if (!state && !code && !params.get('error'))
+    return NextResponse.redirect(`${appUrl()}/api/integrations/${connector}/oauth/start`)
   if (params.get('error'))
     return fail(params.get('error') === 'access_denied' ? 'denied' : 'vendor')
   if (!state || !code) return fail('invalid')

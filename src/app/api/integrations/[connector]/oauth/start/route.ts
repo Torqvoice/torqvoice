@@ -31,7 +31,12 @@ export async function GET(
 
   if (isDemoMode) return fail('demo')
   const ctx = await getAuthContext()
-  if (!ctx) return NextResponse.redirect(`${appUrl()}/auth/sign-in`)
+  // Someone arriving from a vendor's marketplace may not be signed in yet;
+  // they land on the connector's settings, where Connect is one click.
+  if (!ctx)
+    return NextResponse.redirect(
+      `${appUrl()}/auth/sign-in?redirect=${encodeURIComponent(`/settings/integrations/${connector}`)}`
+    )
   if (!ctx.isAdmin) return fail('forbidden')
 
   const manifest = getManifest(connector)

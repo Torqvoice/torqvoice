@@ -472,8 +472,10 @@ describe('payments', () => {
   })
 
   it('waits while the invoice is a draft in Zoho, and goes once it is sent', async () => {
-    loadInvoice.mockResolvedValue({ ...invoice, payments: [cashPayment] })
-    loadPayment.mockResolvedValue(cashPayment)
+    // Taken today: a payment older than the 30-day draft wait is given up on.
+    const recent = { ...cashPayment, date: new Date() }
+    loadInvoice.mockResolvedValue({ ...invoice, payments: [recent] })
+    loadPayment.mockResolvedValue(recent)
     const remote: Remote = { status: 'draft', total: 1250, balance: 1250 }
     const { ctx, calls } = makeCtx({
       settings: { attachPdf: false, invoiceStatus: 'draft' },
