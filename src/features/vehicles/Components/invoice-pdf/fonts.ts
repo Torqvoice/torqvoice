@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { Font } from '@react-pdf/renderer'
+import { ARABIC_PDF_FAMILY, ARABIC_PDF_FILES } from './scriptFallback'
 
 const fontsDir = path.join(process.cwd(), 'src/assets/fonts')
 
@@ -20,6 +21,8 @@ const FAMILIES = [
   { family: 'Lato', regular: 'Lato-Regular.ttf', bold: 'Lato-Bold.ttf' },
   { family: 'Montserrat', regular: 'Montserrat-Regular.ttf', bold: 'Montserrat-Bold.ttf' },
   { family: 'PT Sans', regular: 'PTSans-Regular.ttf', bold: 'PTSans-Bold.ttf' },
+  // Not offered in the designer: the face Arabic letters fall back to (scriptFallback.ts).
+  { family: ARABIC_PDF_FAMILY, ...ARABIC_PDF_FILES },
 ]
 
 for (const { family, regular, bold } of FAMILIES) {

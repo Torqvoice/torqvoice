@@ -1,0 +1,76 @@
+{
+  "searchPlaceholder": "ابحث في حزم العمالة...",
+  "addPackage": "إضافة قالب عمالة",
+  "table": {
+    "name": "الاسم",
+    "description": "الوصف",
+    "itemCount": "البنود",
+    "type": "النوع",
+    "hoursCount": "{hours, plural, one {# ساعة} other {# ساعات}}",
+    "unitsCount": "{units, plural, one {# وحدة} other {# وحدات}}"
+  },
+  "empty": {
+    "noMatch": "لا توجد حزم تطابق بحثك.",
+    "noPresets": "لا توجد حزم عمالة بعد. انقر على \"إضافة قالب عمالة\" لإنشاء واحدة."
+  },
+  "actions": {
+    "edit": "تعديل",
+    "delete": "حذف",
+    "openMenu": "فتح القائمة"
+  },
+  "deletePreset": {
+    "title": "حذف حزمة العمالة",
+    "description": "سيتم حذف \"{name}\" وجميع بنوده نهائياً. لا يمكن التراجع عن ذلك.",
+    "confirm": "حذف"
+  },
+  "form": {
+    "singleItem": "بند واحد",
+    "package": "حزمة",
+    "addPackage": "إضافة قالب عمالة",
+    "editPackage": "تعديل قالب العمالة",
+    "singleNameLabel": "الاسم",
+    "singleNamePlaceholder": "مثال: تغيير الزيت",
+    "nameLabel": "اسم الحزمة",
+    "namePlaceholder": "مثال: حزمة تغيير الزيت",
+    "descriptionLabel": "الوصف",
+    "descriptionPlaceholder": "وصف اختياري...",
+    "itemsTitle": "بنود العمالة",
+    "itemDescription": "الوصف",
+    "itemHours": "الساعات",
+    "itemQty": "الكمية",
+    "itemQtyOrHours": "الوحدة / الساعات",
+    "itemRate": "السعر",
+    "itemDescriptionPlaceholder": "الوصف *",
+    "addItem": "إضافة بند",
+    "cancel": "إلغاء",
+    "create": "إنشاء القالب",
+    "saveChanges": "حفظ التغييرات",
+    "hourlyTag": "س",
+    "serviceTag": "خدمة",
+    "partsTitle": "قطع الغيار",
+    "addPart": "إضافة قطعة",
+    "partName": "اسم القطعة",
+    "partNumber": "رقم القطعة",
+    "partQty": "الكمية",
+    "partPrice": "سعر الوحدة",
+    "importFromInventory": "استيراد من المخزون",
+    "searchInventory": "ابحث في المخزون...",
+    "noPartsFound": "لم يتم العثور على قطع"
+  },
+  "picker": {
+    "title": "اختر حزمة عمالة",
+    "search": "ابحث في الحزم...",
+    "noPackages": "لم يتم العثور على حزم عمالة.",
+    "items": "{count, plural, one {# بند} other {# بنود}}",
+    "totalHours": "{hours} س إجمالاً",
+    "totalUnits": "{units, plural, one {# وحدة} other {# وحدات}}",
+    "totalParts": "{count, plural, one {# قطعة} other {# قطع}}"
+  },
+  "errors": {
+    "error": "خطأ",
+    "saveFailed": "تعذر حفظ حزمة العمالة",
+    "deleteFailed": "تعذر حذف حزمة العمالة",
+    "loadFailed": "تعذر تحميل حزمة العمالة",
+    "itemNameMissing": "أعطِ هذا البند اسماً."
+  }
+}

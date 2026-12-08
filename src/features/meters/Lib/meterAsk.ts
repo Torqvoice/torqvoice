@@ -18,6 +18,7 @@ const DISTANCE_UNITS = new Set([
   'kilometer',
   'kilometers',
   'км',
+  'كم',
   'mi',
   'mile',
   'miles',
@@ -30,7 +31,7 @@ const DISTANCE_UNITS = new Set([
 /**
  * Hours units as workshops write them, lower case, without a trailing dot:
  * English, and the short forms the app's own languages use for engine hours
- * (Std., t, u, sa, val., godz., ч) with their long forms.
+ * (Std., t, u, sa, val., godz., ч, ساعة) with their long forms.
  */
 const HOURS_UNITS = new Set([
   'h',
@@ -55,6 +56,8 @@ const HOURS_UNITS = new Set([
   'час',
   'часы',
   'часов',
+  'ساعة',
+  'ساعات',
   'heures',
   'horas',
   'ore',

@@ -90,7 +90,8 @@
     "signOut": "Sair",
     "homeLink": "{name}, início",
     "account": "Sua conta, {name}",
-    "signedInAs": "Conectado como"
+    "signedInAs": "Conectado como",
+    "language": "Idioma"
   },
   "hoursLine": {
     "openUntil": "Aberto até {time}",

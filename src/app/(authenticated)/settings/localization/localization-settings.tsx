@@ -104,6 +104,9 @@ const TIMEZONE_OPTIONS = [
   'Africa/Lagos',
 ]
 
+/** The select's value for printing documents in one language. */
+const NO_SECOND_LOCALE = 'none'
+
 export function LocalizationSettings({ settings }: { settings: Record<string, string> }) {
   const router = useRouter()
   const t = useTranslations('settings')
@@ -136,6 +139,9 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
 
   const [forceCustomerLocale, setForceCustomerLocale] = useState(
     settings[SETTING_KEYS.FORCE_CUSTOMER_LOCALE] === 'true'
+  )
+  const [documentSecondLocale, setDocumentSecondLocale] = useState(
+    settings[SETTING_KEYS.DOCUMENT_SECOND_LOCALE] || ''
   )
 
   // Default country code (E.164 prefix like "+47") used when normalizing
@@ -210,6 +216,13 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
     router.refresh()
   }
 
+  const handleDocumentSecondLocaleChange = async (value: string) => {
+    const next = value === NO_SECOND_LOCALE ? '' : value
+    setDocumentSecondLocale(next)
+    await setSetting(SETTING_KEYS.DOCUMENT_SECOND_LOCALE, next)
+    router.refresh()
+  }
+
   return (
     <div className="space-y-6">
       <ReadOnlyBanner />
@@ -247,6 +260,31 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
             </p>
           </div>
           <Switch checked={forceCustomerLocale} onCheckedChange={handleForceCustomerLocaleChange} />
+        </div>
+
+        <Separator />
+
+        <div id="localization-document-second-locale" className="space-y-2">
+          <Label>{t('localization.documentSecondLocale')}</Label>
+          <p className="text-xs text-muted-foreground">
+            {t('localization.documentSecondLocaleHint')}
+          </p>
+          <SearchableSelect
+            value={documentSecondLocale || NO_SECOND_LOCALE}
+            onValueChange={handleDocumentSecondLocaleChange}
+            className="w-64"
+            aria-label={t('localization.documentSecondLocale')}
+            options={[
+              { value: NO_SECOND_LOCALE, label: t('localization.documentSecondLocaleNone') },
+              ...locales
+                .filter((loc) => loc !== workshopLocale)
+                .map((loc) => ({
+                  value: loc,
+                  label: localeNames[loc],
+                  keywords: localeSearchWords(loc, currentLocale),
+                })),
+            ]}
+          />
         </div>
 
         <Separator />

@@ -130,23 +130,32 @@ describe('typefaces', () => {
     const { getFontRegular, getFontBold } = await import(
       '@/features/vehicles/Components/invoice-pdf/styles'
     )
-    const families = ['Helvetica', 'Times-Roman', 'Courier'].map(getFontRegular)
+    const families = ['Helvetica', 'Times-Roman', 'Courier'].map((name) => getFontRegular(name)[0])
     expect(new Set(families).size).toBe(3)
-    expect(getFontBold('Times-Roman')).toBe(`${getFontRegular('Times-Roman')}-Bold`)
+    expect(getFontBold('Times-Roman')[0]).toBe(`${getFontRegular('Times-Roman')[0]}-Bold`)
     // An unknown name still has to render, so it falls back rather than throwing.
-    expect(getFontRegular('Something Else')).toBe('Roboto')
+    expect(getFontRegular('Something Else')[0]).toBe('Roboto')
+    // Arabic letters, which none of the families has, fall back to one that does.
+    expect(getFontRegular('Helvetica')).toEqual(['Roboto', 'IBM Plex Sans Arabic'])
+    expect(getFontBold('Helvetica')).toEqual(['Roboto-Bold', 'IBM Plex Sans Arabic-Bold'])
   })
 
   it('sets a section in its own typeface without touching the sheet', () => {
     const styled = withSectionStyle(base(), { fontFamily: 'Times-Roman' })
-    expect(read(styled, 'infoText', 'fontFamily')).toBe('Noto Serif')
-    expect(read(styled, 'sectionTitle', 'fontFamily')).toBe('Noto Serif-Bold')
-    expect(read(styled, 'page', 'fontFamily')).toBe(read(base(), 'page', 'fontFamily'))
+    expect(read(styled, 'infoText', 'fontFamily')).toEqual(['Noto Serif', 'IBM Plex Sans Arabic'])
+    expect(read(styled, 'sectionTitle', 'fontFamily')).toEqual([
+      'Noto Serif-Bold',
+      'IBM Plex Sans Arabic-Bold',
+    ])
+    expect(read(styled, 'page', 'fontFamily')).toEqual(read(base(), 'page', 'fontFamily'))
   })
 
   it('sets the whole sheet, page included', () => {
     const styled = withDocumentStyle(base(), { fontFamily: 'Courier' })
-    expect(read(styled, 'page', 'fontFamily')).toBe('Noto Sans Mono')
-    expect(read(styled, 'tableCell', 'fontFamily')).toBe('Noto Sans Mono')
+    expect(read(styled, 'page', 'fontFamily')).toEqual(['Noto Sans Mono', 'IBM Plex Sans Arabic'])
+    expect(read(styled, 'tableCell', 'fontFamily')).toEqual([
+      'Noto Sans Mono',
+      'IBM Plex Sans Arabic',
+    ])
   })
 })

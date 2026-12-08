@@ -11,7 +11,11 @@
    The fallback faces are the ones next/font generated: a local Arial resized
    to each face's metrics, so text does not jump when the face arrives.
    Atkinson had none, its metrics not being in Next's table, so it names a
-   system face instead. */
+   system face instead.
+
+   IBM Plex Sans Arabic follows each text face. None of them has Arabic letters,
+   so Arabic text takes this face, and its unicode-range keeps the file from
+   loading on a page with no Arabic on it. */
 
 @font-face {
   font-family: "Geist Fallback";
@@ -81,17 +85,18 @@
 /* Geist is declared under *-base: globals.css points --font-geist-sans at it,
    or at another face when a font set is chosen (see src/lib/font-sets.ts). */
 :root {
-  --font-geist-sans-base: "Geist Variable", "Geist Fallback";
+  --font-geist-sans-base: "Geist Variable", "IBM Plex Sans Arabic", "Geist Fallback";
   --font-geist-mono-base: "Geist Mono Variable", "Geist Mono Fallback";
   /* The "workshop" set. */
-  --font-plex-sans: "IBM Plex Sans Variable", "IBM Plex Sans Fallback";
+  --font-plex-sans: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", "IBM Plex Sans Fallback";
   --font-plex-mono: "IBM Plex Mono", "IBM Plex Mono Fallback";
   --font-barlow-condensed: "Barlow Condensed", "Barlow Condensed Fallback";
   /* The "precise" set. */
-  --font-inter: "Inter Variable", "Inter Fallback";
+  --font-inter: "Inter Variable", "IBM Plex Sans Arabic", "Inter Fallback";
   --font-inter-tight: "Inter Tight Variable", "Inter Tight Fallback";
   --font-jetbrains-mono: "JetBrains Mono Variable", "JetBrains Mono Fallback";
   /* The "legible" set. Latin only: the family has no Cyrillic. */
-  --font-atkinson: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-atkinson:
+    "Atkinson Hyperlegible Next Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-atkinson-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
 }

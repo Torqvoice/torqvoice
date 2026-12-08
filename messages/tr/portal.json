@@ -90,7 +90,8 @@
     "signOut": "Çıkış yap",
     "homeLink": "{name}, ana sayfa",
     "account": "Hesabınız, {name}",
-    "signedInAs": "Giriş yapan"
+    "signedInAs": "Giriş yapan",
+    "language": "Dil"
   },
   "hoursLine": {
     "openUntil": "{time} saatine kadar açık",

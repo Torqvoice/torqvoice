@@ -7,6 +7,7 @@ import {
   resolveCustomerLocale,
 } from './locale-from-request'
 import { resolvePortalOrg } from '@/lib/portal-slug'
+import { savedUserLocale } from './user-locale'
 import { requestPathname } from '@/lib/request-path'
 
 export default getRequestConfig(async () => {
@@ -26,9 +27,14 @@ export default getRequestConfig(async () => {
     const orgId = org?.id ?? customerOrgParam
     locale = await resolveCustomerLocale(orgId, acceptLanguage)
   } else {
+    // The language saved on the signed-in person's account first, so two
+    // people sharing a computer each read their own; then this browser's.
     const cookieStore = await cookies()
     const cookieLocale = cookieStore.get('locale')?.value
-    if (locales.includes(cookieLocale as Locale)) {
+    const accountLocale = await savedUserLocale()
+    if (accountLocale) {
+      locale = accountLocale
+    } else if (locales.includes(cookieLocale as Locale)) {
       locale = cookieLocale as Locale
     } else {
       locale = getBestLocaleFromHeader(acceptLanguage) ?? defaultLocale

@@ -1,0 +1,97 @@
+{
+  "page": {
+    "error": "تعذّر تحميل أوامر العمل"
+  },
+  "list": {
+    "searchPlaceholder": "ابحث في أوامر العمل...",
+    "newWorkOrder": "أمر عمل جديد",
+    "selectVehicle": "اختر المركبة",
+    "empty": "لا توجد أوامر عمل.",
+    "statusUpdated": "تم تحديث الحالة",
+    "statusTabs": {
+      "all": "الكل",
+      "active": "نشط",
+      "pending": "قيد الانتظار",
+      "inProgress": "قيد التنفيذ",
+      "waitingParts": "بانتظار قطع الغيار",
+      "completed": "مكتمل"
+    },
+    "statusActions": {
+      "startWork": "بدء العمل",
+      "waitingParts": "بانتظار قطع الغيار",
+      "complete": "إكمال",
+      "resumeWork": "استئناف العمل",
+      "reopen": "إعادة فتح"
+    },
+    "table": {
+      "invoice": "رقم الفاتورة",
+      "vehicle": "المركبة",
+      "customer": "العميل",
+      "title": "العنوان",
+      "status": "الحالة",
+      "tech": "الفني",
+      "date": "التاريخ",
+      "total": "الإجمالي",
+      "promised": "موعد الوعد",
+      "updated": "آخر تحديث",
+      "promisedOverdue": "الموعد المحدد {date}، متأخر"
+    },
+    "emailSubject": "تحديث حالة المركبة: {status}",
+    "changeStatus": "تغيير الحالة",
+    "contextMenu": {
+      "open": "فتح أمر العمل",
+      "openVehicle": "فتح المركبة",
+      "openCustomer": "فتح العميل"
+    },
+    "dueToday": "مستحق اليوم",
+    "columns": {
+      "label": "الأعمدة"
+    }
+  },
+  "vehiclePicker": {
+    "title": "اختر المركبة لأمر العمل",
+    "titleMarine": "اختر القارب لأمر العمل",
+    "searchPlaceholder": "ابحث عن المركبات...",
+    "searchPlaceholderMarine": "ابحث عن القوارب...",
+    "empty": "لا توجد مركبات.",
+    "emptyMarine": "لا توجد قوارب.",
+    "emptySearch": "لا توجد مركبات تطابق بحثك.",
+    "emptySearchMarine": "لا توجد قوارب تطابق بحثك.",
+    "addNewVehicle": "إضافة مركبة جديدة",
+    "addNewVehicleMarine": "إضافة قارب جديد",
+    "noPlate": "بدون لوحة",
+    "noPlateMarine": "بدون رقم تسجيل",
+    "customer": "العميل",
+    "selectCustomer": "اختر عميلاً (اختياري)",
+    "createNewCustomer": "إنشاء عميل جديد",
+    "newCustomer": "عميل جديد",
+    "customerName": "الاسم *",
+    "customerNamePlaceholder": "اسم العميل",
+    "phone": "الهاتف",
+    "phonePlaceholder": "رقم الهاتف",
+    "creating": "جارٍ الإنشاء...",
+    "customerNameRequired": "اسم العميل مطلوب",
+    "failedCreateCustomer": "تعذّر إنشاء العميل",
+    "somethingWentWrong": "حدث خطأ ما",
+    "partsSale": "بيع قطع غيار فقط",
+    "partsSaleDescription": "أنشئ فاتورة بدون مركبة، لمبيعات قطع الغيار المباشرة.",
+    "partsSaleDescriptionMarine": "أنشئ فاتورة بدون قارب، لمبيعات قطع الغيار المباشرة.",
+    "createSale": "إنشاء عملية بيع",
+    "none": "لا شيء"
+  },
+  "notify": {
+    "title": "إشعار {name}",
+    "description": "أرسل إشعاراً إلى العميل بشأن هذا التحديث.",
+    "sms": "رسالة نصية",
+    "email": "البريد الإلكتروني",
+    "noPhone": "(لا يوجد هاتف مسجل)",
+    "noEmail": "(لا يوجد بريد إلكتروني مسجل)",
+    "notAvailable": "(غير متاح)",
+    "skip": "تخطي",
+    "send": "إرسال",
+    "smsSent": "تم إرسال الرسالة النصية",
+    "emailSent": "تم إرسال البريد الإلكتروني",
+    "failedSms": "تعذّر إرسال الرسالة النصية",
+    "failedEmail": "تعذّر إرسال البريد الإلكتروني"
+  }
+}

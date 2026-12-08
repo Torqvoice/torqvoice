@@ -14,11 +14,15 @@ export const locales = [
   'ru',
   'lt',
   'lv',
+  'ar',
 ] as const
 
 export type Locale = (typeof locales)[number]
 
 export const defaultLocale: Locale = 'en'
+
+/** The cookie holding the language a customer picked in the portal. */
+export const CUSTOMER_LOCALE_COOKIE = 'customer-locale'
 
 export const localeNames: Record<Locale, string> = {
   en: 'English',
@@ -36,6 +40,7 @@ export const localeNames: Record<Locale, string> = {
   ru: 'Русский',
   lt: 'Lietuvių',
   lv: 'Latviešu',
+  ar: 'العربية',
 }
 
 /**
@@ -56,4 +61,11 @@ export function localeSearchWords(locale: Locale, viewerLocale?: string): string
     }
   }
   return [...words].join(' ')
+}
+
+/** Languages written right to left. Screens and documents in these are mirrored. */
+export const rtlLocales: ReadonlySet<string> = new Set(['ar'])
+
+export function isRtlLocale(locale: string | null | undefined): boolean {
+  return !!locale && rtlLocales.has(locale.split('-')[0])
 }

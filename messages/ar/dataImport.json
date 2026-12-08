@@ -1,0 +1,249 @@
+{
+  "title": "استيراد {entity}",
+  "cancel": "إلغاء",
+  "done": "تم",
+  "entities": {
+    "customers": "العملاء",
+    "vehicles": "المركبات",
+    "services": "سجل الخدمات"
+  },
+  "entityHints": {
+    "customers": "الأسماء وبيانات الاتصال والعناوين. صف واحد لكل عميل.",
+    "vehicles": "الشركة المصنعة والطراز وسنة الصنع ولوحة الترخيص ورقم VIN. يربط عمود المالك المركبة بالعميل أو ينشئه.",
+    "services": "الأعمال والفواتير السابقة. صف واحد لكل عمل، مع المركبة التي يتبع لها."
+  },
+  "groups": {
+    "customer": "العميل",
+    "vehicle": "المركبة",
+    "service": "الخدمة"
+  },
+  "steps": {
+    "upload": "اختر ما تريد استيراده وارفع الملف من نظامك الحالي.",
+    "mapping": "تحقّق من أن كل عمود يصبح الحقل الصحيح. لم يُكتب أي شيء بعد.",
+    "preview": "تجربة بدون كتابة: هذا بالضبط ما سيفعله الاستيراد. راجعه، ثم استورد.",
+    "importing": "جارٍ كتابة الصفوف. أبقِ هذه النافذة مفتوحة.",
+    "result": "انتهى الاستيراد."
+  },
+  "upload": {
+    "drop": "اسحب الملف وأفلته هنا",
+    "formats": "CSV أو Excel (‎.xlsx) أو vCard (‎.vcf)، حتى 25 ميغابايت و50,000 صف",
+    "browse": "تصفح الملفات",
+    "reading": "جارٍ قراءة الملف...",
+    "templateHint": "ليس لديك ملف تصدير بعد؟ املأ نموذجًا وارفعه.",
+    "templateXlsx": "نموذج Excel",
+    "templateCsv": "نموذج CSV",
+    "sourcesHint": "يعمل مع ملفات التصدير من أي نظام ورشة، أو أداة محاسبة، أو جهات اتصال Google، أو Outlook، أو جدول بيانات. تُتعرّف أسماء الأعمدة بلغات كثيرة؛ وتؤكد الربط قبل كتابة أي شيء."
+  },
+  "mapping": {
+    "rows": "{count, plural, one {# صف} other {# صفًا}}",
+    "colColumn": "العمود في ملفك",
+    "colSample": "قيم نموذجية",
+    "colField": "يصبح",
+    "ignore": "تجاهل هذا العمود",
+    "source": {
+      "preset": "تنسيق معروف",
+      "header": "تمت المطابقة حسب العنوان",
+      "values": "مُخمَّن من القيم"
+    },
+    "suggestWithAi": "اقتراح بالذكاء الاصطناعي",
+    "aiApplied": "تم ربط {count, plural, one {# عمود} other {# أعمدة}} بالذكاء الاصطناعي. تحقّق منها قبل المتابعة.",
+    "chooseAnother": "اختر ملفًا آخر",
+    "missingRequired": "ما زال مطلوبًا: {fields}",
+    "dryRunHint": "تجربة بدون كتابة تفحص كل صف مقابل بياناتك الحالية دون كتابة أي شيء.",
+    "runDryRun": "تشغيل التجربة",
+    "usedBy": "مستخدم من العمود {column}",
+    "searchFields": "البحث في الحقول...",
+    "fieldFor": "الحقل الخاص بالعمود {column}",
+    "noJobText": "لا يوجد عمود مرتبط بعنوان الخدمة أو وصفها أو ملاحظاتها، لذلك سيحصل كل عمل على اسم مؤقت. اربط العمود الذي يوضح ما تم إنجازه، إن وُجد في الملف."
+  },
+  "options": {
+    "dateFormat": "تنسيق التاريخ",
+    "dateAuto": "الكشف تلقائيًا",
+    "dateDMY": "يوم / شهر / سنة",
+    "dateMDY": "شهر / يوم / سنة",
+    "dateYMD": "سنة / شهر / يوم",
+    "decimal": "الفاصل العشري",
+    "decimalAuto": "الكشف تلقائيًا",
+    "decimalDot": "نقطة (1,234.56)",
+    "decimalComma": "فاصلة (1.234,56)",
+    "countryCode": "رمز الدولة لأرقام الهاتف",
+    "duplicates": "عندما يطابق صف سجلًا موجودًا",
+    "duplicatesUpdate": "تحديث السجل الموجود",
+    "duplicatesSkip": "تخطي الصف",
+    "duplicatesCreate": "إنشاء سجل جديد على أي حال",
+    "dateReadsAs": "تُقرأ \"{value}\" على أنها {date}",
+    "dateUnreadable": "لا يمكن قراءة \"{value}\" كتاريخ"
+  },
+  "summary": {
+    "create": "سيتم إنشاؤه",
+    "update": "سيتم تحديثه",
+    "skip": "سيتم تخطيه",
+    "error": "لا يمكن استيراده",
+    "warnings": "مع تحذيرات",
+    "customersToCreate": "{count, plural, one {# عميل جديد} other {# عملاء جدد}}",
+    "customersToUpdate": "{count, plural, one {تم تحديث # عميل} other {تم تحديث # عميلًا}}",
+    "vehiclesToCreate": "{count, plural, one {# مركبة جديدة} other {# مركبات جديدة}}",
+    "vehiclesToUpdate": "{count, plural, one {تم تحديث # مركبة} other {تم تحديث # مركبة}}",
+    "servicesToCreate": "{count, plural, one {# سجل خدمة} other {# سجلات خدمة}}"
+  },
+  "actions": {
+    "create": "إنشاء",
+    "update": "تحديث",
+    "skip": "تخطي",
+    "error": "خطأ"
+  },
+  "matchOn": {
+    "number": "رقم العميل",
+    "email": "البريد الإلكتروني",
+    "phone": "الهاتف",
+    "name": "الاسم",
+    "vin": "رقم VIN",
+    "plate": "لوحة الترخيص",
+    "makeModelYear": "الشركة المصنعة والطراز وسنة الصنع"
+  },
+  "preview": {
+    "colAction": "الإجراء",
+    "colOwner": "المالك",
+    "colDetails": "التفاصيل",
+    "empty": "لا توجد صفوف تطابق هذا الفلتر.",
+    "matchedOn": "يطابق {name} (حسب {on})",
+    "linksCustomer": "مرتبط بالعميل {name}",
+    "linksVehicle": "مرتبط بـ {label}",
+    "sameCustomerAsRow": "العميل نفسه في الصف {row}",
+    "sameVehicleAsRow": "المركبة نفسها في الصف {row}",
+    "createsCustomer": "ينشئ العميل",
+    "createsVehicle": "ينشئ المركبة",
+    "downloadReport": "تنزيل تقرير التجربة",
+    "limitExceeded": "تسمح خطتك بـ {remaining} عميل إضافي، لكن هذا الاستيراد سينشئ {needed}. أزل بعض الصفوف أو قم بترقية خطتك.",
+    "pageInfo": "{from} إلى {to} من {total}",
+    "prev": "السابق",
+    "next": "التالي",
+    "backToMapping": "العودة إلى الربط",
+    "import": "استيراد {count, plural, one {صف واحد} other {# صفًا}}",
+    "nothingWrittenYet": "لم يُكتب شيء بعد. يمكن التراجع عن الاستيراد لاحقًا من الإعدادات ← البيانات.",
+    "issuesTitle": "سبب عدم إمكانية استيراد بعض الصفوف",
+    "issueCount": "{count, plural, one {# صف} other {# صفوف}}، أولها في الصف {row}",
+    "issuesHint": "عادةً عمود مرتبط بحقل خاطئ، أو خلايا فارغة في الملف. ارجع إلى الربط لتغييره، أو استورد الباقي وأضف هذه الصفوف لاحقًا.",
+    "showIssueRows": "عرض هذه الصفوف"
+  },
+  "importing": {
+    "title": "جارٍ الاستيراد...",
+    "starting": "جارٍ البدء",
+    "progress": "{done} من {total} صفًا",
+    "keepOpen": "الملفات الكبيرة تستغرق دقيقة أو دقيقتين."
+  },
+  "result": {
+    "title": "اكتمل الاستيراد",
+    "undoneTitle": "تم التراجع عن الاستيراد",
+    "created": "{count, plural, one {تم إنشاء # سجل} other {تم إنشاء # سجلات}}",
+    "updated": "{count, plural, one {تم تحديث # سجل} other {تم تحديث # سجلات}}",
+    "skipped": "{count, plural, one {تم تخطي # صف} other {تم تخطي # صفوف}}",
+    "failed": "{count, plural, one {# صف لم يُستورد} other {# صفوف لم تُستورد}}",
+    "writeFailures": "{count, plural, one {فشل # صف أثناء الكتابة} other {فشلت # صفوف أثناء الكتابة}}",
+    "rowFailure": "الصف {row}: {error}",
+    "undo": "التراجع عن هذا الاستيراد",
+    "undone": "تمت إزالة {customers} عميل و{vehicles} مركبة و{services} سجل خدمة.",
+    "undoHint": "التراجع يزيل كل سجل أنشأه هذا الاستيراد. السجلات التي حدّثها فقط تحتفظ بقيمها الجديدة."
+  },
+  "history": {
+    "title": "سجل الاستيرادات",
+    "description": "تعمل استيرادات الجداول في هذه الورشة. التراجع يزيل ما أنشأه الاستيراد.",
+    "loading": "جارٍ التحميل...",
+    "statusUndone": "تم التراجع",
+    "counts": "{created} تم إنشاؤه، {updated} تم تحديثه، {skipped} تم تخطيه، {failed} فشل",
+    "undo": "تراجع",
+    "undone": "تمت إزالة {customers} عميل و{vehicles} مركبة و{services} سجل خدمة.",
+    "undoFailed": "تعذر التراجع عن الاستيراد",
+    "confirmTitle": "هل تريد التراجع عن هذا الاستيراد؟",
+    "confirmDescription": "سيزيل ما أنشأه {file}: {customers} عميل و{vehicles} مركبة و{services} سجل خدمة. السجلات التي حدّثها الاستيراد فقط تبقى كما هي.",
+    "cancel": "إلغاء",
+    "confirm": "التراجع عن الاستيراد"
+  },
+  "fields": {
+    "customer": {
+      "name": "اسم العميل",
+      "firstName": "الاسم الأول",
+      "lastName": "اسم العائلة",
+      "customerNumber": "رقم العميل",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "company": "الشركة",
+      "address": "العنوان",
+      "street": "الشارع",
+      "postalCode": "الرمز البريدي",
+      "city": "المدينة",
+      "state": "الولاية / المنطقة",
+      "country": "الدولة",
+      "taxId": "الرقم الضريبي",
+      "notes": "ملاحظات العميل"
+    },
+    "vehicle": {
+      "description": "المركبة (السنة والشركة المصنعة والطراز في عمود واحد)",
+      "make": "الشركة المصنعة",
+      "model": "الطراز",
+      "year": "سنة الصنع",
+      "vin": "رقم VIN",
+      "licensePlate": "لوحة الترخيص",
+      "color": "اللون",
+      "mileage": "المسافة المقطوعة",
+      "fuelType": "نوع الوقود",
+      "transmission": "ناقل الحركة",
+      "engineSize": "سعة المحرك",
+      "engineCode": "رمز المحرك",
+      "hsn": "HSN (رمز الشركة المصنعة)",
+      "tsn": "TSN (رمز النوع)",
+      "fleetNumber": "رقم الأسطول / الوحدة",
+      "purchaseDate": "تاريخ الشراء",
+      "purchasePrice": "سعر الشراء"
+    },
+    "service": {
+      "date": "تاريخ الخدمة",
+      "title": "عنوان الخدمة",
+      "description": "الوصف",
+      "total": "المبلغ الإجمالي",
+      "mileage": "المسافة المقطوعة عند الخدمة",
+      "invoiceNumber": "رقم الفاتورة",
+      "customerReference": "المرجع / أمر الشراء",
+      "notes": "ملاحظات الخدمة",
+      "technician": "الفني"
+    }
+  },
+  "issues": {
+    "customer_name_required": "اسم العميل مفقود",
+    "invalid_email": "البريد الإلكتروني \"{value}\" غير صالح وتم تجاهله",
+    "invalid_vin": "رقم VIN \"{value}\" ليس 17 خانة؛ تم الإبقاء عليه كما هو مكتوب",
+    "invalid_type_key": "{field} \"{value}\" ليس رقم HSN أو TSN صالحًا؛ تم تجاهله",
+    "fleet_number_too_long": "رقم الأسطول / الوحدة \"{value}\" أطول من 40 خانة؛ تم تجاهله",
+    "vehicle_make_model_required": "الشركة المصنعة أو الطراز مفقود",
+    "vehicle_year_required": "سنة الصنع مفقودة",
+    "vehicle_year_invalid": "سنة الصنع \"{value}\" ليست سنة صالحة",
+    "vehicle_identifier_required": "لا توجد لوحة ترخيص أو رقم VIN أو شركة ومعلومات طراز لتحديد المركبة",
+    "vehicle_not_found": "لا توجد مركبة موجودة تطابق \"{value}\"، والبيانات غير كافية لإنشاء واحدة",
+    "service_date_required": "تاريخ الخدمة مفقود",
+    "service_date_invalid": "تعذرت قراءة التاريخ \"{value}\"",
+    "service_title_required": "عنوان الخدمة أو وصفها مفقود",
+    "invalid_date": "تعذرت قراءة {field} \"{value}\" وتم تجاهله",
+    "invalid_number": "{field} \"{value}\" ليس رقمًا وتم تجاهله",
+    "duplicate_invoice_number": "رقم الفاتورة {value} موجود بالفعل",
+    "write_failed": "تعذرت الكتابة: {value}",
+    "invalid_mileage": "تم تجاهل {field} \"{value}\" لأن القيمة مرتفعة جداً بحيث لا تمثل قراءة عدّاد حقيقية",
+    "service_title_placeholder": "لا يوجد عنوان أو وصف، لذلك سُمّي \"{value}\""
+  },
+  "errors": {
+    "uploadFailed": "تعذّر قراءة الملف",
+    "aiFailed": "تعذّر على الذكاء الاصطناعي اقتراح مطابقة للأعمدة",
+    "dryRunFailed": "فشلت عملية المحاكاة",
+    "importFailed": "فشل الاستيراد",
+    "undoFailed": "تعذّر التراجع عن الاستيراد"
+  },
+  "entry": {
+    "title": "الاستيراد من جدول بيانات",
+    "description": "استورد العملاء والمركبات وسجل الصيانة من أي نظام يصدّر ملفات CSV أو Excel. طابق الأعمدة، ثم شغّل محاكاة، ثم استورد. يمكن التراجع عن كل عملية استيراد.",
+    "customers": "استيراد العملاء",
+    "vehicles": "استيراد المركبات",
+    "services": "استيراد سجل الصيانة"
+  },
+  "placeholders": {
+    "serviceTitle": "خدمة مستوردة"
+  }
+}

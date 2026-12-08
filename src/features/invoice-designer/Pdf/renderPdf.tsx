@@ -2,6 +2,7 @@ import React from 'react'
 import { Circle, Image, Path, Svg, Text, View } from '@react-pdf/renderer'
 import type { Style } from '@react-pdf/types'
 import { HtmlToPdf } from '@/features/vehicles/Components/invoice-pdf/Notes'
+import { withScriptFallback } from '@/features/vehicles/Components/invoice-pdf/scriptFallback'
 import type { BoxStyle, Node, TextStyle } from '../Spec/documentSpec'
 import { DEFAULT_LINE_HEIGHT, type IsLong, longByLength, widthOf, wrapPieces } from './measure'
 
@@ -25,8 +26,9 @@ const PDF_FAMILY: Record<string, string> = {
   'PT Sans': 'PT Sans',
 }
 
-export function pdfFamily(name?: string): string {
-  return PDF_FAMILY[name || 'Helvetica'] || 'Roboto'
+/** The embedded family for a stored name, with the Arabic face behind it. */
+export function pdfFamily(name?: string): string[] {
+  return withScriptFallback(PDF_FAMILY[name || 'Helvetica'] || 'Roboto')
 }
 
 export function textStylePdf(style: TextStyle | undefined, base: TextStyle): Style {

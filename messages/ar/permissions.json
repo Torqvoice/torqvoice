@@ -1,0 +1,28 @@
+{
+  "subjects": {
+    "dashboard": "لوحة التحكم",
+    "vehicles": "المركبات",
+    "customers": "العملاء",
+    "work_orders": "أوامر العمل",
+    "quotes": "عروض الأسعار",
+    "services": "الخدمات",
+    "billing": "الفوترة",
+    "inventory": "المخزون",
+    "labor_presets": "قوالب أجرة العمل",
+    "inspections": "الفحوصات",
+    "tire_hotel": "فندق الإطارات",
+    "reports": "التقارير",
+    "time_tracking": "تتبع الوقت",
+    "work_board": "لوحة العمل",
+    "ai_assistant": "المساعد الذكي",
+    "settings": "الإعدادات"
+  },
+  "actions": {
+    "create": "إنشاء",
+    "read": "عرض",
+    "update": "تعديل",
+    "delete": "حذف",
+    "manage": "إدارة",
+    "manage_storage": "إدارة تخطيط التخزين"
+  }
+}
