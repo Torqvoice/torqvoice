@@ -499,6 +499,12 @@ export function invoiceDocumentData(
       value: invoiceSettings.bankAccount.split(/\r?\n/).filter(Boolean).join('\n'),
     })
   }
+  // Opt-in, like the company lines above.
+  payment.push({
+    id: 'payment_reference',
+    label: L('paymentReferenceLabel', 'Payment Reference'),
+    value: invoiceNum,
+  })
   if (invoiceSettings?.orgNumber) {
     payment.push({
       id: 'org_number',

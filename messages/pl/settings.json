@@ -793,6 +793,7 @@
       "company_org_number": "Numer organizacji",
       "company_vat_number": "Numer VAT",
       "bank_account": "Konto bankowe",
+      "payment_reference": "Tytuł przelewu",
       "footer_note": "Notatka w stopce",
       "org_number": "Numer organizacji",
       "vat_number": "Numer VAT",
@@ -2712,6 +2713,7 @@
     "vehiclePhotoHintMarine": "Drukuje zdjęcie zapisane przy łodzi. Wyblakłe tło rozjaśnia je tylko za tym blokiem, na tyle, by tekst pozostał czytelny. Łódź bez zdjęcia drukuje się jak dotąd.",
     "equipmentTitle": "Nagłówek",
     "equipmentTitleHint": "Zostaw puste, aby drukować domyślny nagłówek w języku dokumentu, albo wpisz własny, na przykład \"Szczegóły zamontowanego wyposażenia\".",
+    "paymentTitleHint": "Zostaw puste, aby wydrukować domyślny nagłówek w języku dokumentu, lub wpisz własny, na przykład „Dostawca / odbiorca płatności”.",
     "search": {
       "label": "Szukaj w kreatorze",
       "placeholder": "Znajdź sekcję lub pole",

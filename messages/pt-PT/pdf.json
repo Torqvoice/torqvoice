@@ -60,6 +60,7 @@
     "companyNameLabel": "Empresa",
     "addressLabel": "Morada",
     "bankAccount": "Conta Bancária",
+    "paymentReferenceLabel": "Referência de pagamento",
     "paymentInformation": "Dados de pagamento",
     "orgNumberLabel": "NIF",
     "vatNumberLabel": "N.º IVA",

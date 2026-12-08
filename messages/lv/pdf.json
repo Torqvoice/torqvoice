@@ -61,6 +61,7 @@
     "companyNameLabel": "Uzņēmums",
     "addressLabel": "Adrese",
     "bankAccount": "Bankas konts",
+    "paymentReferenceLabel": "Maksājuma mērķis",
     "paymentInformation": "Maksājuma informācija",
     "orgNumberLabel": "Reģ. nr.",
     "vatNumberLabel": "PVN maksātāja numurs",

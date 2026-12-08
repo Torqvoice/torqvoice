@@ -61,6 +61,7 @@
     "companyNameLabel": "Įmonė",
     "addressLabel": "Adresas",
     "bankAccount": "Banko sąskaita",
+    "paymentReferenceLabel": "Mokėjimo paskirtis",
     "paymentInformation": "Mokėjimo informacija",
     "orgNumberLabel": "Įmonės kodas",
     "vatNumberLabel": "PVM mokėtojo kodas",

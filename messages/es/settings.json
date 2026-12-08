@@ -793,6 +793,7 @@
       "company_org_number": "Número de organización",
       "company_vat_number": "NIF-IVA",
       "bank_account": "Cuenta bancaria",
+      "payment_reference": "Referencia de pago",
       "footer_note": "Nota de pie",
       "org_number": "Número de organización",
       "vat_number": "NIF-IVA",
@@ -2712,6 +2713,7 @@
     "vehiclePhotoHintMarine": "Imprime la foto guardada en la embarcación. Fondo atenuado la aclara solo detrás de este bloque, lo suficiente para que el texto siga legible. Una embarcación sin foto se imprime como antes.",
     "equipmentTitle": "Encabezado",
     "equipmentTitleHint": "Déjelo vacío para imprimir el encabezado predeterminado en el idioma del documento, o escriba el suyo, por ejemplo \"Detalles del equipamiento instalado\".",
+    "paymentTitleHint": "Déjelo vacío para imprimir el encabezado predeterminado en el idioma del documento, o escriba uno propio, por ejemplo «Proveedor / destinatario del pago».",
     "search": {
       "label": "Buscar en el diseñador",
       "placeholder": "Busca una sección o un campo",

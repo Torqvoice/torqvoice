@@ -1487,6 +1487,7 @@ export function InvoiceDesigner({
           paymentTermsSet={!!companyWorkshop.paymentTerms?.trim()}
           documentTitleDefault={data.meta.title}
           equipmentTitleDefault={L('equipmentTitle', 'Equipment')}
+          paymentTitleDefault={data.sectionLabels.bank_account ?? ''}
           orgNumberLabel={orgNumberLabel}
           orgNumberLabelDefault={messages.pdf?.invoice?.orgNumberLabel ?? 'Org. Number'}
           onOrgNumberLabel={setOrgNumberLabel}

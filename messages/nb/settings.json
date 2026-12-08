@@ -793,6 +793,7 @@
       "company_org_number": "Organisasjonsnummer",
       "company_vat_number": "MVA-nummer",
       "bank_account": "Bankkonto",
+      "payment_reference": "Betalingsreferanse",
       "footer_note": "Bunntekstnotat",
       "org_number": "Organisasjonsnummer",
       "vat_number": "MVA-nummer",
@@ -2712,6 +2713,7 @@
     "vehiclePhotoHintMarine": "Skriver ut bildet som er lagret på båten. Falmet bakgrunn bleker det ut bare bak denne blokken, lyst nok til at teksten er lett å lese. En båt uten bilde skrives ut som før.",
     "equipmentTitle": "Overskrift",
     "equipmentTitleHint": "La feltet stå tomt for å skrive ut standardoverskriften på dokumentets språk, eller skriv din egen, for eksempel \"Detaljer om montert utstyr\".",
+    "paymentTitleHint": "La feltet være tomt for å skrive ut standardoverskriften på dokumentets språk, eller skriv din egen, for eksempel «Leverandør / betalingsmottaker».",
     "search": {
       "label": "Søk i designeren",
       "placeholder": "Finn en seksjon eller et felt",

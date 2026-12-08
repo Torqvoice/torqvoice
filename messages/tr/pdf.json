@@ -60,6 +60,7 @@
     "companyNameLabel": "Firma",
     "addressLabel": "Adres",
     "bankAccount": "Banka Hesabı",
+    "paymentReferenceLabel": "Ödeme referansı",
     "paymentInformation": "Ödeme bilgileri",
     "orgNumberLabel": "Org. No.",
     "vatNumberLabel": "KDV No.",

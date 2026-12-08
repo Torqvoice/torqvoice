@@ -208,3 +208,34 @@ describe('the company name and address in the payment details', () => {
     )
   })
 })
+
+describe('the payment block for a bank transfer', () => {
+  it('prints the invoice number as the payment reference once switched on', async () => {
+    expect(await print()).not.toContain('Payment Reference')
+    const text = await print(
+      layoutWith('bank_account', [...supplierBlock, { id: 'payment_reference', visible: true }])
+    )
+    expect(text).toContain('Payment Reference')
+    expect(text.indexOf('INV-1', text.indexOf('Payment Reference'))).toBeGreaterThan(0)
+  })
+
+  it("prints the workshop's own heading, or the default when none is written", async () => {
+    const layout = layoutWith('bank_account', supplierBlock)
+    expect(await print(layout)).toContain('Payment Information')
+    const worded = await print({
+      ...layout,
+      sections: layout.sections.map((s) =>
+        s.id === 'bank_account' ? { ...s, text: 'Supplier / payment recipient' } : s
+      ),
+    })
+    expect(worded).toContain('Supplier / payment recipient')
+    expect(worded).not.toContain('Payment Information')
+  })
+
+  it('has its new captions in every language', async () => {
+    for (const locale of locales) {
+      const labels = await loadPrintLabels(locale, {})
+      expect(labels.paymentReferenceLabel, locale).toBeTruthy()
+    }
+  })
+})

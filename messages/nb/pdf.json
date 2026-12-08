@@ -60,6 +60,7 @@
     "companyNameLabel": "Firma",
     "addressLabel": "Adresse",
     "bankAccount": "Til Konto",
+    "paymentReferenceLabel": "Betalingsreferanse",
     "paymentInformation": "Betalingsinformasjon",
     "orgNumberLabel": "Org.nummer",
     "vatNumberLabel": "MVA-nummer",

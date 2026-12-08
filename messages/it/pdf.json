@@ -60,6 +60,7 @@
     "companyNameLabel": "Ragione sociale",
     "addressLabel": "Indirizzo",
     "bankAccount": "Conto Bancario",
+    "paymentReferenceLabel": "Causale di pagamento",
     "paymentInformation": "Informazioni di pagamento",
     "orgNumberLabel": "N. org.",
     "vatNumberLabel": "P. IVA",

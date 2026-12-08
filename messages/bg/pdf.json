@@ -61,6 +61,7 @@
     "companyNameLabel": "Фирма",
     "addressLabel": "Адрес",
     "bankAccount": "Банкова сметка",
+    "paymentReferenceLabel": "Основание за плащане",
     "paymentInformation": "Информация за плащане",
     "orgNumberLabel": "Рег. номер на организацията",
     "vatNumberLabel": "ДДС номер",

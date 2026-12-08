@@ -793,6 +793,7 @@
       "company_org_number": "Organisatienummer",
       "company_vat_number": "Btw-nummer",
       "bank_account": "Bankrekening",
+      "payment_reference": "Betalingskenmerk",
       "footer_note": "Voettekstnotitie",
       "org_number": "Organisatienummer",
       "vat_number": "Btw-nummer",
@@ -2712,6 +2713,7 @@
     "vehiclePhotoHintMarine": "Drukt de foto af die bij de boot is opgeslagen. Vervaagde achtergrond maakt hem alleen achter dit blok lichter, licht genoeg om de tekst leesbaar te houden. Een boot zonder foto wordt afgedrukt zoals voorheen.",
     "equipmentTitle": "Kop",
     "equipmentTitleHint": "Laat leeg om de standaardkop in de taal van het document af te drukken, of schrijf je eigen kop, bijvoorbeeld \"Gegevens van gemonteerde uitrusting\".",
+    "paymentTitleHint": "Laat leeg om de standaardkop in de taal van het document af te drukken, of schrijf er zelf een, bijvoorbeeld 'Leverancier / betalingsontvanger'.",
     "search": {
       "label": "Zoeken in de ontwerper",
       "placeholder": "Zoek een sectie of veld",

@@ -457,6 +457,11 @@ export function buildSampleData(
         : []),
       { id: 'bank_account', label: L('bankAccount', 'Bank Account'), value: values.bank_account },
       {
+        id: 'payment_reference',
+        label: L('paymentReferenceLabel', 'Payment Reference'),
+        value: sample.number,
+      },
+      {
         id: 'org_number',
         label: L('orgNumberLabel', 'Org. Number'),
         value: values.org_number || `${L('org', 'Org: {org}').replace('{org}', '123 456 789')}`,

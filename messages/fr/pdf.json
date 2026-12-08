@@ -60,6 +60,7 @@
     "companyNameLabel": "Société",
     "addressLabel": "Adresse",
     "bankAccount": "Compte bancaire",
+    "paymentReferenceLabel": "Référence de paiement",
     "paymentInformation": "Informations de paiement",
     "orgNumberLabel": "N° d'org.",
     "vatNumberLabel": "N° TVA",

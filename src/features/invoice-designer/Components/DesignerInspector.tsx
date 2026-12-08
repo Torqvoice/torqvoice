@@ -403,6 +403,7 @@ export function DesignerInspector({
   paymentTermsSet,
   documentTitleDefault,
   equipmentTitleDefault,
+  paymentTitleDefault = '',
   orgNumberLabel,
   orgNumberLabelDefault,
   onOrgNumberLabel,
@@ -434,6 +435,8 @@ export function DesignerInspector({
   documentTitleDefault: string
   /** What the Equipment section is headed when the workshop has not worded it. */
   equipmentTitleDefault: string
+  /** What the payment block is headed when the workshop has not worded it. */
+  paymentTitleDefault?: string
   /** What the organisation number is called on paper, empty for the default. */
   orgNumberLabel: string
   /** The default caption in the reader's language, shown as the placeholder. */
@@ -994,6 +997,23 @@ export function DesignerInspector({
                 className="h-7 w-full rounded-md border border-[#e3e5e9] px-2 text-[12px]"
               />
               <p className="text-[11.5px] leading-snug text-[#8a8f97]">{t('equipmentTitleHint')}</p>
+            </Group>
+          )}
+
+          {/* The payment block's heading, for a block that gathers who is
+              paid with the account and may want to say so. */}
+          {section.id === 'bank_account' && (
+            <Group title={t('equipmentTitle')}>
+              <input
+                type="text"
+                data-testid="section-payment-title"
+                maxLength={60}
+                value={section.text ?? ''}
+                placeholder={paymentTitleDefault}
+                onChange={(e) => onSection(section.id, { text: e.target.value || undefined })}
+                className="h-7 w-full rounded-md border border-[#e3e5e9] px-2 text-[12px]"
+              />
+              <p className="text-[11.5px] leading-snug text-[#8a8f97]">{t('paymentTitleHint')}</p>
             </Group>
           )}
 

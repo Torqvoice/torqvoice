@@ -60,6 +60,7 @@
     "companyNameLabel": "Компания",
     "addressLabel": "Адрес",
     "bankAccount": "Банковский счёт",
+    "paymentReferenceLabel": "Основание платежа",
     "paymentInformation": "Платёжная информация",
     "orgNumberLabel": "Номер организации",
     "vatNumberLabel": "Номер НДС",

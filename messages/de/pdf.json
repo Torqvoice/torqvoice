@@ -60,6 +60,7 @@
     "companyNameLabel": "Firma",
     "addressLabel": "Adresse",
     "bankAccount": "Bankkonto",
+    "paymentReferenceLabel": "Verwendungszweck",
     "paymentInformation": "Zahlungsinformationen",
     "orgNumberLabel": "Org.-Nr.",
     "vatNumberLabel": "USt-IdNr.",

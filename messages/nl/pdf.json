@@ -60,6 +60,7 @@
     "companyNameLabel": "Bedrijf",
     "addressLabel": "Adres",
     "bankAccount": "Bankrekening",
+    "paymentReferenceLabel": "Betalingskenmerk",
     "paymentInformation": "Betalingsinformatie",
     "orgNumberLabel": "Org.nr.",
     "vatNumberLabel": "Btw-nr.",
