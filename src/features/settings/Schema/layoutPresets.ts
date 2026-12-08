@@ -283,6 +283,7 @@ export const layoutPresets: LayoutPreset[] = [
     document: { fontSize: 8, rowPadding: 2, margin: 32, accentColor: '#1f3a4d' },
     order: [
       'header',
+      'document_title',
       'bank_account',
       'customer',
       'vehicle',
@@ -310,11 +311,17 @@ export const layoutPresets: LayoutPreset[] = [
     unheaded: ['vehicle'],
     // The addresses start at the sheet's left edge, and the tables sit close.
     styles: {
+      // The mark on the left, the title and its numbers under it without a
+      // frame, light column heads and the sums hung on the right: the same
+      // sheet in the designer as on paper.
+      header: { align: 'left' },
+      document_title: { borderColor: '#ffffff' },
+      totals: { width: 250 },
       customer: { padding: 0 },
       // The vehicle as a light band across the sheet, with its own inset.
       vehicle: { padding: 8, backgroundColor: '#eef2f6' },
-      parts_table: { dense: true },
-      labor_table: { dense: true },
+      parts_table: { dense: true, backgroundColor: '#eef2f6', textColor: '#1f2937' },
+      labor_table: { dense: true, backgroundColor: '#eef2f6', textColor: '#1f2937' },
     },
     orderedFields: {
       // A business customer's company leads, with its number, then the
@@ -336,6 +343,7 @@ export const layoutPresets: LayoutPreset[] = [
         'payment_reference',
       ],
     },
+    fields: { document_title: ['title', 'invoice_number', 'date', 'due_date'] },
     headerFields: ['logo'],
     footerFields: ['company_email', 'company_phone'],
   },

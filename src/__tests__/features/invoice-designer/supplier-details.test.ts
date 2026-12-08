@@ -340,3 +340,22 @@ describe('the vehicle on one line', () => {
     expect(vehicleRow).toBeDefined()
   })
 })
+
+describe('the bank transfer arrangement saved from the designer', () => {
+  it('prints the title and its numbers under the letterhead', () => {
+    const preset = layoutPresets.find((p) => p.id === 'supplier')!
+    const layout = buildLayoutFromPreset(preset)
+    const visible = layout.sections
+      .filter((s) => s.visible)
+      .sort((a, b) => a.order - b.order)
+      .map((s) => s.id)
+    expect(visible.slice(0, 3)).toEqual(['header', 'document_title', 'bank_account'])
+    const title = layout.sections.find((s) => s.id === 'document_title')
+    expect(title?.fields?.filter((f) => f.visible).map((f) => f.id)).toEqual([
+      'title',
+      'invoice_number',
+      'date',
+      'due_date',
+    ])
+  })
+})
