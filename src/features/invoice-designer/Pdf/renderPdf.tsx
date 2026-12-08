@@ -278,7 +278,7 @@ export function RenderNodePdf({ node, base }: { node: Node; base: TextStyle }): 
                   textAnchor={shape.anchor ?? 'start'}
                   style={{
                     fontSize: shape.size,
-                    fontFamily: base.fontFamily,
+                    fontFamily: pdfFamily(base.fontFamily),
                     fontWeight: shape.bold ? 700 : 400,
                   }}
                 >

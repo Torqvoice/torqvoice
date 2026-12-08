@@ -23,11 +23,14 @@ function tableFor(fontFamily: string | undefined, bold: boolean) {
 export function widthOf(text: string, style: TextStyle | undefined, baseSize: number): number {
   const size = style?.fontSize ?? baseSize
   const table = tableFor(style?.fontFamily, !!style?.bold)
+  // Arabic letters print from the fallback face (scriptFallback.ts), so they
+  // are measured with its widths, not the family's guess for a missing glyph.
+  const arabic = FONT_WIDTHS[`Arabic|${style?.bold ? 'bold' : 'regular'}`]
   const source = style?.uppercase ? text.toUpperCase() : text
   let units = 0
   for (const ch of source) {
     const code = ch.codePointAt(0) ?? 0
-    units += table.widths[code] ?? table.fallback
+    units += arabic.widths[code] ?? table.widths[code] ?? table.fallback
   }
   const letterSpacing = (style?.letterSpacing ?? 0) * Math.max(0, source.length - 1)
   return (units / 1000) * size + letterSpacing
