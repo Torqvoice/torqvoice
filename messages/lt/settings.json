@@ -877,6 +877,10 @@
         "name": "Išsamus",
         "description": "Antraštė viršuje, transporto priemonė atskirai, abi lentelės ir visi blokai"
       },
+      "supplier": {
+        "name": "Banko pavedimas",
+        "description": "Jūsų įmonė, numeriai ir banko sąskaita sulygiuoti šalia kliento, be rėmelių"
+      },
       "certificate-regulator": {
         "name": "Reglamentinis",
         "description": "Paprastas be juostos, serifiniu šriftu: kiekvienas patikrinimas su įvertinimu ir pastaba, nuotraukos, parašo eilutė"
@@ -2492,7 +2496,9 @@
       "panel": "Skydelis",
       "outline": "Kontūras",
       "lines": "Linijos",
+      "supplier": "Tiekėjo duomenys",
       "hint": "Akcentas nuspalvina kortelę pagrindine spalva. Skydelis suvienodina ją su kitomis detalių kortelėmis. Kontūras piešia tik rėmelį, o Linijos spausdina be rėmelio.",
+      "supplierHint": "Įmonės pavadinimas viršuje, tada kiekvienas duomuo kaip pavadinimas ir reikšmė sulygiuotuose stulpeliuose. Banko sąskaitos eilutė, prasidedanti IBAN arba BIC, rodoma atskiroje eilutėje.",
       "classic": "Klasikinis",
       "box": "Rėmelis",
       "totalsHint": "Klasikinis spausdina paprastas eilutes su linija virš sumos. Rėmelis jas įrėmina. Skydelis ir Akcentas deda jas ant kortelės."

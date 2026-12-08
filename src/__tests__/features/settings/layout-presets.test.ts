@@ -15,7 +15,7 @@ import {
 const LOCALES = readdirSync('messages')
 
 describe('layout presets', () => {
-  it('offers six arrangements', () => {
+  it('offers seven arrangements', () => {
     expect(layoutPresets.map((p) => p.id)).toEqual([
       'classic',
       'letterhead',
@@ -23,6 +23,7 @@ describe('layout presets', () => {
       'minimal',
       'itemized',
       'detailed',
+      'supplier',
     ])
   })
 
@@ -57,9 +58,16 @@ describe('layout presets', () => {
 
   it.each(layoutPresets)('$id leaves other sections their own fields', (preset) => {
     const config = buildLayoutFromPreset(preset)
-    // A preset names fields for the header and the footer only. Everything else
-    // keeps what it had, or the detail blocks come out empty.
-    for (const id of ['customer', 'vehicle', 'service', 'bank_account']) {
+    // A preset names fields for the header and the footer, and for any section
+    // it sets out line by line. Everything else keeps what it had, or the
+    // detail blocks come out empty.
+    const named = new Set([
+      ...Object.keys(preset.fields ?? {}),
+      ...Object.keys(preset.orderedFields ?? {}),
+    ])
+    for (const id of ['customer', 'vehicle', 'service', 'bank_account'].filter(
+      (id) => !named.has(id)
+    )) {
       const fields = config.sections.find((s) => s.id === id)?.fields
       expect(fields?.length, id).toBeGreaterThan(0)
       // All but the opt-in ones, which no starting point switches on.

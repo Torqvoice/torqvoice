@@ -63,6 +63,7 @@
     "bankAccount": "Bankas konts",
     "paymentReferenceLabel": "Maksājuma mērķis",
     "paymentInformation": "Maksājuma informācija",
+    "supplierHeading": "Piegādātājs / maksājuma saņēmējs",
     "orgNumberLabel": "Reģ. nr.",
     "vatNumberLabel": "PVN maksātāja numurs",
     "paymentTermsLabel": "Apmaksas nosacījumi",

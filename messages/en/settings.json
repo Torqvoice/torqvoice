@@ -877,6 +877,10 @@
         "name": "Detailed",
         "description": "Title up top, vehicle on its own, both tables and every optional block"
       },
+      "supplier": {
+        "name": "Bank transfer",
+        "description": "Your company, numbers and bank account aligned beside the customer, without boxes"
+      },
       "certificate-regulator": {
         "name": "Regulatory",
         "description": "Plain and unbanded, in a serif: every check with its grade and note, the photos, a line to sign"
@@ -2492,7 +2496,9 @@
       "panel": "Panel",
       "outline": "Outline",
       "lines": "Lines",
+      "supplier": "Supplier details",
       "hint": "Accent tints the card with the primary color. Panel matches the other detail cards. Outline draws only a border, and Lines prints without a box.",
+      "supplierHint": "The company name on top, then each detail as a label and a value in aligned columns. A bank account line that starts with IBAN or BIC gets its own row.",
       "classic": "Classic",
       "box": "Boxed",
       "totalsHint": "Classic prints bare lines with a rule above the total. Boxed frames them. Panel and Accent set them on a card."

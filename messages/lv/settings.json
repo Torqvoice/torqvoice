@@ -877,6 +877,10 @@
         "name": "Detalizētais",
         "description": "Nosaukums augšā, transportlīdzeklis atsevišķi, abas tabulas un visi neobligātie bloki"
       },
+      "supplier": {
+        "name": "Bankas pārskaitījums",
+        "description": "Jūsu uzņēmums, numuri un bankas konts izlīdzināti blakus klientam, bez rāmjiem"
+      },
       "certificate-regulator": {
         "name": "Regulējošais",
         "description": "Vienkāršs, bez joslām, serifu fontā: katra pārbaude ar atzīmi un piezīmi, fotogrāfijas, līnija parakstam"
@@ -2492,7 +2496,9 @@
       "panel": "Panelis",
       "outline": "Kontūra",
       "lines": "Līnijas",
+      "supplier": "Piegādātāja dati",
       "hint": "Akcents iekrāso kartīti ar primāro krāsu. Panelis atbilst pārējām detalizētajām kartītēm. Kontūra zīmē tikai rāmi, bet Līnijas drukā bez kastes.",
+      "supplierHint": "Uzņēmuma nosaukums augšā, pēc tam katrs rekvizīts kā nosaukums un vērtība izlīdzinātās kolonnās. Bankas konta rindiņa, kas sākas ar IBAN vai BIC, tiek rādīta atsevišķā rindā.",
       "classic": "Klasisks",
       "box": "Ar rāmi",
       "totalsHint": "Klasisks drukā vienkāršas līnijas ar svītru virs kopsummas. Ar rāmi tās ieskauj rāmis. Panelis un Akcents tās novieto kartītē."

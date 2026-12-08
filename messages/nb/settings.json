@@ -877,6 +877,10 @@
         "name": "Detaljert",
         "description": "Tittel øverst, kjøretøyet for seg, begge tabeller og alle valgfrie blokker"
       },
+      "supplier": {
+        "name": "Bankoverføring",
+        "description": "Firmaet, numrene og bankkontoen din justert ved siden av kunden, uten bokser"
+      },
       "certificate-regulator": {
         "name": "Forskriftsmessig",
         "description": "Nøkternt uten bånd, med seriffer: hver kontroll med vurdering og merknad, bildene, en signaturlinje"
@@ -2492,7 +2496,9 @@
       "panel": "Panel",
       "outline": "Kontur",
       "lines": "Linjer",
+      "supplier": "Leverandøropplysninger",
       "hint": "Aksent toner kortet med primærfargen. Panel matcher de andre detaljkortene. Kontur tegner bare en ramme, og Linjer skriver ut uten boks.",
+      "supplierHint": "Firmanavnet øverst, deretter hver opplysning som etikett og verdi i justerte kolonner. En kontolinje som starter med IBAN eller BIC får en egen rad.",
       "classic": "Klassisk",
       "box": "Ramme",
       "totalsHint": "Klassisk skriver ut rene linjer med en strek over totalen. Ramme setter en ramme rundt dem. Panel og Aksent setter dem på et kort."

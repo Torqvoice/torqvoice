@@ -62,6 +62,7 @@
     "bankAccount": "Konto bankowe",
     "paymentReferenceLabel": "Tytuł przelewu",
     "paymentInformation": "Informacje o płatności",
+    "supplierHeading": "Dostawca / odbiorca płatności",
     "orgNumberLabel": "Nr org.",
     "vatNumberLabel": "Nr VAT",
     "paymentTermsLabel": "Warunki płatności",

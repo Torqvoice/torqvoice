@@ -674,10 +674,13 @@ export function DesignerInspector({
                   { value: 'panel', label: t('variant.panel') },
                   { value: 'outline', label: t('variant.outline') },
                   { value: 'lines', label: t('variant.lines') },
+                  { value: 'supplier', label: t('variant.supplier') },
                 ]}
                 onChange={(variant) => onSection(section.id, { variant })}
               />
-              <p className="text-[11.5px] leading-snug text-[#8a8f97]">{t('variant.hint')}</p>
+              <p className="text-[11.5px] leading-snug text-[#8a8f97]">
+                {section.variant === 'supplier' ? t('variant.supplierHint') : t('variant.hint')}
+              </p>
             </Group>
           )}
 

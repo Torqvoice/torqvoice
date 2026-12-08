@@ -63,6 +63,7 @@
     "bankAccount": "Банкова сметка",
     "paymentReferenceLabel": "Основание за плащане",
     "paymentInformation": "Информация за плащане",
+    "supplierHeading": "Доставчик / получател на плащането",
     "orgNumberLabel": "Рег. номер на организацията",
     "vatNumberLabel": "ДДС номер",
     "paymentTermsLabel": "Условия за плащане",

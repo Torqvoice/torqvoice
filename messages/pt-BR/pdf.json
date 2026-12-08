@@ -62,6 +62,7 @@
     "bankAccount": "Conta Bancária",
     "paymentReferenceLabel": "Referência do pagamento",
     "paymentInformation": "Informações de pagamento",
+    "supplierHeading": "Fornecedor / beneficiário do pagamento",
     "orgNumberLabel": "Nº da org.",
     "vatNumberLabel": "Nº de IVA",
     "paymentTermsLabel": "Condições de pagamento",

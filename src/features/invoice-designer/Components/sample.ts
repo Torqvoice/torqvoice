@@ -248,9 +248,9 @@ export function fieldValues(
     }),
     footer_note: t('sample.footerNote'),
     bank_account: 'XX00 1234 5678 9000 00',
-    org_number: workshop.orgNumber
-      ? fillTemplate(L('org', 'Org: {org}'), { org: workshop.orgNumber })
-      : '',
+    // The bare number: the payment panel prints its own caption beside it,
+    // as the printed sheet does.
+    org_number: workshop.orgNumber || '',
   }
 }
 
@@ -464,7 +464,7 @@ export function buildSampleData(
       {
         id: 'org_number',
         label: L('orgNumberLabel', 'Org. Number'),
-        value: values.org_number || `${L('org', 'Org: {org}').replace('{org}', '123 456 789')}`,
+        value: values.org_number || '123 456 789',
       },
       {
         id: 'vat_number',

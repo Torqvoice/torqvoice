@@ -877,6 +877,10 @@
         "name": "Détaillée",
         "description": "Titre en haut, véhicule seul, les deux tableaux et tous les blocs optionnels"
       },
+      "supplier": {
+        "name": "Virement bancaire",
+        "description": "Votre entreprise, vos numéros et votre compte bancaire alignés à côté du client, sans cadres"
+      },
       "certificate-regulator": {
         "name": "Réglementaire",
         "description": "Sobre et sans bandeau, en serif : chaque contrôle avec sa note et sa remarque, les photos, une ligne de signature"
@@ -2492,7 +2496,9 @@
       "panel": "Panneau",
       "outline": "Contour",
       "lines": "Lignes",
+      "supplier": "Coordonnées du fournisseur",
       "hint": "Accent teinte la carte avec la couleur principale. Panneau s'aligne sur les autres cartes de détail. Contour ne trace qu'une bordure, et Lignes imprime sans encadré.",
+      "supplierHint": "Le nom de l'entreprise en haut, puis chaque coordonnée sous forme d'intitulé et de valeur en colonnes alignées. Une ligne de compte bancaire commençant par IBAN ou BIC occupe sa propre ligne.",
       "classic": "Classique",
       "box": "Encadré",
       "totalsHint": "Classique imprime des lignes nues avec un filet au-dessus du total. Encadré les entoure d'un cadre. Panneau et Accent les posent sur une carte."

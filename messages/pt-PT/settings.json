@@ -877,6 +877,10 @@
         "name": "Detalhada",
         "description": "Título no topo, viatura em bloco próprio, as duas tabelas e todos os blocos opcionais"
       },
+      "supplier": {
+        "name": "Transferência bancária",
+        "description": "A sua empresa, números e conta bancária alinhados ao lado do cliente, sem caixas"
+      },
       "certificate-regulator": {
         "name": "Regulamentar",
         "description": "Sóbrio e sem faixa, em serifa: cada item com avaliação e nota, as fotografias, uma linha para assinar"
@@ -2492,7 +2496,9 @@
       "panel": "Painel",
       "outline": "Contorno",
       "lines": "Linhas",
+      "supplier": "Dados do fornecedor",
       "hint": "Destaque dá ao cartão um tom da cor principal. Painel condiz com os outros cartões de detalhe. Contorno desenha apenas a linha exterior e Linhas imprime sem caixa.",
+      "supplierHint": "O nome da empresa no topo, depois cada dado como rótulo e valor em colunas alinhadas. Uma linha de conta bancária que começa por IBAN ou BIC fica com linha própria.",
       "classic": "Clássico",
       "box": "Com moldura",
       "totalsHint": "Clássico imprime linhas simples com um traço acima do total. Com moldura envolve-as numa caixa. Painel e Destaque colocam-nas num cartão."

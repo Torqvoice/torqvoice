@@ -14,7 +14,7 @@ import {
 } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { FRAMED } from '@/features/vehicles/Components/invoice-pdf/frame'
 import type { Block, DocumentSpec, Node, Placement, TextStyle } from './documentSpec'
-import { DEFAULT_LINE_HEIGHT } from '../Pdf/measure'
+import { DEFAULT_LINE_HEIGHT, widthOf } from '../Pdf/measure'
 import { BLOCK_GAP } from '../Render/layoutEngine'
 import type { CertificateData } from './certificateData'
 import type { ConditionMapPrint } from '@/features/condition-map/Lib/print'
@@ -1853,6 +1853,8 @@ function paymentBlock(
   // printed: an outline on the framed sheet, the accent card elsewhere.
   const variant = section.variant || (framed ? 'outline' : 'accent')
 
+  if (variant === 'supplier') return supplierBlock(section, theme, data, pairs, look, size)
+
   const inline = variant === 'lines'
   // The pair's own id rides on the node, so the designer can mark one row of
   // the panel rather than the whole panel.
@@ -1966,6 +1968,116 @@ function paymentBlock(
             } as Node,
           ]),
       ...rows,
+    ],
+  }
+}
+
+/**
+ * A bank account line written as "IBAN XX00 ..." or "BIC: ABCDEF": the
+ * caption a bank's own paper gives it, and the rest. Lines without one stay
+ * under the block's own caption.
+ */
+const ACCOUNT_LINE =
+  /^(IBAN|BIC|SWIFT(?:\/BIC)?|BIC\/SWIFT|BLZ|BSB|ABA|Sort code|Routing(?: number)?|Account(?: number| no\.?)?|Konto(?:nummer)?)\s*:?\s+(\S.*)$/i
+
+/**
+ * The payment details as a supplier block: the company's name set large,
+ * then every other line as a caption and a value in two aligned columns,
+ * the way a letter's sender block reads. Each line of the bank account that
+ * names itself (IBAN, BIC) gets its own row, so a reader copying the account
+ * into a bank transfer finds each part where it is labelled.
+ */
+function supplierBlock(
+  section: InvoiceSection,
+  theme: DocumentTheme,
+  data: DocumentData,
+  pairs: PaymentPair[],
+  look: ReturnType<typeof lookOf>,
+  size: number
+): Node {
+  const lead = pairs.find((pair) => pair.id === 'company_name')
+  const rows: { id?: string; label: string; value: string }[] = []
+  for (const pair of pairs) {
+    if (pair === lead) continue
+    if (pair.id !== 'bank_account') {
+      rows.push(pair)
+      continue
+    }
+    const loose: string[] = []
+    for (const line of pair.value.split('\n')) {
+      const named = ACCOUNT_LINE.exec(line.trim())
+      // Only the first row carries the id: the designer marks one row per field.
+      if (named)
+        rows.push({
+          id: rows.some((row) => row.id === pair.id) ? undefined : pair.id,
+          label: named[1],
+          value: named[2],
+        })
+      else if (line.trim()) loose.push(line.trim())
+    }
+    if (loose.length) {
+      // The bank's own name first, above the numbers it holds.
+      const at = rows.findIndex((row) => row.id === pair.id)
+      const own = { id: pair.id, label: pair.label, value: loose.join('\n') }
+      if (at === -1) rows.push(own)
+      else {
+        rows[at] = { ...rows[at], id: undefined }
+        rows.splice(at, 0, own)
+      }
+    }
+  }
+
+  const labelStyle = { color: look.muted, fontSize: scale(size, 0.9) }
+  const valueStyle = { color: look.text, fontSize: scale(size, 0.9) }
+  // Wide enough for the longest caption, so every value starts on one line.
+  const labelWidth =
+    Math.ceil(Math.max(0, ...rows.map((row) => widthOf(row.label, labelStyle, size)))) + 10
+
+  const heading =
+    section.text?.trim() || label(data, 'supplierHeading', 'Supplier / Payment Recipient')
+
+  return {
+    kind: 'stack',
+    id: section.id,
+    gap: 2,
+    style: { background: look.fill, padding: look.padding },
+    children: [
+      ...(section.heading === false
+        ? []
+        : [
+            {
+              kind: 'text',
+              text: heading,
+              style: {
+                color: look.label || theme.primary,
+                fontSize: scale(size, 0.78),
+                bold: true,
+                uppercase: true,
+                letterSpacing: 0.5,
+              },
+            } as Node,
+          ]),
+      ...(lead
+        ? [
+            {
+              kind: 'text',
+              id: lead.id,
+              text: lead.value,
+              style: { color: look.text, bold: true, fontSize: scale(size, 1.2) },
+            } as Node,
+          ]
+        : []),
+      ...rows.map(
+        (row): Node => ({
+          kind: 'row',
+          id: row.id,
+          gap: 0,
+          children: [
+            { width: labelWidth, node: { kind: 'text', text: row.label, style: labelStyle } },
+            { width: 'flex', node: { kind: 'text', text: row.value, style: valueStyle } },
+          ],
+        })
+      ),
     ],
   }
 }

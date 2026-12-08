@@ -62,6 +62,7 @@
     "bankAccount": "Банковский счёт",
     "paymentReferenceLabel": "Основание платежа",
     "paymentInformation": "Платёжная информация",
+    "supplierHeading": "Поставщик / получатель платежа",
     "orgNumberLabel": "Номер организации",
     "vatNumberLabel": "Номер НДС",
     "paymentTermsLabel": "Условия оплаты",

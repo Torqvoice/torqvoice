@@ -877,6 +877,10 @@
         "name": "Detallada",
         "description": "Título arriba, vehículo aparte, ambas tablas y todos los bloques opcionales"
       },
+      "supplier": {
+        "name": "Transferencia bancaria",
+        "description": "Su empresa, números y cuenta bancaria alineados junto al cliente, sin recuadros"
+      },
       "certificate-regulator": {
         "name": "Reglamentario",
         "description": "Sobrio y sin banda, en serif: cada comprobación con su valoración y nota, las fotos, una línea para firmar"
@@ -2492,7 +2496,9 @@
       "panel": "Panel",
       "outline": "Contorno",
       "lines": "Líneas",
+      "supplier": "Datos del proveedor",
       "hint": "Acento tiñe la tarjeta con el color principal. Panel iguala a las demás tarjetas de detalle. Contorno dibuja solo un borde, y Líneas imprime sin recuadro.",
+      "supplierHint": "El nombre de la empresa arriba y después cada dato como etiqueta y valor en columnas alineadas. Una línea de cuenta bancaria que empieza por IBAN o BIC tiene su propia fila.",
       "classic": "Clásico",
       "box": "Recuadro",
       "totalsHint": "Clásico imprime líneas sueltas con una regla sobre el total. Recuadro las enmarca. Panel y Acento las colocan en una tarjeta."

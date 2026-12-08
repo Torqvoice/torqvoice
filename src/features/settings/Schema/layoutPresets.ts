@@ -63,6 +63,14 @@ export interface LayoutPreset {
   styles?: Record<string, InvoiceSectionStyle>
   /** Sections whose own heading is left off. */
   unheaded?: string[]
+  /** A section's named look, such as the payment panel's. */
+  variants?: Record<string, string>
+  /**
+   * Visible fields of a section in the order they print, by section id; the
+   * rest switch off and follow. For a section whose lines a reader runs down
+   * in a set order, where `fields` keeps the built-in order.
+   */
+  orderedFields?: Record<string, string[]>
 }
 
 // Derived, not written out: a field added to either list is then carried by
@@ -264,6 +272,60 @@ export const layoutPresets: LayoutPreset[] = [
     columns: { customer: 'left', service: 'left', vehicle: 'right' },
     headerFields: ALL_HEADER_FIELDS,
     footerFields: ALL_FOOTER_FIELDS,
+  },
+  {
+    // For paying by bank transfer: who is paid, the company's numbers and the
+    // account set out in aligned rows beside the customer, at the top where a
+    // reader looks first. Nothing boxed, and nothing printed twice: the mark
+    // up top, the ways to reach the shop along the bottom.
+    id: 'supplier',
+    template: { primaryColor: '#1f3a4d', headerStyle: 'standard', fontFamily: 'Open Sans' },
+    document: { fontSize: 8, rowPadding: 2, margin: 32, accentColor: '#1f3a4d' },
+    order: [
+      'header',
+      'bank_account',
+      'customer',
+      'vehicle',
+      'parts_table',
+      'labor_table',
+      'findings',
+      'totals',
+      'notes',
+      'attached_documents',
+      'warranty',
+      'footer',
+    ],
+    columns: { bank_account: 'left', customer: 'right' },
+    plain: [
+      'customer',
+      'vehicle',
+      'service',
+      'general',
+      'notes',
+      'attached_documents',
+      'warranty',
+      'telegram_qr',
+    ],
+    variants: { bank_account: 'supplier' },
+    // Every block starts at the same left edge, and the tables sit close.
+    styles: {
+      customer: { padding: 0 },
+      vehicle: { padding: 0 },
+      parts_table: { dense: true },
+      labor_table: { dense: true },
+    },
+    orderedFields: {
+      bank_account: [
+        'company_name',
+        'org_number',
+        'vat_number',
+        'company_address',
+        'bank_account',
+        'payment_reference',
+      ],
+    },
+    headerFields: ['logo'],
+    footerFields: ['company_email', 'company_phone'],
   },
 ]
 
@@ -591,6 +653,8 @@ export function buildLayoutFromPreset(preset: LayoutPreset): InvoiceLayoutConfig
           ? preset.footerFields
           : preset.fields?.[builtin.id]
     const style = preset.styles?.[builtin.id]
+    const variant = preset.variants?.[builtin.id]
+    const ordered = preset.orderedFields?.[builtin.id]
 
     return {
       ...base,
@@ -602,9 +666,17 @@ export function buildLayoutFromPreset(preset: LayoutPreset): InvoiceLayoutConfig
       boxed: plain.has(builtin.id) ? false : undefined,
       ...(unheaded.has(builtin.id) ? { heading: false } : {}),
       ...(style ? { style } : {}),
-      fields: fieldsFor
-        ? base?.fields?.map((f) => ({ ...f, visible: fieldsFor.includes(f.id) }))
-        : base?.fields,
+      ...(variant ? { variant } : {}),
+      fields: ordered
+        ? [
+            ...ordered.map((id) => ({ id, visible: true })),
+            ...(base?.fields ?? [])
+              .filter((f) => !ordered.includes(f.id))
+              .map((f) => ({ ...f, visible: false })),
+          ]
+        : fieldsFor
+          ? base?.fields?.map((f) => ({ ...f, visible: fieldsFor.includes(f.id) }))
+          : base?.fields,
     }
   })
 

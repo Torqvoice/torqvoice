@@ -130,7 +130,8 @@ describe('the company name and address in the payment details', () => {
     const block = getDefaultInvoiceLayout().sections.find((s) => s.id === 'bank_account')
     expect(sectionFields(block!)).not.toContain('company_name')
     expect(sectionFields(block!)).not.toContain('company_address')
-    for (const preset of layoutPresets) {
+    // The bank transfer arrangement is the one that switches them on.
+    for (const preset of layoutPresets.filter((p) => p.id !== 'supplier')) {
       const section = buildLayoutFromPreset(preset).sections.find((s) => s.id === 'bank_account')
       if (!section) continue
       expect(sectionFields(section)).not.toContain('company_name')
@@ -237,5 +238,52 @@ describe('the payment block for a bank transfer', () => {
       const labels = await loadPrintLabels(locale, {})
       expect(labels.paymentReferenceLabel, locale).toBeTruthy()
     }
+  })
+})
+
+describe('the bank transfer starting point', () => {
+  const preset = layoutPresets.find((p) => p.id === 'supplier')
+
+  it('sets the payment details out as a supplier block beside the customer', () => {
+    const layout = buildLayoutFromPreset(preset!)
+    const block = layout.sections.find((s) => s.id === 'bank_account')
+    const customer = layout.sections.find((s) => s.id === 'customer')
+    expect(block?.variant).toBe('supplier')
+    expect(block?.column).toBe('left')
+    expect(customer?.column).toBe('right')
+    expect(sectionFields(block!)).toEqual([
+      'company_name',
+      'org_number',
+      'vat_number',
+      'company_address',
+      'bank_account',
+      'payment_reference',
+    ])
+    // No panel is boxed in it.
+    for (const id of ['customer', 'vehicle', 'notes', 'warranty']) {
+      expect(layout.sections.find((s) => s.id === id)?.boxed, id).toBe(false)
+    }
+  })
+
+  it('prints the name on its own, then each detail in its own row, IBAN apart from the bank', async () => {
+    const labels = await loadPrintLabels('en', {})
+    const spec = buildInvoicePrintSpec({
+      data: invoice,
+      labels,
+      invoiceSettings: { ...invoiceSettings, bankAccount: 'Sample Bank\nIBAN XX00 1111 2222' },
+      workshop,
+      template: { layoutConfig: buildLayoutFromPreset(preset!) },
+    } as Parameters<typeof buildInvoicePrintSpec>[0])
+    const text = textsOf(spec)
+    expect(text).toContain('Supplier / Payment Recipient')
+    expect(text).toContain('Sample Garage Ltd')
+    expect(text).not.toContain('Company')
+    const at = text.indexOf('Bank Account')
+    expect(text.slice(at, at + 4)).toEqual([
+      'Bank Account',
+      'Sample Bank',
+      'IBAN',
+      'XX00 1111 2222',
+    ])
   })
 })

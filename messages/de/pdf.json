@@ -62,6 +62,7 @@
     "bankAccount": "Bankkonto",
     "paymentReferenceLabel": "Verwendungszweck",
     "paymentInformation": "Zahlungsinformationen",
+    "supplierHeading": "Lieferant / Zahlungsempfänger",
     "orgNumberLabel": "Org.-Nr.",
     "vatNumberLabel": "USt-IdNr.",
     "paymentTermsLabel": "Zahlungsbedingungen",
