@@ -57,6 +57,15 @@ const defaultMetadata: Metadata = {
   other: {
     'mobile-web-app-capable': 'yes',
   },
+  // Safari on iPhone turns phone numbers, dates, addresses and emails it finds
+  // in the page into links before React hydrates, so a shared invoice that
+  // prints the workshop's phone number fails to hydrate (React error 418).
+  formatDetection: {
+    telephone: false,
+    date: false,
+    address: false,
+    email: false,
+  },
   title: {
     default: 'TorqVoice - Workshop Management Platform',
     template: '%s | TorqVoice',
