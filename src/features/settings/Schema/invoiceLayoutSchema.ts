@@ -97,7 +97,8 @@ export const invoiceSectionSchema = z.object({
    * a matter of local law and local habit, not of translation, and a business
    * that has to print "Tax Invoice" cannot wait for a release to do it.
    * Blank or unset prints the document's own name in the reader's language.
-   * The Equipment section reads it the same way, as its heading.
+   * The Equipment and Bank Account sections read it the same way, as their
+   * heading.
    */
   text: z.string().max(60).optional(),
   /**
@@ -482,7 +483,15 @@ export const BUILTIN_JOB_DETAILS_FIELDS = [
 ] as const
 
 export const BUILTIN_BANK_ACCOUNT_FIELDS = [
+  // Who the money goes to, for a design that gathers everything a bank
+  // transfer needs in one place. Opt-in (OPT_IN_FIELDS): the header already
+  // prints both on every default sheet.
+  { id: 'company_name', name: 'Company Name' },
+  { id: 'company_address', name: 'Address' },
   { id: 'bank_account', name: 'Bank Account' },
+  // The invoice number again, as the reference a bank transfer should carry.
+  // Opt-in: the title strip already prints the number.
+  { id: 'payment_reference', name: 'Payment Reference' },
   { id: 'org_number', name: 'Organization Number' },
   // Opt-in (OPT_IN_FIELDS), as in the header and the footer.
   { id: 'vat_number', name: 'VAT Number' },
@@ -628,7 +637,7 @@ export const OPT_IN_FIELDS: Record<string, readonly string[]> = {
   // their VAT number in it; a second line would repeat it.
   header: ['company_vat_number'],
   footer: ['company_vat_number'],
-  bank_account: ['vat_number'],
+  bank_account: ['company_name', 'company_address', 'payment_reference', 'vat_number'],
 }
 
 /** Whether this field waits for a design to switch it on. */

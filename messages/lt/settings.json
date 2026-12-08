@@ -793,6 +793,7 @@
       "company_org_number": "Įmonės kodas",
       "company_vat_number": "PVM mokėtojo kodas",
       "bank_account": "Banko sąskaita",
+      "payment_reference": "Mokėjimo paskirtis",
       "footer_note": "Poraštės pastaba",
       "org_number": "Įmonės kodas",
       "vat_number": "PVM mokėtojo kodas",
@@ -2712,6 +2713,7 @@
     "vehiclePhotoHintMarine": "Spausdina prie laivo išsaugotą nuotrauką. Išblukęs fonas ją pašviesina tik už šio bloko, tiek, kad tekstas liktų įskaitomas. Laivas be nuotraukos spausdinamas kaip anksčiau.",
     "equipmentTitle": "Antraštė",
     "equipmentTitleHint": "Palikite tuščią, kad būtų spausdinama numatytoji antraštė dokumento kalba, arba įrašykite savo, pavyzdžiui, \"Sumontuotos įrangos duomenys\".",
+    "paymentTitleHint": "Palikite tuščią, kad būtų spausdinama numatytoji antraštė dokumento kalba, arba įrašykite savo, pavyzdžiui, „Tiekėjas / mokėjimo gavėjas“.",
     "search": {
       "label": "Ieškoti dizaineryje",
       "placeholder": "Raskite skiltį arba lauką",

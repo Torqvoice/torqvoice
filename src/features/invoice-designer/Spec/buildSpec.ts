@@ -1950,8 +1950,11 @@ function paymentBlock(
         : [
             {
               kind: 'text',
+              // The workshop's own heading where it wrote one, the way a block
+              // that names who is paid may say so.
               text:
-                data.sectionLabels.bank_account ??
+                section.text?.trim() ||
+                data.sectionLabels.bank_account ||
                 label(data, 'paymentInformation', 'Payment Information'),
               style: {
                 color: look.label || theme.primary,

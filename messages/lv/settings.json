@@ -793,6 +793,7 @@
       "company_org_number": "Organizācijas numurs",
       "company_vat_number": "PVN maksātāja numurs",
       "bank_account": "Bankas konts",
+      "payment_reference": "Maksājuma mērķis",
       "footer_note": "Kājenes piezīme",
       "org_number": "Organizācijas numurs",
       "vat_number": "PVN maksātāja numurs",
@@ -2712,6 +2713,7 @@
     "vehiclePhotoHintMarine": "Drukā kuģim saglabāto foto. Izbalināts fons atšķaida to aiz šī bloka, pietiekami viegli, lai teksts paliek lasāms. Kuģim bez foto drukājas kā līdz šim.",
     "equipmentTitle": "Virsraksts",
     "equipmentTitleHint": "Atstājiet tukšu, lai drukātu noklusējuma virsrakstu dokumenta valodā, vai ierakstiet savu, piemēram, „Pievienotā aprīkojuma informācija”.",
+    "paymentTitleHint": "Atstājiet tukšu, lai drukātu noklusējuma virsrakstu dokumenta valodā, vai ierakstiet savu, piemēram, “Piegādātājs / maksājuma saņēmējs”.",
     "search": {
       "label": "Meklēt veidotājā",
       "placeholder": "Atrast sadaļu vai lauku",
