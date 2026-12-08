@@ -240,3 +240,30 @@ describe('the supplier details work order template', () => {
     }
   })
 })
+
+describe('the payment reference on a quote', () => {
+  it('prints the quote number where the design switches it on', () => {
+    const layout = buildLayoutFromPreset(supplierPreset, 'quote')
+    const withReference = {
+      ...layout,
+      sections: layout.sections.map((s) =>
+        s.id === 'bank_account'
+          ? {
+              ...s,
+              fields: s.fields?.map((f) =>
+                f.id === 'payment_reference' ? { ...f, visible: true } : f
+              ),
+            }
+          : s
+      ),
+    }
+    const spec = buildQuotePrintSpec({
+      data: quote,
+      workshop,
+      supplier: quoteSupplierFrom(settings),
+      layoutConfig: withReference,
+    }) as any
+    const block = texts({ blocks: [{ content: blockOf(spec, 'bank_account') }] })
+    expect(block).toContain('Q-7')
+  })
+})

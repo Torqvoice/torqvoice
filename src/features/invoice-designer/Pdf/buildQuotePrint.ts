@@ -227,6 +227,15 @@ function quotePayment(
       value: supplier.bankAccount.split(/\r?\n/).filter(Boolean).join('\n'),
     })
   }
+  // The quote number, for a quote design that asks the customer to pay a
+  // deposit against it.
+  if (input.data.quoteNumber) {
+    payment.push({
+      id: 'payment_reference',
+      label: L('paymentReferenceLabel', 'Payment Reference'),
+      value: input.data.quoteNumber,
+    })
+  }
   if (supplier.orgNumber) {
     payment.push({
       id: 'org_number',

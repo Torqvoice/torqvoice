@@ -152,6 +152,7 @@ export default async function PublicQuotePage({
             'workshop.serviceType',
             'workshop.taxLabel',
             'workshop.orgNumberLabel',
+            SETTING_KEYS.VAT_NUMBER_LABEL,
             'invoice.lineItemsInclTax',
           ],
         },

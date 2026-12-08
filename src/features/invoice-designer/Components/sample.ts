@@ -523,7 +523,9 @@ export function buildSampleData(
             customerCaption: L('customerSignature', 'Customer signature'),
           },
     ...(docType === 'certificate' ? sampleCertificate(t, labels, values, sample) : {}),
-    ...(docType === 'work_order' ? sampleWorkOrder(t, labels, values, sample) : {}),
+    ...(docType === 'work_order'
+      ? sampleWorkOrder(t, labels, values, sample, workshop.vatNumber)
+      : {}),
     // An inspection with one minor defect and one check still to do, so the
     // result sections have something to draw on every document: the
     // certificate's own, and elsewhere a stand-in for the inspection linked
@@ -683,7 +685,8 @@ function sampleWorkOrder(
   t: SampleT,
   labels: PrintLabels,
   values: Record<string, string>,
-  sample: SampleTables
+  sample: SampleTables,
+  vatNumber?: string
 ): Pick<DocumentData, 'fields' | 'meta' | 'workOrder' | 'payment' | 'portalUrl'> {
   const L = (key: string, fallback: string) => labels[key] || fallback
   return {
@@ -729,7 +732,11 @@ function sampleWorkOrder(
         label: L('orgNumberLabel', 'Org. Number'),
         value: values.org_number || '123 456 789',
       },
-      { id: 'vat_number', label: L('vatNumberLabel', 'VAT Number'), value: SAMPLE_VAT_NUMBER },
+      {
+        id: 'vat_number',
+        label: L('vatNumberLabel', 'VAT Number'),
+        value: vatNumber?.trim() || SAMPLE_VAT_NUMBER,
+      },
     ],
     portalUrl: undefined,
     workOrder: {

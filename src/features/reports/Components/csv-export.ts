@@ -320,7 +320,12 @@ export function exportVehicleReportCsv(
 export function exportTaxCsv(
   data: TaxReport,
   currencyCode: string,
-  headers: [string, string, string, string] = ['Month', 'Tax', 'Taxable Amount', 'Invoice Count']
+  headers: [string, string, string, string] = [
+    'Month',
+    'Tax',
+    'Taxable Amount',
+    'Invoice Count',
+  ]
 ) {
   const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.monthly.map((m) => ({
