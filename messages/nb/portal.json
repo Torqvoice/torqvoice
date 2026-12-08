@@ -90,7 +90,8 @@
     "homeLink": "{name}, hjem",
     "account": "Kontoen din, {name}",
     "signedInAs": "Logget inn som",
-    "signOut": "Logg ut"
+    "signOut": "Logg ut",
+    "language": "Språk"
   },
   "hoursLine": {
     "openUntil": "Åpent til {time}",

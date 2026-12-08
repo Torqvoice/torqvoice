@@ -1,0 +1,33 @@
+{
+  "title": "طلب دعم",
+  "open": "تواصل مع الدعم",
+  "close": "إغلاق",
+  "subjectLabel": "الموضوع",
+  "subjectPlaceholder": "ملخص قصير للمشكلة",
+  "messageLabel": "الوصف",
+  "messagePlaceholder": "ما الذي حدث، وما الذي كنت تتوقعه بدلاً من ذلك؟",
+  "takeScreenshot": "التقاط لقطة شاشة",
+  "addFiles": "إضافة ملفات",
+  "removeAttachment": "إزالة المرفق",
+  "attachmentSummary": "{count} من {max} مرفقات · {size} ميغابايت",
+  "send": "إرسال الطلب",
+  "sending": "جارٍ الإرسال…",
+  "sentTitle": "تم إرسال الطلب",
+  "sentDescription": "سنرد على البريد الإلكتروني المسجل في حسابك.",
+  "sendAnother": "إرسال طلب آخر",
+  "hideButton": "إخفاء زر الدعم",
+  "dragHint": "اسحب للتحريك",
+  "move": "تحريك",
+  "restore": "إظهار زر الدعم",
+  "errors": {
+    "sendFailed": "تعذر إرسال الطلب. يرجى المحاولة مرة أخرى.",
+    "screenshotFailed": "تعذر التقاط لقطة الشاشة.",
+    "subject-required": "أضف موضوعاً.",
+    "subject-too-long": "الموضوع طويل جداً.",
+    "message-required": "أضف وصفاً.",
+    "message-too-long": "الوصف طويل جداً.",
+    "too-many-attachments": "يمكنك إرفاق ما يصل إلى {max} ملفات.",
+    "attachment-type-not-allowed": "لا يمكن إرفاق هذا النوع من الملفات.",
+    "attachments-too-large": "المرفقات كبيرة جداً. الحد الأقصى 10 ميغابايت في المجموع."
+  }
+}

@@ -90,7 +90,8 @@
     "homeLink": "{name}, главная",
     "account": "Ваш аккаунт, {name}",
     "signedInAs": "Вы вошли как",
-    "signOut": "Выйти"
+    "signOut": "Выйти",
+    "language": "Язык"
   },
   "hoursLine": {
     "openUntil": "Открыто до {time}",

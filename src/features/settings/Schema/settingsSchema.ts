@@ -300,6 +300,9 @@ export const SETTING_KEYS = {
   /// Prefix of the credit note numbers, a series of their own (CN-1001, …).
   EINVOICE_CREDIT_NOTE_PREFIX: 'einvoice.creditNotePrefix',
   FORCE_CUSTOMER_LOCALE: 'workshop.forceCustomerLocale',
+  /// A second language printed beside the first on invoices, quotes and work
+  /// orders ("Invoice / فاتورة"). Empty: one language.
+  DOCUMENT_SECOND_LOCALE: 'workshop.documentSecondLocale',
   /// Feature hints the workshop has already been shown, as a JSON array of
   /// ids. Kept per workshop rather than per person: the hint announces that
   /// something appeared in this workshop's sidebar, and once somebody here

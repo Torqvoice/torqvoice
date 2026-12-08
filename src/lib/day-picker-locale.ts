@@ -1,5 +1,22 @@
 import type { DayPickerProps } from 'react-day-picker'
-import { bg, de, enUS, es, fr, it, lt, nb, nl, pl, pt, ptBR, ru, tr } from 'react-day-picker/locale'
+import {
+  ar,
+  bg,
+  de,
+  enUS,
+  es,
+  fr,
+  it,
+  lt,
+  lv,
+  nb,
+  nl,
+  pl,
+  pt,
+  ptBR,
+  ru,
+  tr,
+} from 'react-day-picker/locale'
 
 /**
  * The day picker's own locale for each language the app ships. These carry
@@ -11,6 +28,7 @@ import { bg, de, enUS, es, fr, it, lt, nb, nl, pl, pt, ptBR, ru, tr } from 'reac
 type DayPickerLocale = NonNullable<DayPickerProps['locale']>
 
 const LOCALES: Record<string, DayPickerLocale> = {
+  ar,
   bg,
   de,
   en: enUS,
@@ -18,6 +36,7 @@ const LOCALES: Record<string, DayPickerLocale> = {
   fr,
   it,
   lt,
+  lv,
   nb,
   nl,
   pl,

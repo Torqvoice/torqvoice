@@ -27,6 +27,18 @@ for (let c = 0xa0; c <= 0x17f; c++) CHARS.push(c)
 for (const c of [0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x20ac, 0xb7]) CHARS.push(c)
 for (let c = 0x400; c <= 0x45f; c++) CHARS.push(c)
 
+// Arabic letters, which every family prints from its fallback face
+// (scriptFallback.ts), measured under a family of their own. A letter joined
+// to its neighbours is narrower than standing alone: over the Arabic document
+// wording, shaped text runs at 0.76 of the standalone widths. The table takes
+// 0.8 of them, a little over, so a measured line is rarely shorter than the
+// printed one.
+const ARABIC_JOINED = 0.8
+const ARABIC = []
+for (let c = 0x600; c <= 0x6ff; c++) ARABIC.push(c)
+for (let c = 0xfe70; c <= 0xfefc; c++) ARABIC.push(c)
+ARABIC.push(0x200e)
+
 const dir = path.resolve('src/assets/fonts')
 const table = {}
 for (const [family, regular, bold] of FONTS) {
@@ -43,6 +55,21 @@ for (const [family, regular, bold] of FONTS) {
     const fallback = widths[0x6e] ?? 500 // 'n'
     table[`${family}|${weight}`] = { fallback, widths }
   }
+}
+
+for (const [weight, file] of [
+  ['regular', 'IBMPlexSansArabic-Regular.ttf'],
+  ['bold', 'IBMPlexSansArabic-Bold.ttf'],
+]) {
+  const font = fontkit.create(readFileSync(path.join(dir, file)))
+  const upm = font.unitsPerEm
+  const widths = {}
+  for (const code of ARABIC) {
+    if (!font.hasGlyphForCodePoint(code)) continue
+    const standalone = (font.glyphForCodePoint(code).advanceWidth / upm) * 1000
+    widths[code] = Math.round(code === 0x200e ? 0 : standalone * ARABIC_JOINED)
+  }
+  table[`Arabic|${weight}`] = { fallback: widths[0x645] ?? 500, widths } // 'م'
 }
 
 const out = `/**

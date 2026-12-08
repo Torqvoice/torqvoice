@@ -2,6 +2,8 @@ import { requestPathname } from '@/lib/request-path'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
+import { isRtlLocale } from '@/i18n/config'
+import { DirectionProvider } from '@/components/direction-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/theme-provider'
 import { QueryProvider } from '@/lib/query-provider'
@@ -36,6 +38,10 @@ import '@fontsource-variable/inter-tight'
 import '@fontsource-variable/jetbrains-mono'
 import '@fontsource-variable/atkinson-hyperlegible-next'
 import '@fontsource-variable/atkinson-hyperlegible-mono'
+import '@fontsource/ibm-plex-sans-arabic/400.css'
+import '@fontsource/ibm-plex-sans-arabic/500.css'
+import '@fontsource/ibm-plex-sans-arabic/600.css'
+import '@fontsource/ibm-plex-sans-arabic/700.css'
 import './fonts.css'
 import './globals.css'
 
@@ -134,9 +140,13 @@ export default async function RootLayout({
   const broadcast = isCustomerFacingPath(pathname) ? null : await getBroadcast()
   // A custom icon is declared through generateMetadata, apple icon included.
   const branding = await getAppBranding()
+  // Arabic customer pages (portal, share links) read right to left. The
+  // workshop's own screens keep their left-to-right layout for now: they set
+  // their sides with left and right, and mirroring them is its own change.
+  const dir = isRtlLocale(locale) && isCustomerFacingPath(pathname) ? 'rtl' : 'ltr'
 
   return (
-    <html lang={locale} translate="no" suppressHydrationWarning>
+    <html lang={locale} dir={dir} translate="no" suppressHydrationWarning>
       <head>
         <meta name="google" content="notranslate" />
         <meta name="theme-color" content="#09090b" />
@@ -154,31 +164,33 @@ export default async function RootLayout({
           posthogHost={process.env.POSTHOG_HOST}
         >
           <NextIntlClientProvider messages={messages}>
-            <ThemeProvider defaultTheme="dark">
-              <QueryProvider>
-                <TooltipProvider>
-                  {/* One strip at a time. These used to render independently
+            <DirectionProvider dir={dir}>
+              <ThemeProvider defaultTheme="dark">
+                <QueryProvider>
+                  <TooltipProvider>
+                    {/* One strip at a time. These used to render independently
                       in three layouts, so a notice and a new-version note
                       pushed the app down by two bars at once. */}
-                  <BannerSlotProvider>
-                    <BroadcastBanner broadcast={broadcast} />
-                    <DemoBanner isDemo={isDemoMode} />
-                    {children}
-                  </BannerSlotProvider>
-                  <GlassModal />
-                  <UpgradeGateDialog />
-                  {/* Centred at the bottom, and lifted clear of the mobile
+                    <BannerSlotProvider>
+                      <BroadcastBanner broadcast={broadcast} />
+                      <DemoBanner isDemo={isDemoMode} />
+                      {children}
+                    </BannerSlotProvider>
+                    <GlassModal />
+                    <UpgradeGateDialog />
+                    {/* Centred at the bottom, and lifted clear of the mobile
                       bottom nav so a toast never lands on the tab bar. No
                       richColors: toasts take the app's own look from
                       globals.css, tinted by kind, instead of pastel fills. */}
-                  <Toaster
-                    position="bottom-center"
-                    mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}
-                  />
-                  <PWAServiceWorker />
-                </TooltipProvider>
-              </QueryProvider>
-            </ThemeProvider>
+                    <Toaster
+                      position="bottom-center"
+                      mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}
+                    />
+                    <PWAServiceWorker />
+                  </TooltipProvider>
+                </QueryProvider>
+              </ThemeProvider>
+            </DirectionProvider>
           </NextIntlClientProvider>
         </PostHogProvider>
       </body>

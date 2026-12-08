@@ -1,0 +1,15 @@
+{
+  "panel": {
+    "title": "الإشعارات",
+    "markAllRead": "تحديد الكل كمقروء",
+    "clearAll": "مسح الكل",
+    "confirmClearAll": "هل تريد إزالة جميع الإشعارات؟",
+    "clearAllFailed": "تعذر مسح الإشعارات",
+    "deleteFailed": "تعذر حذف الإشعار",
+    "empty": "لا توجد إشعارات بعد",
+    "confirmDelete": "هل أنت متأكد؟",
+    "delete": "حذف",
+    "cancel": "إلغاء"
+  },
+  "openNotifications": "فتح الإشعارات"
+}

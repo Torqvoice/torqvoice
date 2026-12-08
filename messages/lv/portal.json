@@ -90,7 +90,8 @@
     "homeLink": "{name}, sākumlapa",
     "account": "Jūsu konts: {name}",
     "signedInAs": "Pierakstījies kā",
-    "signOut": "Izrakstīties"
+    "signOut": "Izrakstīties",
+    "language": "Valoda"
   },
   "hoursLine": {
     "openUntil": "Atvērts līdz {time}",

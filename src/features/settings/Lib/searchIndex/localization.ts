@@ -29,6 +29,14 @@ export const localizationEntries: SettingsEntry[] = [
     keywords: ['force language', 'customer language', 'portal language', 'customer locale'],
   },
   {
+    id: 'localization.documentSecondLocale',
+    page: 'localization',
+    title: 'localization.documentSecondLocale',
+    description: 'localization.documentSecondLocaleHint',
+    anchor: 'localization-document-second-locale',
+    keywords: ['bilingual', 'two languages', 'second language', 'dual language', 'arabic'],
+  },
+  {
     id: 'localization.defaultCountryCode',
     page: 'localization',
     title: 'localization.defaultCountryCode',

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { formatClock } from '@/features/workboard/utils/clock'
+import { isolateLtr } from '@/i18n/config'
 import { weekdayOf } from '@/features/workshop-calendar/Lib/calendar'
 import { formatDay, weekdayName } from '@/features/workshop-calendar/Lib/format'
 import type { PortalOpeningHours as Hours } from '../Actions/portalActions'
@@ -25,7 +26,10 @@ export function PortalOpeningHours({ hours }: { hours: Hours }) {
   const locale = useLocale()
   const todayWeekday = weekdayOf(hours.today)
   const span = (start: string, end: string) =>
-    `${formatClock(minutesOf(start), hours.timeFormat)} – ${formatClock(minutesOf(end), hours.timeFormat)}`
+    isolateLtr(
+      `${formatClock(minutesOf(start), hours.timeFormat)} – ${formatClock(minutesOf(end), hours.timeFormat)}`,
+      locale
+    )
 
   return (
     <PortalPanel aria-labelledby="portal-hours-title">

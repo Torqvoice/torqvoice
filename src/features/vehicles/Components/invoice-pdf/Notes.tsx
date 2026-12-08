@@ -75,7 +75,7 @@ export function HtmlToPdf({
 }: {
   html: string
   baseStyle: Style
-  fontBold: string
+  fontBold: string | string[]
 }) {
   const fontSize = (baseStyle.fontSize as number) || 9
   const color = (baseStyle.color as string) || '#666'

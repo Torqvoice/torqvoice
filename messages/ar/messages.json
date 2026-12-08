@@ -1,0 +1,84 @@
+{
+  "page": {
+    "featureName": "رسائل SMS",
+    "featureDescription": "أرسل رسائل SMS واستقبلها من عملائك مباشرة من Torqvoice.",
+    "tabs": {
+      "inbox": "الوارد",
+      "scheduled": "المجدولة",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "campaigns": "الحملات"
+    },
+    "smsNotConfiguredTitle": "خدمة SMS غير مُعدّة",
+    "smsNotConfiguredHint": "اربط مزود خدمة SMS لإرسال الرسائل النصية واستقبالها هنا. البريد الإلكتروني المجدول يعمل بدونها.",
+    "goToSmsSettings": "الذهاب إلى إعدادات SMS"
+  },
+  "notConfigured": {
+    "title": "SMS غير مُعدّ",
+    "description": "أعدّ مزود خدمة SMS لإرسال الرسائل إلى عملائك واستقبالها. يدعم Twilio وVonage وTelnyx.",
+    "goToSettings": "الذهاب إلى إعدادات SMS"
+  },
+  "threads": {
+    "title": "المحادثات",
+    "empty": "لا توجد محادثات بعد. أرسل رسالة SMS من صفحة العميل للبدء.",
+    "loadMore": "تحميل المزيد",
+    "selectConversation": "اختر محادثة",
+    "you": "أنت: ",
+    "deleteConversation": "حذف المحادثة",
+    "deleteTitle": "حذف المحادثة؟",
+    "deleteDescription": "سيتم حذف جميع الرسائل مع {name} نهائياً. لا يمكن التراجع عن هذا الإجراء.",
+    "deleted": "تم حذف المحادثة",
+    "deleteError": "تعذّر حذف المحادثة",
+    "back": "رجوع",
+    "conversationMenu": "قائمة المحادثة",
+    "searchPlaceholder": "ابحث في المحادثات",
+    "noSearchResults": "لا توجد محادثات تطابق بحثك",
+    "now": "الآن"
+  },
+  "conversation": {
+    "noPhone": "لا يوجد رقم هاتف مسجل لـ {name}. أضف رقم هاتف لبدء المراسلة.",
+    "loadOlder": "تحميل الأقدم",
+    "empty": "لا توجد رسائل بعد. أرسل الرسالة الأولى إلى {name}.",
+    "placeholder": "رسالة إلى {name}...",
+    "deleteMessage": "حذف الرسالة",
+    "deleteTitle": "حذف الرسالة؟",
+    "deleteDescription": "ستُحذف هذه الرسالة من المحادثة نهائياً. لا يمكن التراجع عن هذا الإجراء.",
+    "messageDeleted": "تم حذف الرسالة",
+    "deleteError": "تعذّر حذف الرسالة",
+    "sendError": "تعذّر إرسال الرسالة النصية",
+    "sendMessage": "إرسال الرسالة",
+    "sharedNumber": "تُرسل من رقم Torqvoice المشترك، بحد أقصى {limit} رسائل نصية في اليوم. الرسالة الطويلة تُحتسب كأكثر من رسالة. الردود عليها لن تصلك. اربط مزود SMS الخاص بك من الإعدادات للمراسلة في الاتجاهين."
+  },
+  "sendDialog": {
+    "send": "إرسال {label}",
+    "message": "الرسالة",
+    "placeholder": "اكتب رسالتك...",
+    "characters": "{count} / 1600 حرف",
+    "sendSms": "إرسال SMS",
+    "smsSent": "تم إرسال SMS",
+    "sentTo": "تم إرسال {label} إلى {name} ({phone})",
+    "sendError": "تعذّر إرسال الرسالة النصية"
+  },
+  "compose": {
+    "newMessage": "رسالة جديدة",
+    "title": "رسالة جديدة",
+    "searchPlaceholder": "ابحث عن عملاء بالاسم أو الرقم",
+    "noMatches": "لا يوجد عملاء يطابقون بحثك",
+    "noRecipients": "لا يوجد عملاء لديهم رقم هاتف",
+    "noRecipientsHint": "أضف رقم هاتف للعميل لمراسلته.",
+    "changeRecipient": "اختر شخصاً آخر",
+    "messageLabel": "الرسالة",
+    "messagePlaceholder": "رسالة إلى {name}...",
+    "segments": "{chars} حرف · {segments} رسالة SMS",
+    "send": "إرسال",
+    "scheduleInstead": "جدولة بدلاً من ذلك",
+    "sent": "أُرسلت إلى {name}",
+    "sendError": "تعذّر إرسال الرسالة",
+    "templates": "القوالب"
+  },
+  "errors": {
+    "countryNotAvailable": "الرسائل النصية إلى هذه الدولة غير متاحة من رقم Torqvoice. اربط مزود SMS الخاص بك من الإعدادات لمراسلة هذا العميل.",
+    "countryNotAllowedOwn": "حساب Twilio الخاص بك لا يسمح بالرسائل النصية إلى هذه الدولة. فعّل الدولة ضمن Geo permissions في Twilio، ثم أعد الإرسال."
+  }
+}

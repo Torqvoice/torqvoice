@@ -373,7 +373,10 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
   )
 
   return (
-    <div ref={frameRef}>
+    // Left to right like the printed PDF, whatever the page around it: an
+    // Arabic share page would otherwise mirror the sheet and reorder Latin
+    // values such as "+1 (555) 201-3344" and "1824 Maple Ave".
+    <div ref={frameRef} dir="ltr">
       {/* Laid out but not shown, to measure every block at print width. */}
       <div
         ref={measureRef}
@@ -381,7 +384,11 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
         style={{
           position: 'absolute',
           top: 0,
-          left: -99999,
+          // Under the sheet rather than far off to the left: on a right-to-left
+          // page a box 99999 px to the left widened the page by that much, and
+          // the share page opened scrolled to an empty edge.
+          left: 0,
+          pointerEvents: 'none',
           visibility: 'hidden',
           fontFamily: fontStack(spec.page.fontFamily),
           fontSize: spec.page.fontSize,

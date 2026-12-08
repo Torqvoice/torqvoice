@@ -90,7 +90,8 @@
     "homeLink": "{name}, inicio",
     "account": "Tu cuenta, {name}",
     "signedInAs": "Sesión iniciada como",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "language": "Idioma"
   },
   "hoursLine": {
     "openUntil": "Abierto hasta las {time}",

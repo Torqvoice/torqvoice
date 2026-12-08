@@ -1,7 +1,8 @@
 import 'server-only'
 
 import { cache } from 'react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { isolateLtr } from '@/i18n/config'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { formatClock } from '@/features/workboard/utils/clock'
 import { dayState } from '@/features/workshop-calendar/Lib/calendar'
@@ -48,7 +49,7 @@ const minutesOf = (hhmm: string) => {
 export const loadPortalWorkshop = cache(
   async (organizationId: string, name: string): Promise<PortalWorkshop & { marine: boolean }> => {
     const now = new Date()
-    const [rows, timeZone, look, t] = await Promise.all([
+    const [rows, timeZone, look, t, locale] = await Promise.all([
       db.appSetting.findMany({
         where: {
           organizationId,
@@ -67,6 +68,7 @@ export const loadPortalWorkshop = cache(
       workshopTimeZone(organizationId),
       loadPortalLook(organizationId),
       getTranslations('portal.hoursLine'),
+      getLocale(),
     ])
     const setting = (key: string) => rows.find((row) => row.key === key)?.value?.trim() || null
     const timeFormat = setting(SETTING_KEYS.TIME_FORMAT) === '24h' ? '24h' : '12h'
@@ -97,7 +99,7 @@ export const loadPortalWorkshop = cache(
         : null,
       ...hoursNow,
       openLine: line.time
-        ? t(line.key, { time: formatClock(minutesOf(line.time), timeFormat) })
+        ? t(line.key, { time: isolateLtr(formatClock(minutesOf(line.time), timeFormat), locale) })
         : t(line.key),
       hours,
       marine: setting(SETTING_KEYS.SERVICE_TYPE) === 'marine',

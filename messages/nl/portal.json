@@ -90,7 +90,8 @@
     "homeLink": "{name}, home",
     "account": "Uw account, {name}",
     "signedInAs": "Ingelogd als",
-    "signOut": "Afmelden"
+    "signOut": "Afmelden",
+    "language": "Taal"
   },
   "hoursLine": {
     "openUntil": "Open tot {time}",

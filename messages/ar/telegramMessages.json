@@ -1,0 +1,46 @@
+{
+  "page": {
+    "featureName": "رسائل Telegram",
+    "featureDescription": "أرسل رسائل Telegram واستقبلها مع عملائك مباشرة من Torqvoice."
+  },
+  "notConfigured": {
+    "title": "Telegram غير مهيأ",
+    "description": "أعدّ روبوت Telegram لإرسال الرسائل مع عملائك واستقبالها. أنشئ روبوتًا عبر @BotFather وأعدّه في الإعدادات.",
+    "goToSettings": "الانتقال إلى إعدادات Telegram"
+  },
+  "threads": {
+    "title": "المحادثات",
+    "empty": "لا توجد محادثات Telegram بعد. يمكن للعملاء بدء المحادثة بمراسلة الروبوت الخاص بك.",
+    "loadMore": "تحميل المزيد",
+    "selectConversation": "اختر محادثة",
+    "you": "أنت: ",
+    "deleteConversation": "حذف المحادثة",
+    "deleteTitle": "حذف المحادثة؟",
+    "deleteDescription": "سيتم حذف جميع رسائل Telegram مع {name} نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+    "deleted": "تم حذف المحادثة",
+    "deleteError": "تعذر حذف المحادثة"
+  },
+  "conversation": {
+    "notLinked": "هذا العميل لم يتصل بروبوت Telegram الخاص بك بعد. شارك رابط الروبوت لربطه.",
+    "loadOlder": "تحميل الأقدم",
+    "empty": "لا توجد رسائل بعد. أرسل أول رسالة إلى {name}.",
+    "placeholder": "رسالة إلى {name}...",
+    "deleteMessage": "حذف الرسالة",
+    "deleteTitle": "حذف الرسالة؟",
+    "deleteDescription": "سيتم حذف هذه الرسالة نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+    "messageDeleted": "تم حذف الرسالة",
+    "deleteError": "تعذر حذف الرسالة",
+    "sendError": "تعذر إرسال الرسالة",
+    "sendMessage": "إرسال الرسالة"
+  },
+  "sendDialog": {
+    "send": "إرسال {label}",
+    "message": "الرسالة",
+    "placeholder": "اكتب رسالتك...",
+    "characters": "{count} / 4096 حرفًا",
+    "sendTelegram": "إرسال الرسالة",
+    "messageSent": "تم إرسال الرسالة",
+    "sentTo": "تم إرسال الرسالة إلى {name} عبر Telegram",
+    "sendError": "تعذر إرسال الرسالة"
+  }
+}

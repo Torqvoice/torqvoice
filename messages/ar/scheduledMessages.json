@@ -1,0 +1,79 @@
+{
+  "dialog": {
+    "title": "جدولة رسالة",
+    "editTitle": "تعديل الرسالة المجدولة",
+    "channelLabel": "الإرسال عبر",
+    "channels": {
+      "email": "البريد الإلكتروني",
+      "sms": "رسالة SMS",
+      "telegram": "Telegram",
+      "in_app": "ملاحظة داخل التطبيق",
+      "whatsapp": "WhatsApp"
+    },
+    "repeatLabel": "التكرار",
+    "frequencies": {
+      "once": "مرة واحدة",
+      "daily": "يومياً",
+      "weekly": "أسبوعياً",
+      "biweekly": "كل أسبوعين",
+      "monthly": "شهرياً",
+      "yearly": "سنوياً"
+    },
+    "customerLabel": "العميل",
+    "selectCustomer": "اختر العميل",
+    "none": "بدون",
+    "recipientEmail": "عنوان البريد الإلكتروني",
+    "recipientPhone": "رقم الهاتف",
+    "recipientChat": "معرّف محادثة Telegram",
+    "recipientOverride": "أرسل إلى عنوان آخر بدلاً من ذلك",
+    "recipientHintCustomer": "اتركه فارغاً لاستخدام البيانات المسجلة.",
+    "recipientHintDirect": "اختر عميلاً، أو اكتب الجهة التي ستُرسل إليها الرسالة.",
+    "subjectLabel": "الموضوع",
+    "subjectPlaceholder": "مثال: سيارتك جاهزة",
+    "messageLabel": "الرسالة",
+    "messagePlaceholder": "ماذا نقول؟",
+    "characters": "{count} / {max} حرفاً",
+    "dateLabel": "التاريخ",
+    "timeLabel": "الوقت",
+    "endDateLabel": "التكرار حتى",
+    "endDateHint": "اتركه فارغاً للاستمرار في التكرار.",
+    "schedule": "جدولة",
+    "scheduled": "تمت جدولة الرسالة",
+    "updated": "تم تحديث الرسالة المجدولة",
+    "saveError": "تعذر حفظ الرسالة",
+    "inPast": "هذا الوقت قد مضى. اختر وقتاً في المستقبل.",
+    "whatsappNeedsTemplate": "سيُرسل هذا بعد وقت طويل من انتهاء فترة الـ 24 ساعة للعميل، ولم يتم إعداد قالب نصي لـ WhatsApp، لذلك سيفشل عند الإرسال. قم بإعداده من الإعدادات > المزودون > WhatsApp."
+  },
+  "list": {
+    "scheduleMessage": "جدولة رسالة",
+    "scheduleForCustomer": "جدولة رسالة",
+    "filters": {
+      "upcoming": "القادمة",
+      "sent": "المرسلة",
+      "failed": "الفاشلة",
+      "cancelled": "الملغاة",
+      "all": "الكل"
+    },
+    "status": {
+      "scheduled": "مجدولة",
+      "sent": "تم الإرسال",
+      "failed": "فشلت",
+      "cancelled": "ملغاة"
+    },
+    "empty": "لا توجد رسائل مجدولة",
+    "emptyHint": "انقر بزر الفأرة الأيمن على يوم في التقويم، أو استخدم جدولة رسالة.",
+    "noRecipient": "لا يوجد مستلم",
+    "sentCount": "أُرسلت {count} مرات",
+    "rowMenu": "قائمة الرسالة",
+    "sendNow": "أرسل الآن",
+    "cancel": "إلغاء الإرسال",
+    "sentNow": "تم إرسال الرسالة",
+    "sendError": "تعذر إرسال الرسالة",
+    "cancelled": "تم إلغاء الإرسال",
+    "cancelError": "تعذر إلغاء الرسالة",
+    "deleted": "تم حذف الرسالة",
+    "deleteError": "تعذر حذف الرسالة",
+    "deleteTitle": "حذف هذه الرسالة؟",
+    "deleteDescription": "ستُحذف الرسالة المجدولة نهائياً. أي رسالة أُرسلت بالفعل تبقى في المحادثة."
+  }
+}

@@ -90,7 +90,8 @@
     "homeLink": "{name}, pradžia",
     "account": "Jūsų paskyra, {name}",
     "signedInAs": "Prisijungta kaip",
-    "signOut": "Atsijungti"
+    "signOut": "Atsijungti",
+    "language": "Kalba"
   },
   "hoursLine": {
     "openUntil": "Dirba iki {time}",

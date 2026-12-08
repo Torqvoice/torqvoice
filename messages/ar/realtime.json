@@ -1,0 +1,4 @@
+{
+  "alsoHere": "{count, plural, one {شخص آخر واحد يفتح هذا الآن} other {# أشخاص آخرون يفتحونه الآن}}",
+  "alsoHereName": "{name} يفتح هذا أيضاً"
+}

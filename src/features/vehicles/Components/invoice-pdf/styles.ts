@@ -1,3 +1,4 @@
+import { withBoldScriptFallback, withScriptFallback } from './scriptFallback'
 import { StyleSheet } from '@react-pdf/renderer'
 import type { Style } from '@react-pdf/types'
 import { FRAMED, framedPageInset, type FrameSide } from './frame'
@@ -75,12 +76,17 @@ export const AVAILABLE_FONTS = [
   'PT Sans',
 ] as const
 
-function resolveFont(font: string): string {
+function embeddedFamily(font: string): string {
   return FONT_FAMILIES[font] || 'Roboto'
 }
 
-function resolveFontBold(font: string): string {
-  return `${resolveFont(font)}-Bold`
+/** The regular face, with the Arabic face behind it (scriptFallback.ts). */
+function resolveFont(font: string): string[] {
+  return withScriptFallback(embeddedFamily(font))
+}
+
+function resolveFontBold(font: string): string[] {
+  return withBoldScriptFallback(embeddedFamily(font))
 }
 
 export function getFontBold(font: string) {

@@ -658,6 +658,7 @@ async function assembleLive(
       'workshop.taxLabel': taxLabel ?? '',
       'workshop.orgNumberLabel': settingsMap['workshop.orgNumberLabel'] ?? '',
       'workshop.vatNumberLabel': settingsMap['workshop.vatNumberLabel'] ?? '',
+      'workshop.documentSecondLocale': settingsMap['workshop.documentSecondLocale'] ?? '',
     },
     conditionMap,
     inspectionResults,
@@ -814,6 +815,7 @@ async function assembleFrozen(
       'workshop.taxLabel': taxLabel ?? '',
       'workshop.orgNumberLabel': settingsMap['workshop.orgNumberLabel'] ?? '',
       'workshop.vatNumberLabel': settingsMap['workshop.vatNumberLabel'] ?? '',
+      'workshop.documentSecondLocale': settingsMap['workshop.documentSecondLocale'] ?? '',
     },
     // As it was when issued. An invoice issued before it printed the map has
     // none, and never borrows today's marks.

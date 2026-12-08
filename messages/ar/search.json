@@ -1,0 +1,43 @@
+{
+  "title": "بحث",
+  "description": "ابحث عن المركبات والعملاء وسجلات الصيانة والإعدادات",
+  "placeholder": "ابحث عن عميل، لوحة، فاتورة، إعداد…",
+  "noResults": "لا توجد نتائج.",
+  "noResultsFor": "لا يوجد ما يطابق “{query}”",
+  "noResultsHint": "جرّب رقم لوحة، أو رقم هاتف، أو رقم فاتورة، أو اسم إعداد.",
+  "recentCustomers": "العملاء الأخيرون",
+  "services": "سجلات الصيانة",
+  "toClose": "للإغلاق",
+  "groups": {
+    "recent": "الأخيرة",
+    "settings": "الإعدادات",
+    "pages": "الصفحات",
+    "actions": "الإجراءات",
+    "integrations": "التكاملات",
+    "appointments": "المواعيد"
+  },
+  "hints": {
+    "navigate": "تنقّل",
+    "open": "فتح",
+    "close": "إغلاق",
+    "searching": "جارٍ البحث…",
+    "start": "الإعدادات والصفحات والعملاء والمركبات والفواتير والقطع، كلها من هنا."
+  },
+  "open": "فتح",
+  "pro": "احترافي",
+  "actions": {
+    "newWorkOrder": "أمر عمل جديد",
+    "newCustomer": "عميل جديد",
+    "newVehicle": "مركبة جديدة",
+    "newQuote": "عرض سعر جديد",
+    "newPart": "قطعة جديدة",
+    "inviteMember": "دعوة عضو للفريق"
+  },
+  "settingsSearch": {
+    "placeholder": "ابحث في الإعدادات…",
+    "label": "البحث في الإعدادات",
+    "empty": "لا يوجد إعداد يطابق “{query}”",
+    "shortcutHint": "اضغط {shortcut} في أي مكان للبحث",
+    "resultsHint": "{count, plural, one {# نتيجة} other {# نتائج}} · ↑↓ للتنقل · Esc للمسح"
+  }
+}

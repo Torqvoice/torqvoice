@@ -83,6 +83,24 @@ describe('a long unbroken value in a narrow column', () => {
   })
 })
 
+describe('Arabic text, printed from the fallback face', () => {
+  it.each([
+    ['a line description', 'تغيير الزيت والفلتر وفحص الفرامل الأمامية والخلفية', 80],
+    ['a bilingual caption', 'Description / الوصف', 50],
+    [
+      'a long Arabic sentence',
+      'تم استبدال مضخة المياه وتنظيف نظام التبريد بالكامل وإعادة تعبئته',
+      120,
+    ],
+  ])('is never measured shorter than it prints: %s', async (_name, text, room) => {
+    const node = column(text, room)
+    const printed = await printedHeight(node, room + 16)
+    const measured = nodeHeight(node, room + 16, BASE)
+    expect(measured).toBeGreaterThanOrEqual(printed - 0.5)
+    expect(measured - printed).toBeLessThan(9 * 1.4)
+  })
+})
+
 describe('the equipment table as an invoice prints it', () => {
   const equipment = (serial: string, model: string): Node => ({
     kind: 'table',

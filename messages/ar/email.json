@@ -1,0 +1,60 @@
+{
+  "presets": {
+    "invoice_sent": {
+      "name": "فاتورة",
+      "subject": "الفاتورة {document_number} من {workshop_name}",
+      "heading": "الفاتورة {document_number}",
+      "intro": "مرحباً {customer_name}،\n\nشكراً لاختياركم خدمتنا. فاتورتكم جاهزة.",
+      "button": "عرض الفاتورة",
+      "outro": "لأي استفسار، يمكنكم الرد على هذا البريد مباشرة."
+    },
+    "quote_sent": {
+      "name": "عرض سعر",
+      "subject": "عرض السعر {document_number} من {workshop_name}",
+      "heading": "عرض السعر {document_number}",
+      "intro": "مرحباً {customer_name}،\n\nإليكم عرض السعر الذي طلبتموه. أخبرونا إن رغبتم في المضي قدماً.",
+      "button": "عرض السعر",
+      "outro": "لأي استفسار، يمكنكم الرد على هذا البريد مباشرة."
+    },
+    "inspection_sent": {
+      "name": "تقرير الفحص",
+      "subject": "تقرير الفحص من {workshop_name}",
+      "heading": "تقرير فحص المركبة",
+      "intro": "مرحباً {customer_name}،\n\nلقد انتهينا من الفحص. التقرير جاهز لكم.",
+      "button": "عرض التقرير",
+      "outro": "لأي استفسار، يمكنكم الرد على هذا البريد مباشرة."
+    },
+    "message": {
+      "name": "رسالة للعميل",
+      "subject": "رسالة من {workshop_name}",
+      "intro": "مرحباً {customer_name}،",
+      "outro": "لأي استفسار، يمكنكم الرد على هذا البريد مباشرة."
+    },
+    "portal_signin": {
+      "name": "تسجيل الدخول إلى البوابة",
+      "subject": "تسجيل الدخول إلى {workshop_name}",
+      "heading": "تسجيل الدخول إلى بوابة العملاء",
+      "intro": "مرحباً {customer_name}،\n\nاستخدموا الزر أدناه لتسجيل الدخول إلى بوابة عملاء {workshop_name}.",
+      "button": "تسجيل الدخول",
+      "linkFallback": "إذا لم يعمل الزر، انسخوا هذا الرابط والصقوه في المتصفح:\n{signin_link}",
+      "outro": "تنتهي صلاحية هذا الرابط خلال 15 دقيقة. إذا لم تطلبوه، يمكنكم تجاهل هذا البريد."
+    },
+    "team_invitation": {
+      "name": "دعوة للفريق",
+      "subject": "تمت دعوتكم للانضمام إلى {workshop_name}",
+      "heading": "انضموا إلى {workshop_name}",
+      "intro": "تمت دعوتكم للانضمام إلى {workshop_name} على Torqvoice بصفة {role}.\n\nاستخدموا الزر أدناه لإنشاء حسابكم والانضمام إلى الفريق.",
+      "button": "قبول الدعوة",
+      "linkFallback": "إذا لم يعمل الزر، انسخوا هذا الرابط والصقوه في المتصفح:\n{invite_link}",
+      "outro": "هذه الدعوة صالحة حتى {invite_expires}. إذا لم تكونوا تتوقعونها، يمكنكم تجاهل هذا البريد."
+    }
+  },
+  "attachmentNote": "نسخة PDF مرفقة مع هذا البريد.",
+  "summary": {
+    "reference": "المرجع",
+    "vehicle": "المركبة",
+    "total": "الإجمالي",
+    "balance": "الرصيد المستحق",
+    "due": "الاستحقاق"
+  }
+}

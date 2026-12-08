@@ -39,6 +39,11 @@ model User {
   /// in features/shortcuts/Lib/registry.ts. Null = every default as shipped.
   /// Shape validated in features/shortcuts/Schema/preferences.ts.
   keyboardShortcuts   Json?
+  /// The language this person reads the app in, chosen in the user menu.
+  /// Follows them to every device and wins over the browser's cookie, so two
+  /// people sharing a workshop computer each get their own. Null = the
+  /// browser's choice.
+  locale              String?
 
   sessions                 Session[]
   portalMessages           PortalMessage[]

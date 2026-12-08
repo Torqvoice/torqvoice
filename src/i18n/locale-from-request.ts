@@ -1,7 +1,7 @@
 import { cookies, headers } from 'next/headers'
 import { db } from '@/lib/db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { type Locale, defaultLocale, locales } from './config'
+import { CUSTOMER_LOCALE_COOKIE, type Locale, defaultLocale, locales } from './config'
 
 /**
  * Extracts the org URL param (slug or UUID) from a customer-facing pathname.
@@ -73,11 +73,17 @@ async function workshopLocaleSettings(
 }
 
 /**
- * The language the person making this request reads the app in: their own
- * choice from the user menu, else their browser's. The same order the app's
- * screens use. Undefined outside a request, such as in a scheduled job.
+ * The language the person making this request reads the app in: the one saved
+ * on their account, else their choice in this browser, else the browser's
+ * own. The same order the app's screens use. Undefined outside a request,
+ * such as in a scheduled job.
  */
 export async function requesterLocale(): Promise<Locale | undefined> {
+  // Imported here, not at the top: the account lookup pulls in the auth
+  // library, which the customer-facing callers of this file never need.
+  const { savedUserLocale } = await import('./user-locale')
+  const saved = await savedUserLocale()
+  if (saved) return saved
   try {
     const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
     const chosen = cookieStore.get('locale')?.value
@@ -88,21 +94,33 @@ export async function requesterLocale(): Promise<Locale | undefined> {
   }
 }
 
+async function customerPickedLocale(): Promise<Locale | undefined> {
+  try {
+    const value = (await cookies()).get(CUSTOMER_LOCALE_COOKIE)?.value
+    return isLocale(value) ? value : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Resolves the locale to use for customer-facing pages and the PDFs on them.
  *
  * Order:
- *   1. If the workshop has `workshop.forceCustomerLocale = true`, use `workshop.locale`.
- *   2. Otherwise, the customer's browser `Accept-Language` header.
- *   3. Otherwise, the workshop's language, then the default locale.
+ *   1. The language the customer picked in the portal (its own cookie).
+ *   2. If the workshop has `workshop.forceCustomerLocale = true`, use `workshop.locale`.
+ *   3. Otherwise, the customer's browser `Accept-Language` header.
+ *   4. Otherwise, the workshop's language, then the default locale.
  *
- * No cookie is read — these routes are downloaded by customers who won't have
- * a workshop-scoped `locale` cookie.
+ * The `locale` cookie is never read: it belongs to whoever works in the app on
+ * this browser, perhaps a team member testing the page.
  */
 export async function resolveCustomerLocale(
   organizationId: string,
   acceptLanguageHeader: string | null
 ): Promise<Locale> {
+  const picked = await customerPickedLocale()
+  if (picked) return picked
   const { forced, saved } = await workshopLocaleSettings(organizationId)
   if (forced && saved) return saved
   return getBestLocaleFromHeader(acceptLanguageHeader) ?? saved ?? defaultLocale
