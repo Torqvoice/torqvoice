@@ -57,6 +57,8 @@
     "paidInFull": "TAMAMEN ÖDENDİ",
     "amountDue": "Ödenecek Tutar",
     "notes": "Notlar",
+    "companyNameLabel": "Firma",
+    "addressLabel": "Adres",
     "bankAccount": "Banka Hesabı",
     "paymentInformation": "Ödeme bilgileri",
     "orgNumberLabel": "Org. No.",

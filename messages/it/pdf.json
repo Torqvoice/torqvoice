@@ -57,6 +57,8 @@
     "paidInFull": "SALDATO",
     "amountDue": "Importo Dovuto",
     "notes": "Note",
+    "companyNameLabel": "Ragione sociale",
+    "addressLabel": "Indirizzo",
     "bankAccount": "Conto Bancario",
     "paymentInformation": "Informazioni di pagamento",
     "orgNumberLabel": "N. org.",

@@ -477,6 +477,21 @@ export function invoiceDocumentData(
   const paymentTermsText = invoiceSettings?.paymentTerms?.trim() || ''
 
   const payment: DocumentData['payment'] = []
+  // Only where a design switches the lines on: both are opt-in in this block.
+  if (shopDisplayName) {
+    payment.push({
+      id: 'company_name',
+      label: L('companyNameLabel', 'Company'),
+      value: shopDisplayName,
+    })
+  }
+  if (workshop?.address) {
+    payment.push({
+      id: 'company_address',
+      label: L('addressLabel', 'Address'),
+      value: workshop.address,
+    })
+  }
   if (invoiceSettings?.bankAccount) {
     payment.push({
       id: 'bank_account',

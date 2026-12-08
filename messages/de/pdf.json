@@ -57,6 +57,8 @@
     "paidInFull": "VOLLSTÄNDIG BEZAHLT",
     "amountDue": "Fälliger Betrag",
     "notes": "Hinweise",
+    "companyNameLabel": "Firma",
+    "addressLabel": "Adresse",
     "bankAccount": "Bankkonto",
     "paymentInformation": "Zahlungsinformationen",
     "orgNumberLabel": "Org.-Nr.",

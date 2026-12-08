@@ -57,6 +57,8 @@
     "paidInFull": "PAGO INTEGRALMENTE",
     "amountDue": "Valor a Pagar",
     "notes": "Observações",
+    "companyNameLabel": "Empresa",
+    "addressLabel": "Endereço",
     "bankAccount": "Conta Bancária",
     "paymentInformation": "Informações de pagamento",
     "orgNumberLabel": "Nº da org.",

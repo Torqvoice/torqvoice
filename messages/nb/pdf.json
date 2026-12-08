@@ -57,6 +57,8 @@
     "paidInFull": "FULLT BETALT",
     "amountDue": "Beløp å betale",
     "notes": "Notater",
+    "companyNameLabel": "Firma",
+    "addressLabel": "Adresse",
     "bankAccount": "Til Konto",
     "paymentInformation": "Betalingsinformasjon",
     "orgNumberLabel": "Org.nummer",

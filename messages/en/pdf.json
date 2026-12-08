@@ -58,6 +58,8 @@
     "paidInFull": "PAID IN FULL",
     "amountDue": "Amount Due",
     "notes": "Notes",
+    "companyNameLabel": "Company",
+    "addressLabel": "Address",
     "bankAccount": "Bank Account",
     "paymentInformation": "Payment Information",
     "orgNumberLabel": "Org. Number",

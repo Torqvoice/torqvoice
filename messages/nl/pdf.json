@@ -57,6 +57,8 @@
     "paidInFull": "VOLLEDIG BETAALD",
     "amountDue": "Te betalen bedrag",
     "notes": "Notities",
+    "companyNameLabel": "Bedrijf",
+    "addressLabel": "Adres",
     "bankAccount": "Bankrekening",
     "paymentInformation": "Betalingsinformatie",
     "orgNumberLabel": "Org.nr.",

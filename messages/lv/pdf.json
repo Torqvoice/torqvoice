@@ -58,6 +58,8 @@
     "paidInFull": "PILNĪBĀ APMAKSĀTS",
     "amountDue": "Atlikums apmaksai",
     "notes": "Piezīmes",
+    "companyNameLabel": "Uzņēmums",
+    "addressLabel": "Adrese",
     "bankAccount": "Bankas konts",
     "paymentInformation": "Maksājuma informācija",
     "orgNumberLabel": "Reģ. nr.",

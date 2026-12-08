@@ -58,6 +58,8 @@
     "paidInFull": "PILNAI APMOKĖTA",
     "amountDue": "Mokėtina suma",
     "notes": "Pastabos",
+    "companyNameLabel": "Įmonė",
+    "addressLabel": "Adresas",
     "bankAccount": "Banko sąskaita",
     "paymentInformation": "Mokėjimo informacija",
     "orgNumberLabel": "Įmonės kodas",

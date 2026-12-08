@@ -482,6 +482,11 @@ export const BUILTIN_JOB_DETAILS_FIELDS = [
 ] as const
 
 export const BUILTIN_BANK_ACCOUNT_FIELDS = [
+  // Who the money goes to, for a design that gathers everything a bank
+  // transfer needs in one place. Opt-in (OPT_IN_FIELDS): the header already
+  // prints both on every default sheet.
+  { id: 'company_name', name: 'Company Name' },
+  { id: 'company_address', name: 'Address' },
   { id: 'bank_account', name: 'Bank Account' },
   { id: 'org_number', name: 'Organization Number' },
   // Opt-in (OPT_IN_FIELDS), as in the header and the footer.
@@ -628,7 +633,7 @@ export const OPT_IN_FIELDS: Record<string, readonly string[]> = {
   // their VAT number in it; a second line would repeat it.
   header: ['company_vat_number'],
   footer: ['company_vat_number'],
-  bank_account: ['vat_number'],
+  bank_account: ['company_name', 'company_address', 'vat_number'],
 }
 
 /** Whether this field waits for a design to switch it on. */

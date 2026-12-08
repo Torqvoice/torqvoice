@@ -57,6 +57,8 @@
     "paidInFull": "ZAPŁACONO W CAŁOŚCI",
     "amountDue": "Kwota do zapłaty",
     "notes": "Uwagi",
+    "companyNameLabel": "Firma",
+    "addressLabel": "Adres",
     "bankAccount": "Konto bankowe",
     "paymentInformation": "Informacje o płatności",
     "orgNumberLabel": "Nr org.",

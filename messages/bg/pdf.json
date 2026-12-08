@@ -58,6 +58,8 @@
     "paidInFull": "ПЛАТЕНО ИЗЦЯЛО",
     "amountDue": "Сума за плащане",
     "notes": "Бележки",
+    "companyNameLabel": "Фирма",
+    "addressLabel": "Адрес",
     "bankAccount": "Банкова сметка",
     "paymentInformation": "Информация за плащане",
     "orgNumberLabel": "Рег. номер на организацията",

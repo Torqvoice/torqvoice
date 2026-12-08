@@ -444,6 +444,17 @@ export function buildSampleData(
     ],
     warranty: { duration: sample.warranty },
     payment: [
+      { id: 'company_name', label: L('companyNameLabel', 'Company'), value: values.company_name },
+      // The workshop's own address or none, as on the letterhead.
+      ...(values.company_address
+        ? [
+            {
+              id: 'company_address',
+              label: L('addressLabel', 'Address'),
+              value: values.company_address,
+            },
+          ]
+        : []),
       { id: 'bank_account', label: L('bankAccount', 'Bank Account'), value: values.bank_account },
       {
         id: 'org_number',

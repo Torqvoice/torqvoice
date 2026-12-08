@@ -57,6 +57,8 @@
     "paidInFull": "ПОЛНОСТЬЮ ОПЛАЧЕНО",
     "amountDue": "К оплате",
     "notes": "Заметки",
+    "companyNameLabel": "Компания",
+    "addressLabel": "Адрес",
     "bankAccount": "Банковский счёт",
     "paymentInformation": "Платёжная информация",
     "orgNumberLabel": "Номер организации",
