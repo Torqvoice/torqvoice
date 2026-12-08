@@ -417,6 +417,10 @@ export function panel(
     letterSpacing: 0.5,
   }
 
+  // The vehicle's lines across one row, the way a strip under the addresses
+  // names the car, its plate and its VIN at a glance.
+  const oneLine = section.id === 'vehicle' && section.variant === ONE_LINE_VARIANT
+
   return {
     kind: 'stack',
     id: section.id,
@@ -441,30 +445,54 @@ export function panel(
               style: heading,
             } as Node,
           ]),
-      ...lines.map<Node>((line, i) => {
-        // The first line leads the panel, set bold and a step larger, the way
-        // the customer's name has always headed its card. A workshop-defined
-        // field is a detail, not a heading, so it prints as a plain line even
-        // when it happens to stand first. A weight the layout chooses for the
-        // line wins over all of that.
-        const lead =
-          explicitBold(section, line.id) ??
-          (autoEmphasis(section) && i === 0 && !isCustomFieldId(line.id))
-        return {
-          kind: 'text',
-          id: `${section.id}.${line.id}`,
-          text: line.value,
-          style: {
-            color: lead ? look.text : look.muted,
-            bold: lead,
-            fontSize: lead ? size : scale(size, 0.92),
-            fontFamily: look.fontFamily,
-          },
-        }
-      }),
+      ...(oneLine
+        ? [
+            {
+              kind: 'row',
+              gap: 16,
+              children: lines.map((line, i) => ({
+                width: 'flex' as const,
+                node: {
+                  kind: 'text',
+                  id: `${section.id}.${line.id}`,
+                  text: line.value,
+                  style: {
+                    color: i === 0 ? look.text : look.muted,
+                    bold: explicitBold(section, line.id) ?? (autoEmphasis(section) && i === 0),
+                    fontSize: scale(size, 0.92),
+                    fontFamily: look.fontFamily,
+                  },
+                } as Node,
+              })),
+            } as Node,
+          ]
+        : lines.map<Node>((line, i) => {
+            // The first line leads the panel, set bold and a step larger, the way
+            // the customer's name has always headed its card. A workshop-defined
+            // field is a detail, not a heading, so it prints as a plain line even
+            // when it happens to stand first. A weight the layout chooses for the
+            // line wins over all of that.
+            const lead =
+              explicitBold(section, line.id) ??
+              (autoEmphasis(section) && i === 0 && !isCustomFieldId(line.id))
+            return {
+              kind: 'text',
+              id: `${section.id}.${line.id}`,
+              text: line.value,
+              style: {
+                color: lead ? look.text : look.muted,
+                bold: lead,
+                fontSize: lead ? size : scale(size, 0.92),
+                fontFamily: look.fontFamily,
+              },
+            }
+          })),
     ],
   }
 }
+
+/** The Vehicle section's look that sets its lines side by side in one row. */
+export const ONE_LINE_VARIANT = 'line'
 
 /** The Vehicle section's field that prints the vehicle's photo. */
 export const VEHICLE_PHOTO_FIELD = 'vehicle_photo'

@@ -709,6 +709,22 @@ export function DesignerInspector({
             </Group>
           )}
 
+          {/* The vehicle's lines stacked, or side by side in one row. */}
+          {section.id === 'vehicle' && (
+            <Group title={t('vehicleLayout')}>
+              <Choice
+                value={section.variant === 'line' ? 'line' : 'stacked'}
+                options={[
+                  { value: 'stacked', label: t('vehicleLayoutStacked') },
+                  { value: 'line', label: t('vehicleLayoutLine') },
+                ]}
+                onChange={(v) =>
+                  onSection(section.id, { variant: v === 'line' ? 'line' : undefined })
+                }
+              />
+            </Group>
+          )}
+
           {/* The vehicle's own photo on the sheet: off, sharp beside the
               lines, or washed out behind the block. */}
           {section.id === 'vehicle' && photoOffered && (

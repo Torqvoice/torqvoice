@@ -308,3 +308,35 @@ describe('the bank transfer starting point', () => {
     expect(text).toContain('INV-1')
   })
 })
+
+describe('the vehicle on one line', () => {
+  it('sets the vehicle lines side by side in one row, as the bank transfer arrangement does', async () => {
+    const preset = layoutPresets.find((p) => p.id === 'supplier')
+    const layout = buildLayoutFromPreset(preset!)
+    expect(layout.sections.find((s) => s.id === 'vehicle')?.variant).toBe('line')
+    const labels = await loadPrintLabels('en', {})
+    const spec = buildInvoicePrintSpec({
+      data: invoice,
+      labels,
+      invoiceSettings,
+      workshop,
+      template: { layoutConfig: layout },
+    } as Parameters<typeof buildInvoicePrintSpec>[0])
+    // The vehicle's name, plate and VIN share one row node.
+    const rows: unknown[] = []
+    const walk = (node: unknown) => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (node && typeof node === 'object') {
+        const n = node as { kind?: string; children?: unknown }
+        if (n.kind === 'row') rows.push(node)
+        for (const value of Object.values(node)) walk(value)
+      }
+    }
+    walk(spec)
+    const vehicleRow = rows.find((row) => {
+      const texts = textsOf(row as never)
+      return texts.some((t) => t.includes('Volvo')) && texts.some((t) => t.includes('AB-1234'))
+    })
+    expect(vehicleRow).toBeDefined()
+  })
+})

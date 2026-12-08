@@ -306,7 +306,8 @@ export const layoutPresets: LayoutPreset[] = [
       'warranty',
       'telegram_qr',
     ],
-    variants: { bank_account: 'supplier' },
+    variants: { bank_account: 'supplier', vehicle: 'line' },
+    unheaded: ['vehicle'],
     // Every block starts at the same left edge, and the tables sit close.
     styles: {
       customer: { padding: 0 },
@@ -315,6 +316,7 @@ export const layoutPresets: LayoutPreset[] = [
       labor_table: { dense: true },
     },
     orderedFields: {
+      vehicle: ['vehicle_name', 'license_plate', 'vin', 'fleet_number', 'meter_readings'],
       bank_account: [
         'company_name',
         'org_number',
