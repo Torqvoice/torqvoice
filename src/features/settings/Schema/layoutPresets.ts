@@ -316,6 +316,15 @@ export const layoutPresets: LayoutPreset[] = [
       labor_table: { dense: true },
     },
     orderedFields: {
+      // A business customer's company leads, with its number, then the
+      // address: what a bill to another company has to carry.
+      customer: [
+        'customer_company',
+        'customer_name',
+        'customer_tax_id',
+        'customer_address',
+        'customer_reference',
+      ],
       vehicle: ['vehicle_name', 'license_plate', 'vin', 'fleet_number', 'meter_readings'],
       bank_account: [
         'company_name',
