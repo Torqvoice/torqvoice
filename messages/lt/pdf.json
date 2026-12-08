@@ -141,7 +141,8 @@
     "tel": "Tel.: {phone}",
     "customFieldsTitle": "Papildoma informacija",
     "quoteNumberLabel": "Pasiūlymo nr.",
-    "validUntilLabel": "Galioja iki"
+    "validUntilLabel": "Galioja iki",
+    "supplierHeading": "Tiekėjas"
   },
   "inspection": {
     "title": "TRANSPORTO PRIEMONĖS APŽIŪRA",
@@ -289,6 +290,7 @@
     "checklist": "Darbai",
     "scanToOpen": "Nuskenuokite, kad atidarytumėte šį darbo užsakymą",
     "customerSignature": "Kliento parašas",
-    "printedOn": "Išspausdinta {date}"
+    "printedOn": "Išspausdinta {date}",
+    "supplierHeading": "Tiekėjas"
   }
 }

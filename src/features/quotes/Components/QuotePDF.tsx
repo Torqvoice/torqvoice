@@ -3,6 +3,7 @@ import { Document, Image, Text, View } from '@react-pdf/renderer'
 import {
   buildQuotePrintSpec,
   type QuotePrintData,
+  type QuoteSupplier,
 } from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import { SpecPdfPage } from '@/features/invoice-designer/Pdf/SpecPdf'
 import type { InvoiceLayoutConfig } from '@/features/settings/Schema/invoiceLayoutSchema'
@@ -29,6 +30,7 @@ interface OtherAttachmentPDF {
 export function QuotePDF({
   data,
   workshop,
+  supplier,
   currencyCode = DEFAULT_CURRENCY_CODE,
   currencyFormat = 'symbol',
   logoDataUri,
@@ -53,6 +55,7 @@ export function QuotePDF({
 }: {
   data: QuotePrintData
   workshop?: { name: string; address: string; phone: string; email: string; slogan?: string }
+  supplier?: QuoteSupplier
   currencyCode?: string
   currencyFormat?: 'symbol' | 'code'
   logoDataUri?: string
@@ -81,6 +84,7 @@ export function QuotePDF({
     data,
     lineItemsInclTax,
     workshop,
+    supplier,
     currencyCode,
     currencyFormat,
     logoDataUri,

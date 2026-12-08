@@ -215,8 +215,8 @@ describe('the Equipment section in a design', () => {
     const layouts = [
       getDefaultInvoiceLayout(),
       getDefaultLayout('work_order'),
-      ...layoutPresets.map(buildLayoutFromPreset),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]
     for (const layout of layouts) {
       const section = layout.sections.find((s) => s.id === 'equipment')
@@ -233,13 +233,16 @@ describe('the Equipment section in a design', () => {
   })
 
   it('prints the same sheet with equipment as without, on every default and starting point', () => {
-    for (const layout of [getDefaultInvoiceLayout(), ...layoutPresets.map(buildLayoutFromPreset)]) {
+    for (const layout of [
+      getDefaultInvoiceLayout(),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
+    ]) {
       expect(JSON.stringify(invoiceSpec(layout))).toBe(JSON.stringify(invoiceSpec(layout, NONE)))
       expect(JSON.stringify(quoteSpec(layout))).toBe(JSON.stringify(quoteSpec(layout, NONE)))
     }
     for (const layout of [
       getDefaultLayout('work_order'),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(JSON.stringify(workOrderSpec(layout))).toBe(
         JSON.stringify(workOrderSpec(layout, NONE))

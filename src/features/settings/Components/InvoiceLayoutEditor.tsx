@@ -652,9 +652,11 @@ function DocumentStylePanel({
 
 function PresetRow({
   onPick,
+  documentType,
   t,
 }: {
   onPick: (config: InvoiceLayoutConfig) => void
+  documentType: 'invoice' | 'quote'
   t: ReturnType<typeof useTranslations>
 }) {
   return (
@@ -666,7 +668,7 @@ function PresetRow({
             key={preset.id}
             type="button"
             title={t(`layoutEditor.presets.${preset.id}.description` as Parameters<typeof t>[0])}
-            onClick={() => onPick(buildLayoutFromPreset(preset))}
+            onClick={() => onPick(buildLayoutFromPreset(preset, documentType))}
             className="rounded-md border px-2.5 py-1.5 text-xs transition-colors hover:bg-muted"
           >
             {t(`layoutEditor.presets.${preset.id}.name` as Parameters<typeof t>[0])}
@@ -1020,7 +1022,7 @@ export function InvoiceLayoutEditor({
 
   return (
     <div className="space-y-1">
-      <PresetRow onPick={onChange} t={t} />
+      <PresetRow onPick={onChange} documentType={documentType} t={t} />
       <DocumentStylePanel document={config.document} onChange={handleSetDocumentStyle} t={t} />
       <p className="text-xs text-muted-foreground mb-2">{t('layoutEditor.helpText')}</p>
 

@@ -141,7 +141,8 @@
     "qtyOrHours": "Birim / Saat",
     "customFieldsTitle": "Ek bilgiler",
     "quoteNumberLabel": "Teklif No.",
-    "validUntilLabel": "Geçerlilik tarihi"
+    "validUntilLabel": "Geçerlilik tarihi",
+    "supplierHeading": "Tedarikçi"
   },
   "inspection": {
     "title": "ARAÇ MUAYENESİ",
@@ -289,6 +290,7 @@
     "checklist": "İşler",
     "scanToOpen": "Bu iş emrini açmak için tarayın",
     "customerSignature": "Müşteri imzası",
-    "printedOn": "Yazdırma tarihi {date}"
+    "printedOn": "Yazdırma tarihi {date}",
+    "supplierHeading": "Tedarikçi"
   }
 }

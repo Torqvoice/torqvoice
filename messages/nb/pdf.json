@@ -141,7 +141,8 @@
     "qtyOrHours": "Enhet / Timer",
     "customFieldsTitle": "Tilleggsinformasjon",
     "quoteNumberLabel": "Tilbudsnr.",
-    "validUntilLabel": "Gyldig til"
+    "validUntilLabel": "Gyldig til",
+    "supplierHeading": "Leverandør"
   },
   "inspection": {
     "title": "KJØRETØYKONTROLL",
@@ -289,6 +290,7 @@
     "checklist": "Arbeid",
     "scanToOpen": "Skann for å åpne denne arbeidsordren",
     "customerSignature": "Kundens signatur",
-    "printedOn": "Skrevet ut {date}"
+    "printedOn": "Skrevet ut {date}",
+    "supplierHeading": "Leverandør"
   }
 }

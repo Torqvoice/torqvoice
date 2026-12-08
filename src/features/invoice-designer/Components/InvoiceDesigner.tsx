@@ -192,7 +192,8 @@ export function InvoiceDesigner({
       work_order: workOrderLayout ?? getDefaultLayout('work_order'),
     }
     if (openedDesign) base[initialDocumentType] = mergeWithDefaults(openedDesign.layout)
-    else if (initialPreset) base[initialDocumentType] = buildLayoutFromPreset(initialPreset)
+    else if (initialPreset)
+      base[initialDocumentType] = buildLayoutFromPreset(initialPreset, initialDocumentType)
     return base
   })
   const [templates, setTemplates] = useState<Record<DocumentType, DesignerTemplate>>(() => {
@@ -478,7 +479,7 @@ export function InvoiceDesigner({
   /** A template is the whole look, not only which sections are on. */
   const applyPreset = useCallback(
     (preset: (typeof layoutPresets)[number]) => {
-      setLayout(buildLayoutFromPreset(preset))
+      setLayout(buildLayoutFromPreset(preset, docType))
       setTemplate(presetTemplatePatch(preset))
       setActiveDesigns((prev) => ({ ...prev, [docType]: `preset:${preset.id}` }))
       // The sheet is no longer the design that name belonged to; keeping it
@@ -591,12 +592,13 @@ export function InvoiceDesigner({
     (preset: (typeof layoutPresets)[number]) =>
       specForPreset(
         preset,
-        realDocument(buildLayoutFromPreset(preset), {
+        realDocument(buildLayoutFromPreset(preset, docType), {
           ...template,
           ...presetTemplatePatch(preset),
-        })?.data ?? sampleData
+        })?.data ?? sampleData,
+        docType
       ),
-    [realDocument, template, sampleData]
+    [realDocument, template, sampleData, docType]
   )
 
   // A drop that references a section drawn while hidden (the borrowed

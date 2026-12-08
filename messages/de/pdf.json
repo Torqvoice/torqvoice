@@ -141,7 +141,8 @@
     "qtyOrHours": "Einheit / Stunden",
     "customFieldsTitle": "Zusätzliche Informationen",
     "quoteNumberLabel": "Angebotsnr.",
-    "validUntilLabel": "Gültig bis"
+    "validUntilLabel": "Gültig bis",
+    "supplierHeading": "Lieferant"
   },
   "inspection": {
     "title": "FAHRZEUGINSPEKTION",
@@ -289,6 +290,7 @@
     "checklist": "Arbeiten",
     "scanToOpen": "Scannen, um diesen Auftrag zu öffnen",
     "customerSignature": "Unterschrift Kunde",
-    "printedOn": "Gedruckt am {date}"
+    "printedOn": "Gedruckt am {date}",
+    "supplierHeading": "Lieferant"
   }
 }

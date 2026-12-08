@@ -141,7 +141,8 @@
     "qtyOrHours": "Услуга / Часы",
     "customFieldsTitle": "Дополнительная информация",
     "quoteNumberLabel": "№ предложения",
-    "validUntilLabel": "Действительно до"
+    "validUntilLabel": "Действительно до",
+    "supplierHeading": "Поставщик"
   },
   "inspection": {
     "title": "ОСМОТР ТРАНСПОРТНОГО СРЕДСТВА",
@@ -289,6 +290,7 @@
     "checklist": "Работы",
     "scanToOpen": "Отсканируйте, чтобы открыть этот заказ-наряд",
     "customerSignature": "Подпись клиента",
-    "printedOn": "Напечатано {date}"
+    "printedOn": "Напечатано {date}",
+    "supplierHeading": "Поставщик"
   }
 }

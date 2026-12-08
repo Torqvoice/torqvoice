@@ -178,13 +178,16 @@ describe('printing meter readings', () => {
   })
 
   it('prints on every default and starting point for a workshop with meters', () => {
-    for (const layout of [getDefaultInvoiceLayout(), ...layoutPresets.map(buildLayoutFromPreset)]) {
+    for (const layout of [
+      getDefaultInvoiceLayout(),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
+    ]) {
       expect(invoiceSpec(layout)).toContain(ENGINE)
       expect(quoteSpec(layout)).toContain(ENGINE)
     }
     for (const layout of [
       getDefaultLayout('work_order'),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(workOrderSpec(layout)).toContain(ENGINE)
     }
@@ -196,7 +199,7 @@ describe('printing meter readings', () => {
     for (const layout of [
       getDefaultInvoiceLayout(),
       mergeWithDefaults(savedBeforeIt(getDefaultInvoiceLayout())),
-      ...layoutPresets.map(buildLayoutFromPreset),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(invoiceSpec(layout, bare)).toBe(invoiceSpec(withMetersOff(layout)))
       expect(quoteSpec(layout, bare)).toBe(quoteSpec(withMetersOff(layout)))
@@ -204,7 +207,7 @@ describe('printing meter readings', () => {
     for (const layout of [
       getDefaultLayout('work_order'),
       mergeWithDefaults(savedBeforeIt(getDefaultLayout('work_order'))),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(workOrderSpec(layout, bare)).toBe(workOrderSpec(withMetersOff(layout)))
     }

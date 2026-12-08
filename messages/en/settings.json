@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Compact",
         "description": "Black on white, one page: the customer's name and phone, the car, the job, the work with prices and both signatures. What every work order prints until you save a design"
+      },
+      "work-order-supplier": {
+        "name": "Supplier details",
+        "description": "Your company and its numbers aligned beside the customer, the car as one band, without boxes"
       }
     },
     "style": {

@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Kompaktiškas",
         "description": "Juoda ant balto, vienas puslapis: kliento vardas ir telefonas, automobilis, darbas, darbai su kainomis ir abu parašai. Tai, ką spausdina kiekvienas darbo užsakymas, kol neišsaugosite dizaino"
+      },
+      "work-order-supplier": {
+        "name": "Tiekėjo duomenys",
+        "description": "Jūsų įmonė ir jos numeriai sulygiuoti šalia kliento, automobilis viena spalvota juosta, be rėmelių"
       }
     },
     "style": {

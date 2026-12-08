@@ -711,8 +711,26 @@ function sampleWorkOrder(
       plate: 'AB 12345',
     },
     // A job that is still open has no bank details and no portal link to
-    // print; its totals already end at the total, like a quote's.
-    payment: [],
+    // print; its totals already end at the total, like a quote's. The
+    // supplier block names the workshop and its numbers only.
+    payment: [
+      { id: 'company_name', label: L('companyNameLabel', 'Company'), value: values.company_name },
+      ...(values.company_address
+        ? [
+            {
+              id: 'company_address',
+              label: L('addressLabel', 'Address'),
+              value: values.company_address,
+            },
+          ]
+        : []),
+      {
+        id: 'org_number',
+        label: L('orgNumberLabel', 'Org. Number'),
+        value: values.org_number || '123 456 789',
+      },
+      { id: 'vat_number', label: L('vatNumberLabel', 'VAT Number'), value: SAMPLE_VAT_NUMBER },
+    ],
     portalUrl: undefined,
     workOrder: {
       concerns: [

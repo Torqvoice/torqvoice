@@ -219,7 +219,7 @@ describe('the certificate design', () => {
     const layouts = [
       getDefaultLayout('certificate'),
       defaultCertificateDesign().layout,
-      ...certificatePresets.map(buildLayoutFromPreset),
+      ...certificatePresets.map((p) => buildLayoutFromPreset(p)),
     ]
     for (const layout of layouts) {
       const vehicle = layout.sections.find((s) => s.id === 'vehicle')

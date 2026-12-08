@@ -141,7 +141,8 @@
     "qtyOrHours": "Unidade / Horas",
     "customFieldsTitle": "Informações adicionais",
     "quoteNumberLabel": "N.º do orçamento",
-    "validUntilLabel": "Válido até"
+    "validUntilLabel": "Válido até",
+    "supplierHeading": "Fornecedor"
   },
   "inspection": {
     "title": "INSPEÇÃO VEICULAR",
@@ -289,6 +290,7 @@
     "checklist": "Serviços",
     "scanToOpen": "Escaneie para abrir esta ordem de serviço",
     "customerSignature": "Assinatura do cliente",
-    "printedOn": "Impresso em {date}"
+    "printedOn": "Impresso em {date}",
+    "supplierHeading": "Fornecedor"
   }
 }

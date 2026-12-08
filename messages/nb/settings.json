@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Kompakt",
         "description": "Svart på hvitt, én side: kundens navn og telefon, bilen, jobben, arbeidet med priser og begge signaturene. Det hver arbeidsordre skriver ut til du lagrer et design"
+      },
+      "work-order-supplier": {
+        "name": "Leverandørdetaljer",
+        "description": "Firmaet ditt og numrene justert ved siden av kunden, bilen som ett fargebånd, uten bokser"
       }
     },
     "style": {

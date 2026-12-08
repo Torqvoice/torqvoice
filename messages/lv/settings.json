@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Kompakts",
         "description": "Melns uz balta, viena lapa: klienta vārds un tālrunis, transportlīdzeklis, darbs, darbi ar cenām un abi paraksti. To drukā katrs darba pasūtījums, kamēr nesaglabājat dizainu"
+      },
+      "work-order-supplier": {
+        "name": "Piegādātāja dati",
+        "description": "Jūsu uzņēmums un tā numuri izlīdzināti blakus klientam, transportlīdzeklis kā viena krāsaina josla, bez rāmjiem"
       }
     },
     "style": {

@@ -141,7 +141,8 @@
     "tel": "Tālr.: {phone}",
     "customFieldsTitle": "Papildu informācija",
     "quoteNumberLabel": "Tāmes nr.",
-    "validUntilLabel": "Spēkā līdz"
+    "validUntilLabel": "Spēkā līdz",
+    "supplierHeading": "Piegādātājs"
   },
   "inspection": {
     "title": "TRANSPORTLĪDZEKĻA PĀRBAUDES AKTS",
@@ -289,6 +290,7 @@
     "checklist": "Darbi",
     "scanToOpen": "Noskenējiet, lai atvērtu darba uzdevumu",
     "customerSignature": "Klienta paraksts",
-    "printedOn": "Izdrukāts {date}"
+    "printedOn": "Izdrukāts {date}",
+    "supplierHeading": "Piegādātājs"
   }
 }

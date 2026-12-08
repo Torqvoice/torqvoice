@@ -374,13 +374,16 @@ describe('printing the fleet number and the vehicle’s and customer’s own fie
   })
 
   it('prints on every default sheet and starting point for a workshop with the switch on', () => {
-    for (const layout of [getDefaultInvoiceLayout(), ...layoutPresets.map(buildLayoutFromPreset)]) {
+    for (const layout of [
+      getDefaultInvoiceLayout(),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
+    ]) {
       expect(invoiceSpec(layout)).toContain(LINE)
       expect(quoteSpec(layout)).toContain(LINE)
     }
     for (const layout of [
       getDefaultLayout('work_order'),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(workOrderSpec(layout)).toContain(LINE)
     }
@@ -403,7 +406,7 @@ describe('printing the fleet number and the vehicle’s and customer’s own fie
     for (const layout of [
       getDefaultInvoiceLayout(),
       mergeWithDefaults(savedBeforeTheField(getDefaultInvoiceLayout())),
-      ...layoutPresets.map(buildLayoutFromPreset),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(invoiceSpec(layout, switchedOff)).toBe(invoiceSpec(withFleetNumberOff(layout)))
       expect(quoteSpec(layout, switchedOff)).toBe(quoteSpec(withFleetNumberOff(layout)))
@@ -411,7 +414,7 @@ describe('printing the fleet number and the vehicle’s and customer’s own fie
     for (const layout of [
       getDefaultLayout('work_order'),
       mergeWithDefaults(savedBeforeTheField(getDefaultLayout('work_order'))),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(workOrderSpec(layout, switchedOff)).toBe(workOrderSpec(withFleetNumberOff(layout)))
     }

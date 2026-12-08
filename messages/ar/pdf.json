@@ -141,7 +141,8 @@
     "tel": "هاتف: {phone}",
     "customFieldsTitle": "معلومات إضافية",
     "quoteNumberLabel": "رقم عرض السعر",
-    "validUntilLabel": "صالح حتى"
+    "validUntilLabel": "صالح حتى",
+    "supplierHeading": "المورّد"
   },
   "inspection": {
     "title": "فحص المركبة",
@@ -289,6 +290,7 @@
     "checklist": "الأعمال",
     "scanToOpen": "امسح الرمز لفتح أمر العمل",
     "customerSignature": "توقيع العميل",
-    "printedOn": "طُبع في {date}"
+    "printedOn": "طُبع في {date}",
+    "supplierHeading": "المورّد"
   }
 }

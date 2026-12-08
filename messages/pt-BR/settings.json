@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Compacto",
         "description": "Preto no branco, uma página: nome e telefone do cliente, o carro, o serviço, a mão de obra com preços e as duas assinaturas. O que toda ordem de serviço imprime até você salvar um design"
+      },
+      "work-order-supplier": {
+        "name": "Dados do fornecedor",
+        "description": "Sua empresa e seus números alinhados ao lado do cliente, o carro em uma faixa colorida, sem caixas"
       }
     },
     "style": {

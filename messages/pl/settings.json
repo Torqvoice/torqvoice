@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Kompaktowy",
         "description": "Czarno na białym, jedna strona: imię i telefon klienta, samochód, zlecenie, prace z cenami i oba podpisy. To, co drukuje każde zlecenie, dopóki nie zapiszesz projektu"
+      },
+      "work-order-supplier": {
+        "name": "Dane dostawcy",
+        "description": "Twoja firma i jej numery wyrównane obok klienta, samochód jako jeden kolorowy pasek, bez ramek"
       }
     },
     "style": {

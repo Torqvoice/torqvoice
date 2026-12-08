@@ -348,7 +348,7 @@ describe('printing the reference', () => {
     const layouts = [
       getDefaultInvoiceLayout(),
       mergeWithDefaults(savedBeforeTheField(getDefaultInvoiceLayout())),
-      ...layoutPresets.map(buildLayoutFromPreset),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
     ]
     for (const layout of layouts) {
       expect(invoiceSpec(layout, switchedOff)).toBe(invoiceSpec(withReferenceOff(layout)))
@@ -357,7 +357,7 @@ describe('printing the reference', () => {
     for (const layout of [
       getDefaultLayout('work_order'),
       mergeWithDefaults(savedBeforeTheField(getDefaultLayout('work_order'))),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(workOrderSpec(layout, switchedOff)).toBe(workOrderSpec(withReferenceOff(layout)))
     }
