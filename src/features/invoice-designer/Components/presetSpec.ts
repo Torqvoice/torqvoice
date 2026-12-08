@@ -1,5 +1,8 @@
 import { buildLayoutFromPreset, type LayoutPreset } from '@/features/settings/Schema/layoutPresets'
-import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
+import {
+  type LayoutDocumentType,
+  mergeWithDefaults,
+} from '@/features/settings/Schema/invoiceLayoutSchema'
 import { BASE_FONT_SIZE } from '@/features/vehicles/Components/invoice-pdf/styles'
 import { buildDocumentSpec, frameShadowWidth, type DocumentData } from '../Spec/buildSpec'
 import type { DocumentSpec } from '../Spec/documentSpec'
@@ -13,9 +16,13 @@ import type { SavedDesign } from './types'
  * and the template cards in settings draw from the same spec, so a template
  * cannot look like one thing in settings and another in the designer.
  */
-export function specForPreset(preset: LayoutPreset, data: DocumentData): DocumentSpec {
+export function specForPreset(
+  preset: LayoutPreset,
+  data: DocumentData,
+  forType?: LayoutDocumentType
+): DocumentSpec {
   return buildDocumentSpec(
-    buildLayoutFromPreset(preset),
+    buildLayoutFromPreset(preset, forType),
     {
       primary: preset.template.primaryColor,
       background: preset.template.backgroundColor || '#ffffff',

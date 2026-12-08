@@ -138,6 +138,7 @@ vi.mock('@/lib/features', () => ({ getFeatures: async () => ({ brandingRemoved: 
 vi.mock('@/lib/torqvoice-branding', () => ({ getTorqvoiceLogoDataUri: async () => undefined }))
 vi.mock('@/features/invoice-designer/Pdf/buildQuotePrint', () => ({
   buildQuotePrintSpec: () => ({ pages: [] }),
+  quoteSupplierFrom: () => ({}),
 }))
 vi.mock('@/features/vehicles/Lib/typeKeySetting', () => ({
   gateTypeKey: <T>(vehicle: T) => vehicle,

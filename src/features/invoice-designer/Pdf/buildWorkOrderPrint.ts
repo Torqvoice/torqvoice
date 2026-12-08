@@ -114,6 +114,39 @@ export interface WorkOrderPrintInput {
   locale?: string
 }
 
+/**
+ * The supplier block on a work order: who the job is for and the numbers
+ * that name them. No account and no payment reference, because nothing is
+ * owed yet; the block prints only for a design that switches it on.
+ */
+function workOrderSupplier(
+  shopName: string,
+  address: string | undefined,
+  settings: InvoiceSettingsProps | undefined,
+  L: (key: string, fallback: string) => string
+): DocumentData['payment'] {
+  const payment: DocumentData['payment'] = []
+  if (shopName)
+    payment.push({ id: 'company_name', label: L('companyNameLabel', 'Company'), value: shopName })
+  if (address)
+    payment.push({ id: 'company_address', label: L('addressLabel', 'Address'), value: address })
+  if (settings?.orgNumber) {
+    payment.push({
+      id: 'org_number',
+      label: L('orgNumberLabel', 'Org. Number'),
+      value: settings.orgNumber,
+    })
+  }
+  if (settings?.vatNumber) {
+    payment.push({
+      id: 'vat_number',
+      label: L('vatNumberLabel', 'VAT Number'),
+      value: settings.vatNumber,
+    })
+  }
+  return payment
+}
+
 function fillTemplate(template: string, values: Record<string, string>): string {
   return Object.entries(values).reduce((str, [key, val]) => str.replace(`{${key}}`, val), template)
 }
@@ -488,7 +521,7 @@ export function buildWorkOrderPrintSpec(input: WorkOrderPrintInput): DocumentSpe
       unitSystem: invoiceSettings?.unitSystem,
       expires: data.warrantyExpiresAt ? day(data.warrantyExpiresAt) : undefined,
     }),
-    payment: [],
+    payment: workOrderSupplier(shopDisplayName, workshop?.address, invoiceSettings, L),
     branding: input.torqvoiceLogoDataUri ? { logoDataUri: input.torqvoiceLogoDataUri } : undefined,
     sectionLabels: {
       customer: L('customer', 'Customer'),

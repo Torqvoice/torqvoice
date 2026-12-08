@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Kompakt",
         "description": "Beyaz üzerine siyah, tek sayfa: müşterinin adı ve telefonu, araç, iş, fiyatlarıyla işçilik ve iki imza. Bir tasarım kaydedene kadar her iş emrinin yazdırdığı sayfa"
+      },
+      "work-order-supplier": {
+        "name": "Tedarikçi bilgileri",
+        "description": "Firmanız ve numaralarınız müşterinin yanında hizalı, araç tek bir renkli şerit olarak, kutu olmadan"
       }
     },
     "style": {

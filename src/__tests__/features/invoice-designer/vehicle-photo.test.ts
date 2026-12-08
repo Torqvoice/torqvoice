@@ -226,13 +226,16 @@ describe('the vehicle photo is opt-in', () => {
   })
 
   it('prints the same sheet with a photo as without, on every default and starting point', () => {
-    for (const layout of [getDefaultInvoiceLayout(), ...layoutPresets.map(buildLayoutFromPreset)]) {
+    for (const layout of [
+      getDefaultInvoiceLayout(),
+      ...layoutPresets.map((p) => buildLayoutFromPreset(p)),
+    ]) {
       expect(JSON.stringify(invoiceSpec(layout))).toBe(JSON.stringify(invoiceSpec(layout, bare)))
       expect(JSON.stringify(quoteSpec(layout))).toBe(JSON.stringify(quoteSpec(layout, bare)))
     }
     for (const layout of [
       getDefaultLayout('work_order'),
-      ...workOrderPresets.map(buildLayoutFromPreset),
+      ...workOrderPresets.map((p) => buildLayoutFromPreset(p)),
     ]) {
       expect(JSON.stringify(workOrderSpec(layout))).toBe(
         JSON.stringify(workOrderSpec(layout, bare))

@@ -12,7 +12,10 @@ import { notFound } from 'next/navigation'
 import { QuoteView } from './quote-view'
 import { getFeatures } from '@/lib/features'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
-import { buildQuotePrintSpec } from '@/features/invoice-designer/Pdf/buildQuotePrint'
+import {
+  buildQuotePrintSpec,
+  quoteSupplierFrom,
+} from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { quoteConditionMap } from '@/features/condition-map/Lib/loadMarks.server'
 import { linkedCertificateInspectionId } from '@/features/inspections/Lib/linkedCertificate.server'
@@ -107,6 +110,9 @@ export default async function PublicQuotePage({
         key: {
           in: [
             'workshop.address',
+            SETTING_KEYS.INVOICE_ORG_NUMBER,
+            SETTING_KEYS.INVOICE_BANK_ACCOUNT,
+            SETTING_KEYS.EINVOICE_VAT_NUMBER,
             'workshop.phone',
             'workshop.email',
             'workshop.slogan',
@@ -146,6 +152,7 @@ export default async function PublicQuotePage({
             'workshop.serviceType',
             'workshop.taxLabel',
             'workshop.orgNumberLabel',
+            SETTING_KEYS.VAT_NUMBER_LABEL,
             'invoice.lineItemsInclTax',
           ],
         },
@@ -256,6 +263,7 @@ export default async function PublicQuotePage({
     data: { ...shownQuote, vehiclePhoto },
     lineItemsInclTax: settingsMap['invoice.lineItemsInclTax'] === 'true',
     workshop,
+    supplier: quoteSupplierFrom(settingsMap),
     currencyCode,
     currencyFormat,
     logoDataUri: logoUrl || undefined,

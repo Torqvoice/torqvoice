@@ -141,7 +141,8 @@
     "tel": "Тел.: {phone}",
     "customFieldsTitle": "Допълнителна информация",
     "quoteNumberLabel": "Оферта №",
-    "validUntilLabel": "Валидна до"
+    "validUntilLabel": "Валидна до",
+    "supplierHeading": "Доставчик"
   },
   "inspection": {
     "title": "ИНСПЕКЦИЯ НА ПРЕВОЗНО СРЕДСТВО",
@@ -289,6 +290,7 @@
     "checklist": "Работа",
     "scanToOpen": "Сканирайте, за да отворите тази работна поръчка",
     "customerSignature": "Подпис на клиента",
-    "printedOn": "Отпечатано на {date}"
+    "printedOn": "Отпечатано на {date}",
+    "supplierHeading": "Доставчик"
   }
 }

@@ -523,7 +523,9 @@ export function buildSampleData(
             customerCaption: L('customerSignature', 'Customer signature'),
           },
     ...(docType === 'certificate' ? sampleCertificate(t, labels, values, sample) : {}),
-    ...(docType === 'work_order' ? sampleWorkOrder(t, labels, values, sample) : {}),
+    ...(docType === 'work_order'
+      ? sampleWorkOrder(t, labels, values, sample, workshop.vatNumber)
+      : {}),
     // An inspection with one minor defect and one check still to do, so the
     // result sections have something to draw on every document: the
     // certificate's own, and elsewhere a stand-in for the inspection linked
@@ -683,7 +685,8 @@ function sampleWorkOrder(
   t: SampleT,
   labels: PrintLabels,
   values: Record<string, string>,
-  sample: SampleTables
+  sample: SampleTables,
+  vatNumber?: string
 ): Pick<DocumentData, 'fields' | 'meta' | 'workOrder' | 'payment' | 'portalUrl'> {
   const L = (key: string, fallback: string) => labels[key] || fallback
   return {
@@ -711,8 +714,30 @@ function sampleWorkOrder(
       plate: 'AB 12345',
     },
     // A job that is still open has no bank details and no portal link to
-    // print; its totals already end at the total, like a quote's.
-    payment: [],
+    // print; its totals already end at the total, like a quote's. The
+    // supplier block names the workshop and its numbers only.
+    payment: [
+      { id: 'company_name', label: L('companyNameLabel', 'Company'), value: values.company_name },
+      ...(values.company_address
+        ? [
+            {
+              id: 'company_address',
+              label: L('addressLabel', 'Address'),
+              value: values.company_address,
+            },
+          ]
+        : []),
+      {
+        id: 'org_number',
+        label: L('orgNumberLabel', 'Org. Number'),
+        value: values.org_number || '123 456 789',
+      },
+      {
+        id: 'vat_number',
+        label: L('vatNumberLabel', 'VAT Number'),
+        value: vatNumber?.trim() || SAMPLE_VAT_NUMBER,
+      },
+    ],
     portalUrl: undefined,
     workOrder: {
       concerns: [

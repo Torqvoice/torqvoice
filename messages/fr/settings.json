@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Compact",
         "description": "Noir sur blanc, une page : le nom et le téléphone du client, la voiture, le travail, la main-d'œuvre avec les prix et les deux signatures. Ce que chaque ordre de travail imprime tant que vous n'enregistrez pas de design"
+      },
+      "work-order-supplier": {
+        "name": "Coordonnées du fournisseur",
+        "description": "Votre entreprise et ses numéros alignés à côté du client, la voiture en une bande de couleur, sans cadres"
       }
     },
     "style": {

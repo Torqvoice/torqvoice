@@ -13,7 +13,10 @@ import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/f
 import { quoteConditionMap } from '@/features/condition-map/Lib/loadMarks.server'
 import { inspectionResultsFor } from '@/features/inspections/Lib/linkedInspectionResults.server'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
-import { buildQuotePrintSpec } from '@/features/invoice-designer/Pdf/buildQuotePrint'
+import {
+  buildQuotePrintSpec,
+  quoteSupplierFrom,
+} from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { withPortalAuth } from '@/features/portal/Lib/portalAuth'
 import { SENT_TO_CUSTOMER, quoteAwaitsAnswer } from '@/features/portal/Lib/quoteVisibility'
@@ -155,6 +158,7 @@ export async function getPortalQuote(quoteId: string) {
       data: { ...shownQuote, vehiclePhoto },
       lineItemsInclTax: settingsMap['invoice.lineItemsInclTax'] === 'true',
       workshop,
+      supplier: quoteSupplierFrom(settingsMap),
       currencyCode: resolveCurrencyCode(settingsMap['workshop.currencyCode']),
       currencyFormat: resolveCurrencyFormat(settingsMap['workshop.currencyFormat']),
       logoDataUri: logo,

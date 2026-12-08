@@ -638,6 +638,68 @@ export const workOrderPresets: LayoutPreset[] = [
     headerFields: ['logo', 'company_name', 'company_phone'],
     footerFields: ['footer_note'],
   },
+  {
+    // The bank transfer invoice's look for the job: the workshop's name and
+    // numbers aligned on the left, the customer on the right, the car as one
+    // band. No account and no payment reference: nothing is owed yet.
+    id: 'work-order-supplier',
+    documentType: 'work_order',
+    template: { primaryColor: '#1f3a4d', headerStyle: 'standard', fontFamily: 'Open Sans' },
+    document: { fontSize: 8, rowPadding: 2, margin: 32, accentColor: '#1f3a4d' },
+    order: [
+      'header',
+      'document_title',
+      'bank_account',
+      'customer',
+      'vehicle',
+      'concerns',
+      'job_description',
+      'condition_map',
+      'parts_table',
+      'labor_table',
+      'signature',
+      'totals',
+      'footer',
+    ],
+    columns: { bank_account: 'left', customer: 'right', signature: 'left', totals: 'right' },
+    plain: ['customer', 'vehicle', 'concerns', 'job_description', 'signature'],
+    variants: { bank_account: 'supplier', vehicle: 'line' },
+    unheaded: ['vehicle'],
+    styles: {
+      header: { align: 'left' },
+      document_title: { borderColor: '#ffffff' },
+      customer: { padding: 0 },
+      concerns: { padding: 0 },
+      job_description: { padding: 0 },
+      vehicle: { padding: 8, backgroundColor: '#eef2f6' },
+      parts_table: { dense: true, backgroundColor: '#eef2f6', textColor: '#1f2937' },
+      labor_table: { dense: true, backgroundColor: '#eef2f6', textColor: '#1f2937' },
+    },
+    orderedFields: {
+      customer: [
+        'customer_company',
+        'customer_name',
+        'customer_address',
+        'customer_phone',
+        'customer_reference',
+      ],
+      vehicle: [
+        'vehicle_name',
+        'license_plate',
+        'vin',
+        'mileage',
+        'fleet_number',
+        'meter_readings',
+      ],
+      bank_account: ['company_name', 'org_number', 'vat_number', 'company_address'],
+    },
+    fields: {
+      document_title: ['title', 'invoice_number', 'date', 'license_plate'],
+      signature: ['date_line', 'customer_line'],
+    },
+    headerFields: ['logo'],
+    footerFields: ['company_email', 'company_phone'],
+  },
 ]
 
 /** The starting points for one document. */
@@ -648,11 +710,25 @@ export function presetsFor(documentType: LayoutDocumentType): LayoutPreset[] {
 }
 
 /**
+ * Fields a template shows on an invoice but leaves off a quote: a quote asks
+ * for no payment yet, so the account and the payment reference stay hidden
+ * there until the workshop switches them on.
+ */
+const INVOICE_ONLY_FIELDS: Record<string, string[]> = {
+  bank_account: ['bank_account', 'payment_reference'],
+}
+
+/**
  * Build a full layout from a preset. Sections the preset does not mention are
  * kept but hidden, so nothing a workshop had configured is thrown away by
- * trying a preset on and picking another.
+ * trying a preset on and picking another. `forType` is the document it is
+ * applied to, when that differs from the template's own (an invoice template
+ * used for a quote).
  */
-export function buildLayoutFromPreset(preset: LayoutPreset): InvoiceLayoutConfig {
+export function buildLayoutFromPreset(
+  preset: LayoutPreset,
+  forType?: LayoutDocumentType
+): InvoiceLayoutConfig {
   const rank = new Map(preset.order.map((id, index) => [id, index]))
   const plain = new Set(preset.plain ?? [])
   const unheaded = new Set(preset.unheaded ?? [])
@@ -689,7 +765,10 @@ export function buildLayoutFromPreset(preset: LayoutPreset): InvoiceLayoutConfig
       ...(variant ? { variant } : {}),
       fields: ordered
         ? [
-            ...ordered.map((id) => ({ id, visible: true })),
+            ...ordered.map((id) => ({
+              id,
+              visible: !(forType === 'quote' && INVOICE_ONLY_FIELDS[builtin.id]?.includes(id)),
+            })),
             ...(base?.fields ?? [])
               .filter((f) => !ordered.includes(f.id))
               .map((f) => ({ ...f, visible: false })),

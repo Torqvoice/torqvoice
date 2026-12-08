@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Compacto",
         "description": "Preto no branco, uma página: nome e telefone do cliente, a viatura, o trabalho, a mão de obra com preços e as duas assinaturas. O que toda a ordem de trabalho imprime até guardar um design"
+      },
+      "work-order-supplier": {
+        "name": "Dados do fornecedor",
+        "description": "A sua empresa e os seus números alinhados ao lado do cliente, a viatura numa faixa colorida, sem caixas"
       }
     },
     "style": {

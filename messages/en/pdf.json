@@ -141,7 +141,8 @@
     "tel": "Tel: {phone}",
     "customFieldsTitle": "Additional Information",
     "quoteNumberLabel": "Quote No.",
-    "validUntilLabel": "Valid Until"
+    "validUntilLabel": "Valid Until",
+    "supplierHeading": "Supplier"
   },
   "inspection": {
     "title": "VEHICLE INSPECTION",
@@ -289,6 +290,7 @@
     "checklist": "Work",
     "scanToOpen": "Scan to open this work order",
     "customerSignature": "Customer signature",
-    "printedOn": "Printed {date}"
+    "printedOn": "Printed {date}",
+    "supplierHeading": "Supplier"
   }
 }

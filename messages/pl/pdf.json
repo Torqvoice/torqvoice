@@ -141,7 +141,8 @@
     "qtyOrHours": "Jednostka / Godziny",
     "customFieldsTitle": "Informacje dodatkowe",
     "quoteNumberLabel": "Nr oferty",
-    "validUntilLabel": "Ważne do"
+    "validUntilLabel": "Ważne do",
+    "supplierHeading": "Dostawca"
   },
   "inspection": {
     "title": "INSPEKCJA POJAZDU",
@@ -289,6 +290,7 @@
     "checklist": "Prace",
     "scanToOpen": "Zeskanuj, aby otworzyć to zlecenie",
     "customerSignature": "Podpis klienta",
-    "printedOn": "Wydrukowano {date}"
+    "printedOn": "Wydrukowano {date}",
+    "supplierHeading": "Dostawca"
   }
 }

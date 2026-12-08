@@ -349,6 +349,11 @@ export const WORK_ORDER_SECTIONS = [
   { id: 'general', name: 'General' },
   { id: 'signature', name: 'Signature' },
   { id: 'footer', name: 'Footer' },
+  // Who the job is for, with the workshop's numbers, for a design that sets
+  // them beside the customer. Off until a design asks; a work order prints
+  // no bank account or payment reference, because nothing is owed yet. Last,
+  // so adding it moved no other section's place.
+  { id: 'bank_account', name: 'Bank Account' },
 ] as const
 
 export type LayoutDocumentType = 'invoice' | 'quote' | 'certificate' | 'work_order'
@@ -1093,6 +1098,8 @@ const HIDDEN_BY_DEFAULT_WORK_ORDER_SECTIONS = new Set<string>([
   'results_table',
   // What is fitted to the vehicle, for a workshop whose design asks for it.
   'equipment',
+  // The supplier block, for the design that prints it.
+  'bank_account',
 ])
 
 /** The work order's panels print as bare lines: no fills, no boxes, no colour. */

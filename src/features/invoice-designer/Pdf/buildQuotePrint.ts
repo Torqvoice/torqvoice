@@ -134,9 +134,31 @@ export interface QuotePrintData {
   vehiclePhoto?: VehiclePhotoPrint
 }
 
+/**
+ * The workshop's numbers and account, for a quote whose design prints the
+ * payment details block: the supplier block of the bank transfer
+ * arrangement names who the quote is from, the way the invoice will.
+ */
+export interface QuoteSupplier {
+  orgNumber?: string
+  vatNumber?: string
+  bankAccount?: string
+}
+
+/** The supplier details a quote prints, from the workshop's settings. */
+export function quoteSupplierFrom(settingsMap: Record<string, string>): QuoteSupplier {
+  return {
+    orgNumber: settingsMap['invoice.orgNumber']?.trim() || undefined,
+    vatNumber: settingsMap['einvoice.vatNumber']?.trim() || undefined,
+    bankAccount: settingsMap['invoice.bankAccount']?.trim() || undefined,
+  }
+}
+
 export interface QuotePrintInput {
   data: QuotePrintData
   workshop?: { name: string; address: string; phone: string; email: string; slogan?: string }
+  /** For the payment details block, where a design prints it. */
+  supplier?: QuoteSupplier
   currencyCode?: string
   currencyFormat?: 'symbol' | 'code'
   logoDataUri?: string
@@ -174,6 +196,61 @@ export interface QuotePrintInput {
 
 function fillTemplate(template: string, values: Record<string, string>): string {
   return Object.entries(values).reduce((str, [key, val]) => str.replace(`{${key}}`, val), template)
+}
+
+/**
+ * The payment details block on a quote: who the quote is from and the
+ * numbers that name them, with the account for a design that asks for it.
+ * Read only by a design whose payment block is the supplier block, so every
+ * other quote design prints exactly what it printed before.
+ */
+function quotePayment(
+  input: QuotePrintInput,
+  shopName: string,
+  L: (key: string, fallback: string) => string
+): DocumentData['payment'] {
+  const supplier = input.supplier ?? {}
+  const payment: DocumentData['payment'] = []
+  if (shopName)
+    payment.push({ id: 'company_name', label: L('companyNameLabel', 'Company'), value: shopName })
+  if (input.workshop?.address) {
+    payment.push({
+      id: 'company_address',
+      label: L('addressLabel', 'Address'),
+      value: input.workshop.address,
+    })
+  }
+  if (supplier.bankAccount) {
+    payment.push({
+      id: 'bank_account',
+      label: L('bankAccount', 'Bank Account'),
+      value: supplier.bankAccount.split(/\r?\n/).filter(Boolean).join('\n'),
+    })
+  }
+  // The quote number, for a quote design that asks the customer to pay a
+  // deposit against it.
+  if (input.data.quoteNumber) {
+    payment.push({
+      id: 'payment_reference',
+      label: L('paymentReferenceLabel', 'Payment Reference'),
+      value: input.data.quoteNumber,
+    })
+  }
+  if (supplier.orgNumber) {
+    payment.push({
+      id: 'org_number',
+      label: L('orgNumberLabel', 'Org. Number'),
+      value: supplier.orgNumber,
+    })
+  }
+  if (supplier.vatNumber) {
+    payment.push({
+      id: 'vat_number',
+      label: L('vatNumberLabel', 'VAT Number'),
+      value: supplier.vatNumber,
+    })
+  }
+  return payment
 }
 
 /** What a quote says, for a layout to place; see invoiceDocumentData. */
@@ -429,7 +506,13 @@ export function quoteDocumentData(
       locale: input.locale,
       unitSystem: input.unitSystem,
     }),
-    payment: [],
+    // Only the supplier block reads these: a quote design that already had
+    // the payment panel on printed it empty, and keeps doing so.
+    payment: layout.sections.some(
+      (s) => s.id === 'bank_account' && s.visible && s.variant === 'supplier'
+    )
+      ? quotePayment(input, shopName, L)
+      : [],
     conditionMap: visitConditionMapForPrint(input.conditionMap, doc.margin) ?? undefined,
     // What the inspection found, through the certificate's own blocks.
     certificate: inspectionResultsForPrint(layout, input.inspectionResults, labels),

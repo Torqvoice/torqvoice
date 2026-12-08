@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Compact",
         "description": "Zwart op wit, één pagina: naam en telefoon van de klant, de auto, de opdracht, het werk met prijzen en beide handtekeningen. Wat elke werkorder afdrukt tot u een ontwerp opslaat"
+      },
+      "work-order-supplier": {
+        "name": "Leveranciersgegevens",
+        "description": "Uw bedrijf en de nummers ervan uitgelijnd naast de klant, de auto als één kleurenbalk, zonder kaders"
       }
     },
     "style": {

@@ -111,7 +111,7 @@ export function PresetPreview({
   height?: number
 }) {
   const data = useSampleData(docType, workshop, logoUrl)
-  const spec = useMemo(() => specForPreset(preset, data), [preset, data])
+  const spec = useMemo(() => specForPreset(preset, data, docType), [preset, data, docType])
   return <SpecThumbnail spec={spec} height={height} />
 }
 

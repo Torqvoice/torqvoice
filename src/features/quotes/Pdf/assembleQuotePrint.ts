@@ -24,7 +24,10 @@ import {
   loadLinkedInspectionResults,
 } from '@/features/inspections/Lib/linkedInspectionResults.server'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
-import type { QuotePrintInput } from '@/features/invoice-designer/Pdf/buildQuotePrint'
+import {
+  type QuotePrintInput,
+  quoteSupplierFrom,
+} from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { db } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
@@ -183,6 +186,7 @@ export async function assembleQuotePrint(
       email: settingsMap['workshop.email'] || '',
       slogan: settingsMap['workshop.slogan'] || undefined,
     },
+    supplier: quoteSupplierFrom(settingsMap),
     currencyCode: resolveCurrencyCode(settingsMap['workshop.currencyCode']),
     currencyFormat: resolveCurrencyFormat(settingsMap['workshop.currencyFormat']),
     signer,

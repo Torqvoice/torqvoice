@@ -908,6 +908,10 @@
       "work-order-compact": {
         "name": "Kompakt",
         "description": "Schwarz auf Weiß, eine Seite: Name und Telefon des Kunden, das Fahrzeug, der Auftrag, die Arbeiten mit Preisen und beide Unterschriften. Was jeder Arbeitsauftrag druckt, bis Sie ein Design speichern"
+      },
+      "work-order-supplier": {
+        "name": "Lieferantendaten",
+        "description": "Ihre Firma und ihre Nummern ausgerichtet neben dem Kunden, das Fahrzeug als ein farbiges Band, ohne Rahmen"
       }
     },
     "style": {

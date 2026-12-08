@@ -141,7 +141,8 @@
     "qtyOrHours": "Eenheid / Uren",
     "customFieldsTitle": "Aanvullende informatie",
     "quoteNumberLabel": "Offertenr.",
-    "validUntilLabel": "Geldig tot"
+    "validUntilLabel": "Geldig tot",
+    "supplierHeading": "Leverancier"
   },
   "inspection": {
     "title": "VOERTUIGINSPECTIE",
@@ -289,6 +290,7 @@
     "checklist": "Werk",
     "scanToOpen": "Scan om deze werkorder te openen",
     "customerSignature": "Handtekening klant",
-    "printedOn": "Afgedrukt op {date}"
+    "printedOn": "Afgedrukt op {date}",
+    "supplierHeading": "Leverancier"
   }
 }
