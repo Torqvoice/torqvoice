@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { formatClock } from '@/features/workboard/utils/clock'
+import { isolateLtr } from '@/i18n/config'
 import { PortalWorkshopMark } from '../../PortalWorkshopMark'
 import { portalWeekLines } from '../../SignIn/weekLines'
 import type { PortalSignInProps } from '../types'
@@ -56,7 +57,7 @@ export async function SignIn({
     workshop.hours && turn
       ? {
           label: g(workshop.openNow ? 'openUntil' : 'opensAt'),
-          time: formatClock(minutesOf(turn), workshop.hours.timeFormat),
+          time: isolateLtr(formatClock(minutesOf(turn), workshop.hours.timeFormat), locale),
         }
       : null
 

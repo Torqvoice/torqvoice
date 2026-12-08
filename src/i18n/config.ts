@@ -69,3 +69,12 @@ export const rtlLocales: ReadonlySet<string> = new Set(['ar'])
 export function isRtlLocale(locale: string | null | undefined): boolean {
   return !!locale && rtlLocales.has(locale.split('-')[0])
 }
+
+/**
+ * A left-to-right value, such as "3 PM", set inside a right-to-left sentence.
+ * Without the isolate an Arabic line shows the clock as "PM 3". Other
+ * languages get the text unchanged.
+ */
+export function isolateLtr(text: string, locale: string): string {
+  return isRtlLocale(locale) ? `\u2066${text}\u2069` : text
+}

@@ -1,4 +1,5 @@
 import { formatClock } from '@/features/workboard/utils/clock'
+import { isolateLtr } from '@/i18n/config'
 import { weekdayOf } from '@/features/workshop-calendar/Lib/calendar'
 import type { PortalOpeningHours } from '../../Actions/portalActions'
 
@@ -65,8 +66,8 @@ export function portalWeekLines(
             }),
       hours: day?.open
         ? t('timeRange', {
-            start: formatClock(minutesOf(day.start), hours.timeFormat),
-            end: formatClock(minutesOf(day.end), hours.timeFormat),
+            start: isolateLtr(formatClock(minutesOf(day.start), hours.timeFormat), locale),
+            end: isolateLtr(formatClock(minutesOf(day.end), hours.timeFormat), locale),
           })
         : t('closed'),
       today: run.includes(todayWeekday),
