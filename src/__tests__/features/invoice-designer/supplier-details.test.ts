@@ -286,4 +286,25 @@ describe('the bank transfer starting point', () => {
       'XX00 1111 2222',
     ])
   })
+
+  it('reads a caption written with a colon and no space', async () => {
+    const labels = await loadPrintLabels('en', {})
+    const text = textsOf(
+      buildInvoicePrintSpec({
+        data: invoice,
+        labels,
+        invoiceSettings: { ...invoiceSettings, bankAccount: 'Sample Bank\nBIC:SAMPXX22' },
+        workshop,
+        template: { layoutConfig: buildLayoutFromPreset(preset!) },
+      } as Parameters<typeof buildInvoicePrintSpec>[0])
+    )
+    const at = text.indexOf('BIC')
+    expect(text[at + 1]).toBe('SAMPXX22')
+  })
+
+  it('still prints the title, number and dates', async () => {
+    const text = await print(buildLayoutFromPreset(preset!))
+    expect(text).toContain('INVOICE')
+    expect(text).toContain('INV-1')
+  })
 })

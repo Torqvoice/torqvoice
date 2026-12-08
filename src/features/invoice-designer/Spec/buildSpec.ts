@@ -1978,7 +1978,10 @@ function paymentBlock(
  * under the block's own caption.
  */
 const ACCOUNT_LINE =
-  /^(IBAN|BIC|SWIFT(?:\/BIC)?|BIC\/SWIFT|BLZ|BSB|ABA|Sort code|Routing(?: number)?|Account(?: number| no\.?)?|Konto(?:nummer)?)\s*:?\s+(\S.*)$/i
+  /^(IBAN|BIC|SWIFT(?:\/BIC)?|BIC\/SWIFT|BLZ|BSB|ABA|Sort code|Routing(?: number)?|Account(?: number| no\.?)?|Konto(?:nummer)?)(?:\s*:\s*|\s+)(\S.*)$/i
+
+/** The widest the supplier block's caption column grows, in points. */
+const SUPPLIER_LABEL_MAX = 110
 
 /**
  * The payment details as a supplier block: the company's name set large,
@@ -2027,11 +2030,15 @@ function supplierBlock(
     }
   }
 
-  const labelStyle = { color: look.muted, fontSize: scale(size, 0.9) }
+  const labelStyle = { color: look.muted, fontSize: scale(size, 0.9), fontFamily: look.fontFamily }
   const valueStyle = { color: look.text, fontSize: scale(size, 0.9) }
-  // Wide enough for the longest caption, so every value starts on one line.
-  const labelWidth =
+  // Wide enough for the longest caption, so every value starts on one line,
+  // but never so wide that a narrow block has no room left for the values:
+  // a longer caption wraps instead.
+  const labelWidth = Math.min(
+    SUPPLIER_LABEL_MAX,
     Math.ceil(Math.max(0, ...rows.map((row) => widthOf(row.label, labelStyle, size)))) + 10
+  )
 
   const heading =
     section.text?.trim() || label(data, 'supplierHeading', 'Supplier / Payment Recipient')
