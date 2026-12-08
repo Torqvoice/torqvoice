@@ -125,7 +125,9 @@ describe('the VAT number on an invoice', () => {
       expect(sectionFields(section)).not.toContain('company_vat_number')
       expect(sectionFields(section)).not.toContain('vat_number')
     }
-    for (const preset of layoutPresets) {
+    // Except the bank transfer arrangement, which sets the payment details
+    // out with every number a transfer needs.
+    for (const preset of layoutPresets.filter((p) => p.id !== 'supplier')) {
       for (const section of buildLayoutFromPreset(preset).sections) {
         expect(sectionFields(section)).not.toContain('company_vat_number')
         expect(sectionFields(section)).not.toContain('vat_number')

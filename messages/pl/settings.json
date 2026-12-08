@@ -877,6 +877,10 @@
         "name": "Szczegółowy",
         "description": "Tytuł na górze, pojazd osobno, obie tabele i wszystkie bloki opcjonalne"
       },
+      "supplier": {
+        "name": "Przelew bankowy",
+        "description": "Twoja firma, numery i konto bankowe wyrównane obok klienta, bez ramek"
+      },
       "certificate-regulator": {
         "name": "Urzędowy",
         "description": "Prosty, bez pasa, szeryfowy: każda pozycja z oceną i uwagą, zdjęcia, miejsce na podpis"
@@ -2492,7 +2496,9 @@
       "panel": "Panel",
       "outline": "Obrys",
       "lines": "Linie",
+      "supplier": "Dane dostawcy",
       "hint": "Akcent barwi kartę kolorem głównym. Panel dopasowuje ją do pozostałych kart ze szczegółami. Obrys rysuje samą ramkę, a Linie drukują bez ramki.",
+      "supplierHint": "Nazwa firmy na górze, potem każdy szczegół jako etykieta i wartość w wyrównanych kolumnach. Wiersz konta bankowego zaczynający się od IBAN lub BIC trafia do osobnego wiersza.",
       "classic": "Klasyczny",
       "box": "Ramka",
       "totalsHint": "Klasyczny drukuje same wiersze z linią nad sumą. Ramka je obramowuje. Panel i Akcent umieszczają je na karcie."
@@ -2714,6 +2720,9 @@
     "vehiclePhotoFaded": "Wyblakłe tło",
     "vehiclePhotoHint": "Drukuje zdjęcie zapisane przy pojeździe. Wyblakłe tło rozjaśnia je tylko za tym blokiem, na tyle, by tekst pozostał czytelny. Pojazd bez zdjęcia drukuje się jak dotąd.",
     "vehiclePhotoHintMarine": "Drukuje zdjęcie zapisane przy łodzi. Wyblakłe tło rozjaśnia je tylko za tym blokiem, na tyle, by tekst pozostał czytelny. Łódź bez zdjęcia drukuje się jak dotąd.",
+    "vehicleLayout": "Układ",
+    "vehicleLayoutStacked": "Jeden pod drugim",
+    "vehicleLayoutLine": "W jednym wierszu",
     "equipmentTitle": "Nagłówek",
     "equipmentTitleHint": "Zostaw puste, aby drukować domyślny nagłówek w języku dokumentu, albo wpisz własny, na przykład \"Szczegóły zamontowanego wyposażenia\".",
     "paymentTitleHint": "Zostaw puste, aby wydrukować domyślny nagłówek w języku dokumentu, lub wpisz własny, na przykład „Dostawca / odbiorca płatności”.",

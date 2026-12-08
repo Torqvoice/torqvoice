@@ -130,7 +130,8 @@ describe('the company name and address in the payment details', () => {
     const block = getDefaultInvoiceLayout().sections.find((s) => s.id === 'bank_account')
     expect(sectionFields(block!)).not.toContain('company_name')
     expect(sectionFields(block!)).not.toContain('company_address')
-    for (const preset of layoutPresets) {
+    // The bank transfer arrangement is the one that switches them on.
+    for (const preset of layoutPresets.filter((p) => p.id !== 'supplier')) {
       const section = buildLayoutFromPreset(preset).sections.find((s) => s.id === 'bank_account')
       if (!section) continue
       expect(sectionFields(section)).not.toContain('company_name')
@@ -237,5 +238,124 @@ describe('the payment block for a bank transfer', () => {
       const labels = await loadPrintLabels(locale, {})
       expect(labels.paymentReferenceLabel, locale).toBeTruthy()
     }
+  })
+})
+
+describe('the bank transfer starting point', () => {
+  const preset = layoutPresets.find((p) => p.id === 'supplier')
+
+  it('sets the payment details out as a supplier block beside the customer', () => {
+    const layout = buildLayoutFromPreset(preset!)
+    const block = layout.sections.find((s) => s.id === 'bank_account')
+    const customer = layout.sections.find((s) => s.id === 'customer')
+    expect(block?.variant).toBe('supplier')
+    expect(block?.column).toBe('left')
+    expect(customer?.column).toBe('right')
+    expect(sectionFields(block!)).toEqual([
+      'company_name',
+      'org_number',
+      'vat_number',
+      'company_address',
+      'bank_account',
+      'payment_reference',
+    ])
+    // No panel is boxed in it.
+    for (const id of ['customer', 'vehicle', 'notes', 'warranty']) {
+      expect(layout.sections.find((s) => s.id === id)?.boxed, id).toBe(false)
+    }
+  })
+
+  it('prints the name on its own, then each detail in its own row, IBAN apart from the bank', async () => {
+    const labels = await loadPrintLabels('en', {})
+    const spec = buildInvoicePrintSpec({
+      data: invoice,
+      labels,
+      invoiceSettings: { ...invoiceSettings, bankAccount: 'Sample Bank\nIBAN XX00 1111 2222' },
+      workshop,
+      template: { layoutConfig: buildLayoutFromPreset(preset!) },
+    } as Parameters<typeof buildInvoicePrintSpec>[0])
+    const text = textsOf(spec)
+    expect(text).toContain('Supplier / Payment Recipient')
+    expect(text).toContain('Sample Garage Ltd')
+    expect(text).not.toContain('Company')
+    const at = text.indexOf('Bank Account')
+    expect(text.slice(at, at + 4)).toEqual([
+      'Bank Account',
+      'Sample Bank',
+      'IBAN',
+      'XX00 1111 2222',
+    ])
+  })
+
+  it('reads a caption written with a colon and no space', async () => {
+    const labels = await loadPrintLabels('en', {})
+    const text = textsOf(
+      buildInvoicePrintSpec({
+        data: invoice,
+        labels,
+        invoiceSettings: { ...invoiceSettings, bankAccount: 'Sample Bank\nBIC:SAMPXX22' },
+        workshop,
+        template: { layoutConfig: buildLayoutFromPreset(preset!) },
+      } as Parameters<typeof buildInvoicePrintSpec>[0])
+    )
+    const at = text.indexOf('BIC')
+    expect(text[at + 1]).toBe('SAMPXX22')
+  })
+
+  it('still prints the title, number and dates', async () => {
+    const text = await print(buildLayoutFromPreset(preset!))
+    expect(text).toContain('INVOICE')
+    expect(text).toContain('INV-1')
+  })
+})
+
+describe('the vehicle on one line', () => {
+  it('sets the vehicle lines side by side in one row, as the bank transfer arrangement does', async () => {
+    const preset = layoutPresets.find((p) => p.id === 'supplier')
+    const layout = buildLayoutFromPreset(preset!)
+    expect(layout.sections.find((s) => s.id === 'vehicle')?.variant).toBe('line')
+    const labels = await loadPrintLabels('en', {})
+    const spec = buildInvoicePrintSpec({
+      data: invoice,
+      labels,
+      invoiceSettings,
+      workshop,
+      template: { layoutConfig: layout },
+    } as Parameters<typeof buildInvoicePrintSpec>[0])
+    // The vehicle's name, plate and VIN share one row node.
+    const rows: unknown[] = []
+    const walk = (node: unknown) => {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (node && typeof node === 'object') {
+        const n = node as { kind?: string; children?: unknown }
+        if (n.kind === 'row') rows.push(node)
+        for (const value of Object.values(node)) walk(value)
+      }
+    }
+    walk(spec)
+    const vehicleRow = rows.find((row) => {
+      const texts = textsOf(row as never)
+      return texts.some((t) => t.includes('Volvo')) && texts.some((t) => t.includes('AB-1234'))
+    })
+    expect(vehicleRow).toBeDefined()
+  })
+})
+
+describe('the bank transfer arrangement saved from the designer', () => {
+  it('prints the title and its numbers under the letterhead', () => {
+    const preset = layoutPresets.find((p) => p.id === 'supplier')!
+    const layout = buildLayoutFromPreset(preset)
+    const visible = layout.sections
+      .filter((s) => s.visible)
+      .sort((a, b) => a.order - b.order)
+      .map((s) => s.id)
+    expect(visible.slice(0, 3)).toEqual(['header', 'document_title', 'bank_account'])
+    const title = layout.sections.find((s) => s.id === 'document_title')
+    expect(title?.fields?.filter((f) => f.visible).map((f) => f.id)).toEqual([
+      'title',
+      'invoice_number',
+      'date',
+      'due_date',
+    ])
   })
 })

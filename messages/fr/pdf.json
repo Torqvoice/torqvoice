@@ -62,6 +62,7 @@
     "bankAccount": "Compte bancaire",
     "paymentReferenceLabel": "Référence de paiement",
     "paymentInformation": "Informations de paiement",
+    "supplierHeading": "Fournisseur / bénéficiaire du paiement",
     "orgNumberLabel": "N° d'org.",
     "vatNumberLabel": "N° TVA",
     "paymentTermsLabel": "Conditions de paiement",

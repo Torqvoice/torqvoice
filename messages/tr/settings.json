@@ -877,6 +877,10 @@
         "name": "Ayrıntılı",
         "description": "Başlık üstte, araç tek başına, iki tablo ve tüm isteğe bağlı bloklar"
       },
+      "supplier": {
+        "name": "Banka havalesi",
+        "description": "Firmanız, numaralarınız ve banka hesabınız müşterinin yanında, kutu olmadan hizalı"
+      },
       "certificate-regulator": {
         "name": "Mevzuata uygun",
         "description": "Sade ve bantsız, serifli: her kontrol notu ve açıklamasıyla, fotoğraflar, imza satırı"
@@ -2492,7 +2496,9 @@
       "panel": "Panel",
       "outline": "Çerçeve",
       "lines": "Çizgiler",
+      "supplier": "Tedarikçi bilgileri",
       "hint": "Vurgu, kartı ana renkle tonlar. Panel, diğer ayrıntı kartlarıyla aynı görünür. Çerçeve yalnızca bir kenarlık çizer, Çizgiler ise kutusuz yazdırır.",
+      "supplierHint": "Üstte firma adı, ardından her bilgi hizalı sütunlarda etiket ve değer olarak. IBAN veya BIC ile başlayan banka hesabı satırı kendi satırını alır.",
       "classic": "Klasik",
       "box": "Kutulu",
       "totalsHint": "Klasik, toplamın üzerinde bir çizgiyle sade satırlar yazdırır. Kutulu onları çerçeveler. Panel ve Vurgu onları bir karta yerleştirir."
@@ -2714,6 +2720,9 @@
     "vehiclePhotoFaded": "Soluk arka plan",
     "vehiclePhotoHint": "Araca kaydedilen fotoğrafı yazdırır. Soluk arka plan, fotoğrafı yalnızca bu bloğun arkasında, metnin okunabilir kalacağı kadar açar. Fotoğrafı olmayan bir araç eskisi gibi yazdırılır.",
     "vehiclePhotoHintMarine": "Tekneye kaydedilen fotoğrafı yazdırır. Soluk arka plan, fotoğrafı yalnızca bu bloğun arkasında, metnin okunabilir kalacağı kadar açar. Fotoğrafı olmayan bir tekne eskisi gibi yazdırılır.",
+    "vehicleLayout": "Düzen",
+    "vehicleLayoutStacked": "Alt alta",
+    "vehicleLayoutLine": "Tek satır",
     "equipmentTitle": "Başlık",
     "equipmentTitleHint": "Belgenin dilinde varsayılan başlığı yazdırmak için boş bırakın veya kendi başlığınızı yazın, örneğin \"Takılı ekipman bilgileri\".",
     "paymentTitleHint": "Belgenin dilindeki varsayılan başlığı yazdırmak için boş bırakın ya da kendi başlığınızı yazın, örneğin “Tedarikçi / ödeme alıcısı”.",

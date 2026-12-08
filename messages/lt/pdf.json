@@ -63,6 +63,7 @@
     "bankAccount": "Banko sąskaita",
     "paymentReferenceLabel": "Mokėjimo paskirtis",
     "paymentInformation": "Mokėjimo informacija",
+    "supplierHeading": "Tiekėjas / mokėjimo gavėjas",
     "orgNumberLabel": "Įmonės kodas",
     "vatNumberLabel": "PVM mokėtojo kodas",
     "paymentTermsLabel": "Mokėjimo sąlygos",

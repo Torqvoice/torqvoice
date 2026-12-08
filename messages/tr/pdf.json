@@ -62,6 +62,7 @@
     "bankAccount": "Banka Hesabı",
     "paymentReferenceLabel": "Ödeme referansı",
     "paymentInformation": "Ödeme bilgileri",
+    "supplierHeading": "Tedarikçi / ödeme alıcısı",
     "orgNumberLabel": "Org. No.",
     "vatNumberLabel": "KDV No.",
     "paymentTermsLabel": "Ödeme koşulları",

@@ -62,6 +62,7 @@
     "bankAccount": "Conto Bancario",
     "paymentReferenceLabel": "Causale di pagamento",
     "paymentInformation": "Informazioni di pagamento",
+    "supplierHeading": "Fornitore / beneficiario del pagamento",
     "orgNumberLabel": "N. org.",
     "vatNumberLabel": "P. IVA",
     "paymentTermsLabel": "Condizioni di pagamento",

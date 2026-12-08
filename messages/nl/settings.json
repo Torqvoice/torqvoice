@@ -877,6 +877,10 @@
         "name": "Uitgebreid",
         "description": "Titel bovenaan, voertuig apart, beide tabellen en alle optionele blokken"
       },
+      "supplier": {
+        "name": "Bankoverschrijving",
+        "description": "Uw bedrijf, nummers en bankrekening uitgelijnd naast de klant, zonder kaders"
+      },
       "certificate-regulator": {
         "name": "Wettelijk",
         "description": "Sober en zonder band, in serif: elke controle met beoordeling en opmerking, de foto's, een handtekeningregel"
@@ -2492,7 +2496,9 @@
       "panel": "Paneel",
       "outline": "Omlijning",
       "lines": "Lijnen",
+      "supplier": "Gegevens leverancier",
       "hint": "Accent kleurt de kaart met de primaire kleur. Paneel sluit aan bij de andere detailkaarten. Omlijning tekent alleen een rand, en Lijnen drukt af zonder kader.",
+      "supplierHint": "De bedrijfsnaam bovenaan, daarna elk gegeven als label en waarde in uitgelijnde kolommen. Een bankrekeningregel die begint met IBAN of BIC krijgt een eigen rij.",
       "classic": "Klassiek",
       "box": "Kader",
       "totalsHint": "Klassiek drukt kale regels af met een lijn boven het totaal. Kader zet er een kader omheen. Paneel en Accent zetten ze op een kaart."
@@ -2714,6 +2720,9 @@
     "vehiclePhotoFaded": "Vervaagde achtergrond",
     "vehiclePhotoHint": "Drukt de foto af die bij het voertuig is opgeslagen. Vervaagde achtergrond maakt hem alleen achter dit blok lichter, licht genoeg om de tekst leesbaar te houden. Een voertuig zonder foto wordt afgedrukt zoals voorheen.",
     "vehiclePhotoHintMarine": "Drukt de foto af die bij de boot is opgeslagen. Vervaagde achtergrond maakt hem alleen achter dit blok lichter, licht genoeg om de tekst leesbaar te houden. Een boot zonder foto wordt afgedrukt zoals voorheen.",
+    "vehicleLayout": "Indeling",
+    "vehicleLayoutStacked": "Onder elkaar",
+    "vehicleLayoutLine": "Eén regel",
     "equipmentTitle": "Kop",
     "equipmentTitleHint": "Laat leeg om de standaardkop in de taal van het document af te drukken, of schrijf je eigen kop, bijvoorbeeld \"Gegevens van gemonteerde uitrusting\".",
     "paymentTitleHint": "Laat leeg om de standaardkop in de taal van het document af te drukken, of schrijf er zelf een, bijvoorbeeld 'Leverancier / betalingsontvanger'.",

@@ -62,6 +62,7 @@
     "bankAccount": "Til Konto",
     "paymentReferenceLabel": "Betalingsreferanse",
     "paymentInformation": "Betalingsinformasjon",
+    "supplierHeading": "Leverandør / betalingsmottaker",
     "orgNumberLabel": "Org.nummer",
     "vatNumberLabel": "MVA-nummer",
     "paymentTermsLabel": "Betalingsbetingelser",

@@ -63,6 +63,7 @@
     "bankAccount": "Bank Account",
     "paymentReferenceLabel": "Payment Reference",
     "paymentInformation": "Payment Information",
+    "supplierHeading": "Supplier / Payment Recipient",
     "orgNumberLabel": "Org. Number",
     "vatNumberLabel": "VAT Number",
     "paymentTermsLabel": "Payment Terms",

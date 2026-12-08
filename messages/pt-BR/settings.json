@@ -877,6 +877,10 @@
         "name": "Detalhada",
         "description": "Título no topo, veículo sozinho, as duas tabelas e todos os blocos opcionais"
       },
+      "supplier": {
+        "name": "Transferência bancária",
+        "description": "Sua empresa, números e conta bancária alinhados ao lado do cliente, sem caixas"
+      },
       "certificate-regulator": {
         "name": "Regulamentar",
         "description": "Sóbrio e sem faixa, em serifa: cada item com avaliação e nota, as fotos, uma linha para assinar"
@@ -2492,7 +2496,9 @@
       "panel": "Painel",
       "outline": "Contorno",
       "lines": "Linhas",
+      "supplier": "Dados do fornecedor",
       "hint": "Destaque tinge o cartão com a cor principal. Painel combina com os outros cartões de detalhe. Contorno desenha apenas uma borda, e Linhas imprime sem caixa.",
+      "supplierHint": "O nome da empresa no topo, depois cada dado como rótulo e valor em colunas alinhadas. Uma linha de conta bancária que começa com IBAN ou BIC ganha linha própria.",
       "classic": "Clássico",
       "box": "Moldura",
       "totalsHint": "Clássico imprime linhas simples com um traço acima do total. Moldura as emoldura. Painel e Destaque as colocam em um cartão."
@@ -2714,6 +2720,9 @@
     "vehiclePhotoFaded": "Fundo esmaecido",
     "vehiclePhotoHint": "Imprime a foto salva no veículo. Fundo esmaecido a clareia somente atrás deste bloco, o suficiente para manter o texto legível. Um veículo sem foto é impresso como antes.",
     "vehiclePhotoHintMarine": "Imprime a foto salva na embarcação. Fundo esmaecido a clareia somente atrás deste bloco, o suficiente para manter o texto legível. Uma embarcação sem foto é impressa como antes.",
+    "vehicleLayout": "Layout",
+    "vehicleLayoutStacked": "Empilhado",
+    "vehicleLayoutLine": "Uma linha",
     "equipmentTitle": "Título",
     "equipmentTitleHint": "Deixe vazio para imprimir o título padrão no idioma do documento, ou escreva o seu, por exemplo \"Detalhes dos equipamentos instalados\".",
     "paymentTitleHint": "Deixe em branco para imprimir o título padrão no idioma do documento, ou escreva o seu próprio, por exemplo “Fornecedor / beneficiário do pagamento”.",

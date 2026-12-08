@@ -877,6 +877,10 @@
         "name": "Dettagliata",
         "description": "Titolo in alto, veicolo da solo, entrambe le tabelle e ogni blocco opzionale"
       },
+      "supplier": {
+        "name": "Bonifico bancario",
+        "description": "La vostra azienda, i numeri e il conto bancario allineati accanto al cliente, senza riquadri"
+      },
       "certificate-regulator": {
         "name": "Normativo",
         "description": "Sobrio e senza fascia, in serif: ogni controllo con esito e nota, le foto, una riga per la firma"
@@ -2492,7 +2496,9 @@
       "panel": "Pannello",
       "outline": "Contorno",
       "lines": "Linee",
+      "supplier": "Dati del fornitore",
       "hint": "Accento colora la scheda con il colore principale. Pannello la allinea alle altre schede di dettaglio. Contorno disegna solo un bordo, e Linee stampa senza riquadro.",
+      "supplierHint": "Il nome dell'azienda in alto, poi ogni dato come etichetta e valore in colonne allineate. Una riga del conto bancario che inizia con IBAN o BIC ha una riga propria.",
       "classic": "Classico",
       "box": "Riquadro",
       "totalsHint": "Classico stampa righe semplici con un filetto sopra il totale. Riquadro le incornicia. Pannello e Accento le mettono su una scheda."
@@ -2714,6 +2720,9 @@
     "vehiclePhotoFaded": "Sfondo sbiadito",
     "vehiclePhotoHint": "Stampa la foto salvata sul veicolo. Sfondo sbiadito la schiarisce solo dietro questo blocco, quanto basta per mantenere il testo leggibile. Un veicolo senza foto viene stampato come prima.",
     "vehiclePhotoHintMarine": "Stampa la foto salvata sull'imbarcazione. Sfondo sbiadito la schiarisce solo dietro questo blocco, quanto basta per mantenere il testo leggibile. Un'imbarcazione senza foto viene stampata come prima.",
+    "vehicleLayout": "Layout",
+    "vehicleLayoutStacked": "Impilato",
+    "vehicleLayoutLine": "Una riga",
     "equipmentTitle": "Titolo",
     "equipmentTitleHint": "Lascia vuoto per stampare il titolo predefinito nella lingua del documento, oppure scrivi il tuo, ad esempio \"Dettagli delle attrezzature montate\".",
     "paymentTitleHint": "Lasciare vuoto per stampare l'intestazione predefinita nella lingua del documento, oppure scriverne una propria, ad esempio «Fornitore / beneficiario del pagamento».",

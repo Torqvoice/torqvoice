@@ -674,10 +674,13 @@ export function DesignerInspector({
                   { value: 'panel', label: t('variant.panel') },
                   { value: 'outline', label: t('variant.outline') },
                   { value: 'lines', label: t('variant.lines') },
+                  { value: 'supplier', label: t('variant.supplier') },
                 ]}
                 onChange={(variant) => onSection(section.id, { variant })}
               />
-              <p className="text-[11.5px] leading-snug text-[#8a8f97]">{t('variant.hint')}</p>
+              <p className="text-[11.5px] leading-snug text-[#8a8f97]">
+                {section.variant === 'supplier' ? t('variant.supplierHint') : t('variant.hint')}
+              </p>
             </Group>
           )}
 
@@ -703,6 +706,22 @@ export function DesignerInspector({
                   ? t(isMarine ? 'equipmentListHintMarine' : 'equipmentListHint')
                   : t(isMarine ? 'equipmentNoneHintMarine' : 'equipmentNoneHint')}
               </p>
+            </Group>
+          )}
+
+          {/* The vehicle's lines stacked, or side by side in one row. */}
+          {section.id === 'vehicle' && (
+            <Group title={t('vehicleLayout')}>
+              <Choice
+                value={section.variant === 'line' ? 'line' : 'stacked'}
+                options={[
+                  { value: 'stacked', label: t('vehicleLayoutStacked') },
+                  { value: 'line', label: t('vehicleLayoutLine') },
+                ]}
+                onChange={(v) =>
+                  onSection(section.id, { variant: v === 'line' ? 'line' : undefined })
+                }
+              />
             </Group>
           )}
 

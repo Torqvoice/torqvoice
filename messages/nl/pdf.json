@@ -62,6 +62,7 @@
     "bankAccount": "Bankrekening",
     "paymentReferenceLabel": "Betalingskenmerk",
     "paymentInformation": "Betalingsinformatie",
+    "supplierHeading": "Leverancier / betalingsontvanger",
     "orgNumberLabel": "Org.nr.",
     "vatNumberLabel": "Btw-nr.",
     "paymentTermsLabel": "Betalingsvoorwaarden",
