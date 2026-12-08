@@ -308,10 +308,11 @@ export const layoutPresets: LayoutPreset[] = [
     ],
     variants: { bank_account: 'supplier', vehicle: 'line' },
     unheaded: ['vehicle'],
-    // Every block starts at the same left edge, and the tables sit close.
+    // The addresses start at the sheet's left edge, and the tables sit close.
     styles: {
       customer: { padding: 0 },
-      vehicle: { padding: 0 },
+      // The vehicle as a light band across the sheet, with its own inset.
+      vehicle: { padding: 8, backgroundColor: '#eef2f6' },
       parts_table: { dense: true },
       labor_table: { dense: true },
     },
