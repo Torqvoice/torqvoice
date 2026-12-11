@@ -1,4 +1,5 @@
 import { Font } from '@react-pdf/renderer'
+import { keepWordsWhole } from './hyphenation'
 import { ARABIC_PDF_FAMILY, ARABIC_PDF_FILES } from './scriptFallback'
 
 /** Mirrors the server list in fonts.ts; the preview must offer the same set. */
@@ -25,4 +26,4 @@ for (const { family, regular, bold } of FAMILIES) {
   Font.register({ family: `${family}-Bold`, src: `/fonts/${bold}` })
 }
 
-Font.registerHyphenationCallback((word) => [word])
+Font.registerHyphenationCallback(keepWordsWhole)

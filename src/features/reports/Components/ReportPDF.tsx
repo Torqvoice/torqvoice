@@ -27,11 +27,12 @@ Font.register({
   ],
 })
 Font.register({ family: 'Roboto-Bold', src: '/fonts/Roboto-Bold.ttf' })
-Font.registerHyphenationCallback((word) => [word])
+Font.registerHyphenationCallback(keepWordsWhole)
 
 // --------------- colour helpers ---------------
 
 import { lightenColor, darkenColor } from '@/features/vehicles/Components/invoice-pdf/styles'
+import { keepWordsWhole } from '@/features/vehicles/Components/invoice-pdf/hyphenation'
 
 const gray = '#6b7280'
 const grayLight = '#f3f4f6'
