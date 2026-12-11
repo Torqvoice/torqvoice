@@ -286,7 +286,7 @@ export function QuoteView({
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex flex-wrap gap-2">
           {/* The certificate of the inspection this document came with. */}
@@ -472,7 +472,7 @@ export function QuoteView({
 
         {/* Torqvoice branding near totals */}
         {showTorqvoiceBranding && (
-          <div className="mt-3 flex items-center justify-end gap-1.5">
+          <div className="mt-3 flex items-center justify-end gap-1.5 print:hidden">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
             <img src="/torqvoice_app_logo.png" alt="Torqvoice" className="h-3.5 w-3.5" />
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
@@ -493,7 +493,7 @@ export function QuoteView({
         </div>
       )}
 
-      <div className="mt-4 flex items-center justify-center gap-1.5">
+      <div className="mt-4 flex items-center justify-center gap-1.5 print:hidden">
         {showTorqvoiceBranding ? (
           <>
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>

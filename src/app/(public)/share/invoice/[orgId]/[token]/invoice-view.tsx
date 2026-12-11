@@ -449,7 +449,7 @@ export function InvoiceView({
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex flex-wrap gap-2">
           {/* The certificate of the inspection this document came with. */}
@@ -526,7 +526,7 @@ export function InvoiceView({
 
       {/* Pay Invoice Banner — top of page */}
       {showPaymentSection && !verifying && (
-        <div className="mb-6 overflow-hidden rounded-xl border shadow-sm">
+        <div className="mb-6 overflow-hidden rounded-xl border shadow-sm print:hidden">
           <div className="bg-linear-to-r from-amber-500 to-amber-600 px-5 py-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white">
@@ -741,7 +741,7 @@ export function InvoiceView({
         </div>
       )}
 
-      <div className="mt-4 flex flex-col items-center gap-1">
+      <div className="mt-4 flex flex-col items-center gap-1 print:hidden">
         {showTorqvoiceBranding ? (
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
