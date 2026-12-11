@@ -23,6 +23,22 @@ const SHADOW_SHADES = ['rgba(0,0,0,0.13)', 'rgba(0,0,0,0.07)', 'rgba(0,0,0,0.03)
 const LOADING_LINES = ['34%', '20%', '100%', '93%', '97%', '62%']
 const PAPER_SHADOW = '0 1px 3px rgba(26,29,33,0.12), 0 10px 28px rgba(26,29,33,0.14)'
 
+/**
+ * Printed from the browser, each sheet is a page of its own. On screen the
+ * sheets are scaled to fit with a CSS transform, and a browser does not split
+ * a transformed box across printed pages: it cut through it wherever a paper
+ * ended, so a note lost the lines that fell between two pages and a line of
+ * text could be sliced in half. In print the transform is off and the sheets
+ * are drawn at a size that fits A4 and Letter with the browser's margins,
+ * each starting a new page and never split.
+ */
+const PRINT_CSS = `@media print {
+  [data-spec-pages] { height: auto !important; }
+  [data-spec-pages] > div { transform: none !important; gap: 0 !important; zoom: 1.1; }
+  [data-spec-sheet] { box-shadow: none !important; break-inside: avoid; }
+  [data-spec-sheet] + [data-spec-sheet] { break-before: page; }
+}`
+
 export function SpecSheet({ spec }: { spec: DocumentSpec }) {
   const measureRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -271,6 +287,7 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
   const sheet = (pageNumber: number) => (
     <div
       key={pageNumber}
+      data-spec-sheet=""
       style={{
         position: 'relative',
         width: spec.page.width,
@@ -440,7 +457,9 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
         </div>
       )}
 
+      <style>{PRINT_CSS}</style>
       <div
+        data-spec-pages=""
         aria-busy={ready ? undefined : true}
         style={
           ready

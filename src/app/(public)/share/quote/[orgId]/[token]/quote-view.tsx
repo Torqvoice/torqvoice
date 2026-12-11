@@ -286,7 +286,7 @@ export function QuoteView({
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex flex-wrap gap-2">
           {/* The certificate of the inspection this document came with. */}
