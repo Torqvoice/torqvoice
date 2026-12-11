@@ -29,10 +29,12 @@ const PAPER_SHADOW = '0 1px 3px rgba(26,29,33,0.12), 0 10px 28px rgba(26,29,33,0
  * a transformed box across printed pages: it cut through it wherever a paper
  * ended, so a note lost the lines that fell between two pages and a line of
  * text could be sliced in half. In print the transform is off and the sheets
- * are drawn at a size that fits A4 and Letter with the browser's margins,
- * each starting a new page and never split.
+ * are each a page of their own, never split. The page margin is set here,
+ * so the zoom is known to fit: 10 mm leaves at least 718 by 979 px on A4 and
+ * Letter, and a 595 by 842 sheet at 1.1 is 655 by 926.
  */
 const PRINT_CSS = `@media print {
+  @page { margin: 10mm; }
   [data-spec-pages] { height: auto !important; }
   [data-spec-pages] > div { transform: none !important; gap: 0 !important; zoom: 1.1; }
   [data-spec-sheet] { box-shadow: none !important; break-inside: avoid; }

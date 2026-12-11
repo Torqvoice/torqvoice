@@ -13,9 +13,9 @@ export function PortalSheetScroll({ label, children }: { label: string; children
       aria-label={label}
       // Focusable so a keyboard can scroll it.
       tabIndex={0}
-      className="overflow-x-auto rounded-[var(--p-radius)] border bg-white"
+      className="overflow-x-auto rounded-[var(--p-radius)] border bg-white print:overflow-visible print:border-0"
     >
-      <div className="min-w-[640px] sm:min-w-0">{children}</div>
+      <div className="min-w-[640px] sm:min-w-0 print:min-w-0">{children}</div>
     </section>
   )
 }
