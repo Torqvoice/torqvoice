@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { Font } from '@react-pdf/renderer'
+import { keepWordsWhole } from './hyphenation'
 import { ARABIC_PDF_FAMILY, ARABIC_PDF_FILES } from './scriptFallback'
 
 const fontsDir = path.join(process.cwd(), 'src/assets/fonts')
@@ -39,8 +40,8 @@ for (const { family, regular, bold } of FAMILIES) {
   Font.register({ family: `${family}-Bold`, src: boldUri })
 }
 
-// Disable word hyphenation so Cyrillic text is not broken mid-word
-Font.registerHyphenationCallback((word) => [word])
+// Lines break only between words, never inside one and never with an added hyphen.
+Font.registerHyphenationCallback(keepWordsWhole)
 
 /** A registered face as react-pdf holds it: the parsed font, once it has been loaded. */
 interface LoadedFace {
