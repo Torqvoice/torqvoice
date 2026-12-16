@@ -35,8 +35,103 @@ export interface PricedPart {
 export interface PricingSettings {
   /** Org default markup %, applied to cost when the setting below is on. */
   defaultMarkupPercent?: number
+  /**
+   * The workshop's markup matrix: a markup for each band of unit cost. When
+   * it has any bands it takes the place of {@link defaultMarkupPercent}.
+   */
+  markupTiers?: MarkupTier[]
   /** When true, inventory parts are priced from cost + default markup. */
   markupAppliesToInventory?: boolean
+}
+
+/**
+ * One band of a markup matrix: parts whose unit cost is at most `upTo` are
+ * sold at `percent` over cost. The last band has no `upTo` and takes every
+ * cost above the band before it.
+ */
+export interface MarkupTier {
+  upTo: number | null
+  percent: number
+}
+
+/** No matrix. One shared instance, so a default prop keeps the same identity. */
+export const NO_MARKUP_TIERS: MarkupTier[] = []
+
+/** More bands than any price list needs, and few enough to fit one setting. */
+export const MAX_MARKUP_TIERS = 20
+
+/**
+ * Read the markup matrix as stored in its setting.
+ *
+ * Settings are plain strings that any client may have written, so this keeps
+ * only what makes sense: bands with a finite markup above -100% and a positive
+ * ceiling, in ascending order, one per ceiling, ending in an open band. Bands
+ * written without an open one end are closed off with the last band's markup,
+ * so a cost above every ceiling never falls through to no markup at all.
+ * Anything unreadable reads as no matrix.
+ */
+export function parseMarkupTiers(raw: unknown): MarkupTier[] {
+  let value: unknown = raw
+  if (typeof raw === 'string') {
+    if (raw.trim() === '') return []
+    try {
+      value = JSON.parse(raw)
+    } catch {
+      return []
+    }
+  }
+  if (!Array.isArray(value)) return []
+
+  const bounded = new Map<number, number>()
+  let open: number | null = null
+  for (const item of value.slice(0, MAX_MARKUP_TIERS)) {
+    if (!item || typeof item !== 'object') continue
+    const { upTo, percent } = item as { upTo?: unknown; percent?: unknown }
+    const markup = Number(percent)
+    if (percent === null || percent === '' || !Number.isFinite(markup) || markup <= -100) continue
+    if (upTo === null || upTo === undefined || upTo === '') {
+      open = markup
+      continue
+    }
+    const ceiling = Number(upTo)
+    if (!Number.isFinite(ceiling) || ceiling <= 0) continue
+    if (!bounded.has(ceiling)) bounded.set(ceiling, markup)
+  }
+
+  const tiers: MarkupTier[] = [...bounded.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([upTo, percent]) => ({ upTo, percent }))
+  const last = tiers.at(-1)
+  if (open !== null) tiers.push({ upTo: null, percent: open })
+  else if (last) tiers.push({ upTo: null, percent: last.percent })
+  return tiers
+}
+
+/** The setting value for a matrix; an empty string when there are no bands. */
+export function serializeMarkupTiers(tiers: readonly MarkupTier[]): string {
+  const clean = parseMarkupTiers(tiers)
+  return clean.length > 0 ? JSON.stringify(clean) : ''
+}
+
+/**
+ * The markup a part bought at `cost` is sold at: the matrix band the cost
+ * falls in, or the workshop's default markup when there is no matrix. A cost
+ * on a band's ceiling belongs to that band, so with bands "up to 20" and "up
+ * to 60" a part at exactly 20 takes the first.
+ */
+export function markupPercentForCost(
+  cost: unknown,
+  { defaultMarkupPercent = 0, markupTiers }: PricingSettings = {}
+): number {
+  if (!markupTiers || markupTiers.length === 0) return parseNumber(defaultMarkupPercent)
+  const unitCost = parseNumber(cost)
+  const tier = markupTiers.find((band) => band.upTo === null || unitCost <= band.upTo)
+  return (tier ?? markupTiers[markupTiers.length - 1]).percent
+}
+
+/** Whether the workshop prices parts by a matrix rather than one markup. */
+export function hasMarkupTiers(pricing: PricingSettings | undefined): boolean {
+  return (pricing?.markupTiers?.length ?? 0) > 0
 }
 
 export interface ResolvedPrice {
@@ -182,26 +277,27 @@ export function lineTotal(quantity: unknown, unitPrice: unknown): number {
  */
 export function readPartsPricingSettings(
   settings: Record<string, string | undefined>,
-  keys: { defaultMarkupPercent: string; markupAppliesToInventory: string }
+  keys: { defaultMarkupPercent: string; markupAppliesToInventory: string; markupTiers: string }
 ): Required<PricingSettings> {
   return {
     defaultMarkupPercent: parseNumber(settings[keys.defaultMarkupPercent]),
     markupAppliesToInventory: settings[keys.markupAppliesToInventory] === 'true',
+    markupTiers: parseMarkupTiers(settings[keys.markupTiers]),
   }
 }
 
-export function resolvePartPrice(
-  part: PricedPart,
-  { defaultMarkupPercent = 0, markupAppliesToInventory = false }: PricingSettings = {}
-): ResolvedPrice {
+export function resolvePartPrice(part: PricedPart, pricing: PricingSettings = {}): ResolvedPrice {
+  const { defaultMarkupPercent = 0, markupAppliesToInventory = false } = pricing
   const cost = parseNumber(part.unitCost)
   const sell = parseNumber(part.sellPrice)
 
-  // The workshop prices parts from cost plus a house markup.
-  if (markupAppliesToInventory && defaultMarkupPercent > 0) {
+  // The workshop prices parts from cost plus a house markup, one figure or
+  // the matrix band the part's cost falls in.
+  if (markupAppliesToInventory && (hasMarkupTiers(pricing) || defaultMarkupPercent > 0)) {
+    const markupPercent = markupPercentForCost(cost, pricing)
     return {
-      unitPrice: priceFromCostAndMarkup(cost, defaultMarkupPercent),
-      markupPercent: defaultMarkupPercent,
+      unitPrice: priceFromCostAndMarkup(cost, markupPercent),
+      markupPercent,
     }
   }
 
@@ -226,12 +322,18 @@ export interface PricedRow {
   unitPrice: unknown
   /** See {@link repricePartRow}. Absent means "still following the formula". */
   priceOverridden?: boolean
+  /**
+   * The markup came from the workshop's matrix and nobody has typed one, so a
+   * new cost picks the band again. Absent means the markup is the line's own.
+   */
+  markupFollowsTiers?: boolean
 }
 
 export type PricedRowField = 'unitCost' | 'markupPercent' | 'unitPrice'
 
 export interface RepricedRow extends ResolvedPrice {
   priceOverridden: boolean
+  markupFollowsTiers: boolean
 }
 
 /**
@@ -279,13 +381,32 @@ export function isPriceOverridden(row: {
 export function repricePartRow(
   row: PricedRow,
   field: PricedRowField,
-  { commit = false }: { commit?: boolean } = {}
+  { commit = false, markupTiers }: { commit?: boolean; markupTiers?: MarkupTier[] } = {}
 ): RepricedRow {
   if (field === 'unitPrice') {
     return {
       unitPrice: roundMoney(row.unitPrice),
       markupPercent: markupFromCostAndPrice(row.unitCost, row.unitPrice),
       priceOverridden: true,
+      markupFollowsTiers: false,
+    }
+  }
+
+  // A line priced by the matrix moves to the band its new cost falls in,
+  // until somebody types a markup or a price of their own.
+  if (
+    field === 'unitCost' &&
+    row.markupFollowsTiers &&
+    !row.priceOverridden &&
+    markupTiers &&
+    markupTiers.length > 0
+  ) {
+    const markupPercent = markupPercentForCost(row.unitCost, { markupTiers })
+    return {
+      unitPrice: priceFromCostAndMarkup(row.unitCost, markupPercent),
+      markupPercent,
+      priceOverridden: false,
+      markupFollowsTiers: true,
     }
   }
 
@@ -294,6 +415,7 @@ export function repricePartRow(
       unitPrice: priceFromCostAndMarkup(row.unitCost, row.markupPercent),
       markupPercent: parseNumber(row.markupPercent),
       priceOverridden: false,
+      markupFollowsTiers: field === 'markupPercent' ? false : Boolean(row.markupFollowsTiers),
     }
   }
 
@@ -305,5 +427,6 @@ export function repricePartRow(
       ? markupFromCostAndPrice(row.unitCost, row.unitPrice)
       : parseNumber(row.markupPercent),
     priceOverridden: true,
+    markupFollowsTiers: false,
   }
 }

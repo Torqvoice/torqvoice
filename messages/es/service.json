@@ -145,6 +145,8 @@
     "markupPercentHint": "Margen aplicado al costo (interno — no se muestra al cliente)",
     "applyMarkup": "Aplicar {percent}%",
     "applyMarkupHint": "Volver a aplicar {percent}% de margen al costo en cada fila",
+    "applyMarkupMatrix": "Aplicar matriz de margen",
+    "markupFromMatrix": "Margen de la matriz de margen. Sigue al coste hasta que escribas tu propio margen o precio.",
     "unitPrice": "Precio Unitario",
     "total": "Total",
     "namePlaceholder": "Nombre *",

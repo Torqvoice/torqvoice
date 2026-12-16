@@ -49,6 +49,13 @@ import {
 } from '@/components/ui/select'
 import { createTechnician } from '@/features/workboard/Actions/technicianActions'
 import { cn } from '@/lib/utils'
+import {
+  MarkupMatrixEditor,
+  draftsFromTiers,
+  startingDrafts,
+  tiersFromDrafts,
+} from '@/features/settings/Components/MarkupMatrixEditor'
+import { parseMarkupTiers, serializeMarkupTiers } from '@/features/inventory/Lib/partPricing'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import {
   DEFAULT_WORK_ORDER_TITLE_TEMPLATE,
@@ -136,6 +143,16 @@ export function WorkshopSettings({
   const [markupAppliesToInventory, setMarkupAppliesToInventory] = useState(
     settings[SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY] === 'true'
   )
+  // The matrix is on when it has bands. Switched off, the bands are kept on
+  // screen until the page is left, so switching it back on loses nothing.
+  const [markupBands, setMarkupBands] = useState(() =>
+    draftsFromTiers(parseMarkupTiers(settings[SETTING_KEYS.PARTS_MARKUP_TIERS]))
+  )
+  const [useMarkupMatrix, setUseMarkupMatrix] = useState(markupBands.length > 0)
+  const toggleMarkupMatrix = (on: boolean) => {
+    setUseMarkupMatrix(on)
+    if (on && markupBands.length === 0) setMarkupBands(startingDrafts(defaultMarkupPercent))
+  }
 
   const selectedTechName = technicians.find((t) => t.id === defaultTechnicianId)?.name || ''
 
@@ -199,6 +216,9 @@ export function WorkshopSettings({
       [SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE]: titleTemplate.trim(),
       [SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT]: defaultMarkupPercent,
       [SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY]: markupAppliesToInventory ? 'true' : 'false',
+      [SETTING_KEYS.PARTS_MARKUP_TIERS]: useMarkupMatrix
+        ? serializeMarkupTiers(tiersFromDrafts(markupBands))
+        : '',
       [SETTING_KEYS.VEHICLE_TYPE_KEY_ENABLED]: typeKeyEnabled ? 'true' : 'false',
     })
     setSaving(false)
@@ -440,10 +460,13 @@ export function WorkshopSettings({
                   placeholder="0"
                   value={defaultMarkupPercent}
                   onChange={(e) => setDefaultMarkupPercent(e.target.value)}
+                  disabled={useMarkupMatrix}
                   className="w-32"
                 />
                 <p className="text-sm text-muted-foreground">
-                  {t('workshop.defaultMarkupPercentHint')}
+                  {useMarkupMatrix
+                    ? t('workshop.defaultMarkupPercentMatrixOn')
+                    : t('workshop.defaultMarkupPercentHint')}
                 </p>
               </div>
               <div className="space-y-2">
@@ -462,6 +485,24 @@ export function WorkshopSettings({
                   {t('workshop.markupAppliesToInventoryHint')}
                 </p>
               </div>
+            </div>
+            <div id="markupMatrix" className="space-y-3 rounded-lg border p-4">
+              <Label htmlFor="useMarkupMatrix" className="flex items-start justify-between gap-3">
+                <span className="space-y-1">
+                  <span className="block">{t('workshop.markupMatrix.title')}</span>
+                  <span className="block text-sm font-normal text-muted-foreground">
+                    {t('workshop.markupMatrix.description')}
+                  </span>
+                </span>
+                <Switch
+                  id="useMarkupMatrix"
+                  checked={useMarkupMatrix}
+                  onCheckedChange={toggleMarkupMatrix}
+                />
+              </Label>
+              {useMarkupMatrix && (
+                <MarkupMatrixEditor drafts={markupBands} onChange={setMarkupBands} />
+              )}
             </div>
           </div>
 

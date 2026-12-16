@@ -39,7 +39,12 @@ import {
   shopFeeLinesLast,
   type ShopFeeConfig,
 } from '@/features/settings/Lib/shopFee'
-import { isPriceOverridden, lineTotal, repricePartRow } from '@/features/inventory/Lib/partPricing'
+import {
+  isPriceOverridden,
+  lineTotal,
+  type PricingSettings,
+  repricePartRow,
+} from '@/features/inventory/Lib/partPricing'
 import type { QuoteRecord, QuotePartInput, QuoteLaborInput } from './quote-page-types'
 import { emptyPart, makeEmptyLabor, makeEmptyService } from './quote-page-types'
 import { useConvertTargets } from './useConvertTargets'
@@ -72,6 +77,7 @@ export function useQuoteFormState({
   locked = false,
   shopFee = null,
   taxApplies = TAX_APPLIES_TO_ALL,
+  partsPricing,
   t,
 }: {
   quote: QuoteRecord
@@ -85,6 +91,8 @@ export function useQuoteFormState({
   shopFee?: ShopFeeConfig | null
   /** What a line that has not chosen is taxed as: the workshop's rule for its kind. */
   taxApplies?: TaxApplies
+  /** The workshop's parts markup, which a new line starts from. */
+  partsPricing?: PricingSettings
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: (key: string, values?: any) => string
 }) {
@@ -410,10 +418,14 @@ export function useQuoteFormState({
         const updated = [...prev]
         const part = { ...updated[index], [field]: value }
         if (field === 'unitCost' || field === 'markupPercent' || field === 'unitPrice') {
-          const priced = repricePartRow(part, field, options)
+          const priced = repricePartRow(part, field, {
+            ...options,
+            markupTiers: partsPricing?.markupTiers,
+          })
           part.unitPrice = priced.unitPrice
           part.markupPercent = priced.markupPercent
           part.priceOverridden = priced.priceOverridden
+          part.markupFollowsTiers = priced.markupFollowsTiers
         }
         if (
           field === 'quantity' ||
@@ -462,9 +474,9 @@ export function useQuoteFormState({
   )
 
   const addPart = useCallback(() => {
-    setPartItems((prev) => [...prev, emptyPart()])
+    setPartItems((prev) => [...prev, emptyPart(partsPricing)])
     markDirty()
-  }, [markDirty])
+  }, [markDirty, partsPricing])
 
   const addLabor = useCallback(() => {
     setLaborItems((prev) => [...prev, makeEmptyLabor(defaultLaborRate)])

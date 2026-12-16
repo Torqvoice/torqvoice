@@ -1,5 +1,10 @@
 import type { JobEquipmentView } from '@/features/equipment/Lib/equipment.server'
 import type { TaxComponent } from '@/lib/tax'
+import {
+  type MarkupTier,
+  markupPercentForCost,
+  NO_MARKUP_TIERS,
+} from '@/features/inventory/Lib/partPricing'
 import type { JobMeterView } from '@/features/meters/Lib/meters.server'
 import type {
   ServiceConcernInput,
@@ -96,15 +101,27 @@ export interface ServiceRecordFormProps {
   currentUserName?: string
 }
 
-export const emptyPart = (defaultMarkupPercent: number = 0): ServicePartInput => ({
-  partNumber: '',
-  name: '',
-  quantity: 1,
-  unitPrice: 0,
-  total: 0,
-  unitCost: 0,
-  markupPercent: defaultMarkupPercent,
-})
+/**
+ * A blank part line. Under a markup matrix it starts on the band for a cost of
+ * nothing and moves to the right band as its cost is typed; otherwise it
+ * starts on the workshop's default markup.
+ */
+export const emptyPart = (
+  defaultMarkupPercent: number = 0,
+  markupTiers: MarkupTier[] = NO_MARKUP_TIERS
+): ServicePartInput => {
+  const followsTiers = markupTiers.length > 0
+  return {
+    partNumber: '',
+    name: '',
+    quantity: 1,
+    unitPrice: 0,
+    total: 0,
+    unitCost: 0,
+    markupPercent: followsTiers ? markupPercentForCost(0, { markupTiers }) : defaultMarkupPercent,
+    ...(followsTiers ? { markupFollowsTiers: true } : {}),
+  }
+}
 
 export const makeEmptyLabor = (defaultRate: number): ServiceLaborInput => ({
   description: '',

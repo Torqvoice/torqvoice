@@ -145,6 +145,8 @@
     "markupPercentHint": "Marża doliczana do kosztu (wewnętrzne — nie pokazywane klientowi)",
     "applyMarkup": "Zastosuj {percent}%",
     "applyMarkupHint": "Zastosuj ponownie marżę {percent}% do kosztu w każdym wierszu",
+    "applyMarkupMatrix": "Zastosuj macierz narzutu",
+    "markupFromMatrix": "Narzut z macierzy narzutu. Zmienia się z ceną zakupu, dopóki nie wpiszesz własnego narzutu lub ceny.",
     "unitPrice": "Cena Jednostkowa",
     "total": "Razem",
     "namePlaceholder": "Nazwa *",

@@ -197,6 +197,8 @@ export type ServiceConcernInput = z.infer<typeof serviceConcernSchema>
  */
 export type ServicePartInput = z.infer<typeof servicePartSchema> & {
   priceOverridden?: boolean
+  /** See PricedRow.markupFollowsTiers: client-only like the flag above. */
+  markupFollowsTiers?: boolean
 }
 export type ServiceLaborInput = z.infer<typeof serviceLaborSchema>
 export type CreateServiceInput = z.infer<typeof createServiceSchema>

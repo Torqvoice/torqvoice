@@ -96,6 +96,14 @@ export const workshopEntries: SettingsEntry[] = [
     keywords: ['inventory markup', 'stock markup', 'markup inventory parts', 'cost plus'],
   },
   {
+    id: 'workshop.markupMatrix',
+    page: 'workshop',
+    title: 'workshop.markupMatrix.title',
+    description: 'workshop.markupMatrix.description',
+    anchor: 'markupMatrix',
+    keywords: ['markup matrix', 'pricing matrix', 'price bands', 'tiered markup', 'markup tiers'],
+  },
+  {
     id: 'workshop.typeKey',
     page: 'workshop',
     title: 'workshop.typeKeyTitle',

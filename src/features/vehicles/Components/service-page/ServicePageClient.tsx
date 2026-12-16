@@ -90,6 +90,7 @@ import {
   costFieldsForPrice,
   isPriceOverridden,
   lineTotal,
+  NO_MARKUP_TIERS,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
 import { vehicleName } from '@/lib/vehicle-name'
@@ -156,6 +157,7 @@ export function ServicePageClient({
   promisedDefaultTimes,
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
+  markupTiers = NO_MARKUP_TIERS,
   statusReports = [],
   initialTab,
   findings = [],
@@ -288,6 +290,7 @@ export function ServicePageClient({
     locked: pageLocked,
     shopFee,
     taxApplies: lineTax.applies,
+    markupTiers,
   })
 
   const adoptedTitle = formState.adoptedFields.title
@@ -335,6 +338,7 @@ export function ServicePageClient({
         const { unitPrice, markupPercent } = resolvePartPrice(part, {
           defaultMarkupPercent,
           markupAppliesToInventory,
+          markupTiers,
         })
         formState.dirtySetPartItems((prev) => [
           {
@@ -361,7 +365,7 @@ export function ServicePageClient({
         toast.error(t('parts.partNotFound', { barcode }))
       }
     },
-    [formState, t, defaultMarkupPercent, markupAppliesToInventory]
+    [formState, t, defaultMarkupPercent, markupAppliesToInventory, markupTiers]
   )
 
   useHardwareScanner({ onScan: handleBarcodeScan })
@@ -785,6 +789,7 @@ export function ServicePageClient({
     inventoryParts,
     defaultMarkupPercent,
     markupAppliesToInventory,
+    markupTiers,
     hasPresets: laborPresets.length > 0,
     onOpenPresets,
     onScanBarcode,
@@ -1015,6 +1020,7 @@ export function ServicePageClient({
               onSelectPart={(part) => formState.dirtySetPartItems((prev) => [part, ...prev])}
               defaultMarkupPercent={defaultMarkupPercent}
               markupAppliesToInventory={markupAppliesToInventory}
+              markupTiers={markupTiers}
               vehicle={record.vehicle}
             />
 

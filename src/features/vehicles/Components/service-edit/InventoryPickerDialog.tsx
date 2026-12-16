@@ -9,7 +9,11 @@ import { Search } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import type { ServicePartInput } from '@/features/vehicles/Schema/serviceSchema'
 import type { InventoryPartOption } from './form-types'
-import { isPriceOverridden, resolvePartPrice } from '@/features/inventory/Lib/partPricing'
+import {
+  isPriceOverridden,
+  type MarkupTier,
+  resolvePartPrice,
+} from '@/features/inventory/Lib/partPricing'
 import {
   type FitVehicle,
   fittingTags,
@@ -31,6 +35,8 @@ interface InventoryPickerDialogProps {
   defaultMarkupPercent?: number
   /** When true, picked inventory parts use cost + default markup instead of sellPrice. */
   markupAppliesToInventory?: boolean
+  /** The workshop's markup matrix, used in place of the default markup when set. */
+  markupTiers?: MarkupTier[]
   /** The job's vehicle: parts tagged with its make or model are listed first. */
   vehicle?: FitVehicle | null
 }
@@ -43,6 +49,7 @@ export function InventoryPickerDialog({
   onSelectPart,
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
+  markupTiers,
   vehicle,
 }: InventoryPickerDialogProps) {
   const formatCurrency = useFormatCurrency()
@@ -117,6 +124,7 @@ export function InventoryPickerDialog({
                 const { unitPrice: price, markupPercent } = resolvePartPrice(ip, {
                   defaultMarkupPercent,
                   markupAppliesToInventory,
+                  markupTiers,
                 })
                 onSelectPart({
                   partNumber: ip.partNumber || '',

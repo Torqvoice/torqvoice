@@ -145,6 +145,8 @@
     "markupPercentHint": "Maliyete uygulanan kâr marjı (dahili — müşteriye gösterilmez)",
     "applyMarkup": "{percent}% Uygula",
     "applyMarkupHint": "Her satırdaki maliyete {percent}% marjı yeniden uygula",
+    "applyMarkupMatrix": "Kâr marjı matrisini uygula",
+    "markupFromMatrix": "Kâr marjı matrisinden gelen marj. Siz kendi marjınızı veya fiyatınızı girene kadar alış fiyatını izler.",
     "unitPrice": "Birim Fiyatı",
     "total": "Toplam",
     "namePlaceholder": "Ad *",

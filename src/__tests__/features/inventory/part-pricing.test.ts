@@ -41,6 +41,7 @@ const readSettings = (settings: Record<string, string | undefined>) =>
   readPartsPricingSettings(settings, {
     defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
     markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+    markupTiers: SETTING_KEYS.PARTS_MARKUP_TIERS,
   })
 
 /** True when a figure is exact to the cent, with no sub-cent tail. */
@@ -252,6 +253,7 @@ describe('readPartsPricingSettings', () => {
     expect(readSettings(settingsMap('50', 'true'))).toEqual({
       defaultMarkupPercent: 50,
       markupAppliesToInventory: true,
+      markupTiers: [],
     })
   })
 

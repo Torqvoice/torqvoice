@@ -1,3 +1,4 @@
+import type { MarkupTier } from '@/features/inventory/Lib/partPricing'
 import type { ConditionMarkData } from '@/features/condition-map/Lib/marks'
 import type { MarkType } from '@/features/condition-map/Lib/markTypes'
 import type { ShopFeeConfig } from '@/features/settings/Lib/shopFee'
@@ -147,6 +148,8 @@ export interface ServicePageClientProps {
   promisedDefaultTimes?: string[]
   defaultMarkupPercent?: number
   markupAppliesToInventory?: boolean
+  /** The workshop's markup matrix; empty when it uses one markup. */
+  markupTiers?: MarkupTier[]
   statusReports?: {
     id: string
     title: string | null

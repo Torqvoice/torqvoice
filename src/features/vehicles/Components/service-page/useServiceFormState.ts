@@ -11,7 +11,12 @@ import {
 import { normalizeWarranty, type WarrantyFields } from '@/lib/warranty'
 import { useDeferredCommit } from '@/hooks/use-deferred-commit'
 import { useSaveBeforeLeaving } from '@/hooks/use-save-before-leaving'
-import { lineTotal, repricePartRow } from '@/features/inventory/Lib/partPricing'
+import {
+  lineTotal,
+  type MarkupTier,
+  NO_MARKUP_TIERS,
+  repricePartRow,
+} from '@/features/inventory/Lib/partPricing'
 import { reconcileConcernRows } from '@/features/vehicles/Lib/concernStory'
 import { addedLaborLines, savedLaborShape } from '@/features/vehicles/Lib/laborLines'
 import { addedPartLines, savedPartShape } from '@/features/vehicles/Lib/partLines'
@@ -47,6 +52,7 @@ export function useServiceFormState({
   locked = false,
   shopFee = null,
   taxApplies = TAX_APPLIES_TO_ALL,
+  markupTiers = NO_MARKUP_TIERS,
 }: {
   vehicleId: string | null
   initialData: InitialData
@@ -59,6 +65,8 @@ export function useServiceFormState({
   locked?: boolean
   /** What a line that has not chosen is taxed as: the workshop's rule for its kind. */
   taxApplies?: TaxApplies
+  /** The workshop's markup matrix: a line priced by it moves band with its cost. */
+  markupTiers?: MarkupTier[]
 }) {
   // Form state
   const [loading, setLoading] = useState(false)
@@ -721,10 +729,11 @@ export function useServiceFormState({
         const part = { ...updated[index], [field]: value }
 
         if (field === 'unitCost' || field === 'markupPercent' || field === 'unitPrice') {
-          const priced = repricePartRow(part, field, options)
+          const priced = repricePartRow(part, field, { ...options, markupTiers })
           part.unitPrice = priced.unitPrice
           part.markupPercent = priced.markupPercent
           part.priceOverridden = priced.priceOverridden
+          part.markupFollowsTiers = priced.markupFollowsTiers
         }
 
         if (
@@ -756,7 +765,7 @@ export function useServiceFormState({
       markPartsEdited()
       markDirty()
     },
-    [markDirty, markPartsEdited, cancelCommit, scheduleCommit]
+    [markDirty, markPartsEdited, cancelCommit, scheduleCommit, markupTiers]
   )
 
   const updateLabor = useCallback(
