@@ -145,6 +145,8 @@
     "markupPercentHint": "Uzcenojums, kas piemērots izmaksām (iekšējai lietošanai, klientam nerāda)",
     "applyMarkup": "Piemērot {percent}%",
     "applyMarkupHint": "Atkārtoti piemērot {percent}% uzcenojumu izmaksām katrā rindā",
+    "applyMarkupMatrix": "Lietot uzcenojuma matricu",
+    "markupFromMatrix": "Uzcenojums no uzcenojuma matricas. Tas mainās līdz ar pašizmaksu, līdz ievadāt savu uzcenojumu vai cenu.",
     "unitPrice": "Vienības cena",
     "total": "Kopā",
     "namePlaceholder": "Nosaukums *",

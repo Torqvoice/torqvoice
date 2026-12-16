@@ -1,5 +1,9 @@
 import { roundMoney } from '@/lib/money'
-import { isPriceOverridden } from '@/features/inventory/Lib/partPricing'
+import {
+  isPriceOverridden,
+  type MarkupTier,
+  savedLineFollowsTiers,
+} from '@/features/inventory/Lib/partPricing'
 import type { ServicePartInput } from '@/features/vehicles/Schema/serviceSchema'
 
 /**
@@ -11,19 +15,22 @@ import type { ServicePartInput } from '@/features/vehicles/Schema/serviceSchema'
  * markup cannot rebuild, such as a preset's 133.37 over a cost of 100, was
  * repriced from the formula the first time its cost was edited after a save.
  */
-export function editorPartRow(p: {
-  partNumber: string | null
-  name: string
-  quantity: number
-  unit?: string | null
-  category?: string | null
-  unitPrice: number
-  total: number
-  unitCost: number | null
-  markupPercent: number | null
-  inventoryPartId: string | null
-  taxable: boolean
-}): ServicePartInput {
+export function editorPartRow(
+  p: {
+    partNumber: string | null
+    name: string
+    quantity: number
+    unit?: string | null
+    category?: string | null
+    unitPrice: number
+    total: number
+    unitCost: number | null
+    markupPercent: number | null
+    inventoryPartId: string | null
+    taxable: boolean
+  },
+  markupTiers?: MarkupTier[]
+): ServicePartInput {
   const unitCost = p.unitCost ?? 0
   const markupPercent = p.markupPercent ?? 0
   return {
@@ -45,6 +52,9 @@ export function editorPartRow(p: {
     // workshop's default over whatever had been chosen.
     taxable: p.taxable,
     priceOverridden: isPriceOverridden({ unitCost, markupPercent, unitPrice: p.unitPrice }),
+    ...(savedLineFollowsTiers({ ...p, unitCost, markupPercent }, markupTiers)
+      ? { markupFollowsTiers: true }
+      : {}),
   }
 }
 

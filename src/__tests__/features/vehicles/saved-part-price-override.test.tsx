@@ -50,7 +50,7 @@ function openWorkOrder(parts: ReturnType<typeof stored>[]) {
         id: 'rec-1',
         status: 'in-progress',
         concerns: [],
-        partItems: parts.map(editorPartRow),
+        partItems: parts.map((p) => editorPartRow(p)),
         laborItems: [],
         taxRate: 0,
         taxInclusive: false,

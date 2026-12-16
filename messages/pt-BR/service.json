@@ -145,6 +145,8 @@
     "markupPercentHint": "Margem aplicada ao custo (interno, não exibido ao cliente)",
     "applyMarkup": "Aplicar {percent}%",
     "applyMarkupHint": "Reaplicar margem de {percent}% ao custo em cada linha",
+    "applyMarkupMatrix": "Aplicar matriz de margem",
+    "markupFromMatrix": "Margem da matriz de margem. Acompanha o custo até você digitar sua própria margem ou preço.",
     "unitPrice": "Preço Unitário",
     "total": "Total",
     "namePlaceholder": "Nome *",

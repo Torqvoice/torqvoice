@@ -3,6 +3,7 @@ import { resolveCurrencyCode } from '@/lib/currencies'
 import { getQuote } from '@/features/quotes/Actions/quoteActions'
 import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { readPartsPricingSettings } from '@/features/inventory/Lib/partPricing'
 import { readShopFee, SHOP_FEE_SETTING_KEYS } from '@/features/settings/Lib/shopFee'
 import {
   readWarrantyDefaults,
@@ -35,6 +36,9 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
       ...TAX_APPLIES_SETTING_KEYS,
       SETTING_KEYS.DEFAULT_LABOR_RATE,
       SETTING_KEYS.UNIT_SYSTEM,
+      SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
+      SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+      SETTING_KEYS.PARTS_MARKUP_TIERS,
       ...WARRANTY_SETTING_KEYS,
       ...SHOP_FEE_SETTING_KEYS,
     ]),
@@ -99,6 +103,11 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
         defaultLaborRate={defaultLaborRate}
         shopFee={readShopFee(settings)}
         lineTax={readLineTaxSettings(settings)}
+        partsPricing={readPartsPricingSettings(settings, {
+          defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
+          markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+          markupTiers: SETTING_KEYS.PARTS_MARKUP_TIERS,
+        })}
         taxOffer={orgId ? await workshopTaxOffer(orgId, 'quote', id) : null}
         warrantyTexts={warrantyTextsOf(readWarrantyDefaults(settings))}
         distanceUnit={settings[SETTING_KEYS.UNIT_SYSTEM] === 'metric' ? 'km' : 'mi'}

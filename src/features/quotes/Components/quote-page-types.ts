@@ -1,3 +1,8 @@
+import {
+  hasMarkupTiers,
+  markupPercentForCost,
+  type PricingSettings,
+} from '@/features/inventory/Lib/partPricing'
 import type { JobEquipmentView } from '@/features/equipment/Lib/equipment.server'
 import type { QuotePartInput, QuoteLaborInput } from '@/features/quotes/Schema/quoteSchema'
 
@@ -105,21 +110,30 @@ export interface QuoteRecord {
   typedVehicleVin?: string | null
 }
 
-export const emptyPart = (): QuotePartInput => ({
-  partNumber: '',
-  name: '',
-  quantity: 1,
-  unit: null,
-  category: null,
-  unitCost: 0,
-  markupPercent: 0,
-  unitPrice: 0,
-  total: 0,
-  excluded: false,
-  priceOverridden: false,
-  // Free-text line by default; set when picked from stock.
-  inventoryPartId: null,
-})
+/**
+ * A blank part line, on the workshop's markup like a blank work order line:
+ * the default markup, or under a matrix the band for a cost of nothing, which
+ * moves to the right band as the cost is typed.
+ */
+export const emptyPart = (pricing: PricingSettings = {}): QuotePartInput => {
+  const followsTiers = hasMarkupTiers(pricing)
+  return {
+    partNumber: '',
+    name: '',
+    quantity: 1,
+    unit: null,
+    category: null,
+    unitCost: 0,
+    markupPercent: markupPercentForCost(0, pricing),
+    unitPrice: 0,
+    total: 0,
+    excluded: false,
+    priceOverridden: false,
+    ...(followsTiers ? { markupFollowsTiers: true } : {}),
+    // Free-text line by default; set when picked from stock.
+    inventoryPartId: null,
+  }
+}
 
 export const makeEmptyLabor = (defaultRate: number): QuoteLaborInput => ({
   description: '',

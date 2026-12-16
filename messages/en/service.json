@@ -145,6 +145,8 @@
     "markupPercentHint": "Markup applied to cost (internal — not shown to customer)",
     "applyMarkup": "Apply {percent}%",
     "applyMarkupHint": "Re-apply {percent}% markup to cost on every row",
+    "applyMarkupMatrix": "Apply markup matrix",
+    "markupFromMatrix": "Markup from the markup matrix. It follows the cost until you type a markup or price yourself.",
     "unitPrice": "Unit Price",
     "total": "Total",
     "namePlaceholder": "Name *",

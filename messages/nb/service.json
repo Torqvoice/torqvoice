@@ -145,6 +145,8 @@
     "markupPercentHint": "Påslag på kostnad (intern — vises ikke til kunde)",
     "applyMarkup": "Bruk {percent}%",
     "applyMarkupHint": "Bruk {percent}% påslag på kostnad på alle rader på nytt",
+    "applyMarkupMatrix": "Bruk påslagsmatrise",
+    "markupFromMatrix": "Påslag fra påslagsmatrisen. Det følger innkjøpsprisen til du skriver inn et påslag eller en pris selv.",
     "unitPrice": "Enhetspris",
     "total": "Total",
     "namePlaceholder": "Navn *",

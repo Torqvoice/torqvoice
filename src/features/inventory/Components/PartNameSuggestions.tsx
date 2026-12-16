@@ -5,7 +5,7 @@ import { formatQuantity } from '@/lib/format-quantity'
 import { useTranslations } from 'next-intl'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { Package } from 'lucide-react'
-import { resolvePartPrice } from '@/features/inventory/Lib/partPricing'
+import { type MarkupTier, resolvePartPrice } from '@/features/inventory/Lib/partPricing'
 
 /** The subset of an inventory part this picker needs. */
 export interface PartSuggestion {
@@ -75,6 +75,7 @@ export function PartNameSuggestions({
   currencyCode,
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
+  markupTiers,
 }: {
   query: string
   parts: PartSuggestion[]
@@ -84,6 +85,7 @@ export function PartNameSuggestions({
   /** Same pricing inputs the inventory picker takes, so both agree. */
   defaultMarkupPercent?: number
   markupAppliesToInventory?: boolean
+  markupTiers?: MarkupTier[]
 }) {
   const t = useTranslations('inventory')
   const formatCurrency = useFormatCurrency()
@@ -139,7 +141,8 @@ export function PartNameSuggestions({
   if (dismissed || alreadyExact || suggestions.length === 0) return null
 
   const priceOf = (part: PartSuggestion) =>
-    resolvePartPrice(part, { defaultMarkupPercent, markupAppliesToInventory }).unitPrice
+    resolvePartPrice(part, { defaultMarkupPercent, markupAppliesToInventory, markupTiers })
+      .unitPrice
 
   const choose = (part: PartSuggestion) => {
     onSelect(part)

@@ -81,6 +81,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
               in: [
                 SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
                 SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+                SETTING_KEYS.PARTS_MARKUP_TIERS,
               ],
             },
           },
@@ -91,6 +92,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           {
             defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
             markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+            markupTiers: SETTING_KEYS.PARTS_MARKUP_TIERS,
           }
         )
         const { unitPrice } = resolvePartPrice(stock, pricing)

@@ -1,3 +1,4 @@
+import type { MarkupTier } from '@/features/inventory/Lib/partPricing'
 import type { ReactNode } from 'react'
 import type { DesignAutoRule } from '@/features/invoice-designer/Lib/designRules'
 import type { ServiceVideoCall } from '@/features/integrations/Actions/integrationActions'
@@ -31,6 +32,8 @@ export interface WorkOrderJobProps {
   inventoryParts: InventoryPartOption[]
   defaultMarkupPercent?: number
   markupAppliesToInventory?: boolean
+  /** The workshop's markup matrix; empty when it uses one markup. */
+  markupTiers?: MarkupTier[]
   hasPresets?: boolean
   onOpenPresets?: () => void
   onScanBarcode?: () => void

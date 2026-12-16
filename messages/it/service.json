@@ -145,6 +145,8 @@
     "markupPercentHint": "Ricarico applicato al costo (interno — non mostrato al cliente)",
     "applyMarkup": "Applica {percent}%",
     "applyMarkupHint": "Riapplicare il ricarico del {percent}% al costo su ogni riga",
+    "applyMarkupMatrix": "Applica matrice di ricarico",
+    "markupFromMatrix": "Ricarico dalla matrice di ricarico. Segue il costo finché non inserisci tu un ricarico o un prezzo.",
     "unitPrice": "Prezzo Unitario",
     "total": "Totale",
     "namePlaceholder": "Nome *",

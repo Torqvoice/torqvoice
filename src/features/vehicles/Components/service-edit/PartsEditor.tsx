@@ -4,7 +4,7 @@ import { memo, useRef, useCallback, useState, useEffect, useId, useMemo } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Package, Percent, Plus, ScanBarcode, Trash2 } from 'lucide-react'
+import { Layers, Package, Percent, Plus, ScanBarcode, Trash2 } from 'lucide-react'
 import { IconActionButton } from '@/components/icon-action-button'
 import { FieldRow } from '@/components/line-item-field'
 import { cn } from '@/lib/utils'
@@ -46,6 +46,9 @@ import {
 import {
   isPriceOverridden,
   lineTotal,
+  type MarkupTier,
+  markupPercentForCost,
+  NO_MARKUP_TIERS,
   priceFromCostAndMarkup,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
@@ -70,6 +73,8 @@ interface PartsEditorProps {
   defaultMarkupPercent?: number
   /** When true, the bulk "Apply markup" button affects inventory-sourced rows too. */
   markupAppliesToInventory?: boolean
+  /** The workshop's markup matrix; when it has bands it replaces the default markup. */
+  markupTiers?: MarkupTier[]
 }
 
 const NO_INVENTORY: PartSuggestion[] = []
@@ -97,6 +102,7 @@ const SortablePartRow = memo(function SortablePartRow({
   onSelectSuggestion,
   defaultMarkupPercent,
   markupAppliesToInventory,
+  markupTiers,
   categoryListId,
 }: {
   id: string
@@ -118,6 +124,7 @@ const SortablePartRow = memo(function SortablePartRow({
   onSelectSuggestion: (index: number, part: PartSuggestion) => void
   defaultMarkupPercent: number
   markupAppliesToInventory: boolean
+  markupTiers: MarkupTier[]
   dragEnabled: boolean
 }) {
   // Read here, not handed down: a prop has to keep its identity for the row
@@ -201,6 +208,7 @@ const SortablePartRow = memo(function SortablePartRow({
                 currencyCode={currencyCode}
                 defaultMarkupPercent={defaultMarkupPercent}
                 markupAppliesToInventory={markupAppliesToInventory}
+                markupTiers={markupTiers}
                 onSelect={(picked) => onSelectSuggestion(index, picked)}
               />
             </div>
@@ -260,14 +268,23 @@ const SortablePartRow = memo(function SortablePartRow({
               min="0"
               step="0.1"
               placeholder={t('markupPercent')}
-              title={t('markupPercentHint')}
+              title={part.markupFollowsTiers ? t('markupFromMatrix') : t('markupPercentHint')}
               value={part.markupPercent ?? 0}
               onChange={(e) => updatePart(index, 'markupPercent', e.target.value)}
               // No spinner: beside the % sign it left room for two digits, and
               // a markup of 95.3% read as "9".
               className="pr-6 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
-            <Percent className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
+            {/* The column has room for the digits and one mark, so a line
+                priced by the matrix says so with its mark rather than a tag. */}
+            {part.markupFollowsTiers ? (
+              <Layers
+                aria-label={t('markupFromMatrix')}
+                className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-primary"
+              />
+            ) : (
+              <Percent className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
+            )}
           </div>
         </FieldRow>
         <FieldRow label={t('unitPrice')}>
@@ -330,6 +347,7 @@ export function PartsEditor({
   onScanBarcode,
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
+  markupTiers = NO_MARKUP_TIERS,
 }: PartsEditorProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.parts')
@@ -362,6 +380,7 @@ export function PartsEditor({
           const { unitPrice, markupPercent } = resolvePartPrice(picked, {
             defaultMarkupPercent,
             markupAppliesToInventory,
+            markupTiers,
           })
           return {
             ...row,
@@ -382,11 +401,13 @@ export function PartsEditor({
             // quantity to 1 would bill a total its fields do not add up to.
             total: lineTotal(row.quantity, unitPrice),
             inventoryPartId: picked.id,
+            // Priced from stock now, so a later cost edit keeps its markup.
+            markupFollowsTiers: false,
           }
         })
       )
     },
-    [setPartItems, defaultMarkupPercent, markupAppliesToInventory]
+    [setPartItems, defaultMarkupPercent, markupAppliesToInventory, markupTiers]
   )
   const keysRef = useRef<string[]>([])
 
@@ -419,14 +440,14 @@ export function PartsEditor({
   const addPartAtStart = useCallback(() => {
     const key = `part-${keyCounterRef.current++}`
     keysRef.current = [key, ...keysRef.current]
-    setPartItems((prev) => [emptyPart(defaultMarkupPercent), ...prev])
-  }, [setPartItems, defaultMarkupPercent])
+    setPartItems((prev) => [emptyPart(defaultMarkupPercent, markupTiers), ...prev])
+  }, [setPartItems, defaultMarkupPercent, markupTiers])
 
   const addPartAtEnd = useCallback(() => {
     const key = `part-${keyCounterRef.current++}`
     keysRef.current = [...keysRef.current, key]
-    setPartItems((prev) => [...prev, emptyPart(defaultMarkupPercent)])
-  }, [setPartItems, defaultMarkupPercent])
+    setPartItems((prev) => [...prev, emptyPart(defaultMarkupPercent, markupTiers)])
+  }, [setPartItems, defaultMarkupPercent, markupTiers])
 
   // A line that has not chosen follows the workshop's rule for parts, so the
   // flip starts from what the line is taken as now.
@@ -451,33 +472,45 @@ export function PartsEditor({
   )
 
   /**
-   * Apply the default markup % to every eligible row. Eligible means:
+   * Apply the workshop's markup to every eligible row: the default markup %,
+   * or under a matrix the band each row's own cost falls in. Eligible means:
    *  - non-inventory rows always, OR
    *  - all rows when `markupAppliesToInventory` is true.
    * Recomputes unitPrice = unitCost * (1 + markup/100) and total = qty * unitPrice.
    * Customer never sees cost or markup — only unitPrice/total.
    */
+  const usesMatrix = markupTiers.length > 0
   const applyMarkupToAll = useCallback(() => {
     setPartItems((prev) =>
       prev.map((p) => {
         const eligible = markupAppliesToInventory || !p.inventoryPartId
         if (!eligible) return p
-        const unitPrice = priceFromCostAndMarkup(p.unitCost, defaultMarkupPercent)
+        const markupPercent = markupPercentForCost(p.unitCost, {
+          defaultMarkupPercent,
+          markupTiers,
+        })
+        const unitPrice = priceFromCostAndMarkup(p.unitCost, markupPercent)
         return {
           ...p,
-          markupPercent: defaultMarkupPercent,
+          markupPercent,
           unitPrice,
           total: lineTotal(p.quantity, unitPrice),
+          priceOverridden: false,
+          markupFollowsTiers: markupTiers.length > 0,
         }
       })
     )
-  }, [setPartItems, defaultMarkupPercent, markupAppliesToInventory])
+  }, [setPartItems, defaultMarkupPercent, markupAppliesToInventory, markupTiers])
 
   const actions = (
     <div className="flex gap-1.5">
-      {defaultMarkupPercent > 0 && partItems.length > 0 && (
+      {(usesMatrix || defaultMarkupPercent > 0) && partItems.length > 0 && (
         <IconActionButton
-          label={t('applyMarkup', { percent: defaultMarkupPercent })}
+          label={
+            usesMatrix
+              ? t('applyMarkupMatrix')
+              : t('applyMarkup', { percent: defaultMarkupPercent })
+          }
           icon={Percent}
           onClick={applyMarkupToAll}
         />
@@ -535,6 +568,7 @@ export function PartsEditor({
                     onSelectSuggestion={handleSelectSuggestion}
                     defaultMarkupPercent={defaultMarkupPercent}
                     markupAppliesToInventory={markupAppliesToInventory}
+                    markupTiers={markupTiers}
                   />
                 ))}
               </SortableContext>
@@ -556,6 +590,7 @@ export function PartsEditor({
                 onSelectSuggestion={handleSelectSuggestion}
                 defaultMarkupPercent={defaultMarkupPercent}
                 markupAppliesToInventory={markupAppliesToInventory}
+                markupTiers={markupTiers}
               />
             ))
           )}

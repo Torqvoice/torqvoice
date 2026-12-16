@@ -145,6 +145,8 @@
     "markupPercentHint": "Marge toegepast op inkoopprijs (intern — niet zichtbaar voor klant)",
     "applyMarkup": "{percent}% toepassen",
     "applyMarkupHint": "{percent}% marge opnieuw toepassen op inkoop op elke rij",
+    "applyMarkupMatrix": "Opslagmatrix toepassen",
+    "markupFromMatrix": "Opslag uit de opslagmatrix. Volgt de inkoopprijs tot je zelf een opslag of prijs invult.",
     "unitPrice": "Eenheidsprijs",
     "total": "Totaal",
     "namePlaceholder": "Naam *",

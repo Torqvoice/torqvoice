@@ -25,6 +25,7 @@ import {
   lineTotal,
   markupFromCostAndPrice,
   parseQuantity,
+  type PricingSettings,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
 
@@ -42,7 +43,9 @@ const QuotePartRow = memo(function QuotePartRow({
   inventoryParts,
   onSelectSuggestion,
   categoryListId,
+  partsPricing,
 }: {
+  partsPricing: PricingSettings
   /** The datalist of categories the workshop's stock already uses. */
   categoryListId: string
   tCategory: string
@@ -121,6 +124,9 @@ const QuotePartRow = memo(function QuotePartRow({
           parts={inventoryParts}
           disabled={!!part.inventoryPartId}
           currencyCode={currencyCode}
+          defaultMarkupPercent={partsPricing.defaultMarkupPercent}
+          markupAppliesToInventory={partsPricing.markupAppliesToInventory}
+          markupTiers={partsPricing.markupTiers}
           onSelect={(picked) => onSelectSuggestion(index, picked)}
         />
       </div>
@@ -239,9 +245,13 @@ interface QuotePartsEditorProps {
   inventoryParts?: InventoryPartOption[]
   /** The quote's vehicle, so stock tagged for it is listed first. */
   vehicle?: FitVehicle | null
+  /** The workshop's parts markup, so stock is priced as on a work order. */
+  partsPricing?: PricingSettings
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: (key: string, values?: any) => string
 }
+
+const NO_PARTS_PRICING: PricingSettings = {}
 
 export const QuotePartsEditor = memo(function QuotePartsEditor({
   partItems,
@@ -254,6 +264,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
   onAddBulk,
   inventoryParts = [],
   vehicle,
+  partsPricing = NO_PARTS_PRICING,
   t,
 }: QuotePartsEditorProps) {
   const formatCurrency = useFormatCurrency()
@@ -280,7 +291,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
       // total === quantity * unitPrice. Defaulting an empty or zero quantity
       // to 1 would bill a total the row's own fields do not add up to.
       const quantity = parseQuantity(current?.quantity)
-      const { unitPrice } = resolvePartPrice(picked)
+      const { unitPrice } = resolvePartPrice(picked, partsPricing)
       const unitCost = Number(picked.unitCost) || 0
       onUpdate(index, 'name', picked.name)
       onUpdate(index, 'partNumber', picked.partNumber ?? '')
@@ -292,7 +303,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
       onUpdate(index, 'total', lineTotal(quantity, unitPrice))
       onUpdate(index, 'inventoryPartId', picked.id)
     },
-    [onUpdate, partItems]
+    [onUpdate, partItems, partsPricing]
   )
 
   return (
@@ -349,6 +360,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
                 tNamePlaceholder={t('parts.namePlaceholder')}
                 tDeleteRow={t('parts.deleteRow')}
                 tExcludeFromTotal={t('parts.excludeFromTotal')}
+                partsPricing={partsPricing}
               />
             )}
           />
@@ -381,6 +393,9 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
           inventoryParts={inventoryParts}
           currencyCode={currencyCode}
           vehicle={vehicle}
+          defaultMarkupPercent={partsPricing.defaultMarkupPercent}
+          markupAppliesToInventory={partsPricing.markupAppliesToInventory}
+          markupTiers={partsPricing.markupTiers}
           onSelectPart={(picked) => {
             onAddBulk?.([
               {

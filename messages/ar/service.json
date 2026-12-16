@@ -145,6 +145,8 @@
     "markupPercentHint": "الهامش المطبق على التكلفة (داخلي، لا يظهر للعميل)",
     "applyMarkup": "تطبيق {percent}%",
     "applyMarkupHint": "إعادة تطبيق هامش {percent}% على التكلفة في كل سطر",
+    "applyMarkupMatrix": "تطبيق مصفوفة هامش الربح",
+    "markupFromMatrix": "هامش ربح من مصفوفة هامش الربح. يتغير مع التكلفة حتى تكتب هامشًا أو سعرًا بنفسك.",
     "unitPrice": "سعر الوحدة",
     "total": "الإجمالي",
     "namePlaceholder": "الاسم *",

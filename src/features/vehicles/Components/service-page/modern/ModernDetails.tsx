@@ -178,10 +178,13 @@ export function ModernDetails(props: ModernDetailsProps) {
   const { timezone } = useDateSettings()
   const tClock = useTranslations('timeTracking.job')
   // What the labor guide matches a fluid against, priced the way a pick from stock is here.
-  const { inventoryParts, defaultMarkupPercent, markupAppliesToInventory } = props
+  const { inventoryParts, defaultMarkupPercent, markupAppliesToInventory, markupTiers } = props
   const guideStock = useMemo(
-    () => ({ parts: inventoryParts, pricing: { defaultMarkupPercent, markupAppliesToInventory } }),
-    [inventoryParts, defaultMarkupPercent, markupAppliesToInventory]
+    () => ({
+      parts: inventoryParts,
+      pricing: { defaultMarkupPercent, markupAppliesToInventory, markupTiers },
+    }),
+    [inventoryParts, defaultMarkupPercent, markupAppliesToInventory, markupTiers]
   )
   const tConcerns = useTranslations('service.concerns')
   const router = useRouter()
@@ -519,6 +522,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                     onScanBarcode={props.onScanBarcode}
                     defaultMarkupPercent={props.defaultMarkupPercent}
                     markupAppliesToInventory={props.markupAppliesToInventory}
+                    markupTiers={props.markupTiers}
                   />
                 </Lockable>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import type { PricingSettings } from '@/features/inventory/Lib/partPricing'
 import { DEFAULT_CURRENCY_CODE } from '@/lib/currencies'
 import type { ShopFeeConfig } from '@/features/settings/Lib/shopFee'
 import { ShopFeeProvider } from '@/features/settings/Components/ShopFeeContext'
@@ -81,6 +82,9 @@ function useIsLargeScreen() {
   return isLarge
 }
 
+/** No markup: a quote page rendered without the workshop's pricing settings. */
+const NO_PARTS_PRICING: PricingSettings = {}
+
 export function QuotePageClient({
   quote,
   organizationId,
@@ -92,6 +96,7 @@ export function QuotePageClient({
   defaultLaborRate = 0,
   shopFee = null,
   lineTax = { selective: false, applies: TAX_APPLIES_TO_ALL },
+  partsPricing = NO_PARTS_PRICING,
   taxOffer = null,
   warrantyTexts,
   distanceUnit,
@@ -118,6 +123,8 @@ export function QuotePageClient({
   shopFee?: ShopFeeConfig | null
   /** How the workshop taxes its lines; every line taxed when left out. */
   lineTax?: LineTaxSettings
+  /** The workshop's parts markup: default markup, matrix, and whether stock follows it. */
+  partsPricing?: PricingSettings
   /** Set when the quote could be put on the workshop's tax; see workshopTaxOffer. */
   taxOffer?: { rate: number; currentRate: number } | null
   /** The workshop's stock warranty texts, for the warranty panel to fill in. */
@@ -147,6 +154,7 @@ export function QuotePageClient({
     locked: lockState.locked,
     shopFee,
     taxApplies: lineTax.applies,
+    partsPricing,
     t,
   })
 
@@ -227,7 +235,10 @@ export function QuotePageClient({
     },
     [state]
   )
-  const guideStock = useMemo(() => ({ parts: inventoryParts }), [inventoryParts])
+  const guideStock = useMemo(
+    () => ({ parts: inventoryParts, pricing: partsPricing }),
+    [inventoryParts, partsPricing]
+  )
 
   const handleDescriptionChange = useCallback(
     (v: string) => {
@@ -272,6 +283,7 @@ export function QuotePageClient({
         onAddBulk={state.addPartBulk}
         inventoryParts={inventoryParts}
         vehicle={state.selectedVehicle}
+        partsPricing={partsPricing}
         t={t}
       />
       <QuoteLaborEditor

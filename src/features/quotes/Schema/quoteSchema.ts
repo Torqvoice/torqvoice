@@ -149,6 +149,8 @@ export type QuoteAttachmentInput = z.infer<typeof quoteAttachmentSchema>
  */
 export type QuotePartInput = z.infer<typeof quotePartSchema> & {
   priceOverridden?: boolean
+  /** See PricedRow.markupFollowsTiers: client-only like the flag above. */
+  markupFollowsTiers?: boolean
 }
 export type QuoteLaborInput = z.infer<typeof quoteLaborSchema>
 export type CreateQuoteInput = z.infer<typeof createQuoteSchema>

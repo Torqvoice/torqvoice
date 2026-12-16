@@ -203,6 +203,9 @@ export const SETTING_KEYS = {
   LOW_STOCK_ALERTS_LAST_EMAIL_AT: 'inventory.lowStockAlerts.lastEmailAt',
   PARTS_DEFAULT_MARKUP_PERCENT: 'parts.defaultMarkupPercent',
   PARTS_MARKUP_APPLIES_TO_INVENTORY: 'parts.markupAppliesToInventory',
+  /// The markup matrix: JSON bands of unit cost and their markup, read with
+  /// parseMarkupTiers. Empty or unset means one markup for every part.
+  PARTS_MARKUP_TIERS: 'parts.markupTiers',
   SMS_TEMPLATE_INVOICE_READY: 'sms.template.invoiceReady',
   SMS_TEMPLATE_QUOTE_READY: 'sms.template.quoteReady',
   SMS_TEMPLATE_INSPECTION_READY: 'sms.template.inspectionReady',

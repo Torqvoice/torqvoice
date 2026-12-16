@@ -145,6 +145,8 @@
     "markupPercentHint": "Antkainis pridėtas prie savikainos (vidinis — nematomas klientui)",
     "applyMarkup": "Taikyti {percent}%",
     "applyMarkupHint": "Iš naujo taikyti {percent}% antkainį savikainai kiekvienoje eilutėje",
+    "applyMarkupMatrix": "Taikyti antkainio matricą",
+    "markupFromMatrix": "Antkainis iš antkainio matricos. Jis kinta su savikaina, kol patys neįvesite antkainio ar kainos.",
     "unitPrice": "Vnt. kaina",
     "total": "Suma",
     "namePlaceholder": "Pavadinimas *",

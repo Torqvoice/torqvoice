@@ -103,6 +103,7 @@ export async function ServiceRecordPage({
       SETTING_KEYS.INVOICE_DUE_DAYS,
       SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
       SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+      SETTING_KEYS.PARTS_MARKUP_TIERS,
       SETTING_KEYS.INVOICE_ACTIVE_DESIGN,
       ...SHOP_FEE_SETTING_KEYS,
       ...WARRANTY_SETTING_KEYS,
@@ -150,10 +151,14 @@ export async function ServiceRecordPage({
     ? await workshopTaxOffer(authContext.organizationId, 'workOrder', serviceId)
     : null
   const defaultDueDays = Number(settings[SETTING_KEYS.INVOICE_DUE_DAYS]) || 0
-  const { defaultMarkupPercent, markupAppliesToInventory } = readPartsPricingSettings(settings, {
-    defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
-    markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
-  })
+  const { defaultMarkupPercent, markupAppliesToInventory, markupTiers } = readPartsPricingSettings(
+    settings,
+    {
+      defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
+      markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
+      markupTiers: SETTING_KEYS.PARTS_MARKUP_TIERS,
+    }
+  )
   const inventoryParts = inventoryResult.success && inventoryResult.data ? inventoryResult.data : []
   const laborPresets = presetsResult.success && presetsResult.data ? presetsResult.data : []
   const initialVehicle = record.vehicle
@@ -345,7 +350,7 @@ export async function ServiceRecordPage({
       confirmedAt: c.confirmedAt ? c.confirmedAt.toISOString() : null,
       confirmedByName: c.confirmedBy?.name ?? null,
     })),
-    partItems: record.partItems.map(editorPartRow),
+    partItems: record.partItems.map((p) => editorPartRow(p, markupTiers)),
     laborItems: shopFeeLinesLast(record.laborItems).map((l) => ({
       description: l.description,
       hours: l.hours,
@@ -531,6 +536,7 @@ export async function ServiceRecordPage({
         promisedDefaultTimes={promisedDefaultTimes}
         defaultMarkupPercent={defaultMarkupPercent}
         markupAppliesToInventory={markupAppliesToInventory}
+        markupTiers={markupTiers}
         statusReports={(statusReportsResult.success && statusReportsResult.data
           ? statusReportsResult.data
           : []

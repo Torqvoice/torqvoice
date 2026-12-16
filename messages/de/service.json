@@ -145,6 +145,8 @@
     "markupPercentHint": "Aufschlag auf den Einkaufspreis (intern — wird dem Kunden nicht angezeigt)",
     "applyMarkup": "{percent}% anwenden",
     "applyMarkupHint": "{percent}% Aufschlag auf den Einkaufspreis in allen Zeilen erneut anwenden",
+    "applyMarkupMatrix": "Markup-Matrix anwenden",
+    "markupFromMatrix": "Aufschlag aus der Markup-Matrix. Er folgt dem Einkaufspreis, bis Sie selbst einen Aufschlag oder Preis eingeben.",
     "unitPrice": "Stückpreis",
     "total": "Gesamt",
     "namePlaceholder": "Name *",
