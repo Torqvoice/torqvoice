@@ -8,6 +8,8 @@
     "back": "رجوع",
     "newMessage": "رسالة جديدة",
     "unknownContact": "هذا الرقم لا ينتمي إلى أي عميل بعد. أضفه كعميل للرد.",
+    "addAsCustomer": "إضافة كعميل",
+    "unknownLoadFailed": "تعذّر تحميل الرسائل.",
     "noChannelsTitle": "لم تُعدّ أي قناة مراسلة",
     "noChannelsHint": "اربط SMS أو WhatsApp أو Telegram للكتابة إلى عملائك من هنا.",
     "goToProviders": "إعداد مزود الخدمة",

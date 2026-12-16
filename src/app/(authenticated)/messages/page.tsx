@@ -31,8 +31,8 @@ function param(sp: SearchParams, key: string): string | null {
 /**
  * The conversation a link names. Notifications carry `customerId`, with the
  * channel as `channel` or, in links already stored, as `tab=telegram` or
- * `tab=whatsapp`; a WhatsApp message from a number with no customer carries
- * `contact`. The customer is read here, inside the workshop, so a link to
+ * `tab=whatsapp`; a text or WhatsApp message from a number with no customer
+ * carries `contact`. The customer is read here, inside the workshop, so a link to
  * someone else's customer opens nothing.
  */
 async function resolveFocus(sp: SearchParams, organizationId: string): Promise<InboxFocus | null> {
@@ -56,9 +56,9 @@ async function resolveFocus(sp: SearchParams, organizationId: string): Promise<I
           : customer.phone
     return { channel, customerId: customer.id, name: customer.name, contact: contact ?? '' }
   }
-  // A WhatsApp number or an email address that matched no customer: the
-  // thread is filed under the contact itself.
-  if (contact && (channel === 'whatsapp' || channel === 'email')) {
+  // A number or an email address that matched no customer: the thread is
+  // filed under the contact itself.
+  if (contact && (channel === 'sms' || channel === 'whatsapp' || channel === 'email')) {
     const named = channel === 'email' ? contact.toLowerCase() : contact
     return { channel, customerId: null, name: named, contact: named }
   }

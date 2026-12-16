@@ -99,6 +99,7 @@ vi.mock('@/lib/features', () => ({
 }))
 vi.mock('@/lib/customer-limit', () => ({ countCustomersTowardLimit: vi.fn(async () => 0) }))
 vi.mock('@/lib/whatsapp', () => ({ claimWhatsappMessagesForCustomer: vi.fn() }))
+vi.mock('@/lib/sms-inbound', () => ({ claimSmsMessagesForCustomer: vi.fn() }))
 vi.mock('@/features/messaging/Lib/emailClaim.server', () => ({
   claimEmailMessagesForCustomer: vi.fn(),
 }))

@@ -8,6 +8,8 @@
     "back": "Tilbake",
     "newMessage": "Ny melding",
     "unknownContact": "Dette nummeret tilhører ingen kunde ennå. Legg dem til som kunde for å svare.",
+    "addAsCustomer": "Legg til som kunde",
+    "unknownLoadFailed": "Kunne ikke laste inn meldingene.",
     "noChannelsTitle": "Ingen meldingskanal satt opp",
     "noChannelsHint": "Koble til SMS, WhatsApp eller Telegram for å skrive til kundene herfra.",
     "goToProviders": "Sett opp en leverandør",
