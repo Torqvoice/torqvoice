@@ -235,7 +235,10 @@ export function QuotePageClient({
     },
     [state]
   )
-  const guideStock = useMemo(() => ({ parts: inventoryParts }), [inventoryParts])
+  const guideStock = useMemo(
+    () => ({ parts: inventoryParts, pricing: partsPricing }),
+    [inventoryParts, partsPricing]
+  )
 
   const handleDescriptionChange = useCallback(
     (v: string) => {

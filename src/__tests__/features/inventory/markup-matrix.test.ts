@@ -7,6 +7,7 @@ import {
   serializeMarkupTiers,
 } from '@/features/inventory/Lib/partPricing'
 import { emptyPart } from '@/features/vehicles/Components/service-edit/form-types'
+import { editorPartRow } from '@/features/vehicles/Lib/partLines'
 import { emptyPart as emptyQuotePart } from '@/features/quotes/Components/quote-page-types'
 import { tiersFromDrafts } from '@/features/settings/Components/MarkupMatrixEditor'
 
@@ -163,5 +164,49 @@ describe('a line priced by the matrix', () => {
       markupFollowsTiers: true,
     })
     expect(emptyQuotePart({ defaultMarkupPercent: 40 }).markupPercent).toBe(40)
+  })
+})
+
+describe('a saved line read back into the editor', () => {
+  const saved = {
+    partNumber: null,
+    name: 'Brake pads front',
+    quantity: 1,
+    unitPrice: 71.4,
+    total: 71.4,
+    unitCost: 42,
+    markupPercent: 70,
+    inventoryPartId: null,
+    taxable: true,
+  }
+
+  it('still follows the matrix after a save, so a new cost moves it to its band', () => {
+    const row = editorPartRow(saved, MATRIX)
+    expect(row.markupFollowsTiers).toBe(true)
+    expect(
+      repricePartRow({ ...row, unitCost: 8.5 }, 'unitCost', { markupTiers: MATRIX })
+    ).toMatchObject({ markupPercent: 100, unitPrice: 17 })
+  })
+
+  it('keeps a typed markup or price, and a stock line, off the matrix', () => {
+    expect(
+      editorPartRow({ ...saved, markupPercent: 25, unitPrice: 52.5, total: 52.5 }, MATRIX)
+    ).not.toHaveProperty('markupFollowsTiers')
+    expect(editorPartRow({ ...saved, unitPrice: 80, total: 80 }, MATRIX)).not.toHaveProperty(
+      'markupFollowsTiers'
+    )
+    expect(editorPartRow({ ...saved, inventoryPartId: 'part-1' }, MATRIX)).not.toHaveProperty(
+      'markupFollowsTiers'
+    )
+    expect(editorPartRow(saved)).not.toHaveProperty('markupFollowsTiers')
+  })
+
+  it('refuses negative bands, which no line on a job can carry', () => {
+    expect(
+      parseMarkupTiers([
+        { upTo: 20, percent: -10 },
+        { upTo: null, percent: 30 },
+      ])
+    ).toEqual([{ upTo: null, percent: 30 }])
   })
 })

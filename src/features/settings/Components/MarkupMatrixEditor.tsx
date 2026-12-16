@@ -112,7 +112,7 @@ export function MarkupMatrixEditor({
     const example =
       draft.percent.trim() !== '' &&
       Number.isFinite(percent) &&
-      percent > -100 &&
+      percent >= 0 &&
       (isOpen || (ceilingTyped && !outOfOrder))
         ? exampleCost(previousCeiling, ceiling)
         : null
@@ -159,6 +159,7 @@ export function MarkupMatrixEditor({
           <div className="flex items-center gap-2">
             <Input
               type="number"
+              min="0"
               step="0.1"
               inputMode="decimal"
               aria-label={t('markupLabel', { band: index + 1 })}

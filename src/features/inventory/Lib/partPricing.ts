@@ -64,7 +64,7 @@ export const MAX_MARKUP_TIERS = 20
  * Read the markup matrix as stored in its setting.
  *
  * Settings are plain strings that any client may have written, so this keeps
- * only what makes sense: bands with a finite markup above -100% and a positive
+ * only what makes sense: bands with a finite markup of 0% or more and a positive
  * ceiling, in ascending order, one per ceiling, ending in an open band. Bands
  * written without an open one end are closed off with the last band's markup,
  * so a cost above every ceiling never falls through to no markup at all.
@@ -88,7 +88,9 @@ export function parseMarkupTiers(raw: unknown): MarkupTier[] {
     if (!item || typeof item !== 'object') continue
     const { upTo, percent } = item as { upTo?: unknown; percent?: unknown }
     const markup = Number(percent)
-    if (percent === null || percent === '' || !Number.isFinite(markup) || markup <= -100) continue
+    // A band sells at cost or above: every markup field in the app starts at
+    // zero, so a negative band would put lines on a job that the job refuses.
+    if (percent === null || percent === '' || !Number.isFinite(markup) || markup < 0) continue
     if (upTo === null || upTo === undefined || upTo === '') {
       open = markup
       continue
@@ -127,6 +129,27 @@ export function markupPercentForCost(
   const unitCost = parseNumber(cost)
   const tier = markupTiers.find((band) => band.upTo === null || unitCost <= band.upTo)
   return (tier ?? markupTiers[markupTiers.length - 1]).percent
+}
+
+/**
+ * Whether a saved line is still priced by the matrix, read back once from its
+ * settled values because the flag itself is never stored: a free-text line
+ * whose markup is its cost's band and whose price follows from it. Read this
+ * way, a line keeps moving band with its cost after a save or a reload, and a
+ * line whose markup or price somebody typed does not.
+ */
+export function savedLineFollowsTiers(
+  line: {
+    unitCost: unknown
+    markupPercent: unknown
+    unitPrice: unknown
+    inventoryPartId?: unknown
+  },
+  markupTiers: readonly MarkupTier[] | undefined
+): boolean {
+  if (!markupTiers || markupTiers.length === 0 || line.inventoryPartId) return false
+  const markup = markupPercentForCost(line.unitCost, { markupTiers: [...markupTiers] })
+  return parseNumber(line.markupPercent) === markup && !isPriceOverridden(line)
 }
 
 /** Whether the workshop prices parts by a matrix rather than one markup. */

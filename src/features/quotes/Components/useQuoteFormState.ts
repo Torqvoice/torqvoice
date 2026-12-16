@@ -44,6 +44,7 @@ import {
   lineTotal,
   type PricingSettings,
   repricePartRow,
+  savedLineFollowsTiers,
 } from '@/features/inventory/Lib/partPricing'
 import type { QuoteRecord, QuotePartInput, QuoteLaborInput } from './quote-page-types'
 import { emptyPart, makeEmptyLabor, makeEmptyService } from './quote-page-types'
@@ -143,6 +144,17 @@ export function useQuoteFormState({
         markupPercent: p.markupPercent ?? 0,
         unitPrice: p.unitPrice,
       }),
+      ...(savedLineFollowsTiers(
+        {
+          unitCost: p.unitCost ?? 0,
+          markupPercent: p.markupPercent ?? 0,
+          unitPrice: p.unitPrice,
+          inventoryPartId: p.inventoryPartId,
+        },
+        partsPricing?.markupTiers
+      )
+        ? { markupFollowsTiers: true }
+        : {}),
     }))
   )
   const { schedule: scheduleCommit, cancel: cancelCommit } = useDeferredCommit()
@@ -455,7 +467,7 @@ export function useQuoteFormState({
 
       markDirty()
     },
-    [markDirty, cancelCommit, scheduleCommit]
+    [markDirty, cancelCommit, scheduleCommit, partsPricing]
   )
 
   const updateLabor = useCallback(

@@ -350,7 +350,7 @@ export async function ServiceRecordPage({
       confirmedAt: c.confirmedAt ? c.confirmedAt.toISOString() : null,
       confirmedByName: c.confirmedBy?.name ?? null,
     })),
-    partItems: record.partItems.map(editorPartRow),
+    partItems: record.partItems.map((p) => editorPartRow(p, markupTiers)),
     laborItems: shopFeeLinesLast(record.laborItems).map((l) => ({
       description: l.description,
       hours: l.hours,
