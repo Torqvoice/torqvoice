@@ -63,6 +63,8 @@ import { ChannelBadge, channelLabel } from './ChannelBadge'
 import { EmailConversation } from './EmailConversation'
 import { NewEmailDialog } from './NewEmailDialog'
 import { PortalConversation } from './PortalConversation'
+import { UnknownSmsConversation } from './UnknownSmsConversation'
+import { deleteSmsConversationByNumber } from '@/features/sms/Actions/deleteSmsConversationByNumber'
 import { avatarTint, initials } from '../Lib/threadDisplay'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
@@ -378,8 +380,8 @@ export function UnifiedInbox({
     })
     if (!ok) return
 
-    // A WhatsApp thread can exist under a bare number, and those are the ones
-    // most worth clearing away: test sends and wrong numbers. Email threads
+    // An SMS or WhatsApp thread can exist under a bare number, and those are
+    // the ones most worth clearing away: test sends and wrong numbers. Email threads
     // are filed by customer or by address, and one action handles both.
     let result: { success: boolean; error?: string } | null
     try {
@@ -390,7 +392,9 @@ export function UnifiedInbox({
               contact: thread.contact,
             })
           : !thread.customerId
-            ? await deleteWhatsappConversationByPhone(thread.contact)
+            ? thread.channel === 'sms'
+              ? await deleteSmsConversationByNumber(thread.contact)
+              : await deleteWhatsappConversationByPhone(thread.contact)
             : thread.channel === 'portal'
               ? await deletePortalConversation(thread.customerId)
               : thread.channel === 'sms'
@@ -601,6 +605,7 @@ export function UnifiedInbox({
                 <p className="truncate text-xs text-muted-foreground">{selected.contact}</p>
               </div>
               {(selected.customerId ||
+                selected.channel === 'sms' ||
                 selected.channel === 'whatsapp' ||
                 selected.channel === 'email') && (
                 <DropdownMenu>
@@ -677,6 +682,25 @@ export function UnifiedInbox({
                 initialMessages={smsData.messages}
                 initialNextCursor={smsData.nextCursor}
                 platformSmsPerDay={smsData.platformSmsPerDay}
+                className="h-auto min-h-0 flex-1"
+              />
+            ) : selected.channel === 'sms' && !selected.customerId ? (
+              <UnknownSmsConversation
+                key={selected.key}
+                phone={selected.contact}
+                refreshKey={current?.lastAt ?? selected.lastAt}
+                onCustomerAdded={(customer) => {
+                  // The texts moved to the new customer, so their thread is
+                  // the one to show now.
+                  void select({
+                    ...selected,
+                    key: `sms:${customer.id}`,
+                    customerId: customer.id,
+                    name: customer.name,
+                    unread: 0,
+                  })
+                  onChanged?.()
+                }}
                 className="h-auto min-h-0 flex-1"
               />
             ) : selected.channel === 'telegram' && telegramData && selected.customerId ? (

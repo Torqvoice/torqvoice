@@ -8,6 +8,8 @@
     "back": "Atgal",
     "newMessage": "Nauja žinutė",
     "unknownContact": "Šis numeris dar nepriskirtas klientui. Norėdami atsakyti, pridėkite jį kaip klientą.",
+    "addAsCustomer": "Pridėti kaip klientą",
+    "unknownLoadFailed": "Nepavyko įkelti žinučių.",
     "noChannelsTitle": "Nėra sukonfigūruoto kanalo",
     "noChannelsHint": "Prijunkite SMS, „WhatsApp“ ar „Telegram“, kad rašytumėte klientams iš čia.",
     "goToProviders": "Nustatyti tiekėją",

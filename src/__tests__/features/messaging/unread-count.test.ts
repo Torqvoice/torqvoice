@@ -40,22 +40,22 @@ describe('countUnreadMessages', () => {
     })
   })
 
-  it('counts only messages that belong to a customer on SMS and Telegram', async () => {
+  it('counts only messages that belong to a customer on Telegram', async () => {
     await countUnreadMessages('org_1')
-    const listed = {
-      organizationId: 'org_1',
-      direction: 'inbound',
-      readAt: null,
-      customerId: { not: null },
-    }
-    expect(db.smsMessage.count).toHaveBeenCalledWith({ where: listed })
-    expect(db.telegramMessage.count).toHaveBeenCalledWith({ where: listed })
+    expect(db.telegramMessage.count).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org_1',
+        direction: 'inbound',
+        readAt: null,
+        customerId: { not: null },
+      },
+    })
   })
 
-  it('counts every WhatsApp message, since unmatched numbers are listed as threads', async () => {
+  it('counts every SMS and WhatsApp message, since unmatched numbers are listed as threads', async () => {
     await countUnreadMessages('org_1')
-    expect(db.whatsappMessage.count).toHaveBeenCalledWith({
-      where: { organizationId: 'org_1', direction: 'inbound', readAt: null },
-    })
+    const every = { where: { organizationId: 'org_1', direction: 'inbound', readAt: null } }
+    expect(db.smsMessage.count).toHaveBeenCalledWith(every)
+    expect(db.whatsappMessage.count).toHaveBeenCalledWith(every)
   })
 })

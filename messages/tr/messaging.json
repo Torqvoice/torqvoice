@@ -8,6 +8,8 @@
     "back": "Geri",
     "newMessage": "Yeni mesaj",
     "unknownContact": "Bu numara henüz bir müşteriye ait değil. Yanıtlamak için müşteri olarak ekleyin.",
+    "addAsCustomer": "Müşteri olarak ekle",
+    "unknownLoadFailed": "Mesajlar yüklenemedi.",
     "noChannelsTitle": "Kurulu mesajlaşma kanalı yok",
     "noChannelsHint": "Buradan müşterilerinize yazmak için SMS, WhatsApp veya Telegram bağlayın.",
     "goToProviders": "Sağlayıcı kur",

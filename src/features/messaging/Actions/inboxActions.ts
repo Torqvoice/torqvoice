@@ -173,20 +173,24 @@ export async function getInboxThreads(query: InboxQuery = {}) {
         emailUnread,
         portalUnread,
       ] = await Promise.all([
+        // A text from a number that matched no customer is listed under the
+        // number, so the workshop sees it and can add the sender.
         db.$queryRaw<ThreadRow[]>`
           SELECT * FROM (
-            SELECT DISTINCT ON (m."customerId")
-              m."customerId" AS identity,
+            SELECT DISTINCT ON (COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END))
+              COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END) AS identity,
               m."customerId" AS "customerId",
               c."name" AS name,
-              c."phone" AS contact,
+              CASE WHEN m."customerId" IS NULL
+                THEN CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END
+                ELSE c."phone" END AS contact,
               m."body" AS body,
               m."direction" AS direction,
               m."createdAt" AS "createdAt"
             FROM "public"."sms_messages" m
-            JOIN "public"."customers" c ON c."id" = m."customerId"
-            WHERE m."organizationId" = ${organizationId} AND m."customerId" IS NOT NULL
-            ORDER BY m."customerId", m."createdAt" DESC
+            LEFT JOIN "public"."customers" c ON c."id" = m."customerId"
+            WHERE m."organizationId" = ${organizationId}
+            ORDER BY COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END), m."createdAt" DESC
           ) t
           WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
             AND (
@@ -307,11 +311,11 @@ export async function getInboxThreads(query: InboxQuery = {}) {
           LIMIT ${limit}
         `,
         db.$queryRaw<UnreadRow[]>`
-          SELECT "customerId" AS identity, COUNT(*)::int AS unread
+          SELECT COALESCE("customerId", "fromNumber") AS identity, COUNT(*)::int AS unread
           FROM "public"."sms_messages"
           WHERE "organizationId" = ${organizationId}
-            AND "direction" = 'inbound' AND "readAt" IS NULL AND "customerId" IS NOT NULL
-          GROUP BY "customerId"
+            AND "direction" = 'inbound' AND "readAt" IS NULL
+          GROUP BY COALESCE("customerId", "fromNumber")
         `,
         db.$queryRaw<UnreadRow[]>`
           SELECT "customerId" AS identity, COUNT(*)::int AS unread
@@ -376,13 +380,21 @@ export async function getInboxThreads(query: InboxQuery = {}) {
 export async function markThreadRead(thread: {
   channel: MessagingChannel
   customerId: string | null
-  /** The phone number a WhatsApp thread without a customer is filed under. */
+  /** The number or address a thread without a customer is filed under. */
   contact: string
 }) {
   return withAuth(
     async ({ organizationId }): Promise<{ marked: number }> => {
       const now = new Date()
       const unread = { organizationId, direction: 'inbound', readAt: null }
+
+      if (thread.channel === 'sms' && !thread.customerId) {
+        const result = await db.smsMessage.updateMany({
+          where: { ...unread, customerId: null, fromNumber: thread.contact },
+          data: { readAt: now },
+        })
+        return { marked: result.count }
+      }
 
       if (thread.channel === 'whatsapp') {
         const result = await db.whatsappMessage.updateMany({
@@ -450,6 +462,16 @@ export async function markThreadUnread(thread: {
     async ({ organizationId }): Promise<{ marked: number }> => {
       const inbound = { organizationId, direction: 'inbound' }
       const newest = { orderBy: { createdAt: 'desc' as const }, select: { id: true } }
+
+      if (thread.channel === 'sms' && !thread.customerId) {
+        const latest = await db.smsMessage.findFirst({
+          where: { ...inbound, customerId: null, fromNumber: thread.contact },
+          ...newest,
+        })
+        if (!latest) return { marked: 0 }
+        await db.smsMessage.update({ where: { id: latest.id }, data: { readAt: null } })
+        return { marked: 1 }
+      }
 
       if (thread.channel === 'whatsapp') {
         const latest = await db.whatsappMessage.findFirst({

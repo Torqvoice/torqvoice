@@ -8,6 +8,8 @@
     "back": "Atrás",
     "newMessage": "Nuevo mensaje",
     "unknownContact": "Este número aún no pertenece a ningún cliente. Añádelo como cliente para responder.",
+    "addAsCustomer": "Añadir como cliente",
+    "unknownLoadFailed": "No se pudieron cargar los mensajes.",
     "noChannelsTitle": "Sin canal de mensajería",
     "noChannelsHint": "Conecta SMS, WhatsApp o Telegram para escribir a tus clientes desde aquí.",
     "goToProviders": "Configurar un proveedor",

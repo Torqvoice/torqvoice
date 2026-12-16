@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
 import { restoringResponse } from '@/lib/backup/freeze-response'
 import { isRestoring } from '@/lib/backup/freeze'
 import { channelSetup, organizationForWebhookSecret } from '@/features/integrations/Lib/messaging'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
-import { notify } from '@/lib/notify'
+import { recordInboundSms } from '@/lib/sms-inbound'
 import { publicRequestUrl, verifyTwilioSignature, warnOnce } from '@/lib/webhook-signatures'
 
 export async function POST(request: Request) {
@@ -70,38 +69,7 @@ export async function POST(request: Request) {
       })
     }
 
-    // Match incoming phone number to a customer
-    const customer = await db.customer.findFirst({
-      where: { organizationId, phone: from },
-      select: { id: true, name: true },
-    })
-
-    // Create inbound SMS record
-    const message = await db.smsMessage.create({
-      data: {
-        direction: 'inbound',
-        fromNumber: from,
-        toNumber: to || '',
-        body,
-        status: 'received',
-        providerMsgId: messageSid || undefined,
-        organizationId,
-        customerId: customer?.id,
-      },
-    })
-
-    // Send in-app notification
-    await notify({
-      organizationId,
-      type: 'sms_inbound',
-      title: 'New SMS received',
-      message: customer
-        ? `${customer.name}: ${body.slice(0, 100)}`
-        : `${from}: ${body.slice(0, 100)}`,
-      entityType: 'sms_message',
-      entityId: message.id,
-      entityUrl: customer ? `/messages?customerId=${customer.id}` : '/settings/sms',
-    })
+    await recordInboundSms(organizationId, { from, to, body, providerMsgId: messageSid })
 
     // Return TwiML empty response
     return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {

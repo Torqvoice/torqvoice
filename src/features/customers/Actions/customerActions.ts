@@ -18,6 +18,7 @@ import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
+import { claimSmsMessagesForCustomer } from '@/lib/sms-inbound'
 import { claimEmailMessagesForCustomer } from '@/features/messaging/Lib/emailClaim.server'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { clearedToNull } from '@/lib/clearable'
@@ -181,8 +182,9 @@ export async function createCustomer(input: unknown) {
               return made
             })
           : await createWith(db)
-        // Someone added from an unknown WhatsApp number or email address
-        // keeps the thread that prompted it.
+        // Someone added from an unknown number or email address keeps the
+        // thread that prompted it.
+        await claimSmsMessagesForCustomer(organizationId, customer.id, customer.phone)
         await claimWhatsappMessagesForCustomer(organizationId, customer.id, customer.phone)
         await claimEmailMessagesForCustomer(organizationId, customer.id, customer.email)
 
@@ -258,7 +260,10 @@ export async function updateCustomer(input: unknown) {
         throw err
       }
       if (result.count === 0) throw new Error('Customer not found')
-      if (data.phone) await claimWhatsappMessagesForCustomer(organizationId, id, data.phone)
+      if (data.phone) {
+        await claimSmsMessagesForCustomer(organizationId, id, data.phone)
+        await claimWhatsappMessagesForCustomer(organizationId, id, data.phone)
+      }
       if (data.email) await claimEmailMessagesForCustomer(organizationId, id, data.email)
       revalidatePath('/customers')
       revalidatePath(`/customers/${id}`)

@@ -31,15 +31,27 @@ function param(sp: SearchParams, key: string): string | null {
 /**
  * The conversation a link names. Notifications carry `customerId`, with the
  * channel as `channel` or, in links already stored, as `tab=telegram` or
- * `tab=whatsapp`; a WhatsApp message from a number with no customer carries
- * `contact`. The customer is read here, inside the workshop, so a link to
+ * `tab=whatsapp`; a text or WhatsApp message from a number with no customer
+ * carries `contact`. The customer is read here, inside the workshop, so a link to
  * someone else's customer opens nothing.
  */
 async function resolveFocus(sp: SearchParams, organizationId: string): Promise<InboxFocus | null> {
   const named = param(sp, 'channel') ?? param(sp, 'tab')
   const channel = CHANNELS.find((c) => c === named) ?? 'sms'
-  const customerId = param(sp, 'customerId')
+  let customerId = param(sp, 'customerId')
   const contact = param(sp, 'contact')
+
+  // A text from an unknown number whose sender has since been added as a
+  // customer: its notification still names the number, but the texts now
+  // live in the customer's thread.
+  if (!customerId && contact && channel === 'sms') {
+    const claimed = await db.smsMessage.findFirst({
+      where: { organizationId, direction: 'inbound', fromNumber: contact },
+      orderBy: { createdAt: 'desc' },
+      select: { customerId: true },
+    })
+    if (claimed?.customerId) customerId = claimed.customerId
+  }
 
   if (customerId) {
     const customer = await db.customer.findFirst({
@@ -56,9 +68,9 @@ async function resolveFocus(sp: SearchParams, organizationId: string): Promise<I
           : customer.phone
     return { channel, customerId: customer.id, name: customer.name, contact: contact ?? '' }
   }
-  // A WhatsApp number or an email address that matched no customer: the
-  // thread is filed under the contact itself.
-  if (contact && (channel === 'whatsapp' || channel === 'email')) {
+  // A number or an email address that matched no customer: the thread is
+  // filed under the contact itself.
+  if (contact && (channel === 'sms' || channel === 'whatsapp' || channel === 'email')) {
     const named = channel === 'email' ? contact.toLowerCase() : contact
     return { channel, customerId: null, name: named, contact: named }
   }

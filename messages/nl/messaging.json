@@ -8,6 +8,8 @@
     "back": "Terug",
     "newMessage": "Nieuw bericht",
     "unknownContact": "Dit nummer hoort nog bij geen klant. Voeg ze als klant toe om te antwoorden.",
+    "addAsCustomer": "Toevoegen als klant",
+    "unknownLoadFailed": "De berichten konden niet worden geladen.",
     "noChannelsTitle": "Geen berichtenkanaal ingesteld",
     "noChannelsHint": "Verbind sms, WhatsApp of Telegram om hiervandaan naar klanten te schrijven.",
     "goToProviders": "Provider instellen",

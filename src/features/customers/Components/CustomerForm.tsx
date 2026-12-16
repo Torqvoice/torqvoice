@@ -86,9 +86,10 @@ interface CustomerFormProps {
   }
   /**
    * Prefills a new customer, e.g. with the keeper read off a scanned
-   * registration document. Ignored when editing an existing customer.
+   * registration document, or with the number an unknown text came from.
+   * Ignored when editing an existing customer.
    */
-  defaults?: { name?: string; address?: string }
+  defaults?: { name?: string; address?: string; phone?: string }
   onCreated?: (customer: { id: string; name: string; company: string | null }) => void
 }
 
@@ -448,7 +449,10 @@ export function CustomerForm({
         </DialogHeader>
 
         <form
-          key={customer?.id ?? `${defaults?.name ?? ''}|${defaults?.address ?? ''}`}
+          key={
+            customer?.id ??
+            `${defaults?.name ?? ''}|${defaults?.address ?? ''}|${defaults?.phone ?? ''}`
+          }
           ref={formRef}
           onSubmit={handleSubmit}
           // A refused field's mark goes as soon as it is changed.
@@ -548,7 +552,7 @@ export function CustomerForm({
                     type="tel"
                     inputMode="tel"
                     placeholder={t('phonePlaceholder')}
-                    defaultValue={customer?.phone ?? ''}
+                    defaultValue={customer?.phone ?? defaults?.phone ?? ''}
                     onBlur={() => checkDuplicates()}
                   />
                   {fieldErrors.message('phone')}

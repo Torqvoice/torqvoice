@@ -8,6 +8,8 @@
     "back": "Atpakaļ",
     "newMessage": "Jauna ziņa",
     "unknownContact": "Šis numurs vēl nepieder nevienam klientam. Pievienojiet to kā klientu, lai atbildētu.",
+    "addAsCustomer": "Pievienot kā klientu",
+    "unknownLoadFailed": "Neizdevās ielādēt ziņas.",
     "noChannelsTitle": "Nav iestatīts neviens saziņas kanāls",
     "noChannelsHint": "Savienojiet SMS, WhatsApp vai Telegram, lai no šejienes rakstītu saviem klientiem.",
     "goToProviders": "Iestatīt pakalpojumu sniedzēju",
