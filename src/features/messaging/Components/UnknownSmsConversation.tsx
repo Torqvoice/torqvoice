@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Loader2, MessageSquare, UserPlus } from 'lucide-react'
+import { ChevronUp, Loader2, MessageSquare, UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useFormatDate } from '@/lib/use-format-date'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { getSmsConversationByNumber } from '@/features/sms/Actions/getSmsConversationByNumber'
 import { MessageText } from './MessageText'
@@ -33,7 +34,12 @@ export function UnknownSmsConversation({
   className?: string
 }) {
   const t = useTranslations('messaging.inbox')
+  const tc = useTranslations('messages.conversation')
+  const { formatDateTime } = useFormatDate()
   const [messages, setMessages] = useState<Message[] | null>(null)
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const scrollToEnd = useRef(true)
   const [failed, setFailed] = useState(false)
   const [adding, setAdding] = useState(false)
   const bottomRef = useRef<HTMLDivElement | null>(null)
@@ -44,8 +50,11 @@ export function UnknownSmsConversation({
     getSmsConversationByNumber(phone)
       .then((result) => {
         if (cancelled) return
-        if (result.success && result.data) setMessages(result.data.messages)
-        else setFailed(true)
+        if (result.success && result.data) {
+          scrollToEnd.current = true
+          setMessages(result.data.messages)
+          setNextCursor(result.data.nextCursor)
+        } else setFailed(true)
       })
       .catch(() => {
         if (!cancelled) setFailed(true)
@@ -56,12 +65,44 @@ export function UnknownSmsConversation({
   }, [phone, refreshKey])
 
   useEffect(() => {
-    if (messages?.length) bottomRef.current?.scrollIntoView({ block: 'end' })
+    if (messages?.length && scrollToEnd.current) {
+      bottomRef.current?.scrollIntoView({ block: 'end' })
+    }
   }, [messages])
+
+  const loadOlder = async () => {
+    if (!nextCursor) return
+    setLoadingOlder(true)
+    try {
+      const result = await getSmsConversationByNumber(phone, nextCursor)
+      if (result.success && result.data) {
+        const older = result.data.messages
+        scrollToEnd.current = false
+        setMessages((current) => [...older, ...(current ?? [])])
+        setNextCursor(result.data.nextCursor)
+      }
+    } catch {
+      // The button stays, so it can be tried again.
+    } finally {
+      setLoadingOlder(false)
+    }
+  }
 
   return (
     <div className={cn('flex flex-col', className)}>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        {nextCursor && (
+          <div className="flex justify-center">
+            <Button variant="ghost" size="sm" onClick={loadOlder} disabled={loadingOlder}>
+              {loadingOlder ? (
+                <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+              ) : (
+                <ChevronUp className="mr-1 h-3 w-3" />
+              )}
+              {tc('loadOlder')}
+            </Button>
+          </div>
+        )}
         {messages === null && !failed ? (
           <div className="flex h-full items-center justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -95,10 +136,7 @@ export function UnknownSmsConversation({
                       isOutbound ? 'text-right text-primary-foreground/70' : 'text-muted-foreground'
                     )}
                   >
-                    {new Date(msg.createdAt).toLocaleString([], {
-                      dateStyle: 'short',
-                      timeStyle: 'short',
-                    })}
+                    {formatDateTime(msg.createdAt)}
                   </div>
                 </div>
               </div>

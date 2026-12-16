@@ -38,8 +38,20 @@ function param(sp: SearchParams, key: string): string | null {
 async function resolveFocus(sp: SearchParams, organizationId: string): Promise<InboxFocus | null> {
   const named = param(sp, 'channel') ?? param(sp, 'tab')
   const channel = CHANNELS.find((c) => c === named) ?? 'sms'
-  const customerId = param(sp, 'customerId')
+  let customerId = param(sp, 'customerId')
   const contact = param(sp, 'contact')
+
+  // A text from an unknown number whose sender has since been added as a
+  // customer: its notification still names the number, but the texts now
+  // live in the customer's thread.
+  if (!customerId && contact && channel === 'sms') {
+    const claimed = await db.smsMessage.findFirst({
+      where: { organizationId, direction: 'inbound', fromNumber: contact },
+      orderBy: { createdAt: 'desc' },
+      select: { customerId: true },
+    })
+    if (claimed?.customerId) customerId = claimed.customerId
+  }
 
   if (customerId) {
     const customer = await db.customer.findFirst({

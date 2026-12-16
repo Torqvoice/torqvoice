@@ -12,6 +12,7 @@ const { db, notify, messaging } = vi.hoisted(() => ({
     appSetting: { findUnique: vi.fn() },
     customer: { findFirst: vi.fn() },
     smsMessage: { create: vi.fn(), updateMany: vi.fn() },
+    $queryRaw: vi.fn(),
   },
   notify: vi.fn(),
   messaging: { organizationForWebhookSecret: vi.fn(), channelSetup: vi.fn() },
@@ -39,6 +40,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   db.appSetting.findUnique.mockResolvedValue({ value: '+1' })
   db.customer.findFirst.mockResolvedValue(null)
+  db.$queryRaw.mockResolvedValue([])
   db.smsMessage.create.mockResolvedValue({ id: 'sms_1' })
   db.smsMessage.updateMany.mockResolvedValue({ count: 2 })
   messaging.organizationForWebhookSecret.mockResolvedValue(ORG)
@@ -61,7 +63,8 @@ describe('recordInboundSms', () => {
     })
     expect(notify.mock.calls[0][0]).toMatchObject({
       message: 'Dana: Is it ready?',
-      entityUrl: '/messages?channel=sms&customerId=cust_1',
+      // The link an open SmsConversation listens for, to reload.
+      entityUrl: '/messages?customerId=cust_1',
     })
   })
 
@@ -72,6 +75,37 @@ describe('recordInboundSms', () => {
     expect(notify.mock.calls[0][0]).toMatchObject({
       message: '+15559876543: Hello',
       entityUrl: '/messages?channel=sms&contact=%2B15559876543',
+    })
+  })
+
+  it('matches a customer whose number was typed with spaces or brackets', async () => {
+    db.$queryRaw.mockResolvedValue([{ id: 'cust_2', name: 'Robin' }])
+
+    await recordInboundSms(ORG, { from: '+15551234567', to: '', body: 'Hi' })
+
+    // The digits compared: the sender's, with and without the country code.
+    const digits = db.$queryRaw.mock.calls[0].slice(1).find(Array.isArray) as unknown as string[]
+    expect(digits).toEqual(expect.arrayContaining(['15551234567', '5551234567']))
+    expect(db.smsMessage.create.mock.calls[0][0].data.customerId).toBe('cust_2')
+  })
+
+  it('still matches a customer saved from an older Vonage text, without the +', async () => {
+    db.customer.findFirst.mockResolvedValue({ id: 'cust_3', name: 'Alex' })
+    await recordInboundSms(ORG, { from: '+15551234567', to: '', body: 'Hi' })
+    expect(lookedUpNumbers()).toContain('15551234567')
+  })
+
+  it('joins earlier texts the same unknown number sent without the + into one thread', async () => {
+    await recordInboundSms(ORG, { from: '+15559876543', to: '', body: 'Hello again' })
+
+    expect(db.smsMessage.updateMany).toHaveBeenCalledWith({
+      where: {
+        organizationId: ORG,
+        customerId: null,
+        direction: 'inbound',
+        fromNumber: '15559876543',
+      },
+      data: { fromNumber: '+15559876543' },
     })
   })
 

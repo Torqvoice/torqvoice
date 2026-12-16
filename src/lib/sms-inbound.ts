@@ -25,11 +25,52 @@ async function defaultCountryCode(organizationId: string): Promise<string | null
   return setting?.value ?? null
 }
 
-/** The link that opens a received text's conversation on the Messages page. */
+/**
+ * The link that opens a received text's conversation on the Messages page.
+ *
+ * A customer's stays `/messages?customerId=…` (SMS is the page's default
+ * channel): an open SmsConversation compares a new notification's link with
+ * exactly that to know it should reload.
+ */
 export function smsThreadUrl(customerId: string | null | undefined, number: string): string {
   return customerId
-    ? `/messages?channel=sms&customerId=${encodeURIComponent(customerId)}`
+    ? `/messages?customerId=${customerId}`
     : `/messages?channel=sms&contact=${encodeURIComponent(number)}`
+}
+
+/** Every spelling of the number a customer's phone may hold. */
+function lookupVariants(e164: string, countryCode: string | null): string[] {
+  // Also the international digits without `+`, which is how Vonage reported
+  // senders before, so customers saved from those texts still match.
+  return [...getPhoneLookupVariants(e164, countryCode), e164.replace(/^\+/, '')]
+}
+
+/**
+ * The customer a sender belongs to. Exact spellings first; then the same
+ * numbers with punctuation ignored, for phones typed as `(555) 123-4567` or
+ * `+47 912 34 567`.
+ */
+async function customerForNumber(
+  organizationId: string,
+  e164: string,
+  countryCode: string | null
+): Promise<{ id: string; name: string } | null> {
+  const variants = lookupVariants(e164, countryCode)
+  const exact = await db.customer.findFirst({
+    where: { organizationId, phone: { in: variants } },
+    select: { id: true, name: true },
+  })
+  if (exact) return exact
+  const digits = [...new Set(variants.map((v) => v.replace(/\D/g, '')).filter(Boolean))]
+  const [loose] = await db.$queryRaw<{ id: string; name: string }[]>`
+    SELECT "id", "name" FROM "public"."customers"
+    WHERE "organizationId" = ${organizationId}
+      AND "phone" IS NOT NULL
+      AND regexp_replace("phone", '[^0-9]', '', 'g') = ANY(${digits}::text[])
+    ORDER BY "createdAt" ASC
+    LIMIT 1
+  `
+  return loose ?? null
 }
 
 export type InboundSms = {
@@ -46,10 +87,16 @@ export async function recordInboundSms(organizationId: string, sms: InboundSms) 
   // Stored in one form, so every text from the same number lands in one thread.
   const from = normalizePortalPhone(sms.from, countryCode) ?? sms.from.trim()
 
-  const customer = await db.customer.findFirst({
-    where: { organizationId, phone: { in: getPhoneLookupVariants(from, countryCode) } },
-    select: { id: true, name: true },
-  })
+  const customer = await customerForNumber(organizationId, from, countryCode)
+
+  // Texts this number sent before it was stored in one form (Vonage's came
+  // without the `+`) join it, so one sender stays one thread.
+  if (!customer && from.startsWith('+')) {
+    await db.smsMessage.updateMany({
+      where: { organizationId, customerId: null, direction: 'inbound', fromNumber: from.slice(1) },
+      data: { fromNumber: from },
+    })
+  }
 
   const message = await db.smsMessage.create({
     data: {
@@ -94,10 +141,7 @@ export async function claimSmsMessagesForCustomer(
   const countryCode = await defaultCountryCode(organizationId)
   const normalized = normalizePortalPhone(phone, countryCode) ?? phone.trim()
   // Texts filed before numbers were stored in one form may lack the `+`.
-  const variants = [
-    ...getPhoneLookupVariants(normalized, countryCode),
-    normalized.replace(/^\+/, ''),
-  ]
+  const variants = lookupVariants(normalized, countryCode)
 
   const { count } = await db.smsMessage.updateMany({
     where: {
