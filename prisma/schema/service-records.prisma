@@ -357,6 +357,10 @@ model ServicePart {
   total           Float   @default(0)
   unitCost        Float   @default(0)
   markupPercent   Float   @default(0)
+  /// Purchase tax in unitCost: the rate the workshop paid on top of the
+  /// supplier's net price and cannot reclaim, so unitCost is net plus this.
+  /// Null when the cost was entered as a whole, as every line was before.
+  costTaxPercent  Float?
   inventoryPartId String?
   /// Whether the document's tax is charged on this line. Starts as the
   /// workshop's answer for parts (Settings, Tax) and is then the line's own.

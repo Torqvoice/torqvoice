@@ -130,6 +130,7 @@ export function useQuoteFormState({
       category: p.category ?? null,
       unitCost: p.unitCost ?? 0,
       markupPercent: p.markupPercent ?? 0,
+      costTaxPercent: p.costTaxPercent ?? null,
       unitPrice: p.unitPrice,
       total: p.total,
       excluded: p.excluded ?? false,

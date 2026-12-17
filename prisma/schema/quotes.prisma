@@ -132,6 +132,8 @@ model QuotePart {
   /// render unitPrice only)
   unitCost      Float   @default(0)
   markupPercent Float   @default(0)
+  /// See ServicePart.costTaxPercent.
+  costTaxPercent Float?
   unitPrice     Float   @default(0)
   total         Float   @default(0)
   excluded      Boolean @default(false)

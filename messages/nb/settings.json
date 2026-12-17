@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "Nye manuelt lagt til deler fylles ut med dette påslaget. La stå på 0 for å skrive priser manuelt.",
     "markupAppliesToInventory": "Bruk påslag på lagerdeler",
     "markupAppliesToInventoryHint": "Når aktivert, bruker deler valgt fra lager også kostnad + standardpåslag (overstyrer lagerets salgspris).",
+    "purchaseTaxPercent": "Innkjøpsavgift %",
+    "purchaseTaxPercentHint": "Avgift leverandørene legger på nettoprisen som du ikke får trukket fra. Nye delelinjer legger den til nettoprisen du skriver inn, så påslaget regnes av det delen faktisk kostet deg. La stå tomt hvis du får fradrag.",
     "defaultMarkupPercentMatrixOn": "Brukes ikke mens påslagsmatrisen er på.",
     "markupMatrix": {
       "title": "Bruk påslagsmatrise",

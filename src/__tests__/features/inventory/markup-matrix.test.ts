@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  costFromNetAndTax,
   markupPercentForCost,
+  netFromCostAndTax,
+  parsePurchaseTaxPercent,
   parseMarkupTiers,
   repricePartRow,
   resolvePartPrice,
@@ -208,5 +211,53 @@ describe('a saved line read back into the editor', () => {
         { upTo: null, percent: 30 },
       ])
     ).toEqual([{ upTo: null, percent: 30 }])
+  })
+})
+
+describe('purchase tax on part costs', () => {
+  it('adds the purchase tax to the net price, and finds the net price again', () => {
+    expect(costFromNetAndTax(40, 7)).toBe(42.8)
+    expect(costFromNetAndTax('9.99', 7)).toBe(10.69)
+    expect(netFromCostAndTax(42.8, 7)).toBe(40)
+    expect(netFromCostAndTax(10.69, 7)).toBe(9.99)
+    expect(costFromNetAndTax(120, 0)).toBe(120)
+  })
+
+  it('reads a blank or unusable rate as no purchase tax, not 0%', () => {
+    expect(parsePurchaseTaxPercent('')).toBeNull()
+    expect(parsePurchaseTaxPercent(undefined)).toBeNull()
+    expect(parsePurchaseTaxPercent('abc')).toBeNull()
+    expect(parsePurchaseTaxPercent('150')).toBeNull()
+    expect(parsePurchaseTaxPercent('-1')).toBeNull()
+    expect(parsePurchaseTaxPercent('0')).toBe(0)
+    expect(parsePurchaseTaxPercent('7')).toBe(7)
+  })
+
+  it('starts new work order and quote lines on the workshop rate', () => {
+    expect(emptyPart(0, [], 7).costTaxPercent).toBe(7)
+    expect(emptyPart(0).costTaxPercent).toBeNull()
+    expect(emptyQuotePart({ purchaseTaxPercent: 7 }).costTaxPercent).toBe(7)
+  })
+
+  it('prices markup from the cost with the tax in, so the matrix picks its band from it', () => {
+    // 19.50 net is in the first band, but 20.87 with tax is in the second.
+    const cost = costFromNetAndTax(19.5, 7)
+    expect(markupPercentForCost(cost, { markupTiers: MATRIX })).toBe(70)
+  })
+
+  it('keeps the line rate through a save and reload', () => {
+    const row = editorPartRow({
+      partNumber: null,
+      name: 'Brake pads front',
+      quantity: 1,
+      unitPrice: 72.76,
+      total: 72.76,
+      unitCost: 42.8,
+      markupPercent: 70,
+      costTaxPercent: 7,
+      inventoryPartId: null,
+      taxable: true,
+    })
+    expect(row.costTaxPercent).toBe(7)
   })
 })

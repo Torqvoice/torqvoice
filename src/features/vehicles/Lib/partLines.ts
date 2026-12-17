@@ -26,6 +26,7 @@ export function editorPartRow(
     total: number
     unitCost: number | null
     markupPercent: number | null
+    costTaxPercent?: number | null
     inventoryPartId: string | null
     taxable: boolean
   },
@@ -43,6 +44,7 @@ export function editorPartRow(
     total: p.total,
     unitCost,
     markupPercent,
+    costTaxPercent: p.costTaxPercent ?? null,
     // Preserve the inventory link so editing/saving a work order keeps
     // deducting the right stock. Without this, a saved edit sends unlinked
     // parts and inventory reconciliation restocks the "removed" part.

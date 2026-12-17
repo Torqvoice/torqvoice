@@ -147,6 +147,17 @@
     "applyMarkupHint": "Her satırdaki maliyete {percent}% marjı yeniden uygula",
     "applyMarkupMatrix": "Kâr marjı matrisini uygula",
     "markupFromMatrix": "Kâr marjı matrisinden gelen marj. Siz kendi marjınızı veya fiyatınızı girene kadar alış fiyatını izler.",
+    "purchaseTax": {
+      "open": "Net fiyat ve alış vergisi",
+      "net": "net",
+      "typeNet": "Net fiyatı girersiniz; maliyete %{rate} alış vergisi eklenir.",
+      "intro": "Tedarikçi faturasındaki maliyet artı ödediğiniz ve geri alamadığınız vergi.",
+      "netPrice": "Net fiyat",
+      "rate": "Alış vergisi",
+      "cost": "Maliyet",
+      "workshopRate": "%{rate} (atölye)",
+      "none": "%0 (vergi yok)"
+    },
     "unitPrice": "Birim Fiyatı",
     "total": "Toplam",
     "namePlaceholder": "Ad *",

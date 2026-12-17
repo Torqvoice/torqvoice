@@ -147,6 +147,17 @@
     "applyMarkupHint": "Re-apply {percent}% markup to cost on every row",
     "applyMarkupMatrix": "Apply markup matrix",
     "markupFromMatrix": "Markup from the markup matrix. It follows the cost until you type a markup or price yourself.",
+    "purchaseTax": {
+      "open": "Net price and purchase tax",
+      "net": "net",
+      "typeNet": "You type the net price; {rate}% purchase tax is added to the cost.",
+      "intro": "Cost from the supplier's invoice, plus the tax you paid on it and can't reclaim.",
+      "netPrice": "Net price",
+      "rate": "Purchase tax",
+      "cost": "Cost",
+      "workshopRate": "{rate}% (workshop)",
+      "none": "0% (no tax)"
+    },
     "unitPrice": "Unit Price",
     "total": "Total",
     "namePlaceholder": "Name *",

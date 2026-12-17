@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "Jaunām manuāli pievienotām detaļām uzcenojums tiek ierakstīts automātiski. Atstājiet 0, lai ievadītu cenas manuāli.",
     "markupAppliesToInventory": "Piemērot uzcenojumu krājumu detaļām",
     "markupAppliesToInventoryHint": "Ja ieslēgts, detaļām no noliktavas tiek izmantota izmaksu cena + noklusējuma uzcenojums (aizstāj krājuma pārdošanas cenu).",
+    "purchaseTaxPercent": "Iepirkuma nodoklis %",
+    "purchaseTaxPercentHint": "Nodoklis, ko piegādātāji pieskaita neto cenām un ko jūs nevarat atgūt. Jaunas detaļu rindas pieskaita to ievadītajai neto cenai, lai uzcenojumu rēķinātu no detaļas patiesās pašizmaksas. Atstājiet tukšu, ja to atgūstat.",
     "defaultMarkupPercentMatrixOn": "Netiek izmantots, kamēr ieslēgta uzcenojuma matrica.",
     "markupMatrix": {
       "title": "Izmantot uzcenojuma matricu",

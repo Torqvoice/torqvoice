@@ -340,6 +340,7 @@ export async function writeServiceRecordUpdate(
             total: p.total,
             unitCost: p.unitCost ?? 0,
             markupPercent: p.markupPercent ?? 0,
+            costTaxPercent: p.costTaxPercent ?? null,
             inventoryPartId: p.inventoryPartId || null,
             taxable: p.taxable,
             serviceRecordId: id,

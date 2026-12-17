@@ -18,6 +18,7 @@ import { partRowHasContent } from '@/features/vehicles/Lib/validateServiceForm'
 import { partLineIssues } from '@/lib/input-limits'
 import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors'
 import { emptyPart } from './form-types'
+import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
 import { LineTaxToggle } from '@/features/settings/Components/LineTaxToggle'
 import { useLineTax } from '@/features/settings/Components/LineTaxContext'
 import { partTaxable } from '@/lib/taxable-lines'
@@ -75,6 +76,8 @@ interface PartsEditorProps {
   markupAppliesToInventory?: boolean
   /** The workshop's markup matrix; when it has bands it replaces the default markup. */
   markupTiers?: MarkupTier[]
+  /** The workshop's purchase tax; new lines add it to the net price typed. */
+  purchaseTaxPercent?: number | null
 }
 
 const NO_INVENTORY: PartSuggestion[] = []
@@ -103,8 +106,13 @@ const SortablePartRow = memo(function SortablePartRow({
   defaultMarkupPercent,
   markupAppliesToInventory,
   markupTiers,
+  purchaseTaxPercent,
+  onSetCostTax,
   categoryListId,
 }: {
+  purchaseTaxPercent: number | null
+  /** Sets the purchase tax on one line; its cost follows in the same edit. */
+  onSetCostTax: (index: number, rate: number | null) => void
   id: string
   part: ServicePartInput
   index: number
@@ -245,18 +253,15 @@ const SortablePartRow = memo(function SortablePartRow({
         </FieldRow>
         <FieldRow label={t('unitCost')} hint={t('unitCostHint')}>
           <div className="flex w-full min-w-0 flex-col gap-1 self-start">
-            <Input
-              type="number"
-              min="0"
-              step="0.01"
+            <PartCostInput
               placeholder={t('unitCost')}
               title={t('unitCostHint')}
-              value={part.unitCost ?? 0}
-              onChange={(e) => updatePart(index, 'unitCost', e.target.value)}
-              // The margin is restated here rather than on each keystroke: a
-              // cost still being typed is not a cost anyone meant.
-              onBlur={(e) => updatePart(index, 'unitCost', e.target.value, { commit: true })}
-              {...lineFieldInvalidProps(errorId('unitCost'), issues.unitCost)}
+              unitCost={part.unitCost ?? 0}
+              costTaxPercent={part.costTaxPercent}
+              workshopRate={purchaseTaxPercent}
+              onCostChange={(value, options) => updatePart(index, 'unitCost', value, options)}
+              onRateChange={(rate) => onSetCostTax(index, rate)}
+              invalidProps={lineFieldInvalidProps(errorId('unitCost'), issues.unitCost)}
             />
             <LineFieldError id={errorId('unitCost')} error={issues.unitCost} />
           </div>
@@ -348,6 +353,7 @@ export function PartsEditor({
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
   markupTiers = NO_MARKUP_TIERS,
+  purchaseTaxPercent = null,
 }: PartsEditorProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.parts')
@@ -389,6 +395,8 @@ export function PartsEditor({
             unit: picked.unit ?? null,
             category: picked.category ?? null,
             unitCost: picked.unitCost,
+            // A stocked part's cost is what it was stocked at, tax and all.
+            costTaxPercent: null,
             unitPrice,
             markupPercent,
             priceOverridden: isPriceOverridden({
@@ -440,14 +448,20 @@ export function PartsEditor({
   const addPartAtStart = useCallback(() => {
     const key = `part-${keyCounterRef.current++}`
     keysRef.current = [key, ...keysRef.current]
-    setPartItems((prev) => [emptyPart(defaultMarkupPercent, markupTiers), ...prev])
-  }, [setPartItems, defaultMarkupPercent, markupTiers])
+    setPartItems((prev) => [
+      emptyPart(defaultMarkupPercent, markupTiers, purchaseTaxPercent),
+      ...prev,
+    ])
+  }, [setPartItems, defaultMarkupPercent, markupTiers, purchaseTaxPercent])
 
   const addPartAtEnd = useCallback(() => {
     const key = `part-${keyCounterRef.current++}`
     keysRef.current = [...keysRef.current, key]
-    setPartItems((prev) => [...prev, emptyPart(defaultMarkupPercent, markupTiers)])
-  }, [setPartItems, defaultMarkupPercent, markupTiers])
+    setPartItems((prev) => [
+      ...prev,
+      emptyPart(defaultMarkupPercent, markupTiers, purchaseTaxPercent),
+    ])
+  }, [setPartItems, defaultMarkupPercent, markupTiers, purchaseTaxPercent])
 
   // A line that has not chosen follows the workshop's rule for parts, so the
   // flip starts from what the line is taken as now.
@@ -461,6 +475,15 @@ export function PartsEditor({
       )
     },
     [setPartItems, taxApplies]
+  )
+
+  const setCostTax = useCallback(
+    (index: number, rate: number | null) => {
+      setPartItems((prev) =>
+        prev.map((row, j) => (j === index ? { ...row, costTaxPercent: rate } : row))
+      )
+    },
+    [setPartItems]
   )
 
   const deletePart = useCallback(
@@ -569,6 +592,8 @@ export function PartsEditor({
                     defaultMarkupPercent={defaultMarkupPercent}
                     markupAppliesToInventory={markupAppliesToInventory}
                     markupTiers={markupTiers}
+                    purchaseTaxPercent={purchaseTaxPercent}
+                    onSetCostTax={setCostTax}
                   />
                 ))}
               </SortableContext>
@@ -591,6 +616,8 @@ export function PartsEditor({
                 defaultMarkupPercent={defaultMarkupPercent}
                 markupAppliesToInventory={markupAppliesToInventory}
                 markupTiers={markupTiers}
+                purchaseTaxPercent={purchaseTaxPercent}
+                onSetCostTax={setCostTax}
               />
             ))
           )}

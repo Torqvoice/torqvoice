@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "Nieuwe handmatig toegevoegde onderdelen worden voorgevuld met deze marge. Laat op 0 staan om prijzen handmatig in te voeren.",
     "markupAppliesToInventory": "Marge toepassen op voorraadonderdelen",
     "markupAppliesToInventoryHint": "Indien ingeschakeld gebruiken onderdelen uit de voorraad ook inkoop + standaardmarge (overschrijft de verkoopprijs van de voorraad).",
+    "purchaseTaxPercent": "Inkoopbelasting %",
+    "purchaseTaxPercentHint": "Belasting die je leveranciers bovenop hun nettoprijs rekenen en die je niet kunt terugvragen. Nieuwe onderdeelregels tellen die op bij de nettoprijs die je invult, zodat de opslag wordt berekend over wat het onderdeel echt kostte. Leeg laten als je die terugvraagt.",
     "defaultMarkupPercentMatrixOn": "Niet gebruikt zolang de opslagmatrix aan staat.",
     "markupMatrix": {
       "title": "Opslagmatrix gebruiken",

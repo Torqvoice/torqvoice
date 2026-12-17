@@ -108,7 +108,8 @@ export interface ServiceRecordFormProps {
  */
 export const emptyPart = (
   defaultMarkupPercent: number = 0,
-  markupTiers: MarkupTier[] = NO_MARKUP_TIERS
+  markupTiers: MarkupTier[] = NO_MARKUP_TIERS,
+  purchaseTaxPercent: number | null = null
 ): ServicePartInput => {
   const followsTiers = markupTiers.length > 0
   return {
@@ -119,6 +120,8 @@ export const emptyPart = (
     total: 0,
     unitCost: 0,
     markupPercent: followsTiers ? markupPercentForCost(0, { markupTiers }) : defaultMarkupPercent,
+    // The workshop's purchase tax, so the cost typed is the supplier's net price.
+    costTaxPercent: purchaseTaxPercent,
     ...(followsTiers ? { markupFollowsTiers: true } : {}),
   }
 }

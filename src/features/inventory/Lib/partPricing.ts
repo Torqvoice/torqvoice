@@ -42,6 +42,12 @@ export interface PricingSettings {
   markupTiers?: MarkupTier[]
   /** When true, inventory parts are priced from cost + default markup. */
   markupAppliesToInventory?: boolean
+  /**
+   * The tax the workshop pays its suppliers on top of their net prices and
+   * cannot reclaim, as a percentage. A new part line starts with it, and its
+   * cost is then the net price plus this. Null when the workshop has none.
+   */
+  purchaseTaxPercent?: number | null
 }
 
 /**
@@ -300,13 +306,52 @@ export function lineTotal(quantity: unknown, unitPrice: unknown): number {
  */
 export function readPartsPricingSettings(
   settings: Record<string, string | undefined>,
-  keys: { defaultMarkupPercent: string; markupAppliesToInventory: string; markupTiers: string }
+  keys: {
+    defaultMarkupPercent: string
+    markupAppliesToInventory: string
+    markupTiers: string
+    purchaseTaxPercent?: string
+  }
 ): Required<PricingSettings> {
   return {
     defaultMarkupPercent: parseNumber(settings[keys.defaultMarkupPercent]),
     markupAppliesToInventory: settings[keys.markupAppliesToInventory] === 'true',
     markupTiers: parseMarkupTiers(settings[keys.markupTiers]),
+    purchaseTaxPercent: keys.purchaseTaxPercent
+      ? parsePurchaseTaxPercent(settings[keys.purchaseTaxPercent])
+      : null,
   }
+}
+
+/**
+ * A purchase tax rate as stored or typed: a percentage from 0 to 100, or null
+ * for none. Blank, unreadable and out-of-range values read as none rather than
+ * as 0, so a cleared setting switches the tag off instead of showing "+0%".
+ */
+export function parsePurchaseTaxPercent(value: unknown): number | null {
+  if (value === null || value === undefined) return null
+  if (typeof value === 'string' && value.trim() === '') return null
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) return null
+  return parsed
+}
+
+/**
+ * The cost of a part bought at a supplier's `net` price with a purchase tax
+ * the workshop cannot reclaim: what it really paid, and what markup is
+ * worked out from.
+ */
+export function costFromNetAndTax(net: unknown, taxPercent: unknown): number {
+  return roundMoney(parseNumber(net) * (1 + parseNumber(taxPercent) / 100))
+}
+
+/**
+ * The supplier's net price behind a cost that includes purchase tax, to the
+ * cent: the inverse of {@link costFromNetAndTax}, for showing the net price
+ * again when somebody comes back to edit it.
+ */
+export function netFromCostAndTax(cost: unknown, taxPercent: unknown): number {
+  return roundMoney(parseNumber(cost) / (1 + parseNumber(taxPercent) / 100))
 }
 
 export function resolvePartPrice(part: PricedPart, pricing: PricingSettings = {}): ResolvedPrice {

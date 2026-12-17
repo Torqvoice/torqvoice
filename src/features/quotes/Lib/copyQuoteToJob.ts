@@ -45,6 +45,7 @@ export async function copyQuotePartsToJob(
       category: p.category,
       unitCost: p.unitCost,
       markupPercent: p.markupPercent,
+      costTaxPercent: p.costTaxPercent ?? null,
       unitPrice: p.unitPrice,
       total: p.total,
       // Preserve the stock link so the job — and any later edit or

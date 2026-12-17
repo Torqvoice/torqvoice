@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "I nuovi ricambi aggiunti manualmente vengono precompilati con questo ricarico. Lasciare a 0 per inserire i prezzi manualmente.",
     "markupAppliesToInventory": "Applica ricarico ai ricambi a magazzino",
     "markupAppliesToInventoryHint": "Quando attivato, i ricambi selezionati dal magazzino utilizzano anche costo + ricarico predefinito (sovrascrive il prezzo di vendita del magazzino).",
+    "purchaseTaxPercent": "Imposta d'acquisto %",
+    "purchaseTaxPercentHint": "Imposta che i fornitori aggiungono ai prezzi netti e che non puoi recuperare. Le nuove righe ricambi la aggiungono al prezzo netto inserito, così il ricarico si calcola sul costo reale del ricambio. Lascia vuoto se la recuperi.",
     "defaultMarkupPercentMatrixOn": "Non usato mentre la matrice di ricarico è attiva.",
     "markupMatrix": {
       "title": "Usa una matrice di ricarico",

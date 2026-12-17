@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "Yeni elle eklenen parçalar bu marjla önceden doldurulur. Fiyatları elle girmek için 0 bırakın.",
     "markupAppliesToInventory": "Stok parçalarına kâr marjı uygula",
     "markupAppliesToInventoryHint": "Etkinleştirildiğinde, stoktan seçilen parçalar da maliyet + varsayılan marj kullanır (stoğun satış fiyatını geçersiz kılar).",
+    "purchaseTaxPercent": "Alış vergisi %",
+    "purchaseTaxPercentHint": "Tedarikçilerin net fiyatlara eklediği ve geri alamadığınız vergi. Yeni parça satırları bunu girdiğiniz net fiyata ekler, böylece kâr marjı parçanın size gerçek maliyetinden hesaplanır. Geri alıyorsanız boş bırakın.",
     "defaultMarkupPercentMatrixOn": "Kâr marjı matrisi açıkken kullanılmaz.",
     "markupMatrix": {
       "title": "Kâr marjı matrisi kullan",
