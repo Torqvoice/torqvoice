@@ -254,6 +254,7 @@ describe('readPartsPricingSettings', () => {
       defaultMarkupPercent: 50,
       markupAppliesToInventory: true,
       markupTiers: [],
+      purchaseTaxPercent: null,
     })
   })
 

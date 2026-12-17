@@ -147,6 +147,17 @@
     "applyMarkupHint": "{percent}% Aufschlag auf den Einkaufspreis in allen Zeilen erneut anwenden",
     "applyMarkupMatrix": "Markup-Matrix anwenden",
     "markupFromMatrix": "Aufschlag aus der Markup-Matrix. Er folgt dem Einkaufspreis, bis Sie selbst einen Aufschlag oder Preis eingeben.",
+    "purchaseTax": {
+      "open": "Nettopreis und Einkaufssteuer",
+      "net": "netto",
+      "typeNet": "Sie geben den Nettopreis ein; {rate}% Einkaufssteuer werden zu den Kosten addiert.",
+      "intro": "Kosten laut Lieferantenrechnung plus die gezahlte, nicht erstattbare Steuer.",
+      "netPrice": "Nettopreis",
+      "rate": "Einkaufssteuer",
+      "cost": "Kosten",
+      "workshopRate": "{rate}% (Werkstatt)",
+      "none": "0% (keine Steuer)"
+    },
     "unitPrice": "Stückpreis",
     "total": "Gesamt",
     "namePlaceholder": "Name *",

@@ -629,6 +629,7 @@ export async function createServiceRecord(input: unknown) {
               total: p.total,
               unitCost: resolvedUnitCost,
               markupPercent: p.markupPercent ?? 0,
+              costTaxPercent: p.costTaxPercent ?? null,
               inventoryPartId: p.inventoryPartId || null,
               taxable: p.taxable,
               serviceRecordId: created.id,

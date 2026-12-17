@@ -147,6 +147,17 @@
     "applyMarkupHint": "Zastosuj ponownie marżę {percent}% do kosztu w każdym wierszu",
     "applyMarkupMatrix": "Zastosuj macierz narzutu",
     "markupFromMatrix": "Narzut z macierzy narzutu. Zmienia się z ceną zakupu, dopóki nie wpiszesz własnego narzutu lub ceny.",
+    "purchaseTax": {
+      "open": "Cena netto i podatek przy zakupie",
+      "net": "netto",
+      "typeNet": "Wpisujesz cenę netto; do kosztu dodawane jest {rate}% podatku przy zakupie.",
+      "intro": "Koszt z faktury dostawcy plus zapłacony podatek, którego nie odliczysz.",
+      "netPrice": "Cena netto",
+      "rate": "Podatek przy zakupie",
+      "cost": "Koszt",
+      "workshopRate": "{rate}% (warsztat)",
+      "none": "0% (bez podatku)"
+    },
     "unitPrice": "Cena Jednostkowa",
     "total": "Razem",
     "namePlaceholder": "Nazwa *",

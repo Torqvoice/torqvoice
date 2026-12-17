@@ -33,6 +33,11 @@ export const quotePartSchema = z
      * unitPrice already refuses.
      */
     markupPercent: z.coerce.number().min(-100).default(0),
+    /**
+     * Purchase tax already in unitCost (see ServicePart.costTaxPercent). Null
+     * or left out for a cost entered as a whole.
+     */
+    costTaxPercent: z.coerce.number().min(0).max(100).nullish(),
     unitPrice: z.coerce.number().min(0).max(UNIT_PRICE_MAX).default(0),
     /** Held to the cent on save, whatever the page worked it out as. */
     total: z.coerce.number().min(0).max(LINE_TOTAL_MAX).default(0).transform(roundMoney),

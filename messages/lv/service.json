@@ -147,6 +147,17 @@
     "applyMarkupHint": "Atkārtoti piemērot {percent}% uzcenojumu izmaksām katrā rindā",
     "applyMarkupMatrix": "Lietot uzcenojuma matricu",
     "markupFromMatrix": "Uzcenojums no uzcenojuma matricas. Tas mainās līdz ar pašizmaksu, līdz ievadāt savu uzcenojumu vai cenu.",
+    "purchaseTax": {
+      "open": "Neto cena un iepirkuma nodoklis",
+      "net": "neto",
+      "typeNet": "Jūs ievadāt neto cenu; pašizmaksai tiek pieskaitīts {rate}% iepirkuma nodoklis.",
+      "intro": "Pašizmaksa no piegādātāja rēķina plus samaksātais nodoklis, ko nevarat atgūt.",
+      "netPrice": "Neto cena",
+      "rate": "Iepirkuma nodoklis",
+      "cost": "Pašizmaksa",
+      "workshopRate": "{rate}% (darbnīca)",
+      "none": "0% (bez nodokļa)"
+    },
     "unitPrice": "Vienības cena",
     "total": "Kopā",
     "namePlaceholder": "Nosaukums *",

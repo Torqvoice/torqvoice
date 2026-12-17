@@ -96,6 +96,14 @@ export const workshopEntries: SettingsEntry[] = [
     keywords: ['inventory markup', 'stock markup', 'markup inventory parts', 'cost plus'],
   },
   {
+    id: 'workshop.purchaseTaxPercent',
+    page: 'workshop',
+    title: 'workshop.purchaseTaxPercent',
+    description: 'workshop.purchaseTaxPercentHint',
+    anchor: 'purchaseTaxPercent',
+    keywords: ['purchase tax', 'supplier tax', 'input tax', 'net cost', 'cost tax'],
+  },
+  {
     id: 'workshop.markupMatrix',
     page: 'workshop',
     title: 'workshop.markupMatrix.title',

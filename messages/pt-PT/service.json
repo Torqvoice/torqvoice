@@ -147,6 +147,17 @@
     "applyMarkupHint": "Reaplicar a margem de {percent}% ao custo em todas as linhas",
     "applyMarkupMatrix": "Aplicar matriz de margem",
     "markupFromMatrix": "Margem da matriz de margem. Acompanha o custo até introduzir a sua própria margem ou preço.",
+    "purchaseTax": {
+      "open": "Preço líquido e imposto na compra",
+      "net": "líquido",
+      "typeNet": "Introduz o preço líquido; é somado {rate}% de imposto na compra ao custo.",
+      "intro": "Custo da fatura do fornecedor, mais o imposto pago que não recupera.",
+      "netPrice": "Preço líquido",
+      "rate": "Imposto na compra",
+      "cost": "Custo",
+      "workshopRate": "{rate}% (oficina)",
+      "none": "0% (sem imposto)"
+    },
     "unitPrice": "Preço unitário",
     "total": "Total",
     "namePlaceholder": "Nome *",

@@ -147,6 +147,17 @@
     "applyMarkupHint": "Réappliquer la marge de {percent}% au coût sur chaque ligne",
     "applyMarkupMatrix": "Appliquer la grille de marge",
     "markupFromMatrix": "Marge issue de la grille de marge. Elle suit le coût jusqu’à ce que vous saisissiez vous-même une marge ou un prix.",
+    "purchaseTax": {
+      "open": "Prix net et taxe d'achat",
+      "net": "net",
+      "typeNet": "Vous saisissez le prix net ; {rate} % de taxe d'achat sont ajoutés au coût.",
+      "intro": "Coût de la facture fournisseur, plus la taxe payée et non récupérable.",
+      "netPrice": "Prix net",
+      "rate": "Taxe d'achat",
+      "cost": "Coût",
+      "workshopRate": "{rate} % (atelier)",
+      "none": "0 % (sans taxe)"
+    },
     "unitPrice": "Prix Unitaire",
     "total": "Total",
     "namePlaceholder": "Nom *",

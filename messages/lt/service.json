@@ -147,6 +147,17 @@
     "applyMarkupHint": "Iš naujo taikyti {percent}% antkainį savikainai kiekvienoje eilutėje",
     "applyMarkupMatrix": "Taikyti antkainio matricą",
     "markupFromMatrix": "Antkainis iš antkainio matricos. Jis kinta su savikaina, kol patys neįvesite antkainio ar kainos.",
+    "purchaseTax": {
+      "open": "Neto kaina ir pirkimo mokestis",
+      "net": "neto",
+      "typeNet": "Įvedate neto kainą; prie savikainos pridedama {rate}% pirkimo mokesčio.",
+      "intro": "Savikaina pagal tiekėjo sąskaitą plius sumokėtas mokestis, kurio negalite susigrąžinti.",
+      "netPrice": "Neto kaina",
+      "rate": "Pirkimo mokestis",
+      "cost": "Savikaina",
+      "workshopRate": "{rate}% (dirbtuvės)",
+      "none": "0% (be mokesčio)"
+    },
     "unitPrice": "Vnt. kaina",
     "total": "Suma",
     "namePlaceholder": "Pavadinimas *",

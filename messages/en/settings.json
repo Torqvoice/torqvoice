@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "New manually-added parts pre-fill with this markup. Leave at 0 to enter prices manually.",
     "markupAppliesToInventory": "Apply markup to inventory parts",
     "markupAppliesToInventoryHint": "When enabled, parts picked from inventory also use cost + default markup (overrides the inventory sell price).",
+    "purchaseTaxPercent": "Purchase tax %",
+    "purchaseTaxPercentHint": "Tax your suppliers charge on top of their net prices that you can't reclaim. New part lines add it to the net price you type, so markup is worked out from what the part really cost you. Leave empty if you reclaim it.",
     "defaultMarkupPercentMatrixOn": "Not used while the markup matrix is on.",
     "markupMatrix": {
       "title": "Use a markup matrix",

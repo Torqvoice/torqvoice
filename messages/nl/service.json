@@ -147,6 +147,17 @@
     "applyMarkupHint": "{percent}% marge opnieuw toepassen op inkoop op elke rij",
     "applyMarkupMatrix": "Opslagmatrix toepassen",
     "markupFromMatrix": "Opslag uit de opslagmatrix. Volgt de inkoopprijs tot je zelf een opslag of prijs invult.",
+    "purchaseTax": {
+      "open": "Nettoprijs en inkoopbelasting",
+      "net": "netto",
+      "typeNet": "Je vult de nettoprijs in; {rate}% inkoopbelasting wordt bij de kostprijs opgeteld.",
+      "intro": "Kostprijs van de leveranciersfactuur, plus de betaalde belasting die je niet terugkrijgt.",
+      "netPrice": "Nettoprijs",
+      "rate": "Inkoopbelasting",
+      "cost": "Kostprijs",
+      "workshopRate": "{rate}% (werkplaats)",
+      "none": "0% (geen belasting)"
+    },
     "unitPrice": "Eenheidsprijs",
     "total": "Totaal",
     "namePlaceholder": "Naam *",

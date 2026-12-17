@@ -12,6 +12,7 @@ import { partTaxable } from '@/lib/taxable-lines'
 import { partLineIssues } from '@/lib/input-limits'
 import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors'
 import { cn } from '@/lib/utils'
+import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
 import { InventoryPickerDialog } from '@/features/vehicles/Components/service-edit/InventoryPickerDialog'
 import type { InventoryPartOption } from '@/features/vehicles/Components/service-edit/form-types'
 import type { FitVehicle } from '@/features/inventory/Lib/partTags'
@@ -153,16 +154,13 @@ const QuotePartRow = memo(function QuotePartRow({
         <LineFieldError id={errorId('quantity')} error={issues.quantity} />
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <Input
-          type="number"
-          min="0"
-          step="0.01"
-          value={part.unitCost}
-          onChange={(e) => onUpdate(index, 'unitCost', e.target.value)}
-          // The margin is restated here rather than on each keystroke: a cost
-          // still being typed is not a cost anyone meant.
-          onBlur={(e) => onUpdate(index, 'unitCost', e.target.value, { commit: true })}
-          {...lineFieldInvalidProps(errorId('unitCost'), issues.unitCost)}
+        <PartCostInput
+          unitCost={part.unitCost}
+          costTaxPercent={part.costTaxPercent}
+          workshopRate={partsPricing.purchaseTaxPercent}
+          onCostChange={(value, options) => onUpdate(index, 'unitCost', value, options)}
+          onRateChange={(rate) => onUpdate(index, 'costTaxPercent', rate)}
+          invalidProps={lineFieldInvalidProps(errorId('unitCost'), issues.unitCost)}
         />
         <LineFieldError id={errorId('unitCost')} error={issues.unitCost} />
       </div>
@@ -297,6 +295,8 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
       onUpdate(index, 'partNumber', picked.partNumber ?? '')
       onUpdate(index, 'unit', picked.unit ?? null)
       onUpdate(index, 'category', picked.category ?? null)
+      // A stocked part's cost is what it was stocked at, tax and all.
+      onUpdate(index, 'costTaxPercent', null)
       onUpdate(index, 'unitCost', unitCost)
       onUpdate(index, 'markupPercent', markupFromCostAndPrice(unitCost, unitPrice))
       onUpdate(index, 'unitPrice', unitPrice)

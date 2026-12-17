@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "Naujos rankiniu būdu pridėtos dalys užpildomos šiuo antkainiu. Palikite 0, kad įvestumėte kainas rankiniu būdu.",
     "markupAppliesToInventory": "Taikyti antkainį sandėlio dalims",
     "markupAppliesToInventoryHint": "Įjungus, dalys parinktos iš sandėlio taip pat naudoja savikainą + numatytąjį antkainį (perrašo sandėlio pardavimo kainą).",
+    "purchaseTaxPercent": "Pirkimo mokestis %",
+    "purchaseTaxPercentHint": "Mokestis, kurį tiekėjai prideda prie neto kainų ir kurio negalite susigrąžinti. Naujos dalių eilutės prideda jį prie įvestos neto kainos, kad antkainis būtų skaičiuojamas nuo tikrosios dalies savikainos. Palikite tuščią, jei jį susigrąžinate.",
     "defaultMarkupPercentMatrixOn": "Nenaudojamas, kol įjungta antkainio matrica.",
     "markupMatrix": {
       "title": "Naudoti antkainio matricą",

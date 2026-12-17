@@ -150,6 +150,8 @@ export interface ServicePageClientProps {
   markupAppliesToInventory?: boolean
   /** The workshop's markup matrix; empty when it uses one markup. */
   markupTiers?: MarkupTier[]
+  /** The workshop's purchase tax; new part lines add it to the net price typed. */
+  purchaseTaxPercent?: number | null
   statusReports?: {
     id: string
     title: string | null

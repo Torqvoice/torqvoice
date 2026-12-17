@@ -147,6 +147,17 @@
     "applyMarkupHint": "Volver a aplicar {percent}% de margen al costo en cada fila",
     "applyMarkupMatrix": "Aplicar matriz de margen",
     "markupFromMatrix": "Margen de la matriz de margen. Sigue al coste hasta que escribas tu propio margen o precio.",
+    "purchaseTax": {
+      "open": "Precio neto e impuesto de compra",
+      "net": "neto",
+      "typeNet": "Escribes el precio neto; se suma un {rate}% de impuesto de compra al coste.",
+      "intro": "Coste de la factura del proveedor, más el impuesto pagado que no puedes recuperar.",
+      "netPrice": "Precio neto",
+      "rate": "Impuesto de compra",
+      "cost": "Coste",
+      "workshopRate": "{rate}% (taller)",
+      "none": "0% (sin impuesto)"
+    },
     "unitPrice": "Precio Unitario",
     "total": "Total",
     "namePlaceholder": "Nombre *",

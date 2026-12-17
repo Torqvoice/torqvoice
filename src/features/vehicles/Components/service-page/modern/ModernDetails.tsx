@@ -523,6 +523,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                     defaultMarkupPercent={props.defaultMarkupPercent}
                     markupAppliesToInventory={props.markupAppliesToInventory}
                     markupTiers={props.markupTiers}
+                    purchaseTaxPercent={props.purchaseTaxPercent}
                   />
                 </Lockable>
 

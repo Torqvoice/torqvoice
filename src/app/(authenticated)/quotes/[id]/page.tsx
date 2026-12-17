@@ -39,6 +39,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
       SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
       SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
       SETTING_KEYS.PARTS_MARKUP_TIERS,
+      SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT,
       ...WARRANTY_SETTING_KEYS,
       ...SHOP_FEE_SETTING_KEYS,
     ]),
@@ -107,6 +108,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
           defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
           markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
           markupTiers: SETTING_KEYS.PARTS_MARKUP_TIERS,
+          purchaseTaxPercent: SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT,
         })}
         taxOffer={orgId ? await workshopTaxOffer(orgId, 'quote', id) : null}
         warrantyTexts={warrantyTextsOf(readWarrantyDefaults(settings))}

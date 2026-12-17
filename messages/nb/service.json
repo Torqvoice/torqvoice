@@ -147,6 +147,17 @@
     "applyMarkupHint": "Bruk {percent}% påslag på kostnad på alle rader på nytt",
     "applyMarkupMatrix": "Bruk påslagsmatrise",
     "markupFromMatrix": "Påslag fra påslagsmatrisen. Det følger innkjøpsprisen til du skriver inn et påslag eller en pris selv.",
+    "purchaseTax": {
+      "open": "Nettopris og innkjøpsavgift",
+      "net": "netto",
+      "typeNet": "Du skriver nettopris; {rate}% innkjøpsavgift legges til kostprisen.",
+      "intro": "Kostpris fra leverandørens faktura, pluss avgiften du betalte og ikke får fradrag for.",
+      "netPrice": "Nettopris",
+      "rate": "Innkjøpsavgift",
+      "cost": "Kostpris",
+      "workshopRate": "{rate}% (verksted)",
+      "none": "0% (ingen avgift)"
+    },
     "unitPrice": "Enhetspris",
     "total": "Total",
     "namePlaceholder": "Navn *",

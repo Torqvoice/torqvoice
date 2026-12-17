@@ -147,6 +147,17 @@
     "applyMarkupHint": "Riapplicare il ricarico del {percent}% al costo su ogni riga",
     "applyMarkupMatrix": "Applica matrice di ricarico",
     "markupFromMatrix": "Ricarico dalla matrice di ricarico. Segue il costo finché non inserisci tu un ricarico o un prezzo.",
+    "purchaseTax": {
+      "open": "Prezzo netto e imposta d'acquisto",
+      "net": "netto",
+      "typeNet": "Inserisci il prezzo netto; al costo si aggiunge il {rate}% di imposta d'acquisto.",
+      "intro": "Costo dalla fattura del fornitore, più l'imposta pagata e non recuperabile.",
+      "netPrice": "Prezzo netto",
+      "rate": "Imposta d'acquisto",
+      "cost": "Costo",
+      "workshopRate": "{rate}% (officina)",
+      "none": "0% (nessuna imposta)"
+    },
     "unitPrice": "Prezzo Unitario",
     "total": "Totale",
     "namePlaceholder": "Nome *",

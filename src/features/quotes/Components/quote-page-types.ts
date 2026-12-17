@@ -67,6 +67,7 @@ export interface QuoteRecord {
     category?: string | null
     unitCost?: number
     markupPercent?: number
+    costTaxPercent?: number | null
     unitPrice: number
     total: number
     excluded?: boolean
@@ -125,6 +126,8 @@ export const emptyPart = (pricing: PricingSettings = {}): QuotePartInput => {
     category: null,
     unitCost: 0,
     markupPercent: markupPercentForCost(0, pricing),
+    // The workshop's purchase tax, so the cost typed is the supplier's net price.
+    costTaxPercent: pricing.purchaseTaxPercent ?? null,
     unitPrice: 0,
     total: 0,
     excluded: false,

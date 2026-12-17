@@ -55,7 +55,11 @@ import {
   startingDrafts,
   tiersFromDrafts,
 } from '@/features/settings/Components/MarkupMatrixEditor'
-import { parseMarkupTiers, serializeMarkupTiers } from '@/features/inventory/Lib/partPricing'
+import {
+  parseMarkupTiers,
+  parsePurchaseTaxPercent,
+  serializeMarkupTiers,
+} from '@/features/inventory/Lib/partPricing'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import {
   DEFAULT_WORK_ORDER_TITLE_TEMPLATE,
@@ -148,6 +152,9 @@ export function WorkshopSettings({
   const [markupBands, setMarkupBands] = useState(() =>
     draftsFromTiers(parseMarkupTiers(settings[SETTING_KEYS.PARTS_MARKUP_TIERS]))
   )
+  const [purchaseTaxPercent, setPurchaseTaxPercent] = useState(
+    settings[SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT] ?? ''
+  )
   const [useMarkupMatrix, setUseMarkupMatrix] = useState(markupBands.length > 0)
   const toggleMarkupMatrix = (on: boolean) => {
     setUseMarkupMatrix(on)
@@ -216,6 +223,8 @@ export function WorkshopSettings({
       [SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE]: titleTemplate.trim(),
       [SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT]: defaultMarkupPercent,
       [SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY]: markupAppliesToInventory ? 'true' : 'false',
+      [SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT]:
+        parsePurchaseTaxPercent(purchaseTaxPercent)?.toString() ?? '',
       [SETTING_KEYS.PARTS_MARKUP_TIERS]: useMarkupMatrix
         ? serializeMarkupTiers(tiersFromDrafts(markupBands))
         : '',
@@ -485,6 +494,26 @@ export function WorkshopSettings({
                   {t('workshop.markupAppliesToInventoryHint')}
                 </p>
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="purchaseTaxPercent">{t('workshop.purchaseTaxPercent')}</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="purchaseTaxPercent"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder="0"
+                  value={purchaseTaxPercent}
+                  onChange={(e) => setPurchaseTaxPercent(e.target.value)}
+                  className="w-32"
+                />
+                <span className="text-sm text-muted-foreground">%</span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {t('workshop.purchaseTaxPercentHint')}
+              </p>
             </div>
             <div id="markupMatrix" className="space-y-3 rounded-lg border p-4">
               <Label htmlFor="useMarkupMatrix" className="flex items-start justify-between gap-3">

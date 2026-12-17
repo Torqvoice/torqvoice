@@ -1293,6 +1293,8 @@
     "defaultMarkupPercentHint": "Los repuestos nuevos agregados manualmente se prellenan con este margen. Déjelo en 0 para ingresar precios manualmente.",
     "markupAppliesToInventory": "Aplicar margen a repuestos de inventario",
     "markupAppliesToInventoryHint": "Cuando está habilitado, los repuestos seleccionados del inventario también usan costo + margen predeterminado (anula el precio de venta del inventario).",
+    "purchaseTaxPercent": "Impuesto de compra %",
+    "purchaseTaxPercentHint": "Impuesto que tus proveedores añaden a sus precios netos y que no puedes recuperar. Las nuevas líneas de piezas lo suman al precio neto que escribes, para que el margen se calcule sobre lo que realmente te costó la pieza. Déjalo vacío si lo recuperas.",
     "defaultMarkupPercentMatrixOn": "No se usa mientras la matriz de margen esté activa.",
     "markupMatrix": {
       "title": "Usar una matriz de margen",

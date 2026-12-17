@@ -104,6 +104,7 @@ export async function ServiceRecordPage({
       SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
       SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
       SETTING_KEYS.PARTS_MARKUP_TIERS,
+      SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT,
       SETTING_KEYS.INVOICE_ACTIVE_DESIGN,
       ...SHOP_FEE_SETTING_KEYS,
       ...WARRANTY_SETTING_KEYS,
@@ -151,14 +152,13 @@ export async function ServiceRecordPage({
     ? await workshopTaxOffer(authContext.organizationId, 'workOrder', serviceId)
     : null
   const defaultDueDays = Number(settings[SETTING_KEYS.INVOICE_DUE_DAYS]) || 0
-  const { defaultMarkupPercent, markupAppliesToInventory, markupTiers } = readPartsPricingSettings(
-    settings,
-    {
+  const { defaultMarkupPercent, markupAppliesToInventory, markupTiers, purchaseTaxPercent } =
+    readPartsPricingSettings(settings, {
       defaultMarkupPercent: SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
       markupAppliesToInventory: SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY,
       markupTiers: SETTING_KEYS.PARTS_MARKUP_TIERS,
-    }
-  )
+      purchaseTaxPercent: SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT,
+    })
   const inventoryParts = inventoryResult.success && inventoryResult.data ? inventoryResult.data : []
   const laborPresets = presetsResult.success && presetsResult.data ? presetsResult.data : []
   const initialVehicle = record.vehicle
@@ -537,6 +537,7 @@ export async function ServiceRecordPage({
         defaultMarkupPercent={defaultMarkupPercent}
         markupAppliesToInventory={markupAppliesToInventory}
         markupTiers={markupTiers}
+        purchaseTaxPercent={purchaseTaxPercent}
         statusReports={(statusReportsResult.success && statusReportsResult.data
           ? statusReportsResult.data
           : []
