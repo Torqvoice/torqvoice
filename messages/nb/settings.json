@@ -2547,6 +2547,7 @@
     "columnRight": "Høyre",
     "drawBox": "Tegn en boks",
     "showHeading": "Vis overskrift",
+    "showPartNumbers": "Vis delenumre",
     "spacing": "Avstand",
     "placedByHand": "Denne seksjonen er plassert for hånd, så avstand i flyten flytter den ikke.",
     "placedByHandFramed": "Den innrammede brevhodet ligger på båndet; dra det for å flytte det.",

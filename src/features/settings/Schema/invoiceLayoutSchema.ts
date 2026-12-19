@@ -110,6 +110,12 @@ export const invoiceSectionSchema = z.object({
    */
   groupBy: z.enum(['category']).optional(),
   /**
+   * Whether the items and parts tables print each part's number: the Part #
+   * column in the parts table, the small line under the description in the
+   * items table. Unset means shown, which every layout has always done.
+   */
+  partNumbers: z.boolean().optional(),
+  /**
    * Which list the Equipment section prints: `job` is the items the job or
    * the quote works on, `vehicle` everything fitted to the vehicle now. Unset
    * is `vehicle`, the attached equipment a fleet's paperwork asks for.

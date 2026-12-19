@@ -2547,6 +2547,7 @@
     "columnRight": "Rechts",
     "drawBox": "Kasten zeichnen",
     "showHeading": "Überschrift zeigen",
+    "showPartNumbers": "Teilenummern anzeigen",
     "spacing": "Abstände",
     "placedByHand": "Dieser Abschnitt ist von Hand platziert, Fluss-Abstände bewegen ihn also nicht.",
     "placedByHandFramed": "Der gerahmte Briefkopf liegt auf dem Band; ziehen Sie ihn, um ihn zu bewegen.",

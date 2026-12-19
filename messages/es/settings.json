@@ -2547,6 +2547,7 @@
     "columnRight": "Derecha",
     "drawBox": "Dibujar un recuadro",
     "showHeading": "Mostrar encabezado",
+    "showPartNumbers": "Mostrar números de pieza",
     "spacing": "Espaciado",
     "placedByHand": "Esta sección está colocada a mano, así que el espaciado del flujo no la mueve.",
     "placedByHandFramed": "El membrete enmarcado se apoya en la banda; arrástralo para moverlo.",

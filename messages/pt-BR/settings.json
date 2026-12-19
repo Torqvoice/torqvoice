@@ -2547,6 +2547,7 @@
     "columnRight": "Direita",
     "drawBox": "Desenhar uma caixa",
     "showHeading": "Mostrar título",
+    "showPartNumbers": "Mostrar números de peça",
     "spacing": "Espaçamento",
     "placedByHand": "Esta seção foi posicionada à mão, então o espaçamento do fluxo não a move.",
     "placedByHandFramed": "O timbre emoldurado fica sobre a faixa; arraste-o para movê-lo.",

@@ -2547,6 +2547,7 @@
     "columnRight": "Droite",
     "drawBox": "Tracer un encadré",
     "showHeading": "Afficher le titre",
+    "showPartNumbers": "Afficher les références des pièces",
     "spacing": "Espacement",
     "placedByHand": "Cette section est placée à la main : l'espacement du flux ne la déplace pas.",
     "placedByHandFramed": "L'en-tête encadré repose sur le bandeau ; faites-le glisser pour le déplacer.",
