@@ -893,6 +893,16 @@ export function DesignerInspector({
                 </p>
               </div>
             )}
+            {GROUPABLE_SECTIONS.has(section.id) && (
+              <Row label={t('showPartNumbers')}>
+                <Toggle
+                  testId="section-part-numbers"
+                  label={t('showPartNumbers')}
+                  on={section.partNumbers !== false}
+                  onChange={(partNumbers) => onSection(section.id, { partNumbers })}
+                />
+              </Row>
+            )}
             {COLUMN_ELIGIBLE_SECTIONS.has(section.id) && (
               <Choice
                 value={section.column ?? 'full'}

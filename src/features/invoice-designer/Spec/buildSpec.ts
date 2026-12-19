@@ -1227,7 +1227,7 @@ function itemsTable(
       qty: item.qty,
       unit: item.unit,
       desc: item.desc,
-      sub: item.sub ?? '',
+      sub: section.partNumbers === false ? '' : (item.sub ?? ''),
       price: item.price,
       total: item.total,
       struck: item.excluded ? '1' : '',
@@ -1334,7 +1334,9 @@ function partsTable(
     },
     headerStyle: tableHead(look, theme, size),
     columns: [
-      { key: 'ref', label: label(data, 'partNumber', 'Part #'), width: 76 },
+      ...(section.partNumbers === false
+        ? []
+        : [{ key: 'ref', label: label(data, 'partNumber', 'Part #'), width: 76 }]),
       { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
       { key: 'qty', label: label(data, 'qty', 'Qty'), width: 50, align: 'right' },
       { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },

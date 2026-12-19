@@ -2547,6 +2547,7 @@
     "columnRight": "Right",
     "drawBox": "Draw a box",
     "showHeading": "Show heading",
+    "showPartNumbers": "Show part numbers",
     "spacing": "Spacing",
     "placedByHand": "This section is placed by hand, so flow spacing does not move it.",
     "placedByHandFramed": "The framed letterhead sits on the band; drag it to move it.",

@@ -2547,6 +2547,7 @@
     "columnRight": "Destra",
     "drawBox": "Disegna un riquadro",
     "showHeading": "Mostra intestazione",
+    "showPartNumbers": "Mostra i codici ricambio",
     "spacing": "Spaziatura",
     "placedByHand": "Questa sezione è posizionata a mano, quindi la spaziatura del flusso non la sposta.",
     "placedByHandFramed": "La carta intestata incorniciata poggia sulla fascia; trascinala per spostarla.",

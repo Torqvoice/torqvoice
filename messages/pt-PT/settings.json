@@ -2547,6 +2547,7 @@
     "columnRight": "Direita",
     "drawBox": "Desenhar uma caixa",
     "showHeading": "Mostrar título",
+    "showPartNumbers": "Mostrar referências das peças",
     "spacing": "Espaçamento",
     "placedByHand": "Esta secção foi posicionada à mão, por isso o espaçamento do fluxo não a move.",
     "placedByHandFramed": "O cabeçalho com moldura assenta na faixa; arraste-o para o mover.",
