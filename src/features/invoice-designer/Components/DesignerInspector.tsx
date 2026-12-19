@@ -897,6 +897,7 @@ export function DesignerInspector({
               <Row label={t('showPartNumbers')}>
                 <Toggle
                   testId="section-part-numbers"
+                  label={t('showPartNumbers')}
                   on={section.partNumbers !== false}
                   onChange={(partNumbers) => onSection(section.id, { partNumbers })}
                 />
