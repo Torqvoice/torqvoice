@@ -34,6 +34,23 @@ describe('Input', () => {
     expect((screen.getByLabelText('Unit cost') as HTMLInputElement).value).toBe('12.5')
   })
 
+  it('keeps digits typed before the next frame: the next key adds to them', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Input aria-label="Name" />
+        <Input type="number" aria-label="Hours" defaultValue={0} />
+      </>
+    )
+    await user.click(screen.getByLabelText('Name'))
+    await user.tab()
+    await user.keyboard('4')
+    await nextFrame()
+    await user.keyboard('2')
+
+    expect((screen.getByLabelText('Hours') as HTMLInputElement).value).toBe('42')
+  })
+
   it('leaves a text field alone: a click puts the caret, nothing is selected', async () => {
     const user = userEvent.setup()
     render(<Input aria-label="Name" defaultValue="Brake pads" />)
