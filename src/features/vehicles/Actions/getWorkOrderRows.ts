@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { gateCustomerReference } from '@/features/customer-reference/Lib/referenceSetting'
 import {
   WORK_ORDER_BATCH_SIZE,
-  workOrderListInclude,
+  workOrderListSelect,
   workOrderListSort,
   workOrderListWhere,
 } from '@/features/vehicles/Lib/workOrderList.server'
@@ -40,7 +40,7 @@ export async function getWorkOrderRows(input: z.input<typeof inputSchema>) {
       const [found, total, statusCounts] = await Promise.all([
         db.serviceRecord.findMany({
           where: batchWhere,
-          include: workOrderListInclude,
+          select: workOrderListSelect,
           orderBy: keysetOrderBy(sort),
           // One more than a batch says whether there is anything after it.
           take: WORK_ORDER_BATCH_SIZE + 1,
