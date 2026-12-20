@@ -115,7 +115,27 @@ export function workOrderListSort(sortBy?: string, sortOrder?: 'asc' | 'desc'): 
   }
 }
 
-export const workOrderListInclude = {
+/**
+ * The columns the list shows, and nothing else. A work order row carries its
+ * notes, its description and the whole frozen copy of an issued invoice;
+ * fetching all of that for every row on the page and sending it to the
+ * browser made the list slow to open for workshops with many invoices.
+ * Anything the list starts showing has to be added here.
+ */
+export const workOrderListSelect = {
+  id: true,
+  title: true,
+  type: true,
+  status: true,
+  totalAmount: true,
+  cost: true,
+  serviceDate: true,
+  startDateTime: true,
+  promisedAt: true,
+  updatedAt: true,
+  techName: true,
+  invoiceNumber: true,
+  customerReference: true,
   // The workshop's own status, shown beside the stage in the list.
   customStatus: { select: { name: true, color: true } },
   customer: { select: { id: true, name: true, email: true, phone: true } },

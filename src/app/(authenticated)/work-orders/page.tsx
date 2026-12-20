@@ -34,13 +34,15 @@ export default async function WorkOrdersPage({
   }>
 }) {
   const params = await searchParams
-  const sort = await resolveListSort('workOrders', params, {
-    sortBy: 'serviceDate',
-    sortOrder: 'desc',
-  })
-  const columns = await resolveListColumns('workOrders', WORK_ORDER_COLUMNS)
-  const status = await resolveListStatus('workOrders', params.status)
-  const [result, settingsResult, authCtx] = await Promise.all([
+  const [sort, columns, status] = await Promise.all([
+    resolveListSort('workOrders', params, { sortBy: 'serviceDate', sortOrder: 'desc' }),
+    resolveListColumns('workOrders', WORK_ORDER_COLUMNS),
+    resolveListStatus('workOrders', params.status),
+  ])
+  const authCtxPromise = getAuthContext()
+  // Everything the page needs is asked for at once: the plan and email checks
+  // used to wait for the rows to arrive before they started.
+  const [result, settingsResult, authCtx, features, emailEnabled] = await Promise.all([
     // The first batch; the rest load through the same action as the list scrolls.
     getWorkOrderRows({
       search: params.search,
@@ -50,11 +52,10 @@ export default async function WorkOrdersPage({
       due: params.due,
     }),
     getDisplaySettings([SETTING_KEYS.CURRENCY_CODE]),
-    getAuthContext(),
+    authCtxPromise,
+    authCtxPromise.then((ctx) => (ctx ? getFeatures(ctx.organizationId) : null)),
+    authCtxPromise.then((ctx) => (ctx ? canEmailCustomers(ctx.organizationId) : false)),
   ])
-
-  const features = authCtx ? await getFeatures(authCtx.organizationId) : null
-  const emailEnabled = authCtx ? await canEmailCustomers(authCtx.organizationId) : false
 
   if (!result.success || !result.data) {
     return (
