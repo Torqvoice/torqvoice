@@ -2,14 +2,50 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
-function Input({ className, type, onWheel, ...props }: React.ComponentProps<'input'>) {
-  const handleWheel =
-    type === 'number'
-      ? (e: React.WheelEvent<HTMLInputElement>) => {
-          e.currentTarget.blur()
-          onWheel?.(e)
+function Input({
+  className,
+  type,
+  onWheel,
+  onFocus,
+  onMouseUp,
+  ...props
+}: React.ComponentProps<'input'>) {
+  const isNumber = type === 'number'
+  // The mouse-up that ends the click which focused the field would put the
+  // caret back where the click landed and undo the selection made on focus.
+  const keepSelection = React.useRef(false)
+
+  const handleWheel = isNumber
+    ? (e: React.WheelEvent<HTMLInputElement>) => {
+        e.currentTarget.blur()
+        onWheel?.(e)
+      }
+    : onWheel
+
+  // A number field usually holds a figure that is replaced, not edited (a
+  // quantity of 1, a price of 0), so focusing it selects the figure and the
+  // first key typed replaces it. Done a frame later because some fields
+  // swap their shown value on focus, and setting the value drops a selection.
+  const handleFocus = isNumber
+    ? (e: React.FocusEvent<HTMLInputElement>) => {
+        onFocus?.(e)
+        const input = e.currentTarget
+        keepSelection.current = true
+        requestAnimationFrame(() => {
+          if (document.activeElement === input) input.select()
+        })
+      }
+    : onFocus
+
+  const handleMouseUp = isNumber
+    ? (e: React.MouseEvent<HTMLInputElement>) => {
+        if (keepSelection.current) {
+          keepSelection.current = false
+          e.preventDefault()
         }
-      : onWheel
+        onMouseUp?.(e)
+      }
+    : onMouseUp
 
   return (
     <input
@@ -22,6 +58,8 @@ function Input({ className, type, onWheel, ...props }: React.ComponentProps<'inp
         className
       )}
       onWheel={handleWheel}
+      onFocus={handleFocus}
+      onMouseUp={handleMouseUp}
       {...props}
     />
   )
