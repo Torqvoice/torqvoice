@@ -221,6 +221,7 @@ describe('audit summaries', () => {
       job: 'Brakes',
       minutes: 45,
       snapshot: '28891c8f',
+      invoice: '4711',
     }
     for (const locale of LOCALES) {
       const messages = summary(locale)

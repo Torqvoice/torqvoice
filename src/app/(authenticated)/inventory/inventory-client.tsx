@@ -55,6 +55,8 @@ import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { useGlassModal } from '@/components/glass-modal'
 import { useConfirm } from '@/components/confirm-dialog'
 import { ApplyMarkupDialog } from '@/features/inventory/Components/ApplyMarkupDialog'
+import { SupplierInvoiceDialog } from '@/features/inventory/Components/SupplierInvoiceDialog'
+import type { ScanAvailability } from '@/features/ai/Lib/scanAvailability.server'
 import { InventoryPartForm } from '@/features/inventory/Components/InventoryPartForm'
 import { PartTagChips } from '@/features/inventory/Components/PartTagChips'
 import { markupPercentFromMultiplier } from '@/features/inventory/Lib/partPricing'
@@ -78,6 +80,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
+  ReceiptText,
   ScanBarcode,
   Search,
   Trash2,
@@ -145,6 +148,8 @@ export function InventoryClient({
   lowStockDefault = 0,
   lowStockOnly = false,
   hasAnyReorderPoint = false,
+  invoiceScan = null,
+  purchaseTaxPercent = null,
 }: {
   /** The first batch, rendered on the server. */
   data: ServerBatch<InventoryBatch>
@@ -174,6 +179,10 @@ export function InventoryClient({
   lowStockOnly?: boolean
   /** False when no part and no org default defines a reorder point. */
   hasAnyReorderPoint?: boolean
+  /** Whether supplier invoices can be scanned; null for someone who may not add parts. */
+  invoiceScan?: ScanAvailability | null
+  /** The tax the workshop pays on parts and cannot reclaim. */
+  purchaseTaxPercent?: number | null
 }) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
@@ -193,6 +202,7 @@ export function InventoryClient({
   const [appliedMultiplier, setAppliedMultiplier] = useState<number | null>(null)
   const catalogMultiplier = appliedMultiplier ?? markupMultiplier
   const [showScanner, setShowScanner] = useState(false)
+  const [showInvoiceScan, setShowInvoiceScan] = useState(false)
   const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null)
   const [scannedPart, setScannedPart] = useState<{
@@ -496,6 +506,19 @@ export function InventoryClient({
                 <span className="hidden sm:inline">{t('scanBarcode')}</span>
               </Button>
               <div className="flex items-center gap-2">
+                {invoiceScan && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowInvoiceScan(true)}
+                    aria-label={t('supplierInvoice.button')}
+                    title={t('supplierInvoice.button')}
+                    className="h-9 w-9 shrink-0 p-0 md:h-8 xl:w-auto xl:px-3"
+                  >
+                    <ReceiptText className="h-3.5 w-3.5 xl:mr-1" />
+                    <span className="hidden xl:inline">{t('supplierInvoice.button')}</span>
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
@@ -994,6 +1017,18 @@ export function InventoryClient({
           router.refresh()
         }}
       />
+
+      {invoiceScan && (
+        <SupplierInvoiceDialog
+          open={showInvoiceScan}
+          onOpenChange={setShowInvoiceScan}
+          target="stock"
+          currencyCode={currencyCode}
+          purchaseTaxPercent={purchaseTaxPercent}
+          availability={invoiceScan}
+          onReceived={() => router.refresh()}
+        />
+      )}
 
       <BarcodeScannerDialog
         open={showScanner}

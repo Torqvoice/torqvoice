@@ -42,6 +42,7 @@
     "commonIssues": "Iekļautais MI, ko nodrošina Anthropic. Uz turieni tiek nosūtīta marka, modelis un gads. Pārbaudiet atbildes.",
     "document": "Iekļautais MI, ko nodrošina Anthropic. Uz turieni tiek nosūtīts fotoattēls. Pārbaudiet, ko tas ir aizpildījis.",
     "partPhoto": "Iekļautais MI, ko nodrošina Anthropic. Uz turieni tiek nosūtīti šīs detaļas fotoattēli. Pārbaudiet, ko tas ir aizpildījis.",
+    "supplierInvoice": "Iekļautais MI, ko nodrošina Anthropic. Uz turieni tiek nosūtīts piegādātāja rēķins. Pārbaudiet rindas.",
     "importMapping": "Iekļautais MI, ko nodrošina Anthropic. Uz turieni tiek nosūtīti kolonnu nosaukumi un dažas vērtības no katras. Pārbaudiet rezultātu.",
     "changedTitle": "MI iekļauts jūsu plānā",
     "changed": "MI šeit tagad darbojas ar plānā iekļauto MI. Izlasiet, kas tiek nosūtīts, un mēģiniet vēlreiz."

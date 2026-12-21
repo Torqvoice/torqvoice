@@ -520,6 +520,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                     inventoryParts={props.inventoryParts}
                     onOpenInventory={onOpenInventory}
                     onScanBarcode={props.onScanBarcode}
+                    onScanInvoice={props.onScanInvoice}
                     defaultMarkupPercent={props.defaultMarkupPercent}
                     markupAppliesToInventory={props.markupAppliesToInventory}
                     markupTiers={props.markupTiers}

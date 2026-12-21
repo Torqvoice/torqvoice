@@ -22,6 +22,7 @@ export type StockMovementReason =
   | 'manual_adjustment'
   | 'bulk_markup'
   | 'stock_tracking_off'
+  | 'supplier_invoice'
 
 /**
  * Provenance recorded alongside every movement, so the ledger can answer

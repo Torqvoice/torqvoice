@@ -39,6 +39,8 @@ export interface WorkOrderJobProps {
   hasPresets?: boolean
   onOpenPresets?: () => void
   onScanBarcode?: () => void
+  /** Left out while AI is off. */
+  onScanInvoice?: () => void
   aiEnabled?: boolean
   vehicleId: string | null
   findings?: {
