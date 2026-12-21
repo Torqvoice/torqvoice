@@ -81,7 +81,7 @@
     "next-ws": "^3.0.0",
     "nodemailer": "^10.3.1",
     "openai": "^6.27.0",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.1",
     "pdf-lib": "^1.17.1",
     "pg": "^8.20.0",
     "posthog-js": "^1.417.1",
