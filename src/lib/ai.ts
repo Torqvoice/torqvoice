@@ -126,7 +126,9 @@ export async function visionCompletion(
   systemPrompt: string,
   userText: string,
   imageUrls: string | string[],
-  noticeShown = false
+  noticeShown = false,
+  /** For a document with more to copy out of it than one form's fields. */
+  { maxTokens = 1000, temperature = 0.3 }: { maxTokens?: number; temperature?: number } = {}
 ): Promise<string> {
   const client = await aiClient(organizationId, noticeShown)
 
@@ -144,8 +146,8 @@ export async function visionCompletion(
         { role: 'system', content: systemPrompt },
         { role: 'user', content },
       ],
-      maxTokens: 1000,
-      temperature: 0.3,
+      maxTokens,
+      temperature,
     })
 
     return response.choices[0]?.message?.content ?? ''

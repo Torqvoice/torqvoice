@@ -139,6 +139,8 @@ export function PartDetailClient({
         return t('history.reasons.bulk_markup')
       case 'stock_tracking_off':
         return t('history.reasons.stock_tracking_off')
+      case 'supplier_invoice':
+        return t('history.reasons.supplier_invoice')
       default:
         // A row written by a newer build may carry a reason this one has no
         // translation for; show the raw value rather than an empty cell.

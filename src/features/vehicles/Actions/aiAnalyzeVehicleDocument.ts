@@ -1,8 +1,7 @@
 'use server'
 
 import { withAuth } from '@/lib/with-auth'
-import { getFeatures } from '@/lib/features'
-import { canOpenAndEditSettings } from '@/lib/settings-access'
+import { type ScanAvailability, scanAvailability } from '@/features/ai/Lib/scanAvailability.server'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { isAiConfigured } from '@/features/integrations/Lib/ai'
 import { visionCompletion } from '@/lib/ai'
@@ -47,13 +46,7 @@ export async function isVehicleScanAvailable() {
   })
 }
 
-export interface VehicleScanAvailability {
-  available: boolean
-  /** Set when scanning is off: the plan leaves AI out, or no AI provider is set up. */
-  reason: 'notInPlan' | 'notConfigured' | null
-  /** Whether this person may open settings to change that, so the line may link there. */
-  canEditSettings: boolean
-}
+export type VehicleScanAvailability = ScanAvailability
 
 /**
  * The same answer as `isVehicleScanAvailable`, plus why scanning is off and
@@ -62,19 +55,8 @@ export interface VehicleScanAvailability {
  */
 export async function getVehicleScanAvailability() {
   return withAuth(
-    async ({ organizationId, userId, role }): Promise<VehicleScanAvailability> => {
-      const editor = await canOpenAndEditSettings(userId, role)
-      if (await isAiConfigured(organizationId))
-        return { available: true, reason: null, canEditSettings: editor }
-      // A provider can only be connected on a plan with AI, so without one
-      // the plan is the reason, not the missing key.
-      const features = await getFeatures(organizationId)
-      return {
-        available: false,
-        reason: features.ai ? 'notConfigured' : 'notInPlan',
-        canEditSettings: editor,
-      }
-    },
+    ({ organizationId, userId, role }): Promise<VehicleScanAvailability> =>
+      scanAvailability(organizationId, userId, role),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }

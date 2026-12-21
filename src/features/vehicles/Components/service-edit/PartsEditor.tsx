@@ -4,7 +4,7 @@ import { memo, useRef, useCallback, useState, useEffect, useId, useMemo } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Layers, Package, Percent, Plus, ScanBarcode, Trash2 } from 'lucide-react'
+import { Layers, Package, Percent, Plus, ReceiptText, ScanBarcode, Trash2 } from 'lucide-react'
 import { IconActionButton } from '@/components/icon-action-button'
 import { FieldRow } from '@/components/line-item-field'
 import { cn } from '@/lib/utils'
@@ -70,6 +70,8 @@ interface PartsEditorProps {
   inventoryParts?: PartSuggestion[]
   onOpenInventory: () => void
   onScanBarcode?: () => void
+  /** Reads a supplier's invoice into lines; left out while AI is off. */
+  onScanInvoice?: () => void
   /** Default markup % applied to new manually-added rows. Hidden from customers. */
   defaultMarkupPercent?: number
   /** When true, the bulk "Apply markup" button affects inventory-sourced rows too. */
@@ -350,6 +352,7 @@ export function PartsEditor({
   inventoryParts = NO_INVENTORY,
   onOpenInventory,
   onScanBarcode,
+  onScanInvoice,
   defaultMarkupPercent = 0,
   markupAppliesToInventory = false,
   markupTiers = NO_MARKUP_TIERS,
@@ -357,6 +360,7 @@ export function PartsEditor({
 }: PartsEditorProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.parts')
+  const tInvoice = useTranslations('inventory.supplierInvoice')
   const modern = useModernWorkOrder()
   const categoryListId = useId()
   // The categories the stock already uses, offered as the line is typed, so a
@@ -543,6 +547,9 @@ export function PartsEditor({
       )}
       {onScanBarcode && (
         <IconActionButton label={t('scanBarcode')} icon={ScanBarcode} onClick={onScanBarcode} />
+      )}
+      {onScanInvoice && (
+        <IconActionButton label={tInvoice('button')} icon={ReceiptText} onClick={onScanInvoice} />
       )}
       <IconActionButton label={t('addPart')} icon={Plus} onClick={addPartAtStart} />
     </div>

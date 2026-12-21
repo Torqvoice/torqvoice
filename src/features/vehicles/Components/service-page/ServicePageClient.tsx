@@ -27,6 +27,11 @@ import { ImageCarousel } from '../service-detail/ImageCarousel'
 import { ShareDialog } from '../service-detail/ShareDialog'
 import { NotifyCustomerDialog } from '@/components/notify-customer-dialog'
 import { PdfPreviewDialog } from '@/components/pdf-preview-dialog'
+import { SupplierInvoiceDialog } from '@/features/inventory/Components/SupplierInvoiceDialog'
+import {
+  jobLinesFromInvoice,
+  type ReviewedInvoiceLine,
+} from '@/features/inventory/Lib/invoiceJobLines'
 import { InventoryPickerDialog } from '../service-edit/InventoryPickerDialog'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 import { useHardwareScanner } from '@/hooks/use-hardware-scanner'
@@ -105,6 +110,9 @@ export type { ServicePageClientProps, BoardTechnicianOption } from './service-pa
  * lives in this component, so it renders on every keystroke in a line, and
  * the header shows nothing of what is typed there.
  */
+/** The scan button is only there while AI is on, so the dialog never has to say why not. */
+const INVOICE_SCAN_AVAILABLE = { available: true, reason: null, canEditSettings: false } as const
+
 const ModernHero = memo(ModernHeroBase)
 
 export function ServicePageClient({
@@ -172,6 +180,7 @@ export function ServicePageClient({
   jobClock = { entries: [], viewerTechnicianIds: [], canEdit: false, timeZone: 'UTC' },
 }: ServicePageClientProps) {
   const t = useTranslations('service')
+  const tInvoice = useTranslations('inventory.supplierInvoice')
   const cancelNotices = useCancelNotices()
   const router = useRouter()
 
@@ -370,6 +379,18 @@ export function ServicePageClient({
   )
 
   useHardwareScanner({ onScan: handleBarcodeScan })
+
+  const [showInvoiceScan, setShowInvoiceScan] = useState(false)
+  // Onto the open job like any typed line, so nothing is stored until it is saved.
+  const handleInvoiceLines = (lines: ReviewedInvoiceLine[]) => {
+    const added = jobLinesFromInvoice(lines, {
+      defaultMarkupPercent,
+      markupTiers,
+      purchaseTaxPercent,
+    })
+    formState.dirtySetPartItems((prev) => [...prev, ...added])
+    toast.success(tInvoice('addedToJob', { count: added.length }))
+  }
 
   // Notify customer
   const statusTemplateKeys: Record<string, string> = {
@@ -759,6 +780,7 @@ export function ServicePageClient({
   const { setShowPresetPicker, setShowBarcodeScanner } = formState
   const onOpenPresets = useCallback(() => setShowPresetPicker(true), [setShowPresetPicker])
   const onScanBarcode = useCallback(() => setShowBarcodeScanner(true), [setShowBarcodeScanner])
+  const onScanInvoice = useCallback(() => setShowInvoiceScan(true), [])
   const onAddFinding = useCallback(() => obsControlsRef.current?.onAddFinding(), [])
   const onEditFinding = useCallback<NonNullable<WorkOrderJobProps['onEditFinding']>>(
     (f) => obsControlsRef.current?.onEditFinding(f),
@@ -795,6 +817,7 @@ export function ServicePageClient({
     hasPresets: laborPresets.length > 0,
     onOpenPresets,
     onScanBarcode,
+    onScanInvoice: aiEnabled ? onScanInvoice : undefined,
     aiEnabled,
     vehicleId,
     findings,
@@ -1038,6 +1061,16 @@ export function ServicePageClient({
               onOpenChange={formState.setShowBarcodeScanner}
               onScan={handleBarcodeScan}
               title={t('parts.scanTitle')}
+            />
+
+            <SupplierInvoiceDialog
+              open={showInvoiceScan}
+              onOpenChange={setShowInvoiceScan}
+              target="job"
+              currencyCode={currencyCode}
+              purchaseTaxPercent={purchaseTaxPercent}
+              availability={INVOICE_SCAN_AVAILABLE}
+              onAddToJob={handleInvoiceLines}
             />
 
             <ImageCarousel

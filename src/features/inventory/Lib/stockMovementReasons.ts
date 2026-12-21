@@ -13,4 +13,5 @@ export const STOCK_MOVEMENT_REASONS = [
   'manual_adjustment',
   'bulk_markup',
   'stock_tracking_off',
+  'supplier_invoice',
 ] as const

@@ -1,5 +1,8 @@
 import { stampServerRender } from '@/components/infinite-list/server-render'
-import { initialCatalogMarkupPercent } from '@/features/inventory/Lib/partPricing'
+import {
+  initialCatalogMarkupPercent,
+  parsePurchaseTaxPercent,
+} from '@/features/inventory/Lib/partPricing'
 import { measureSystemIn } from '@/features/inventory/Lib/units'
 import { resolveCurrencyCode } from '@/lib/currencies'
 import { resolveListSort } from '@/lib/list-sort-preference.server'
@@ -14,6 +17,9 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { InventoryClient } from '../inventory-client'
 import { PageHeader } from '@/components/page-header'
 import { ListPage } from '@/components/list-page'
+import { scanAvailability } from '@/features/ai/Lib/scanAvailability.server'
+import { getCachedMembership } from '@/lib/cached-session'
+import { hasAllPermissions, PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { pageTitle } from '@/lib/page-title'
 
@@ -56,6 +62,7 @@ export default async function InventoryPage({
         SETTING_KEYS.CURRENCY_CODE,
         SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER,
         SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT,
+        SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT,
         SETTING_KEYS.INVENTORY_DEFAULT_UNIT,
         SETTING_KEYS.UNIT_SYSTEM,
         SETTING_KEYS.MEASURE_SYSTEM,
@@ -87,6 +94,20 @@ export default async function InventoryPage({
     settings[SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT]
   )
 
+  // Receiving a delivery adds parts and changes the ones there are.
+  const membership = authCtx && !authCtx.isAdmin ? await getCachedMembership(authCtx.userId) : null
+  const mayReceive =
+    authCtx !== null &&
+    (authCtx.isAdmin ||
+      hasAllPermissions(membership?.customRole?.permissions ?? [], [
+        { action: PermissionAction.CREATE, subject: PermissionSubject.INVENTORY },
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.INVENTORY },
+      ]))
+  const invoiceScan =
+    authCtx && mayReceive
+      ? await scanAvailability(authCtx.organizationId, authCtx.userId, authCtx.role)
+      : null
+
   return (
     <>
       <PageHeader />
@@ -109,6 +130,10 @@ export default async function InventoryPage({
           lowStockDefault={Number(settings[SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD]) || 0}
           lowStockOnly={params.lowStock === '1'}
           hasAnyReorderPoint={reorderResult.data ?? false}
+          invoiceScan={invoiceScan}
+          purchaseTaxPercent={parsePurchaseTaxPercent(
+            settings[SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT]
+          )}
         />
       </ListPage>
     </>

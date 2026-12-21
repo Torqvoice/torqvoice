@@ -164,6 +164,7 @@ export type IncludedAiUse =
   | 'commonIssues'
   | 'document'
   | 'partPhoto'
+  | 'supplierInvoice'
   | 'importMapping'
 
 /**
