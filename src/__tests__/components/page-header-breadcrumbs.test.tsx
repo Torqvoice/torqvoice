@@ -6,7 +6,18 @@ vi.mock('next/navigation', () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push: vi.fn() }),
 }))
-vi.mock('@/components/ui/sidebar', () => ({ SidebarTrigger: () => null }))
+let sidebarState: 'expanded' | 'collapsed' = 'expanded'
+vi.mock('@/components/ui/sidebar', () => ({
+  SidebarTrigger: (props: React.ComponentProps<'button'>) => <button type="button" {...props} />,
+  useSidebar: () => ({ state: sidebarState, isMobile: false }),
+}))
+// The app's sidebar provider holds the tooltip provider; here the tooltip is
+// only its trigger.
+vi.mock('@/components/ui/tooltip', () => ({
+  Tooltip: ({ children }: { children: React.ReactNode }) => children,
+  TooltipTrigger: ({ children }: { children: React.ReactNode }) => children,
+  TooltipContent: () => null,
+}))
 vi.mock('@/components/plate-lookup-context', () => ({
   openPlateLookup: vi.fn(),
   usePlateLookupAccess: () => false,
@@ -170,5 +181,20 @@ describe('the page heading', () => {
     pathname = '/work-orders'
     render(<PageHeader />)
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+  })
+})
+
+/** The toggle says what a press does, so a menu folded to icons can be told apart. */
+describe('sidebar toggle', () => {
+  it('offers to collapse an open sidebar', () => {
+    sidebarState = 'expanded'
+    render(<PageHeader />)
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
+  })
+
+  it('offers to expand a sidebar folded to icons', () => {
+    sidebarState = 'collapsed'
+    render(<PageHeader />)
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
   })
 })

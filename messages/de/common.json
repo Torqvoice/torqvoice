@@ -323,6 +323,8 @@
     "breadcrumb": "Brotkrümelnavigation",
     "more": "Mehr",
     "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "expandSidebar": "Seitenleiste ausklappen",
+    "collapseSidebar": "Seitenleiste einklappen",
     "sidebar": "Seitenleiste",
     "sidebarDescription": "Das Hauptmenü.",
     "openCalendar": "Kalender öffnen",

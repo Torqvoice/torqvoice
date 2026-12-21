@@ -323,6 +323,8 @@
     "breadcrumb": "Naršymo kelias",
     "more": "Daugiau",
     "toggleSidebar": "Rodyti arba slėpti šoninę juostą",
+    "expandSidebar": "Išskleisti šoninę juostą",
+    "collapseSidebar": "Suskleisti šoninę juostą",
     "sidebar": "Šoninė juosta",
     "sidebarDescription": "Pagrindinis meniu.",
     "openCalendar": "Atidaryti kalendorių",

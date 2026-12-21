@@ -323,6 +323,8 @@
     "breadcrumb": "Fil d'Ariane",
     "more": "Plus",
     "toggleSidebar": "Afficher ou masquer le panneau latéral",
+    "expandSidebar": "Développer la barre latérale",
+    "collapseSidebar": "Réduire la barre latérale",
     "sidebar": "Panneau latéral",
     "sidebarDescription": "Le menu principal.",
     "openCalendar": "Ouvrir le calendrier",

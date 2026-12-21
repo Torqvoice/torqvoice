@@ -323,6 +323,8 @@
     "breadcrumb": "Навигационная цепочка",
     "more": "Ещё",
     "toggleSidebar": "Показать или скрыть боковую панель",
+    "expandSidebar": "Развернуть боковую панель",
+    "collapseSidebar": "Свернуть боковую панель",
     "sidebar": "Боковая панель",
     "sidebarDescription": "Главное меню.",
     "openCalendar": "Открыть календарь",

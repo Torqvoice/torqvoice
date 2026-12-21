@@ -351,7 +351,12 @@ function SidebarContent({ className, ...props }: React.ComponentProps<'nav'>) {
       data-slot="sidebar-content"
       data-sidebar="content"
       className={cn(
-        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden',
+        // Collapsed, the icons still scroll: on a short screen the column is
+        // taller than the window, and hiding the overflow left the lower pages
+        // out of reach. Only the sideways overflow is clipped (the labels slide
+        // out while the panel narrows), and the scrollbar is hidden so it does
+        // not squeeze a column that is one icon wide.
+        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:[scrollbar-width:none] group-data-[collapsible=icon]:[&::-webkit-scrollbar]:hidden',
         className
       )}
       {...props}

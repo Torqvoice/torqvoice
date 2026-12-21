@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AlertTriangle, Search, X, Zap } from 'lucide-react'
 import { openPlateLookup, usePlateLookupAccess } from '@/components/plate-lookup-context'
 import { useShowWhiteLabelCta } from '@/components/white-label-cta-context'
@@ -29,6 +30,28 @@ import { RunningClockPill } from '@/features/time-tracking/Components/RunningClo
 import { useServiceType } from '@/components/service-type-context'
 import { SETTINGS_PAGES } from '@/features/settings/Lib/settingsPages'
 import { cn } from '@/lib/utils'
+
+/**
+ * The sidebar's toggle, named for what a press does. The bare panel icon
+ * alone did not say that the menu was folded down to icons, or how to get
+ * the words back.
+ */
+function SidebarToggle() {
+  const t = useTranslations('common.a11y')
+  const { state, isMobile } = useSidebar()
+  const label = isMobile || state === 'collapsed' ? t('expandSidebar') : t('collapseSidebar')
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <SidebarTrigger className="-ml-1" aria-label={label} />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" className="flex items-center gap-2">
+        {label}
+        <ShortcutKeys id="general.sidebar" />
+      </TooltipContent>
+    </Tooltip>
+  )
+}
 
 function SearchTrigger() {
   const t = useTranslations('navigation')
@@ -355,7 +378,7 @@ export function PageHeader({
   return (
     <>
       <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 bg-background px-4">
-        <SidebarTrigger className="-ml-1" />
+        <SidebarToggle />
         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
         <Breadcrumb aria-label={ta('breadcrumb')}>
           <BreadcrumbList>

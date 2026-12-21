@@ -323,6 +323,8 @@
     "breadcrumb": "Brødsmulesti",
     "more": "Mer",
     "toggleSidebar": "Vis eller skjul sidepanel",
+    "expandSidebar": "Utvid sidepanelet",
+    "collapseSidebar": "Skjul sidepanelet",
     "sidebar": "Sidepanel",
     "sidebarDescription": "Hovedmenyen.",
     "openCalendar": "Åpne kalender",

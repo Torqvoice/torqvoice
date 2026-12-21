@@ -65,6 +65,7 @@ import {
   LogOut,
   Monitor,
   Package,
+  PanelLeftOpen,
   Headset,
   Keyboard,
   Palette,
@@ -193,7 +194,7 @@ export function AppSidebar({
   const go = useGuardedPush()
   const { data: session } = useSession()
   const { theme, setTheme } = useTheme()
-  const { setOpenMobile, isMobile } = useSidebar()
+  const { setOpenMobile, isMobile, toggleSidebar } = useSidebar()
   const currentLocale = useLocale()
   // Controlled so picking a language from its searchable list closes the menu,
   // as picking a radio item would.
@@ -680,6 +681,26 @@ export function AppSidebar({
           {/* At the foot, where it is always in sight but never in the way of
               the pages above. Only someone who can buy is shown it. */}
           {plan && <SidebarPlan plan={plan} />}
+          {/* Folded to icons, the menu says so where the eye lands when it
+              runs out of icons: a button that brings the words back. The
+              header toggle does the same, but it is far from the menu and
+              easy to take for decoration. */}
+          <SidebarMenuItem className="hidden group-data-[collapsible=icon]:block">
+            <SidebarMenuButton
+              onClick={toggleSidebar}
+              tooltip={{
+                children: (
+                  <span className="flex items-center gap-2">
+                    {t('sidebar.expandMenu')}
+                    <ShortcutKeys id="general.sidebar" />
+                  </span>
+                ),
+              }}
+            >
+              <PanelLeftOpen className="size-4" />
+              <span>{t('sidebar.expandMenu')}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <DropdownMenu open={userMenuOpen} onOpenChange={setUserMenuOpen}>
               <DropdownMenuTrigger asChild>

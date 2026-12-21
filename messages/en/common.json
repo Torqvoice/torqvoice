@@ -323,6 +323,8 @@
     "breadcrumb": "Breadcrumb",
     "more": "More",
     "toggleSidebar": "Toggle sidebar",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
     "sidebar": "Sidebar",
     "sidebarDescription": "The main menu.",
     "openCalendar": "Open calendar",

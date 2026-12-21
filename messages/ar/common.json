@@ -323,6 +323,8 @@
     "breadcrumb": "مسار التنقل",
     "more": "المزيد",
     "toggleSidebar": "إظهار الشريط الجانبي أو إخفاؤه",
+    "expandSidebar": "توسيع الشريط الجانبي",
+    "collapseSidebar": "طي الشريط الجانبي",
     "sidebar": "الشريط الجانبي",
     "sidebarDescription": "القائمة الرئيسية.",
     "openCalendar": "فتح التقويم",
