@@ -99,6 +99,7 @@
   "licenseUnverifiedNow": "Лицензът Ви не можа да бъде потвърден и брандирането на Torqvoice е възстановено.",
   "licenseVerify": "Потвърди",
   "sidebar": {
+    "expandMenu": "Разгъване на менюто",
     "account": "Профил",
     "dashboard": "Табло",
     "clients": "Клиенти",

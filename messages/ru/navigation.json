@@ -99,6 +99,7 @@
   "licenseUnverifiedNow": "Не удалось проверить лицензию, и брендинг Torqvoice вернулся.",
   "licenseVerify": "Проверить",
   "sidebar": {
+    "expandMenu": "Развернуть меню",
     "account": "Аккаунт",
     "dashboard": "Панель управления",
     "clients": "Клиенты",

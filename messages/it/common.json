@@ -323,6 +323,8 @@
     "breadcrumb": "Percorso di navigazione",
     "more": "Altro",
     "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "expandSidebar": "Espandi barra laterale",
+    "collapseSidebar": "Comprimi barra laterale",
     "sidebar": "Barra laterale",
     "sidebarDescription": "Il menu principale.",
     "openCalendar": "Apri calendario",

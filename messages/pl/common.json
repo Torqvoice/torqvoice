@@ -323,6 +323,8 @@
     "breadcrumb": "Ścieżka nawigacji",
     "more": "Więcej",
     "toggleSidebar": "Pokaż lub ukryj panel boczny",
+    "expandSidebar": "Rozwiń pasek boczny",
+    "collapseSidebar": "Zwiń pasek boczny",
     "sidebar": "Panel boczny",
     "sidebarDescription": "Menu główne.",
     "openCalendar": "Otwórz kalendarz",

@@ -99,6 +99,7 @@
   "licenseUnverifiedNow": "Your license could not be verified and Torqvoice branding has returned.",
   "licenseVerify": "Verify",
   "sidebar": {
+    "expandMenu": "Expand menu",
     "account": "Account",
     "dashboard": "Dashboard",
     "clients": "Clients",

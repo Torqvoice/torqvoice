@@ -99,6 +99,7 @@
   "licenseUnverifiedNow": "Jūsu licenci nevarēja pārbaudīt, un Torqvoice zīmols ir atgriezies.",
   "licenseVerify": "Pārbaudīt",
   "sidebar": {
+    "expandMenu": "Izvērst izvēlni",
     "account": "Konts",
     "dashboard": "Infopanelis",
     "clients": "Klienti",

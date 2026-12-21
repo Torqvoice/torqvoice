@@ -323,6 +323,8 @@
     "breadcrumb": "Gezinti yolu",
     "more": "Daha fazla",
     "toggleSidebar": "Kenar çubuğunu göster veya gizle",
+    "expandSidebar": "Kenar çubuğunu genişlet",
+    "collapseSidebar": "Kenar çubuğunu daralt",
     "sidebar": "Kenar çubuğu",
     "sidebarDescription": "Ana menü.",
     "openCalendar": "Takvimi aç",

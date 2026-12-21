@@ -99,6 +99,7 @@
   "licenseUnverifiedNow": "Nie udało się zweryfikować licencji i oznaczenie Torqvoice wróciło.",
   "licenseVerify": "Zweryfikuj",
   "sidebar": {
+    "expandMenu": "Rozwiń menu",
     "account": "Konto",
     "dashboard": "Pulpit",
     "clients": "Klienci",

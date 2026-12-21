@@ -323,6 +323,8 @@
     "breadcrumb": "Navigācijas ceļš",
     "more": "Vairāk",
     "toggleSidebar": "Pārslēgt sānu paneli",
+    "expandSidebar": "Izvērst sānjoslu",
+    "collapseSidebar": "Sakļaut sānjoslu",
     "sidebar": "Sānu panelis",
     "sidebarDescription": "Galvenā izvēlne.",
     "openCalendar": "Atvērt kalendāru",

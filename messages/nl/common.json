@@ -323,6 +323,8 @@
     "breadcrumb": "Kruimelpad",
     "more": "Meer",
     "toggleSidebar": "Zijbalk tonen of verbergen",
+    "expandSidebar": "Zijbalk uitklappen",
+    "collapseSidebar": "Zijbalk inklappen",
     "sidebar": "Zijbalk",
     "sidebarDescription": "Het hoofdmenu.",
     "openCalendar": "Kalender openen",
