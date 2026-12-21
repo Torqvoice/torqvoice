@@ -14,6 +14,7 @@ export interface ReviewedInvoiceLine {
   inventoryPartId: string | null
   name: string
   partNumber: string
+  barcode: string
   unit: string
   category: string | null
   quantity: number

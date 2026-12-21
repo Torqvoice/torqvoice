@@ -60,6 +60,7 @@ const line = (data: Record<string, unknown> = {}) => ({
   inventoryPartId: null,
   name: 'Oil filter',
   partNumber: 'OF-1001',
+  barcode: '',
   unit: '',
   quantity: 5,
   unitCost: 50,
@@ -189,6 +190,36 @@ describe('receiving a supplier invoice', () => {
     expect((await parts())[0]).toMatchObject({ quantity: 3, unitCost: 40 })
     const untouched = await db.inventoryPart.findUniqueOrThrow({ where: { id: theirs.id } })
     expect(untouched).toMatchObject({ quantity: 3, unitCost: 40 })
+  })
+
+  it('refuses a part whose stock is not counted, and leaves the rest alone', async () => {
+    const counted = await makePart({})
+    const fee = await makePart({ name: 'Shop supplies', trackStock: false })
+    const result = await receive(
+      invoice([line({ inventoryPartId: counted.id }), line({ inventoryPartId: fee.id })])
+    )
+    expect(result.success).toBe(false)
+    expect((await parts()).every((part) => part.quantity === 3)).toBe(true)
+  })
+
+  it('keeps the barcode of a new part, so the next invoice finds it', async () => {
+    await receive(
+      invoice([
+        line({ partNumber: '', barcode: '4006381333931' }),
+        line({ partNumber: '', barcode: ' 4006381333931', quantity: 1 }),
+      ])
+    )
+    expect(await parts()).toEqual([
+      expect.objectContaining({ barcode: '4006381333931', quantity: 6 }),
+    ])
+  })
+
+  it('adds a new part without a barcode that another part, even an archived one, has', async () => {
+    await makePart({ barcode: '4006381333931', isArchived: true })
+    const result = await receive(invoice([line({ barcode: '4006381333931' })]))
+    expect(result).toMatchObject({ data: { created: 1 } })
+    const added = (await parts()).find((part) => !part.isArchived)
+    expect(added).toMatchObject({ barcode: null, quantity: 5 })
   })
 
   it('keeps the cost of a part that came for free', async () => {

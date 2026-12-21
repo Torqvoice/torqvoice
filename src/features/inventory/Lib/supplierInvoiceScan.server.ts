@@ -65,7 +65,7 @@ async function findStock(organizationId: string, lines: ReadInvoice['lines']) {
   if (keys.length > 0) {
     // Compared without spaces, dashes and dots, which Prisma cannot do.
     const rows = await db.$queryRaw<(StockMatch & { key: string })[]>`
-      SELECT "id", "name", "category", "unit",
+      SELECT "id", "name", "category", "unit", "trackStock",
              UPPER(REGEXP_REPLACE("partNumber", '[^A-Za-z0-9]', '', 'g')) AS "key"
       FROM "public"."inventory_parts"
       WHERE "organizationId" = ${organizationId}
@@ -81,7 +81,7 @@ async function findStock(organizationId: string, lines: ReadInvoice['lines']) {
   if (barcodes.length > 0) {
     const rows = await db.inventoryPart.findMany({
       where: { organizationId, isArchived: false, barcode: { in: barcodes } },
-      select: { id: true, name: true, category: true, unit: true, barcode: true },
+      select: { id: true, name: true, category: true, unit: true, trackStock: true, barcode: true },
     })
     for (const { barcode, ...part } of rows) if (barcode) byBarcode.set(barcode, part)
   }

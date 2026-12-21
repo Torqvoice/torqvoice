@@ -210,6 +210,7 @@
     "checkLine": "I valori di questa riga non tornano o non si leggono. Confrontala con la fattura.",
     "charge": "Un costo accessorio o di trasporto, non un ricambio. Spuntalo per includerlo.",
     "returned": "Un reso o un accredito, quindi non può essere aggiunto.",
+    "uncounted": "Non tieni il conto delle scorte di questo ricambio, quindi non può essere ricevuto. Scegli un altro ricambio per includere la riga.",
     "someUnsure": "Alcune righe sono segnate. Confrontale con la fattura prima di aggiungerle.",
     "totalsDiffer": "Le righe non danno il totale netto di {total} indicato in fattura. Una riga potrebbe mancare o essere letta male.",
     "incomplete": "Questa fattura è troppo lunga per essere letta in una volta. Qui ci sono solo le prime {count} righe: aggiungi le altre a mano.",

@@ -210,6 +210,7 @@
     "checkLine": "Dane w tej pozycji nie zgadzają się albo nie dało się ich odczytać. Porównaj ją z fakturą.",
     "charge": "Opłata lub transport, a nie część. Zaznacz, aby ją uwzględnić.",
     "returned": "Zwrot lub korekta, więc nie można jej dodać.",
+    "uncounted": "Dla tej części nie jest prowadzony stan magazynowy, więc nie można jej przyjąć. Wybierz inną część, aby uwzględnić pozycję.",
     "someUnsure": "Niektóre pozycje są oznaczone. Porównaj je z fakturą, zanim je dodasz.",
     "totalsDiffer": "Pozycje nie sumują się do kwoty netto {total} z faktury. Jakaś pozycja może brakować albo być odczytana błędnie.",
     "incomplete": "Ta faktura jest zbyt długa, aby odczytać ją za jednym razem. Tu są tylko pierwsze pozycje ({count}), więc resztę dodaj ręcznie.",

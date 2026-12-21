@@ -7,6 +7,7 @@ import { roundMoney } from '@/lib/money'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { normalizeBarcode } from '../Lib/barcode'
 import { onInventoryChanged } from '../Lib/onInventoryChanged'
 import {
   markupPercentForCost,
@@ -36,6 +37,7 @@ const receiveSchema = z.object({
         inventoryPartId: z.string().max(100).nullable(),
         name: z.string().trim().min(1, 'Part name is required').max(300),
         partNumber: z.string().trim().max(100),
+        barcode: z.string().trim().max(50),
         unit: z.string().trim().max(20),
         quantity: z.number().positive().max(QUANTITY_MAX),
         /** What one cost the workshop, purchase tax included when it pays one. */
@@ -102,13 +104,30 @@ export async function receiveSupplierInvoice(input: unknown) {
             (
               await tx.inventoryPart.findMany({
                 where: { id: { in: wanted }, organizationId, isArchived: false },
-                select: { id: true, supplier: true },
+                select: { id: true, supplier: true, trackStock: true },
               })
             ).map((part) => [part.id, part])
           )
           if (owned.size !== wanted.length) {
             throw new Error('A part on this invoice is no longer in stock. Scan it again.')
           }
+
+          // The ledger passes over these, so the delivery would leave no trace.
+          if ([...owned.values()].some((part) => !part.trackStock)) {
+            throw new Error('Stock is not counted for a part on this invoice.')
+          }
+
+          // A barcode belongs to one part, archived ones included. A new part
+          // that asks for a taken one is added without it.
+          const barcodes = lines.flatMap((line) => normalizeBarcode(line.barcode) ?? [])
+          const taken = new Set(
+            (
+              await tx.inventoryPart.findMany({
+                where: { organizationId, barcode: { in: barcodes } },
+                select: { barcode: true },
+              })
+            ).map((part) => part.barcode)
+          )
 
           const added = new Map<string, string>()
           const delivered: { inventoryPartId: string; quantity: number }[] = []
@@ -127,13 +146,15 @@ export async function receiveSupplierInvoice(input: unknown) {
               })
             } else {
               // The same new part on two lines of one invoice is one part.
-              const key = partNumberKey(line.partNumber)
+              const barcode = normalizeBarcode(line.barcode)
+              const key = partNumberKey(line.partNumber) || (barcode ? `barcode:${barcode}` : '')
               partId = key ? added.get(key) : undefined
               if (!partId) {
                 const part = await tx.inventoryPart.create({
                   data: {
                     name: line.name,
                     partNumber: line.partNumber || null,
+                    barcode: barcode && !taken.has(barcode) ? barcode : null,
                     unit: line.unit || null,
                     supplier: supplier || null,
                     // Counted in below, so the history starts with the delivery.
@@ -146,6 +167,7 @@ export async function receiveSupplierInvoice(input: unknown) {
                   select: { id: true },
                 })
                 partId = part.id
+                if (barcode) taken.add(barcode)
                 added.set(key || part.id, part.id)
               }
             }

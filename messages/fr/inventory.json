@@ -210,6 +210,7 @@
     "checkLine": "Les chiffres de cette ligne ne correspondent pas ou n’ont pas pu être lus. Comparez-la avec la facture.",
     "charge": "Des frais ou un transport, pas une pièce. Cochez la case pour l’inclure.",
     "returned": "Un retour ou un avoir, donc il ne peut pas être ajouté.",
+    "uncounted": "Le stock de cette pièce n’est pas suivi, elle ne peut donc pas être réceptionnée. Choisissez une autre pièce pour inclure la ligne.",
     "someUnsure": "Certaines lignes sont signalées. Comparez-les avec la facture avant de les ajouter.",
     "totalsDiffer": "Les lignes n’atteignent pas le total net de {total} indiqué sur la facture. Une ligne est peut-être manquante ou mal lue.",
     "incomplete": "Cette facture est trop longue pour être lue en une fois. Seules les {count} premières lignes sont ici. Ajoutez les autres à la main.",

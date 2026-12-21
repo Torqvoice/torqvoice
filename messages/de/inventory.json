@@ -210,6 +210,7 @@
     "checkLine": "Die Zahlen in dieser Position stimmen nicht oder konnten nicht gelesen werden. Vergleichen Sie sie mit der Rechnung.",
     "charge": "Gebühr oder Fracht, kein Teil. Haken Sie an, um sie einzubeziehen.",
     "returned": "Retoure oder Gutschrift, daher kann sie nicht hinzugefügt werden.",
+    "uncounted": "Für dieses Teil wird kein Bestand geführt, daher kann es nicht eingebucht werden. Wählen Sie ein anderes Teil, um die Position einzubeziehen.",
     "someUnsure": "Einige Positionen sind markiert. Vergleichen Sie sie mit der Rechnung, bevor Sie sie hinzufügen.",
     "totalsDiffer": "Die Positionen ergeben nicht die Nettosumme von {total} laut Rechnung. Eine Position fehlt möglicherweise oder wurde falsch gelesen.",
     "incomplete": "Diese Rechnung ist zu lang, um sie auf einmal auszulesen. Hier stehen nur die ersten {count} Positionen. Fügen Sie die übrigen von Hand hinzu.",

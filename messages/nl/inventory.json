@@ -210,6 +210,7 @@
     "checkLine": "De cijfers op deze regel kloppen niet of konden niet worden gelezen. Vergelijk hem met de factuur.",
     "charge": "Een toeslag of vracht, geen onderdeel. Vink aan om hem mee te nemen.",
     "returned": "Een retour of creditering, dus die kan niet worden toegevoegd.",
+    "uncounted": "Je houdt geen voorraad bij voor dit onderdeel, dus het kan niet worden ontvangen. Kies een ander onderdeel om de regel mee te nemen.",
     "someUnsure": "Sommige regels zijn gemarkeerd. Vergelijk ze met de factuur voordat je ze toevoegt.",
     "totalsDiffer": "De regels komen niet uit op het nettototaal van {total} op de factuur. Er kan een regel ontbreken of verkeerd zijn gelezen.",
     "incomplete": "Deze factuur is te lang om in één keer te lezen. Alleen de eerste {count} regels staan hier. Voeg de rest met de hand toe.",

@@ -210,6 +210,7 @@
     "checkLine": "Bu satırdaki rakamlar tutmuyor ya da okunamadı. Faturayla karşılaştırın.",
     "charge": "Ücret veya nakliye, parça değil. Dahil etmek için işaretleyin.",
     "returned": "İade veya alacak olduğu için eklenemez.",
+    "uncounted": "Bu parçanın stoğu takip edilmiyor, bu yüzden teslim alınamaz. Satırı dahil etmek için başka bir parça seçin.",
     "someUnsure": "Bazı satırlar işaretli. Eklemeden önce faturayla karşılaştırın.",
     "totalsDiffer": "Satırlar faturadaki {total} net toplamını tutmuyor. Bir satır eksik olabilir ya da yanlış okunmuş olabilir.",
     "incomplete": "Bu fatura tek seferde okunamayacak kadar uzun. Burada yalnızca ilk {count} satır var, kalanını elle ekleyin.",

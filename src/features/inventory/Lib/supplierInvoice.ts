@@ -87,6 +87,8 @@ export interface StockMatch {
   name: string
   category: string | null
   unit: string | null
+  /** False for a part whose stock is not counted: nothing can be received into it. */
+  trackStock: boolean
 }
 
 export interface ScannedLine {
@@ -147,7 +149,13 @@ export function parseInvoiceAnswer(raw: string): (ReadInvoice & { cutOff: boolea
 /** Whether two amounts are the same but for rounding on the invoice. */
 const near = (a: number, b: number, slack: number) => Math.abs(a - b) <= slack + 1e-9
 
-function scanLine(line: ReadLine, taxPercentOf: (line: ReadLine) => number | null, gross: boolean) {
+/** The tax in a line's price, and whether the line itself says so. */
+interface LineTax {
+  percent: number | null
+  certain: boolean
+}
+
+function scanLine(line: ReadLine, taxOf: (line: ReadLine) => LineTax, gross: boolean) {
   const quantity = line.quantity ?? 1
   const returned = quantity < 0 || (line.lineTotal ?? 0) < 0 || (line.unitPrice ?? 0) < 0
   const count = Math.abs(quantity)
@@ -172,9 +180,9 @@ function scanLine(line: ReadLine, taxPercentOf: (line: ReadLine) => number | nul
   }
 
   if (gross) {
-    const rate = taxPercentOf(line)
-    if (rate === null) needsCheck = true
-    else unitCost /= 1 + rate / 100
+    const { percent, certain } = taxOf(line)
+    if (!certain) needsCheck = true
+    if (percent !== null) unitCost /= 1 + percent / 100
   }
 
   return { quantity: count, netUnitCost: unitCost, needsCheck, returned }
@@ -194,17 +202,19 @@ export function scanInvoice(
   // Prices with tax in them, and no rate on the line: the invoice's own.
   const invoiceRate =
     netTotal !== null && netTotal > 0 && taxTotal !== null ? (taxTotal / netTotal) * 100 : null
-  const taxPercentOf = (line: ReadLine) =>
+  const taxOf = (line: ReadLine): LineTax =>
     line.taxPercent !== null && line.taxPercent >= 0 && line.taxPercent <= 100
-      ? line.taxPercent
-      : invoiceRate
+      ? { percent: line.taxPercent, certain: true }
+      : // Over several lines it is an average, which is wrong for each of them
+        // when they are taxed differently, and nothing on the invoice tells.
+        { percent: invoiceRate, certain: invoiceRate !== null && read.lines.length === 1 }
 
   let sum = 0
   const printed = read.lines.filter(
     (line) => line.name || line.partNumber || line.lineTotal !== null
   )
   const lines = printed.slice(0, MAX_INVOICE_LINES).map((line): ScannedLine => {
-    const figures = scanLine(line, taxPercentOf, read.pricesIncludeTax)
+    const figures = scanLine(line, taxOf, read.pricesIncludeTax)
     sum += figures.quantity * figures.netUnitCost * (figures.returned ? -1 : 1)
     return {
       partNumber: line.partNumber,

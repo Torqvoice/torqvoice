@@ -124,6 +124,22 @@ describe('a line that needs a person', () => {
     expect(scanLine({}, { pricesIncludeTax: true }).needsCheck).toBe(true)
   })
 
+  it('is marked when its tax is only known as the average over several lines', () => {
+    // 20% and 5%: taking 12.5% off both gives neither its net cost of 100.
+    const scanned = scanInvoice(
+      read({
+        pricesIncludeTax: true,
+        netTotal: 200,
+        taxTotal: 25,
+        lines: [
+          { ...LINE, quantity: 1, unitPrice: 120, lineTotal: 120 },
+          { ...LINE, quantity: 1, unitPrice: 105, lineTotal: 105 },
+        ],
+      })
+    )
+    expect(scanned.lines.map((line) => line.needsCheck)).toEqual([true, true])
+  })
+
   it('is not marked for the rounding of a cheap part bought by the hundred', () => {
     expect(scanLine({ quantity: 100, unitPrice: 0.13, lineTotal: 12.6 }).needsCheck).toBe(false)
   })
@@ -150,7 +166,7 @@ describe('the invoice', () => {
   })
 
   it('never matches freight to a stocked part', () => {
-    const stock = { id: 'p1', name: 'Filter', category: null, unit: null }
+    const stock = { id: 'p1', name: 'Filter', category: null, unit: null, trackStock: true }
     const scanned = scanInvoice(
       read({ lines: [LINE, { ...LINE, name: 'Freight', charge: true }] }),
       () => stock
@@ -200,6 +216,7 @@ describe('lines for the job', () => {
     inventoryPartId: 'p1',
     name: 'Oil filter',
     partNumber: 'OF-1001',
+    barcode: '',
     unit: '',
     category: null,
     quantity: 2,

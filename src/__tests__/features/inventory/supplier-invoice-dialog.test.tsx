@@ -21,6 +21,18 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 import { SupplierInvoiceDialog } from '@/features/inventory/Components/SupplierInvoiceDialog'
 
+// The part picker measures itself; jsdom has nothing to measure with.
+const noop = () => undefined
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = noop
+    unobserve = noop
+    disconnect = noop
+  }
+)
+Element.prototype.scrollIntoView = noop
+
 const LINE = {
   partNumber: 'OF-1001',
   barcode: '',
@@ -148,7 +160,12 @@ describe('into stock', () => {
       data: { status: 'received', restocked: 1, created: 0, supplier: '', number: '' },
     })
     await readInvoice('stock', {
-      lines: [{ ...LINE, stock: { id: 'p1', name: 'Filter', category: null, unit: null } }],
+      lines: [
+        {
+          ...LINE,
+          stock: { id: 'p1', name: 'Filter', category: null, unit: null, trackStock: true },
+        },
+      ],
     })
     fireEvent.click(screen.getByRole('button', { name: 'Put 1 line in stock' }))
     await waitFor(() => expect(onReceived).toHaveBeenCalled())
@@ -160,6 +177,19 @@ describe('into stock', () => {
         lines: [expect.objectContaining({ inventoryPartId: 'p1', quantity: 2, unitCost: 50 })],
       })
     )
+  })
+
+  it('leaves out a part whose stock is not counted until another one is picked', async () => {
+    const stock = { id: 'p1', name: 'Shop supplies', category: null, unit: null, trackStock: false }
+    await readInvoice('stock', { lines: [{ ...LINE, stock }] })
+    expect(screen.getByRole('checkbox')).toBeDisabled()
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+    expect(screen.getByText(/You don't count stock for this part/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'In stock as' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'New part' }))
+    expect(screen.getByRole('checkbox')).toBeChecked()
+    expect(screen.queryByText(/You don't count stock for this part/)).not.toBeInTheDocument()
   })
 
   it('stops at an invoice received before, until it is received again on purpose', async () => {

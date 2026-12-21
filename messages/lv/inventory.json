@@ -210,6 +210,7 @@
     "checkLine": "Šīs rindas skaitļi nesakrīt vai nav nolasāmi. Salīdziniet to ar rēķinu.",
     "charge": "Maksa vai piegāde, nevis detaļa. Atzīmējiet, lai iekļautu.",
     "returned": "Atgriešana vai kredīts, tāpēc to nevar pievienot.",
+    "uncounted": "Šīs detaļas krājumi netiek uzskaitīti, tāpēc to nevar saņemt. Izvēlieties citu detaļu, lai iekļautu rindu.",
     "someUnsure": "Dažas rindas ir atzīmētas. Pirms pievienošanas salīdziniet tās ar rēķinu.",
     "totalsDiffer": "Rindas neveido rēķinā norādīto neto kopsummu {total}. Iespējams, kāda rinda trūkst vai nolasīta kļūdaini.",
     "incomplete": "Šis rēķins ir pārāk garš, lai to nolasītu vienā reizē. Šeit ir tikai pirmās rindas ({count}), tāpēc pārējās pievienojiet ar roku.",

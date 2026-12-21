@@ -210,6 +210,7 @@
     "checkLine": "Šios eilutės skaičiai nesutampa arba jų nepavyko nuskaityti. Palyginkite ją su sąskaita.",
     "charge": "Mokestis ar pristatymas, o ne dalis. Pažymėkite, kad įtrauktumėte.",
     "returned": "Grąžinimas ar kreditas, todėl jo negalima pridėti.",
+    "uncounted": "Šios dalies atsargos neskaičiuojamos, todėl jos priimti negalima. Pasirinkite kitą dalį, kad įtrauktumėte eilutę.",
     "someUnsure": "Kai kurios eilutės pažymėtos. Prieš pridedant palyginkite jas su sąskaita.",
     "totalsDiffer": "Eilutės nesudaro sąskaitoje nurodytos grynosios sumos {total}. Viena eilutė gali būti nenurodyta arba nuskaityta klaidingai.",
     "incomplete": "Ši sąskaita per ilga, kad būtų nuskaityta vienu kartu. Čia yra tik pirmosios eilutės ({count}), todėl likusias pridėkite rankiniu būdu.",

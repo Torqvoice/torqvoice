@@ -40,6 +40,7 @@ const stockMatchSchema = z.object({
   name: z.string(),
   category: z.string().nullable(),
   unit: z.string().nullable(),
+  trackStock: z.boolean(),
 })
 
 const answerSchema = z.object({
@@ -85,6 +86,7 @@ interface Row {
   selected: boolean
   name: string
   partNumber: string
+  barcode: string
   quantity: string
   unit: string
   cost: string
@@ -103,14 +105,23 @@ const costValid = (row: Row) =>
   row.cost.trim() !== '' && costOf(row) >= 0 && costOf(row) <= UNIT_PRICE_MAX
 const rowValid = (row: Row) => row.name.trim() !== '' && quantityValid(row) && costValid(row)
 
-function rowsOf(invoice: Answer['invoice']): Row[] {
+/** A line cannot be received into a part whose stock the workshop does not count. */
+const uncounted = (row: Row, target: 'job' | 'stock') =>
+  target === 'stock' && row.stock?.trackStock === false
+
+function rowsOf(invoice: Answer['invoice'], target: 'job' | 'stock'): Row[] {
   return invoice.lines.map((line, key) => ({
     key,
     // Freight and deposits are for a person to put on a job, not a default,
     // and a return is nothing the workshop bought.
-    selected: !line.charge && !line.returned && !invoice.creditNote,
+    selected:
+      !line.charge &&
+      !line.returned &&
+      !invoice.creditNote &&
+      !(target === 'stock' && line.stock?.trackStock === false),
     name: line.name,
     partNumber: line.partNumber,
+    barcode: line.barcode,
     quantity: String(line.quantity),
     unit: line.unit,
     cost: String(line.netUnitCost),
@@ -465,7 +476,7 @@ function InvoiceReview({
   const { formatDate } = useFormatDate()
   const id = useId()
   const { invoice } = answer
-  const [rows, setRows] = useState(() => rowsOf(invoice))
+  const [rows, setRows] = useState(() => rowsOf(invoice, target))
   const [supplier, setSupplier] = useState(invoice.supplier)
   const [number, setNumber] = useState(invoice.invoiceNumber)
   const [received, setReceived] = useState(answer.received)
@@ -479,7 +490,8 @@ function InvoiceReview({
     let active = true
     getInventoryPartsList()
       .then((result) => {
-        if (active && result.success && result.data) setStockParts(result.data)
+        if (active && result.success && result.data)
+          setStockParts(result.data.filter((part) => part.trackStock))
       })
       .catch(() => {
         // The matches found by number still work without the list.
@@ -506,6 +518,18 @@ function InvoiceReview({
   const update = (key: number, change: Partial<Row>) =>
     setRows((prev) => prev.map((row) => (row.key === key ? { ...row, ...change } : row)))
 
+  const pickStock = (row: Row, value: string) => {
+    const stock =
+      value === NEW_PART
+        ? null
+        : (stockParts.find((part) => part.id === value) ??
+          rows.find((other) => other.stock?.id === value)?.stock ??
+          row.stock)
+    const blocked = uncounted({ ...row, stock }, target)
+    // Picked to get the line in, so it is ticked along with it.
+    update(row.key, { stock, selected: !blocked && (row.selected || uncounted(row, target)) })
+  }
+
   const chosen = rows.filter((row) => row.selected)
   const invalid = chosen.some((row) => !rowValid(row))
   const sum = roundMoney(
@@ -519,6 +543,7 @@ function InvoiceReview({
       inventoryPartId: row.stock?.id ?? null,
       name: row.name.trim(),
       partNumber: row.partNumber.trim(),
+      barcode: row.barcode,
       unit: row.unit || row.stock?.unit || '',
       category: row.stock?.category ?? null,
       quantity: quantityOf(row),
@@ -652,14 +677,7 @@ function InvoiceReview({
               total={rowValid(row) ? money(quantityOf(row) * costOf(row)) : '–'}
               disabled={saving}
               onChange={(change) => update(row.key, change)}
-              onPickStock={(value) =>
-                update(row.key, {
-                  stock:
-                    value === NEW_PART
-                      ? null
-                      : (stockParts.find((part) => part.id === value) ?? row.stock),
-                })
-              }
+              onPickStock={(value) => pickStock(row, value)}
             />
           ))}
         </div>
@@ -719,6 +737,7 @@ function ReviewRow({
 }) {
   const t = useTranslations('inventory.supplierInvoice')
   const off = disabled || row.returned
+  const blocked = uncounted(row, target)
   const wrong = (bad: boolean) => row.selected && bad
   return (
     <div
@@ -732,7 +751,7 @@ function ReviewRow({
       <div className="col-span-2 flex items-center gap-2 @3xl:contents">
         <Checkbox
           checked={row.selected}
-          disabled={off}
+          disabled={off || blocked}
           aria-label={t('include', { name: row.name })}
           onCheckedChange={(checked) => onChange({ selected: checked === true })}
         />
@@ -806,9 +825,15 @@ function ReviewRow({
           />
         </Field>
       )}
-      {(row.needsCheck || row.charge || row.returned) && (
+      {(row.needsCheck || row.charge || row.returned || blocked) && (
         <p className="col-span-2 text-xs text-muted-foreground @3xl:col-span-full @3xl:pl-6">
-          {row.returned ? t('returned') : row.needsCheck ? t('checkLine') : t('charge')}
+          {row.returned
+            ? t('returned')
+            : blocked
+              ? t('uncounted')
+              : row.needsCheck
+                ? t('checkLine')
+                : t('charge')}
         </p>
       )}
     </div>

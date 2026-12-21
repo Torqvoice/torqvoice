@@ -210,6 +210,7 @@
     "checkLine": "Tallene på denne linjen stemmer ikke, eller kunne ikke leses. Sammenlign den med fakturaen.",
     "charge": "Et gebyr eller frakt, ikke en del. Kryss av for å ta den med.",
     "returned": "En retur eller kreditering, så den kan ikke legges til.",
+    "uncounted": "Du fører ikke lager for denne delen, så den kan ikke mottas. Velg en annen del for å ta med linjen.",
     "someUnsure": "Noen linjer er merket. Sammenlign dem med fakturaen før du legger dem til.",
     "totalsDiffer": "Linjene gir ikke nettosummen på {total} fra fakturaen. En linje kan mangle eller være lest feil.",
     "incomplete": "Denne fakturaen er for lang til å leses på én gang. Bare de første {count} linjene er her, så legg til resten for hånd.",

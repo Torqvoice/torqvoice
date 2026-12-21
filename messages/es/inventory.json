@@ -210,6 +210,7 @@
     "checkLine": "Las cifras de esta línea no cuadran o no se han podido leer. Compárela con la factura.",
     "charge": "Un cargo o un flete, no una pieza. Márquelo para incluirlo.",
     "returned": "Una devolución o un abono, así que no se puede añadir.",
+    "uncounted": "No llevas el stock de esta pieza, así que no se puede recibir. Elige otra pieza para incluirla.",
     "someUnsure": "Algunas líneas están marcadas. Compárelas con la factura antes de añadirlas.",
     "totalsDiffer": "Las líneas no suman el total neto de {total} de la factura. Puede que falte una línea o que se haya leído mal.",
     "incomplete": "Esta factura es demasiado larga para leerla de una vez. Aquí solo están las primeras {count} líneas, así que añade el resto a mano.",

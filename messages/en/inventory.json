@@ -210,6 +210,7 @@
     "checkLine": "The figures on this line don't add up or couldn't be read. Compare it with the invoice.",
     "charge": "A fee or freight, not a part. Tick it to include it.",
     "returned": "A return or credit, so it can't be added.",
+    "uncounted": "You don't count stock for this part, so it can't be received. Pick another part to include it.",
     "someUnsure": "Some lines are marked. Compare them with the invoice before you add them.",
     "totalsDiffer": "The lines don't come to the net total of {total} on the invoice. A line may be missing or read wrong.",
     "incomplete": "This invoice is too long to read in one go. Only the first {count} lines are here, so add the rest by hand.",
