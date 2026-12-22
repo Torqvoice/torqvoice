@@ -110,8 +110,9 @@ export async function logAudit(ctx: { userId: string; organizationId: string }, 
 /**
  * Tells the workshop's outgoing webhooks and connected integrations about an
  * event. logAudit does this for everything it logs; what a customer does (pays
- * online, answers a quote) has no signed-in person to log and calls it on its
- * own, so a subscriber gets the same event whoever caused it. Never throws.
+ * online, answers a quote) has no signed-in person to log, and a job dragged
+ * across the work board is nothing to look up later, so those call it on their
+ * own and a subscriber gets the same event whoever caused it. Never throws.
  */
 export async function publishEvent(
   ctx: { userId: string | null; organizationId: string },

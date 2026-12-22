@@ -17,11 +17,12 @@ import {
   serviceRecordToJob,
 } from './mappers'
 import type { WorkBoardJob } from './types'
+import { announceJobChanged } from '../../Lib/announceJobChanged'
 import { lockJobTeam, settleHelpers } from '../../Lib/jobTeam'
 
 export async function updateServiceTimes(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ userId, organizationId }) => {
       const data = updateServiceTimesSchema.parse(input)
 
       if (data.endDateTime <= data.startDateTime) {
@@ -48,6 +49,7 @@ export async function updateServiceTimes(input: unknown) {
         startDateTime: data.startDateTime.toISOString(),
         endDateTime: data.endDateTime.toISOString(),
       })
+      announceJobChanged({ userId, organizationId }, data.id)
 
       revalidatePath('/work-board')
       revalidatePath('/vehicles')
@@ -148,7 +150,7 @@ export async function updateInspectionTimes(input: unknown) {
  */
 export async function scheduleJob(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ userId, organizationId }) => {
       const data = scheduleJobSchema.parse(input)
 
       // Resolve the lane targets first: pointing a job at another
@@ -237,6 +239,11 @@ export async function scheduleJob(input: unknown) {
         organizationId,
         job,
       })
+      // Its place in the lane is the board's own business.
+      const changed = [data.startDateTime, data.technicianId, data.workBayId]
+      if (data.type === 'serviceRecord' && changed.some((field) => field !== undefined)) {
+        announceJobChanged({ userId, organizationId }, data.id)
+      }
 
       revalidatePath('/work-board')
       revalidatePath('/vehicles')
