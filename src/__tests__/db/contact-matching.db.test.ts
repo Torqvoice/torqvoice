@@ -202,6 +202,14 @@ describe('signing in to the portal by SMS', () => {
 
     expect(await signInBySms(shop, '+4791234567')).toBeNull()
   })
+
+  it("writes the text in the workshop's language", async () => {
+    await customer(shop, { name: 'Kari', phone: '+47 912 34 567' })
+    await signInBySms(shop, '+4791234567')
+
+    const [, sms] = sendOrgSms.mock.calls[0] as unknown as [string, { body: string }]
+    expect(sms.body).toMatch(/^\d{6} er innloggingskoden din hos Shop /)
+  })
 })
 
 describe('a WhatsApp message', () => {

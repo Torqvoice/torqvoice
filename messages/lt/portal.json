@@ -55,6 +55,7 @@
     "codeSentDescription": "Jei egzistuoja paskyra, išsiuntėme 6 skaitmenų kodą į {phone}.",
     "codeLabel": "6 skaitmenų kodas",
     "codePlaceholder": "123456",
+    "codeText": "{code} yra jūsų prisijungimo prie {workshop} kodas. Galioja 15 minučių.",
     "verifyCode": "Prisijungti",
     "useDifferentPhone": "Naudoti kitą numerį",
     "invalidCode": "Neteisingas arba pasibaigęs kodas",

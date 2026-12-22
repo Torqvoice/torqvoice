@@ -55,6 +55,7 @@
     "codeSentDescription": "We sent a 6-digit code to {phone} if it matches an account.",
     "codeLabel": "6-digit code",
     "codePlaceholder": "123456",
+    "codeText": "{code} is your sign-in code for {workshop}. Expires in 15 minutes.",
     "verifyCode": "Sign in",
     "useDifferentPhone": "Use a different number",
     "invalidCode": "Invalid or expired code",

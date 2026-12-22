@@ -55,6 +55,7 @@
     "codeSentDescription": "We hebben een 6-cijferige code naar {phone} gestuurd als deze overeenkomt met een account.",
     "codeLabel": "6-cijferige code",
     "codePlaceholder": "123456",
+    "codeText": "{code} is uw inlogcode voor {workshop}. De code verloopt na 15 minuten.",
     "verifyCode": "Aanmelden",
     "useDifferentPhone": "Een ander nummer gebruiken",
     "invalidCode": "Ongeldige of verlopen code",

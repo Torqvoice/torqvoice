@@ -55,6 +55,7 @@
     "codeSentDescription": "أرسلنا رمزاً مكوناً من 6 أرقام إلى {phone} إذا كان يطابق حساباً.",
     "codeLabel": "الرمز المكون من 6 أرقام",
     "codePlaceholder": "123456",
+    "codeText": "{code} هو رمز تسجيل الدخول إلى {workshop}. تنتهي صلاحيته خلال 15 دقيقة.",
     "verifyCode": "تسجيل الدخول",
     "useDifferentPhone": "استخدم رقماً آخر",
     "invalidCode": "الرمز غير صالح أو منتهي الصلاحية",

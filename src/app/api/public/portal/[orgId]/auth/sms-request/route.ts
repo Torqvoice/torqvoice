@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { organizationTranslator } from '@/i18n/organization-translator'
 import { portalCustomerForPhone } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { generatePortalCode, hashPortalCode } from '@/lib/portal-code'
@@ -88,9 +89,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Send the SMS. If it fails, log but still return generic success so we
     // don't leak provider errors to the caller.
     try {
+      const t = await organizationTranslator(orgId, 'portal')
       await sendOrgSms(orgId, {
         to: customer.phone,
-        body: `${code} is your sign-in code for ${org.name}. Expires in 15 minutes.`,
+        body: t('login.codeText', { code, workshop: org.name }),
       })
     } catch (smsError) {
       console.error('[portal-auth-sms-request] sms send failed', smsError)

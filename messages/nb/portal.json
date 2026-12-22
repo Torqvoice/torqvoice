@@ -55,6 +55,7 @@
     "codeSentDescription": "Vi sendte en 6-sifret kode til {phone} hvis det finnes en konto.",
     "codeLabel": "6-sifret kode",
     "codePlaceholder": "123456",
+    "codeText": "{code} er innloggingskoden din hos {workshop}. Den utløper om 15 minutter.",
     "verifyCode": "Logg inn",
     "useDifferentPhone": "Bruk et annet nummer",
     "invalidCode": "Ugyldig eller utløpt kode",

@@ -55,6 +55,7 @@
     "codeSentDescription": "Wysłaliśmy 6-cyfrowy kod na {phone}, jeśli pasuje do konta.",
     "codeLabel": "6-cyfrowy kod",
     "codePlaceholder": "123456",
+    "codeText": "{code} to Twój kod logowania do {workshop}. Wygasa po 15 minutach.",
     "verifyCode": "Zaloguj się",
     "useDifferentPhone": "Użyj innego numeru",
     "invalidCode": "Nieprawidłowy lub wygasły kod",

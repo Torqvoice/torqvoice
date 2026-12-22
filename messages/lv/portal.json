@@ -55,6 +55,7 @@
     "codeSentDescription": "Ja numurs atbilst kontam, uz {phone} nosūtījām 6 ciparu kodu.",
     "codeLabel": "6 ciparu kods",
     "codePlaceholder": "123456",
+    "codeText": "{code} ir jūsų pierakstīšanās kods: {workshop}. Derīgs 15 minūtes.",
     "verifyCode": "Pierakstīties",
     "useDifferentPhone": "Izmantot citu numuru",
     "invalidCode": "Kods nav derīgs vai tam ir beidzies derīguma termiņš",
