@@ -23,6 +23,7 @@ import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/f
 import { linkedCertificateInspectionId } from '@/features/inspections/Lib/linkedCertificate.server'
 import { buildCertificatePdfBuffer } from './buildCertificatePdfBuffer'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
+import { contentDisposition } from '@/lib/content-disposition'
 
 /**
  * The inspection certificate as a customer receives it, whichever way it
@@ -246,7 +247,7 @@ export function certificateDownload(certificate: {
   return new Response(certificate.body, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${certificate.fileName}"`,
+      'Content-Disposition': contentDisposition('attachment', certificate.fileName),
       'X-Robots-Tag': 'noindex, nofollow',
     },
   })

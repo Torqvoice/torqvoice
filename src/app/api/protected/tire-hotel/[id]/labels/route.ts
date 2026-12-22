@@ -14,6 +14,7 @@ import {
 } from '@/features/tire-hotel/Lib/labels'
 import { labelWords } from '@/features/tire-hotel/Lib/serverMessages'
 import { TireLabelPDF } from '@/features/tire-hotel/Components/TireLabelPDF'
+import { contentDisposition } from '@/lib/content-disposition'
 
 /**
  * Printable stickers for one stored set.
@@ -110,7 +111,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `inline; filename="${fileName}"`,
+          'Content-Disposition': contentDisposition('inline', fileName),
           'Cache-Control': 'no-store',
         },
       }

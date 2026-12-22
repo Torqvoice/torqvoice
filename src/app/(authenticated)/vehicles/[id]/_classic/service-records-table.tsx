@@ -51,6 +51,7 @@ import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useServiceType } from '@/components/service-type-context'
 import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
+import { fileNameFromDisposition } from '@/lib/content-disposition'
 
 const warrantyBadgeStyles: Record<WarrantyStatus, string> = {
   active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
@@ -188,8 +189,7 @@ export function ServiceRecordsTable({
       const a = document.createElement('a')
       a.href = url
       a.download =
-        res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ||
-        'service-history.pdf'
+        fileNameFromDisposition(res.headers.get('Content-Disposition')) || 'service-history.pdf'
       document.body.appendChild(a)
       a.click()
       a.remove()

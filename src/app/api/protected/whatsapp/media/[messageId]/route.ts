@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { getWhatsappConfig } from '@/lib/whatsapp'
+import { contentDisposition } from '@/lib/content-disposition'
 
 /**
  * Streams a photo or document a customer sent over WhatsApp.
@@ -43,7 +44,7 @@ export async function GET(
         'Content-Type': media.contentType,
         'Cache-Control': 'private, max-age=3600',
         ...(message.mediaFilename
-          ? { 'Content-Disposition': `inline; filename="${message.mediaFilename}"` }
+          ? { 'Content-Disposition': contentDisposition('inline', message.mediaFilename) }
           : {}),
       },
     })

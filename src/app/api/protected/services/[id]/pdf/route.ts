@@ -9,6 +9,7 @@ import { markInvoiceIssued } from '@/features/onboarding/Lib/markInvoiceIssued'
 import { assembleInvoicePrint, invoiceNumberOf } from '@/features/invoices/Lib/assembleInvoicePrint'
 import { renderInvoicePdf } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
 import { isPrintableImage } from '@/features/invoices/Lib/printableImage'
+import { contentDisposition } from '@/lib/content-disposition'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -129,7 +130,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new NextResponse(finalBuffer, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${invoiceNum}.pdf"`,
+        'Content-Disposition': contentDisposition('attachment', `${invoiceNum}.pdf`),
       },
     })
   } catch (error) {

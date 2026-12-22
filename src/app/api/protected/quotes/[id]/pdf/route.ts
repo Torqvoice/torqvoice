@@ -2,6 +2,7 @@ import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { NextResponse } from 'next/server'
 import { buildQuotePdfBuffer } from '@/features/quotes/Pdf/buildQuotePdfBuffer'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { contentDisposition } from '@/lib/content-disposition'
 
 /**
  * The workshop's own copy of a quote, and the preview dialog behind it.
@@ -28,7 +29,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new NextResponse(pdf.buffer as unknown as BodyInit, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${pdf.filename}"`,
+        'Content-Disposition': contentDisposition('attachment', pdf.filename),
       },
     })
   } catch (error) {

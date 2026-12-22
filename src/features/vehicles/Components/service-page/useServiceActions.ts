@@ -27,6 +27,7 @@ import { revealRequiredMeters } from '@/features/meters/Lib/requiredMetersReveal
 import type { ServiceDetail } from '../service-detail/types'
 import type { WorkOrderFieldValues } from '@/features/vehicles/Lib/workOrderFields'
 import type { useServiceFormState } from './useServiceFormState'
+import { fileNameFromDisposition } from '@/lib/content-disposition'
 
 type FormState = ReturnType<typeof useServiceFormState>
 
@@ -410,7 +411,7 @@ export function useServiceActions({
       const a = document.createElement('a')
       a.href = url
       a.download =
-        res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ||
+        fileNameFromDisposition(res.headers.get('Content-Disposition')) ||
         `invoice-${record.invoiceNumber || record.id}.pdf`
       a.click()
       URL.revokeObjectURL(url)
