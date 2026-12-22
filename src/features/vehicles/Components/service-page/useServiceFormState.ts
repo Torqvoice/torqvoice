@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react'
-import { roundMoney } from '@/lib/money'
+import { balanceAfterPayments, roundMoney } from '@/lib/money'
 import { calculateTotals, discountAmountFor, storedTaxableSubtotal } from '@/lib/tax'
 import {
   TAX_APPLIES_TO_ALL,
@@ -696,9 +696,9 @@ export function useServiceFormState({
 
   const [localManuallyPaid, setLocalManuallyPaid] = useState(record.manuallyPaid)
   const displayTotal = totalAmount > 0 ? totalAmount : record.cost
-  const paidFromPayments = record.payments?.reduce((sum, p) => sum + p.amount, 0) || 0
+  const paidFromPayments = roundMoney(record.payments?.reduce((sum, p) => sum + p.amount, 0) || 0)
   const totalPaid = localManuallyPaid ? displayTotal : paidFromPayments
-  const balanceDue = displayTotal - totalPaid
+  const balanceDue = localManuallyPaid ? 0 : balanceAfterPayments(displayTotal, paidFromPayments)
   const paymentStatus = localManuallyPaid
     ? 'paid'
     : totalPaid === 0

@@ -15,6 +15,7 @@ import {
   FileCheck2,
 } from 'lucide-react'
 import { formatCurrency, formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
+import { balanceAfterPayments } from '@/lib/money'
 import { taxableSubtotalOf } from '@/lib/taxable-lines'
 import { calculateTotals, netLineTotal, discountAmountFor } from '@/lib/tax'
 import { useLocale, useTranslations } from 'next-intl'
@@ -256,7 +257,7 @@ export function InvoiceView({
   const serviceDate = fmtDate(effectiveInvoiceDate, df, tz)
   const paidFromPayments = record.payments.reduce((sum, p) => sum + p.amount, 0)
   const totalPaid = record.manuallyPaid ? displayTotal : paidFromPayments
-  const balanceDue = displayTotal - totalPaid
+  const balanceDue = balanceAfterPayments(displayTotal, totalPaid)
   const shopName = workshop.name || record.shopName || 'Torqvoice'
 
   // Layout config overrides for header field visibility & ordering

@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { listOrgEntries } from '@/features/time-tracking/Lib/timeEntries'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal, netLineTotal } from '@/lib/tax'
 import { computeRevenue, computeTax } from '../Lib/financialReports'
 import { workDateIn, workDateOf } from '../Lib/reportDates'
@@ -736,7 +737,7 @@ export async function getPastDueInvoicesReport() {
       for (const r of records) {
         const total = r.totalAmount > 0 ? r.totalAmount : r.cost
         const paid = r.manuallyPaid ? total : r.payments.reduce((s, p) => s + p.amount, 0)
-        const amountDue = total - paid
+        const amountDue = balanceAfterPayments(total, paid)
 
         if (amountDue <= 0) continue
 

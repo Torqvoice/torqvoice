@@ -20,6 +20,8 @@
  * deliberate unlock by an owner or admin, which is recorded on the row.
  */
 
+import { balanceAfterPayments, roundMoney } from '@/lib/money'
+
 /** When an invoice stops being editable. */
 export type InvoiceLockTrigger = 'sent' | 'paid'
 
@@ -135,13 +137,13 @@ export function invoicePaymentStatus(invoice: {
 }): PaymentStatus {
   const total = invoice.totalAmount > 0 ? invoice.totalAmount : invoice.cost
   if (invoice.manuallyPaid) return 'paid'
-  const paid = (invoice.payments ?? []).reduce((sum, p) => sum + p.amount, 0)
+  const paid = roundMoney((invoice.payments ?? []).reduce((sum, p) => sum + p.amount, 0))
   if (paid <= 0) return 'unpaid'
   // A payment against a zero-total document is a deposit on work not yet
   // priced, not a settled bill: without the total > 0 guard a prepayment on an
   // un-itemised draft would lock it before any lines exist. This also matches
   // how the billing list decides "paid", so the badge and the lock agree.
-  return total > 0 && paid >= total ? 'paid' : 'partial'
+  return total > 0 && balanceAfterPayments(total, paid) <= 0 ? 'paid' : 'partial'
 }
 
 /**

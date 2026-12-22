@@ -1,5 +1,8 @@
 import { db } from '@/lib/db'
 import { Prisma } from '@/generated/prisma/client'
+import { balanceAfterPaymentsSql, paymentsSumSql } from '@/features/billing/Lib/billingList.server'
+
+const balanceSql = balanceAfterPaymentsSql(Prisma.sql`sub.charged`, Prisma.sql`sub.paid`)
 
 export interface BillingSummary {
   totalRevenue: number
@@ -37,8 +40,8 @@ export async function getBillingSummary(
       COALESCE(SUM(sub.charged) FILTER (WHERE NOT sub.cancelled), 0) AS total_revenue,
       COALESCE(SUM(sub.paid), 0) AS total_paid,
       COALESCE(SUM(sub.paid) FILTER (WHERE NOT sub.cancelled), 0) AS live_paid,
-      COUNT(*) FILTER (WHERE NOT sub.cancelled AND (sub."manuallyPaid" = true OR (sub.paid >= sub.charged AND sub.charged > 0))) AS paid_count,
-      COUNT(*) FILTER (WHERE NOT sub.cancelled AND sub."manuallyPaid" = false AND sub.paid > 0 AND sub.paid < sub.charged) AS partial_count,
+      COUNT(*) FILTER (WHERE NOT sub.cancelled AND (sub."manuallyPaid" = true OR (${balanceSql} <= 0 AND sub.charged > 0))) AS paid_count,
+      COUNT(*) FILTER (WHERE NOT sub.cancelled AND sub."manuallyPaid" = false AND sub.paid > 0 AND ${balanceSql} > 0) AS partial_count,
       COUNT(*) FILTER (WHERE NOT sub.cancelled AND sub."manuallyPaid" = false AND sub.paid = 0) AS unpaid_count
     FROM (
       SELECT
@@ -57,7 +60,7 @@ export async function getBillingSummary(
             + COALESCE((SELECT SUM(p.amount) FROM "public"."payments" p WHERE p."serviceRecordId" = sr.id AND p.amount < 0), 0)
           WHEN sr."manuallyPaid" = true
             THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-          ELSE COALESCE((SELECT SUM(p.amount) FROM "public"."payments" p WHERE p."serviceRecordId" = sr.id), 0)
+          ELSE ${paymentsSumSql}
         END AS paid
       FROM "public"."service_records" sr
       WHERE sr."organizationId" = ${organizationId}

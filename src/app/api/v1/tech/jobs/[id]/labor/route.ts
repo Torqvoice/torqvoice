@@ -108,7 +108,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
         await tx.serviceRecord.update({
           where: { id: job.id },
-          data: { subtotal, taxAmount, totalAmount, taxComponents, taxableSubtotal },
+          data: {
+            subtotal,
+            discountAmount,
+            taxAmount,
+            totalAmount,
+            taxComponents,
+            taxableSubtotal,
+          },
         })
 
         return created

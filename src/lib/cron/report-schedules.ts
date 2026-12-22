@@ -8,6 +8,7 @@ import React from 'react'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal } from '@/lib/tax'
 import { computeRevenue, computeTax } from '@/features/reports/Lib/financialReports'
 import { workDateIn, workDateOf } from '@/features/reports/Lib/reportDates'
@@ -483,7 +484,7 @@ async function fetchPastDue(orgId: string, timeZone: string) {
   for (const r of records) {
     const total = r.totalAmount > 0 ? r.totalAmount : r.cost
     const paid = r.manuallyPaid ? total : r.payments.reduce((s, p) => s + p.amount, 0)
-    const amountDue = total - paid
+    const amountDue = balanceAfterPayments(total, paid)
     if (amountDue <= 0) continue
     const dueDate = r.invoiceDueDate!
     const days = Math.floor((now.getTime() - dueDate.getTime()) / 86400000)

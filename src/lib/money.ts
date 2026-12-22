@@ -44,3 +44,14 @@ const PRINTED = new Intl.NumberFormat('en-US', {
 export function roundAsPrinted(amount: number): number {
   return Number(PRINTED.format(amount))
 }
+
+/**
+ * What is left of a bill once `paid` has come in, to the cent: below zero when
+ * more came in than was owed. A payment is a decimal amount held in binary, so
+ * instalments of 90.09 and 210.20 add up to 300.28999999999996 and never quite
+ * reach a total of 300.29. Whether a bill is settled is asked of this figure,
+ * never of the raw sum. `balanceAfterPaymentsSql` is the same for a query.
+ */
+export function balanceAfterPayments(total: number, paid: number): number {
+  return roundMoney(roundAsPrinted(total) - roundMoney(paid))
+}

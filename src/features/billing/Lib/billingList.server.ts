@@ -1,5 +1,5 @@
 import { Prisma } from '@/generated/prisma/client'
-import { roundMoney } from '@/lib/money'
+import { balanceAfterPayments, roundMoney } from '@/lib/money'
 import { effectiveDateSql } from '@/lib/date-sort'
 import type { Cursor, KeyValue } from '@/lib/keyset'
 import { addZonedDays, startOfZonedDay } from '@/lib/timezone'
@@ -70,12 +70,48 @@ function part(expr: Prisma.Sql, dir: Direction, kind: Kind, nulls?: 'first' | 'l
 }
 
 /**
+ * What is left of a total once the payments are counted, as
+ * `balanceAfterPayments` reads it: each to the cent, then the one less the
+ * other. The columns are binary numbers, so a raw
+ * `paid >= total` misses instalments that cover the total to the cent.
+ */
+export function balanceAfterPaymentsSql(total: Prisma.Sql, paid: Prisma.Sql): Prisma.Sql {
+  return Prisma.sql`(ROUND(CAST(${total} AS numeric), 2) - ROUND(CAST(${paid} AS numeric), 2))`
+}
+
+/** The payments recorded on a job of the `sr` table, added up to the cent. */
+export const paymentsSumSql = Prisma.sql`COALESCE((SELECT ROUND(CAST(SUM(p.amount) AS numeric), 2) FROM "public"."payments" p WHERE p."serviceRecordId" = sr.id), 0)`
+
+const balanceLeftSql = balanceAfterPaymentsSql(
+  Prisma.sql`sub.effective_total`,
+  Prisma.sql`sub.paid_amount`
+)
+
+/** Whether an invoice of the `sub` query is paid in full, by hand or by its payments. */
+const paidInFullSql = Prisma.sql`(sub.manually_paid = true OR (${balanceLeftSql} <= 0 AND sub.effective_total > 0))`
+
+/**
+ * The payment status filter over the `sub` query. A cancelled invoice is in
+ * none of them, and neither is a deposit on work not yet priced.
+ */
+export function billingStatusFilterSql(status?: string): Prisma.Sql {
+  if (status === 'paid') return Prisma.sql`AND job_status <> 'cancelled' AND ${paidInFullSql}`
+  if (status === 'partial') {
+    return Prisma.sql`AND job_status <> 'cancelled' AND manually_paid = false AND paid_amount > 0 AND ${balanceLeftSql} > 0`
+  }
+  if (status === 'unpaid') {
+    return Prisma.sql`AND job_status <> 'cancelled' AND manually_paid = false AND paid_amount = 0`
+  }
+  return Prisma.empty
+}
+
+/**
  * The payment status as SQL over the `sub` query, the same reading as
  * billingRowFromSql: cancelled whatever was paid, then paid, partial, unpaid.
  */
 export const billingStatusSql = Prisma.sql`(CASE
   WHEN sub.job_status = 'cancelled' THEN 'cancelled'
-  WHEN sub.manually_paid = true OR (sub.paid_amount >= sub.effective_total AND sub.effective_total > 0) THEN 'paid'
+  WHEN ${paidInFullSql} THEN 'paid'
   WHEN sub.paid_amount > 0 THEN 'partial'
   ELSE 'unpaid' END)`
 
@@ -330,16 +366,7 @@ export function billingListConditions(params: BillingListFilters, timeZone = 'UT
       )`
     : Prisma.empty
 
-  let status: Prisma.Sql
-  if (params.status === 'paid') {
-    status = Prisma.sql`AND job_status <> 'cancelled' AND (manually_paid = true OR (paid_amount >= effective_total AND effective_total > 0))`
-  } else if (params.status === 'partial') {
-    status = Prisma.sql`AND job_status <> 'cancelled' AND manually_paid = false AND paid_amount > 0 AND paid_amount < effective_total`
-  } else if (params.status === 'unpaid') {
-    status = Prisma.sql`AND job_status <> 'cancelled' AND manually_paid = false AND paid_amount = 0`
-  } else {
-    status = Prisma.empty
-  }
+  const status = billingStatusFilterSql(params.status)
 
   // Finished work only, for a workshop that bills a job once it is done.
   const completed = params.completedOnly ? Prisma.sql`AND sr.status = 'completed'` : Prisma.empty
@@ -380,7 +407,7 @@ export function billingBaseSql(
       CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
       CASE WHEN sr."manuallyPaid" = true
         THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-        ELSE COALESCE((SELECT SUM(p.amount) FROM "public"."payments" p WHERE p."serviceRecordId" = sr.id), 0)
+        ELSE ${paymentsSumSql}
       END AS paid_amount,
       v.id AS vehicle_id,
       v.make AS vehicle_make,
@@ -461,7 +488,8 @@ export function billingRowFromSql(r: {
   const paymentStatus =
     r.job_status === 'cancelled'
       ? 'cancelled'
-      : manuallyPaid || (paidAmount >= effectiveTotal && effectiveTotal > 0)
+      : manuallyPaid ||
+          (effectiveTotal > 0 && balanceAfterPayments(effectiveTotal, paidAmount) <= 0)
         ? 'paid'
         : paidAmount > 0
           ? 'partial'

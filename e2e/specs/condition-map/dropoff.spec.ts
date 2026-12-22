@@ -277,6 +277,10 @@ test.describe('the photos on a mark, on disk', () => {
 
     await editor.getByRole('button', { name: 'Remove photo 1' }).click()
     await expect(editor.getByRole('img', { name: /^Photos of mark 1/ })).toHaveCount(1)
+    // The photo goes from the screen before the save has come back.
+    await expect
+      .poll(async () => (await conditionMarksOf(job.vehicleId))[0].imageUrls)
+      .toHaveLength(1)
     const [row] = await conditionMarksOf(job.vehicleId)
     const removed = urls.filter((url) => !row.imageUrls.includes(url))
     expect(removed).toHaveLength(1)
@@ -291,7 +295,7 @@ test.describe('the photos on a mark, on disk', () => {
 
     await editor.getByRole('button', { name: 'Remove mark' }).click()
     await expect(editor).toBeHidden()
-    expect(await conditionMarksOf(job.vehicleId)).toHaveLength(0)
+    await expect.poll(() => conditionMarksOf(job.vehicleId)).toHaveLength(0)
     for (const url of urls) {
       await expect.poll(() => existsSync(diskPath(url)), `${url} left the disk`).toBe(false)
     }

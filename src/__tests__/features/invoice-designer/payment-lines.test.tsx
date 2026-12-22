@@ -136,6 +136,20 @@ describe('payments on the invoice a customer reads', () => {
     expect(texts).toContain('VOLLSTÄNDIG BEZAHLT')
   })
 
+  it('says paid in full on an invoice marked as paid with no payment recorded', async () => {
+    const texts = totalsText(await loadPrintLabels('en', {}), { totalPaid: 500, payments: [] })
+    expect(texts).toContain('PAID IN FULL')
+    // No money was recorded, so none is listed.
+    expect(texts).not.toContain('Payments Received')
+    expect(texts).not.toContain('Amount Due')
+  })
+
+  it('adds nothing under the total while nothing is paid', async () => {
+    const texts = totalsText(await loadPrintLabels('en', {}), { totalPaid: 0, payments: [] })
+    expect(texts).not.toContain('PAID IN FULL')
+    expect(texts).not.toContain('Amount Due')
+  })
+
   it('shows the same on the shared page', async () => {
     const spec = buildInvoicePrintSpec({
       data: invoice,
