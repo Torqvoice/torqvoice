@@ -70,7 +70,8 @@ export type AuditEvent = {
   userAgent?: string | null
 }
 
-export async function logAudit(ctx: { userId: string; organizationId: string }, event: AuditEvent) {
+/** An event's English sentence and its data, as the row and the subscribers get them. */
+function eventContent(event: AuditEvent) {
   const message = event.details ? renderEnglish(event.details) : (event.message ?? null)
   // Carried in metadata rather than its own column, so no existing row has to
   // be migrated and an older deployment reading the same database still finds
@@ -78,6 +79,11 @@ export async function logAudit(ctx: { userId: string; organizationId: string }, 
   const metadata = event.details
     ? { ...(event.metadata ?? {}), details: event.details }
     : event.metadata
+  return { message, metadata }
+}
+
+export async function logAudit(ctx: { userId: string; organizationId: string }, event: AuditEvent) {
+  const { message, metadata } = eventContent(event)
 
   try {
     await db.auditLog.create({
@@ -98,10 +104,25 @@ export async function logAudit(ctx: { userId: string; organizationId: string }, 
     console.error('[audit] failed to write log:', err)
   }
 
-  // Fan out to webhooks. Lazy-imported to avoid pulling Prisma webhook code
-  // into modules that only need audit logging (and to break a potential
-  // circular import if webhooks ever logs audits of its own).
-  if (ctx.organizationId && event.action) {
+  void publishEvent(ctx, event)
+}
+
+/**
+ * Tells the workshop's outgoing webhooks and connected integrations about an
+ * event. logAudit does this for everything it logs; what a customer does (pays
+ * online, answers a quote) has no signed-in person to log and calls it on its
+ * own, so a subscriber gets the same event whoever caused it. Never throws.
+ */
+export async function publishEvent(
+  ctx: { userId: string | null; organizationId: string },
+  event: AuditEvent
+): Promise<void> {
+  if (!ctx.organizationId || !event.action) return
+  const { message, metadata } = eventContent(event)
+  // Lazy-imported to avoid pulling Prisma webhook code into modules that only
+  // need audit logging (and to break a potential circular import if webhooks
+  // ever logs audits of its own).
+  await Promise.all([
     import('@/features/webhooks/Lib/dispatcher')
       .then(({ dispatchWebhookEvent }) =>
         dispatchWebhookEvent({
@@ -116,7 +137,7 @@ export async function logAudit(ctx: { userId: string; organizationId: string }, 
       )
       .catch((err) => {
         console.error('[webhooks] dispatch failed:', err)
-      })
+      }),
     // Connected integrations hear the same events; each queues its own job.
     import('@/features/integrations/Lib/events')
       .then(({ notifyIntegrations }) =>
@@ -129,6 +150,6 @@ export async function logAudit(ctx: { userId: string; organizationId: string }, 
       )
       .catch((err) => {
         console.error('[integrations] event dispatch failed:', err)
-      })
-  }
+      }),
+  ])
 }

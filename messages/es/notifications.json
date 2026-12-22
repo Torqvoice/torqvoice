@@ -11,5 +11,10 @@
     "delete": "Eliminar",
     "cancel": "Cancelar"
   },
-  "openNotifications": "Abrir notificaciones"
+  "openNotifications": "Abrir notificaciones",
+  "invoicePayment": {
+    "title": "Pago de factura recibido",
+    "message": "{customer} ha pagado {amount} de la factura {ref}",
+    "unnamedCustomer": "Un cliente"
+  }
 }

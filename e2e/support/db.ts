@@ -615,6 +615,19 @@ export async function vendorPaymentRows(
   })
 }
 
+/** What the bell says about payments on one invoice, oldest first. */
+export async function paymentNotifications(serviceRecordId: string): Promise<string[]> {
+  return withDb(async (db) => {
+    const result = await db.query<{ message: string }>(
+      `select message from notifications
+        where type = 'invoice_payment' and "entityId" = $1
+        order by "createdAt", id`,
+      [serviceRecordId]
+    )
+    return result.rows.map((row) => row.message)
+  })
+}
+
 /** Removes the rows a spec wrote for one vendor payment. */
 export async function deleteVendorPaymentRows(externalId: string): Promise<void> {
   await withDb((db) => db.query(`delete from payments where "externalId" = $1`, [externalId]))

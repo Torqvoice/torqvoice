@@ -11,5 +11,10 @@
     "delete": "Удалить",
     "cancel": "Отмена"
   },
-  "openNotifications": "Открыть уведомления"
+  "openNotifications": "Открыть уведомления",
+  "invoicePayment": {
+    "title": "Получена оплата счёта",
+    "message": "{customer}: оплата {amount} по счёту {ref}",
+    "unnamedCustomer": "Клиент"
+  }
 }

@@ -11,5 +11,10 @@
     "delete": "Изтрий",
     "cancel": "Отказ"
   },
-  "openNotifications": "Отвори известията"
+  "openNotifications": "Отвори известията",
+  "invoicePayment": {
+    "title": "Получено плащане по фактура",
+    "message": "{customer} плати {amount} по фактура {ref}",
+    "unnamedCustomer": "Клиент"
+  }
 }

@@ -17,9 +17,10 @@ export interface OrganizationTranslator {
 
 export async function organizationTranslator(
   organizationId: string,
-  namespace: string
+  namespace: string,
+  language?: Locale
 ): Promise<OrganizationTranslator> {
-  const locale = await resolveDocumentLocale(organizationId)
+  const locale = language ?? (await resolveDocumentLocale(organizationId))
   const messages = (await import(`../../messages/${locale}/${namespace}.json`)).default
   const t = createTranslator({
     locale,

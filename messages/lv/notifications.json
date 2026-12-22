@@ -11,5 +11,10 @@
     "delete": "Dzēst",
     "cancel": "Atcelt"
   },
-  "openNotifications": "Atvērt paziņojumus"
+  "openNotifications": "Atvērt paziņojumus",
+  "invoicePayment": {
+    "title": "Saņemts rēķina maksājums",
+    "message": "{customer} samaksāja {amount} par rēķinu {ref}",
+    "unnamedCustomer": "Klients"
+  }
 }

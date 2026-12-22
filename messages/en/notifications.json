@@ -11,5 +11,10 @@
     "delete": "Delete",
     "cancel": "Cancel"
   },
-  "openNotifications": "Open notifications"
+  "openNotifications": "Open notifications",
+  "invoicePayment": {
+    "title": "Invoice Payment Received",
+    "message": "{customer} paid {amount} for invoice {ref}",
+    "unnamedCustomer": "A customer"
+  }
 }

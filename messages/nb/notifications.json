@@ -11,5 +11,10 @@
     "delete": "Slett",
     "cancel": "Avbryt"
   },
-  "openNotifications": "Åpne varsler"
+  "openNotifications": "Åpne varsler",
+  "invoicePayment": {
+    "title": "Fakturabetaling mottatt",
+    "message": "{customer} betalte {amount} for faktura {ref}",
+    "unnamedCustomer": "En kunde"
+  }
 }

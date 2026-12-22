@@ -11,5 +11,10 @@
     "delete": "Usuń",
     "cancel": "Anuluj"
   },
-  "openNotifications": "Otwórz powiadomienia"
+  "openNotifications": "Otwórz powiadomienia",
+  "invoicePayment": {
+    "title": "Otrzymano płatność za fakturę",
+    "message": "{customer}: wpłata {amount} za fakturę {ref}",
+    "unnamedCustomer": "Klient"
+  }
 }
