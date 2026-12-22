@@ -100,8 +100,9 @@ export async function sendTelegramMessage(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: options.chatId,
+      // No parse_mode: this is what somebody typed, and as markup a bare "<"
+      // in it gets the whole message refused.
       text: options.text,
-      parse_mode: 'HTML',
     }),
   })
 
