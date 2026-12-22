@@ -16,7 +16,7 @@ import {
   taxFieldsForNewDocument,
   WORKSHOP_TAX_SETTING_KEYS,
 } from '@/features/settings/Lib/workshopTax'
-import { billRecurringInvoice } from '@/lib/cron/recurring-invoices'
+import { billRecurringInvoice, nextRunDateOnResume } from '@/lib/cron/recurring-invoices'
 import { endOfWorkshopDay, toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 
@@ -258,7 +258,17 @@ export async function toggleRecurringInvoice(id: string) {
 
       const updated = await db.recurringInvoice.update({
         where: { id },
-        data: { isActive: !existing.isActive },
+        data: existing.isActive
+          ? { isActive: false }
+          : {
+              isActive: true,
+              nextRunDate: nextRunDateOnResume(
+                existing.nextRunDate,
+                existing.frequency,
+                await workshopTimeZone(organizationId),
+                new Date()
+              ),
+            },
       })
 
       revalidatePath('/billing/recurring')

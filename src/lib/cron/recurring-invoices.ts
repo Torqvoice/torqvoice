@@ -6,6 +6,7 @@ import { documentTotals } from '@/features/settings/Lib/workshopTax'
 import { loadTaxApplies } from '@/features/settings/Lib/loadTaxApplies'
 import { laborTaxable, recurringTaxableSubtotal, type TaxApplies } from '@/lib/taxable-lines'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
+import { startOfZonedDay } from '@/lib/timezone'
 import { shiftWorkshopTime } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { isRestoring } from '@/lib/backup/freeze'
@@ -16,22 +17,54 @@ const log = createLogger('cron')
 
 export { recurringTaxableSubtotal }
 
-/** One period on from `current`, at the same time on the workshop's clock. */
-export function calculateNextRunDate(current: Date, frequency: string, timeZone: string): Date {
+/**
+ * One period on from `current`, or several, at the same time on the workshop's
+ * clock. Several are counted from `current` itself, so the 31st is still the
+ * 31st after a February. Shared with the manual "run now" action so both paths
+ * agree.
+ */
+export function calculateNextRunDate(
+  current: Date,
+  frequency: string,
+  timeZone: string,
+  periods = 1
+): Date {
   switch (frequency) {
     case 'weekly':
-      return shiftWorkshopTime(current, { days: 7 }, timeZone)
+      return shiftWorkshopTime(current, { days: 7 * periods }, timeZone)
     case 'biweekly':
-      return shiftWorkshopTime(current, { days: 14 }, timeZone)
+      return shiftWorkshopTime(current, { days: 14 * periods }, timeZone)
     case 'monthly':
-      return shiftWorkshopTime(current, { months: 1 }, timeZone)
+      return shiftWorkshopTime(current, { months: periods }, timeZone)
     case 'quarterly':
-      return shiftWorkshopTime(current, { months: 3 }, timeZone)
+      return shiftWorkshopTime(current, { months: 3 * periods }, timeZone)
     case 'yearly':
-      return shiftWorkshopTime(current, { years: 1 }, timeZone)
+      return shiftWorkshopTime(current, { years: periods }, timeZone)
     default:
       return current
   }
+}
+
+/**
+ * When a paused template bills next once it is switched on again: the first of
+ * its periods that is not before today in the workshop. The ones that passed
+ * while it was paused are not billed; one due today still is.
+ */
+export function nextRunDateOnResume(
+  nextRunDate: Date,
+  frequency: string,
+  timeZone: string,
+  now: Date
+): Date {
+  const today = startOfZonedDay(now, timeZone)
+  let next = nextRunDate
+  for (let periods = 1; next < today; periods++) {
+    const later = calculateNextRunDate(nextRunDate, frequency, timeZone, periods)
+    // A frequency nobody knows has no next period to find.
+    if (later <= next) break
+    next = later
+  }
+  return next
 }
 
 /** What a template needs loaded for `billRecurringInvoice`. */
@@ -44,7 +77,7 @@ export type RecurringTemplate = Prisma.RecurringInvoiceGetPayload<{
  * template on to its next period. For the hourly run and for "Process now".
  *
  * Null when there was nothing left to bill: another run got to this period
- * first, or the template was paused meanwhile.
+ * first, the template was paused meanwhile, or its end date has passed.
  */
 export async function billRecurringInvoice(
   ri: RecurringTemplate,
@@ -78,6 +111,11 @@ export async function billRecurringInvoice(
     // this one waits here, then finds nothing left to claim. In the job's own
     // transaction, so a job that cannot be written leaves the period due.
     const period = { id: ri.id, nextRunDate: ri.nextRunDate, isActive: true }
+    // Switched on again after its last period, a template has nothing to bill.
+    if (ri.endDate && ri.nextRunDate > ri.endDate) {
+      await tx.recurringInvoice.updateMany({ where: period, data: { isActive: false } })
+      return null
+    }
     const nextRunDate = calculateNextRunDate(ri.nextRunDate, ri.frequency, timeZone)
     const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate
     const claimed = await tx.recurringInvoice.updateMany({
