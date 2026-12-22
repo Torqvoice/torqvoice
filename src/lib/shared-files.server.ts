@@ -122,11 +122,12 @@ async function documentShows(document: SharedFileDocument, urls: string[]): Prom
       return row !== null
     }
     case 'quote': {
-      // A quote: its photos and documents.
+      // A quote: its photos and documents the workshop left switched on.
       const row = await db.quoteAttachment.findFirst({
         where: {
           quoteId: document.id,
           category: { in: SHOWN_QUOTE_CATEGORIES },
+          includeInInvoice: true,
           fileUrl: { in: urls },
         },
         select: { id: true },

@@ -555,6 +555,28 @@ describe('the shared quote', () => {
       },
     ])
   })
+
+  it('leaves out a photo and a document the workshop switched off', async () => {
+    const off = (over: Row) =>
+      row(Prisma.QuoteAttachmentScalarFieldEnum, {
+        fileUrl: '/api/protected/files/org1/quotes/off.jpg',
+        includeInInvoice: false,
+        ...over,
+      })
+    const shared = quote()
+    const files = shared.attachments as Row[]
+    files.push(
+      off({ id: 'qatt2', fileName: 'damage-note.jpg', category: 'image' }),
+      off({ id: 'qatt3', fileName: 'supplier-price.pdf', category: 'document' })
+    )
+    table('quote', shared)
+    const { default: Page } = await import('@/app/(public)/share/quote/[orgId]/[token]/page')
+    const props = propsOf<{ imageAttachments: Row[]; documentAttachments: Row[] }>(
+      await Page({ params })
+    )
+    expect(props.imageAttachments.map((file) => file.id)).toEqual(['qatt1'])
+    expect(props.documentAttachments).toEqual([])
+  })
 })
 
 describe('the shared inspection', () => {

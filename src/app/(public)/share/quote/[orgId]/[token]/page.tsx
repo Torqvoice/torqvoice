@@ -94,6 +94,7 @@ export default async function PublicQuotePage({
           fileType: true,
           category: true,
           description: true,
+          includeInInvoice: true,
         },
       },
     },
@@ -212,10 +213,11 @@ export default async function PublicQuotePage({
   const rawLogoUrl = documentLogoPath(settingsMap, 'quote')
   const logoUrl = rawLogoUrl ? toPublicUrl(rawLogoUrl) : ''
 
-  // Attachments, named field by field.
+  // Attachments, named field by field, without the ones the workshop switched
+  // off, as on an invoice.
   const attachmentsOf = (category: string) =>
     quote.attachments
-      .filter((file) => file.category === category)
+      .filter((file) => file.category === category && file.includeInInvoice !== false)
       .map((file) => publicAttachment(file, toPublicUrl))
   const imageAttachments = attachmentsOf('image')
   const documentAttachments = attachmentsOf('document')
