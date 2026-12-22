@@ -173,6 +173,7 @@ export function ScheduledMessageList({
               const Icon = CHANNEL_ICONS[message.channel as MessageChannel] ?? Send
               const isBusy = busyId === message.id
               const isOpen = message.status === 'scheduled'
+              const canSend = isOpen || message.status === 'failed'
               return (
                 <li key={message.id} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/40">
                   <div
@@ -249,27 +250,29 @@ export function ScheduledMessageList({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       {isOpen && (
-                        <>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setEditing(message)
-                              setShowDialog(true)
-                            }}
-                          >
-                            <Pencil className="mr-2 h-4 w-4" />
-                            {tc('edit')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleSendNow(message)}>
-                            <Send className="mr-2 h-4 w-4" />
-                            {t('sendNow')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleCancel(message)}>
-                            <XCircle className="mr-2 h-4 w-4" />
-                            {t('cancel')}
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                        </>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setEditing(message)
+                            setShowDialog(true)
+                          }}
+                        >
+                          <Pencil className="mr-2 h-4 w-4" />
+                          {tc('edit')}
+                        </DropdownMenuItem>
                       )}
+                      {canSend && (
+                        <DropdownMenuItem onClick={() => handleSendNow(message)}>
+                          <Send className="mr-2 h-4 w-4" />
+                          {t('sendNow')}
+                        </DropdownMenuItem>
+                      )}
+                      {isOpen && (
+                        <DropdownMenuItem onClick={() => handleCancel(message)}>
+                          <XCircle className="mr-2 h-4 w-4" />
+                          {t('cancel')}
+                        </DropdownMenuItem>
+                      )}
+                      {canSend && <DropdownMenuSeparator />}
                       <DropdownMenuItem
                         className="text-destructive"
                         onClick={() => handleDelete(message)}

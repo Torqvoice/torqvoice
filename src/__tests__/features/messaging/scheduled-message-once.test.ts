@@ -23,6 +23,8 @@ type Row = {
 
 const store = vi.hoisted(() => ({ rows: new Map<string, unknown>() }))
 const rows = store.rows as Map<string, Row>
+/** Runs right after a change is written, where another request could come in. */
+const onUpdate = vi.hoisted(() => ({ current: undefined as (() => void) | undefined }))
 
 const same = (a: unknown, b: unknown) =>
   a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b
@@ -48,6 +50,7 @@ vi.mock('@/lib/db', () => ({
       updateMany: async (query: { where: Record<string, unknown>; data: object }) => {
         const found = matching(query.where)
         for (const row of found) Object.assign(row, query.data)
+        onUpdate.current?.()
         return { count: found.length }
       },
       update: async (query: { where: { id: string }; data: object }) =>
@@ -108,7 +111,10 @@ vi.mock('cron', () => ({
   },
 }))
 
-import { sendScheduledMessageNow } from '@/features/scheduled-messages/Actions/scheduledMessageActions'
+import {
+  getScheduledMessages,
+  sendScheduledMessageNow,
+} from '@/features/scheduled-messages/Actions/scheduledMessageActions'
 import { SEND_INTERRUPTED } from '@/features/scheduled-messages/Lib/claimScheduledMessage'
 import { messageCustomerAboutTireSet } from '@/features/tire-hotel/Actions/messageCustomerActions'
 import { processDueMessages, processScheduledMessages } from '@/lib/cron/scheduled-messages'
@@ -149,6 +155,7 @@ const started = (times: number) => vi.waitFor(() => expect(send).toHaveBeenCalle
 
 beforeEach(() => {
   rows.clear()
+  onUpdate.current = undefined
   send.mockReset().mockResolvedValue(undefined)
 })
 
@@ -272,6 +279,45 @@ describe('Send now', () => {
     expect(row('a')).toMatchObject({ status: 'sent', errorMessage: null })
   })
 
+  it('waits for a slow send to end, however long it takes', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    try {
+      queue('a', { sendAt: new Date('2027-01-01T10:00:00Z') })
+      const slow = hold()
+      const first = sendScheduledMessageNow('a')
+      await started(1)
+      await vi.advanceTimersByTimeAsync(12 * 60_000)
+      expect(await sendScheduledMessageNow('a')).toMatchObject({ error: 'alreadySending' })
+      slow.finish()
+      expect(await first).toMatchObject({ success: true })
+      expect(send).toHaveBeenCalledTimes(1)
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('that fails does not take the message from whoever sends it next', async () => {
+    queue('a', { sendAt: new Date('2027-01-01T10:00:00Z') })
+    send.mockRejectedValueOnce(new Error('No email address for this message'))
+    const retry = hold()
+    // As soon as the reason is on the message it is free to be tried again.
+    let second: Promise<unknown> | undefined
+    onUpdate.current = () => {
+      if (row('a').errorMessage === 'No email address for this message' && !second) {
+        second = sendScheduledMessageNow('a')
+      }
+    }
+    await sendScheduledMessageNow('a')
+    await started(2)
+    expect(row('a')).toMatchObject({ status: 'failed', errorMessage: SEND_INTERRUPTED })
+    await processDueMessages(new Date('2027-01-01T10:00:10Z'))
+    expect(send).toHaveBeenCalledTimes(2)
+    retry.finish()
+    await second
+    expect(row('a').status).toBe('sent')
+  })
+
   it('is not repeated by the scheduler', async () => {
     queue('a')
     const slow = hold()
@@ -311,4 +357,16 @@ it('a message sent from a tire set is not picked up by the scheduler as well', a
   await pressed
   expect(send).toHaveBeenCalledTimes(1)
   expect(row('made').status).toBe('sent')
+})
+
+it('is shown as on its way, not as failed, while it is being sent', async () => {
+  queue('a', { sendAt: new Date('2027-01-01T10:00:00Z') })
+  const slow = hold()
+  const pressed = sendScheduledMessageNow('a')
+  await started(1)
+  expect(await getScheduledMessages()).toMatchObject({
+    data: [{ status: 'scheduled', errorMessage: null }],
+  })
+  slow.finish()
+  await pressed
 })

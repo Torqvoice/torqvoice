@@ -1,3 +1,4 @@
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 
 /**
@@ -7,8 +8,11 @@ import { db } from '@/lib/db'
 export const SEND_INTERRUPTED =
   'The server stopped while this was being sent, so it may not have gone out'
 
-/** No send takes longer; past it, one still marked as going out was interrupted. */
-const LONGEST_SEND_MS = 5 * 60 * 1000
+/** How often a send says that it is still going, however slow the provider is. */
+const STILL_SENDING_MS = 60 * 1000
+
+/** Not heard from for this long, one marked as going out was interrupted. */
+const INTERRUPTED_AFTER_MS = 5 * 60 * 1000
 
 /** Whether somebody is sending the message at this moment. */
 export function isBeingSent(
@@ -18,8 +22,30 @@ export function isBeingSent(
   return (
     message.errorMessage === SEND_INTERRUPTED &&
     message.lastRunAt !== null &&
-    now.getTime() - message.lastRunAt.getTime() < LONGEST_SEND_MS
+    now.getTime() - message.lastRunAt.getTime() < INTERRUPTED_AFTER_MS
   )
+}
+
+/** The messages nobody is sending at this moment: the opposite of isBeingSent. */
+export function notBeingSentWhere(now: Date): Prisma.ScheduledMessageWhereInput {
+  return {
+    OR: [
+      { errorMessage: null },
+      { errorMessage: { not: SEND_INTERRUPTED } },
+      { lastRunAt: null },
+      { lastRunAt: { lte: new Date(now.getTime() - INTERRUPTED_AFTER_MS) } },
+    ],
+  }
+}
+
+/** A message as people read it: one that is going out has not failed. */
+export function asShown<
+  T extends { status: string; errorMessage: string | null; lastRunAt: Date | null },
+>(message: T, now: Date): T {
+  if (!isBeingSent(message, now)) return message
+  // A repeating one can be cancelled while it goes out, and stays cancelled.
+  const status = message.status === 'failed' ? 'scheduled' : message.status
+  return { ...message, status, errorMessage: null }
 }
 
 /**
@@ -54,4 +80,24 @@ export async function claimScheduledMessage(
     },
   })
   return count > 0
+}
+
+/**
+ * Sends a claimed message, and keeps the claim alive until that is over: a
+ * provider can take longer to answer than an interrupted send is given.
+ */
+export async function sendClaimed(id: string, send: () => Promise<unknown>): Promise<void> {
+  const stillSending = setInterval(() => {
+    db.scheduledMessage
+      .updateMany({
+        where: { id, errorMessage: SEND_INTERRUPTED },
+        data: { lastRunAt: new Date() },
+      })
+      .catch(() => undefined)
+  }, STILL_SENDING_MS)
+  try {
+    await send()
+  } finally {
+    clearInterval(stillSending)
+  }
 }

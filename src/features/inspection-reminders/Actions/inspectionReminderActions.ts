@@ -5,6 +5,7 @@ import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { z } from 'zod'
 import { appUrl } from '@/features/integrations/Lib/connections'
 import { getAvailableChannels } from '@/features/scheduled-messages/Lib/availableChannels'
+import { asShown, notBeingSentWhere } from '@/features/scheduled-messages/Lib/claimScheduledMessage'
 import { db } from '@/lib/db'
 import { demoGuard } from '@/lib/demo'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -265,10 +266,18 @@ export async function listInspectionReminderCampaigns() {
           recipientCount: true,
           status: true,
           sends: {
-            select: { bookedAt: true, scheduledMessage: { select: { status: true } } },
+            select: {
+              bookedAt: true,
+              scheduledMessage: { select: { status: true, errorMessage: true, lastRunAt: true } },
+            },
           },
         },
       })
+      const now = new Date()
+      const having = (r: (typeof rows)[number], status: string) =>
+        r.sends.filter(
+          (s) => s.scheduledMessage && asShown(s.scheduledMessage, now).status === status
+        ).length
       return rows.map((r) => ({
         id: r.id,
         createdAt: r.createdAt.toISOString(),
@@ -276,8 +285,8 @@ export async function listInspectionReminderCampaigns() {
         channel: r.channel,
         status: r.status,
         recipients: r.recipientCount,
-        sent: r.sends.filter((s) => s.scheduledMessage?.status === 'sent').length,
-        failed: r.sends.filter((s) => s.scheduledMessage?.status === 'failed').length,
+        sent: having(r, 'sent'),
+        failed: having(r, 'failed'),
         booked: r.sends.filter((s) => s.bookedAt).length,
       }))
     },
@@ -314,13 +323,20 @@ export async function getInspectionReminderCampaign(id: string) {
               },
               customer: { select: { id: true, name: true } },
               scheduledMessage: {
-                select: { id: true, status: true, sentAt: true, errorMessage: true },
+                select: {
+                  id: true,
+                  status: true,
+                  sentAt: true,
+                  errorMessage: true,
+                  lastRunAt: true,
+                },
               },
             },
           },
         },
       })
       if (!c) throw new Error('Campaign not found')
+      const now = new Date()
       return {
         ...c,
         createdAt: c.createdAt.toISOString(),
@@ -331,7 +347,10 @@ export async function getInspectionReminderCampaign(id: string) {
           bookedAt: s.bookedAt?.toISOString() ?? null,
           cancelledAt: s.cancelledAt?.toISOString() ?? null,
           scheduledMessage: s.scheduledMessage
-            ? { ...s.scheduledMessage, sentAt: s.scheduledMessage.sentAt?.toISOString() ?? null }
+            ? {
+                ...asShown(s.scheduledMessage, now),
+                sentAt: s.scheduledMessage.sentAt?.toISOString() ?? null,
+              }
             : null,
         })),
       }
@@ -340,7 +359,7 @@ export async function getInspectionReminderCampaign(id: string) {
   )
 }
 
-/** Put failed rows back in the queue. Sent rows are never touched. */
+/** Put failed rows back in the queue. Sent rows, and those going out now, are never touched. */
 export async function retryFailedInspectionReminders(id: string) {
   return withAuth(
     async ({ organizationId }) => {
@@ -350,16 +369,17 @@ export async function retryFailedInspectionReminders(id: string) {
         select: { id: true },
       })
       if (!campaign) throw new Error('Campaign not found')
-      const failed = await db.scheduledMessage.findMany({
-        where: { organizationId, status: 'failed', inspectionReminder: { campaignId: id } },
-        select: { id: true },
+      const now = new Date()
+      const { count } = await db.scheduledMessage.updateMany({
+        where: {
+          organizationId,
+          status: 'failed',
+          inspectionReminder: { campaignId: id },
+          ...notBeingSentWhere(now),
+        },
+        data: { status: 'scheduled', sendAt: now, errorMessage: null },
       })
-      if (failed.length === 0) return { retried: 0 }
-      await db.scheduledMessage.updateMany({
-        where: { id: { in: failed.map((f) => f.id) } },
-        data: { status: 'scheduled', sendAt: new Date(), errorMessage: null },
-      })
-      return { retried: failed.length }
+      return { retried: count }
     },
     { requiredPermissions: MANAGE }
   )

@@ -10,7 +10,10 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuard } from '@/lib/demo'
 import { MESSAGE_CHANNELS } from '@/features/scheduled-messages/Schema/scheduledMessageSchema'
-import { SEND_INTERRUPTED } from '@/features/scheduled-messages/Lib/claimScheduledMessage'
+import {
+  SEND_INTERRUPTED,
+  sendClaimed,
+} from '@/features/scheduled-messages/Lib/claimScheduledMessage'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
 import { getAvailableChannels } from '@/features/scheduled-messages/Lib/availableChannels'
 import { TIRE_MESSAGE_REASONS, type TireMessageReason } from '../Lib/messageTemplates'
@@ -211,7 +214,7 @@ export async function messageCustomerAboutTireSet(input: unknown) {
 
       const now = new Date()
       try {
-        await dispatchScheduledMessage(record)
+        await sendClaimed(record.id, () => dispatchScheduledMessage(record))
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error'
         // The row stays as the record of an attempt: a failed send the

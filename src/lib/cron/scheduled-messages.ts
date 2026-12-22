@@ -1,6 +1,9 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
-import { claimScheduledMessage } from '@/features/scheduled-messages/Lib/claimScheduledMessage'
+import {
+  claimScheduledMessage,
+  sendClaimed,
+} from '@/features/scheduled-messages/Lib/claimScheduledMessage'
 import {
   dispatchScheduledMessage,
   nextSendAt,
@@ -93,7 +96,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
     // The claim has moved a repeating message on already, so what follows says
     // how it went and leaves its status alone: it may be cancelled by now.
     try {
-      await dispatchScheduledMessage(message)
+      await sendClaimed(message.id, () => dispatchScheduledMessage(message))
       await db.scheduledMessage.updateMany({
         where: { id: message.id },
         data: { ...(following ? {} : { status: 'sent' }), sentAt: now, errorMessage: null },

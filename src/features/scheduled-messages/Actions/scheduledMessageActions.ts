@@ -12,7 +12,12 @@ import {
   createScheduledMessageSchema,
   updateScheduledMessageSchema,
 } from '../Schema/scheduledMessageSchema'
-import { claimScheduledMessage, isBeingSent } from '../Lib/claimScheduledMessage'
+import {
+  asShown,
+  claimScheduledMessage,
+  isBeingSent,
+  sendClaimed,
+} from '../Lib/claimScheduledMessage'
 import { dispatchScheduledMessage, nextSendAt } from '../Lib/dispatchScheduledMessage'
 import { parseWorkshopDateTime, workshopDayRange } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
@@ -30,6 +35,7 @@ export type ScheduledMessageListItem = {
   endDate: Date | null
   sentAt: Date | null
   runCount: number
+  lastRunAt: Date | null
   errorMessage: string | null
   customer: { id: string; name: string } | null
   vehicle: { id: string; make: string; model: string; year: number } | null
@@ -47,6 +53,7 @@ const listSelect = {
   endDate: true,
   sentAt: true,
   runCount: true,
+  lastRunAt: true,
   errorMessage: true,
   customer: { select: { id: true, name: true } },
   vehicle: { select: { id: true, make: true, model: true, year: true } },
@@ -81,7 +88,8 @@ export async function getScheduledMessages(params?: { status?: string }) {
         orderBy: [{ status: 'asc' }, { sendAt: 'asc' }],
         take: 500,
       })
-      return messages as ScheduledMessageListItem[]
+      const now = new Date()
+      return messages.map((m) => asShown(m, now)) as ScheduledMessageListItem[]
     },
     {
       requiredPermissions: [
@@ -100,7 +108,7 @@ export async function getScheduledMessagesInRange(params: { start: string; end: 
       const now = new Date()
       const sendAt = workshopDayRange(params.start, params.end, timeZone, { start: now, end: now })
 
-      return db.scheduledMessage.findMany({
+      const messages = await db.scheduledMessage.findMany({
         where: {
           organizationId,
           status: { not: 'cancelled' },
@@ -109,6 +117,7 @@ export async function getScheduledMessagesInRange(params: { start: string; end: 
         select: listSelect,
         orderBy: { sendAt: 'asc' },
       })
+      return messages.map((m) => asShown(m, now))
     },
     {
       requiredPermissions: [
@@ -342,19 +351,32 @@ export async function sendScheduledMessageNow(id: string) {
       }
 
       try {
-        await dispatchScheduledMessage(message)
+        await sendClaimed(id, () => dispatchScheduledMessage(message))
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        await db.scheduledMessage.updateMany({ where: { id }, data: { errorMessage } })
         // It keeps the time it had, unless it was cancelled or moved meanwhile.
-        await db.scheduledMessage.updateMany({
+        // In one step with the reason, which ends the claim: between the two
+        // somebody else could take it, and lose it to this.
+        const { count } = await db.scheduledMessage.updateMany({
           where: {
             id,
             status: following ? 'scheduled' : 'failed',
             sendAt: following ?? message.sendAt,
+            runCount: message.runCount + 1,
           },
-          data: { status: message.status, sendAt: message.sendAt, runCount: message.runCount },
+          data: {
+            status: message.status,
+            sendAt: message.sendAt,
+            runCount: message.runCount,
+            errorMessage,
+          },
         })
+        if (count === 0) {
+          await db.scheduledMessage.updateMany({
+            where: { id, runCount: message.runCount + 1 },
+            data: { errorMessage },
+          })
+        }
         // Stored in English for the record; told in the person's language.
         throw await smsRefusalForPerson(error)
       }
