@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { sameEmail } from '@/lib/email-address'
 import crypto from 'crypto'
 
 export async function GET(request: NextRequest) {
@@ -32,6 +33,9 @@ export async function GET(request: NextRequest) {
     let stored: { tokenHash: string; email: string }
     try {
       stored = JSON.parse(verification.value)
+      // Sign-in looks the address up in lower case. A link sent before the
+      // address was stored that way still holds it as it was typed.
+      stored.email = stored.email.trim().toLowerCase()
     } catch {
       await db.verification.delete({
         where: { id: verification.id },
@@ -54,7 +58,7 @@ export async function GET(request: NextRequest) {
 
     // Ensure the new email isn't already taken
     const existing = await db.user.findFirst({
-      where: { email: stored.email, NOT: { id: uid } },
+      where: { email: sameEmail(stored.email), NOT: { id: uid } },
     })
 
     if (existing) {
@@ -86,7 +90,7 @@ export async function GET(request: NextRequest) {
     // The address that just stopped being the account's is told so. It is
     // the last mail it will get from this account, and the one that matters
     // if the change was not theirs.
-    if (before?.email && before.email !== stored.email) {
+    if (before?.email && before.email.toLowerCase() !== stored.email) {
       const { sendAccountMail } = await import('@/lib/account-mail')
       await sendAccountMail({
         to: before.email,

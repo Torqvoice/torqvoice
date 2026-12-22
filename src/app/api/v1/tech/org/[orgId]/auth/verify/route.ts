@@ -8,6 +8,7 @@ import {
   normalizeLoginCode,
 } from '@/features/technician-auth/Lib/loginCode'
 import { logAudit } from '@/lib/audit'
+import { sameEmail } from '@/lib/email-address'
 import { rateLimit } from '@/lib/rate-limit'
 import { normalizeOrgPhone } from '@/lib/sms'
 
@@ -144,7 +145,12 @@ async function resolveTechnician(
 ): Promise<string | null> {
   if (channel === 'email') {
     const found = await db.technician.findFirst({
-      where: { organizationId, isActive: true, userId: { not: null }, user: { email: identifier } },
+      where: {
+        organizationId,
+        isActive: true,
+        userId: { not: null },
+        user: { email: sameEmail(identifier) },
+      },
       select: { id: true },
     })
     return found?.id ?? null

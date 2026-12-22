@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { sameEmail } from '@/lib/email-address'
 import { notificationBus } from '@/lib/notification-bus'
 import { normalizeCountryCode } from '@/lib/portal-phone'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -28,7 +29,7 @@ const schema = z.object({
   technicianId: z.string().min(1),
   phone: z.string().trim().min(3).max(40),
   dialCode: z.string().trim().max(6).optional(),
-  email: z.string().trim().email().optional().or(z.literal('')),
+  email: z.string().trim().toLowerCase().email().optional().or(z.literal('')),
 })
 
 export async function giveTechnicianTheApp(input: unknown) {
@@ -67,6 +68,16 @@ export async function giveTechnicianTheApp(input: unknown) {
         select: { name: true },
       })
       if (taken) throw new Error(`${taken.name} already uses that number at this workshop.`)
+
+      if (email) {
+        const holder = await db.user.findFirst({
+          where: { email: sameEmail(email) },
+          select: { id: true },
+        })
+        if (holder) {
+          throw new Error('Someone already has an account with that email. Invite them instead.')
+        }
+      }
 
       const updated = await db.$transaction(async (tx) => {
         const user = await tx.user.create({

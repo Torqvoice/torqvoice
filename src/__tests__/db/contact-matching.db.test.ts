@@ -226,3 +226,38 @@ describe('a WhatsApp message', () => {
     expect(await receive('+14791234567', otherShop)).toBeNull()
   })
 })
+
+describe('an invitation stored with capitals', () => {
+  it('still lets that person sign up while registration is closed', async () => {
+    const setting = { key: 'registration.disabled' }
+    const before = await db.systemSetting.findUnique({ where: setting })
+    await db.systemSetting.upsert({
+      where: setting,
+      create: { ...setting, value: 'true' },
+      update: { value: 'true' },
+    })
+    await db.teamInvitation.create({
+      data: {
+        email: `Per.${stamp}@Example.com`,
+        token: randomUUID(),
+        expiresAt: new Date(Date.now() + 60_000),
+        organizationId: shop,
+        invitedById: userId,
+      },
+    })
+    try {
+      const { auth } = await import('@/lib/auth')
+      const signUp = (email: string) =>
+        auth.api.signUpEmail({ body: { name: 'Per', email, password: 'a-long-password-1' } })
+
+      await expect(signUp(mail('p_r'))).rejects.toThrow()
+      expect((await signUp(`Per.${stamp}@Example.com`)).user.email).toBe(mail('per'))
+    } finally {
+      if (before) {
+        await db.systemSetting.update({ where: setting, data: { value: before.value } })
+      } else {
+        await db.systemSetting.delete({ where: setting })
+      }
+    }
+  })
+})

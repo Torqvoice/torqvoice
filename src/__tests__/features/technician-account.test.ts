@@ -31,7 +31,7 @@ vi.mock('@/lib/db', () => ({
       delete: vi.fn(),
       count: vi.fn(),
     },
-    user: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+    user: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
     technicianLoginCode: { deleteMany: vi.fn() },
     technicianSetupCode: { deleteMany: vi.fn() },
     pushDevice: { updateMany: vi.fn() },
@@ -45,6 +45,7 @@ import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { normalizeOrgPhone } from '@/lib/sms'
 import { createTechnicianAccount } from '@/features/team/Actions/createTechnicianAccount'
+import { giveTechnicianTheApp } from '@/features/team/Actions/giveTechnicianTheApp'
 import { removeTechnicianAccess } from '@/features/team/Actions/removeTechnicianAccess'
 import { removeMember } from '@/features/team/Actions/teamActions'
 import { PLACEHOLDER_EMAIL_DOMAIN } from '@/features/team/Lib/technicianRole'
@@ -78,8 +79,9 @@ beforeEach(() => {
     roleId: null,
     customRole: null,
   } as never)
-  // By id: the account a reinstatement reads, invented at a counter. By
-  // email: nobody holds the address yet.
+  // By email: nobody holds the address yet.
+  vi.mocked(db.user.findFirst).mockResolvedValue(null)
+  // By id: the account a reinstatement reads, invented at a counter.
   vi.mocked(db.user.findUnique).mockImplementation((async (args: {
     where: { id?: string; email?: string }
   }) => (args.where.id ? { email: `tech-x@${PLACEHOLDER_EMAIL_DOMAIN}` } : null)) as never)
@@ -427,8 +429,35 @@ describe('creating a technician account at the counter', () => {
     expect(db.user.create).not.toHaveBeenCalled()
   })
 
+  it('stores an address in lower case, the way sign-in looks it up', async () => {
+    await createTechnicianAccount({
+      name: 'Ola',
+      phone: '912 34 567',
+      email: 'Ola@Example.com',
+    })
+    expect(db.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ email: 'ola@example.com' }) })
+    )
+  })
+
+  it('stores it the same way when a name on the board gets the app', async () => {
+    vi.mocked(db.technician.findFirst)
+      .mockResolvedValueOnce({ id: 'tech-1', name: 'Ola', userId: null } as never)
+      .mockResolvedValueOnce(null as never)
+    vi.mocked(db.technician.update).mockResolvedValue({ id: 'tech-1', userId: 'user-1' } as never)
+
+    await giveTechnicianTheApp({
+      technicianId: 'tech-1',
+      phone: '912 34 567',
+      email: 'Ola@Example.com',
+    })
+    expect(db.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ email: 'ola@example.com' }) })
+    )
+  })
+
   it('refuses an email somebody already has', async () => {
-    vi.mocked(db.user.findUnique).mockResolvedValue({ id: 'other' } as never)
+    vi.mocked(db.user.findFirst).mockResolvedValue({ id: 'other' } as never)
 
     const result = await createTechnicianAccount({
       name: 'Ola',

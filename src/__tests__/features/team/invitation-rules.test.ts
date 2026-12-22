@@ -173,6 +173,37 @@ describe('sendInvitation applies the rule', () => {
   })
 })
 
+describe('an address typed with capitals', () => {
+  it.each([
+    ['sendInvitation', sendInvitation],
+    ['inviteMember', inviteMember],
+  ])('is stored by %s the way the account will hold it', async (_name, invite) => {
+    actAs('owner')
+
+    const result = await invite({ email: ' New@Example.com', role: 'member' })
+
+    expect(result.data?.email).toBe('new@example.com')
+    expect(db.teamInvitation.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ email: 'new@example.com' }) })
+    )
+  })
+
+  it('joins an account whose own address was stored with capitals', async () => {
+    actAs('owner')
+    vi.mocked(db.user.findFirst).mockImplementation((async (args: {
+      where: { email: string | { mode: string } }
+    }) =>
+      typeof args.where.email === 'string' ? null : { id: 'user-x', emailVerified: true }) as never)
+    vi.mocked(db.organizationMember.findFirst)
+      .mockResolvedValueOnce({ id: 'mem-1', organization: { name: 'Org A' } } as any)
+      .mockResolvedValueOnce(null)
+
+    await inviteMember({ email: 'new@example.com', role: 'member' })
+
+    expect(db.organizationMember.create).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('inviteMember agrees with sendInvitation', () => {
   it('refuses a settings manager who is not an admin', async () => {
     actAsSettingsManager()

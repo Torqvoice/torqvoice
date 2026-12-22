@@ -172,6 +172,26 @@ describe('GET /api/public/confirm-email-change', () => {
     expect(mockTransaction).toHaveBeenCalled()
   })
 
+  it('stores an address in lower case from a link that holds it as it was typed', async () => {
+    const { token, tokenHash } = makeTokenAndHash()
+    mockFindVerification.mockResolvedValue({
+      id: 'v-1',
+      identifier: 'email-change:user-1',
+      value: JSON.stringify({ tokenHash, email: 'New@Example.com' }),
+      expiresAt: new Date(Date.now() + 60000),
+    } as any)
+    mockFindUser.mockResolvedValue(null)
+    mockFindUserById.mockResolvedValue({ name: 'Anna', email: 'old@example.com' } as any)
+    mockTransaction.mockResolvedValue([{}, {}] as any)
+
+    await GET(makeRequest({ token, uid: 'user-1' }))
+
+    expect(db.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { email: 'new@example.com', emailVerified: true },
+    })
+  })
+
   it('tells the old address that it no longer signs in', async () => {
     const { sendAccountMail } = await import('@/lib/account-mail')
     const { token, tokenHash } = makeTokenAndHash()

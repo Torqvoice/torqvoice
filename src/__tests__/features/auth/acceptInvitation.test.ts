@@ -109,6 +109,19 @@ describe('acceptInvitation', () => {
     })
   })
 
+  it('accepts an invitation that was typed with capitals', async () => {
+    mockGetSession.mockResolvedValue(SESSION as any)
+    mockFindInvitation.mockResolvedValue({
+      ...VALID_INVITATION,
+      email: 'Invited@Example.com',
+    } as any)
+    mockFindMembership.mockResolvedValue(null)
+    mockTransaction.mockResolvedValue([{}, {}] as any)
+
+    const result = await acceptInvitation({ token: 'tok-abc' })
+    expect(result).toEqual({ success: true, data: { accepted: true } })
+  })
+
   it('marks invitation accepted and returns success when user is already a member', async () => {
     mockGetSession.mockResolvedValue(SESSION as any)
     mockFindInvitation.mockResolvedValue(VALID_INVITATION as any)

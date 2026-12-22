@@ -9,6 +9,7 @@ import { db } from './db'
 import { logAudit } from './audit'
 import { noteDevice, sendNewDeviceMail } from '@/lib/known-devices'
 import { sendAccountMail } from '@/lib/account-mail'
+import { sameEmail } from '@/lib/email-address'
 import { isDemoMode } from './demo'
 import { googleSignInConfig } from './auth-providers'
 import { scopedSessionMayCall, sessionTokensInHeaders } from './session-scope'
@@ -337,7 +338,7 @@ export const auth = betterAuth({
             // Allow registration if there's a pending invitation for this email
             const invitation = await db.teamInvitation.findFirst({
               where: {
-                email: user.email,
+                email: sameEmail(user.email),
                 status: 'pending',
                 expiresAt: { gt: new Date() },
               },
