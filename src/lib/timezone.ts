@@ -63,7 +63,9 @@ export function zoneOffsetMinutes(date: Date, timeZone: string): number {
 /**
  * The instant at which the wall clock in `timeZone` reads the given date
  * and time. Two passes settle the offset across a DST change; a time that
- * does not exist on that day resolves to the moment after the gap.
+ * does not exist on that day resolves to the first moment after the gap, so
+ * a day whose clocks go forward at midnight (Santiago, Havana) starts at
+ * 01:00 rather than on the evening before.
  */
 export function zonedDate(
   year: number,
@@ -78,10 +80,29 @@ export function zonedDate(
   let result = guess - offset * 60_000
   const check = zoneOffsetMinutes(new Date(result), timeZone)
   if (check !== offset) {
+    const other = result
     offset = check
     result = guess - offset * 60_000
+    // Still the other offset: neither reads the time asked for, because the
+    // clocks jumped over it somewhere between the two.
+    if (zoneOffsetMinutes(new Date(result), timeZone) !== offset) {
+      return firstInstantAfterGap(Math.min(other, result), Math.max(other, result), timeZone)
+    }
   }
   return new Date(result)
+}
+
+/** The minute the clocks in `timeZone` changed, between an instant before it and one after. */
+function firstInstantAfterGap(before: number, after: number, timeZone: string): Date {
+  const offset = zoneOffsetMinutes(new Date(before), timeZone)
+  let lo = before / 60_000
+  let hi = after / 60_000
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (zoneOffsetMinutes(new Date(mid * 60_000), timeZone) === offset) lo = mid
+    else hi = mid
+  }
+  return new Date(hi * 60_000)
 }
 
 /** Midnight at the start of the day `date` falls on in `timeZone`. */
