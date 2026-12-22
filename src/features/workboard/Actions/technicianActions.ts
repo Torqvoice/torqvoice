@@ -56,6 +56,18 @@ export async function getTechnicians() {
   )
 }
 
+/**
+ * A technician may only stand for somebody already in this workshop: the
+ * account is what signs in to the technician app, and any id could be sent.
+ */
+async function assertMember(userId: string, organizationId: string) {
+  const member = await db.organizationMember.findFirst({
+    where: { userId, organizationId },
+    select: { userId: true },
+  })
+  if (!member) throw new Error('That person is not a member of this workshop.')
+}
+
 export async function createTechnician(input: unknown) {
   return withAuth(
     async ({ organizationId }) => {
@@ -63,6 +75,7 @@ export async function createTechnician(input: unknown) {
 
       // If userId provided, return existing technician instead of creating duplicate
       if (data.userId) {
+        await assertMember(data.userId, organizationId)
         const existing = await db.technician.findFirst({
           where: { userId: data.userId, organizationId },
         })
@@ -117,6 +130,18 @@ export async function updateTechnician(input: unknown) {
       // An emptied field means "no skills line", not a line of nothing.
       const updates = { ...rest, ...(skills !== undefined ? { skills: skills || null } : {}) }
 
+      const current = await db.technician.findFirst({
+        where: { id, organizationId },
+        select: { userId: true },
+      })
+      if (!current) throw new Error('That technician is not part of this workshop.')
+
+      // Only a new link: the dialog sends the account back with every save,
+      // and one whose member has left must still be able to change.
+      if (updates.userId && updates.userId !== current.userId) {
+        await assertMember(updates.userId, organizationId)
+      }
+
       // Prevent linking a user that's already linked to another technician
       if (updates.userId) {
         const existing = await db.technician.findFirst({
@@ -135,7 +160,7 @@ export async function updateTechnician(input: unknown) {
       // Sync denormalized techName on related service records when name changes
       if (updates.name) {
         await db.serviceRecord.updateMany({
-          where: { technicianId: id },
+          where: { technicianId: id, organizationId },
           data: { techName: updates.name },
         })
       }
