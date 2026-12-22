@@ -25,6 +25,7 @@ const loadCustomer = vi.fn<(orgId: string, id: string) => Promise<AccountingCust
 const recordPulledPayment = vi.fn()
 const removePulledPayment = vi.fn()
 const workshopCurrency = vi.fn<() => Promise<string | null>>()
+const workshopDistanceUnit = vi.fn<() => Promise<'km' | 'mi'>>()
 
 vi.mock('@/features/integrations/Lib/accounting-sync', () => ({
   INVOICE_ENTITY: 'ServiceRecord',
@@ -40,6 +41,7 @@ vi.mock('@/features/integrations/Lib/accounting-sync', () => ({
   recordPulledPayment: (...args: unknown[]) => recordPulledPayment(...args),
   removePulledPayment: (...args: unknown[]) => removePulledPayment(...args),
   workshopCurrency: () => workshopCurrency(),
+  workshopDistanceUnit: () => workshopDistanceUnit(),
   customerReferenceLabel: async () => 'Your reference / PO',
 }))
 
@@ -258,6 +260,7 @@ beforeEach(() => {
   loadPayment.mockResolvedValue(payment)
   loadCustomer.mockResolvedValue(customer)
   workshopCurrency.mockResolvedValue('GBP')
+  workshopDistanceUnit.mockResolvedValue('km')
   recordPulledPayment.mockResolvedValue({ id: 'pulled1', created: true })
   removePulledPayment.mockResolvedValue(true)
 })
@@ -336,6 +339,15 @@ describe('QuickBooks: pushing an invoice', () => {
     expect(link?.remoteUrl).toBe('https://app.qbo.intuit.com/app/invoice?txnId=100')
     expect(t.links.get('Customer:cus1')?.remoteId).toBe('58')
     expect(t.logs.filter((l) => l.level === 'warn')).toHaveLength(0)
+  })
+
+  it('writes the mileage in miles for a workshop that works in miles', async () => {
+    workshopDistanceUnit.mockResolvedValue('mi')
+    const t = makeCtx({ answer: emptyCompany() })
+    await connector.jobs['accounting.invoice'](t.ctx, { entityId: 'svc1' })
+    const sent = t.calls.find((c) => c.method === 'POST' && c.path.endsWith('/invoice'))
+    const [vehicle] = sent?.body?.Line as { Description: string }[]
+    expect(vehicle.Description).toBe('Vehicle: 2018 Toyota Corolla, AB12 CDE, 84200 mi')
   })
 
   it('does nothing for an invoice that is not issued, and nothing twice for an unchanged one', async () => {

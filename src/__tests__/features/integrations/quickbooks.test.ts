@@ -93,6 +93,7 @@ const options = {
   url: 'https://shop.example.com/vehicles/veh1/service/svc1',
   taxExempt: false,
   includeVehicle: false,
+  distanceUnit: 'km',
   customTxnNumbers: true,
   txnTaxDetail: null,
 }

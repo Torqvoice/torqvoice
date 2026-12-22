@@ -14,6 +14,7 @@ import {
   recordPulledPayment,
   removePulledPayment,
   workshopCurrency,
+  workshopDistanceUnit,
 } from '@/features/integrations/Lib/accounting-sync'
 import { oauthSpec, resolveClient } from '@/features/integrations/Lib/oauth'
 import {
@@ -628,6 +629,7 @@ async function pushInvoice(ctx: ConnectorContext, serviceRecordId: string): Prom
     url: appInvoiceUrl(ctx.appUrl, inv),
     taxExempt: customer.taxExempt,
     includeVehicle: settings.includeVehicle,
+    distanceUnit: await workshopDistanceUnit(ctx.connection.organizationId),
     customTxnNumbers: state.customTxnNumbers,
     // Left out altogether unless the workshop chose a place and the job has
     // a reference, so nothing about any other invoice moves.

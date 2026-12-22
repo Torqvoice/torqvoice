@@ -554,6 +554,7 @@ describe('QuickBooks, for an invoice with untaxed labor', () => {
     url: 'https://shop.example.com/x',
     taxExempt: false,
     includeVehicle: false,
+    distanceUnit: 'mi',
     customTxnNumbers: true,
     txnTaxDetail: null,
   }
