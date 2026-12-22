@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { db } from '@/lib/db'
-import { normalizeEmailAddress } from '@/lib/email-address'
+import { normalizeEmailAddress, sameEmail } from '@/lib/email-address'
 
 /**
  * Gives a customer the email thread that was waiting for them.
@@ -21,7 +21,7 @@ export async function claimEmailMessagesForCustomer(
   if (!address) return { claimed: 0 }
 
   const { count } = await db.emailMessage.updateMany({
-    where: { organizationId, customerId: null, address: { equals: address, mode: 'insensitive' } },
+    where: { organizationId, customerId: null, address: sameEmail(address) },
     data: { customerId },
   })
   return { claimed: count }

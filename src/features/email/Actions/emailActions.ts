@@ -3,6 +3,7 @@
 import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { db } from '@/lib/db'
+import { sameEmail } from '@/lib/email-address'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { assertInvoiceHasRequiredReference } from '@/features/customer-reference/Lib/invoiceGuard.server'
@@ -245,7 +246,7 @@ export async function sendNotificationEmail(input: {
       // member types in: otherwise this is an open relay under the shop's name.
       const to = input.recipientEmail.trim()
       const customer = await db.customer.findFirst({
-        where: { organizationId, email: { equals: to, mode: 'insensitive' } },
+        where: { organizationId, email: sameEmail(to) },
         select: { id: true },
       })
       if (!customer) throw new Error('The recipient is not a customer of this workshop')

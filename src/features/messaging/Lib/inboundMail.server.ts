@@ -3,7 +3,7 @@ import 'server-only'
 import { type ParsedMail, simpleParser } from 'mailparser'
 import { isRestoring } from '@/lib/backup/freeze'
 import { db } from '@/lib/db'
-import { normalizeEmailAddress } from '@/lib/email-address'
+import { normalizeEmailAddress, sameEmail } from '@/lib/email-address'
 import { notify } from '@/lib/notify'
 import {
   type InboundMailConfig,
@@ -132,7 +132,7 @@ export async function receiveSesMail(
     db.customer.findFirst({
       where: {
         organizationId: organization.id,
-        email: { equals: sender.address, mode: 'insensitive' },
+        email: sameEmail(sender.address),
       },
       orderBy: { updatedAt: 'desc' },
       select: { id: true, name: true },

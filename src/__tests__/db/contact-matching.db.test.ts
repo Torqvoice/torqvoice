@@ -235,6 +235,30 @@ describe('a WhatsApp message', () => {
   })
 })
 
+describe('an email conversation from a stranger', () => {
+  const waiting = () =>
+    db.emailMessage.create({
+      data: {
+        organizationId: shop,
+        direction: 'inbound',
+        address: mail('kari'),
+        body: 'Hello',
+      },
+    })
+
+  it('goes to the customer with that address, not to one that reads like a pattern', async () => {
+    const { claimEmailMessagesForCustomer } = await import(
+      '@/features/messaging/Lib/emailClaim.server'
+    )
+    await waiting()
+    const other = await customer(shop, { name: 'Other', email: mail('k_ri') })
+    const kari = await customer(shop, { name: 'Kari', email: `Kari.${stamp}@Example.com` })
+
+    expect(await claimEmailMessagesForCustomer(shop, other.id, other.email)).toEqual({ claimed: 0 })
+    expect(await claimEmailMessagesForCustomer(shop, kari.id, kari.email)).toEqual({ claimed: 1 })
+  })
+})
+
 describe('an invitation stored with capitals', () => {
   it('still lets that person sign up while registration is closed', async () => {
     const setting = { key: 'registration.disabled' }
