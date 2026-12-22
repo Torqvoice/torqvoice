@@ -18,6 +18,19 @@ export const QUOTE_STATUSES = [
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number]
 
 /**
+ * Statuses a save of the quote never moves it out of: the customer has
+ * answered, or it became a work order. A page opened before that still holds
+ * the old status and would send it along with an unrelated edit; only a status
+ * somebody picks, through updateQuoteStatus, takes a quote on from here.
+ */
+export const SETTLED_STATUSES: QuoteStatus[] = [
+  'accepted',
+  'changes_requested',
+  'rejected',
+  'converted',
+]
+
+/**
  * The status as a person reads it, from the `quotes.statusLabels` messages.
  * An unknown value is shown as it is rather than as a missing-message key.
  */
