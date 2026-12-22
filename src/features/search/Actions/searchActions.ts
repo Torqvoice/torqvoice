@@ -21,7 +21,10 @@ import { withMatchedEquipment } from '@/features/equipment/Lib/equipmentSearch.s
 
 export async function getRecentCustomers() {
   return withAuth(
-    async ({ organizationId }) => {
+    async (ctx) => {
+      // Their email and phone come along, so only for a role that may see them.
+      if (!(await accessFor(ctx)).reads(PermissionSubject.CUSTOMERS)) return []
+      const { organizationId } = ctx
       const customers = await db.customer.findMany({
         where: { organizationId },
         select: {
@@ -116,14 +119,20 @@ export async function globalSearch(query: string) {
         }),
       }
 
+      // The palette opens for everyone with a dashboard, and finds for each
+      // role only the kinds of record its own pages would show it.
+      const { reads } = await accessFor(ctx)
+      const vehiclesOn = reads(PermissionSubject.VEHICLES)
+      const jobsOn = reads(PermissionSubject.SERVICES) || reads(PermissionSubject.WORK_ORDERS)
+      // Appointments live on the calendar, and seeing the calendar is reading
+      // jobs: a role that cannot open it is not shown them here either.
+      const appointmentsOn = reads(PermissionSubject.SERVICES)
+
       // Tire sets are looked up at the desk by plate, customer or shelf code —
       // "where are the Hansen tires" is the question, and the answer is a shelf.
       // Only searched when the module is on, so a shop without it pays nothing.
-      const tireHotelOn = await isTireHotelEnabled(organizationId)
-
-      // Appointments live on the calendar, and seeing the calendar is reading
-      // jobs: a role that cannot open it is not shown them here either.
-      const appointmentsOn = (await accessFor(ctx)).reads(PermissionSubject.SERVICES)
+      const tireHotelOn =
+        reads(PermissionSubject.TIRE_HOTEL) && (await isTireHotelEnabled(organizationId))
 
       const [
         vehicles,
@@ -136,249 +145,263 @@ export async function globalSearch(query: string) {
         tireSets,
         appointments,
       ] = await Promise.all([
-        db.vehicle.findMany({
-          where: vehicleWhere,
-          select: {
-            id: true,
-            make: true,
-            model: true,
-            year: true,
-            licensePlate: true,
-            hsn: true,
-            tsn: true,
-            ...(fleetNumberOn ? { fleetNumber: true } : {}),
-          },
-          take: 10,
-        }),
-        (async () => {
-          // For phone-like queries, use raw SQL to strip formatting before matching
-          if (isPhoneLike) {
-            const phoneCustomers = await db.$queryRaw<
-              {
-                id: string
-                name: string
-                email: string | null
-                phone: string | null
-                company: string | null
-              }[]
-            >`
+        vehiclesOn
+          ? db.vehicle.findMany({
+              where: vehicleWhere,
+              select: {
+                id: true,
+                make: true,
+                model: true,
+                year: true,
+                licensePlate: true,
+                hsn: true,
+                tsn: true,
+                ...(fleetNumberOn ? { fleetNumber: true } : {}),
+              },
+              take: 10,
+            })
+          : Promise.resolve([]),
+        reads(PermissionSubject.CUSTOMERS)
+          ? (async () => {
+              // For phone-like queries, use raw SQL to strip formatting before matching
+              if (isPhoneLike) {
+                const phoneCustomers = await db.$queryRaw<
+                  {
+                    id: string
+                    name: string
+                    email: string | null
+                    phone: string | null
+                    company: string | null
+                  }[]
+                >`
             SELECT id, name, email, phone, company
             FROM "public"."customers"
             WHERE "organizationId" = ${organizationId}
               AND REGEXP_REPLACE(phone, '[^0-9]', '', 'g') LIKE ${'%' + digitsOnly + '%'}
             LIMIT 10
           `
-            // Fetch vehicles for matched customers
-            const customerIds = phoneCustomers.map((c) => c.id)
-            const customerVehicles =
-              customerIds.length > 0
-                ? await db.vehicle.findMany({
-                    where: { customerId: { in: customerIds }, isArchived: false },
+                // Fetch vehicles for matched customers
+                const customerIds = phoneCustomers.map((c) => c.id)
+                const customerVehicles =
+                  customerIds.length > 0
+                    ? await db.vehicle.findMany({
+                        where: { customerId: { in: customerIds }, isArchived: false },
+                        select: {
+                          id: true,
+                          make: true,
+                          model: true,
+                          year: true,
+                          licensePlate: true,
+                          customerId: true,
+                        },
+                        take: 25,
+                        orderBy: { updatedAt: 'desc' },
+                      })
+                    : []
+                return phoneCustomers.map((c) => ({
+                  ...c,
+                  vehicles: customerVehicles
+                    .filter((v) => v.customerId === c.id)
+                    .slice(0, 5)
+                    .map(({ customerId: _, ...v }) => v),
+                }))
+              }
+              // Standard text search
+              return db.customer.findMany({
+                where: {
+                  organizationId,
+                  AND: words.map((word) => ({
+                    OR: [
+                      { name: { contains: word, mode } },
+                      { email: { contains: word, mode } },
+                      { phone: { contains: word, mode } },
+                      { company: { contains: word, mode } },
+                    ],
+                  })),
+                },
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                  phone: true,
+                  company: true,
+                  vehicles: {
+                    where: { isArchived: false },
                     select: {
                       id: true,
                       make: true,
                       model: true,
                       year: true,
                       licensePlate: true,
-                      customerId: true,
                     },
-                    take: 25,
+                    take: 5,
                     orderBy: { updatedAt: 'desc' },
-                  })
-                : []
-            return phoneCustomers.map((c) => ({
-              ...c,
-              vehicles: customerVehicles
-                .filter((v) => v.customerId === c.id)
-                .slice(0, 5)
-                .map(({ customerId: _, ...v }) => v),
-            }))
-          }
-          // Standard text search
-          return db.customer.findMany({
-            where: {
-              organizationId,
-              AND: words.map((word) => ({
-                OR: [
-                  { name: { contains: word, mode } },
-                  { email: { contains: word, mode } },
-                  { phone: { contains: word, mode } },
-                  { company: { contains: word, mode } },
-                ],
-              })),
-            },
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              phone: true,
-              company: true,
-              vehicles: {
-                where: { isArchived: false },
+                  },
+                },
+                take: 10,
+              })
+            })()
+          : Promise.resolve([]),
+        jobsOn
+          ? db.serviceRecord.findMany({
+              where: {
+                organizationId,
+                AND: words.map((word) => ({
+                  OR: [
+                    { title: { contains: word, mode } },
+                    { invoiceNumber: { contains: word, mode } },
+                    { techName: { contains: word, mode } },
+                    ...referenceMatch(word),
+                  ],
+                })),
+              },
+              select: {
+                id: true,
+                title: true,
+                invoiceNumber: true,
+                customerReference: referenceOn,
+                vehicle: {
+                  select: {
+                    id: true,
+                    make: true,
+                    model: true,
+                    year: true,
+                    licensePlate: true,
+                  },
+                },
+              },
+              take: 10,
+            })
+          : Promise.resolve([]),
+        reads(PermissionSubject.INVENTORY)
+          ? (async () => {
+              // Tags are a text array Prisma cannot search by "contains", so the
+              // parts a word finds in a tag are looked up first, per word, for
+              // the first few words of a query.
+              const tagged = await Promise.all(
+                words.map((word, i) =>
+                  i < 8 ? partIdsWithTagContaining(organizationId, word) : Promise.resolve([])
+                )
+              )
+              return db.inventoryPart.findMany({
+                where: {
+                  organizationId,
+                  isArchived: false,
+                  AND: words.map((word, i) => ({
+                    OR: [
+                      { name: { contains: word, mode } },
+                      { partNumber: { contains: word, mode } },
+                      { supplier: { contains: word, mode } },
+                      { id: { in: tagged[i] } },
+                    ],
+                  })),
+                },
                 select: {
                   id: true,
-                  make: true,
-                  model: true,
-                  year: true,
-                  licensePlate: true,
+                  name: true,
+                  partNumber: true,
+                  quantity: true,
+                  trackStock: true,
+                  unit: true,
                 },
-                take: 5,
-                orderBy: { updatedAt: 'desc' },
+                take: 10,
+              })
+            })()
+          : Promise.resolve([]),
+        reads(PermissionSubject.QUOTES)
+          ? db.quote.findMany({
+              where: {
+                organizationId,
+                AND: words.map((word) => ({
+                  OR: [
+                    { title: { contains: word, mode } },
+                    { quoteNumber: { contains: word, mode } },
+                    { customer: { name: { contains: word, mode } } },
+                    // A vehicle that is only on the quote has no row of its own to find.
+                    ...typedVehicleMatch(word),
+                    ...referenceMatch(word),
+                  ],
+                })),
               },
-            },
-            take: 10,
-          })
-        })(),
-        db.serviceRecord.findMany({
-          where: {
-            organizationId,
-            AND: words.map((word) => ({
-              OR: [
-                { title: { contains: word, mode } },
-                { invoiceNumber: { contains: word, mode } },
-                { techName: { contains: word, mode } },
-                ...referenceMatch(word),
-              ],
-            })),
-          },
-          select: {
-            id: true,
-            title: true,
-            invoiceNumber: true,
-            customerReference: referenceOn,
-            vehicle: {
               select: {
                 id: true,
-                make: true,
-                model: true,
-                year: true,
-                licensePlate: true,
+                ...TYPED_VEHICLE_SELECT,
+                title: true,
+                quoteNumber: true,
+                status: true,
+                customerReference: referenceOn,
               },
-            },
-          },
-          take: 10,
-        }),
-        (async () => {
-          // Tags are a text array Prisma cannot search by "contains", so the
-          // parts a word finds in a tag are looked up first, per word, for
-          // the first few words of a query.
-          const tagged = await Promise.all(
-            words.map((word, i) =>
-              i < 8 ? partIdsWithTagContaining(organizationId, word) : Promise.resolve([])
-            )
-          )
-          return db.inventoryPart.findMany({
-            where: {
-              organizationId,
-              isArchived: false,
-              AND: words.map((word, i) => ({
-                OR: [
-                  { name: { contains: word, mode } },
-                  { partNumber: { contains: word, mode } },
-                  { supplier: { contains: word, mode } },
-                  { id: { in: tagged[i] } },
-                ],
-              })),
-            },
-            select: {
-              id: true,
-              name: true,
-              partNumber: true,
-              quantity: true,
-              trackStock: true,
-              unit: true,
-            },
-            take: 10,
-          })
-        })(),
-        db.quote.findMany({
-          where: {
-            organizationId,
-            AND: words.map((word) => ({
-              OR: [
-                { title: { contains: word, mode } },
-                { quoteNumber: { contains: word, mode } },
-                { customer: { name: { contains: word, mode } } },
-                // A vehicle that is only on the quote has no row of its own to find.
-                ...typedVehicleMatch(word),
-                ...referenceMatch(word),
-              ],
-            })),
-          },
-          select: {
-            id: true,
-            ...TYPED_VEHICLE_SELECT,
-            title: true,
-            quoteNumber: true,
-            status: true,
-            customerReference: referenceOn,
-          },
-          take: 10,
-        }),
-        db.reminder.findMany({
-          where: {
-            organizationId,
-            AND: words.map((word) => ({
-              OR: [
-                { title: { contains: word, mode } },
-                { description: { contains: word, mode } },
-                { vehicle: { make: { contains: word, mode } } },
-                { vehicle: { model: { contains: word, mode } } },
-                { vehicle: { licensePlate: { contains: word, mode } } },
-                ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
-                { customer: { name: { contains: word, mode } } },
-              ],
-            })),
-          },
-          select: {
-            id: true,
-            title: true,
-            dueDate: true,
-            isCompleted: true,
-            customer: { select: { id: true, name: true } },
-            vehicle: {
+              take: 10,
+            })
+          : Promise.resolve([]),
+        vehiclesOn
+          ? db.reminder.findMany({
+              where: {
+                organizationId,
+                AND: words.map((word) => ({
+                  OR: [
+                    { title: { contains: word, mode } },
+                    { description: { contains: word, mode } },
+                    { vehicle: { make: { contains: word, mode } } },
+                    { vehicle: { model: { contains: word, mode } } },
+                    { vehicle: { licensePlate: { contains: word, mode } } },
+                    ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
+                    { customer: { name: { contains: word, mode } } },
+                  ],
+                })),
+              },
               select: {
                 id: true,
-                make: true,
-                model: true,
-                year: true,
-                licensePlate: true,
+                title: true,
+                dueDate: true,
+                isCompleted: true,
+                customer: { select: { id: true, name: true } },
+                vehicle: {
+                  select: {
+                    id: true,
+                    make: true,
+                    model: true,
+                    year: true,
+                    licensePlate: true,
+                  },
+                },
               },
-            },
-          },
-          take: 10,
-        }),
-        db.inspection.findMany({
-          where: {
-            organizationId,
-            AND: words.map((word) => ({
-              OR: [
-                { template: { name: { contains: word, mode } } },
-                { notes: { contains: word, mode } },
-                { vehicle: { make: { contains: word, mode } } },
-                { vehicle: { model: { contains: word, mode } } },
-                { vehicle: { licensePlate: { contains: word, mode } } },
-                ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
-              ],
-            })),
-          },
-          select: {
-            id: true,
-            status: true,
-            createdAt: true,
-            template: { select: { name: true } },
-            vehicle: {
+              take: 10,
+            })
+          : Promise.resolve([]),
+        reads(PermissionSubject.INSPECTIONS)
+          ? db.inspection.findMany({
+              where: {
+                organizationId,
+                AND: words.map((word) => ({
+                  OR: [
+                    { template: { name: { contains: word, mode } } },
+                    { notes: { contains: word, mode } },
+                    { vehicle: { make: { contains: word, mode } } },
+                    { vehicle: { model: { contains: word, mode } } },
+                    { vehicle: { licensePlate: { contains: word, mode } } },
+                    ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
+                  ],
+                })),
+              },
               select: {
                 id: true,
-                make: true,
-                model: true,
-                year: true,
-                licensePlate: true,
+                status: true,
+                createdAt: true,
+                template: { select: { name: true } },
+                vehicle: {
+                  select: {
+                    id: true,
+                    make: true,
+                    model: true,
+                    year: true,
+                    licensePlate: true,
+                  },
+                },
               },
-            },
-          },
-          take: 10,
-        }),
+              take: 10,
+            })
+          : Promise.resolve([]),
         tireHotelOn
           ? db.tireSet.findMany({
               where: {
@@ -451,7 +474,8 @@ export async function globalSearch(query: string) {
         vehicles: equipmentOn
           ? await withMatchedEquipment(organizationId, vehicles, words)
           : vehicles,
-        customers,
+        // A customer's vehicles are listed under them.
+        customers: vehiclesOn ? customers : customers.map((c) => ({ ...c, vehicles: [] })),
         services,
         parts,
         quotes,
