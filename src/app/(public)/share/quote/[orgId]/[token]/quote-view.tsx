@@ -110,6 +110,7 @@ export function QuoteView({
   certificateUrl,
   logoUrl,
   showTorqvoiceBranding,
+  stillValid = true,
   expiryNote,
   dateFormat,
   timezone,
@@ -135,6 +136,8 @@ export function QuoteView({
   certificateUrl?: string
   logoUrl?: string
   showTorqvoiceBranding?: boolean
+  /** False once the quote's last valid day has passed at the workshop: it can be read, not answered. */
+  stillValid?: boolean
   /** The line saying when this link closes. Page chrome, never part of the sheet. */
   expiryNote?: React.ReactNode
   dateFormat?: string
@@ -282,7 +285,7 @@ export function QuoteView({
     setSubmitting(false)
   }
 
-  const canRespond = status === 'draft' || status === 'sent'
+  const canRespond = stillValid && (status === 'draft' || status === 'sent')
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">

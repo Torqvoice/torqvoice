@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 // The link is open: whether an expired one is refused is share-link-open's
 // business, and each of these tests is about what happens after that.
 const findSharedDocument = vi.hoisted(() => vi.fn(async () => ({ open: true })))
 vi.mock('@/lib/share-link.server', () => ({ findSharedDocument }))
+const zone = vi.hoisted(() => ({ name: 'UTC' }))
+vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => zone.name }))
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -230,5 +232,38 @@ describe('respondToQuote', () => {
     expect(mockNotify).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('A customer') })
     )
+  })
+})
+
+describe('a quote past its last valid day', () => {
+  // Valid until the 10th.
+  const validUntil = new Date('2026-12-10T12:00:00Z')
+  const answer = (action: 'accepted' | 'changes_requested') =>
+    respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action, message: 'Cheaper pads' })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    zone.name = 'UTC'
+  })
+
+  it.each(['draft', 'sent'])('takes no answer while it is %s', async (status) => {
+    vi.useFakeTimers({ now: new Date('2026-12-11T00:30:00Z') })
+    mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status, validUntil } as any)
+    for (const action of ['accepted', 'changes_requested'] as const) {
+      expect(await answer(action)).toEqual({
+        success: false,
+        error: 'This quote can no longer be updated',
+      })
+    }
+    expect(mockUpdate).not.toHaveBeenCalled()
+    expect(mockNotify).not.toHaveBeenCalled()
+  })
+
+  it('can be accepted all of that day at the workshop', async () => {
+    // The 11th in UTC, still the 10th in Los Angeles.
+    vi.useFakeTimers({ now: new Date('2026-12-11T07:30:00Z') })
+    zone.name = 'America/Los_Angeles'
+    mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, validUntil } as any)
+    expect(await answer('accepted')).toEqual({ success: true })
   })
 })

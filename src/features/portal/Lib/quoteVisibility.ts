@@ -23,10 +23,22 @@ export const SENT_TO_CUSTOMER = {
 export const PORTAL_ANSWERABLE_FROM: readonly string[] = ['sent']
 
 /**
+ * Whether the quote's last valid day has not passed. That day is the
+ * workshop's, whole: a quote valid until the 7th can be answered all of the
+ * 7th there, whatever the date is on the server.
+ */
+export function quoteStillValid(
+  validUntil: Date | null,
+  timeZone: string,
+  now: Date = new Date()
+): boolean {
+  if (!validUntil) return true
+  return zonedDayKey(validUntil, timeZone) >= zonedDayKey(now, timeZone)
+}
+
+/**
  * Whether a quote in the portal still waits for the customer's answer: it was
- * sent, nobody has answered it, and its last valid day has not passed. That
- * day is the workshop's, whole: a quote valid until the 7th can be answered
- * all of the 7th there, whatever the date is on the server.
+ * sent, nobody has answered it, and its last valid day has not passed.
  */
 export function quoteAwaitsAnswer(
   quote: { status: string; validUntil: Date | null },
@@ -34,6 +46,5 @@ export function quoteAwaitsAnswer(
   now: Date = new Date()
 ): boolean {
   if (!PORTAL_ANSWERABLE_FROM.includes(quote.status)) return false
-  if (!quote.validUntil) return true
-  return zonedDayKey(quote.validUntil, timeZone) >= zonedDayKey(now, timeZone)
+  return quoteStillValid(quote.validUntil, timeZone, now)
 }

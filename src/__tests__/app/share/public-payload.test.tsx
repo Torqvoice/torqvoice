@@ -577,6 +577,24 @@ describe('the shared quote', () => {
     expect(props.imageAttachments.map((file) => file.id)).toEqual(['qatt1'])
     expect(props.documentAttachments).toEqual([])
   })
+
+  it('says whether the quote is still valid, by the day at the workshop', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T12:30:00Z') })
+    try {
+      const { default: Page } = await import('@/app/(public)/share/quote/[orgId]/[token]/page')
+      const stillValid = async (zone: string) => {
+        // Valid until the 10th in either zone.
+        table('quote', quote())
+        table('appSetting', { key: 'workshop.timezone', value: zone, organizationId: 'org1' })
+        return propsOf<{ stillValid: boolean }>(await Page({ params })).stillValid
+      }
+      expect(await stillValid('America/Los_Angeles')).toBe(true)
+      // Already the 11th in Auckland.
+      expect(await stillValid('Pacific/Auckland')).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
 
 describe('the shared inspection', () => {

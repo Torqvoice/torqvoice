@@ -1,3 +1,4 @@
+import { quoteStillValid } from '@/features/portal/Lib/quoteVisibility'
 import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { getTranslations } from 'next-intl/server'
 import { vehiclePhotoForDocument } from '@/features/invoice-designer/Lib/vehiclePhoto.server'
@@ -34,6 +35,7 @@ import { closedShareLinkTitle, ShareLinkClosed } from '@/components/share-link-e
 import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
 import { PUBLIC_QUOTE_SELECT, publicAttachment, publicQuoteRecord } from '@/lib/public-payload'
 import { lookUpShareLink } from '@/lib/share-link.server'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { documentSigner } from '@/features/signatures/Lib/memberSignature.server'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
@@ -329,6 +331,7 @@ export default async function PublicQuotePage({
       layoutConfig={layoutConfig}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
       taxLabel={settingsMap['workshop.taxLabel']?.trim() || undefined}
+      stillValid={quoteStillValid(quote.validUntil, await workshopTimeZone(orgId))}
       expiryNote={<ShareLinkOpenUntil organizationId={orgId} expiry={shared.expiry} />}
       certificateUrl={
         certificateInspection
