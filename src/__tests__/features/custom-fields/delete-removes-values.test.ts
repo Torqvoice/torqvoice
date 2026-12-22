@@ -90,6 +90,8 @@ vi.mock('@/lib/db', () => {
           return async (arg: unknown) =>
             typeof arg === 'function' ? arg(client) : Promise.all(arg as Promise<unknown>[])
         }
+        // The jobs held while their parts go back in stock (returnPartsOfDeletedJobs).
+        if (model === '$queryRaw') return async () => []
         if (model === 'then') return undefined
         return new Proxy({}, { get: (__, name: string) => method(model, name) })
       },

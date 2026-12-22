@@ -142,6 +142,16 @@ describe('deleting a vehicle', () => {
     ])
     expect(onInventoryChanged).toHaveBeenCalledWith(session.organizationId)
   })
+
+  it('twice at once puts the parts back once', async () => {
+    const vehicleId = await makeVehicle()
+    for (let i = 0; i < 5; i++) await makeJob(vehicleId)
+
+    await Promise.all([1, 2, 3, 4].map(() => deleteFromPage(vehicleId)))
+
+    expect(await jobs()).toBe(0)
+    expect(await stock()).toBe(7 + 5 * 3)
+  })
 })
 
 describe('undoing an import', () => {
@@ -206,5 +216,19 @@ describe('undoing an import', () => {
     expect(await jobs()).toBe(0)
     expect(await stock()).toBe(10)
     expect(await ledger()).toEqual([expect.objectContaining({ serviceRecordLabel: 'Added since' })])
+  })
+
+  it('pressed twice, or while its vehicle is deleted, returns the parts once', async () => {
+    const vehicleId = await makeVehicle({ importBatchId: batchId })
+    for (let i = 0; i < 5; i++) await makeJob(vehicleId)
+
+    await Promise.all([
+      imports.undoImportBatch(batchId),
+      imports.undoImportBatch(batchId),
+      deleteFromPage(vehicleId),
+    ])
+
+    expect(await jobs()).toBe(0)
+    expect(await stock()).toBe(7 + 5 * 3)
   })
 })

@@ -16,8 +16,19 @@ export async function returnPartsOfDeletedJobs(
   jobs: Prisma.ServiceRecordWhereInput,
   userId: string
 ): Promise<void> {
-  const records = await tx.serviceRecord.findMany({
+  const found = await tx.serviceRecord.findMany({
     where: { ...jobs, organizationId, partItems: { some: { inventoryPartId: { not: null } } } },
+    select: { id: true },
+  })
+  if (found.length === 0) return
+  // Held until the delete is done, and read again once held: of two deletes at
+  // once the second waits here, finds the jobs gone and returns nothing.
+  const held = await tx.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "public"."service_records"
+    WHERE "id" = ANY(${found.map((job) => job.id)}::text[]) AND "organizationId" = ${organizationId}
+    ORDER BY "id" FOR UPDATE`
+  const records = await tx.serviceRecord.findMany({
+    where: { id: { in: held.map((job) => job.id) }, organizationId },
     select: {
       invoiceNumber: true,
       title: true,
