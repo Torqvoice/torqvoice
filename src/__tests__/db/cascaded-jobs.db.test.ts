@@ -32,6 +32,10 @@ vi.mock('@/lib/cached-session', () => ({
 }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (key: string, values?: { invoices: string }) =>
+    `${key}: ${values?.invoices}`,
+}))
 const onInventoryChanged = vi.hoisted(() => vi.fn())
 vi.mock('@/features/inventory/Lib/onInventoryChanged', () => ({ onInventoryChanged }))
 
@@ -152,7 +156,7 @@ describe('undoing an import', () => {
     const result = await imports.undoImportBatch(batchId)
 
     expect(result.success).toBe(false)
-    expect(result.error).toMatch(/1002/)
+    expect(result.error).toMatch(/undoRefused: 1002/)
     expect(await jobs()).toBe(1)
     expect(await stock()).toBe(7)
     expect(await db.importBatch.findUnique({ where: { id: batchId } })).toMatchObject({
@@ -168,7 +172,7 @@ describe('undoing an import', () => {
 
     const result = await imports.undoImportBatch(batchId)
 
-    expect(result.error).toMatch(/invoices that went out to them: 1003/)
+    expect(result.error).toMatch(/undoRefused: 1003/)
     expect(await db.customer.count({ where: { id: customer.id } })).toBe(1)
   })
 

@@ -1,9 +1,9 @@
 import 'server-only'
 
+import { getTranslations } from 'next-intl/server'
 import { db } from '@/lib/db'
 import { WENT_OUT_WHERE } from './issuedInvoice'
-import type { Prisma } from '@/generated/prisma/client'
-import { importedCustomersWithInvoicesRefusal, vehicleWithInvoicesRefusal } from './cancelInvoice'
+import { vehicleWithInvoicesRefusal } from './cancelInvoice'
 
 /**
  * Refuses deleting vehicles that carry an invoice that went out. A vehicle's
@@ -35,26 +35,21 @@ export async function assertImportCanBeUndone(
   organizationId: string,
   importBatchId: string
 ): Promise<void> {
-  const wentOut = (of: Prisma.ServiceRecordWhereInput) =>
-    db.serviceRecord.findMany({
-      where: {
-        organizationId,
-        ...of,
-        AND: [
-          { OR: [{ importBatchId: null }, { importBatchId: { not: importBatchId } }] },
-          WENT_OUT_WHERE,
-        ],
-      },
-      select: { invoiceNumber: true },
-      orderBy: { invoiceNumber: 'asc' },
-      take: 50,
-    })
-  const ofVehicles = await wentOut({ vehicle: { importBatchId } })
-  if (ofVehicles.length) {
-    throw new Error(vehicleWithInvoicesRefusal(ofVehicles.map((r) => r.invoiceNumber)))
-  }
-  const ofCustomers = await wentOut({ customer: { importBatchId } })
-  if (ofCustomers.length) {
-    throw new Error(importedCustomersWithInvoicesRefusal(ofCustomers.map((r) => r.invoiceNumber)))
-  }
+  const rows = await db.serviceRecord.findMany({
+    where: {
+      organizationId,
+      AND: [
+        { OR: [{ vehicle: { importBatchId } }, { customer: { importBatchId } }] },
+        { OR: [{ importBatchId: null }, { importBatchId: { not: importBatchId } }] },
+        WENT_OUT_WHERE,
+      ],
+    },
+    select: { invoiceNumber: true },
+    orderBy: { invoiceNumber: 'asc' },
+    take: 50,
+  })
+  if (rows.length === 0) return
+  const t = await getTranslations('dataImport.result')
+  const invoices = rows.map((r) => r.invoiceNumber).filter(Boolean)
+  throw new Error(t('undoRefused', { invoices: invoices.join(', ') || '-' }))
 }

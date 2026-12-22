@@ -143,6 +143,7 @@
     "rowFailure": "Rij {row}: {error}",
     "undo": "Deze import ongedaan maken",
     "undone": "{customers} klanten, {vehicles} voertuigen en {services} servicerecords verwijderd.",
+    "undoRefused": "Deze import kan niet ongedaan worden gemaakt. De klanten of voertuigen ervan staan op facturen die al zijn verzonden: {invoices}",
     "undoHint": "Ongedaan maken verwijdert elk record dat deze import heeft aangemaakt. Records die alleen zijn bijgewerkt behouden hun nieuwe waarden."
   },
   "history": {

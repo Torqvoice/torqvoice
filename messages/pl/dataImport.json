@@ -143,6 +143,7 @@
     "rowFailure": "Wiersz {row}: {error}",
     "undo": "Cofnij ten import",
     "undone": "Usunięto {customers} klientów, {vehicles} pojazdów i {services} rekordów serwisowych.",
+    "undoRefused": "Tego importu nie można cofnąć. Jego klienci lub pojazdy są na fakturach, które zostały już wysłane: {invoices}",
     "undoHint": "Cofnięcie usuwa każdy rekord utworzony przez ten import. Rekordy, które import tylko zaktualizował, zachowują nowe wartości."
   },
   "history": {

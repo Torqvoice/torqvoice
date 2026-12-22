@@ -143,6 +143,7 @@
     "rowFailure": "Rinda {row}: {error}",
     "undo": "Atsaukt šo importu",
     "undone": "Noņemti {customers} klienti, {vehicles} transportlīdzekļi un {services} servisa ieraksti.",
+    "undoRefused": "Šo importu nevar atsaukt. Tā klienti vai transportlīdzekļi ir jau nosūtītos rēķinos: {invoices}",
     "undoHint": "Atsaukšana noņem katru ierakstu, ko šis imports izveidoja. Ieraksti, kas tika tikai atjaunoti, saglabā savas jaunās vērtības."
   },
   "history": {

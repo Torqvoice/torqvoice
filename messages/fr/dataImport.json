@@ -143,6 +143,7 @@
     "rowFailure": "Ligne {row} : {error}",
     "undo": "Annuler cet import",
     "undone": "{customers} clients, {vehicles} véhicules et {services} fiches de service supprimés.",
+    "undoRefused": "Cet import ne peut pas être annulé. Ses clients ou véhicules figurent sur des factures déjà envoyées : {invoices}",
     "undoHint": "L'annulation supprime tous les enregistrements créés par cet import. Ceux qu'il a seulement mis à jour conservent leurs nouvelles valeurs."
   },
   "history": {

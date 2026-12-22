@@ -143,6 +143,7 @@
     "rowFailure": "Row {row}: {error}",
     "undo": "Undo this import",
     "undone": "Removed {customers} customers, {vehicles} vehicles and {services} service records.",
+    "undoRefused": "This import cannot be undone. Its customers or vehicles are on invoices that have already gone out: {invoices}",
     "undoHint": "Undo removes every record this import created. Records it only updated keep their new values."
   },
   "history": {

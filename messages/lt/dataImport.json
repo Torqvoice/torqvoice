@@ -143,6 +143,7 @@
     "rowFailure": "{row} eilutė: {error}",
     "undo": "Atšaukti šį importą",
     "undone": "Pašalinta: {customers} klientų, {vehicles} transporto priemonių ir {services} paslaugų įrašų.",
+    "undoRefused": "Šio importo atšaukti negalima. Jo klientai arba transporto priemonės yra jau išsiųstose sąskaitose: {invoices}",
     "undoHint": "Atšaukimas pašalina visus šio importo sukurtus įrašus. Įrašai, kuriuos importas tik atnaujino, išlaiko naujas reikšmes."
   },
   "history": {

@@ -143,6 +143,7 @@
     "rowFailure": "Zeile {row}: {error}",
     "undo": "Diesen Import rückgängig machen",
     "undone": "{customers} Kunden, {vehicles} Fahrzeuge und {services} Serviceeinträge entfernt.",
+    "undoRefused": "Dieser Import kann nicht rückgängig gemacht werden. Seine Kunden oder Fahrzeuge stehen auf bereits versendeten Rechnungen: {invoices}",
     "undoHint": "Rückgängig machen entfernt jeden Datensatz, den dieser Import angelegt hat. Datensätze, die nur aktualisiert wurden, behalten ihre neuen Werte."
   },
   "history": {
