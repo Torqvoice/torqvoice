@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { AlertTriangle, Loader2, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { isDefect, isFailingDefect } from '../Lib/conditions'
 
 interface InspectionItem {
   id: string
@@ -40,7 +41,7 @@ export function QuoteRequestDialog({
   onSuccess: () => void
 }) {
   const t = useTranslations('share.quoteRequest')
-  const issueItems = items.filter((i) => i.condition === 'fail' || i.condition === 'attention')
+  const issueItems = items.filter((i) => isDefect(i.condition))
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(issueItems.map((i) => i.id)))
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -143,7 +144,7 @@ export function QuoteRequestDialog({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">{item.name}</span>
-                        {item.condition === 'fail' ? (
+                        {isFailingDefect(item.condition) ? (
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-red-600 bg-red-100 rounded-full px-1.5 py-0.5">
                             <X className="h-2.5 w-2.5" /> {t('fail')}
                           </span>

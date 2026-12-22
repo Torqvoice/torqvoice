@@ -6,6 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getCustomerSession } from '@/lib/customer-session'
 import { buildInvoicePdfBuffer } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
+import { contentDisposition } from '@/lib/content-disposition'
 
 // This route lives under /portal/... (not /api/public/...) so the
 // customer-session cookie — which is scoped to path "/portal" — is
@@ -87,7 +88,7 @@ export async function GET(
       {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${result.filename}"`,
+          'Content-Disposition': contentDisposition('attachment', result.filename),
           'X-Robots-Tag': 'noindex, nofollow',
         },
       }

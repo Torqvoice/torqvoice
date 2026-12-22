@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { refuseClosedShareLink } from '@/lib/share-link-route'
 import { buildInvoicePdfBuffer } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
+import { contentDisposition } from '@/lib/content-disposition'
 
 export async function GET(
   request: Request,
@@ -53,7 +54,7 @@ export async function GET(
       {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${result.filename}"`,
+          'Content-Disposition': contentDisposition('attachment', result.filename),
           'X-Robots-Tag': 'noindex, nofollow',
         },
       }

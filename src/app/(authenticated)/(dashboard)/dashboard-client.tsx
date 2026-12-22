@@ -67,7 +67,9 @@ import {
   dismissMaintenance,
   undismissMaintenance,
 } from '@/features/vehicles/Actions/dismissMaintenance'
+import { createQuoteFromInspection } from '@/features/inspections/Actions/inspectionActions'
 import { updateQuoteRequestStatus } from '@/features/inspections/Actions/quoteRequestActions'
+import { countConditions } from '@/features/inspections/Lib/conditions'
 import {
   createWorkOrderFromRequest,
   updateServiceRequest,
@@ -77,7 +79,7 @@ import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteRespons
 import { markNotificationRead } from '@/features/notifications/Actions/notificationActions'
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
 import { toast } from 'sonner'
-import { convertQuoteToServiceRecord, createQuote } from '@/features/quotes/Actions/quoteActions'
+import { convertQuoteToServiceRecord } from '@/features/quotes/Actions/quoteActions'
 import type { ReactNode } from 'react'
 import { DashboardGrid } from '@/features/dashboard/Components/DashboardGrid'
 import {
@@ -1175,11 +1177,9 @@ export function DashboardClient({
                 ) : (
                   <div className="divide-y">
                     {inProgressInspections.map((insp) => {
-                      const total = insp.items.length
-                      const pass = insp.items.filter((i) => i.condition === 'pass').length
-                      const fail = insp.items.filter((i) => i.condition === 'fail').length
-                      const attention = insp.items.filter((i) => i.condition === 'attention').length
-                      const inspected = pass + fail + attention
+                      const counts = countConditions(insp.items)
+                      const { total, pass, attention, inspected } = counts
+                      const fail = counts.fail + counts.dangerous
 
                       return (
                         <div
@@ -1227,10 +1227,9 @@ export function DashboardClient({
                       )
                     })}
                     {completedInspections.map((insp) => {
-                      const total = insp.items.length
-                      const pass = insp.items.filter((i) => i.condition === 'pass').length
-                      const fail = insp.items.filter((i) => i.condition === 'fail').length
-                      const attention = insp.items.filter((i) => i.condition === 'attention').length
+                      const counts = countConditions(insp.items)
+                      const { total, pass, attention } = counts
+                      const fail = counts.fail + counts.dangerous
 
                       return (
                         <div
@@ -1432,35 +1431,18 @@ export function DashboardClient({
                               variant="outline"
                               size="sm"
                               className="h-7 text-xs"
+                              disabled={requestActionId === req.id}
                               onClick={() => {
+                                setRequestActionId(req.id)
                                 startTransition(async () => {
-                                  await updateQuoteRequestStatus(req.id, 'quoted')
-                                  const issueItems = req.inspection.items.filter(
-                                    (i) => i.condition === 'fail' || i.condition === 'attention'
-                                  )
-                                  const result = await createQuote({
-                                    title: `${vehicleName(req.inspection.vehicle)} - Inspection Quote`,
-                                    vehicleId: req.inspection.vehicle.id,
-                                    customerId: req.inspection.vehicle.customer?.id || undefined,
-                                    inspectionId: req.inspection.id,
-                                    status: 'draft',
-                                    laborItems: issueItems.map((item) => ({
-                                      description: `${item.name}${item.notes ? ` - ${item.notes}` : ''}`,
-                                      hours: 0,
-                                      rate: 0,
-                                      total: 0,
-                                    })),
-                                    subtotal: 0,
-                                    taxRate: 0,
-                                    taxAmount: 0,
-                                    discountValue: 0,
-                                    discountAmount: 0,
-                                    totalAmount: 0,
-                                  })
-                                  if (result.success && result.data) {
+                                  const result = await createQuoteFromInspection(
+                                    req.inspection.id
+                                  ).catch(() => null)
+                                  if (result?.success && result.data) {
                                     router.push(`/quotes/${result.data.id}`)
                                   } else {
-                                    toast.error(result.error || 'Failed to create quote')
+                                    setRequestActionId(null)
+                                    toast.error(result?.error || tInspections('page.quoteFailed'))
                                   }
                                 })
                               }}

@@ -54,7 +54,13 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { createTemplate, updateTemplate } from '../Actions/templateActions'
-import { COMMON_UNITS, INPUT_TYPES, type InputType, type SeverityScale } from '../Lib/conditions'
+import {
+  COMMON_UNITS,
+  INPUT_TYPES,
+  parseDecimal,
+  type InputType,
+  type SeverityScale,
+} from '../Lib/conditions'
 import { templateCountries } from '../Lib/templatePresets'
 import { clearableInput } from '@/lib/clearable'
 
@@ -170,7 +176,13 @@ export function renumber(sections: EditorSection[]): EditorSection[] {
   })
 }
 
-const NUMBER_FIELD = /^-?\d*\.?\d*$/
+const NUMBER_FIELD = /^-?\d*[.,]?\d*$/
+
+/** A bound as the server takes it. A lone "-" is no number, and is refused there. */
+const boundOf = (typed: string) => {
+  const value = parseDecimal(typed)
+  return value === undefined ? Number.NaN : value
+}
 
 function blankItem(name = ''): EditorItem {
   return {
@@ -746,8 +758,8 @@ export function TemplateForm({
           inputType: i.inputType,
           unit: i.unit || undefined,
           // Empty strings mean "no bound", which is not the same as zero.
-          minValue: i.minValue === '' ? null : Number(i.minValue),
-          maxValue: i.maxValue === '' ? null : Number(i.maxValue),
+          minValue: boundOf(i.minValue),
+          maxValue: boundOf(i.maxValue),
           choices:
             i.inputType === 'choice'
               ? i.choices

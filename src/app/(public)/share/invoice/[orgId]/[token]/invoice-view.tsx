@@ -41,6 +41,7 @@ const PAY_VENDORS: {
 ]
 import type { DocumentSpec } from '@/features/invoice-designer/Spec/documentSpec'
 import type { PublicInvoiceRecord } from '@/lib/public-payload'
+import { uniqueFiles } from '@/lib/unique-files'
 
 interface InvoiceSettings {
   bankAccount: string
@@ -282,17 +283,8 @@ export function InvoiceView({
     !record.cancelled && enabledProviders.length > 0 && balanceDue > 0 && !paymentSuccess
 
   // Deduplicated image list for carousel
-  const imageAttachments = (() => {
-    const seen = new Set<string>()
-    return (record.attachments || []).filter((a) => {
-      if (a.fileType.startsWith('image/')) {
-        if (seen.has(a.fileName)) return false
-        seen.add(a.fileName)
-        return true
-      }
-      return false
-    })
-  })()
+  const attachments = uniqueFiles(record.attachments ?? [])
+  const imageAttachments = attachments.filter((a) => a.fileType.startsWith('image/'))
 
   const openCarousel = (index: number) => setCarouselIndex(index)
   const closeCarousel = () => setCarouselIndex(null)
@@ -690,15 +682,7 @@ export function InvoiceView({
         {/* Diagnostic Reports */}
         {record.attachments &&
           (() => {
-            const seen = new Set<string>()
-            const reports = record.attachments.filter((a) => {
-              if (!a.fileType.startsWith('image/')) {
-                if (seen.has(a.fileName)) return false
-                seen.add(a.fileName)
-                return true
-              }
-              return false
-            })
+            const reports = attachments.filter((a) => !a.fileType.startsWith('image/'))
             if (reports.length === 0) return null
             return (
               <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-gray-900">

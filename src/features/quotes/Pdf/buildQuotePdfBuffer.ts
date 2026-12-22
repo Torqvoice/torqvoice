@@ -24,6 +24,7 @@ import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { QuotePDF } from '@/features/quotes/Components/QuotePDF'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { assembleQuotePrint, quoteNumberOf } from './assembleQuotePrint'
+import { uniqueFiles } from '@/lib/unique-files'
 
 export { quoteNumberOf }
 
@@ -67,10 +68,7 @@ export async function buildQuotePdfBuffer(
   const otherAttachments: { fileName: string; fileType: string }[] = []
   const pdfAttachments: { fileName: string; buffer: Buffer }[] = []
 
-  const seen = new Set<string>()
-  const attachments = quote.attachments
-    .filter((att) => att.includeInInvoice !== false)
-    .filter((att) => (seen.has(att.fileName) ? false : (seen.add(att.fileName), true)))
+  const attachments = uniqueFiles(quote.attachments.filter((att) => att.includeInInvoice !== false))
 
   for (const att of attachments) {
     try {

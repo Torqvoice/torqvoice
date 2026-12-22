@@ -5,6 +5,7 @@ import { resolvePortalOrg } from '@/lib/portal-slug'
 import { refuseClosedShareLink } from '@/lib/share-link-route'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { buildCustomerCertificatePdf } from '@/features/inspections/Pdf/customerCertificatePdf'
+import { contentDisposition } from '@/lib/content-disposition'
 
 export async function GET(
   _request: Request,
@@ -44,7 +45,7 @@ export async function GET(
     return new NextResponse(certificate.body, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${certificate.fileName}"`,
+        'Content-Disposition': contentDisposition('attachment', certificate.fileName),
       },
     })
   } catch (error) {

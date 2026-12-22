@@ -17,6 +17,7 @@ import {
 } from '@/features/invoice-designer/Lib/marineLabels'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
+import { contentDisposition } from '@/lib/content-disposition'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -178,6 +179,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       template: templateConfig,
       torqvoiceLogoDataUri,
       labels,
+      locale,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as any
     await pdfFontsReady()
@@ -194,7 +196,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new NextResponse(finalBuffer, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${fileName}.pdf"`,
+        'Content-Disposition': contentDisposition('attachment', `${fileName}.pdf`),
       },
     })
   } catch (error) {

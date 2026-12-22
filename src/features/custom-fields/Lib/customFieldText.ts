@@ -18,6 +18,8 @@ export interface CustomFieldTextContext {
   dateFormat?: string
   /** The workshop's zone, for the rare value that carries a time. */
   timezone?: string
+  /** The document's language, for a date format that spells the month. */
+  locale?: string
 }
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -42,7 +44,7 @@ function dateText(value: string, ctx: CustomFieldTextContext): string {
     const local = new Date(year, month - 1, date)
     // 2026-02-31 rolls over to March; print what was stored instead.
     if (local.getMonth() !== month - 1 || local.getDate() !== date) return value
-    return formatDateForPdf(local, format)
+    return formatDateForPdf(local, format, undefined, ctx.locale)
   }
 
   const parsed = new Date(value)
@@ -50,7 +52,7 @@ function dateText(value: string, ctx: CustomFieldTextContext): string {
   // "2026-03-10T23:30:00Z" is an instant; "March 10, 2026" is a wall-clock day
   // the runtime already read in its own zone.
   const isInstant = /T\d{2}:\d{2}/.test(value)
-  return formatDateForPdf(parsed, format, isInstant ? ctx.timezone : undefined)
+  return formatDateForPdf(parsed, format, isInstant ? ctx.timezone : undefined, ctx.locale)
 }
 
 export function customFieldText(

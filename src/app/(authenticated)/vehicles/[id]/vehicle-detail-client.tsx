@@ -129,6 +129,7 @@ import { CopyValue } from '@/components/copy-value'
 import { StatusLamp, type LampTone } from '@/components/status-lamp'
 import { cn } from '@/lib/utils'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
+import { fileNameFromDisposition } from '@/lib/content-disposition'
 
 interface PaginatedServices {
   records: {
@@ -661,8 +662,7 @@ export function VehicleDetailClient({
       const a = document.createElement('a')
       a.href = url
       a.download =
-        res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ||
-        'service-history.pdf'
+        fileNameFromDisposition(res.headers.get('Content-Disposition')) || 'service-history.pdf'
       document.body.appendChild(a)
       a.click()
       a.remove()

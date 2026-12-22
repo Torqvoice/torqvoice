@@ -5,9 +5,11 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { db } = vi.hoisted(() => ({
+const { db, languages } = vi.hoisted(() => ({
+  languages: [] as string[],
   db: {
     inspection: { findFirst: vi.fn() },
+    inspectionQuoteRequest: { updateMany: vi.fn() },
   },
 }))
 vi.mock('@/lib/db', () => ({ db }))
@@ -22,9 +24,13 @@ vi.mock('@/lib/with-auth', () => ({
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string, params?: Record<string, string>) =>
-    params ? `${key}:${Object.values(params).join(',')}` : key,
+  getTranslations: async (from: { locale: string }) => {
+    languages.push(from.locale)
+    return (key: string, params?: Record<string, string>) =>
+      params ? `${key}:${Object.values(params).join(',')}` : key
+  },
 }))
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'nb' }))
 vi.mock('@/features/quotes/Lib/createQuoteRecord', () => ({
   createQuoteRecord: vi.fn(async () => ({ id: 'quote-1', quoteNumber: 'Q-1' })),
 }))
@@ -65,6 +71,7 @@ const quoteWritten = () =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  languages.length = 0
 })
 
 describe('a quote raised from an inspection', () => {
@@ -119,5 +126,25 @@ describe('a quote raised from an inspection', () => {
       where: { status: 'pending' },
       take: 1,
     })
+  })
+
+  it('marks the request answered once the quote exists, and not before', async () => {
+    const asked = inspectionWith([{ id: 'req-1', message: null, selectedItemIds: ['tyres'] }])
+    db.inspection.findFirst.mockResolvedValue(asked)
+    vi.mocked(createQuoteRecord).mockRejectedValueOnce(new Error('Customer not found'))
+    expect(await createQuoteFromInspection('insp-1')).toMatchObject({ success: false })
+    expect(db.inspectionQuoteRequest.updateMany).not.toHaveBeenCalled()
+
+    expect(await createQuoteFromInspection('insp-1')).toMatchObject({ success: true })
+    expect(db.inspectionQuoteRequest.updateMany).toHaveBeenCalledWith({
+      where: { id: 'req-1', organizationId: 'org', status: 'pending' },
+      data: { status: 'quoted' },
+    })
+  })
+
+  it("is worded in the workshop's language, not the signed-in person's", async () => {
+    db.inspection.findFirst.mockResolvedValue(inspectionWith([]))
+    await createQuoteFromInspection('insp-1')
+    expect(languages).toEqual(['nb'])
   })
 })

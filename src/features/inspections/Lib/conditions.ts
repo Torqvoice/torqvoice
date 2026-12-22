@@ -51,6 +51,11 @@ export function isDefect(condition: string): boolean {
   return condition === 'attention' || condition === 'fail' || condition === 'dangerous'
 }
 
+/** Whether one grade is worse news than the other. */
+export function isWorse(condition: Condition, than: Condition): boolean {
+  return SEVERITY_RANK[condition] > SEVERITY_RANK[than]
+}
+
 /** A defect serious enough that the vehicle fails the test. */
 export function isFailingDefect(condition: string): boolean {
   return condition === 'fail' || condition === 'dangerous'
@@ -437,6 +442,18 @@ export const COMMON_UNITS = [
   'dB',
   'm⁻¹',
 ]
+
+/**
+ * A number as it was typed, with a decimal point or a decimal comma: "1.6" and
+ * "1,6" are the same reading. Null when the field is empty, undefined when what
+ * is in it is not a number.
+ */
+export function parseDecimal(raw: string): number | null | undefined {
+  const trimmed = raw.trim()
+  if (trimmed === '') return null
+  const value = Number(trimmed.replace(',', '.'))
+  return Number.isFinite(value) ? value : undefined
+}
 
 /**
  * Grades a measurement against the check's allowed range. Out-of-range readings

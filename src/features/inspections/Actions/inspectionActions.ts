@@ -47,6 +47,19 @@ import {
   typeKeySearch,
 } from '@/features/vehicles/Lib/typeKeySetting'
 import { vehicleName } from '@/lib/vehicle-name'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
+
+/**
+ * The words written on the quote or the job an inspection raises. The customer
+ * reads them, so they are in the workshop's language, not that of whoever
+ * pressed the button.
+ */
+async function documentTranslator(organizationId: string) {
+  return getTranslations({
+    locale: await resolveDocumentLocale(organizationId),
+    namespace: 'inspections.page',
+  })
+}
 
 export async function getInspectionsPaginated(params: {
   page?: number
@@ -773,7 +786,7 @@ export async function createWorkOrderFromInspection(
           select: { value: true },
         }),
         workshopTimeZone(organizationId),
-        getTranslations('inspections.page'),
+        documentTranslator(organizationId),
       ])
       const laborRate = Number(rate?.value) || 0
 
@@ -883,7 +896,7 @@ export async function createQuoteFromInspection(id: string) {
       })
       if (!inspection) throw new Error('Inspection not found')
 
-      const t = await getTranslations('inspections.page')
+      const t = await documentTranslator(organizationId)
       const vehicle = inspection.vehicle
       const request = inspection.quoteRequests?.[0] ?? null
       const requested = request
@@ -913,6 +926,16 @@ export async function createQuoteFromInspection(id: string) {
         })
       )
 
+      // Answered only now that there is a quote, so a request whose quote could
+      // not be written is still waiting on the dashboard and the inspection.
+      if (request) {
+        await db.inspectionQuoteRequest.updateMany({
+          where: { id: request.id, organizationId, status: 'pending' },
+          data: { status: 'quoted' },
+        })
+      }
+
+      revalidatePath('/')
       revalidatePath('/quotes')
       revalidatePath(`/inspections/${id}`)
       return { id: quote.id, quoteNumber: quote.quoteNumber }

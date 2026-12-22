@@ -5,6 +5,7 @@ import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { db } from '@/lib/db'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { refuseClosedShareLink } from '@/lib/share-link-route'
+import { contentDisposition } from '@/lib/content-disposition'
 
 /**
  * The customer's copy of a quote, behind the share link's token.
@@ -50,7 +51,7 @@ export async function GET(
     return new NextResponse(pdf.buffer as unknown as BodyInit, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${pdf.filename}"`,
+        'Content-Disposition': contentDisposition('attachment', pdf.filename),
       },
     })
   } catch (error) {

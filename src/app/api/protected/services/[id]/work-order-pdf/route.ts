@@ -3,6 +3,7 @@ import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { buildWorkOrderPdfBuffer } from '@/features/invoices/Pdf/buildWorkOrderPdfBuffer'
+import { contentDisposition } from '@/lib/content-disposition'
 
 /**
  * The work order as a PDF: the job as it stands right now, in the
@@ -39,7 +40,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new NextResponse(body, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="${result.filename}"`,
+        'Content-Disposition': contentDisposition('inline', result.filename),
       },
     })
   } catch (error) {

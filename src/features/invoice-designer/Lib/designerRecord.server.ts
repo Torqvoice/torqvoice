@@ -31,6 +31,7 @@ import type { QuotePrintData } from '../Pdf/buildQuotePrint'
 import { loadPrintLabels } from '../Pdf/printLabels'
 import type { DesignerRecordType } from './designerAccess'
 import type { DesignerRecord } from './recordDocument'
+import { uniqueFiles } from '@/lib/unique-files'
 
 /**
  * The document the designer was opened with, as its print builder takes it.
@@ -319,10 +320,7 @@ async function loadInvoice(
     resolveLiveDesign(organizationId, settingsMap, record, customerRow?.invoiceDesignId),
   ])
 
-  const seen = new Set<string>()
-  const attached = record.attachments
-    .filter((file) => file.includeInInvoice !== false)
-    .filter((file) => (seen.has(file.fileName) ? false : (seen.add(file.fileName), true)))
+  const attached = uniqueFiles(record.attachments.filter((file) => file.includeInInvoice !== false))
   const isPdf = (file: { fileType: string }) => file.fileType === 'application/pdf'
 
   const locked = assembly.designFrozen
@@ -384,10 +382,7 @@ async function loadQuote(
   const { quote } = assembly
   const { template: _template, layoutConfig: _layout, ...input } = assembly.input
 
-  const seen = new Set<string>()
-  const attached = quote.attachments
-    .filter((file) => file.includeInInvoice !== false)
-    .filter((file) => (seen.has(file.fileName) ? false : (seen.add(file.fileName), true)))
+  const attached = uniqueFiles(quote.attachments.filter((file) => file.includeInInvoice !== false))
   const isPdf = (file: { fileType: string }) => file.fileType === 'application/pdf'
 
   return {

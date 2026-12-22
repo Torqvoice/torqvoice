@@ -59,6 +59,7 @@ import type { PlatformBackupOverview } from '@/features/integrations/Lib/backup-
 import { ReauthField } from './reauth-field'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
+import { fileNameFromDisposition } from '@/lib/content-disposition'
 
 interface ContentCounts {
   vehicles: number
@@ -207,7 +208,7 @@ export function DataSettings({
       const a = document.createElement('a')
       a.href = url
       a.download =
-        res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ??
+        fileNameFromDisposition(res.headers.get('Content-Disposition')) ??
         `torqvoice-backup-${new Date().toISOString().slice(0, 10)}.zip`
       document.body.appendChild(a)
       a.click()

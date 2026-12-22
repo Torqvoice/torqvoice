@@ -286,8 +286,8 @@ export function quoteDocumentData(
 
   const df = input.dateFormat || DEFAULT_DATE_FORMAT
   const tz = input.timezone || undefined
-  const createdDate = formatDateForPdf(data.createdAt, df, tz)
-  const validDate = data.validUntil ? formatDateForPdf(data.validUntil, df, tz) : null
+  const createdDate = formatDateForPdf(data.createdAt, df, tz, input.locale)
+  const validDate = data.validUntil ? formatDateForPdf(data.validUntil, df, tz, input.locale) : null
   const quoteNum = data.quoteNumber || 'QUOTE'
   const shopName = workshop?.name || 'Torqvoice'
 
@@ -351,6 +351,7 @@ export function quoteDocumentData(
       labels,
       dateFormat: df,
       timezone: tz,
+      locale: input.locale,
     })
   }
 

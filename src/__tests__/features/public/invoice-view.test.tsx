@@ -553,6 +553,20 @@ describe('InvoiceView', () => {
       // Should show "1" in the title, not "2"
       expect(screen.getByText(/service images \(1\)/i)).toBeInTheDocument()
     })
+
+    it('shows every photo of a phone that calls them all the same', () => {
+      const photo = (id: string) => ({
+        ...IMAGE_ATTACHMENT,
+        id,
+        fileName: 'image.jpg',
+        fileUrl: `/api/public/files/tok-xyz/services/${id}.jpg`,
+      })
+      renderView({
+        ...DEFAULT_PROPS,
+        record: { ...BASE_RECORD, attachments: [photo('front'), photo('rear')] },
+      })
+      expect(screen.getByText(/service images \(2\)/i)).toBeInTheDocument()
+    })
   })
 
   describe('diagnostic reports', () => {

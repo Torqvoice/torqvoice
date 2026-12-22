@@ -23,6 +23,7 @@ import { buildCertificatePdfBuffer } from '@/features/inspections/Pdf/buildCerti
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/fleetNumberSetting'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
+import { contentDisposition } from '@/lib/content-disposition'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -55,7 +56,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       return new NextResponse(designed.body, {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${designed.fileName}"`,
+          'Content-Disposition': contentDisposition('attachment', designed.fileName),
         },
       })
     }
@@ -180,6 +181,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       torqvoiceLogoDataUri,
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
       timezone: settingsMap['workshop.timezone'] || undefined,
+      locale,
       template,
       labels,
       photos,
@@ -199,7 +201,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new NextResponse(body, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${fileName}"`,
+        'Content-Disposition': contentDisposition('attachment', fileName),
       },
     })
   } catch (error) {
