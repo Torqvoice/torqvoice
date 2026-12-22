@@ -8,6 +8,7 @@ import {
 import { createStyles, gray, getFontBold } from '../invoice-pdf/styles'
 import type { WorkshopInfo, InvoiceSettingsProps } from '../invoice-pdf/types'
 import { typeKeyLine } from '@/features/vehicles/Lib/typeKey'
+import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
 
 interface ServiceHistoryRecord {
@@ -89,13 +90,16 @@ export function ServiceHistoryPDF({
   const vehicleName = `${vehicleNameOf(vehicle)}`
   const shopDisplayName = workshop?.name || 'Torqvoice'
 
-  const grandTotal = records.reduce((sum, r) => {
+  // A cancelled job was never charged, nor its parts used: it stays in the list
+  // below, marked as cancelled, and out of the sums, as on the vehicle's page.
+  const charged = records.filter((r) => !isCancelled(r.status))
+  const grandTotal = charged.reduce((sum, r) => {
     const display = r.totalAmount > 0 ? r.totalAmount : r.cost
     return sum + display
   }, 0)
 
-  const totalParts = records.reduce((sum, r) => sum + r.partItems.length, 0)
-  const totalLabor = records.reduce((sum, r) => sum + r.laborItems.length, 0)
+  const totalParts = charged.reduce((sum, r) => sum + r.partItems.length, 0)
+  const totalLabor = charged.reduce((sum, r) => sum + r.laborItems.length, 0)
 
   const logoScale = (template?.logoSize || 100) / 100
 
