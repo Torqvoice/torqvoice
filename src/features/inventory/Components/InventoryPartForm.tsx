@@ -448,6 +448,14 @@ export function InventoryPartForm({
     // An emptied field reaches the update action as '' so it can be cleared.
     const optional = (value: FormDataEntryValue | string | null) =>
       clearableInput(value, Boolean(part))
+    const quantityInput = e.currentTarget.elements.namedItem('quantity') as HTMLInputElement | null
+    const typedQuantity = Number(quantityInput?.value) || 0
+    // A saved part's count is sent only when it was typed over: jobs may have
+    // used some since the form opened, and saving a new price must not put
+    // the old count back. Tracking just switched on starts from the number on
+    // the form.
+    const quantityUntouched =
+      part && part.trackStock !== false && typedQuantity === Number(quantityInput?.defaultValue)
     const data = {
       name: formData.get('name') as string,
       partNumber: optional(formData.get('partNumber')),
@@ -456,8 +464,8 @@ export function InventoryPartForm({
       category: optional(category),
       // The stock fields are not on the form while tracking is off. The
       // reorder point is sent back as stored, for the day tracking comes
-      // back: left out, the action would read it as zero.
-      quantity: trackStock ? Number(formData.get('quantity')) || 0 : 0,
+      // back.
+      quantity: !trackStock ? 0 : quantityUntouched ? undefined : typedQuantity,
       minQuantity: trackStock ? Number(formData.get('minQuantity')) || 0 : (part?.minQuantity ?? 0),
       trackStock: knowsTrackStock ? trackStock : undefined,
       unit: unit.trim(),
@@ -927,7 +935,7 @@ export function InventoryPartForm({
                         id="quantity"
                         name="quantity"
                         type="number"
-                        min="0"
+                        min={Math.min(0, part?.quantity ?? 0)}
                         step="any"
                         defaultValue={part ? (part.trackStock === false ? 0 : part.quantity) : 1}
                       />

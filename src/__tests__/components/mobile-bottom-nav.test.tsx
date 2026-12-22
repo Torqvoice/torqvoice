@@ -14,7 +14,16 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/work-orders',
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }))
-vi.mock('@/components/barcode-scanner-dialog', () => ({ BarcodeScannerDialog: () => null }))
+// Stands in for the camera: pressing it is a barcode read.
+vi.mock('@/components/barcode-scanner-dialog', () => ({
+  BarcodeScannerDialog: ({ onScan }: { onScan: (barcode: string) => void }) => (
+    <button type="button" onClick={() => onScan('4711')}>
+      Read barcode
+    </button>
+  ),
+}))
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+vi.mock('sonner', () => ({ toast }))
 vi.mock('@/features/inventory/Components/InventoryPartForm', () => ({
   InventoryPartForm: () => null,
 }))
@@ -26,6 +35,8 @@ vi.mock('@/features/inventory/Actions/inventoryActions', () => ({
   getInventoryPart: vi.fn(),
 }))
 
+const { lookupPartByBarcode } = await import('@/features/inventory/Actions/lookupPartByBarcode')
+const { adjustInventoryStock } = await import('@/features/inventory/Actions/inventoryActions')
 const { MobileBottomNav } = await import('@/components/mobile-bottom-nav')
 
 function renderNav(serviceType?: string) {
@@ -87,5 +98,20 @@ describe('MobileBottomNav', () => {
     await screen.findByRole('link', { name: 'Settings' })
 
     expect(screen.queryByRole('button', { name: 'Contact support' })).toBeNull()
+  })
+
+  it('says why when stock scanned on the phone could not be added', async () => {
+    vi.mocked(lookupPartByBarcode).mockResolvedValue({
+      success: true,
+      data: { id: 'p1', name: 'Oil filter', quantity: 2, trackStock: true },
+    } as never)
+    vi.mocked(adjustInventoryStock).mockResolvedValue({ success: false, error: 'Part not found' })
+    renderNav('automotive')
+
+    act(() => screen.getByRole('button', { name: 'Read barcode' }).click())
+    const add = await screen.findByRole('button', { name: 'Add to Stock (+1)' })
+    await act(async () => add.click())
+
+    expect(toast.error).toHaveBeenCalledWith('Part not found')
   })
 })
