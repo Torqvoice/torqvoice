@@ -7,6 +7,7 @@ import {
 import { CANCELLED_JOB_REFUSAL } from '@/features/invoices/Lib/cancelInvoice'
 import { z } from 'zod'
 import { announceJobStatusChanged } from '@/features/vehicles/Lib/jobEvents'
+import { logAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { apiError, apiOk, withApiAuth } from '@/lib/with-api-auth'
@@ -133,6 +134,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           status: updated.status,
           vehicle: job.vehicle,
         },
+      })
+
+      // The same event the desk's own status change writes, which is what
+      // sends a finished job to the workshop's bookkeeping.
+      await logAudit(ctx, {
+        action: 'service.status',
+        entity: 'ServiceRecord',
+        entityId: job.id,
+        details: { key: 'service_status', params: { status: status.replaceAll('-', '_') } },
+        metadata: { serviceRecordId: job.id, status, via: 'tech-status' },
       })
 
       // Tells the desk, unless the shop has turned it off.

@@ -65,6 +65,9 @@ vi.mock('@/lib/db', () => {
   }
 })
 
+const logAudit = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => undefined))
+vi.mock('@/lib/audit', () => ({ logAudit }))
+
 import { db } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { startEntry } from '@/features/time-tracking/Lib/timeEntries'
@@ -87,6 +90,7 @@ const start = () =>
     technicianId: 'tech-1',
     technicianIds: ['tech-1'],
     serviceRecordId: 'job-1',
+    userId: 'user-1',
   })
 
 describe('starting work on a job', () => {
@@ -120,6 +124,21 @@ describe('starting work on a job', () => {
 
     expect(tx.serviceRecord.updateMany).not.toHaveBeenCalled()
     expect(heard.map((e) => e.type)).toEqual(['clock_started'])
+  })
+
+  it('writes the move down as the desk’s own would be, so what follows jobs hears it', async () => {
+    state.status = 'pending'
+    await start()
+    expect(logAudit).toHaveBeenCalledTimes(1)
+    expect(logAudit).toHaveBeenCalledWith(
+      { userId: 'user-1', organizationId: 'org-1' },
+      expect.objectContaining({ action: 'service.status', entityId: 'job-1' })
+    )
+
+    // Already under way: nothing about the job changed.
+    logAudit.mockClear()
+    await start()
+    expect(logAudit).not.toHaveBeenCalled()
   })
 
   it('leaves a job the desk moved on since the clock read it', async () => {

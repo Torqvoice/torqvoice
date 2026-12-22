@@ -10,6 +10,10 @@
  * An idempotency key coalesces pending work: three edits to one work order
  * in a minute queue one push, not three. The key is cleared when the job
  * runs so the next edit queues again.
+ *
+ * One connection's jobs run one at a time. The cron looks every minute and
+ * does not wait for the look before it, so a slow ledger would otherwise have
+ * two jobs at once, each creating the customer the other is creating.
  */
 
 import { db } from '@/lib/db'
@@ -21,6 +25,28 @@ import { loadConnection, setConnectionStatus, writeLog } from './connections'
 
 const STUCK_RUNNING_MS = 10 * 60 * 1000
 const BACKOFF_SECONDS = [60, 300, 1800, 7200, 21_600]
+
+/**
+ * The last job in line for each connection with one running. On the process
+ * rather than the module: the cron and the server actions each load a copy.
+ */
+const g = globalThis as unknown as { __torqvoiceIntegrationTurns?: Map<string, Promise<void>> }
+
+function turns(): Map<string, Promise<void>> {
+  if (!g.__torqvoiceIntegrationTurns) g.__torqvoiceIntegrationTurns = new Map()
+  return g.__torqvoiceIntegrationTurns
+}
+
+function inTurn(connectionId: string, run: () => Promise<void>): Promise<void> {
+  const before = turns().get(connectionId) ?? Promise.resolve()
+  const mine = before.then(run, run)
+  turns().set(connectionId, mine)
+  const leave = () => {
+    if (turns().get(connectionId) === mine) turns().delete(connectionId)
+  }
+  mine.then(leave, leave)
+  return mine
+}
 
 export interface EnqueueInput {
   connectionId: string
@@ -92,7 +118,16 @@ async function connectionStillAllowed(connectionId: string): Promise<boolean> {
   return connectorAllowed(manifest, await getFeatures(row.organizationId))
 }
 
+/** Runs a job now, once whatever its connection is already doing is done. */
 export async function runJob(jobId: string): Promise<void> {
+  const job = await db.integrationJob.findUnique({
+    where: { id: jobId },
+    select: { connectionId: true },
+  })
+  if (job) await inTurn(job.connectionId, () => claimAndRun(jobId))
+}
+
+async function claimAndRun(jobId: string): Promise<void> {
   if (!(await claim(jobId))) return
   const job = await db.integrationJob.findUnique({ where: { id: jobId } })
   if (!job) return
@@ -207,21 +242,26 @@ export async function runDueJobs(limit = 50): Promise<number> {
   // A workshop being restored keeps its jobs queued; they are left out of the
   // batch so they cannot fill it and hold up every other workshop's.
   const frozen = frozenOrganizationIds()
+  // The same for a connection an earlier tick is still working through.
+  const busy = [...turns().keys()]
   const due = await db.integrationJob.findMany({
     where: {
       status: 'queued',
       runAfter: { lte: new Date() },
       ...(frozen.length ? { organizationId: { notIn: frozen } } : {}),
+      ...(busy.length ? { connectionId: { notIn: busy } } : {}),
     },
     orderBy: { runAfter: 'asc' },
     take: limit,
-    select: { id: true, organizationId: true },
+    select: { id: true, organizationId: true, connectionId: true },
   })
   for (const job of due) {
     // A restore that started after the query: left queued, it runs on a tick after.
     if (isRestoring(job.organizationId)) continue
+    // Another tick got to this connection first; its jobs keep until it is free.
+    if (turns().has(job.connectionId)) continue
     try {
-      await runJob(job.id)
+      await inTurn(job.connectionId, () => claimAndRun(job.id))
     } catch (err) {
       console.error('[integrations] job runner failed:', err)
     }

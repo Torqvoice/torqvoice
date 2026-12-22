@@ -25,6 +25,7 @@ const loadCustomer = vi.fn<(orgId: string, id: string) => Promise<AccountingCust
 const recordPulledPayment = vi.fn()
 const removePulledPayment = vi.fn()
 const workshopCurrency = vi.fn<() => Promise<string | null>>()
+const workshopDistanceUnit = vi.fn<() => Promise<'km' | 'mi'>>()
 
 vi.mock('@/features/integrations/Lib/accounting-sync', () => ({
   INVOICE_ENTITY: 'ServiceRecord',
@@ -40,6 +41,7 @@ vi.mock('@/features/integrations/Lib/accounting-sync', () => ({
   recordPulledPayment: (...args: unknown[]) => recordPulledPayment(...args),
   removePulledPayment: (...args: unknown[]) => removePulledPayment(...args),
   workshopCurrency: () => workshopCurrency(),
+  workshopDistanceUnit: () => workshopDistanceUnit(),
   customerReferenceLabel: async () => 'Your reference / PO',
 }))
 
@@ -258,6 +260,7 @@ beforeEach(() => {
   loadPayment.mockResolvedValue(payment)
   loadCustomer.mockResolvedValue(customer)
   workshopCurrency.mockResolvedValue('GBP')
+  workshopDistanceUnit.mockResolvedValue('km')
   recordPulledPayment.mockResolvedValue({ id: 'pulled1', created: true })
   removePulledPayment.mockResolvedValue(true)
 })
@@ -336,6 +339,15 @@ describe('QuickBooks: pushing an invoice', () => {
     expect(link?.remoteUrl).toBe('https://app.qbo.intuit.com/app/invoice?txnId=100')
     expect(t.links.get('Customer:cus1')?.remoteId).toBe('58')
     expect(t.logs.filter((l) => l.level === 'warn')).toHaveLength(0)
+  })
+
+  it('writes the mileage in miles for a workshop that works in miles', async () => {
+    workshopDistanceUnit.mockResolvedValue('mi')
+    const t = makeCtx({ answer: emptyCompany() })
+    await connector.jobs['accounting.invoice'](t.ctx, { entityId: 'svc1' })
+    const sent = t.calls.find((c) => c.method === 'POST' && c.path.endsWith('/invoice'))
+    const [vehicle] = sent?.body?.Line as { Description: string }[]
+    expect(vehicle.Description).toBe('Vehicle: 2018 Toyota Corolla, AB12 CDE, 84200 mi')
   })
 
   it('does nothing for an invoice that is not issued, and nothing twice for an unchanged one', async () => {
@@ -514,6 +526,128 @@ describe('QuickBooks: pushing an invoice', () => {
     const second = t.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/invoice'))[1]
     expect(second.body).toMatchObject({ Id: '77', SyncToken: '1', sparse: true })
     expect(t.links.get('ServiceRecord:svc1')?.remoteId).toBe('77')
+  })
+
+  it('knows the payments on an invoice it adopts, so a reconnect does not send them again', async () => {
+    const later = { ...payment, id: 'pay2', amount: 60, date: new Date('2026-09-10T10:00:00Z') }
+    loadInvoice.mockResolvedValue({
+      ...invoice,
+      payments: [{ ...payment, amount: 300 }, later],
+    })
+    let attempt = 0
+    const t = makeCtx({
+      answer: (call) => {
+        if (call.path.endsWith('/query') && call.query.query.includes('from Invoice'))
+          return {
+            QueryResponse: {
+              Invoice: [
+                { Id: '77', SyncToken: '1', DocNumber: 'INV-1001', PrivateNote: 'Torqvoice x' },
+              ],
+            },
+          }
+        if (call.method === 'POST' && call.path.endsWith('/invoice')) {
+          attempt++
+          if (attempt === 1) throw fault(400, '6140', 'Duplicate Document Number Error')
+          return {
+            Invoice: {
+              Id: '77',
+              SyncToken: '2',
+              DocNumber: 'INV-1001',
+              TotalAmt: 360,
+              LinkedTxn: [
+                { TxnId: '12', TxnType: 'Estimate' },
+                { TxnId: '88', TxnType: 'Payment' },
+              ],
+            },
+          }
+        }
+        // One payment for two invoices: what counts is the part on this one.
+        if (call.method === 'GET' && call.path.endsWith('/payment/88'))
+          return {
+            Payment: {
+              Id: '88',
+              SyncToken: '0',
+              TotalAmt: 500,
+              TxnDate: '2026-09-05',
+              Line: [
+                { Amount: 200, LinkedTxn: [{ TxnId: '76', TxnType: 'Invoice' }] },
+                { Amount: 300, LinkedTxn: [{ TxnId: '77', TxnType: 'Invoice' }] },
+              ],
+            },
+          }
+        return emptyCompany()(call)
+      },
+    })
+    await connector.jobs['accounting.invoice'](t.ctx, { entityId: 'svc1' })
+    // Only the one QuickBooks never had goes over.
+    const sent = t.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/payment'))
+    expect(sent.map((c) => c.body?.TotalAmt)).toEqual([60])
+    expect(t.links.get('Payment:pay1')).toMatchObject({
+      remoteId: '88',
+      metadata: { createdByUs: true, serviceRecordId: 'svc1' },
+    })
+  })
+
+  it('takes up again where it stopped when an invoice it adopts was linked halfway', async () => {
+    loadInvoice.mockResolvedValue({
+      ...invoice,
+      payments: [
+        { ...payment, amount: 100 },
+        { ...payment, id: 'pay2', amount: 100 },
+      ],
+    })
+    const t = makeCtx({
+      answer: (call) => {
+        if (call.path.endsWith('/query') && call.query.query.includes('from Invoice'))
+          return {
+            QueryResponse: {
+              Invoice: [
+                { Id: '77', SyncToken: '1', DocNumber: 'INV-1001', PrivateNote: 'Torqvoice x' },
+              ],
+            },
+          }
+        if (call.method === 'POST' && call.path.endsWith('/invoice')) {
+          if (!call.body?.Id) throw fault(400, '6140', 'Duplicate Document Number Error')
+          return {
+            Invoice: {
+              Id: '77',
+              SyncToken: '2',
+              DocNumber: 'INV-1001',
+              TotalAmt: 360,
+              LinkedTxn: [
+                { TxnId: '88', TxnType: 'Payment' },
+                { TxnId: '89', TxnType: 'Payment' },
+              ],
+            },
+          }
+        }
+        const known = call.method === 'GET' && call.path.match(/\/payment\/(\d+)$/)
+        if (known)
+          return {
+            Payment: {
+              Id: known[1],
+              SyncToken: '0',
+              TotalAmt: 100,
+              TxnDate: '2026-09-05',
+              Line: [{ Amount: 100, LinkedTxn: [{ TxnId: '77', TxnType: 'Invoice' }] }],
+            },
+          }
+        return emptyCompany()(call)
+      },
+    })
+    const push = () => connector.jobs['accounting.invoice'](t.ctx, { entityId: 'svc1' })
+    const set = t.ctx.links.set
+    t.ctx.links.set = async (type, id, link) => {
+      if (id === 'pay2') throw new Error('database gone')
+      return set(type, id, link)
+    }
+    await expect(push()).rejects.toThrow('database gone')
+    t.ctx.links.set = set
+    await push()
+
+    expect(t.calls.some((c) => c.method === 'POST' && c.path.endsWith('/payment'))).toBe(false)
+    expect(t.links.get('Payment:pay1')?.remoteId).toBe('88')
+    expect(t.links.get('Payment:pay2')?.remoteId).toBe('89')
   })
 
   it('adds a duplicate number beside a foreign invoice and says so', async () => {

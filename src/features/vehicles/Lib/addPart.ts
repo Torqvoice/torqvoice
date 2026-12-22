@@ -156,5 +156,5 @@ export async function addPart(args: {
     return created
   })
 
-  return { part, vehicleId: record.vehicleId }
+  return { part, vehicleId: record.vehicleId, ref: record.invoiceNumber || record.id }
 }

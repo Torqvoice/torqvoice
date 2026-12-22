@@ -127,6 +127,8 @@ export interface QboInvoice {
   PrivateNote?: string
   CustomerMemo?: { value?: string }
   CustomField?: { DefinitionId: string; StringValue?: string }[]
+  /** What the invoice is tied to, the payments applied to it among them. */
+  LinkedTxn?: { TxnId: string; TxnType: string }[]
   status?: string
 }
 
@@ -274,6 +276,8 @@ export interface InvoiceOptions {
   taxExempt: boolean
   /** A text line naming the vehicle above the charges, so the books say which car. */
   includeVehicle: boolean
+  /** How the workshop writes mileage: km or mi. */
+  distanceUnit: string
   /**
    * The tax as billed, for QuickBooks to keep instead of its own figure:
    * TxnTaxDetail as the tax module builds it, or null to let QuickBooks
@@ -310,10 +314,14 @@ function customerMemo(inv: AccountingInvoice, o: InvoiceOptions): string | null 
 }
 
 /** "2018 Toyota Corolla, AB 12345, 84 200 km", or null without a vehicle. */
-export function vehicleDescription(inv: AccountingInvoice): string | null {
+export function vehicleDescription(inv: AccountingInvoice, distanceUnit: string): string | null {
   if (!inv.vehicle) return null
   const name = [inv.vehicle.year, inv.vehicle.make, inv.vehicle.model].filter(Boolean).join(' ')
-  const parts = [name, inv.vehicle.licensePlate, inv.mileage ? `${inv.mileage} km` : null]
+  const parts = [
+    name,
+    inv.vehicle.licensePlate,
+    inv.mileage ? `${inv.mileage} ${distanceUnit}` : null,
+  ]
   return parts.filter(Boolean).join(', ')
 }
 
@@ -373,7 +381,7 @@ export function buildInvoice(inv: AccountingInvoice, o: InvoiceOptions): Record<
           inv.taxableSubtotal
         )
   const lines: QboLine[] = []
-  const vehicle = o.includeVehicle ? vehicleDescription(inv) : null
+  const vehicle = o.includeVehicle ? vehicleDescription(inv, o.distanceUnit) : null
   if (vehicle) {
     lines.push({
       DetailType: 'DescriptionOnly',

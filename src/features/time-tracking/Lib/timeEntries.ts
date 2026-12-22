@@ -1,3 +1,4 @@
+import { logAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { announceJobStatusChanged } from '@/features/vehicles/Lib/jobEvents'
@@ -130,6 +131,8 @@ export async function startEntry(args: {
   technicianIds: string[]
   serviceRecordId: string
   source?: string
+  /** Whose tap it was, for the log when the job moves to In Progress. */
+  userId: string
 }) {
   const { organizationId, technicianId, technicianIds, serviceRecordId } = args
 
@@ -235,6 +238,16 @@ export async function startEntry(args: {
             vehicle: job.vehicle,
           },
         })
+        void logAudit(
+          { userId: args.userId, organizationId },
+          {
+            action: 'service.status',
+            entity: 'ServiceRecord',
+            entityId: job.id,
+            details: { key: 'service_status', params: { status: 'in_progress' } },
+            metadata: { serviceRecordId: job.id, status: 'in-progress', via: 'time-clock' },
+          }
+        )
       }
       return { entry: result.entry, closed: result.closed }
     })

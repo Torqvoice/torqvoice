@@ -6,6 +6,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { notificationBus } from '@/lib/notification-bus'
 import { pushToTechnician } from '@/features/notifications/Lib/pushToTechnician'
+import { announceJobChanged } from '../../Lib/announceJobChanged'
 import { lockJobTeam, settleHelpers } from '../../Lib/jobTeam'
 import {
   assignTechnicianSchema,
@@ -138,7 +139,7 @@ export async function getUnassignedJobs() {
 
 export async function assignTechnician(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ userId, organizationId }) => {
       const data = assignTechnicianSchema.parse(input)
 
       const tech = await db.technician.findFirst({
@@ -193,6 +194,7 @@ export async function assignTechnician(input: unknown) {
         organizationId,
         job,
       })
+      if (data.type === 'serviceRecord') announceJobChanged({ userId, organizationId }, data.id)
 
       // Tells the technician's phone. Not awaited: assigning a job succeeded
       // the moment the row was written, and a push service having a bad minute
@@ -224,7 +226,7 @@ export async function assignTechnician(input: unknown) {
 
 export async function moveJob(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ userId, organizationId }) => {
       const data = moveJobSchema.parse(input)
 
       const tech = await db.technician.findFirst({
@@ -278,6 +280,7 @@ export async function moveJob(input: unknown) {
         organizationId,
         job,
       })
+      if (data.type === 'serviceRecord') announceJobChanged({ userId, organizationId }, data.id)
 
       revalidatePath('/work-board')
       return job
@@ -292,7 +295,7 @@ export async function moveJob(input: unknown) {
 
 export async function unassignJob(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ userId, organizationId }) => {
       const data = unassignJobSchema.parse(input)
 
       if (data.type === 'serviceRecord') {
@@ -330,6 +333,7 @@ export async function unassignJob(input: unknown) {
         jobId: data.id,
         jobType: data.type,
       })
+      if (data.type === 'serviceRecord') announceJobChanged({ userId, organizationId }, data.id)
 
       revalidatePath('/work-board')
       return { success: true }

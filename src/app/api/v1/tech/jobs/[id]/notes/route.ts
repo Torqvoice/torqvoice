@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { logAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { apiError, apiOk, withApiAuth } from '@/lib/with-api-auth'
@@ -36,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           organizationId: ctx.organizationId,
           ...jobScopeFor(ctx),
         },
-        select: { id: true, diagnosticNotes: true },
+        select: { id: true, invoiceNumber: true, diagnosticNotes: true },
       })
       if (!job) return apiError(404, 'not_found', 'That job is not on your list.')
 
@@ -57,6 +58,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         where: { id: job.id },
         data: { diagnosticNotes: job.diagnosticNotes ? `${job.diagnosticNotes}${line}` : line },
         select: { id: true, diagnosticNotes: true },
+      })
+
+      await logAudit(ctx, {
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: job.id,
+        details: { key: 'service_update', params: { ref: job.invoiceNumber || job.id } },
+        metadata: { serviceRecordId: job.id, via: 'tech-notes', field: 'diagnosticNotes' },
       })
 
       return apiOk({ diagnosticNotes: updated.diagnosticNotes }, 201)
