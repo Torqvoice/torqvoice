@@ -10,6 +10,7 @@ import { assembleInvoicePrint, invoiceNumberOf } from '@/features/invoices/Lib/a
 import { renderInvoicePdf } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
 import { isPrintableImage } from '@/features/invoices/Lib/printableImage'
 import { contentDisposition } from '@/lib/content-disposition'
+import { uniqueFiles } from '@/lib/unique-files'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -49,15 +50,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const otherAttachments: { fileName: string; fileType: string }[] = []
     const pdfAttachments: { fileName: string; buffer: Buffer }[] = []
 
-    // Only include attachments marked for invoice, then deduplicate by fileName
-    const seenNames = new Set<string>()
-    const uniqueAttachments = record.attachments
-      .filter((att) => att.includeInInvoice !== false)
-      .filter((att) => {
-        if (seenNames.has(att.fileName)) return false
-        seenNames.add(att.fileName)
-        return true
-      })
+    // Only include attachments marked for invoice, each file once
+    const uniqueAttachments = uniqueFiles(
+      record.attachments.filter((att) => att.includeInInvoice !== false)
+    )
 
     for (const att of uniqueAttachments) {
       if (att.fileType.startsWith('image/')) {
