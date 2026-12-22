@@ -458,6 +458,10 @@ export function invoiceDocumentData(
     )
   } else if (cancelled) {
     totals.push({ label: L('cancelledNotice', 'CANCELLED'), value: '', kind: 'due' })
+  } else if (isPaidInFull) {
+    // Marked as paid by hand with no payment recorded: there is no money to
+    // list, but the customer still reads that nothing is owed.
+    totals.push({ label: L('paidInFull', 'PAID IN FULL'), value: '', kind: 'paid' })
   }
 
   // -------------------------------------------------------------------------
