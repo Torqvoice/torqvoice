@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { equipmentEnabled } from '@/features/equipment/Lib/equipmentGate.server'
 import { copyQuoteEquipmentToJob } from '@/features/equipment/Lib/equipmentWorkOn.server'
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
 import { assertInvoiceEditable } from '@/lib/document-lock.server'
@@ -177,6 +178,8 @@ export async function raiseJobFromQuote(
     ? normalizeWarranty(quote)
     : warrantyFieldsForNewDocument(readWarrantyDefaults(settingsMap), 'workOrder')
 
+  const equipmentOn = await equipmentEnabled(organizationId)
+
   const record = await db.$transaction(async (tx) => {
     // The next number in the workshop's format, like any new job; see
     // src/lib/job-number.ts. It ignored "Next invoice number" before.
@@ -263,6 +266,7 @@ export async function raiseJobFromQuote(
       quoteId: quote.id,
       jobId: created.id,
       vehicleId,
+      enabled: equipmentOn,
     })
 
     // Marking it converted is what claims it: two clicks at once cannot
@@ -419,6 +423,8 @@ export async function addQuoteToJob(
     }
   }
 
+  const equipmentOn = await equipmentEnabled(organizationId)
+
   await db.$transaction(async (tx) => {
     // Marking it converted is what claims it: two clicks at once cannot
     // both put the lines on the job.
@@ -458,6 +464,7 @@ export async function addQuoteToJob(
       quoteId: quote.id,
       jobId: record.id,
       vehicleId: record.vehicleId,
+      enabled: equipmentOn,
     })
 
     // Links the job did not have, and the answers to the conflicts. A

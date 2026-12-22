@@ -168,12 +168,12 @@ describe('a workshop without equipment', () => {
   })
 
   it('carries nothing from a quote to its job', async () => {
-    db.equipmentType.findMany.mockResolvedValue([])
     await copyQuoteEquipmentToJob(db as never, {
       organizationId: 'org-1',
       quoteId: 'q-1',
       jobId: 'job-1',
       vehicleId: 'veh-A',
+      enabled: false,
     })
     expect(db.quoteEquipment.findMany).not.toHaveBeenCalled()
     expect(db.serviceRecordEquipment.createMany).not.toHaveBeenCalled()

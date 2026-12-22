@@ -7,6 +7,9 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+vi.mock('@/features/equipment/Lib/equipmentGate.server', () => ({
+  equipmentEnabled: async () => false,
+}))
 vi.mock('@/features/equipment/Lib/equipmentWorkOn.server', () => ({
   copyQuoteEquipmentToJob: vi.fn(),
 }))

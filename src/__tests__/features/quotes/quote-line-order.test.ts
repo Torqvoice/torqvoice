@@ -10,6 +10,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The equipment a quote is for goes with it; nothing of it here.
+vi.mock('@/features/equipment/Lib/equipmentGate.server', () => ({
+  equipmentEnabled: async () => false,
+}))
 vi.mock('@/features/equipment/Lib/equipmentWorkOn.server', () => ({
   copyQuoteEquipmentToJob: vi.fn(),
 }))

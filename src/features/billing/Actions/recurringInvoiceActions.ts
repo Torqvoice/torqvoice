@@ -256,8 +256,10 @@ export async function toggleRecurringInvoice(id: string) {
       })
       if (!existing) throw new Error('Recurring invoice not found')
 
-      const updated = await db.recurringInvoice.update({
-        where: { id },
+      // Only while it is as it was read. Resumed by two clicks at once, the
+      // slower one would put back a period billed in between.
+      await db.recurringInvoice.updateMany({
+        where: { id, isActive: existing.isActive, nextRunDate: existing.nextRunDate },
         data: existing.isActive
           ? { isActive: false }
           : {
@@ -272,7 +274,7 @@ export async function toggleRecurringInvoice(id: string) {
       })
 
       revalidatePath('/billing/recurring')
-      return updated
+      return { id }
     },
     {
       requiredPermissions: [

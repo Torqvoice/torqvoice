@@ -19,7 +19,7 @@ vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
     appSetting: { findMany: vi.fn() },
-    recurringInvoice: { findFirst: vi.fn(), update: vi.fn(), findMany: vi.fn() },
+    recurringInvoice: { findFirst: vi.fn(), updateMany: vi.fn(), findMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }))
@@ -44,7 +44,7 @@ async function toggle(template: Record<string, unknown>) {
   } as never)
   const result = await toggleRecurringInvoice('ri-1')
   expect(result.success).toBe(true)
-  return vi.mocked(db.recurringInvoice.update).mock.calls[0][0].data
+  return vi.mocked(db.recurringInvoice.updateMany).mock.calls[0][0].data
 }
 
 beforeEach(() => {

@@ -60,6 +60,7 @@ const DUE = new Date(Date.now() - 60_000)
 
 let db: typeof import('@/lib/db')['db']
 let processNow: typeof import('@/features/billing/Actions/recurringInvoiceActions')['processRecurringInvoices']
+let toggle: typeof import('@/features/billing/Actions/recurringInvoiceActions')['toggleRecurringInvoice']
 let retotal: typeof import('@/features/vehicles/Lib/retotalServiceRecord')['retotalServiceRecord']
 let createDraftRecord: typeof import('@/features/vehicles/Lib/createDraftRecord')['createDraftRecord']
 let createServiceRecord: typeof import('@/features/vehicles/Actions/serviceActions')['createServiceRecord']
@@ -99,7 +100,7 @@ const draft = () =>
 
 beforeAll(async () => {
   ;({ db } = await import('@/lib/db'))
-  ;({ processRecurringInvoices: processNow } = await import(
+  ;({ processRecurringInvoices: processNow, toggleRecurringInvoice: toggle } = await import(
     '@/features/billing/Actions/recurringInvoiceActions'
   ))
   ;({ retotalServiceRecord: retotal } = await import(
@@ -173,6 +174,23 @@ describe('one period of a template', () => {
     ).toMatchObject({ runCount: 1 })
   })
 
+  it('is not put back by a resume that read the template before it was billed', async () => {
+    const paused = await makeTemplate({ isActive: false, nextRunDate: new Date() })
+    const { recurringInvoice } = db
+    // The second click reads the template, and only then is it resumed and billed.
+    const findFirst = vi.spyOn(recurringInvoice, 'findFirst').mockImplementationOnce((async () => {
+      const row = await recurringInvoice.findUnique({ where: { id: paused.id } })
+      expect(await toggle(paused.id)).toMatchObject({ success: true })
+      expect(await processNow()).toMatchObject({ data: { processed: 1 } })
+      return row
+    }) as never)
+    await toggle(paused.id)
+    findFirst.mockRestore()
+
+    await processNow()
+    expect(await jobs()).toHaveLength(1)
+  })
+
   it('stays due when the job could not be written', async () => {
     const template = await makeTemplate()
     await db.appSetting.create({
@@ -230,6 +248,27 @@ describe('jobs opened at the same moment', () => {
     expect(created).toMatchObject({ success: true })
     expect(converted).toMatchObject({ success: true })
     expect(await numbers()).toEqual(running(1001, 4))
+  })
+
+  it('get a number each when they come from quotes with equipment', async () => {
+    const type = await db.equipmentType.create({ data: { name: 'Tail lift', organizationId } })
+    try {
+      const quotes = await db.quote.createManyAndReturn({
+        data: Array.from({ length: 12 }, (_, i) => ({
+          title: 'Tail lift service',
+          quoteNumber: `QT-${i}`,
+          status: 'accepted',
+          vehicleId,
+          organizationId,
+          userId,
+        })),
+      })
+      const results = await Promise.all(quotes.map((quote) => convertQuote(quote.id, vehicleId)))
+      expect(results.map((result) => result.error)).toEqual(quotes.map(() => undefined))
+      expect(await numbers()).toEqual(running(1001, 12))
+    } finally {
+      await db.equipmentType.delete({ where: { id: type.id } })
+    }
   })
 
   it('use "Next invoice number" once between them', async () => {
