@@ -34,6 +34,13 @@ export function vehicleWithInvoicesRefusal(invoiceNumbers: (string | null)[]): s
   return `This vehicle has invoices that went out to the customer${list}. Deleting it would delete them and leave gaps in the invoice numbering. Archive the vehicle instead.`
 }
 
+/** An import cannot be undone while its customers hold invoices: those would be left without one. */
+export function importedCustomersWithInvoicesRefusal(invoiceNumbers: (string | null)[]): string {
+  const named = invoiceNumbers.filter((n): n is string => Boolean(n))
+  const list = named.length ? `: ${named.join(', ')}` : ''
+  return `Customers from this import have invoices that went out to them${list}. Undoing the import would leave those invoices without a customer.`
+}
+
 /**
  * What the workshop has kept of the customer's money on this invoice: what
  * came in, less what was handed back. An invoice marked paid by hand was paid

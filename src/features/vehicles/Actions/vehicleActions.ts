@@ -26,6 +26,8 @@ import { assertOwnUploads } from '@/lib/upload-url'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { db } from '@/lib/db'
 import { assertNoInvoicesWentOut } from '@/features/invoices/Lib/wentOutInvoices.server'
+import { returnPartsOfDeletedJobs } from '@/features/inventory/Lib/returnPartsOfDeletedJobs'
+import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { unlinkMeterReadingsOfDeletedJobs } from '@/features/meters/Lib/jobMeterReading.server'
 import { assertOwnedCustomer } from '@/lib/owned-records'
 import { withAuth } from '@/lib/with-auth'
@@ -557,6 +559,7 @@ export async function deleteVehicle(vehicleId: string) {
           jobIds: workOrderIds,
           vehicleId,
         })
+        await returnPartsOfDeletedJobs(tx, organizationId, { vehicleId }, userId)
         await tx.vehicle.deleteMany({ where: { id: vehicleId, organizationId } })
         await deleteCustomFieldValuesOf(tx, organizationId, 'service_record', workOrderIds)
         // And the vehicle's own.
@@ -567,6 +570,8 @@ export async function deleteVehicle(vehicleId: string) {
       const vehicleDisplay = `${vehicleName(vehicle)}${vehicle.licensePlate ? ` (${vehicle.licensePlate})` : ''}`
       revalidatePath('/')
       revalidatePath('/vehicles')
+      // Its jobs' parts went back on the shelf.
+      await onInventoryChanged(organizationId)
       return { vehicleId, vehicleDisplay }
     },
     {
