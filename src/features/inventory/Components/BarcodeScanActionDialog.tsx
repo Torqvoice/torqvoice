@@ -40,6 +40,7 @@ export function BarcodeScanActionDialog({
   onCreatePart,
 }: BarcodeScanActionDialogProps) {
   const t = useTranslations('inventory.barcodeScan')
+  const tErrors = useTranslations('inventory.errors')
   const [customQty, setCustomQty] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -51,6 +52,8 @@ export function BarcodeScanActionDialog({
     if (result.success) {
       toast.success(t('addedStock', { amount }))
       onOpenChange(false)
+    } else {
+      toast.error(result.error || tErrors('saveFailed'))
     }
   }
 

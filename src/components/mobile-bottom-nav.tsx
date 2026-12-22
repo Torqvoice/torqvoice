@@ -107,6 +107,7 @@ export function MobileBottomNav({
   const router = useRouter()
   const t = useTranslations('navigation.sidebar')
   const tScan = useTranslations('inventory.barcodeScan')
+  const tInventoryErrors = useTranslations('inventory.errors')
   const tSupport = useTranslations('support')
   const ta = useTranslations('common.a11y')
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -417,6 +418,8 @@ export function MobileBottomNav({
                       toast.success(tScan('addedStock', { amount: addQty }))
                       setShowScanActions(false)
                       router.refresh()
+                    } else {
+                      toast.error(result.error || tInventoryErrors('saveFailed'))
                     }
                   }}
                   disabled={addingStock}

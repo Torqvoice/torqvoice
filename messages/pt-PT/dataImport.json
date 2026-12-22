@@ -143,6 +143,7 @@
     "rowFailure": "Linha {row}: {error}",
     "undo": "Anular esta importação",
     "undone": "Foram removidos {customers} clientes, {vehicles} viaturas e {services} registos de serviço.",
+    "undoRefused": "Esta importação não pode ser anulada. Os seus clientes ou veículos constam de faturas já enviadas: {invoices}",
     "undoHint": "Anular remove todos os registos que esta importação criou. Os registos que apenas atualizou mantêm os novos valores."
   },
   "history": {

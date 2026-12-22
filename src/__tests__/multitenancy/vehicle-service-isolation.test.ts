@@ -135,6 +135,7 @@ beforeEach(() => {
   vi.mocked(db.servicePart.findMany).mockResolvedValue([] as any)
   // Deleting a vehicle first reads which work orders go with it.
   vi.mocked(db.serviceRecord.findMany).mockResolvedValue([] as any)
+  vi.mocked(db.vehicle.findMany).mockResolvedValue([] as any)
 })
 
 // ---------------------------------------------------------------------------

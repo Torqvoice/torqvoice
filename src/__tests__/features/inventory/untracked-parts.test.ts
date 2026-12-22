@@ -40,7 +40,7 @@ vi.mock('@/lib/db', () => {
       create: vi.fn(),
       updateMany: vi.fn(),
     },
-    stockMovement: { create: vi.fn() },
+    stockMovement: { create: vi.fn(), createMany: vi.fn() },
     storedImage: { deleteMany: vi.fn(), createMany: vi.fn() },
     auditLog: { create: vi.fn() },
   }
@@ -160,14 +160,21 @@ describe('turning stock tracking off', () => {
     expect(m.inventoryPart.updateMany.mock.lastCall[0].data).toMatchObject({ quantity: 0 })
   })
 
-  it('leaves a counted part alone when the switch is not sent', async () => {
-    m.inventoryPart.findFirst.mockResolvedValue({ id: 'filter', trackStock: true })
+  it('leaves a counted part counted when the switch is not sent', async () => {
+    m.inventoryPart.findFirst.mockResolvedValue({ id: 'filter', trackStock: true, quantity: 5 })
+    m.$queryRaw.mockResolvedValue([{ quantity: 7, delta: 2 }])
 
     await updateInventoryPart({ id: 'filter', quantity: 7 })
 
-    expect(m.stockMovement.create).not.toHaveBeenCalled()
+    // The typed count is a change of stock like any other, with its entry.
+    expect(m.stockMovement.create).toHaveBeenCalledTimes(1)
+    expect(m.stockMovement.create.mock.calls[0][0].data).toMatchObject({
+      reason: 'manual_adjustment',
+      delta: 2,
+      quantityAfter: 7,
+    })
     const data = m.inventoryPart.updateMany.mock.lastCall[0].data
-    expect(data.quantity).toBe(7)
+    expect(data).not.toHaveProperty('quantity')
     expect(data).not.toHaveProperty('lowStockAlertedAt')
   })
 })
@@ -190,17 +197,19 @@ describe('an untracked part', () => {
     const result = await adjustInventoryStock({ id: 'fee', adjustment: 5 })
 
     expect(result.success).toBe(false)
-    expect(m.inventoryPart.updateMany).not.toHaveBeenCalled()
+    expect(m.$queryRaw).not.toHaveBeenCalled()
   })
 
   it('refuses the scan when tracking was switched off while it was being added', async () => {
     // Counted when the scan read it, uncounted by the time it wrote.
-    m.inventoryPart.findFirst.mockResolvedValue({ id: 'fee', trackStock: true, quantity: 0 })
-    m.inventoryPart.updateMany.mockResolvedValue({ count: 0 })
+    m.inventoryPart.findFirst
+      .mockResolvedValueOnce({ id: 'fee', trackStock: true, quantity: 0 })
+      .mockResolvedValueOnce({ id: 'fee', trackStock: false, quantity: 0 })
+    m.$queryRaw.mockResolvedValue([])
 
     const result = await adjustInventoryStock({ id: 'fee', adjustment: 5 })
 
     expect(result.success).toBe(false)
-    expect(m.inventoryPart.updateMany.mock.lastCall[0].where).toMatchObject({ trackStock: true })
+    expect(m.stockMovement.createMany).not.toHaveBeenCalled()
   })
 })

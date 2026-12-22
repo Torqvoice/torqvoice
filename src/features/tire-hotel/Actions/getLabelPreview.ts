@@ -3,6 +3,8 @@
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import type { LabelLabels } from '../Lib/labels'
+import { labelWords } from '../Lib/serverMessages'
 import { requireTireHotel } from '../Lib/tireHotelSettings'
 
 export type LabelPreview = {
@@ -17,6 +19,9 @@ export type LabelPreview = {
   hasTpms: boolean
   studded: boolean
   shopName: string
+  /** In the workshop's language, as the sticker prints them. */
+  labels: LabelLabels
+  seasonLabel: string
 }
 
 /**
@@ -64,6 +69,7 @@ export async function getLabelPreview(tireSetId: string) {
         hasTpms: set.hasTpms,
         studded: set.studded,
         shopName: org?.name ?? '',
+        ...(await labelWords(organizationId, set)),
       } satisfies LabelPreview
     },
     {

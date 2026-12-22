@@ -73,6 +73,9 @@ vi.mock('@/lib/db', () => ({
       return Array.isArray(steps) ? Promise.all(steps) : steps
     }),
     customFieldValue: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    // The stock helper's one statement, which reports the new balance.
+    $queryRaw: vi.fn(),
+    stockMovement: { createMany: vi.fn() },
     user: { findUnique: vi.fn() },
     customer: {
       findFirst: vi.fn(),
@@ -484,13 +487,22 @@ describe('adjustInventoryStock — cross-org isolation', () => {
 
     await adjustInventoryStock({ id: `${ORG_B}-part-id`, adjustment: 99 })
 
-    expect(vi.mocked(db.inventoryPart.updateMany)).not.toHaveBeenCalled()
+    expect(vi.mocked(db.$queryRaw)).not.toHaveBeenCalled()
   })
+
+  /** The part before the change, and as the transaction finds it afterwards. */
+  function partGoesTo(quantity: number) {
+    // resetAllMocks takes the transaction's body with it.
+    vi.mocked(db.$transaction).mockImplementation((async (run: any) => run(db)) as any)
+    vi.mocked(db.inventoryPart.findFirst)
+      .mockResolvedValueOnce({ ...ORG_A_PART, trackStock: true } as any)
+      .mockResolvedValueOnce({ quantity, trackStock: true } as any)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ quantity }] as any)
+  }
 
   it("successfully adjusts stock for the caller's own part", async () => {
     setupOrgAOwner()
-    vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(ORG_A_PART as any)
-    vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as any)
+    partGoesTo(15)
 
     const result = await adjustInventoryStock({ id: 'part-a', adjustment: 5 })
 
@@ -500,22 +512,19 @@ describe('adjustInventoryStock — cross-org isolation', () => {
 
   it('stock adjustment query includes organizationId for defense-in-depth', async () => {
     setupOrgAOwner()
-    vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(ORG_A_PART as any)
-    vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as any)
+    partGoesTo(15)
 
     await adjustInventoryStock({ id: 'part-a', adjustment: 5 })
 
-    expect(vi.mocked(db.inventoryPart.updateMany)).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ organizationId: ORG_A }),
-      })
-    )
+    const [sql, ...values] = vi.mocked(db.$queryRaw).mock.calls[0] as unknown as [string[], ...any]
+    expect(sql.join('?')).toContain('"organizationId" = ?')
+    expect(values).toContain(ORG_A)
   })
 
   it("returns 'Insufficient stock' error when adjustment would make quantity negative", async () => {
     setupOrgAOwner()
     // quantity is 10, adjustment is -15 → would go to -5
-    vi.mocked(db.inventoryPart.findFirst).mockResolvedValue({ ...ORG_A_PART, quantity: 10 } as any)
+    partGoesTo(-5)
 
     const result = await adjustInventoryStock({ id: 'part-a', adjustment: -15 })
 

@@ -66,6 +66,16 @@ export const A4 = { width: 210 * MM, height: 297 * MM }
 /** Margins that keep a sheet grid off the edge of an A4 page. */
 export const SHEET_MARGIN = { top: 15 * MM, left: 5 * MM }
 
+/** The words on a sticker, in the workshop's language. */
+export type LabelLabels = {
+  reference: string
+  quantity: string
+  withRims: string
+  tpms: string
+  studded: string
+  unassigned: string
+}
+
 export type LabelData = {
   tireSetId: string
   reference: string | null

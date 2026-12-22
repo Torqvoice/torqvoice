@@ -71,6 +71,61 @@ describe('import plan', () => {
     })
   })
 
+  describe('a vehicle known only by make, model, year and owner', () => {
+    const van = { make: 'Ford', model: 'Transit', year: 2019, vin: null, customerId: 'c1' }
+    const mapping = {
+      '0': 'customer.name',
+      '1': 'vehicle.make',
+      '2': 'vehicle.model',
+      '3': 'vehicle.year',
+      '4': 'vehicle.licensePlate',
+      '5': 'vehicle.vin',
+    }
+    const row = (plate: string, vin = '') => ['Anna Berg', 'Ford', 'Transit', '2019', plate, vin]
+    const planned = (rows: string[][], vehicles: ExistingData['vehicles']) =>
+      planImport(rows, mapping, options('vehicles'), { ...existing, vehicles }).rows.map(
+        (r) => r.vehicleMatch?.id ?? r.action
+      )
+
+    it('is another one when the plate or the VIN says so', () => {
+      const vehicles = [{ ...van, id: 'van', licensePlate: 'AA 11111', vin: 'WF0XXXTTGXKA11111' }]
+      expect(planned([row('BB 22222')], vehicles)).toEqual(['create'])
+      expect(planned([row('', 'WF0XXXTTGXKA22222')], vehicles)).toEqual(['create'])
+    })
+
+    it('is still matched when nothing contradicts it', () => {
+      const vehicles = [{ ...van, id: 'van', licensePlate: 'AA 11111' }]
+      expect(planned([row('')], vehicles)).toEqual(['van'])
+      expect(planned([row('', 'WF0XXXTTGXKA11111')], vehicles)).toEqual(['van'])
+    })
+
+    it('is looked for among all of the owner’s like it, not only one', () => {
+      const vehicles = [
+        { ...van, id: 'bare', licensePlate: null },
+        { ...van, id: 'van', licensePlate: 'AA 11111' },
+      ]
+      expect(planned([row('BB 22222')], vehicles)).toEqual(['bare'])
+    })
+
+    it('takes the plate of the first row that claims it, so the next van is a new one', () => {
+      const vehicles = [{ ...van, id: 'bare', licensePlate: null }]
+      expect(planned([row('BB 22222'), row('CC 33333'), row('BB-22222')], vehicles)).toEqual([
+        'bare',
+        'create',
+        'bare',
+      ])
+    })
+
+    it('is known by the VIN of the row that claimed it, whatever a later plate says', () => {
+      const vehicles = [{ ...van, id: 'bare', licensePlate: null }]
+      const vin = 'WF0XXXTTGXKA11111'
+      expect(planned([row('BB 22222', vin), row('CC 33333', vin)], vehicles)).toEqual([
+        'bare',
+        'bare',
+      ])
+    })
+  })
+
   it('matches existing customers by number, email, phone, then name', () => {
     const rows = [
       ['Someone Else', '', '', '1001'],

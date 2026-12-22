@@ -143,6 +143,7 @@
     "rowFailure": "Riga {row}: {error}",
     "undo": "Annulla questa importazione",
     "undone": "Rimossi {customers} clienti, {vehicles} veicoli e {services} interventi.",
+    "undoRefused": "Questa importazione non può essere annullata. I suoi clienti o veicoli compaiono in fatture già inviate: {invoices}",
     "undoHint": "L'annullamento rimuove ogni record creato da questa importazione. I record che sono stati solo aggiornati mantengono i nuovi valori."
   },
   "history": {

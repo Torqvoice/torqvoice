@@ -143,6 +143,7 @@
     "rowFailure": "Fila {row}: {error}",
     "undo": "Deshacer esta importación",
     "undone": "Se eliminaron {customers} clientes, {vehicles} vehículos y {services} registros de servicio.",
+    "undoRefused": "No se puede deshacer esta importación. Sus clientes o vehículos figuran en facturas ya enviadas: {invoices}",
     "undoHint": "Deshacer elimina todos los registros que creó esta importación. Los registros que solo actualizó conservan sus nuevos valores."
   },
   "history": {

@@ -143,6 +143,7 @@
     "rowFailure": "Linha {row}: {error}",
     "undo": "Desfazer esta importação",
     "undone": "Removidos {customers} clientes, {vehicles} veículos e {services} registros de serviço.",
+    "undoRefused": "Esta importação não pode ser desfeita. Seus clientes ou veículos estão em faturas já enviadas: {invoices}",
     "undoHint": "Desfazer remove todos os registros que esta importação criou. Os registros que ela apenas atualizou mantêm os novos valores."
   },
   "history": {

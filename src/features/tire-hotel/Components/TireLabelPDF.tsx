@@ -5,6 +5,7 @@ import {
   labelLayout,
   type LabelData,
   type LabelFormat,
+  type LabelLabels,
   type LabelLayout,
   type LabelSpec,
 } from '../Lib/labels'
@@ -17,15 +18,6 @@ import {
  * what survives at each label size come from labelLayout, which the on-screen
  * preview reads too, so the two cannot drift apart.
  */
-
-export type LabelLabels = {
-  reference: string
-  quantity: string
-  withRims: string
-  tpms: string
-  studded: string
-  unassigned: string
-}
 
 function flagList(data: LabelData, labels: LabelLabels): string[] {
   return [

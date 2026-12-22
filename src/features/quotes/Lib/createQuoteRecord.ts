@@ -44,13 +44,16 @@ export function defaultValidUntil(validDaysSetting: string | undefined): Date | 
  * rate unless the customer is exempt, under its standing warranty unless the
  * caller says otherwise, with its parts and labour.
  *
- * The one place a quote is created, whether from the quote form or from an
- * inspection. The action wrapping either checks who is asking; this checks
- * that everything the quote points at is the workshop's own.
+ * The one place a quote is created, whether from the quote form, from an
+ * inspection or from a stored tire set. The action wrapping each checks who is
+ * asking; this checks that everything the quote points at is the workshop's
+ * own. `tireSetId` is for a caller that has read the set itself, so it is not
+ * part of what a page can send.
  */
 export async function createQuoteRecord(
   { organizationId, userId }: { organizationId: string; userId: string },
-  data: CreateQuoteInput
+  data: CreateQuoteInput,
+  { tireSetId }: { tireSetId?: string } = {}
 ) {
   const settings = await db.appSetting.findMany({
     where: {
@@ -236,6 +239,7 @@ export async function createQuoteRecord(
         ...(typedVehicle ? typedVehicleColumns(typedVehicle) : {}),
         ...warranty,
         quoteNumber,
+        ...(tireSetId ? { tireSetId } : {}),
         userId,
         organizationId,
         taxRate,

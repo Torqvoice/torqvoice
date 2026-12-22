@@ -7,7 +7,7 @@ import {
 } from '@/features/custom-fields/Lib/deleteCustomFieldValues'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { FeatureGatedError, getFeatures } from '@/lib/features'
@@ -51,6 +51,10 @@ import {
 import { escapeHtml } from '@/features/email/Render/escape'
 import { organizationTranslator } from '@/i18n/organization-translator'
 import { serviceRecordFileUrls, vehicleFileUrls } from '@/lib/files/collect'
+import { holdForDelete } from '@/features/vehicles/Lib/holdForDelete.server'
+import { returnPartsOfDeletedJobs } from '@/features/inventory/Lib/returnPartsOfDeletedJobs'
+import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
+import { assertImportCanBeUndone } from '@/features/invoices/Lib/wentOutInvoices.server'
 import { isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
 
@@ -815,6 +819,11 @@ export async function getImportProgress(token: string) {
 
 // ── History and undo ──────────────────────────────────────────────────────────
 
+/** The jobs an undo deletes: the ones it created, and any since added to its vehicles. */
+const jobsOfBatch = (importBatchId: string) => ({
+  OR: [{ importBatchId }, { vehicle: { importBatchId } }],
+})
+
 export async function listImportBatches(limit = 20) {
   return withAuth(async ({ organizationId }) => {
     const batches = await db.importBatch.findMany({
@@ -830,7 +839,7 @@ export async function listImportBatches(limit = 20) {
         const [customers, vehicles, serviceRecords] = await Promise.all([
           db.customer.count({ where: { importBatchId: b.id } }),
           db.vehicle.count({ where: { importBatchId: b.id } }),
-          db.serviceRecord.count({ where: { importBatchId: b.id } }),
+          db.serviceRecord.count({ where: { organizationId, ...jobsOfBatch(b.id) } }),
         ])
         return { customers, vehicles, serviceRecords }
       })
@@ -861,7 +870,7 @@ export async function listImportBatches(limit = 20) {
 export async function undoImportBatch(batchId: string) {
   if (!batchId) return invalid('Import not found')
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId, userId }) => {
       demoGuard()
       const batch = await db.importBatch.findFirst({ where: { id: batchId, organizationId } })
       if (!batch) throw new Error('Import not found')
@@ -902,9 +911,18 @@ export async function undoImportBatch(batchId: string) {
         ]),
       ]
 
-      const result = await db.$transaction(async (tx) => {
+      const undo = async (tx: TxClient) => {
+        const ofBatch = { importBatchId: batchId }
+        await holdForDelete(tx, organizationId, {
+          customers: ofBatch,
+          // A customer's other vehicles stay, and lose the customer.
+          vehicles: { OR: [ofBatch, { customer: ofBatch }] },
+          jobs: ofBatch,
+        })
+        await assertImportCanBeUndone(tx, organizationId, batchId)
+        await returnPartsOfDeletedJobs(tx, organizationId, jobsOfBatch(batchId), userId)
         const serviceRecords = await tx.serviceRecord.deleteMany({
-          where: { importBatchId: batchId, organizationId },
+          where: { organizationId, ...jobsOfBatch(batchId) },
         })
         const vehicles = await tx.vehicle.deleteMany({
           where: { importBatchId: batchId, organizationId },
@@ -939,8 +957,12 @@ export async function undoImportBatch(batchId: string) {
           vehicles: vehicles.count,
           customers: customers.count,
         }
-      })
+      }
+      // An import can be thousands of rows, more than the usual five seconds.
+      const result = await db.$transaction(undo, { timeout: 60_000 })
       await releaseFiles(files, { organizationId, reason: 'import undone' })
+      // The jobs' parts went back on the shelf.
+      await onInventoryChanged(organizationId)
 
       revalidatePath('/customers')
       revalidatePath('/vehicles')

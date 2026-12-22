@@ -237,6 +237,8 @@ describe('tire sets', () => {
   /** A transaction client with a shelf that has room and a set of our own. */
   function tx(overrides: Record<string, unknown> = {}) {
     return {
+      // The lock on the shelf.
+      $queryRaw: vi.fn(),
       tireLocation: {
         findFirst: vi.fn().mockResolvedValue({ code: 'A1', capacity: 100, tireSets: [] }),
       },

@@ -9,7 +9,7 @@ import {
   adjustStockSchema,
 } from '../Schema/inventorySchema'
 import { onInventoryChanged } from '../Lib/onInventoryChanged'
-import { recordAbsoluteStockChange } from '../Lib/reconcileStock'
+import { recordAbsoluteStockChange, reconcileInventoryForParts } from '../Lib/reconcileStock'
 import { Prisma } from '@/generated/prisma/client'
 import { z } from 'zod'
 import { releaseFiles, parseStoredFileUrl } from '@/lib/files/manager'
@@ -231,13 +231,13 @@ export async function updateInventoryPart(input: unknown) {
     async ({ userId, organizationId }) => {
       const data = updateInventoryPartSchema.parse(input)
       assertOwnUploads(data, organizationId)
-      const { id, gallery: galleryData, ...updateData } = data
+      const { id, gallery: galleryData, quantity, ...updateData } = data
 
       // The part has to be this workshop's before its gallery is touched: the
       // gallery rows are keyed by the part alone.
       const owned = await db.inventoryPart.findFirst({
         where: { id, organizationId },
-        select: { id: true, trackStock: true },
+        select: { id: true, trackStock: true, quantity: true },
       })
       if (!owned) throw new Error('Part not found')
 
@@ -245,6 +245,10 @@ export async function updateInventoryPart(input: unknown) {
       // what it has.
       const tracksStock = updateData.trackStock ?? owned.trackStock
       const turningTrackingOff = owned.trackStock && !tracksStock
+      const newQuantity = tracksStock && quantity !== owned.quantity ? quantity : undefined
+      if (newQuantity !== undefined && newQuantity < 0) {
+        throw new Error('Quantity must be 0 or more')
+      }
 
       // The images the part had before a change to them, let go at the end
       // once nothing uses them (the new gallery keeps the ones it still has).
@@ -325,7 +329,17 @@ export async function updateInventoryPart(input: unknown) {
               )
               return writePart(tx)
             })
-          : writePart(db)
+          : newQuantity !== undefined
+            ? // After the part itself, which may have just started tracking.
+              db.$transaction(async (tx) => {
+                const written = await writePart(tx)
+                await recordAbsoluteStockChange(tx, organizationId, id, newQuantity, {
+                  reason: 'manual_adjustment',
+                  userId,
+                })
+                return written
+              })
+            : writePart(db)
       )
       if (result.count === 0) throw new Error('Part not found')
       await releaseFiles(replacedImages, { organizationId, reason: 'inventory images replaced' })
@@ -416,18 +430,31 @@ export async function adjustInventoryStock(input: unknown) {
       if (!part) throw new Error('Part not found')
       if (part.trackStock === false) throw new Error('This part does not track stock')
 
-      const newQuantity = part.quantity + adjustment
-      if (newQuantity < 0) throw new Error('Insufficient stock')
-
-      // Tracking is checked again in the write itself: switched off between
-      // the read above and here, the part must stay at zero.
-      const written = await db.inventoryPart.updateMany({
-        where: { id, organizationId, trackStock: true },
-        data: { quantity: newQuantity },
+      const quantity = await db.$transaction(async (tx) => {
+        // Added to what is there at that moment, not to what was read above:
+        // two people receiving the same part both count.
+        const change = [{ inventoryPartId: id, quantity: Math.abs(adjustment) }]
+        await reconcileInventoryForParts(
+          tx,
+          organizationId,
+          adjustment > 0 ? change : [],
+          adjustment > 0 ? [] : change,
+          { reason: 'manual_adjustment', userId }
+        )
+        const after = await tx.inventoryPart.findFirst({
+          where: { id, organizationId },
+          select: { quantity: true, trackStock: true },
+        })
+        // Tracking switched off between the read above and the write: the part
+        // stays at zero.
+        if (!after?.trackStock) throw new Error('This part does not track stock')
+        // Jobs may take a part below zero, so stock is still received onto one
+        // that is; only taking away more than there is gets refused.
+        if (adjustment < 0 && after.quantity < 0) throw new Error('Insufficient stock')
+        return after.quantity
       })
-      if (written.count === 0) throw new Error('This part does not track stock')
       await onInventoryChanged(organizationId)
-      return { quantity: newQuantity }
+      return { quantity }
     },
     {
       requiredPermissions: [

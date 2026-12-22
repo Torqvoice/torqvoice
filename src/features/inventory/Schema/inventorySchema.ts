@@ -47,6 +47,17 @@ export const createInventoryPartSchema = z.object({
 
 export const updateInventoryPartSchema = createInventoryPartSchema.partial().extend({
   id: z.string(),
+  // The defaults above are for a new part. They outlive partial(), so without
+  // these a field left out of an update would be saved as zero, and the
+  // gallery as empty.
+  //
+  // No lower limit on the quantity: jobs may take a part below zero, and a
+  // page that sends back what it loaded has to be able to save the rest.
+  quantity: z.coerce.number().optional(),
+  minQuantity: createInventoryPartSchema.shape.minQuantity.unwrap().optional(),
+  unitCost: createInventoryPartSchema.shape.unitCost.unwrap().optional(),
+  sellPrice: createInventoryPartSchema.shape.sellPrice.unwrap().optional(),
+  gallery: createInventoryPartSchema.shape.gallery.unwrap(),
 })
 
 export const adjustStockSchema = z.object({

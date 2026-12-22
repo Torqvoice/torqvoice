@@ -1,33 +1,21 @@
 'use server'
 
-import {
-  documentTotals,
-  readWorkshopTax,
-  taxFieldsForNewDocument,
-  WORKSHOP_TAX_SETTING_KEYS,
-} from '@/features/settings/Lib/workshopTax'
-import {
-  readWarrantyDefaults,
-  WARRANTY_SETTING_KEYS,
-  warrantyFieldsForNewDocument,
-} from '@/features/settings/Lib/warrantyDefaults'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { createQuoteRecord } from '@/features/quotes/Lib/createQuoteRecord'
+import { createQuoteSchema } from '@/features/quotes/Schema/quoteSchema'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { addTireLineToRecord } from '../Lib/addTireLine'
 import { copySetFilesToJob } from '../Lib/copySetFilesToJob'
-import { resolveInvoicePrefix } from '@/lib/invoice-utils'
-import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { matchStock, parseTireSize, formatTireSize, sizesMatch } from '../Lib/tireMatching'
 import { TREATMENT_TYPES } from '../Lib/treatments'
 import { billablePrep, storageLine, treatmentLines } from '../Lib/jobLines'
-import { taxableSubtotalOf } from '@/lib/taxable-lines'
 import { jobNoteWords, seasonNames } from '../Lib/serverMessages'
 import { isTireHotelEnabled, requireTireHotel } from '../Lib/tireHotelSettings'
 import { assertInvoiceEditable } from '@/lib/document-lock.server'
@@ -224,7 +212,7 @@ export async function getJobDraftForSet(tireSetId: string) {
     async ({ organizationId }) => {
       await requireTireHotel(organizationId)
       const set = await loadSet(organizationId, tireSetId)
-      const seasons = await seasonNames()
+      const seasons = await seasonNames(organizationId)
 
       // Narrow on the rim diameter before matching properly, so a large
       // catalogue is not pulled into memory whole.
@@ -286,7 +274,7 @@ export async function createQuoteFromTireSet(input: unknown) {
       await requireTireHotel(organizationId)
       const data = fromSetSchema.parse(input)
       const set = await loadSet(organizationId, data.tireSetId)
-      const seasons = await seasonNames()
+      const seasons = await seasonNames(organizationId)
 
       const part = data.inventoryPartId
         ? await db.inventoryPart.findFirst({
@@ -303,106 +291,37 @@ export async function createQuoteFromTireSet(input: unknown) {
           })
         : null
 
-      const settings = await db.appSetting.findMany({
-        where: {
-          organizationId,
-          key: {
-            in: [
-              'workshop.quotePrefix',
-              'workshop.quoteValidDays',
-              ...WORKSHOP_TAX_SETTING_KEYS,
-              ...WARRANTY_SETTING_KEYS,
-            ],
-          },
-        },
-      })
-      const map = new Map(settings.map((s) => [s.key, s.value]))
-
-      const workshopTax = readWorkshopTax(Object.fromEntries(map))
-      const { taxRate, taxInclusive, taxComponents } = taxFieldsForNewDocument(workshopTax, {
-        customerExempt: set.customer?.taxExempt,
-      })
-
-      const prefix = resolveInvoicePrefix(
-        map.get('workshop.quotePrefix') ?? 'QT-',
-        await workshopTimeZone(organizationId)
-      )
-      const lastQuote = await db.quote.findFirst({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        select: { quoteNumber: true },
-      })
-      const lastNumber = Number(lastQuote?.quoteNumber?.match(/(\d+)$/)?.[1])
-      const quoteNumber = `${prefix}${Number.isFinite(lastNumber) ? lastNumber + 1 : 1001}`
-
-      const validDays = Number(map.get('workshop.quoteValidDays')) || 30
-      const validUntil = new Date()
-      validUntil.setDate(validUntil.getDate() + validDays)
-
       const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
       const lineQuantity = data.quantity ?? set.quantity
-      const lineTotal = data.includeTires ? Math.round(unitPrice * lineQuantity * 100) / 100 : 0
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(organizationId, set, data))
-      const laborTotal = labor.reduce((sum, line) => sum + line.total, 0)
-      const subtotal = Math.round((lineTotal + laborTotal) * 100) / 100
-      // The tires are a part and the storage and prep are services; each is
-      // taxed as the workshop taxes its kind.
-      const tiresTaxable = workshopTax.applies.parts
-      const totals = documentTotals({
-        subtotal,
-        discountAmount: 0,
-        taxRate,
-        taxInclusive,
-        taxComponents,
-        taxableSubtotal: taxableSubtotalOf([{ total: lineTotal, taxable: tiresTaxable }], labor),
-      })
 
-      const quote = await db.quote.create({
-        data: {
-          quoteNumber,
+      // Numbered, taxed, dated and charged the shop fee like any other quote.
+      const quote = await createQuoteRecord(
+        { organizationId, userId },
+        createQuoteSchema.parse({
           title: describeSet(set, seasons),
-          status: 'draft',
-          validUntil,
-          subtotal,
-          taxRate,
-          taxAmount: totals.taxAmount,
-          taxInclusive,
-          taxComponents: totals.taxComponents,
-          taxableSubtotal: totals.taxableSubtotal,
-          totalAmount: totals.totalAmount,
-          customerId: set.customerId,
-          vehicleId: set.vehicleId,
-          tireSetId: set.id,
-          organizationId,
-          userId,
-          // Every new quote starts from the workshop's standing warranty.
-          ...warrantyFieldsForNewDocument(readWarrantyDefaults(Object.fromEntries(map)), 'quote'),
-          ...(data.includeTires
-            ? {
-                partItems: {
-                  create: [
-                    {
-                      name: part?.name ?? describeSet(set, seasons),
-                      partNumber: part?.partNumber ?? null,
-                      quantity: lineQuantity,
-                      unit: part?.unit ?? null,
-                      category: part?.category ?? null,
-                      unitCost: part?.unitCost ?? 0,
-                      unitPrice,
-                      total: lineTotal,
-                      inventoryPartId: part?.id ?? null,
-                      taxable: tiresTaxable,
-                    },
-                  ],
+          customerId: set.customerId ?? undefined,
+          vehicleId: set.vehicleId ?? undefined,
+          partItems: data.includeTires
+            ? [
+                {
+                  name: part?.name ?? describeSet(set, seasons),
+                  partNumber: part?.partNumber ?? undefined,
+                  quantity: lineQuantity,
+                  unit: part?.unit ?? null,
+                  category: part?.category ?? null,
+                  unitCost: part?.unitCost ?? 0,
+                  unitPrice,
+                  total: unitPrice * lineQuantity,
+                  inventoryPartId: part?.id ?? null,
                 },
-              }
-            : {}),
-          ...(labor.length > 0
-            ? { laborItems: { create: labor.map((l, i) => ({ ...l, sortOrder: i })) } }
-            : {}),
-        },
-      })
+              ]
+            : [],
+          laborItems: labor,
+        }),
+        { tireSetId: set.id }
+      )
 
       revalidatePath('/quotes')
       revalidatePath(`/tire-hotel/${set.id}`)
@@ -435,7 +354,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
       await requireTireHotel(organizationId)
       const data = fromSetSchema.parse(input)
       const set = await loadSet(organizationId, data.tireSetId)
-      const seasons = await seasonNames()
+      const seasons = await seasonNames(organizationId)
 
       if (!data.asInvoice && !set.vehicleId) {
         throw new Error('Link a vehicle to this set before creating a work order')
@@ -515,7 +434,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
 
       if (data.includeTires && part) await onInventoryChanged(organizationId)
 
-      const notes = await jobNoteWords()
+      const notes = await jobNoteWords(organizationId)
       const shelf = set.location
         ? `${set.location.code} (${set.location.warehouse.name})`
         : (notes.notOnShelf ?? 'not on a shelf')
@@ -619,7 +538,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
       // what the invoice says it is owed and a locked one refuses it.
       await assertInvoiceEditable(data.serviceRecordId, organizationId)
       const set = await loadSet(organizationId, data.tireSetId)
-      const seasons = await seasonNames()
+      const seasons = await seasonNames(organizationId)
 
       const record = await db.serviceRecord.findFirst({
         where: { id: data.serviceRecordId, organizationId },

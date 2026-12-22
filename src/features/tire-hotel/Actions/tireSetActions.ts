@@ -100,9 +100,27 @@ function measurementRows(measurements: MeasurementInput[] | undefined, userId: s
 }
 
 /**
- * Confirms a location can take `quantity` more tires. Runs inside the same
- * transaction as the write so two technicians checking in at once cannot both
- * pass the check and overfill the shelf.
+ * Holds a set until the transaction ends, so that where it sits and how many
+ * tires it is, read next, still stand when it is written: a set growing here
+ * while it is moved there was counted against the shelf it had left. Taken
+ * before the shelf (assertRoom), always in that order.
+ */
+async function holdSet(tx: TxClient, id: string, organizationId: string) {
+  await tx.$queryRaw`
+    SELECT 1 FROM "public"."tire_sets"
+    WHERE "id" = ${id} AND "organizationId" = ${organizationId}
+    FOR NO KEY UPDATE
+  `
+}
+
+/**
+ * Confirms a location can take `quantity` tires of one set. Runs inside the
+ * same transaction as the write and holds the location's row until it ends, so
+ * two technicians checking in at once cannot both pass the check and overfill
+ * the shelf: the second counts after the first is on it.
+ *
+ * `quantity` is the whole set. A set that already sits there is named in
+ * `ignoreTireSetId`, or its tires are counted twice.
  */
 async function assertRoom(
   tx: TxClient,
@@ -111,6 +129,13 @@ async function assertRoom(
   quantity: number,
   ignoreTireSetId?: string
 ) {
+  // NO KEY, so a move the other way, whose history row points at this shelf,
+  // is not left waiting on this one while this one waits on it.
+  await tx.$queryRaw`
+    SELECT 1 FROM "public"."tire_locations"
+    WHERE "id" = ${locationId} AND "organizationId" = ${organizationId}
+    FOR NO KEY UPDATE
+  `
   const location = await tx.tireLocation.findFirst({
     where: { id: locationId, organizationId, isArchived: false },
     include: {
@@ -621,6 +646,7 @@ export async function returnTireSet(input: unknown) {
       })
 
       const returned = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           select: { id: true, reference: true, status: true, quantity: true, vehicleId: true },
@@ -736,6 +762,7 @@ export async function disposeTireSet(input: unknown) {
       const data = disposeSetSchema.parse(input)
 
       const disposed = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -791,6 +818,7 @@ export async function checkOutTireSet(input: unknown) {
       const data = checkOutSchema.parse(input)
 
       const updated = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -846,6 +874,7 @@ export async function relocateTireSet(input: unknown) {
       const data = relocateSchema.parse(input)
 
       const updated = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -908,13 +937,13 @@ export async function updateTireSet(input: unknown) {
       const { id, measurements, ...data } = updateTireSetSchema.parse(input)
 
       const updated = await db.$transaction(async (tx) => {
+        await holdSet(tx, id, organizationId)
         const set = await tx.tireSet.findFirst({ where: { id, organizationId } })
         if (!set) throw new Error('Tire set not found')
         // A set moved to another vehicle or customer stays within the workshop.
         await assertOwnedVehicle(data.vehicleId, organizationId, tx)
         await assertOwnedCustomer(data.customerId, organizationId, tx)
 
-        // Growing the set has to fit where it already sits.
         // New readings are recorded as a fresh round, under a movement of
         // their own, so the history says when somebody measured again rather
         // than quietly rewriting what was recorded at check-in.
@@ -959,8 +988,9 @@ export async function updateTireSet(input: unknown) {
           }
         }
 
+        // Growing the set has to fit where it already sits.
         if (data.quantity !== undefined && data.quantity > set.quantity && set.locationId) {
-          await assertRoom(tx, set.locationId, organizationId, data.quantity - set.quantity, set.id)
+          await assertRoom(tx, set.locationId, organizationId, data.quantity, set.id)
         }
 
         return tx.tireSet.update({

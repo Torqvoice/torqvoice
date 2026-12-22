@@ -143,6 +143,7 @@
     "rowFailure": "Satır {row}: {error}",
     "undo": "Bu içe aktarmayı geri al",
     "undone": "{customers} müşteri, {vehicles} araç ve {services} servis kaydı kaldırıldı.",
+    "undoRefused": "Bu içe aktarma geri alınamaz. Müşterileri veya araçları gönderilmiş faturalarda yer alıyor: {invoices}",
     "undoHint": "Geri alma, bu içe aktarmanın oluşturduğu her kaydı kaldırır. Yalnızca güncellenen kayıtlar yeni değerlerini korur."
   },
   "history": {

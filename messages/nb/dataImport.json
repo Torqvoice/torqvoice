@@ -143,6 +143,7 @@
     "rowFailure": "Rad {row}: {error}",
     "undo": "Angre denne importen",
     "undone": "Fjernet {customers} kunder, {vehicles} kjøretøy og {services} serviceposter.",
+    "undoRefused": "Denne importen kan ikke angres. Kundene eller kjøretøyene fra den står på fakturaer som allerede er sendt: {invoices}",
     "undoHint": "Angre fjerner alle poster denne importen opprettet. Poster som bare ble oppdatert beholder de nye verdiene."
   },
   "history": {

@@ -1,7 +1,6 @@
 'use client'
 
 import { QRCodeSVG } from 'qrcode.react'
-import { useTranslations } from 'next-intl'
 import { LABEL_SPECS, labelLayout, type LabelFormat, type LabelLayout } from '../Lib/labels'
 import type { LabelPreview as LabelPreviewData } from '../Actions/getLabelPreview'
 
@@ -34,7 +33,7 @@ export function LabelPreview({
   maxWidth?: number
   maxHeight?: number
 }) {
-  const t = useTranslations('tireHotel')
+  const { labels } = data
   const spec = LABEL_SPECS[format]
   const layout = labelLayout(spec.detail)
 
@@ -44,12 +43,12 @@ export function LabelPreview({
   // room the text actually has.
   const scale = Math.min(maxWidth / baseWidth, maxHeight / baseHeight, 1)
 
-  const identity = data.plate || data.customer || data.reference || t('label.unassigned')
-  const tireLine = [data.brand, data.size, t(`seasons.${data.season}`)].filter(Boolean).join(' · ')
+  const identity = data.plate || data.customer || data.reference || labels.unassigned
+  const tireLine = [data.brand, data.size, data.seasonLabel].filter(Boolean).join(' · ')
   const flags = [
-    data.withRims ? t('label.withRims') : null,
-    data.hasTpms ? t('label.tpms') : null,
-    data.studded ? t('label.studded') : null,
+    data.withRims ? labels.withRims : null,
+    data.hasTpms ? labels.tpms : null,
+    data.studded ? labels.studded : null,
   ].filter(Boolean) as string[]
 
   const pt = (points: number) => `${points * PX_PER_PT}px`
@@ -90,13 +89,13 @@ export function LabelPreview({
             </span>
             {layout.showQuantity && (
               <span style={{ fontSize: pt(layout.body), color: '#333333', marginTop: pt(3) }}>
-                {t('label.quantity', { count: data.quantity })}
+                {labels.quantity}
               </span>
             )}
             <Flags flags={flags} layout={layout} pt={pt} />
             {data.reference && (
               <span style={{ fontSize: pt(layout.reference), fontWeight: 700, marginTop: pt(2) }}>
-                {t('label.reference')} {data.reference}
+                {labels.reference} {data.reference}
               </span>
             )}
             <span style={{ fontSize: pt(layout.footer), color: '#777777', marginTop: pt(1) }}>
@@ -123,13 +122,13 @@ export function LabelPreview({
                   </div>
                   <Flags flags={flags} layout={layout} pt={pt} />
                   <div style={{ fontSize: pt(layout.footer), color: '#777777', marginTop: pt(1) }}>
-                    {data.reference ? `${t('label.reference')} ${data.reference} · ` : ''}
+                    {data.reference ? `${labels.reference} ${data.reference} · ` : ''}
                     {data.shopName}
                   </div>
                 </>
               ) : data.reference ? (
                 <div style={{ fontSize: pt(layout.reference), fontWeight: 700, marginTop: pt(2) }}>
-                  {t('label.reference')} {data.reference}
+                  {labels.reference} {data.reference}
                 </div>
               ) : null}
             </div>

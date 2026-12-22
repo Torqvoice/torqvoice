@@ -2,6 +2,9 @@
 
 import { db } from '@/lib/db'
 import { assertNoInvoicesWentOut } from '@/features/invoices/Lib/wentOutInvoices.server'
+import { holdForDelete } from '@/features/vehicles/Lib/holdForDelete.server'
+import { returnPartsOfDeletedJobs } from '@/features/inventory/Lib/returnPartsOfDeletedJobs'
+import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { unlinkMeterReadingsOfDeletedJobs } from '@/features/meters/Lib/jobMeterReading.server'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -15,9 +18,7 @@ import {
 
 export async function deleteVehicle(vehicleId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      // Its jobs go with it, and an invoice that went out keeps its number.
-      await assertNoInvoicesWentOut(organizationId, [vehicleId])
+    async ({ organizationId, userId }) => {
       // Its files are read while the rows exist and let go once they are gone:
       // this path used to leave every photo of every job on disk.
       const files = await vehicleFileUrls(organizationId, [vehicleId])
@@ -25,6 +26,9 @@ export async function deleteVehicle(vehicleId: string) {
       // on the work order's id alone and have to be removed by name.
       const workOrderIds = await workOrderIdsOfVehicles(organizationId, [vehicleId])
       const result = await db.$transaction(async (tx) => {
+        await holdForDelete(tx, organizationId, { vehicles: { id: vehicleId } })
+        // Its jobs go with it, and an invoice that went out keeps its number.
+        await assertNoInvoicesWentOut(tx, organizationId, [vehicleId])
         // Readings its jobs took on equipment that has since moved to another
         // vehicle stay in that item's history, at the date they count at now.
         await unlinkMeterReadingsOfDeletedJobs(tx, {
@@ -32,6 +36,7 @@ export async function deleteVehicle(vehicleId: string) {
           jobIds: workOrderIds,
           vehicleId,
         })
+        await returnPartsOfDeletedJobs(tx, organizationId, { vehicleId }, userId)
         const deleted = await tx.vehicle.deleteMany({
           where: { id: vehicleId, organizationId },
         })
@@ -45,6 +50,8 @@ export async function deleteVehicle(vehicleId: string) {
 
       revalidatePath('/')
       revalidatePath('/vehicles')
+      // Its jobs' parts went back on the shelf.
+      await onInventoryChanged(organizationId)
 
       return { success: true as const }
     },
