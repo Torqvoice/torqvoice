@@ -37,6 +37,10 @@ vi.mock('@/lib/db', () => ({
   },
 }))
 
+import {
+  createReportSchedule,
+  updateReportSchedule,
+} from '@/features/report-schedule/Actions/reportScheduleActions'
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { processOneSchedule } from '@/lib/cron/report-schedules'
 import { db } from '@/lib/db'
@@ -105,6 +109,40 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+describe('who a report goes to', () => {
+  it('is not emailed to someone who has left the workshop', async () => {
+    await processOneSchedule(schedule({ recipients: JSON.stringify(['user-1', 'left']) }))
+    expect(mailedTo()).toEqual(['kari@example.com'])
+  })
+
+  const input = { frequency: 'weekly', sections: ['revenue'] }
+
+  it('keeps only people in the workshop when a schedule is made', async () => {
+    vi.mocked(db.reportSchedule.create).mockResolvedValue({ id: 'sched-1' } as Any)
+
+    const result = await createReportSchedule({ ...input, recipients: ['left', 'user-2'] })
+    expect(result.success).toBe(true)
+    expect(vi.mocked(db.reportSchedule.create).mock.calls[0][0].data.recipients).toBe('["user-2"]')
+
+    const nobody = await createReportSchedule({ ...input, recipients: ['left'] })
+    expect(nobody).toMatchObject({ success: false, error: 'Select at least one recipient' })
+    expect(db.reportSchedule.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('drops someone who has left when a schedule is saved again', async () => {
+    vi.mocked(db.reportSchedule.findFirst).mockResolvedValue(schedule() as Any)
+    vi.mocked(db.reportSchedule.update).mockResolvedValue({ id: 'sched-1' } as Any)
+
+    const result = await updateReportSchedule({
+      ...input,
+      id: 'sched-1',
+      recipients: ['user-1', 'left'],
+    })
+    expect(result.success).toBe(true)
+    expect(updated().recipients).toBe('["user-1"]')
+  })
 })
 
 describe('cancelled jobs', () => {

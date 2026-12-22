@@ -44,6 +44,18 @@ function calculateNextRunDate(from: Date, frequency: string, timeZone: string): 
   return atZonedTime(next, '08:00', timeZone)
 }
 
+/** Those of the chosen people who are in the workshop; someone may have left since. */
+async function recipientsInWorkshop(ids: string[], organizationId: string): Promise<string[]> {
+  const members = await db.organizationMember.findMany({
+    where: { organizationId, userId: { in: ids } },
+    select: { userId: true },
+  })
+  const inWorkshop = new Set(members.map((m) => m.userId))
+  const recipients = ids.filter((id) => inWorkshop.has(id))
+  if (recipients.length === 0) throw new Error('Select at least one recipient')
+  return recipients
+}
+
 export async function getReportSchedules() {
   return withAuth(
     async ({ organizationId }) => {
@@ -85,6 +97,7 @@ export async function createReportSchedule(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) => {
       const data = createReportScheduleSchema.parse(input)
+      const recipients = await recipientsInWorkshop(data.recipients, organizationId)
       const timeZone = await workshopTimeZone(organizationId)
       const nextRunDate = calculateNextRunDate(new Date(), data.frequency, timeZone)
 
@@ -94,7 +107,7 @@ export async function createReportSchedule(input: unknown) {
           frequency: data.frequency,
           dateRange: data.dateRange || 'last30d',
           sections: JSON.stringify(data.sections),
-          recipients: JSON.stringify(data.recipients),
+          recipients: JSON.stringify(recipients),
           nextRunDate,
           endDate: endOfWorkshopDay(data.endDate, timeZone) ?? null,
           organizationId,
@@ -125,6 +138,7 @@ export async function updateReportSchedule(input: unknown) {
         where: { id: data.id, organizationId },
       })
       if (!existing) throw new Error('Schedule not found')
+      const recipients = await recipientsInWorkshop(data.recipients, organizationId)
 
       const timeZone = await workshopTimeZone(organizationId)
       const frequencyChanged = data.frequency !== existing.frequency
@@ -139,7 +153,7 @@ export async function updateReportSchedule(input: unknown) {
           frequency: data.frequency,
           dateRange: data.dateRange || 'last30d',
           sections: JSON.stringify(data.sections),
-          recipients: JSON.stringify(data.recipients),
+          recipients: JSON.stringify(recipients),
           nextRunDate,
           endDate: endOfWorkshopDay(data.endDate, timeZone) ?? null,
           isActive: data.isActive ?? existing.isActive,

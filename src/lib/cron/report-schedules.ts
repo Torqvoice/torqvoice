@@ -645,9 +645,13 @@ export async function processOneSchedule(
   await pdfFontsReady()
   const pdfBuffer = await renderToBuffer(element as any)
 
-  // Resolve recipient emails
+  // Resolve recipient emails. Someone who has left the workshop since they
+  // were chosen gets no more of its figures.
   const recipients = await db.user.findMany({
-    where: { id: { in: recipientIds } },
+    where: {
+      id: { in: recipientIds },
+      organizationMembers: { some: { organizationId: schedule.organizationId } },
+    },
     select: { name: true, email: true },
   })
 
