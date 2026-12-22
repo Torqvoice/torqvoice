@@ -79,7 +79,7 @@ describe('recordInboundSms', () => {
   })
 
   it('matches a customer whose number was typed with spaces or brackets', async () => {
-    db.$queryRaw.mockResolvedValue([{ id: 'cust_2', name: 'Robin' }])
+    db.$queryRaw.mockResolvedValue([{ id: 'cust_2', name: 'Robin', phone: '(555) 123-4567' }])
 
     await recordInboundSms(ORG, { from: '+15551234567', to: '', body: 'Hi' })
 
@@ -87,6 +87,15 @@ describe('recordInboundSms', () => {
     const digits = db.$queryRaw.mock.calls[0].slice(1).find(Array.isArray) as unknown as string[]
     expect(digits).toEqual(expect.arrayContaining(['15551234567', '5551234567']))
     expect(db.smsMessage.create.mock.calls[0][0].data.customerId).toBe('cust_2')
+  })
+
+  it('does not match a customer abroad whose number has the same digits', async () => {
+    // 479-123-4567 in Arkansas, and a customer in Norway.
+    db.$queryRaw.mockResolvedValue([{ id: 'cust_4', name: 'Kari', phone: '+47 912 34 567' }])
+
+    await recordInboundSms(ORG, { from: '+14791234567', to: '', body: 'Hi' })
+
+    expect(db.smsMessage.create.mock.calls[0][0].data.customerId).toBeUndefined()
   })
 
   it('still matches a customer saved from an older Vonage text, without the +', async () => {

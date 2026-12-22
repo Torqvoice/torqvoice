@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import {
+  getPhoneLookupVariants,
+  normalizePortalPhone,
+  portalPhoneCandidates,
+} from '@/lib/portal-phone'
 
 describe('normalizePortalPhone', () => {
   it('keeps a number already in E.164', () => {
@@ -52,6 +56,21 @@ describe('normalizePortalPhone', () => {
     expect(normalizePortalPhone('', '+47')).toBeNull()
     expect(normalizePortalPhone('00', '+47')).toBeNull()
     expect(normalizePortalPhone('+0123', '+47')).toBeNull()
+  })
+})
+
+describe('portalPhoneCandidates', () => {
+  it('reads a trunk 0 after the country code both ways, without it first', () => {
+    expect(portalPhoneCandidates('+4901711234567', '+49')).toEqual([
+      '+491711234567',
+      '+4901711234567',
+    ])
+  })
+
+  it('has one answer for any other number, and none for what is not one', () => {
+    expect(portalPhoneCandidates('+4791234567', '+47')).toEqual(['+4791234567'])
+    expect(portalPhoneCandidates('+4901711234567', '+47')).toEqual(['+4901711234567'])
+    expect(portalPhoneCandidates('hello', '+47')).toEqual([])
   })
 })
 

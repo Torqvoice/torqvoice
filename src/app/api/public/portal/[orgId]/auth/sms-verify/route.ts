@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { cookies } from 'next/headers'
+import { portalCustomerForPhone } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { PORTAL_CODE_MAX_ATTEMPTS, portalCodeMatches } from '@/lib/portal-code'
 import { rateLimit } from '@/lib/rate-limit'
 import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_DURATION } from '@/lib/customer-session'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import { portalPhoneCandidates } from '@/lib/portal-phone'
 
 export async function POST(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   const rateLimitResponse = rateLimit(request, { limit: 5, windowMs: 60_000, anonymous: true })
@@ -48,8 +49,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
       select: { value: true },
     })
     const defaultCountryCode = countrySetting?.value ?? null
-    const e164 = normalizePortalPhone(phone, defaultCountryCode)
-    if (!e164) {
+    const numbers = portalPhoneCandidates(phone, defaultCountryCode)
+    if (numbers.length === 0) {
       return NextResponse.json(
         { success: false, error: 'Invalid or expired code' },
         { status: 400 }
@@ -66,7 +67,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
      */
     const codeRow = await db.customerSmsCode.findFirst({
       where: {
-        phone: e164,
+        phone: { in: numbers },
         organizationId: orgId,
         usedAt: null,
         expiresAt: { gt: new Date() },
@@ -113,16 +114,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
       data: { usedAt: new Date() },
     })
 
-    // Find the customer — try the same variants as sms-request so legacy
-    // records without country codes still resolve.
-    const phoneVariants = getPhoneLookupVariants(e164, defaultCountryCode)
-    const customer = await db.customer.findFirst({
-      where: {
-        organizationId: orgId,
-        phone: { in: phoneVariants },
-      },
-      select: { id: true },
-    })
+    // Find the customer the same way sms-request did, by the number the code
+    // was sent to.
+    const customer = await portalCustomerForPhone(orgId, [codeRow.phone], defaultCountryCode)
 
     if (!customer) {
       return NextResponse.json(

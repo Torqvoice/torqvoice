@@ -102,6 +102,23 @@ export function normalizePortalPhone(
 }
 
 /**
+ * What a customer may mean by the number they sign in with, likeliest first.
+ *
+ * The sign-in form puts the workshop's country code in front of what was
+ * typed, so a number typed the way it is dialled at home arrives as
+ * `+4901711234567`. The 0 is left out first; the number as it came is kept,
+ * for the few countries where the 0 belongs to it.
+ */
+export function portalPhoneCandidates(input: string, defaultCountryCode: string | null): string[] {
+  const e164 = normalizePortalPhone(input, defaultCountryCode)
+  if (!e164) return []
+  const cc = normalizeCountryCode(defaultCountryCode)
+  if (!cc || !e164.startsWith(`${cc}0`)) return [e164]
+  const withoutTrunk = normalizePortalPhone(e164.slice(cc.length), cc)
+  return withoutTrunk ? [withoutTrunk, e164] : [e164]
+}
+
+/**
  * Build the array of strings to try matching against `customer.phone`.
  *
  * Customer phone numbers in the database may have been entered before

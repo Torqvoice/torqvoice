@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
+import { portalCustomerForPhone } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { generatePortalCode, hashPortalCode } from '@/lib/portal-code'
 import { rateLimit } from '@/lib/rate-limit'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getOrgSmsProvider, sendOrgSms } from '@/lib/sms'
-import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import { portalPhoneCandidates } from '@/lib/portal-phone'
 import { isPortalLive } from '@/features/portal/Lib/portalLive'
 
 export async function POST(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
@@ -58,21 +59,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // fallback. Customers don't always type the country code, and existing
     // customer records may not have it stored either.
     const defaultCountryCode = settingMap.get(SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE) ?? null
-    const e164 = normalizePortalPhone(phone, defaultCountryCode)
-    if (!e164) {
+    const numbers = portalPhoneCandidates(phone, defaultCountryCode)
+    if (numbers.length === 0) {
       return NextResponse.json({ success: true })
     }
 
-    // Look up customer trying multiple variants of the phone — covers
-    // legacy records stored without a country code or with a trunk prefix.
-    const phoneVariants = getPhoneLookupVariants(e164, defaultCountryCode)
-    const customer = await db.customer.findFirst({
-      where: {
-        organizationId: orgId,
-        phone: { in: phoneVariants },
-      },
-      select: { id: true, name: true },
-    })
+    // However the workshop typed the number: without a country code, with a
+    // trunk prefix, or with spaces and brackets.
+    const customer = await portalCustomerForPhone(orgId, numbers, defaultCountryCode)
 
     if (!customer) {
       // Don't leak customer existence
@@ -85,7 +79,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     await db.customerSmsCode.create({
       data: {
         code: hashPortalCode(code),
-        phone: e164,
+        phone: customer.phone,
         organizationId: orgId,
         expiresAt: new Date(Date.now() + 15 * 60 * 1000),
       },
@@ -95,7 +89,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // don't leak provider errors to the caller.
     try {
       await sendOrgSms(orgId, {
-        to: e164,
+        to: customer.phone,
         body: `${code} is your sign-in code for ${org.name}. Expires in 15 minutes.`,
       })
     } catch (smsError) {
