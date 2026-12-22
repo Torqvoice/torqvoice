@@ -550,11 +550,16 @@ async function relinkPayments(
   slug: string,
   inv: AccountingInvoice,
   sale: FikenSale
-): Promise<void> {
+): Promise<string[]> {
   const theirs = (sale.salePayments ?? []).filter((x) => x.paymentId)
   const fromFiken = (p: AccountingPayment) => p.provider === PROVIDER && Boolean(p.externalId)
   // One that came from Fiken is spoken for, whatever else its amount and day fit.
   const taken = new Set(inv.payments.filter(fromFiken).map((p) => p.externalId))
+  // So is one that was linked before an earlier try failed.
+  for (const p of inv.payments) {
+    const link = await linkFor(ctx, slug, PAYMENT_ENTITY, p.id)
+    if (link) taken.add(link.remoteId)
+  }
   for (const p of inv.payments) {
     if (await linkFor(ctx, slug, PAYMENT_ENTITY, p.id)) continue
     const day = zonedDayKey(p.date, ctx.timezone)
@@ -576,8 +581,8 @@ async function relinkPayments(
         relinked: true,
       },
     })
-    await rememberPayment(ctx, slug, inv.id, paymentId)
   }
+  return theirs.map((x) => String(x.paymentId)).filter((id) => taken.has(id))
 }
 
 /**
@@ -750,6 +755,9 @@ async function pushInvoice(ctx: ConnectorContext, serviceRecordId: string): Prom
   if (!link) {
     const made = await createSale(ctx, slug, body, inv)
     if (action === 'unchanged') action = made.adopted ? 'linked' : 'created'
+    // Before the sale's own link: a try that fails halfway finds the sale
+    // unlinked again and starts here, instead of sending what is left.
+    const known = made.adopted ? await relinkPayments(ctx, slug, inv, made.adopted) : []
     await ctx.links.set(INVOICE_ENTITY, serviceRecordId, {
       remoteId: String(made.saleId),
       checksum,
@@ -759,10 +767,9 @@ async function pushInvoice(ctx: ConnectorContext, serviceRecordId: string): Prom
         contactId: customerId,
         // A sale taken over may already have its document; it is not sent twice.
         attached: made.adopted !== null,
-        payments: [],
+        payments: known,
       },
     })
-    if (made.adopted) await relinkPayments(ctx, slug, inv, made.adopted)
     link = await linkFor(ctx, slug, INVOICE_ENTITY, serviceRecordId)
     if (!made.adopted) confirmed = await confirmSale(ctx, slug, made.saleId, body, inv)
   }

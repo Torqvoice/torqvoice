@@ -588,6 +588,68 @@ describe('QuickBooks: pushing an invoice', () => {
     })
   })
 
+  it('takes up again where it stopped when an invoice it adopts was linked halfway', async () => {
+    loadInvoice.mockResolvedValue({
+      ...invoice,
+      payments: [
+        { ...payment, amount: 100 },
+        { ...payment, id: 'pay2', amount: 100 },
+      ],
+    })
+    const t = makeCtx({
+      answer: (call) => {
+        if (call.path.endsWith('/query') && call.query.query.includes('from Invoice'))
+          return {
+            QueryResponse: {
+              Invoice: [
+                { Id: '77', SyncToken: '1', DocNumber: 'INV-1001', PrivateNote: 'Torqvoice x' },
+              ],
+            },
+          }
+        if (call.method === 'POST' && call.path.endsWith('/invoice')) {
+          if (!call.body?.Id) throw fault(400, '6140', 'Duplicate Document Number Error')
+          return {
+            Invoice: {
+              Id: '77',
+              SyncToken: '2',
+              DocNumber: 'INV-1001',
+              TotalAmt: 360,
+              LinkedTxn: [
+                { TxnId: '88', TxnType: 'Payment' },
+                { TxnId: '89', TxnType: 'Payment' },
+              ],
+            },
+          }
+        }
+        const known = call.method === 'GET' && call.path.match(/\/payment\/(\d+)$/)
+        if (known)
+          return {
+            Payment: {
+              Id: known[1],
+              SyncToken: '0',
+              TotalAmt: 100,
+              TxnDate: '2026-09-05',
+              Line: [{ Amount: 100, LinkedTxn: [{ TxnId: '77', TxnType: 'Invoice' }] }],
+            },
+          }
+        return emptyCompany()(call)
+      },
+    })
+    const push = () => connector.jobs['accounting.invoice'](t.ctx, { entityId: 'svc1' })
+    const set = t.ctx.links.set
+    t.ctx.links.set = async (type, id, link) => {
+      if (id === 'pay2') throw new Error('database gone')
+      return set(type, id, link)
+    }
+    await expect(push()).rejects.toThrow('database gone')
+    t.ctx.links.set = set
+    await push()
+
+    expect(t.calls.some((c) => c.method === 'POST' && c.path.endsWith('/payment'))).toBe(false)
+    expect(t.links.get('Payment:pay1')?.remoteId).toBe('88')
+    expect(t.links.get('Payment:pay2')?.remoteId).toBe('89')
+  })
+
   it('adds a duplicate number beside a foreign invoice and says so', async () => {
     let attempt = 0
     const t = makeCtx({

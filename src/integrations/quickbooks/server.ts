@@ -779,6 +779,11 @@ async function relinkPayments(
   const fromQuickBooks = (p: AccountingPayment) => p.provider === PROVIDER && Boolean(p.externalId)
   // One that came from QuickBooks is spoken for, whatever else its amount and day fit.
   const taken = new Set(inv.payments.filter(fromQuickBooks).map((p) => p.externalId))
+  // So is one that was linked before an earlier try failed.
+  for (const p of inv.payments) {
+    const link = await ctx.links.get(PAYMENT_ENTITY, p.id)
+    if (link) taken.add(link.remoteId)
+  }
   for (const p of inv.payments) {
     if (await ctx.links.get(PAYMENT_ENTITY, p.id)) continue
     const day = zonedDayKey(p.date, ctx.timezone)

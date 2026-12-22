@@ -103,15 +103,15 @@ export function createConnectorHttp(input: {
 }): ConnectorHttp {
   let credentials = input.credentials
 
-  const authHeaders = async (force: boolean): Promise<Record<string, string>> => {
+  /**
+   * `rejectedToken` is the one this request was turned down with. Another
+   * request may have renewed it since; then the new one is used as it is.
+   */
+  const authHeaders = async (rejectedToken?: string): Promise<Record<string, string>> => {
     if (input.auth.oauth) {
       const oauth = credentials as unknown as OAuthCredentials
-      if (force || needsRefresh(oauth)) {
-        const fresh = await refreshUnderLock(
-          input.connectionId,
-          input.auth.oauth,
-          force ? oauth.accessToken : undefined
-        )
+      if (needsRefresh(oauth) || oauth.accessToken === rejectedToken) {
+        const fresh = await refreshUnderLock(input.connectionId, input.auth.oauth, rejectedToken)
         credentials = fresh as unknown as Record<string, unknown>
       }
       const scheme = input.auth.oauth.authScheme ?? 'Bearer'
@@ -125,12 +125,15 @@ export function createConnectorHttp(input: {
   }
 
   const doFetch = async (url: string, init?: RequestInit): Promise<Response> => {
-    let forceRefresh = false
+    let rejectedToken: string | undefined
     let last: Response | null = null
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       const headers = new Headers(init?.headers)
-      for (const [k, v] of Object.entries(await authHeaders(forceRefresh))) headers.set(k, v)
-      forceRefresh = false
+      for (const [k, v] of Object.entries(await authHeaders(rejectedToken))) headers.set(k, v)
+      rejectedToken = undefined
+      // What this request goes out with; the shared credentials can move on
+      // while it is under way.
+      const sentToken = (credentials as unknown as OAuthCredentials).accessToken
       // A form carries its own type, with the boundary only fetch can write.
       if (init?.body && !(init.body instanceof FormData) && !headers.has('Content-Type'))
         headers.set('Content-Type', 'application/json')
@@ -146,7 +149,7 @@ export function createConnectorHttp(input: {
         continue
       }
       if (res.status === 401 && input.auth.oauth && attempt === 0) {
-        forceRefresh = true
+        rejectedToken = sentToken
         continue
       }
       if ((res.status === 429 || res.status >= 500) && attempt < MAX_RETRIES) {

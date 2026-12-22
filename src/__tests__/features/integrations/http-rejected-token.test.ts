@@ -102,6 +102,31 @@ describe('a token the vendor turns down before it expires', () => {
     expect(refreshes).toEqual(['refresh-for-old'])
   })
 
+  it('is not refreshed again for a call that was still under way when it was', async () => {
+    store.credentials = stored('old')
+    const http = client('old')
+    const answer = vi.mocked(globalThis.fetch).getMockImplementation() as typeof fetch
+    let refuseSlowCall: () => void = () => undefined
+    const refreshed = new Promise<void>((resolve) => {
+      refuseSlowCall = resolve
+    })
+    let held = false
+    vi.mocked(globalThis.fetch).mockImplementation(async (url, init) => {
+      const res = await answer(url, init)
+      if (String(url).endsWith('/slow') && !held) {
+        held = true
+        await refreshed
+      }
+      return res
+    })
+
+    const slow = http.fetch('https://api.example.com/slow')
+    expect((await http.fetch('https://api.example.com/quick')).status).toBe(200)
+    refuseSlowCall()
+    expect((await slow).status).toBe(200)
+    expect(refreshes).toEqual(['refresh-for-old'])
+  })
+
   it('gives the refusal back when the new token is turned down too', async () => {
     honoured.clear()
     store.credentials = stored('old')

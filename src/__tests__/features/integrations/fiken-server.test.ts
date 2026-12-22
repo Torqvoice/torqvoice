@@ -606,11 +606,55 @@ describe('Fiken: pushing an invoice', () => {
       metadata: { createdByUs: false },
     })
     expect(t.links.get('ServiceRecord:svc1')?.metadata?.payments).toEqual([
+      '6003',
       '6001',
       '6002',
-      '6003',
       '7001',
     ])
+  })
+
+  it('takes up again where it stopped when a sale it takes over was linked halfway', async () => {
+    loadInvoice.mockResolvedValue({
+      ...invoice,
+      payments: [
+        { ...payment, amount: 100 },
+        { ...payment, id: 'pay2', amount: 100 },
+      ],
+    })
+    const account = '1920:10001'
+    const t = makeCtx({
+      answer: emptyCompany((call) =>
+        call.method === 'GET' && call.path === `${BASE}/sales` && call.query.saleNumber
+          ? {
+              json: [
+                {
+                  saleId: 8001,
+                  date: '2026-09-04',
+                  netAmount: 30000,
+                  vatAmount: 7500,
+                  salePayments: [
+                    { paymentId: 6001, date: '2026-09-05', account, amount: 10000 },
+                    { paymentId: 6002, date: '2026-09-05', account, amount: 10000 },
+                  ],
+                },
+              ],
+            }
+          : pass
+      ),
+    })
+    const set = t.ctx.links.set
+    t.ctx.links.set = async (type, id, link) => {
+      if (id === 'pay2') throw new Error('database gone')
+      return set(type, id, link)
+    }
+    await expect(push(t)).rejects.toThrow('database gone')
+    t.ctx.links.set = set
+    await push(t)
+
+    expect(t.calls.some((c) => c.method === 'POST' && c.path.endsWith('/payments'))).toBe(false)
+    expect(t.links.get('Payment:pay1')?.remoteId).toBe('6001')
+    expect(t.links.get('Payment:pay2')?.remoteId).toBe('6002')
+    expect(t.links.get('ServiceRecord:svc1')?.metadata?.payments).toEqual(['6001', '6002'])
   })
 
   it('adds the invoice beside a sale with the same number and other amounts, with a warning', async () => {
