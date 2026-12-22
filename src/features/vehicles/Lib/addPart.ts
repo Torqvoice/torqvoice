@@ -136,7 +136,7 @@ export async function addPart(args: {
 
     await tx.serviceRecord.update({
       where: { id: record.id },
-      data: { subtotal, taxAmount, totalAmount, taxComponents, taxableSubtotal },
+      data: { subtotal, discountAmount, taxAmount, totalAmount, taxComponents, taxableSubtotal },
     })
 
     // Deduct stock for the newly added line (delta from empty).

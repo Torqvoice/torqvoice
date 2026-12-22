@@ -256,6 +256,21 @@ describe('a labor line billed from the technician app', () => {
       totalAmount: 540,
     })
   })
+
+  it('stores the discount for the new subtotal, not the one from before', async () => {
+    store.settings = [{ key: 'workshop.defaultLaborRate', value: '100' }]
+    store.parts = [part(1000)]
+    Object.assign(store.record, {
+      taxRate: 0,
+      discountType: 'percentage',
+      discountValue: 10,
+      discountAmount: 100,
+    })
+
+    await post({ description: 'Fit pads', hours: 5 })
+
+    expect(store.record).toMatchObject({ subtotal: 1500, discountAmount: 150, totalAmount: 1350 })
+  })
 })
 
 describe('a part booked onto a job', () => {
@@ -277,6 +292,24 @@ describe('a part booked onto a job', () => {
     await addPart({ organizationId: 'org-1', userId: 'user-1', input })
 
     expect(store.parts[0]).toMatchObject({ unitCost: 120, markupPercent: 66.7, unitPrice: 200 })
+  })
+
+  it('stores the discount for the new subtotal, not the one from before', async () => {
+    store.labor = [labor(1000)]
+    Object.assign(store.record, {
+      taxRate: 0,
+      discountType: 'percentage',
+      discountValue: 10,
+      discountAmount: 100,
+    })
+
+    await addPart({
+      organizationId: 'org-1',
+      userId: 'user-1',
+      input: { ...input, unitPrice: 500, total: 500 },
+    })
+
+    expect(store.record).toMatchObject({ subtotal: 1500, discountAmount: 150, totalAmount: 1350 })
   })
 
   it('is taxed where the workshop taxes parts, beside labor that is not', async () => {
