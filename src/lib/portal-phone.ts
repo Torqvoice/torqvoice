@@ -61,12 +61,17 @@ export function normalizeCountryCode(input: string | null | undefined): string |
  *   normalizePortalPhone('12345678',       '+47') → '+4712345678'
  *   normalizePortalPhone('12345678',       null)  → null
  *   normalizePortalPhone('004712345678',   null)  → '+4712345678'
+ *   normalizePortalPhone('+44 (0)7700 900123', null) → '+447700900123'
+ *   normalizePortalPhone('1-555-123-4567', '+1')  → '+15551234567'
  */
 export function normalizePortalPhone(
   input: string,
   defaultCountryCode: string | null
 ): string | null {
-  const stripped = stripPunctuation(input)
+  let stripped = stripPunctuation(input)
+  // `+44 (0)7700 900123`: the 0 in brackets is the one to leave out when the
+  // country code is dialled, and here the code is written.
+  if (/^(\+|00\d)/.test(stripped)) stripped = stripPunctuation(input.replace(/\(\s*0\s*\)/, ''))
   if (!stripped) return null
 
   let e164: string
@@ -86,6 +91,11 @@ export function normalizePortalPhone(
     if (!local) return null
     e164 = `${cc}${local}`
   }
+
+  // North American numbers are dialled with a 1 in front at home, and that 1
+  // is also the country code. No area code begins with 1, so a second one is
+  // the first written twice.
+  if (/^\+11\d{10}$/.test(e164)) e164 = `+${e164.slice(2)}`
 
   if (!/^\+[1-9]\d{6,14}$/.test(e164)) return null
   return e164

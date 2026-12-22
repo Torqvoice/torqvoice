@@ -25,6 +25,25 @@ describe('normalizePortalPhone', () => {
     expect(normalizePortalPhone('12345678', '+47')).toBe('+4712345678')
   })
 
+  it('leaves out a 0 written in brackets after the country code', () => {
+    expect(normalizePortalPhone('+44 (0)7700 900123', '+47')).toBe('+447700900123')
+    expect(normalizePortalPhone('+49 (0)171 1234567', null)).toBe('+491711234567')
+    expect(normalizePortalPhone('0044 (0) 7700 900123', '+44')).toBe('+447700900123')
+    // Without a country code it is the ordinary trunk 0.
+    expect(normalizePortalPhone('(0)171 1234567', '+49')).toBe('+491711234567')
+  })
+
+  it('does not count the 1 of a North American number twice', () => {
+    expect(normalizePortalPhone('1-555-123-4567', '+1')).toBe('+15551234567')
+    expect(normalizePortalPhone('(555) 123-4567', '+1')).toBe('+15551234567')
+    // A form that puts the country code in front of what was typed.
+    expect(normalizePortalPhone('+11 555 123 4567', '+1')).toBe('+15551234567')
+  })
+
+  it('leaves a country code typed without its + alone, since it may be a local number', () => {
+    expect(normalizePortalPhone('4791234567', '+47')).toBe('+474791234567')
+  })
+
   it('refuses a local number when no country is known', () => {
     expect(normalizePortalPhone('12345678', null)).toBeNull()
   })
