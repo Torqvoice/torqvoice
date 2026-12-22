@@ -211,3 +211,49 @@ describe('the scheduled Past Due email', () => {
     ])
   })
 })
+
+describe('an invoice due today', () => {
+  /** [due date, the stored midnight in Chicago; now; days past due, or null when it is not] */
+  const CASES: [string, string, string, number | null][] = [
+    ['due today', '2026-06-25T05:00:00Z', '2026-06-25T20:00:00Z', null],
+    ['due today, at 23:30', '2026-06-25T05:00:00Z', '2026-06-26T04:30:00Z', null],
+    ['due yesterday, just after midnight', '2026-06-25T05:00:00Z', '2026-06-26T05:10:00Z', 1],
+    // The clocks went forward on 8 March 2026: the day before was 23 hours ago.
+    ['due the day the clocks changed', '2026-03-08T06:00:00Z', '2026-03-09T05:10:00Z', 1],
+    ['due 31 days ago', '2026-05-25T05:00:00Z', '2026-06-25T12:00:00Z', 31],
+  ]
+
+  it.each(CASES)('%s, on screen and by email', async (_name, due, now, days) => {
+    vi.setSystemTime(new Date(now))
+    setupAuth()
+    vi.mocked(db.appSetting.findMany).mockResolvedValue([] as any)
+    vi.mocked(db.user.findMany).mockResolvedValue([] as any)
+    vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Shop' } as any)
+    vi.mocked(db.reportSchedule.update).mockResolvedValue({} as any)
+    vi.mocked(db.serviceRecord.findMany).mockImplementation((async ({ where }: any) =>
+      [{ ...base, ...rows[1], invoiceDueDate: new Date(due) }].filter((r) =>
+        matches(r, where)
+      )) as any)
+
+    const screen = await getPastDueInvoicesReport()
+    await processOneSchedule(
+      {
+        id: 'sched-1',
+        name: 'Weekly',
+        frequency: 'weekly',
+        dateRange: 'last7d',
+        sections: JSON.stringify(['pastDue']),
+        recipients: JSON.stringify([]),
+        organizationId: 'org-1',
+        endDate: null,
+      },
+      'America/Chicago'
+    )
+    const emailed = (vi.mocked(renderToBuffer).mock.calls[0][0] as any).props.pastDueData
+
+    const expected = days === null ? [] : [days]
+    expect(screen.data!.invoices.map((i) => i.daysPastDue)).toEqual(expected)
+    expect(emailed.invoices.map((i: any) => i.daysPastDue)).toEqual(expected)
+    expect(screen.data!.summary.totalPastDue).toBe(expected.length)
+  })
+})

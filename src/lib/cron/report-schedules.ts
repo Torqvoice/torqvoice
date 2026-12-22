@@ -10,6 +10,7 @@ import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal } from '@/lib/tax'
+import { daysBetween } from '@/features/billing/Lib/billingReportModel'
 import { computeRevenue, computeTax } from '@/features/reports/Lib/financialReports'
 import { workDateIn, workDateOf } from '@/features/reports/Lib/reportDates'
 import {
@@ -440,7 +441,8 @@ async function fetchPastDue(orgId: string, timeZone: string) {
   const records = await db.serviceRecord.findMany({
     where: {
       organizationId: orgId,
-      invoiceDueDate: { lt: now },
+      // Due today is not late: past due from the day after, as on screen.
+      invoiceDueDate: { lt: startOfZonedDay(now, timeZone) },
       status: { not: 'cancelled' },
       // The same rule as the report on screen: only invoices that went out.
       AND: [WENT_OUT_WHERE],
@@ -487,7 +489,7 @@ async function fetchPastDue(orgId: string, timeZone: string) {
     const amountDue = balanceAfterPayments(total, paid)
     if (amountDue <= 0) continue
     const dueDate = r.invoiceDueDate!
-    const days = Math.floor((now.getTime() - dueDate.getTime()) / 86400000)
+    const days = daysBetween(zonedDayKey(dueDate, timeZone), zonedDayKey(now, timeZone))
     invoices.push({
       id: r.id,
       invoiceNumber: r.invoiceNumber,
