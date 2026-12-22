@@ -8,6 +8,7 @@ import { getPlatformSmsAllowance, normalizeOrgPhone } from '@/lib/sms'
 import { requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { notifyTexts } from '../Lib/notifyTexts.server'
 import { smsTemplateDefaults } from '../Lib/smsTemplateDefaults.server'
 import { demoGuard } from '@/lib/demo'
 import { deliverSms } from '../Lib/deliverSms.server'
@@ -229,7 +230,7 @@ export async function getSmsTemplates() {
         SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
         SETTING_KEYS.SMS_TEMPLATE_PAYMENT_RECEIVED,
       ]
-      const [settings, org, user, defaults] = await Promise.all([
+      const [settings, org, user, defaults, notify] = await Promise.all([
         db.appSetting.findMany({
           where: { organizationId, key: { in: smsKeys } },
         }),
@@ -242,6 +243,7 @@ export async function getSmsTemplates() {
           select: { name: true },
         }),
         smsTemplateDefaults(organizationId),
+        notifyTexts(organizationId),
       ])
 
       const templates: Record<string, string> = {}
@@ -251,6 +253,7 @@ export async function getSmsTemplates() {
       }
       return {
         templates,
+        notify,
         companyName: org?.name || '',
         currentUser: user?.name || '',
       }

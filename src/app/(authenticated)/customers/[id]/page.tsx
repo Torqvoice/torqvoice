@@ -8,6 +8,7 @@ import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getConversation } from '@/features/sms/Actions/smsActions'
 import { getTelegramConversation } from '@/features/telegram/Actions/telegramActions'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures } from '@/lib/features'
 import { isAiConfigured } from '@/features/integrations/Lib/ai'
@@ -17,6 +18,7 @@ import { CustomerDetailClient } from './customer-detail-client'
 import { splitRequestText } from '@/features/portal/Lib/requestText'
 import { PageHeader } from '@/components/page-header'
 import { pageTitle } from '@/lib/page-title'
+import { vehicleName } from '@/lib/vehicle-name'
 
 export function generateMetadata() {
   return pageTitle('customerDetails')
@@ -70,10 +72,18 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     chatId: string
   }[] = []
   let telegramNextCursor: string | null = null
+  let requestText: ((vehicle: Parameters<typeof vehicleName>[0]) => string) | null = null
 
   if (layoutData.status === 'ok') {
     const features = await getFeatures(layoutData.organizationId)
     smsEnabled = features.sms
+    if (smsEnabled) {
+      // Opens a text to the customer, so in the workshop's language.
+      const locale = await resolveDocumentLocale(layoutData.organizationId)
+      const t = await getTranslations({ locale, namespace: 'customers.serviceRequests' })
+      const name = result.data.name
+      requestText = (vehicle) => t('smsDefault', { name, vehicle: vehicleName(vehicle) })
+    }
     // Ask AI needs a vendor connected in the catalog; a failed lookup means
     // no button, nothing more.
     aiEnabled = features.ai && (await isAiConfigured(layoutData.organizationId).catch(() => false))
@@ -118,6 +128,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             serviceRequests: result.data.serviceRequests?.map((request) => ({
               ...request,
               words: splitRequestText(request.description),
+              smsText: requestText?.(request.vehicle),
             })),
           }}
           unitSystem={

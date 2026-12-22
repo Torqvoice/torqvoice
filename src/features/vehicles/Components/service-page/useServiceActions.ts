@@ -89,6 +89,7 @@ export function useServiceActions({
   const [showEmailDialog, setShowEmailDialog] = useState(false)
   const [showPaymentNotifyDialog, setShowPaymentNotifyDialog] = useState(false)
   const [paymentNotifyMessage, setPaymentNotifyMessage] = useState('')
+  const [paymentNotifySubject, setPaymentNotifySubject] = useState('')
 
   const {
     selectedVehicleId,
@@ -461,6 +462,7 @@ export function useServiceActions({
         current_user: tplData?.currentUser || '',
       })
     )
+    setPaymentNotifySubject(tplData?.notify.paymentSubject ?? '')
     setShowPaymentNotifyDialog(true)
   }
 
@@ -599,6 +601,7 @@ export function useServiceActions({
     showPaymentNotifyDialog,
     setShowPaymentNotifyDialog,
     paymentNotifyMessage,
+    paymentNotifySubject,
     // Carousel
     carouselIndex,
     setCarouselIndex,

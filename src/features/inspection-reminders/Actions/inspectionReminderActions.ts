@@ -1,6 +1,7 @@
 'use server'
 
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { z } from 'zod'
 import { appUrl } from '@/features/integrations/Lib/connections'
 import { getAvailableChannels } from '@/features/scheduled-messages/Lib/availableChannels'
@@ -44,8 +45,12 @@ export interface ReminderPreview {
   unknownPlaceholders: string[]
 }
 
-async function defaultTemplate(channel: ReminderChannel) {
-  const t = await getTranslations('vehicles.inspectionReminders.defaults')
+/**
+ * The wording a workshop starts from, in its own language: it goes to the
+ * customers, whoever has the page open.
+ */
+async function defaultTemplate(channel: ReminderChannel, locale: string) {
+  const t = await getTranslations({ locale, namespace: 'vehicles.inspectionReminders.defaults' })
   return {
     subject: channel === 'email' ? t('emailSubject', PLACEHOLDER_TOKENS) : '',
     body:
@@ -73,9 +78,9 @@ export async function previewInspectionReminders(raw: unknown) {
           windowDays: input.windowDays,
           channel: input.channel,
         }),
-        getLocale(),
+        resolveDocumentLocale(organizationId),
       ])
-      const defaults = await defaultTemplate(input.channel)
+      const defaults = await defaultTemplate(input.channel, locale)
       const saved =
         input.channel === 'email'
           ? {
@@ -162,7 +167,7 @@ export async function createInspectionReminderCampaign(raw: unknown) {
       const [settings, available, locale] = await Promise.all([
         loadInspectionReminderSettings(organizationId),
         getAvailableChannels(organizationId),
-        getLocale(),
+        resolveDocumentLocale(organizationId),
       ])
       if (!available.includes(input.channel)) throw new Error('That channel is not set up')
       // Booking times in the link are the workshop's. A zone guessed from
@@ -375,7 +380,7 @@ export async function sendTestInspectionReminder(raw: unknown) {
       const [settings, user, locale] = await Promise.all([
         loadInspectionReminderSettings(organizationId),
         db.user.findUnique({ where: { id: userId }, select: { email: true, name: true } }),
-        getLocale(),
+        resolveDocumentLocale(organizationId),
       ])
       const recipient = input.channel === 'email' ? (user?.email ?? null) : settings.phone
       if (!recipient) {
