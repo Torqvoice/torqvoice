@@ -1,5 +1,6 @@
 'use server'
 
+import { getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { revokeTechnicianCredentials } from '@/features/team/Lib/revokeTechnicianCredentials'
@@ -165,7 +166,7 @@ export async function updateTechnician(input: unknown) {
 
 export async function deleteTechnician(id: string) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId, userId: callerId }) => {
       /**
        * Deactivated, not deleted.
        *
@@ -187,8 +188,12 @@ export async function deleteTechnician(id: string) {
 
       await db.technician.update({ where: { id: target.id }, data: { isActive: false } })
       // Same revocation as removing them from the team, so a phone in
-      // somebody's pocket stops working here too.
-      await revokeTechnicianCredentials(organizationId, target.userId)
+      // somebody's pocket stops working here too. Your own row signs your
+      // phone out, not the browser you are standing in.
+      const current = target.userId === callerId ? await getCachedSession() : null
+      await revokeTechnicianCredentials(organizationId, target.userId, {
+        keepSessionToken: current?.session?.token ?? null,
+      })
 
       notificationBus.emit('workboard', {
         type: 'technician_removed',
