@@ -293,7 +293,8 @@ async function sendViaResendWithSettings(
 
   const resend = new Resend(apiKey)
   const headers = threadHeaders(options)
-  await resend.emails.send({
+  // Resend's client never throws: a refused mail comes back as `error`.
+  const { error } = await resend.emails.send({
     from: options.from,
     to: options.to,
     replyTo: options.replyTo,
@@ -306,6 +307,7 @@ async function sendViaResendWithSettings(
     })),
     ...(Object.keys(headers).length > 0 && { headers }),
   })
+  if (error) throw new Error(error.message)
 }
 
 async function sendViaResend(options: SendMailOptions) {
