@@ -37,6 +37,12 @@ describe('normalizePortalPhone', () => {
     expect(normalizePortalPhone('(0)171 1234567', '+49')).toBe('+491711234567')
   })
 
+  it('keeps a leading 0 where it is part of the number', () => {
+    expect(normalizePortalPhone('01 02 03 04 05', '+225')).toBe('+2250102030405')
+    expect(normalizePortalPhone('06 1234 5678', '+39')).toBe('+390612345678')
+    expect(normalizePortalPhone('333 123 4567', '+39')).toBe('+393331234567')
+  })
+
   it('does not count the 1 of a North American number twice', () => {
     expect(normalizePortalPhone('1-555-123-4567', '+1')).toBe('+15551234567')
     expect(normalizePortalPhone('(555) 123-4567', '+1')).toBe('+15551234567')
@@ -65,6 +71,10 @@ describe('portalPhoneCandidates', () => {
       '+491711234567',
       '+4901711234567',
     ])
+  })
+
+  it('does not leave out a 0 that is part of the number', () => {
+    expect(portalPhoneCandidates('+2250102030405', '+225')).toEqual(['+2250102030405'])
   })
 
   it('has one answer for any other number, and none for what is not one', () => {

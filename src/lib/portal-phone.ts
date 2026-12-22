@@ -51,6 +51,14 @@ export function normalizeCountryCode(input: string | null | undefined): string |
 }
 
 /**
+ * Country codes where a number may begin with a 0 that belongs to it and is
+ * dialled from abroad too: Italy (with the Vatican), San Marino, Côte
+ * d'Ivoire, Burkina Faso, Benin, Congo and Tajikistan. Everywhere else a
+ * leading 0 is only dialled at home.
+ */
+const ZERO_BELONGS = new Set(['+39', '+378', '+225', '+226', '+229', '+242', '+992'])
+
+/**
  * Normalize a phone string into an E.164 number using the workshop's
  * default country code as a fallback when the input has no `+` prefix.
  *
@@ -63,6 +71,7 @@ export function normalizeCountryCode(input: string | null | undefined): string |
  *   normalizePortalPhone('004712345678',   null)  → '+4712345678'
  *   normalizePortalPhone('+44 (0)7700 900123', null) → '+447700900123'
  *   normalizePortalPhone('1-555-123-4567', '+1')  → '+15551234567'
+ *   normalizePortalPhone('01 02 03 04 05', '+225') → '+2250102030405'
  */
 export function normalizePortalPhone(
   input: string,
@@ -85,9 +94,9 @@ export function normalizePortalPhone(
   } else {
     const cc = normalizeCountryCode(defaultCountryCode)
     if (!cc) return null
-    // Strip a single leading 0 (NO/DE/FR/etc. trunk prefix) before
-    // appending the country code.
-    const local = stripped.replace(/^0+/, '')
+    // Strip the leading 0 (DE/FR/GB/etc. trunk prefix) before appending the
+    // country code, unless it is part of the number.
+    const local = ZERO_BELONGS.has(cc) ? stripped : stripped.replace(/^0+/, '')
     if (!local) return null
     e164 = `${cc}${local}`
   }
@@ -106,14 +115,14 @@ export function normalizePortalPhone(
  *
  * The sign-in form puts the workshop's country code in front of what was
  * typed, so a number typed the way it is dialled at home arrives as
- * `+4901711234567`. The 0 is left out first; the number as it came is kept,
- * for the few countries where the 0 belongs to it.
+ * `+4901711234567`. The 0 is left out first, unless it belongs to the number
+ * there; the number as it came is tried too, for a customer saved that way.
  */
 export function portalPhoneCandidates(input: string, defaultCountryCode: string | null): string[] {
   const e164 = normalizePortalPhone(input, defaultCountryCode)
   if (!e164) return []
   const cc = normalizeCountryCode(defaultCountryCode)
-  if (!cc || !e164.startsWith(`${cc}0`)) return [e164]
+  if (!cc || ZERO_BELONGS.has(cc) || !e164.startsWith(`${cc}0`)) return [e164]
   const withoutTrunk = normalizePortalPhone(e164.slice(cc.length), cc)
   return withoutTrunk ? [withoutTrunk, e164] : [e164]
 }

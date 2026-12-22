@@ -40,7 +40,7 @@ function customersWithDigits(organizationId: string, variants: string[]) {
     SELECT "id", "name", "phone" FROM "public"."customers"
     WHERE "organizationId" = ${organizationId}
       AND "phone" IS NOT NULL
-      AND regexp_replace(replace("phone", '(0)', ''), '[^0-9]', '', 'g') = ANY(${digits}::text[])
+      AND regexp_replace(regexp_replace("phone", '[(][[:space:]]*0[[:space:]]*[)]', ''), '[^0-9]', '', 'g') = ANY(${digits}::text[])
     ORDER BY "createdAt" ASC
   `
 }

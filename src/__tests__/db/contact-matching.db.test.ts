@@ -45,6 +45,7 @@ let db: typeof import('@/lib/db')['db']
 let userId = ''
 let shop = ''
 let otherShop = ''
+let zeroShop = ''
 
 async function workshop(name: string, countryCode: string, locale = 'en') {
   const org = await db.organization.create({ data: { name } })
@@ -122,15 +123,16 @@ beforeAll(async () => {
   userId = user.id
   shop = await workshop(`Shop ${stamp}`, '+47', 'nb')
   otherShop = await workshop(`Other ${stamp}`, '+1')
+  zeroShop = await workshop(`Zero ${stamp}`, '+225')
 })
 
 beforeEach(async () => {
   vi.clearAllMocks()
-  await db.customer.deleteMany({ where: { organizationId: { in: [shop, otherShop] } } })
+  await db.customer.deleteMany({ where: { organizationId: { in: [shop, otherShop, zeroShop] } } })
 })
 
 afterAll(async () => {
-  await db.organization.deleteMany({ where: { id: { in: [shop, otherShop] } } })
+  await db.organization.deleteMany({ where: { id: { in: [shop, otherShop, zeroShop] } } })
   await db.user.deleteMany({ where: { email: { contains: stamp } } })
   await db.$disconnect()
 })
@@ -173,6 +175,7 @@ describe('signing in to the portal by SMS', () => {
     ['912 34 567', '+4791234567'],
     ['0047 91 23 45 67', '+4791234567'],
     ['+47 (0)912 34 567', '91234567'],
+    ['+47 ( 0 )912 34 567', '91234567'],
     // The form puts the country code in front of what was typed.
     ['91234567', '+47091234567'],
   ])('finds a customer saved as %s', async (saved, typed) => {
@@ -187,6 +190,19 @@ describe('signing in to the portal by SMS', () => {
     await customer(otherShop, { name: 'Robin', phone: '1 (555) 123-4567' })
 
     expect(await signInBySms(otherShop, '555-123-4567')).toBe('Robin')
+  })
+
+  it.each([
+    '0102030405',
+    '+225 01 02 03 04 05',
+  ])('sends the code to the whole number where the 0 is part of it, saved as %s', async (saved) => {
+    await customer(zeroShop, { name: 'Awa', phone: saved })
+
+    expect(await signInBySms(zeroShop, '+2250102030405')).toBe('Awa')
+    expect(sendOrgSms).toHaveBeenCalledWith(
+      zeroShop,
+      expect.objectContaining({ to: '+2250102030405' })
+    )
   })
 
   it('does not take a foreign number with the same digits for this one', async () => {
