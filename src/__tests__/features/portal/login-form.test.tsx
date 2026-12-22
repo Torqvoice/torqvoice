@@ -58,7 +58,10 @@ describe('asking for a sign-in link by email', () => {
     // The address is still there and the button sends it again.
     expect(screen.getByLabelText('Your email address')).toHaveValue('kari@example.com')
     fetchMock.mockReturnValueOnce(reply(200, { success: true }))
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    // The message is on screen a moment before the button takes a click again.
+    const again = screen.getByRole('button', { name: 'Try again' })
+    await waitFor(() => expect(again).toBeEnabled())
+    fireEvent.click(again)
     expect(await screen.findByText('Check your email')).toBeInTheDocument()
   })
 
