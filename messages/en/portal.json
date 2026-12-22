@@ -544,7 +544,6 @@
     "yourRequests": "What you have asked for",
     "sentOn": "Sent {date}",
     "preferred": "Preferred: {date}",
-    "staffNotes": "Note from the workshop: {notes}",
     "requestFiles": "{count, plural, one {# file you sent} other {# files you sent}}",
     "requestPhoto": "Open the photo",
     "requestVideo": "Open the video",

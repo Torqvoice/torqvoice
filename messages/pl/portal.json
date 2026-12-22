@@ -544,7 +544,6 @@
     "yourRequests": "Twoje zgłoszenia",
     "sentOn": "Wysłano {date}",
     "preferred": "Preferowany termin: {date}",
-    "staffNotes": "Uwaga od warsztatu: {notes}",
     "requestFiles": "{count, plural, one {# plik od Ciebie} few {# pliki od Ciebie} many {# plików od Ciebie} other {# pliku od Ciebie}}",
     "requestPhoto": "Otwórz zdjęcie",
     "requestVideo": "Otwórz film",

@@ -544,7 +544,6 @@
     "yourRequests": "Wat u heeft aangevraagd",
     "sentOn": "Verstuurd {date}",
     "preferred": "Voorkeur: {date}",
-    "staffNotes": "Notitie van de werkplaats: {notes}",
     "requestFiles": "{count, plural, one {# bestand dat u stuurde} other {# bestanden die u stuurde}}",
     "requestPhoto": "Foto openen",
     "requestVideo": "Video openen",

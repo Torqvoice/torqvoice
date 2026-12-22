@@ -544,7 +544,6 @@
     "yourRequests": "Ihre Anfragen",
     "sentOn": "Gesendet am {date}",
     "preferred": "Wunschtermin: {date}",
-    "staffNotes": "Hinweis der Werkstatt: {notes}",
     "requestFiles": "{count, plural, one {# Datei von Ihnen} other {# Dateien von Ihnen}}",
     "requestPhoto": "Foto öffnen",
     "requestVideo": "Video öffnen",

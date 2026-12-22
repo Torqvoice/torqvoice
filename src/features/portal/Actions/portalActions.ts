@@ -553,7 +553,7 @@ export async function getPortalServiceRequests() {
         preferredTime: true,
         attachments: true,
         status: true,
-        adminNotes: true,
+        // Not adminNotes: they are the workshop's own, never the customer's.
         createdAt: true,
         vehicle: { select: { make: true, model: true } },
       },

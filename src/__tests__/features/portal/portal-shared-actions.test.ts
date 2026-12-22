@@ -12,6 +12,18 @@ const vehicles = [
   { id: 'theirs', customerId: 'c2', organizationId: 'org1', isArchived: false },
 ]
 
+const request = {
+  id: 'req1',
+  description: 'The brakes squeal',
+  preferredDate: null,
+  preferredTime: null,
+  attachments: [],
+  status: 'converted',
+  adminNotes: 'Paid late twice, ask for a deposit\nWork Order: job1',
+  createdAt: new Date('2026-11-10T09:00:00Z'),
+  vehicle: { make: 'Volvo', model: 'V60' },
+}
+
 // The Reference / PO field is off here, as it is for every workshop that has
 // not asked for it; the rest of the module is the real one.
 vi.mock('@/features/customer-reference/Lib/referenceSetting', async (original) => ({
@@ -45,6 +57,12 @@ vi.mock('@/lib/db', () => ({
       }),
     },
     serviceRecord: { findMany: vi.fn(async () => []) },
+    serviceRequest: {
+      // Hands back the columns that were asked for, as the database does.
+      findMany: vi.fn(async ({ select }: { select: Record<string, unknown> }) => [
+        Object.fromEntries(Object.entries(request).filter(([key]) => select[key])),
+      ]),
+    },
   },
 }))
 vi.mock('@/lib/customer-session', () => ({
@@ -60,7 +78,11 @@ vi.mock('@/features/vehicles/Lib/typeKeySetting', () => ({
   isTypeKeyEnabled: async () => false,
 }))
 
-import { getPortalInvoices, getPortalVehicleDetail } from '@/features/portal/Actions/portalActions'
+import {
+  getPortalInvoices,
+  getPortalServiceRequests,
+  getPortalVehicleDetail,
+} from '@/features/portal/Actions/portalActions'
 import { heldFromCustomerIds } from '@/features/customer-reference/Lib/referenceSetting'
 import { db } from '@/lib/db'
 
@@ -108,5 +130,13 @@ describe('the invoices in the portal', () => {
       organizationId: 'org1',
       status: { in: ['completed', 'cancelled'] },
     })
+  })
+})
+
+describe('the service requests in the portal', () => {
+  it("never carry the workshop's internal notes", async () => {
+    const result = await getPortalServiceRequests()
+    expect(result.data).toEqual([expect.objectContaining({ description: 'The brakes squeal' })])
+    expect(JSON.stringify(result.data)).not.toMatch(/deposit|Work Order/)
   })
 })

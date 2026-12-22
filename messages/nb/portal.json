@@ -544,7 +544,6 @@
     "yourRequests": "Det du har bedt om",
     "sentOn": "Sendt {date}",
     "preferred": "Ønsket dag: {date}",
-    "staffNotes": "Notat fra verkstedet: {notes}",
     "requestFiles": "{count, plural, one {# fil du sendte} other {# filer du sendte}}",
     "requestPhoto": "Åpne bildet",
     "requestVideo": "Åpne videoen",

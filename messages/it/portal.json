@@ -544,7 +544,6 @@
     "yourRequests": "Le tue richieste",
     "sentOn": "Inviata il {date}",
     "preferred": "Preferenza: {date}",
-    "staffNotes": "Nota dell'officina: {notes}",
     "requestFiles": "{count, plural, one {# file che hai inviato} other {# file che hai inviato}}",
     "requestPhoto": "Apri la foto",
     "requestVideo": "Apri il video",
