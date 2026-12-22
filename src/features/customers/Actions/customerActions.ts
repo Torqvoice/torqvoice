@@ -25,6 +25,8 @@ import { clearedToNull } from '@/lib/clearable'
 import { Prisma } from '@/generated/prisma/client'
 import { NAME_FOLD, foldName, normalizeName } from '@/lib/name-similarity'
 import { requestTitle } from '@/features/portal/Lib/requestText'
+import { atZonedTime } from '@/lib/timezone'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 
 /**
  * A design a customer is being pointed at has to be this workshop's and an
@@ -568,13 +570,19 @@ export async function createWorkOrderFromRequest(requestId: string) {
 
       // The customer named a day, not a time: book the first free slot from
       // that day on. Passed as the start time, it booked the job at midnight.
+      // An afternoon they asked for starts at noon, where the portal's form
+      // splits the workshop's day.
+      const bookFrom =
+        request.preferredDate && request.preferredTime === 'afternoon'
+          ? atZonedTime(request.preferredDate, '12:00', await workshopTimeZone(organizationId))
+          : request.preferredDate
       const result = await createDraftServiceRecord(
         vehicleId,
         undefined,
         undefined,
         undefined,
         undefined,
-        request.preferredDate ?? undefined
+        bookFrom ?? undefined
       )
       if (!result.success || !result.data) {
         throw new Error(result.error ?? 'Failed to create work order')
