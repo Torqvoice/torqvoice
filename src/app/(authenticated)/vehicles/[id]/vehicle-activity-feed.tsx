@@ -17,6 +17,7 @@ import { CopyText } from '@/components/copy-value'
 import { cn } from '@/lib/utils'
 import type { VehicleJobWarning } from '@/features/vehicles/Lib/vehicleJobWarnings'
 import { JobWarningLine } from './job-warning'
+import { isFailingDefect } from '@/features/inspections/Lib/conditions'
 
 export interface FeedWorkOrder {
   id: string
@@ -374,7 +375,7 @@ export function VehicleActivityFeed({
                 }
                 const insp = event.inspection
                 const passed = insp.items.filter((i) => i.condition === 'pass').length
-                const failed = insp.items.filter((i) => i.condition === 'fail').length
+                const failed = insp.items.filter((i) => isFailingDefect(i.condition)).length
                 const done = insp.status === 'completed'
                 return (
                   <Row

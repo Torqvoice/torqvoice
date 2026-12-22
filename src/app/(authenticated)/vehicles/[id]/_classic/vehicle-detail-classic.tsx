@@ -112,6 +112,7 @@ import { useTypeKeyEnabled } from '@/components/type-key-context'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import { useSwitchVehiclePageLayout } from '@/features/vehicles/Components/VehiclePageLayoutSwitch'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
+import { isFailingDefect } from '@/features/inspections/Lib/conditions'
 
 interface VehicleDetail {
   id: string
@@ -402,7 +403,7 @@ export function VehicleDetailClassic({
     total: insp.items.length,
     inspected: insp.items.filter((i) => i.condition !== 'not_inspected').length,
     passCount: insp.items.filter((i) => i.condition === 'pass').length,
-    failCount: insp.items.filter((i) => i.condition === 'fail').length,
+    failCount: insp.items.filter((i) => isFailingDefect(i.condition)).length,
   }))
 
   const totalServiceCost = vehicle.serviceRecords.reduce(
