@@ -423,6 +423,8 @@ export async function updateVehicle(input: unknown) {
           vin: true,
           imageUrl: true,
           mileage: true,
+          customerId: true,
+          soldReportedAt: true,
         },
       })
       if (!before) throw new Error('Vehicle not found')
@@ -461,6 +463,13 @@ export async function updateVehicle(input: unknown) {
               await workshopTimeZone(organizationId)
             ),
             customerId: data.customerId !== undefined ? data.customerId || null : undefined,
+            // "No longer mine" was the previous owner's word. Kept, it left the
+            // new owner's vehicle out of the inspection reminders.
+            ...(before.soldReportedAt &&
+            data.customerId !== undefined &&
+            (data.customerId || null) !== before.customerId
+              ? { soldReportedAt: null }
+              : {}),
             // An emptied photo is no photo, not an empty address.
             imageUrl: data.imageUrl !== undefined ? data.imageUrl || null : undefined,
             // A reading typed here is the vehicle's own, no longer a job's that

@@ -330,4 +330,44 @@ describe('commitImport', () => {
       data: { mileage: 149000, readingJobId: null, readingBeforeJob: null },
     })
   })
+
+  it('ends a "no longer mine" when the vehicle sheet names another owner', async () => {
+    stagedEntity = 'vehicles'
+    existingVehicles = [
+      {
+        id: 'v-existing',
+        licensePlate: 'ABC123',
+        vin: null,
+        make: 'Toyota',
+        model: 'Hilux',
+        year: 2000,
+        customerId: 'c-old',
+      },
+    ]
+    rows = [['', 'ABC123', 'Toyota', 'Hilux', '2000', 'Nora Example']]
+    db.vehicle.updateMany.mockClear()
+    const res = await commitImport({
+      ...input,
+      mapping: {
+        '1': 'vehicle.licensePlate',
+        '2': 'vehicle.make',
+        '3': 'vehicle.model',
+        '4': 'vehicle.year',
+        '5': 'customer.name',
+      },
+      options: { ...input.options, entity: 'vehicles' },
+    })
+    if (!('data' in res) || !res.data) throw new Error(`import failed: ${res.error}`)
+    const owner = committed.customers[0].id
+    expect(vehicleUpdates[0].data).toMatchObject({ customerId: owner })
+    // Only where the owner is another than before.
+    expect(db.vehicle.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'v-existing',
+        soldReportedAt: { not: null },
+        OR: [{ customerId: null }, { customerId: { not: owner } }],
+      },
+      data: { soldReportedAt: null },
+    })
+  })
 })

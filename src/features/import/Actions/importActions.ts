@@ -536,6 +536,18 @@ async function writeRow(tx: Tx, state: CommitState, row: RowPlan): Promise<void>
     if (row.vehicleMatch) {
       vehicleId = row.vehicleMatch.id
       if (entity === 'vehicles' && row.action === 'update') {
+        // A new owner in the file ends the previous one's "no longer mine", as
+        // changing the owner by hand does (updateVehicle).
+        if (customerId) {
+          await tx.vehicle.updateMany({
+            where: {
+              id: vehicleId,
+              soldReportedAt: { not: null },
+              OR: [{ customerId: null }, { customerId: { not: customerId } }],
+            },
+            data: { soldReportedAt: null },
+          })
+        }
         await tx.vehicle.update({
           where: { id: vehicleId },
           data: {
@@ -567,7 +579,7 @@ async function writeRow(tx: Tx, state: CommitState, row: RowPlan): Promise<void>
         // A history row names the owner: attach it when the car has none.
         await tx.vehicle.updateMany({
           where: { id: vehicleId, customerId: null },
-          data: { customerId },
+          data: { customerId, soldReportedAt: null },
         })
       }
     } else if (row.vehicleSameAs != null && state.vehicleIds.has(row.vehicleSameAs)) {
