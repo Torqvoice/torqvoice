@@ -286,6 +286,9 @@ export function InspectionPageClient({
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set())
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
+  // Checks showing something the server does not have, and why: a defect still
+  // waiting for its note. The certificate would print what was saved before.
+  const [unsaved, setUnsaved] = useState<Record<string, string>>({})
 
   // Grades and photo counts are mirrored here so the summary, the section nav
   // and the complete dialog react the moment a check is saved, instead of
@@ -368,6 +371,21 @@ export function InspectionPageClient({
       ),
     [inspection.items, grades, photoCounts]
   )
+  const unsavedChecks = inspection.items.filter((item) => unsaved[item.id])
+  // What stands in the way of completing, named: a check with something unsaved
+  // is listed for that, whatever else it still lacks.
+  const outstanding = [
+    ...unsavedChecks.map((item) => ({
+      label: item.code ? `${item.code} ${item.name}` : item.name,
+    })),
+    ...blockers
+      .filter((blocker) => !unsaved[blocker.id])
+      .map((blocker) => ({
+        label: blocker.label,
+        detail:
+          blocker.reason === 'missing-grade' ? t('blockerMissingGrade') : t('blockerNeedsPhoto'),
+      })),
+  ]
   const pendingQuoteRequest = inspection.quoteRequests?.[0] ?? null
   // The checks the customer ticked, in checklist order; a check deleted since
   // the request is counted rather than shown.
@@ -395,6 +413,14 @@ export function InspectionPageClient({
     if (state === 'error') setSaveFailed(true)
   }
 
+  const handleUnsaved = (itemId: string, reason: string | null) => {
+    setUnsaved((prev) => {
+      if ((prev[itemId] ?? null) === reason) return prev
+      const { [itemId]: _, ...rest } = prev
+      return reason ? { ...rest, [itemId]: reason } : rest
+    })
+  }
+
   /**
    * Fields commit on blur, so a note still being typed has not reached the
    * server yet. Taking focus off it is what actually saves; the button exists
@@ -403,7 +429,7 @@ export function InspectionPageClient({
    */
   const handleSaveNow = () => {
     ;(document.activeElement as HTMLElement | null)?.blur()
-    if (savingIds.size === 0 && !saveFailed) {
+    if (savingIds.size === 0 && !saveFailed && unsavedChecks.length === 0) {
       toast.success(t('allSaved'))
     }
   }
@@ -805,6 +831,7 @@ export function InspectionPageClient({
                       quoteRequested={requestedIds.has(item.id)}
                       onOpenImage={openImage}
                       onSaveState={handleSaveState}
+                      onUnsaved={handleUnsaved}
                       vehicle={{
                         id: inspection.vehicle.id,
                         bodyType: inspection.vehicle.bodyType ?? null,
@@ -1104,7 +1131,9 @@ export function InspectionPageClient({
             <ConfirmFrameCancel>{t('cancel')}</ConfirmFrameCancel>
             <ConfirmFrameAction
               onClick={handleComplete}
-              disabled={isPending || blockers.length > 0}
+              disabled={
+                isPending || blockers.length > 0 || unsavedChecks.length > 0 || savingIds.size > 0
+              }
             >
               {t('complete')}
             </ConfirmFrameAction>
@@ -1118,18 +1147,17 @@ export function InspectionPageClient({
               {t('completeBlocked', { count: blockers.length })}
             </p>
           )}
+          {[...new Set(unsavedChecks.map((item) => unsaved[item.id]))].map((reason) => (
+            <p key={reason} className="text-destructive font-medium">
+              {reason}
+            </p>
+          ))}
         </ConfirmFrameText>
         {/* What stands in the way, named, so the count is not taken on trust. */}
         <ConfirmSubjectList
           divided
-          rows={blockers.slice(0, 8).map((blocker) => ({
-            label: blocker.label,
-            detail:
-              blocker.reason === 'missing-grade'
-                ? t('blockerMissingGrade')
-                : t('blockerNeedsPhoto'),
-          }))}
-          more={Math.max(0, blockers.length - 8)}
+          rows={outstanding.slice(0, 8)}
+          more={Math.max(0, outstanding.length - 8)}
         />
         <ConfirmConsequenceList
           lines={[

@@ -34,6 +34,8 @@ import {
   formatRange,
   gradeMeasurement,
   isDefect,
+  isWorse,
+  parseDecimal,
   type Condition,
   type SeverityScale,
 } from '../Lib/conditions'
@@ -78,14 +80,6 @@ const CONDITION_ICONS: Record<Condition, React.ComponentType<{ className?: strin
 }
 
 const isVideo = (url: string) => /\.(mp4|webm|mov)$/i.test(url)
-
-/** An empty or unparseable field means "no reading", never NaN. */
-function parseReading(raw: string): number | null {
-  const trimmed = raw.trim()
-  if (trimmed === '') return null
-  const value = Number(trimmed)
-  return Number.isFinite(value) ? value : null
-}
 
 /**
  * Grading control.
@@ -199,6 +193,7 @@ export function InspectionItemRow({
   onOpenImage,
   onChanged,
   onSaveState,
+  onUnsaved,
   vehicle,
   inspectionOpenedAt,
   conditionMarks = [],
@@ -232,8 +227,11 @@ export function InspectionItemRow({
   onChanged: (itemId: string, change: { condition: Condition; photoCount: number }) => void
   /** Reports the autosave lifecycle so the page can show whether work is safe. */
   onSaveState?: (itemId: string, state: 'saving' | 'saved' | 'error') => void
+  /** Says why what this row shows is not saved yet, or null once it is. */
+  onUnsaved?: (itemId: string, reason: string | null) => void
 }) {
   const t = useTranslations('inspections.item')
+  const tField = useTranslations('common.fieldErrors')
   const locale = useLocale()
   const router = useRouter()
   const fieldId = useId()
@@ -245,6 +243,19 @@ export function InspectionItemRow({
     item.measuredValue === null || item.measuredValue === undefined
       ? ''
       : String(item.measuredValue)
+  )
+  const [readingInvalid, setReadingInvalid] = useState(false)
+  const gradeReading = (value: number | null) =>
+    gradeMeasurement(value, {
+      minValue: item.minValue,
+      maxValue: item.maxValue,
+      defaultSeverity: item.defaultSeverity,
+    })
+  // The reading the server holds, so leaving the field untouched does nothing.
+  const savedReading = useRef(item.measuredValue ?? null)
+  // Whether the technician chose the grade, rather than the reading.
+  const gradedByHand = useRef(
+    item.condition !== 'not_inspected' && item.condition !== gradeReading(savedReading.current)
   )
   const [textValue, setTextValue] = useState(item.textValue ?? '')
   const [imageUrls, setImageUrls] = useState<string[]>(item.imageUrls ?? [])
@@ -258,6 +269,10 @@ export function InspectionItemRow({
   }, [serverPhotos]) // eslint-disable-line react-hooks/exhaustive-deps -- follows the server's list only
   const [showNotes, setShowNotes] = useState(!!item.notes)
   const [notesRequired, setNotesRequired] = useState(false)
+  const unsaved = notesRequired ? t('notesRequired') : readingInvalid ? tField('notNumber') : null
+  useEffect(() => {
+    onUnsaved?.(item.id, unsaved)
+  }, [unsaved]) // eslint-disable-line react-hooks/exhaustive-deps -- reports a change of state only
   const confirm = useConfirm()
   const [isSaving, startSaving] = useTransition()
   const [isUploading, setIsUploading] = useState(false)
@@ -281,13 +296,21 @@ export function InspectionItemRow({
     measuredValue?: number | null
     textValue?: string | null
   }) => {
+    // What is typed and not a number never overwrites the reading there is.
+    const typedReading = parseDecimal(measured)
     const next = {
       condition: patch.condition ?? condition,
       notes: patch.notes ?? notes,
       measuredValue:
-        patch.measuredValue !== undefined ? patch.measuredValue : parseReading(measured),
+        patch.measuredValue !== undefined
+          ? patch.measuredValue
+          : typedReading === undefined
+            ? savedReading.current
+            : typedReading,
       textValue: patch.textValue !== undefined ? patch.textValue : textValue || null,
     }
+    const previousReading = savedReading.current
+    savedReading.current = next.measuredValue
     onSaveState?.(item.id, 'saving')
     startSaving(async () => {
       const result = await updateInspectionItem(item.id, {
@@ -301,6 +324,7 @@ export function InspectionItemRow({
         onChanged(item.id, { condition: next.condition, photoCount: imageUrls.length })
         onSaveState?.(item.id, 'saved')
       } else {
+        savedReading.current = previousReading
         onSaveState?.(item.id, 'error')
         toast.error(result.error || t('saveFailed'))
       }
@@ -317,6 +341,7 @@ export function InspectionItemRow({
     })
     if (!ok) return
     setCondition('not_inspected')
+    gradedByHand.current = false
     setNotesRequired(false)
     setShowNotes(false)
     setNotes('')
@@ -333,6 +358,7 @@ export function InspectionItemRow({
     }
 
     setCondition(next)
+    gradedByHand.current = next !== 'not_inspected'
 
     if (isDefect(next)) {
       setShowNotes(true)
@@ -367,7 +393,12 @@ export function InspectionItemRow({
 
   const handleMeasurementBlur = () => {
     if (isCompleted) return
-    const value = parseReading(measured)
+    const value = parseDecimal(measured)
+    if (value === undefined) {
+      setReadingInvalid(true)
+      return
+    }
+    if (value === savedReading.current) return
     if (value === null) {
       save({ measuredValue: null })
       return
@@ -375,16 +406,14 @@ export function InspectionItemRow({
 
     // A reading outside the template's range grades itself, so the technician
     // records the number once instead of typing it and then also picking a grade.
-    const graded = gradeMeasurement(value, {
-      minValue: item.minValue,
-      maxValue: item.maxValue,
-      defaultSeverity: item.defaultSeverity,
-    })
-    if (graded && graded !== condition) {
-      const severity = graded === 'pass' ? 'pass' : graded
-      setCondition(severity)
-      if (isDefect(severity)) setShowNotes(true)
-      save({ measuredValue: value, condition: severity })
+    // A grade they picked themselves is only ever made worse: a tyre with a cut
+    // in it stays dangerous however deep the tread is.
+    const graded = gradeReading(value)
+    if (graded && graded !== condition && (!gradedByHand.current || isWorse(graded, condition))) {
+      setCondition(graded)
+      gradedByHand.current = false
+      if (isDefect(graded)) setShowNotes(true)
+      save({ measuredValue: value, condition: graded })
       return
     }
     save({ measuredValue: value })
@@ -456,6 +485,7 @@ export function InspectionItemRow({
     setNotes(nextNotes)
     setNotesRequired(false)
     setShowNotes(true)
+    gradedByHand.current = true
     if (suggestion.severity !== condition) {
       setCondition(suggestion.severity)
       save({ condition: suggestion.severity, notes: nextNotes })
@@ -468,6 +498,7 @@ export function InspectionItemRow({
     item.description ? `${fieldId}-desc` : null,
     notesRequired ? `${fieldId}-notes-error` : null,
     needsPhoto ? `${fieldId}-photo-error` : null,
+    readingInvalid ? `${fieldId}-value-error` : null,
   ]
     .filter(Boolean)
     .join(' ')
@@ -604,16 +635,25 @@ export function InspectionItemRow({
             id={`${fieldId}-value`}
             inputMode="decimal"
             value={measured}
-            onChange={(e) => setMeasured(e.target.value)}
+            onChange={(e) => {
+              setMeasured(e.target.value)
+              setReadingInvalid(false)
+            }}
             onBlur={handleMeasurementBlur}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             disabled={isCompleted}
+            aria-invalid={readingInvalid}
             aria-describedby={describedBy || undefined}
             className="h-8 w-24 px-2 text-sm tabular-nums"
           />
           {range && (
             <p className="text-muted-foreground text-xs">
               <span className="font-medium">{t('limit', { range })}</span>
+            </p>
+          )}
+          {readingInvalid && (
+            <p id={`${fieldId}-value-error`} className="text-destructive text-xs">
+              {tField('notNumber')}
             </p>
           )}
         </div>
