@@ -109,7 +109,7 @@ export async function getTelegramConversation(
           organizationId,
           customerId,
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         select: {
@@ -127,7 +127,8 @@ export async function getTelegramConversation(
 
       return {
         messages: items.reverse(),
-        nextCursor: hasMore ? items[items.length - 1]?.id : null,
+        // Turned round in place, so the oldest shown is now the first.
+        nextCursor: hasMore ? (items[0]?.id ?? null) : null,
         customerName: customer?.name ?? '',
         telegramChatId: customer?.telegramChatId ?? null,
       }

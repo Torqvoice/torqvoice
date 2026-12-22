@@ -138,7 +138,7 @@ export async function getConversation(customerId: string, cursor?: string, limit
           organizationId,
           customerId,
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         select: {
@@ -157,7 +157,8 @@ export async function getConversation(customerId: string, cursor?: string, limit
 
       return {
         messages: items.reverse(),
-        nextCursor: hasMore ? items[items.length - 1]?.id : null,
+        // Turned round in place, so the oldest shown is now the first.
+        nextCursor: hasMore ? (items[0]?.id ?? null) : null,
         customerName: customer?.name ?? '',
         customerPhone: customer?.phone ?? null,
         // Set when the workshop texts from the platform's shared number: the
