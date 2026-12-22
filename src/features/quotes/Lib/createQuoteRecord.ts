@@ -68,7 +68,10 @@ export async function createQuoteRecord(
   })
   const settingsMap: Record<string, string> = {}
   for (const s of settings) settingsMap[s.key] = s.value
-  const prefix = resolveInvoicePrefix(settingsMap['workshop.quotePrefix'] ?? 'QT-')
+  const prefix = resolveInvoicePrefix(
+    settingsMap['workshop.quotePrefix'] ?? 'QT-',
+    await workshopTimeZone(organizationId)
+  )
 
   // A quote raised from an inspection carries the inspection's id, so the
   // quote page can link back. It has to be this workshop's: the id arrives

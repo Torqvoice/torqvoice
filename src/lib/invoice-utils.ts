@@ -1,9 +1,11 @@
+import { zonedParts } from '@/lib/timezone'
+
 /**
  * Resolves template variables in an invoice prefix string.
- * Supported variables: {year} -> current 4-digit year
+ * Supported variables: {year} -> current 4-digit year on the workshop's calendar
  */
-export function resolveInvoicePrefix(prefix: string): string {
-  return prefix.replace(/\{year\}/g, String(new Date().getFullYear()))
+export function resolveInvoicePrefix(prefix: string, timeZone: string): string {
+  return prefix.replace(/\{year\}/g, String(zonedParts(new Date(), timeZone).year))
 }
 
 /**
