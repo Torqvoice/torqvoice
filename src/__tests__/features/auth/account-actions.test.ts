@@ -84,6 +84,26 @@ describe('changing the address where the install does not require verification',
     )
   })
 
+  it('stores the address in lower case, the way sign-in looks it up', async () => {
+    setupAuth()
+    vi.mocked(emailVerificationRequired).mockResolvedValue(false)
+    mockFindFirst.mockResolvedValue(null)
+    mockFindUnique.mockResolvedValue({ name: 'Anna', email: 'user@example.com' } as any)
+    mockUpdate.mockResolvedValue({} as any)
+
+    const result = await requestEmailChange({ email: ' Anna@Example.com ' })
+
+    expect(result.data).toEqual({ sent: false, email: 'anna@example.com' })
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ email: 'anna@example.com' }) })
+    )
+    // Somebody whose own address was stored with capitals holds it too.
+    expect(mockFindFirst.mock.calls[0]?.[0]?.where?.email).toEqual({
+      equals: 'anna@example.com',
+      mode: 'insensitive',
+    })
+  })
+
   it('still refuses an address somebody else holds', async () => {
     setupAuth()
     vi.mocked(emailVerificationRequired).mockResolvedValue(false)

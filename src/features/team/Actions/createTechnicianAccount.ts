@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db, type TxClient } from '@/lib/db'
+import { sameEmail } from '@/lib/email-address'
 import { notificationBus } from '@/lib/notification-bus'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { normalizeCountryCode } from '@/lib/portal-phone'
@@ -39,7 +40,7 @@ const schema = z.object({
   name: z.string().trim().min(1).max(120),
   phone: z.string().trim().min(3).max(40),
   /** Optional from the start, for a mechanic who does have one. */
-  email: z.string().trim().email().optional().or(z.literal('')),
+  email: z.string().trim().toLowerCase().email().optional().or(z.literal('')),
   /**
    * What to do when somebody here already holds that number.
    *
@@ -149,7 +150,10 @@ export async function createTechnicianAccount(input: unknown) {
       }
 
       if (email) {
-        const taken = await db.user.findUnique({ where: { email }, select: { id: true } })
+        const taken = await db.user.findFirst({
+          where: { email: sameEmail(email) },
+          select: { id: true },
+        })
         if (taken) {
           throw new Error('Someone already has an account with that email. Invite them instead.')
         }
@@ -262,7 +266,7 @@ async function reinstate(
     // a way in. Rewriting the address and then asking for a password reset
     // on it would have handed this desk their account everywhere.
     const shared = await belongsElsewhere(userId, organizationId, tx)
-    const wantsEmail = !!email && email !== current.email
+    const wantsEmail = !!email && email !== current.email.toLowerCase()
     if (wantsEmail && shared) {
       throw new Error(
         'This person is also a member of another workshop, so their email is theirs to change. Leave it empty to bring them back as they are.'
@@ -277,11 +281,11 @@ async function reinstate(
       )
     }
     if (wantsEmail) {
-      const taken = await tx.user.findUnique({
-        where: { email: email as string },
+      const taken = await tx.user.findFirst({
+        where: { email: sameEmail(email as string), NOT: { id: userId } },
         select: { id: true },
       })
-      if (taken && taken.id !== userId) {
+      if (taken) {
         throw new Error('Someone already has an account with that email. Invite them instead.')
       }
     }

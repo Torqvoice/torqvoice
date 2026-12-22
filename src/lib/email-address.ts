@@ -49,3 +49,12 @@ export function normalizeEmailAddress(value: string | null | undefined): string 
   const email = parsed.email.toLowerCase()
   return email.length <= 254 ? email : null
 }
+
+/**
+ * A Prisma filter for the same address in any case. The special characters
+ * are escaped because Prisma runs this as ILIKE, where `_` stands for any
+ * character: without it `kari_n@example.com` also finds `kari.n@example.com`.
+ */
+export function sameEmail(email: string) {
+  return { equals: email.trim().replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const }
+}

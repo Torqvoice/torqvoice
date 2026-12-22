@@ -44,6 +44,7 @@
     "codeSentDescription": "Enviamos um código de 6 dígitos para {phone} se corresponder a uma conta.",
     "codeLabel": "Código de 6 dígitos",
     "codePlaceholder": "123456",
+    "codeText": "{code} é o seu código de acesso para {workshop}. Expira em 15 minutos.",
     "verifyCode": "Entrar",
     "useDifferentPhone": "Usar outro número",
     "invalidCode": "Código inválido ou expirado",

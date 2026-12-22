@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
+import { portalCustomerForEmail } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import {
   CUSTOMER_SESSION_COOKIE,
@@ -100,10 +101,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   if (!(await redeemSignInLink(link.id))) return fail('used')
 
-  const customer = await db.customer.findFirst({
-    where: { email: link.email, organizationId: orgId },
-    select: { id: true },
-  })
+  const customer = await portalCustomerForEmail(orgId, link.email)
   if (!customer) return fail('no-account')
 
   const sessionToken = randomBytes(32).toString('hex')

@@ -1,6 +1,7 @@
 'use server'
 
 import { cookies } from 'next/headers'
+import { emailMatches } from '@/features/admin/Lib/emailMatches'
 import { db } from '@/lib/db'
 import { getCachedSession } from '@/lib/cached-session'
 import { acceptInvitationSchema } from '../Schema/teamSchema'
@@ -34,7 +35,7 @@ export async function acceptInvitation(input: unknown) {
       return { success: false, error: 'This invitation has expired' }
     }
 
-    if (invitation.email !== session.user.email) {
+    if (!emailMatches(invitation.email, session.user.email)) {
       return { success: false, error: 'This invitation was sent to a different email address' }
     }
 

@@ -55,6 +55,7 @@
     "codeSentDescription": "Wir haben einen 6-stelligen Code an {phone} gesendet, falls ein Konto existiert.",
     "codeLabel": "6-stelliger Code",
     "codePlaceholder": "123456",
+    "codeText": "{code} ist Ihr Anmeldecode für {workshop}. Er läuft in 15 Minuten ab.",
     "verifyCode": "Anmelden",
     "useDifferentPhone": "Andere Nummer verwenden",
     "invalidCode": "Ungültiger oder abgelaufener Code",

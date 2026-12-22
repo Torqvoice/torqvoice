@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import {
+  getPhoneLookupVariants,
+  normalizePortalPhone,
+  portalPhoneCandidates,
+} from '@/lib/portal-phone'
 
 describe('normalizePortalPhone', () => {
   it('keeps a number already in E.164', () => {
@@ -25,6 +29,31 @@ describe('normalizePortalPhone', () => {
     expect(normalizePortalPhone('12345678', '+47')).toBe('+4712345678')
   })
 
+  it('leaves out a 0 written in brackets after the country code', () => {
+    expect(normalizePortalPhone('+44 (0)7700 900123', '+47')).toBe('+447700900123')
+    expect(normalizePortalPhone('+49 (0)171 1234567', null)).toBe('+491711234567')
+    expect(normalizePortalPhone('0044 (0) 7700 900123', '+44')).toBe('+447700900123')
+    // Without a country code it is the ordinary trunk 0.
+    expect(normalizePortalPhone('(0)171 1234567', '+49')).toBe('+491711234567')
+  })
+
+  it('keeps a leading 0 where it is part of the number', () => {
+    expect(normalizePortalPhone('01 02 03 04 05', '+225')).toBe('+2250102030405')
+    expect(normalizePortalPhone('06 1234 5678', '+39')).toBe('+390612345678')
+    expect(normalizePortalPhone('333 123 4567', '+39')).toBe('+393331234567')
+  })
+
+  it('does not count the 1 of a North American number twice', () => {
+    expect(normalizePortalPhone('1-555-123-4567', '+1')).toBe('+15551234567')
+    expect(normalizePortalPhone('(555) 123-4567', '+1')).toBe('+15551234567')
+    // A form that puts the country code in front of what was typed.
+    expect(normalizePortalPhone('+11 555 123 4567', '+1')).toBe('+15551234567')
+  })
+
+  it('leaves a country code typed without its + alone, since it may be a local number', () => {
+    expect(normalizePortalPhone('4791234567', '+47')).toBe('+474791234567')
+  })
+
   it('refuses a local number when no country is known', () => {
     expect(normalizePortalPhone('12345678', null)).toBeNull()
   })
@@ -33,6 +62,25 @@ describe('normalizePortalPhone', () => {
     expect(normalizePortalPhone('', '+47')).toBeNull()
     expect(normalizePortalPhone('00', '+47')).toBeNull()
     expect(normalizePortalPhone('+0123', '+47')).toBeNull()
+  })
+})
+
+describe('portalPhoneCandidates', () => {
+  it('reads a trunk 0 after the country code both ways, without it first', () => {
+    expect(portalPhoneCandidates('+4901711234567', '+49')).toEqual([
+      '+491711234567',
+      '+4901711234567',
+    ])
+  })
+
+  it('does not leave out a 0 that is part of the number', () => {
+    expect(portalPhoneCandidates('+2250102030405', '+225')).toEqual(['+2250102030405'])
+  })
+
+  it('has one answer for any other number, and none for what is not one', () => {
+    expect(portalPhoneCandidates('+4791234567', '+47')).toEqual(['+4791234567'])
+    expect(portalPhoneCandidates('+4901711234567', '+47')).toEqual(['+4901711234567'])
+    expect(portalPhoneCandidates('hello', '+47')).toEqual([])
   })
 })
 

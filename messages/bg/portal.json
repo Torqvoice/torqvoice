@@ -55,6 +55,7 @@
     "codeSentDescription": "Ако {phone} съответства на профил, изпратихме шестцифрен код.",
     "codeLabel": "Шестцифрен код",
     "codePlaceholder": "123456",
+    "codeText": "{code} е вашият код за вход в {workshop}. Валиден е 15 минути.",
     "verifyCode": "Вход",
     "useDifferentPhone": "Използвай друг номер",
     "invalidCode": "Невалиден или изтекъл код",

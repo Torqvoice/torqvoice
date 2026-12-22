@@ -403,7 +403,8 @@ describe('sendInvitation — org scoping and role validation', () => {
     expect(vi.mocked(db.teamInvitation.deleteMany)).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
-          email: 'returning@example.com',
+          // One sent with capitals is the same address.
+          email: { equals: 'returning@example.com', mode: 'insensitive' },
           organizationId: ORG_A,
           status: { not: 'pending' },
         }),

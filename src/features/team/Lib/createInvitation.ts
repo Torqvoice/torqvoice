@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto'
 import { sendTemplatedMail } from '@/features/email/Lib/sendTemplatedMail'
 import { db } from '@/lib/db'
+import { sameEmail } from '@/lib/email-address'
 import { customRoleName } from './customRoleName'
 import type { InvitableRole } from './invitationRules'
 
@@ -26,14 +27,14 @@ export async function createAndSendInvitation(input: CreateInvitationInput) {
   const { organizationId, organizationName, invitedById, email, role, roleId } = input
 
   const existing = await db.teamInvitation.findFirst({
-    where: { email, organizationId, status: 'pending' },
+    where: { email: sameEmail(email), organizationId, status: 'pending' },
   })
   if (existing) throw new Error('An invitation has already been sent to this email')
 
   // Remove any stale (cancelled/accepted/expired) invitations so the unique
   // constraint doesn't block re-invites.
   await db.teamInvitation.deleteMany({
-    where: { email, organizationId, status: { not: 'pending' } },
+    where: { email: sameEmail(email), organizationId, status: { not: 'pending' } },
   })
 
   const roleLabel = (await customRoleName(organizationId, roleId)) ?? role

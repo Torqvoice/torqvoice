@@ -93,7 +93,10 @@ async function POST(incoming: Request) {
           // Try to find user to attach userId
           const user =
             email !== 'unknown'
-              ? await db.user.findFirst({ where: { email }, select: { id: true } })
+              ? await db.user.findFirst({
+                  where: { email: email.toLowerCase() },
+                  select: { id: true },
+                })
               : null
           const membership = user
             ? await db.organizationMember.findFirst({

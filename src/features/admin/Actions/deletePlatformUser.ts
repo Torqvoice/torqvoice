@@ -5,6 +5,7 @@ import { auditDetails } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { deleteUserOrganizations } from '@/lib/delete-user-data'
 import { demoGuard } from '@/lib/demo'
+import { sameEmail } from '@/lib/email-address'
 import { withSuperAdmin } from '@/lib/with-super-admin'
 import { emailMatches } from '../Lib/emailMatches'
 import { withPlatformAccountLock } from '../Lib/platformAccountLock'
@@ -47,7 +48,7 @@ export async function deletePlatformUser(input: { userId: string; confirmEmail: 
           // Delete the user: cascades sessions, accounts, 2FA
           await db.user.delete({ where: { id: userId } })
 
-          await db.teamInvitation.deleteMany({ where: { email: user.email } })
+          await db.teamInvitation.deleteMany({ where: { email: sameEmail(user.email) } })
 
           return { deleted: true }
         },

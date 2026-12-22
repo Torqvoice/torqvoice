@@ -14,6 +14,7 @@ import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { setTechnicianStanding } from '../Lib/technicianStanding'
 import { revokeTechnicianCredentials } from '../Lib/revokeTechnicianCredentials'
+import { sameEmail } from '@/lib/email-address'
 import { emailVerificationRequired } from '@/lib/email-verification-policy'
 import {
   isCloudMode,
@@ -184,10 +185,11 @@ export async function inviteMember(input: unknown) {
       // test addresses against the whole user table. Both paths now return
       // the same shape; the team page shows the person under members or
       // under pending, which is all the desk needs.
-      const invitedUser = await db.user.findFirst({
-        where: { email: data.email },
-        select: { id: true, emailVerified: true },
-      })
+      const select = { id: true, emailVerified: true } as const
+      const invitedUser =
+        (await db.user.findFirst({ where: { email: data.email }, select })) ??
+        // An account whose address was stored with capitals, before it was lower-cased.
+        (await db.user.findFirst({ where: { email: sameEmail(data.email) }, select }))
 
       // An account joins on the spot only when its address has been proved,
       // or on an install that does not ask for proof. Otherwise the address

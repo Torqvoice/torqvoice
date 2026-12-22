@@ -6,10 +6,12 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
 import crypto from 'crypto'
 import { demoGuard } from '@/lib/demo'
+import { sameEmail } from '@/lib/email-address'
 import { emailVerificationRequired } from '@/lib/email-verification-policy'
 
 const updateEmailSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  // Sign-in looks the address up in lower case, so it is stored that way.
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
 })
 
 /**
@@ -36,7 +38,7 @@ export async function requestEmailChange(data: { email: string }) {
       const parsed = updateEmailSchema.parse(data)
 
       const existing = await db.user.findFirst({
-        where: { email: parsed.email, NOT: { id: userId } },
+        where: { email: sameEmail(parsed.email), NOT: { id: userId } },
       })
 
       if (existing) {
@@ -60,7 +62,7 @@ export async function requestEmailChange(data: { email: string }) {
           where: { id: userId },
           data: { email: parsed.email, emailVerified: false },
         })
-        if (user.email && user.email !== parsed.email) {
+        if (user.email && user.email.toLowerCase() !== parsed.email) {
           await sendAccountMail({
             to: user.email,
             subject: 'Your Torqvoice email was changed',
@@ -119,7 +121,7 @@ export async function requestEmailChange(data: { email: string }) {
       // The current address hears about it too. Somebody at an unattended
       // screen can ask for the move; the person it belongs to is the one who
       // should find out, before the link is clicked rather than after.
-      if (user.email && user.email !== parsed.email) {
+      if (user.email && user.email.toLowerCase() !== parsed.email) {
         await sendAccountMail({
           to: user.email,
           subject: 'A change to your Torqvoice email was requested',

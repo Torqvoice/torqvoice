@@ -51,6 +51,14 @@ export function normalizeCountryCode(input: string | null | undefined): string |
 }
 
 /**
+ * Country codes where a number may begin with a 0 that belongs to it and is
+ * dialled from abroad too: Italy (with the Vatican), San Marino, Côte
+ * d'Ivoire, Burkina Faso, Benin, Congo and Tajikistan. Everywhere else a
+ * leading 0 is only dialled at home.
+ */
+const ZERO_BELONGS = new Set(['+39', '+378', '+225', '+226', '+229', '+242', '+992'])
+
+/**
  * Normalize a phone string into an E.164 number using the workshop's
  * default country code as a fallback when the input has no `+` prefix.
  *
@@ -61,12 +69,18 @@ export function normalizeCountryCode(input: string | null | undefined): string |
  *   normalizePortalPhone('12345678',       '+47') → '+4712345678'
  *   normalizePortalPhone('12345678',       null)  → null
  *   normalizePortalPhone('004712345678',   null)  → '+4712345678'
+ *   normalizePortalPhone('+44 (0)7700 900123', null) → '+447700900123'
+ *   normalizePortalPhone('1-555-123-4567', '+1')  → '+15551234567'
+ *   normalizePortalPhone('01 02 03 04 05', '+225') → '+2250102030405'
  */
 export function normalizePortalPhone(
   input: string,
   defaultCountryCode: string | null
 ): string | null {
-  const stripped = stripPunctuation(input)
+  let stripped = stripPunctuation(input)
+  // `+44 (0)7700 900123`: the 0 in brackets is the one to leave out when the
+  // country code is dialled, and here the code is written.
+  if (/^(\+|00\d)/.test(stripped)) stripped = stripPunctuation(input.replace(/\(\s*0\s*\)/, ''))
   if (!stripped) return null
 
   let e164: string
@@ -80,15 +94,37 @@ export function normalizePortalPhone(
   } else {
     const cc = normalizeCountryCode(defaultCountryCode)
     if (!cc) return null
-    // Strip a single leading 0 (NO/DE/FR/etc. trunk prefix) before
-    // appending the country code.
-    const local = stripped.replace(/^0+/, '')
+    // Strip the leading 0 (DE/FR/GB/etc. trunk prefix) before appending the
+    // country code, unless it is part of the number.
+    const local = ZERO_BELONGS.has(cc) ? stripped : stripped.replace(/^0+/, '')
     if (!local) return null
     e164 = `${cc}${local}`
   }
 
+  // North American numbers are dialled with a 1 in front at home, and that 1
+  // is also the country code. No area code begins with 1, so a second one is
+  // the first written twice.
+  if (/^\+11\d{10}$/.test(e164)) e164 = `+${e164.slice(2)}`
+
   if (!/^\+[1-9]\d{6,14}$/.test(e164)) return null
   return e164
+}
+
+/**
+ * What a customer may mean by the number they sign in with, likeliest first.
+ *
+ * The sign-in form puts the workshop's country code in front of what was
+ * typed, so a number typed the way it is dialled at home arrives as
+ * `+4901711234567`. The 0 is left out first, unless it belongs to the number
+ * there; the number as it came is tried too, for a customer saved that way.
+ */
+export function portalPhoneCandidates(input: string, defaultCountryCode: string | null): string[] {
+  const e164 = normalizePortalPhone(input, defaultCountryCode)
+  if (!e164) return []
+  const cc = normalizeCountryCode(defaultCountryCode)
+  if (!cc || ZERO_BELONGS.has(cc) || !e164.startsWith(`${cc}0`)) return [e164]
+  const withoutTrunk = normalizePortalPhone(e164.slice(cc.length), cc)
+  return withoutTrunk ? [withoutTrunk, e164] : [e164]
 }
 
 /**

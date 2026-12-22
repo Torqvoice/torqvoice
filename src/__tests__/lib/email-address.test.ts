@@ -9,6 +9,7 @@ import {
   formatMailAddress,
   normalizeEmailAddress,
   parseMailAddress,
+  sameEmail,
 } from '@/lib/email-address'
 
 describe('formatMailAddress', () => {
@@ -64,5 +65,15 @@ describe('normalizeEmailAddress', () => {
     expect(normalizeEmailAddress(' KARI@EXAMPLE.COM ')).toBe('kari@example.com')
     expect(normalizeEmailAddress('nope')).toBeNull()
     expect(normalizeEmailAddress(null)).toBeNull()
+  })
+})
+
+describe('sameEmail', () => {
+  it('matches in any case, and never as a pattern', () => {
+    expect(sameEmail(' Kari_N@Example.com ')).toEqual({
+      equals: 'Kari\\_N@Example.com',
+      mode: 'insensitive',
+    })
+    expect(sameEmail('%@example.com').equals).toBe('\\%@example.com')
   })
 })

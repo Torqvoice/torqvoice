@@ -44,6 +44,7 @@
     "codeSentDescription": "Bir hesapla eşleşiyorsa {phone} numarasına 6 haneli bir kod gönderdik.",
     "codeLabel": "6 haneli kod",
     "codePlaceholder": "123456",
+    "codeText": "{code}, {workshop} için giriş kodunuz. 15 dakika içinde sona erer.",
     "verifyCode": "Giriş yap",
     "useDifferentPhone": "Farklı bir numara kullan",
     "invalidCode": "Geçersiz veya süresi dolmuş kod",

@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { deleteUserOrganizations } from '@/lib/delete-user-data'
 import { demoGuard } from '@/lib/demo'
+import { sameEmail } from '@/lib/email-address'
 import { verifyReauth } from '@/lib/reauth.server'
 
 /**
@@ -35,7 +36,7 @@ export async function deleteAccount(input: { password?: string; totpCode?: strin
       // Clean up invitations for this email
       if (user?.email) {
         await db.teamInvitation.deleteMany({
-          where: { email: user.email },
+          where: { email: sameEmail(user.email) },
         })
       }
 

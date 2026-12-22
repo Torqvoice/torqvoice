@@ -1,6 +1,7 @@
+import { customerForNumber, customerPhoneVariants } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
-import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import { normalizePortalPhone } from '@/lib/portal-phone'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
 /**
@@ -36,41 +37,6 @@ export function smsThreadUrl(customerId: string | null | undefined, number: stri
   return customerId
     ? `/messages?customerId=${customerId}`
     : `/messages?channel=sms&contact=${encodeURIComponent(number)}`
-}
-
-/** Every spelling of the number a customer's phone may hold. */
-function lookupVariants(e164: string, countryCode: string | null): string[] {
-  // Also the international digits without `+`, which is how Vonage reported
-  // senders before, so customers saved from those texts still match.
-  return [...getPhoneLookupVariants(e164, countryCode), e164.replace(/^\+/, '')]
-}
-
-/**
- * The customer a sender belongs to. Exact spellings first; then the same
- * numbers with punctuation ignored, for phones typed as `(555) 123-4567` or
- * `+47 912 34 567`.
- */
-async function customerForNumber(
-  organizationId: string,
-  e164: string,
-  countryCode: string | null
-): Promise<{ id: string; name: string } | null> {
-  const variants = lookupVariants(e164, countryCode)
-  const exact = await db.customer.findFirst({
-    where: { organizationId, phone: { in: variants } },
-    select: { id: true, name: true },
-  })
-  if (exact) return exact
-  const digits = [...new Set(variants.map((v) => v.replace(/\D/g, '')).filter(Boolean))]
-  const [loose] = await db.$queryRaw<{ id: string; name: string }[]>`
-    SELECT "id", "name" FROM "public"."customers"
-    WHERE "organizationId" = ${organizationId}
-      AND "phone" IS NOT NULL
-      AND regexp_replace("phone", '[^0-9]', '', 'g') = ANY(${digits}::text[])
-    ORDER BY "createdAt" ASC
-    LIMIT 1
-  `
-  return loose ?? null
 }
 
 export type InboundSms = {
@@ -141,7 +107,7 @@ export async function claimSmsMessagesForCustomer(
   const countryCode = await defaultCountryCode(organizationId)
   const normalized = normalizePortalPhone(phone, countryCode) ?? phone.trim()
   // Texts filed before numbers were stored in one form may lack the `+`.
-  const variants = lookupVariants(normalized, countryCode)
+  const variants = customerPhoneVariants(normalized, countryCode)
 
   const { count } = await db.smsMessage.updateMany({
     where: {

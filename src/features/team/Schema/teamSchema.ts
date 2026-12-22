@@ -8,7 +8,7 @@ export const createOrganizationSchema = z.object({
 })
 
 export const inviteMemberSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().toLowerCase().email(),
   role: z.enum(['admin', 'member']).default('member'),
   roleId: z.string().optional(),
 })
@@ -53,7 +53,7 @@ export const assignRoleSchema = z.object({
 })
 
 export const sendInvitationSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().toLowerCase().email(),
   role: z.enum(['admin', 'member']).default('member'),
   roleId: z.string().optional(),
 })

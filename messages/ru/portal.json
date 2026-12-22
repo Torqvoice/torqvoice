@@ -55,6 +55,7 @@
     "codeSentDescription": "Мы отправили 6-значный код на {phone}, если этот номер привязан к аккаунту.",
     "codeLabel": "6-значный код",
     "codePlaceholder": "123456",
+    "codeText": "{code} — ваш код для входа в {workshop}. Действует 15 минут.",
     "verifyCode": "Войти",
     "useDifferentPhone": "Использовать другой номер",
     "invalidCode": "Неверный или просроченный код",

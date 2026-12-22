@@ -7,6 +7,7 @@ import {
   loginMessage,
 } from '@/features/technician-auth/Lib/loginCode'
 import { getOrgFromAddress, sendOrgMail } from '@/lib/email'
+import { sameEmail } from '@/lib/email-address'
 import { rateLimit } from '@/lib/rate-limit'
 import { normalizeOrgPhone, sendOrgSms } from '@/lib/sms'
 
@@ -60,7 +61,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
             organizationId: org.id,
             isActive: true,
             userId: { not: null },
-            user: { email: identifier },
+            user: { email: sameEmail(identifier) },
           },
           select: TECHNICIAN_SELECT,
         })

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
+import { portalCustomerForEmail } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { rateLimit } from '@/lib/rate-limit'
 import { MAGIC_LINK_DURATION } from '@/lib/customer-session'
@@ -38,13 +39,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     }
 
     // Look up customer
-    const customer = await db.customer.findFirst({
-      where: {
-        email,
-        organizationId: orgId,
-      },
-      select: { id: true, name: true },
-    })
+    const customer = await portalCustomerForEmail(orgId, email)
 
     if (!customer) {
       // Don't leak customer existence

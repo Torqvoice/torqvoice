@@ -1,6 +1,7 @@
 import 'server-only'
 import { channelSettings } from '@/features/integrations/Lib/messaging'
 import { legacyKeysForChannel } from '@/integrations/messaging/catalog'
+import { customerForNumber } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
@@ -399,7 +400,8 @@ export async function sendOrgWhatsapp(
   // Callers that know the customer say so. The rest, a test send or anything
   // addressed by number alone, are matched here the same way inbound messages
   // are, so one person is one conversation rather than two.
-  const customerId = options.customerId ?? (await customerForNumber(organizationId, to))
+  const customerId =
+    options.customerId ?? (await customerForNumber(organizationId, to, countryCode))?.id
 
   const record = await db.whatsappMessage.create({
     data: {
@@ -494,25 +496,6 @@ function digitsOnly(value: string) {
 }
 
 /**
- * The customer a number belongs to, if any.
- *
- * A workshop rarely stores numbers the way WhatsApp reports them, so every
- * shape the same number can take is tried.
- */
-async function customerForNumber(organizationId: string, phone: string) {
-  const countryCode = await defaultCountryCode(organizationId)
-  const normalized = normalizePortalPhone(phone, countryCode) ?? phone
-  const customer = await db.customer.findFirst({
-    where: {
-      organizationId,
-      phone: { in: getPhoneLookupVariants(normalized, countryCode) },
-    },
-    select: { id: true },
-  })
-  return customer?.id
-}
-
-/**
  * Files messages already stored under a bare number against a customer.
  *
  * The app tells someone to add an unknown caller as a customer in order to
@@ -552,11 +535,7 @@ export async function recordInboundWhatsapp(
 
   // A workshop rarely stores numbers the way WhatsApp reports them, so match
   // on every shape the same number can take.
-  const variants = getPhoneLookupVariants(normalized, countryCode)
-  const customer = await db.customer.findFirst({
-    where: { organizationId, phone: { in: variants } },
-    select: { id: true, name: true },
-  })
+  const customer = await customerForNumber(organizationId, normalized, countryCode)
 
   const message = await db.whatsappMessage.create({
     data: {
