@@ -69,6 +69,7 @@
     "cancel": "Avbryt sending",
     "sentNow": "Melding sendt",
     "sendError": "Kunne ikke sende meldingen",
+    "alreadySending": "Denne meldingen sendes allerede",
     "cancelled": "Sending avbrutt",
     "cancelError": "Kunne ikke avbryte meldingen",
     "deleted": "Melding slettet",

@@ -69,6 +69,7 @@
     "cancel": "Anuluj wysyłkę",
     "sentNow": "Wiadomość wysłana",
     "sendError": "Nie udało się wysłać wiadomości",
+    "alreadySending": "Ta wiadomość jest już wysyłana",
     "cancelled": "Wysyłka anulowana",
     "cancelError": "Nie udało się anulować wiadomości",
     "deleted": "Wiadomość usunięta",

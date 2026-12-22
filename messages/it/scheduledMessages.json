@@ -69,6 +69,7 @@
     "cancel": "Annulla invio",
     "sentNow": "Messaggio inviato",
     "sendError": "Impossibile inviare il messaggio",
+    "alreadySending": "Questo messaggio è già in fase di invio",
     "cancelled": "Invio annullato",
     "cancelError": "Impossibile annullare il messaggio",
     "deleted": "Messaggio eliminato",

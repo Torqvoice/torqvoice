@@ -69,6 +69,7 @@
     "cancel": "Senden abbrechen",
     "sentNow": "Nachricht gesendet",
     "sendError": "Nachricht konnte nicht gesendet werden",
+    "alreadySending": "Diese Nachricht wird bereits gesendet",
     "cancelled": "Senden abgebrochen",
     "cancelError": "Nachricht konnte nicht abgebrochen werden",
     "deleted": "Nachricht gelöscht",

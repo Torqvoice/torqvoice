@@ -10,6 +10,7 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuard } from '@/lib/demo'
 import { MESSAGE_CHANNELS } from '@/features/scheduled-messages/Schema/scheduledMessageSchema'
+import { SEND_INTERRUPTED } from '@/features/scheduled-messages/Lib/claimScheduledMessage'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
 import { getAvailableChannels } from '@/features/scheduled-messages/Lib/availableChannels'
 import { TIRE_MESSAGE_REASONS, type TireMessageReason } from '../Lib/messageTemplates'
@@ -196,6 +197,11 @@ export async function messageCustomerAboutTireSet(input: unknown) {
           recipient: override || null,
           customerId: set.customerId,
           vehicleId: set.vehicleId,
+          // Claimed from the start (see claimScheduledMessage), not queued: it is
+          // due now, so the scheduler would send it a second time.
+          status: 'failed',
+          errorMessage: SEND_INTERRUPTED,
+          lastRunAt: new Date(),
           sendAt: new Date(),
           frequency: 'once',
           organizationId,

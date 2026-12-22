@@ -69,6 +69,7 @@
     "cancel": "Cancelar envío",
     "sentNow": "Mensaje enviado",
     "sendError": "No se pudo enviar el mensaje",
+    "alreadySending": "Este mensaje ya se está enviando",
     "cancelled": "Envío cancelado",
     "cancelError": "No se pudo cancelar el mensaje",
     "deleted": "Mensaje eliminado",

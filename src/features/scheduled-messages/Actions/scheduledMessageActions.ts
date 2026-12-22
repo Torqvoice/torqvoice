@@ -1,5 +1,6 @@
 'use server'
 
+import { getTranslations } from 'next-intl/server'
 import { smsRefusalForPerson } from '@/features/sms/Lib/smsRefusalText.server'
 import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
@@ -11,6 +12,7 @@ import {
   createScheduledMessageSchema,
   updateScheduledMessageSchema,
 } from '../Schema/scheduledMessageSchema'
+import { claimScheduledMessage, isBeingSent } from '../Lib/claimScheduledMessage'
 import { dispatchScheduledMessage, nextSendAt } from '../Lib/dispatchScheduledMessage'
 import { parseWorkshopDateTime, workshopDayRange } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
@@ -312,6 +314,7 @@ export async function sendScheduledMessageNow(id: string) {
         where: { id, organizationId },
         select: {
           id: true,
+          status: true,
           channel: true,
           subject: true,
           body: true,
@@ -323,6 +326,8 @@ export async function sendScheduledMessageNow(id: string) {
           frequency: true,
           endDate: true,
           runCount: true,
+          lastRunAt: true,
+          errorMessage: true,
         },
       })
       if (!message) throw new Error('Scheduled message not found')
@@ -331,13 +336,24 @@ export async function sendScheduledMessageNow(id: string) {
       const timeZone = await workshopTimeZone(organizationId)
       const following = nextSendAt(message.sendAt, message.frequency, message.endDate, timeZone)
 
+      // Pressed twice, or just as its time came: it is on its way already.
+      if (isBeingSent(message, now) || !(await claimScheduledMessage(message, following, now))) {
+        throw new Error((await getTranslations('scheduledMessages.list'))('alreadySending'))
+      }
+
       try {
         await dispatchScheduledMessage(message)
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        await db.scheduledMessage.update({
-          where: { id },
-          data: { lastRunAt: now, errorMessage },
+        await db.scheduledMessage.updateMany({ where: { id }, data: { errorMessage } })
+        // It keeps the time it had, unless it was cancelled or moved meanwhile.
+        await db.scheduledMessage.updateMany({
+          where: {
+            id,
+            status: following ? 'scheduled' : 'failed',
+            sendAt: following ?? message.sendAt,
+          },
+          data: { status: message.status, sendAt: message.sendAt, runCount: message.runCount },
         })
         // Stored in English for the record; told in the person's language.
         throw await smsRefusalForPerson(error)
@@ -345,14 +361,7 @@ export async function sendScheduledMessageNow(id: string) {
 
       const updated = await db.scheduledMessage.update({
         where: { id },
-        data: {
-          status: following ? 'scheduled' : 'sent',
-          sendAt: following ?? message.sendAt,
-          sentAt: now,
-          lastRunAt: now,
-          runCount: message.runCount + 1,
-          errorMessage: null,
-        },
+        data: { ...(following ? {} : { status: 'sent' }), sentAt: now, errorMessage: null },
       })
 
       revalidatePath('/messages')
