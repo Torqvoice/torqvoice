@@ -61,5 +61,9 @@
     "label": "Aktiver Telegram",
     "hint": "Vis Telegram i sidefeltet og på kundesider.",
     "disabledInfo": "Telegram er for øyeblikket deaktivert. Aktiver for å begynne å sende og motta meldinger via Telegram."
+  },
+  "bot": {
+    "howToConnect": "For å koble denne chatten til kontoen din, åpne Telegram-lenken eller skann QR-koden på fakturaen din eller i kundeportalen.",
+    "linked": "Hei {name}! Telegram er nå koblet til kontoen din. Du får meldinger her."
   }
 }

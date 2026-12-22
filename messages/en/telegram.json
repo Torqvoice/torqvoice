@@ -61,5 +61,9 @@
     "label": "Enable Telegram",
     "hint": "Show Telegram in the sidebar and on customer pages.",
     "disabledInfo": "Telegram is currently disabled. Enable it to start sending and receiving messages via Telegram."
+  },
+  "bot": {
+    "howToConnect": "To connect this chat to your account, open the Telegram link or scan the QR code on your invoice or in the customer portal.",
+    "linked": "Hi {name}! Your Telegram is now linked to your account. You will receive messages here."
   }
 }

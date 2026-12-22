@@ -61,5 +61,9 @@
     "label": "Iespējot Telegram",
     "hint": "Rādīt Telegram sānjoslā un klientu lapās.",
     "disabledInfo": "Telegram pašlaik ir atspējots. Iespējojiet to, lai sāktu sūtīt un saņemt ziņas, izmantojot Telegram."
+  },
+  "bot": {
+    "howToConnect": "Lai savienotu šo tērzēšanu ar savu kontu, atveriet Telegram saiti vai noskenējiet QR kodu savā rēķinā vai klientu portālā.",
+    "linked": "Labdien, {name}! Jūsu Telegram tagad ir saistīts ar jūsu kontu. Ziņojumus saņemsiet šeit."
   }
 }

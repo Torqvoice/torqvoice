@@ -61,5 +61,9 @@
     "label": "Attiva Telegram",
     "hint": "Mostra Telegram nella barra laterale e nelle pagine dei clienti.",
     "disabledInfo": "Telegram è attualmente disattivato. Attivalo per iniziare a inviare e ricevere messaggi tramite Telegram."
+  },
+  "bot": {
+    "howToConnect": "Per collegare questa chat al suo account, apra il link Telegram o scansioni il codice QR sulla fattura o nel portale clienti.",
+    "linked": "Ciao {name}! Il suo Telegram è ora collegato al suo account. Riceverà i messaggi qui."
   }
 }

@@ -61,5 +61,9 @@
     "label": "Włącz Telegram",
     "hint": "Pokaż Telegram na pasku bocznym i na stronach klientów.",
     "disabledInfo": "Telegram jest obecnie wyłączony. Włącz go, aby zacząć wysyłać i odbierać wiadomości przez Telegram."
+  },
+  "bot": {
+    "howToConnect": "Aby połączyć ten czat ze swoim kontem, otwórz link do Telegrama lub zeskanuj kod QR na fakturze albo w portalu klienta.",
+    "linked": "Witaj {name}! Twój Telegram jest teraz połączony z Twoim kontem. Wiadomości będą przychodzić tutaj."
   }
 }

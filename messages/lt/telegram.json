@@ -61,5 +61,9 @@
     "label": "Įjungti Telegram",
     "hint": "Rodyti Telegram šoninėje juostoje ir klientų puslapiuose.",
     "disabledInfo": "Telegram šiuo metu išjungtas. Įjunkite, kad pradėtumėte siųsti ir gauti žinutes per Telegram."
+  },
+  "bot": {
+    "howToConnect": "Norėdami susieti šį pokalbį su savo paskyra, atidarykite „Telegram“ nuorodą arba nuskaitykite QR kodą, esantį sąskaitoje arba kliento portale.",
+    "linked": "Sveiki, {name}! Jūsų „Telegram“ dabar susietas su jūsų paskyra. Žinutes gausite čia."
   }
 }
