@@ -500,7 +500,7 @@ async function createSale(
   slug: string,
   body: Record<string, unknown>,
   inv: AccountingInvoice
-): Promise<{ saleId: number; adopted: boolean }> {
+): Promise<{ saleId: number; adopted: FikenSale | null }> {
   const lines = body.lines as { netPrice: number; vat: number }[]
   const net = lines.reduce((a, l) => a + l.netPrice, 0)
   const vat = lines.reduce((a, l) => a + l.vat, 0)
@@ -514,7 +514,7 @@ async function createSale(
   )
   if (ours) {
     await ctx.log('info', `Invoice ${inv.invoiceNumber} was already in Fiken; linked to it`)
-    return { saleId: ours.saleId, adopted: true }
+    return { saleId: ours.saleId, adopted: ours }
   }
   if (sameNumber.length > 0) {
     await ctx.log(
@@ -536,7 +536,48 @@ async function createSale(
     }
     throw err
   }
-  return { saleId, adopted: false }
+  return { saleId, adopted: null }
+}
+
+/**
+ * After a lost link (a reconnect forgets what was sent), the payments Fiken
+ * already holds on a sale found again are linked to the ones here by amount
+ * and day, so they are not recorded a second time. A payment that came from
+ * Fiken is known by its own id.
+ */
+async function relinkPayments(
+  ctx: ConnectorContext,
+  slug: string,
+  inv: AccountingInvoice,
+  sale: FikenSale
+): Promise<void> {
+  const theirs = (sale.salePayments ?? []).filter((x) => x.paymentId)
+  const fromFiken = (p: AccountingPayment) => p.provider === PROVIDER && Boolean(p.externalId)
+  // One that came from Fiken is spoken for, whatever else its amount and day fit.
+  const taken = new Set(inv.payments.filter(fromFiken).map((p) => p.externalId))
+  for (const p of inv.payments) {
+    if (await linkFor(ctx, slug, PAYMENT_ENTITY, p.id)) continue
+    const day = zonedDayKey(p.date, ctx.timezone)
+    const match = fromFiken(p)
+      ? theirs.find((x) => String(x.paymentId) === p.externalId)
+      : theirs.find(
+          (x) => !taken.has(String(x.paymentId)) && x.amount === toCents(p.amount) && x.date === day
+        )
+    if (!match) continue
+    const paymentId = String(match.paymentId)
+    taken.add(paymentId)
+    await ctx.links.set(PAYMENT_ENTITY, p.id, {
+      remoteId: paymentId,
+      metadata: {
+        company: slug,
+        createdByUs: !fromFiken(p),
+        serviceRecordId: inv.id,
+        saleId: String(sale.saleId),
+        relinked: true,
+      },
+    })
+    await rememberPayment(ctx, slug, inv.id, paymentId)
+  }
 }
 
 /**
@@ -717,10 +758,11 @@ async function pushInvoice(ctx: ConnectorContext, serviceRecordId: string): Prom
         saleNumber: inv.invoiceNumber,
         contactId: customerId,
         // A sale taken over may already have its document; it is not sent twice.
-        attached: made.adopted,
+        attached: made.adopted !== null,
         payments: [],
       },
     })
+    if (made.adopted) await relinkPayments(ctx, slug, inv, made.adopted)
     link = await linkFor(ctx, slug, INVOICE_ENTITY, serviceRecordId)
     if (!made.adopted) confirmed = await confirmSale(ctx, slug, made.saleId, body, inv)
   }

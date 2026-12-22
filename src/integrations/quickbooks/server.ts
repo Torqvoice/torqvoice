@@ -733,6 +733,7 @@ async function createInvoice(
       const res = await api<{ Invoice: QboInvoice }>(ctx, 'invoice', {
         body: { ...body, Id: ours.Id, SyncToken: ours.SyncToken, sparse: true },
       })
+      await relinkPayments(ctx, inv, res.Invoice)
       return res.Invoice
     }
     await ctx.log(
@@ -744,6 +745,51 @@ async function createInvoice(
       query: { include: 'allowduplicatedocnum' },
     })
     return res.Invoice
+  }
+}
+
+/**
+ * After a lost link (a reconnect forgets what was sent), the payments
+ * QuickBooks already holds on an invoice found again are linked to the ones
+ * here by amount and day, so they are not recorded a second time. A payment
+ * that came from QuickBooks is known by its own id.
+ */
+async function relinkPayments(
+  ctx: ConnectorContext,
+  inv: AccountingInvoice,
+  remote: QboInvoice
+): Promise<void> {
+  if (inv.payments.length === 0) return
+  const theirs: { id: string; day: string | undefined; amount: number }[] = []
+  for (const txn of remote.LinkedTxn ?? []) {
+    if (txn.TxnType !== 'Payment') continue
+    const { Payment: p } = await api<{ Payment: QboPayment }>(ctx, `payment/${txn.TxnId}`)
+    // One payment can settle several invoices; what counts is the part on this one.
+    const onThis = (p.Line ?? []).filter((line) =>
+      line.LinkedTxn?.some((t) => t.TxnType === 'Invoice' && t.TxnId === remote.Id)
+    )
+    theirs.push({
+      id: p.Id,
+      day: p.TxnDate,
+      amount: round2(onThis.reduce((sum, line) => sum + (line.Amount ?? 0), 0)),
+    })
+  }
+  const fromQuickBooks = (p: AccountingPayment) => p.provider === PROVIDER && Boolean(p.externalId)
+  // One that came from QuickBooks is spoken for, whatever else its amount and day fit.
+  const taken = new Set(inv.payments.filter(fromQuickBooks).map((p) => p.externalId))
+  for (const p of inv.payments) {
+    if (await ctx.links.get(PAYMENT_ENTITY, p.id)) continue
+    const day = zonedDayKey(p.date, ctx.timezone)
+    const match = fromQuickBooks(p)
+      ? theirs.find((x) => x.id === p.externalId)
+      : theirs.find((x) => !taken.has(x.id) && x.amount === round2(p.amount) && x.day === day)
+    if (!match) continue
+    taken.add(match.id)
+    await ctx.links.set(PAYMENT_ENTITY, p.id, {
+      remoteId: match.id,
+      remoteUrl: paymentUrl(stateOf(ctx).environment, match.id),
+      metadata: { createdByUs: !fromQuickBooks(p), serviceRecordId: inv.id, relinked: true },
+    })
   }
 }
 

@@ -554,6 +554,65 @@ describe('Fiken: pushing an invoice', () => {
     expect(t.links.get('ServiceRecord:svc1')?.remoteId).toBe('8001')
   })
 
+  it('knows the payments on a sale it takes over, so a reconnect does not send them again', async () => {
+    const second = { ...payment, id: 'pay2', amount: 100, externalId: null, provider: null }
+    const fromFiken = {
+      ...payment,
+      id: 'pay3',
+      amount: 100,
+      provider: 'fiken',
+      externalId: '6003',
+    }
+    const later = { ...payment, id: 'pay4', amount: 75, date: new Date('2026-09-10T10:00:00Z') }
+    loadInvoice.mockResolvedValue({
+      ...invoice,
+      payments: [{ ...payment, amount: 100 }, second, fromFiken, later],
+    })
+    const account = '1920:10001'
+    const t = makeCtx({
+      answer: emptyCompany((call) =>
+        call.method === 'GET' && call.path === `${BASE}/sales` && call.query.saleNumber
+          ? {
+              json: [
+                {
+                  saleId: 8001,
+                  date: '2026-09-04',
+                  netAmount: 30000,
+                  vatAmount: 7500,
+                  salePayments: [
+                    { paymentId: 6003, date: '2026-09-05', account, amount: 10000 },
+                    { paymentId: 6001, date: '2026-09-05', account, amount: 10000 },
+                    { paymentId: 6002, date: '2026-09-05', account, amount: 10000 },
+                  ],
+                },
+              ],
+            }
+          : pass
+      ),
+    })
+    const out = await push(t)
+    // Only the one Fiken never had goes over.
+    expect(out?.summary).toBe('invoice INV-1001 linked, 1 payments recorded')
+    const sent = t.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/payments'))
+    expect(sent.map((c) => c.body?.amount)).toEqual([7500])
+    expect(t.links.get('Payment:pay1')).toMatchObject({
+      remoteId: '6001',
+      metadata: { company: SLUG, createdByUs: true, serviceRecordId: 'svc1', saleId: '8001' },
+    })
+    expect(t.links.get('Payment:pay2')?.remoteId).toBe('6002')
+    // Fiken made this one: it stays there when it is deleted here.
+    expect(t.links.get('Payment:pay3')).toMatchObject({
+      remoteId: '6003',
+      metadata: { createdByUs: false },
+    })
+    expect(t.links.get('ServiceRecord:svc1')?.metadata?.payments).toEqual([
+      '6001',
+      '6002',
+      '6003',
+      '7001',
+    ])
+  })
+
   it('adds the invoice beside a sale with the same number and other amounts, with a warning', async () => {
     const t = makeCtx({
       answer: emptyCompany((call) =>

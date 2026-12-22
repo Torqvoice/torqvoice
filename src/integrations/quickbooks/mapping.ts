@@ -127,6 +127,8 @@ export interface QboInvoice {
   PrivateNote?: string
   CustomerMemo?: { value?: string }
   CustomField?: { DefinitionId: string; StringValue?: string }[]
+  /** What the invoice is tied to, the payments applied to it among them. */
+  LinkedTxn?: { TxnId: string; TxnType: string }[]
   status?: string
 }
 

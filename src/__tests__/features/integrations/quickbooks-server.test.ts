@@ -516,6 +516,66 @@ describe('QuickBooks: pushing an invoice', () => {
     expect(t.links.get('ServiceRecord:svc1')?.remoteId).toBe('77')
   })
 
+  it('knows the payments on an invoice it adopts, so a reconnect does not send them again', async () => {
+    const later = { ...payment, id: 'pay2', amount: 60, date: new Date('2026-09-10T10:00:00Z') }
+    loadInvoice.mockResolvedValue({
+      ...invoice,
+      payments: [{ ...payment, amount: 300 }, later],
+    })
+    let attempt = 0
+    const t = makeCtx({
+      answer: (call) => {
+        if (call.path.endsWith('/query') && call.query.query.includes('from Invoice'))
+          return {
+            QueryResponse: {
+              Invoice: [
+                { Id: '77', SyncToken: '1', DocNumber: 'INV-1001', PrivateNote: 'Torqvoice x' },
+              ],
+            },
+          }
+        if (call.method === 'POST' && call.path.endsWith('/invoice')) {
+          attempt++
+          if (attempt === 1) throw fault(400, '6140', 'Duplicate Document Number Error')
+          return {
+            Invoice: {
+              Id: '77',
+              SyncToken: '2',
+              DocNumber: 'INV-1001',
+              TotalAmt: 360,
+              LinkedTxn: [
+                { TxnId: '12', TxnType: 'Estimate' },
+                { TxnId: '88', TxnType: 'Payment' },
+              ],
+            },
+          }
+        }
+        // One payment for two invoices: what counts is the part on this one.
+        if (call.method === 'GET' && call.path.endsWith('/payment/88'))
+          return {
+            Payment: {
+              Id: '88',
+              SyncToken: '0',
+              TotalAmt: 500,
+              TxnDate: '2026-09-05',
+              Line: [
+                { Amount: 200, LinkedTxn: [{ TxnId: '76', TxnType: 'Invoice' }] },
+                { Amount: 300, LinkedTxn: [{ TxnId: '77', TxnType: 'Invoice' }] },
+              ],
+            },
+          }
+        return emptyCompany()(call)
+      },
+    })
+    await connector.jobs['accounting.invoice'](t.ctx, { entityId: 'svc1' })
+    // Only the one QuickBooks never had goes over.
+    const sent = t.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/payment'))
+    expect(sent.map((c) => c.body?.TotalAmt)).toEqual([60])
+    expect(t.links.get('Payment:pay1')).toMatchObject({
+      remoteId: '88',
+      metadata: { createdByUs: true, serviceRecordId: 'svc1' },
+    })
+  })
+
   it('adds a duplicate number beside a foreign invoice and says so', async () => {
     let attempt = 0
     const t = makeCtx({
