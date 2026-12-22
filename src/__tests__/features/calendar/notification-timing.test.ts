@@ -96,4 +96,29 @@ describe('whether it is due', () => {
       )
     ).toBe(false)
   })
+
+  it('goes out at the start itself when set for 0 minutes before, and not long after', () => {
+    const base = {
+      start: START,
+      timing: { amount: 0, unit: 'minutes', atTime: null },
+      sentForStart: null as Date | null,
+      setAt: setLongAgo,
+    }
+    const at = (iso: string) => isNotificationDue(base, new Date(iso), OSLO)
+    expect(at('2026-11-16T08:29:59Z')).toBe(false)
+    expect(at('2026-11-16T08:30:00Z')).toBe(true)
+    // A tick or two late, as after a restart.
+    expect(at('2026-11-16T08:33:00Z')).toBe(true)
+    expect(at('2026-11-16T08:35:00Z')).toBe(false)
+    expect(at('2026-11-17T08:30:00Z')).toBe(false)
+    // Once it is out, it is out; and not for an appointment put in after it began.
+    const now = new Date('2026-11-16T08:31:00Z')
+    expect(isNotificationDue({ ...base, sentForStart: START }, now, OSLO)).toBe(false)
+    expect(isNotificationDue({ ...base, setAt: new Date('2026-11-16T08:30:30Z') }, now, OSLO)).toBe(
+      false
+    )
+    // On the day itself at a time after the start: the start has been and gone.
+    const later = { ...base, timing: { amount: 0, unit: 'days', atTime: '09:32' } }
+    expect(isNotificationDue(later, new Date('2026-11-16T08:32:00Z'), OSLO)).toBe(false)
+  })
 })
