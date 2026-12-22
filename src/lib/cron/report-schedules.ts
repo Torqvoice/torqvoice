@@ -35,8 +35,17 @@ const log = createLogger('cron')
 // All in the workshop's zone: the server runs in UTC and its clock says
 // nothing about which day a report window or a run time falls on.
 
-/** The next run is 08:00 on the workshop's clock, one period on from `current`. */
-function calculateNextRunDate(current: Date, frequency: string, timeZone: string): Date {
+/**
+ * The next run is 08:00 on the workshop's clock, one period on from `current`.
+ * A schedule made on the 29th to the 31st runs on the last day of a shorter
+ * month, and goes back to its own day after it: `startedOn` is when it was made.
+ */
+function calculateNextRunDate(
+  current: Date,
+  frequency: string,
+  timeZone: string,
+  startedOn?: Date
+): Date {
   let next = current
   switch (frequency) {
     case 'daily':
@@ -64,7 +73,21 @@ function calculateNextRunDate(current: Date, frequency: string, timeZone: string
       next = shiftWorkshopTime(current, { years: 1 }, timeZone)
       break
   }
+  const run = zonedParts(current, timeZone)
+  const startDay = startedOn ? zonedParts(startedOn, timeZone).day : 0
+  if (
+    !['daily', 'weekly', 'biweekly'].includes(frequency) &&
+    startDay > run.day &&
+    run.day === lastDayOfMonth(run.year, run.month)
+  ) {
+    const { year, month } = zonedParts(next, timeZone)
+    next = zonedDate(year, month, Math.min(startDay, lastDayOfMonth(year, month)), 0, 0, timeZone)
+  }
   return atZonedTime(next, '08:00', timeZone)
+}
+
+function lastDayOfMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
 /**
@@ -550,6 +573,7 @@ type ScheduleToRun = {
   recipients: string
   organizationId: string
   endDate: Date | null
+  createdAt?: Date
 }
 
 /** Builds the report and emails it. Returns how many people it was sent to. */
@@ -701,7 +725,7 @@ export async function processOneSchedule(schedule: ScheduleToRun, knownTimeZone?
   await emailReport(schedule, now, timeZone)
 
   // Update schedule
-  const nextRunDate = calculateNextRunDate(now, schedule.frequency, timeZone)
+  const nextRunDate = calculateNextRunDate(now, schedule.frequency, timeZone, schedule.createdAt)
   const shouldDeactivate = schedule.endDate && nextRunDate > schedule.endDate
 
   await db.reportSchedule.update({

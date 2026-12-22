@@ -237,6 +237,42 @@ describe('the hourly run', () => {
   })
 })
 
+describe('the day of the month a report runs next', () => {
+  async function next(now: string, over: Record<string, unknown>) {
+    vi.setSystemTime(new Date(now))
+    vi.mocked(db.reportSchedule.update).mockClear()
+    await processOneSchedule(schedule({ frequency: 'monthly', ...over }))
+    return updated().nextRunDate.toISOString()
+  }
+  const made = (day: string) => ({ createdAt: new Date(`${day}T10:00:00Z`) })
+
+  it('goes back to the 31st after a shorter month', async () => {
+    expect(await next('2026-02-28T07:00:00Z', made('2026-01-31'))).toBe('2026-03-31T06:00:00.000Z')
+    expect(await next('2026-04-30T06:00:00Z', made('2026-01-31'))).toBe('2026-05-31T06:00:00.000Z')
+    expect(await next('2026-02-28T07:00:00Z', made('2026-01-29'))).toBe('2026-03-29T06:00:00.000Z')
+    expect(await next('2026-01-31T07:00:00Z', made('2025-12-31'))).toBe('2026-02-28T07:00:00.000Z')
+    expect(await next('2027-02-28T07:00:00Z', { ...made('2024-02-29'), frequency: 'yearly' })).toBe(
+      '2028-02-29T07:00:00.000Z'
+    )
+  })
+
+  it('reads the day it was made on the workshop clock', async () => {
+    // 23:30 UTC on the 30th is already the 31st in Oslo.
+    const createdAt = new Date('2026-01-30T23:30:00Z')
+    expect(await next('2026-02-28T07:00:00Z', { createdAt })).toBe('2026-03-31T06:00:00.000Z')
+  })
+
+  it('keeps the day of a schedule that was not cut short', async () => {
+    // Made on the 31st, resumed on the 15th: it runs on the 15th since.
+    expect(await next('2026-04-15T06:00:00Z', made('2026-01-31'))).toBe('2026-05-15T06:00:00.000Z')
+    // Made on the 28th: it stays there.
+    expect(await next('2026-02-28T07:00:00Z', made('2026-01-28'))).toBe('2026-03-28T07:00:00.000Z')
+    expect(await next('2026-02-28T07:00:00Z', { ...made('2026-01-31'), frequency: 'weekly' })).toBe(
+      '2026-03-07T07:00:00.000Z'
+    )
+  })
+})
+
 describe('cancelled jobs', () => {
   it('are left out of every section the reports screen leaves them out of', async () => {
     await processOneSchedule(
