@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -65,6 +65,22 @@ export function MessageCustomerDialog({
   const [body, setBody] = useState('')
   const [recipient, setRecipient] = useState('')
 
+  // Written once per opening. The caller's values are new objects on every
+  // render, and writing again for those would undo what somebody has typed.
+  const compose = useEffectEvent((data: Context | null) => {
+    // The words come with the context, in the workshop's language: `t` here
+    // speaks the language of whoever is holding the wheel.
+    const words = data?.words
+    const merged = {
+      ...variables,
+      season: words?.season.toLowerCase() ?? '',
+      positions: positions.map((p) => (words?.positions[p] ?? p).toLowerCase()).join(', '),
+      shop_name: data?.shopName ?? '',
+    }
+    setSubject(interpolate(words?.subjects[reason] ?? '', merged))
+    setBody(interpolate(words?.bodies[reason] ?? '', merged))
+  })
+
   useEffect(() => {
     if (!open) {
       setContext(null)
@@ -77,18 +93,7 @@ export function MessageCustomerDialog({
       if (cancelled) return
       const data = result.success && result.data ? result.data : null
       setContext(data)
-
-      // The words come with the context, in the workshop's language: `t` here
-      // speaks the language of whoever is holding the wheel.
-      const words = data?.words
-      const merged = {
-        ...variables,
-        season: words?.season.toLowerCase() ?? '',
-        positions: positions.map((p) => (words?.positions[p] ?? p).toLowerCase()).join(', '),
-        shop_name: data?.shopName ?? '',
-      }
-      setSubject(interpolate(words?.subjects[reason] ?? '', merged))
-      setBody(interpolate(words?.bodies[reason] ?? '', merged))
+      compose(data)
 
       // Open on a channel that can actually carry the message, preferring the
       // one a customer is most likely to read quickly. A channel the shop has
@@ -105,7 +110,7 @@ export function MessageCustomerDialog({
     return () => {
       cancelled = true
     }
-  }, [open, tireSetId, reason, variables, positions])
+  }, [open, tireSetId])
 
   const channels = context?.channels ?? []
   const active = channels.find((c) => c.channel === channel)
