@@ -3,12 +3,18 @@ import { formatDateTime } from '@/lib/format'
 
 const inspectionReminderSend = { findUnique: vi.fn(), update: vi.fn() }
 const serviceRecord = {
-  create: vi.fn(),
   findUnique: vi.fn(),
   findFirst: vi.fn(),
+  update: vi.fn(),
+  updateMany: vi.fn(),
   deleteMany: vi.fn(),
 }
-const serviceRequest = { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() }
+const serviceRequest = {
+  create: vi.fn(),
+  findUnique: vi.fn(),
+  update: vi.fn(),
+  updateMany: vi.fn(),
+}
 const scheduledMessage = { create: vi.fn() }
 const appSetting = { findUnique: vi.fn() }
 // A deleted placeholder job takes its custom field values with it.
@@ -28,16 +34,25 @@ vi.mock('@/lib/files/manager', () => ({
   parseStoredFileUrl: vi.fn(() => null),
 }))
 
-vi.mock('@/lib/db', () => ({
-  db: {
-    inspectionReminderSend,
-    serviceRecord,
-    serviceRequest,
-    scheduledMessage,
-    appSetting,
-    customFieldValue,
-  },
-}))
+const db = {
+  inspectionReminderSend,
+  serviceRecord,
+  serviceRequest,
+  scheduledMessage,
+  appSetting,
+  customFieldValue,
+  // The lock that makes customers take turns, and the job's row held still.
+  // What they are for is shown on PostgreSQL in online-booking.db.test.ts.
+  $executeRaw: vi.fn(),
+  $queryRaw: vi.fn(async () => []),
+  $transaction: async (work: (tx: unknown) => unknown) => work(db),
+}
+vi.mock('@/lib/db', () => ({ db }))
+// Numbers, taxes and prices a new job; it has tests of its own.
+const createDraftRecord = vi.fn()
+vi.mock('@/features/vehicles/Lib/createDraftRecord', () => ({ createDraftRecord }))
+const logAudit = vi.fn(async (_who: unknown, _event: Record<string, unknown>) => undefined)
+vi.mock('@/lib/audit', () => ({ logAudit }))
 const notify = vi.fn(async () => undefined)
 vi.mock('@/lib/notify', () => ({ notify }))
 vi.mock('next-intl/server', () => ({
@@ -85,6 +100,7 @@ const { freezeOrganization, unfreezeOrganization, RESTORE_IN_PROGRESS_MESSAGE } 
 )
 
 const TOKEN = 'abcdefghijklmnopqrstuvwx'
+const JOB = { id: 'rec-1', vehicleId: 'v-1', invoiceNumber: '2026-1044' }
 const future = new Date(Date.now() + 3 * 86_400_000)
 function send(over: Record<string, unknown> = {}) {
   return {
@@ -108,7 +124,7 @@ function send(over: Record<string, unknown> = {}) {
       licensePlate: 'EV11223',
       isArchived: false,
     },
-    customer: { name: 'Kari' },
+    customer: { name: 'Kari', taxExempt: false },
     ...over,
   }
 }
@@ -120,7 +136,13 @@ beforeEach(() => {
   settings.dateFormat = 'dd/MM/yyyy'
   settings.timeFormat = '24h'
   appSetting.findUnique.mockResolvedValue(null)
-  serviceRecord.create.mockResolvedValue({ id: 'rec-1', vehicleId: 'v-1' })
+  createDraftRecord.mockResolvedValue({ id: 'rec-1' })
+  serviceRecord.update.mockResolvedValue({
+    id: 'rec-1',
+    vehicleId: 'v-1',
+    invoiceNumber: '2026-1044',
+  })
+  serviceRecord.updateMany.mockResolvedValue({ count: 1 })
   serviceRequest.create.mockResolvedValue({ id: 'req-1' })
   inspectionReminderSend.update.mockResolvedValue({})
   scheduledMessage.create.mockResolvedValue({ id: 'msg-1' })
@@ -136,7 +158,7 @@ describe('booking link', () => {
     await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
       /not valid/
     )
-    expect(serviceRecord.create).not.toHaveBeenCalled()
+    expect(createDraftRecord).not.toHaveBeenCalled()
   })
 
   it('books a scheduled work order in the free bay, tells the desk and confirms to the customer', async () => {
@@ -147,18 +169,30 @@ describe('booking link', () => {
       note: 'Keys in the box',
     })
     expect(result.pendingApproval).toBe(false)
-    const data = serviceRecord.create.mock.calls[0][0].data
-    expect(data).toMatchObject({
-      status: 'scheduled',
-      type: 'inspection',
+    const [opener, job] = createDraftRecord.mock.calls[0]
+    // Opened by nobody at the workshop: not by whoever sent the reminder.
+    expect(opener).toEqual({ organizationId: 'org-a', userId: null })
+    expect(job).toMatchObject({
       workBayId: 'bay-1',
       customerId: 'cust-1',
+      customerExempt: false,
       vehicleId: 'v-1',
-      organizationId: 'org-a',
-      bookingSource: 'online',
-      description: 'Keys in the box',
     })
-    expect(data.endDateTime.getTime() - data.startDateTime.getTime()).toBe(60 * 60_000)
+    expect(job.endDateTime.getTime() - job.startDateTime.getTime()).toBe(60 * 60_000)
+    expect(serviceRecord.update.mock.calls[0][0]).toMatchObject({
+      where: { id: 'rec-1' },
+      data: {
+        status: 'scheduled',
+        type: 'inspection',
+        bookingSource: 'online',
+        description: 'Keys in the box',
+      },
+    })
+    // Which is what tells webhooks and connected calendars of it.
+    expect(logAudit.mock.calls[0]).toMatchObject([
+      { organizationId: 'org-a' },
+      { action: 'service.create', entity: 'ServiceRecord', entityId: 'rec-1' },
+    ])
     expect(inspectionReminderSend.update.mock.calls[0][0].data.bookedServiceRecordId).toBe('rec-1')
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({ organizationId: 'org-a', type: 'online_booking' })
@@ -222,7 +256,7 @@ describe('booking link', () => {
     await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
       /just taken/
     )
-    expect(serviceRecord.create).not.toHaveBeenCalled()
+    expect(createDraftRecord).not.toHaveBeenCalled()
     expect(notify).not.toHaveBeenCalled()
   })
 
@@ -243,7 +277,7 @@ describe('booking link', () => {
     inspectionReminderSend.findUnique.mockResolvedValue(send())
     const result = await confirmBooking({ token: TOKEN, start: future.toISOString() })
     expect(result.pendingApproval).toBe(true)
-    expect(serviceRecord.create).not.toHaveBeenCalled()
+    expect(createDraftRecord).not.toHaveBeenCalled()
     expect(serviceRequest.create.mock.calls[0][0].data.preferredDate).toEqual(future)
   })
 
@@ -252,6 +286,7 @@ describe('booking link', () => {
       send({ bookedAt: new Date(), bookedServiceRecordId: 'rec-1' })
     )
     serviceRecord.findUnique.mockResolvedValue({
+      ...JOB,
       startDateTime: future,
       endDateTime: new Date(future.getTime() + 3_600_000),
       status: 'scheduled',
@@ -282,6 +317,7 @@ describe('booking link', () => {
       send({ bookedAt: new Date(), bookedServiceRecordId: 'rec-1' })
     )
     serviceRecord.findUnique.mockResolvedValue({
+      ...JOB,
       startDateTime: future,
       endDateTime: new Date(future.getTime() + 3_600_000),
       status: 'scheduled',
@@ -289,6 +325,7 @@ describe('booking link', () => {
     // Still a placeholder when looked up, in progress by the time of the delete.
     serviceRecord.findFirst.mockResolvedValue({ id: 'rec-1' })
     serviceRecord.deleteMany.mockResolvedValue({ count: 0 })
+    serviceRecord.updateMany.mockResolvedValue({ count: 0 })
 
     await cancelBooking(TOKEN)
 
@@ -302,13 +339,14 @@ describe('booking link', () => {
       await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
         RESTORE_IN_PROGRESS_MESSAGE
       )
-      expect(serviceRecord.create).not.toHaveBeenCalled()
+      expect(createDraftRecord).not.toHaveBeenCalled()
       expect(serviceRequest.create).not.toHaveBeenCalled()
 
       inspectionReminderSend.findUnique.mockResolvedValue(
         send({ bookedAt: new Date(), bookedServiceRecordId: 'rec-1' })
       )
       serviceRecord.findUnique.mockResolvedValue({
+        ...JOB,
         startDateTime: future,
         endDateTime: new Date(future.getTime() + 3_600_000),
         status: 'scheduled',

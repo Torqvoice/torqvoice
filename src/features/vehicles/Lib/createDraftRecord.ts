@@ -40,7 +40,14 @@ import {
 const DEFAULT_JOB_MINUTES = 60
 
 export async function createDraftRecord(
-  { organizationId, userId }: { organizationId: string; userId: string },
+  {
+    organizationId,
+    userId,
+  }: {
+    organizationId: string
+    /** Who opened the job; null when nobody at the workshop did (an online booking). */
+    userId: string | null
+  },
   opts: {
     vehicleId: string | null
     customerId: string | null
@@ -100,10 +107,12 @@ export async function createDraftRecord(
       where: { id: organizationId },
       select: { name: true },
     }),
-    db.user.findUnique({
-      where: { id: userId },
-      select: { name: true },
-    }),
+    userId
+      ? db.user.findUnique({
+          where: { id: userId },
+          select: { name: true },
+        })
+      : null,
     workshopTimeZone(organizationId),
   ])
   const settingsMap: Record<string, string> = {}

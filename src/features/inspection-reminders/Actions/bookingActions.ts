@@ -4,7 +4,9 @@ import { deleteCustomFieldValuesOf } from '@/features/custom-fields/Lib/deleteCu
 import { getLocale, getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { db } from '@/lib/db'
+import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
+import { logAudit } from '@/lib/audit'
+import { db, type TxClient } from '@/lib/db'
 import { formatDateTime } from '@/lib/format'
 import { notify } from '@/lib/notify'
 import { serviceRecordHref } from '@/lib/service-record'
@@ -60,8 +62,8 @@ export interface BookingPage {
   firstStart: string | null
 }
 
-async function loadSend(token: string) {
-  const send = await db.inspectionReminderSend.findUnique({
+async function loadSend(token: string, client: Pick<TxClient, 'inspectionReminderSend'> = db) {
+  const send = await client.inspectionReminderSend.findUnique({
     where: { token },
     select: {
       id: true,
@@ -80,7 +82,7 @@ async function loadSend(token: string) {
       vehicle: {
         select: { year: true, make: true, model: true, licensePlate: true, isArchived: true },
       },
-      customer: { select: { name: true } },
+      customer: { select: { name: true, taxExempt: true } },
     },
   })
   return send
@@ -88,9 +90,12 @@ async function loadSend(token: string) {
 
 type Send = NonNullable<Awaited<ReturnType<typeof loadSend>>>
 
-async function currentBooking(send: Send) {
+async function currentBooking(
+  send: Send,
+  client: Pick<TxClient, 'serviceRecord' | 'serviceRequest'> = db
+) {
   if (send.bookedServiceRecordId) {
-    const r = await db.serviceRecord.findUnique({
+    const r = await client.serviceRecord.findUnique({
       where: { id: send.bookedServiceRecordId },
       select: { startDateTime: true, endDateTime: true, status: true },
     })
@@ -99,7 +104,7 @@ async function currentBooking(send: Send) {
     }
   }
   if (send.bookedServiceRequestId) {
-    const r = await db.serviceRequest.findUnique({
+    const r = await client.serviceRequest.findUnique({
       where: { id: send.bookedServiceRequestId },
       select: { preferredDate: true, status: true },
     })
@@ -112,6 +117,40 @@ async function currentBooking(send: Send) {
     }
   }
   return null
+}
+
+/** The last customer in line per workshop, in this process. */
+const lines = new Map<string, Promise<unknown>>()
+
+/**
+ * Runs what books in one workshop one customer at a time. The
+ * lookups before it are passed by two customers who tap the same time
+ * together, or one who taps twice, so everything that decides a booking is
+ * read inside.
+ *
+ * The lock holds across processes. Its key is its own: createDraftRecord may
+ * take others, always after this one. The line in front of it is there because
+ * waiting for the lock holds a database connection, and the one whose turn it
+ * is needs more of them to read the board: ten waiting at once left it none.
+ */
+async function inTurn<T>(organizationId: string, work: (tx: TxClient) => Promise<T>): Promise<T> {
+  const ahead = lines.get(organizationId) ?? Promise.resolve()
+  const mine = ahead.then(() =>
+    db.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('online_booking'), hashtext(${organizationId}))`
+        return work(tx)
+      },
+      { timeout: 15_000 }
+    )
+  )
+  const done = mine.catch(() => undefined)
+  lines.set(organizationId, done)
+  try {
+    return await mine
+  } finally {
+    if (lines.get(organizationId) === done) lines.delete(organizationId)
+  }
 }
 
 function stateOf(
@@ -182,7 +221,8 @@ const confirmSchema = z.object({
 
 /**
  * Book the chosen start. The slot is checked again here against everything
- * on the board, so two customers tapping the same time cannot both get it.
+ * on the board, one customer at a time, so two customers tapping the same time
+ * cannot both get it.
  */
 export async function confirmBooking(raw: unknown) {
   const input = confirmSchema.parse(raw)
@@ -192,13 +232,9 @@ export async function confirmBooking(raw: unknown) {
   // No withAuth on the public link, so the restore freeze is checked here.
   assertNotRestoring(send.organizationId)
   const now = new Date()
-  const existing = await currentBooking(send)
-  if (stateOf(send, existing, now) !== 'open') throw new Error('This link can no longer book')
 
   const settings = await loadInspectionReminderSettings(send.organizationId)
   const start = new Date(input.start)
-  const resource = await claimableResource(send.organizationId, settings, start, now)
-  if (!resource) throw new Error('That time was just taken, please pick another')
   const end = new Date(start.getTime() + settings.durationMinutes * 60_000)
 
   const t = await getTranslations('portal.booking')
@@ -206,54 +242,71 @@ export async function confirmBooking(raw: unknown) {
   const title = t('workOrderTitle', { vehicle: vehicleLabel })
   const note = input.note?.trim() || null
 
-  let recordId: string | null = null
-  let requestId: string | null = null
-  let entityUrl: string
-  if (settings.bookingMode === 'direct') {
-    const record = await db.serviceRecord.create({
-      data: {
-        title,
-        description: note,
-        type: 'inspection',
-        status: 'scheduled',
-        serviceDate: start,
-        startDateTime: start,
-        endDateTime: end,
-        technicianId: resource.technicianId ?? null,
-        workBayId: resource.workBayId ?? null,
-        customerId: send.customerId,
-        vehicleId: send.vehicleId,
-        organizationId: send.organizationId,
-        bookingSource: 'online',
-      },
-      select: { id: true, vehicleId: true },
-    })
-    recordId = record.id
-    entityUrl = serviceRecordHref(record)
-  } else {
-    const request = await db.serviceRequest.create({
-      data: {
-        description: note ? `${title}\n${note}` : title,
-        preferredDate: start,
-        customerId: send.customerId,
-        vehicleId: send.vehicleId,
-        organizationId: send.organizationId,
-      },
-      select: { id: true },
-    })
-    requestId = request.id
-    entityUrl = `/customers/${send.customerId}?tab=requests`
-  }
+  const { record, requestId } = await inTurn(send.organizationId, async (tx) => {
+    const latest = await loadSend(input.token, tx)
+    if (!latest || stateOf(latest, await currentBooking(latest, tx), now) !== 'open') {
+      throw new Error('This link can no longer book')
+    }
+    const resource = await claimableResource(send.organizationId, settings, start, now)
+    if (!resource) throw new Error('That time was just taken, please pick another')
 
-  await db.inspectionReminderSend.update({
-    where: { id: send.id },
-    data: {
-      bookedAt: now,
-      cancelledAt: null,
-      bookedServiceRecordId: recordId,
-      bookedServiceRequestId: requestId,
-    },
+    const booked = { record: null as BookedJob | null, requestId: null as string | null }
+    if (settings.bookingMode === 'direct') {
+      // Numbered, taxed and given its shop fee and warranty as any other new
+      // job is. Nobody at the workshop opened it, so it carries no one's name.
+      const created = await createDraftRecord(
+        { organizationId: send.organizationId, userId: null },
+        {
+          vehicleId: send.vehicleId,
+          customerId: send.customerId,
+          customerExempt: send.customer.taxExempt,
+          title,
+          startDateTime: start,
+          endDateTime: end,
+          technicianId: resource.technicianId ?? undefined,
+          workBayId: resource.workBayId ?? undefined,
+          tx,
+        }
+      )
+      booked.record = await tx.serviceRecord.update({
+        where: { id: created.id },
+        data: {
+          type: 'inspection',
+          status: 'scheduled',
+          description: note,
+          bookingSource: 'online',
+        },
+        select: { id: true, vehicleId: true, invoiceNumber: true },
+      })
+    } else {
+      const request = await tx.serviceRequest.create({
+        data: {
+          description: note ? `${title}\n${note}` : title,
+          preferredDate: start,
+          customerId: send.customerId,
+          vehicleId: send.vehicleId,
+          organizationId: send.organizationId,
+        },
+        select: { id: true },
+      })
+      booked.requestId = request.id
+    }
+
+    await tx.inspectionReminderSend.update({
+      where: { id: send.id },
+      data: {
+        bookedAt: now,
+        cancelledAt: null,
+        bookedServiceRecordId: booked.record?.id ?? null,
+        bookedServiceRequestId: booked.requestId,
+      },
+    })
+    return booked
   })
+
+  if (record) {
+    await auditJob(send.organizationId, record, 'service.create', 'service_bookAppointment')
+  }
 
   // The server runs in UTC: the customer's confirmation and the desk's notice
   // both read the slot on the workshop's clock, as the cancellation already does.
@@ -276,9 +329,9 @@ export async function confirmBooking(raw: unknown) {
         : vehicleLabel,
       when,
     }),
-    entityType: recordId ? 'service_record' : 'service_request',
-    entityId: recordId ?? (requestId as string),
-    entityUrl,
+    entityType: record ? 'service_record' : 'service_request',
+    entityId: record?.id ?? (requestId as string),
+    entityUrl: record ? serviceRecordHref(record) : `/customers/${send.customerId}?tab=requests`,
   })
 
   // Confirmation on the channel the reminder came on, through the same queue.
@@ -306,7 +359,32 @@ export async function confirmBooking(raw: unknown) {
     },
   })
 
-  return { start: start.toISOString(), end: end.toISOString(), pendingApproval: !recordId }
+  return { start: start.toISOString(), end: end.toISOString(), pendingApproval: !record }
+}
+
+/** A job the link booked, as the history and the notices need it. */
+interface BookedJob {
+  id: string
+  vehicleId: string | null
+  invoiceNumber: string | null
+}
+
+/**
+ * Into the job's history, and from there to webhooks and connected calendars,
+ * as the actions behind a sign-in are by withAuth. Under nobody's name: the
+ * customer did it.
+ */
+async function auditJob(organizationId: string, job: BookedJob, action: string, key: string) {
+  await logAudit(
+    { userId: '', organizationId },
+    {
+      action,
+      entity: 'ServiceRecord',
+      entityId: job.id,
+      details: { key, params: { ref: job.invoiceNumber || job.id } },
+      metadata: { serviceRecordId: job.id, vehicleId: job.vehicleId, via: 'online-booking' },
+    }
+  )
 }
 
 /** Free the slot again. The link stays usable for a new time while it is open. */
