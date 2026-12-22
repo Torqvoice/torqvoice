@@ -102,9 +102,34 @@ async function sendReminderEmail(organizationId: string, reminders: DueReminder[
 }
 
 /**
+ * Stamps a workshop's reminders as notified before anything about them goes
+ * out, and gives back the ones this run got. A run held up by a slow mail
+ * server is then never repeated by the next one, and a reminder completed or
+ * rescheduled in the meantime stays quiet.
+ *
+ * It also means a server that stops between the stamp and the mail leaves
+ * those reminders without an alert. They are still on the reminders list as
+ * overdue, and that is better than telling everyone again every ten minutes.
+ */
+async function claimReminders(reminders: DueReminder[], now: Date) {
+  const claimed = await db.reminder.updateManyAndReturn({
+    where: {
+      id: { in: reminders.map((r) => r.id) },
+      isCompleted: false,
+      notifiedAt: null,
+      dueDate: { not: null, lte: now },
+    },
+    data: { notifiedAt: now },
+    select: { id: true },
+  })
+  const ids = new Set(claimed.map((r) => r.id))
+  return reminders.filter((r) => ids.has(r.id))
+}
+
+/**
  * Notifies about reminders whose due date has arrived, on the channels chosen
  * when the reminder was created (bell and/or email). Each reminder notifies
- * exactly once; rescheduling (changing dueDate) re-arms it.
+ * at most once; rescheduling (changing dueDate) re-arms it.
  */
 export async function processDueReminders(now = new Date()) {
   // A workshop being restored is left out of the query, so its reminders stay
@@ -150,16 +175,30 @@ export async function processDueReminders(now = new Date()) {
 
   // Group by organization so email becomes one digest per org per run
   const byOrg = new Map<string, DueReminder[]>()
+  const withoutOrg: string[] = []
   for (const r of due) {
     const orgId = r.organizationId
-    if (!orgId) continue
+    if (!orgId) {
+      withoutOrg.push(r.id)
+      continue
+    }
     const list = byOrg.get(orgId) ?? []
     list.push(r)
     byOrg.set(orgId, list)
   }
 
+  // Nobody to tell about these: only stamped, so they do not fill the batch.
+  if (withoutOrg.length > 0) {
+    await db.reminder.updateMany({
+      where: { id: { in: withoutOrg } },
+      data: { notifiedAt: now },
+    })
+  }
+
   let notified = 0
-  for (const [organizationId, reminders] of byOrg) {
+  for (const [organizationId, dueHere] of byOrg) {
+    const reminders = await claimReminders(dueHere, now)
+
     // Bell: one notification per reminder, each linking to its vehicle
     for (const r of reminders) {
       if (!r.notifyInApp) continue
@@ -175,8 +214,7 @@ export async function processDueReminders(now = new Date()) {
     }
 
     // Email: one digest for the reminders that asked for it. Best-effort and
-    // isolated — a broken mail setup must not stop notifiedAt from being set,
-    // or the same reminders would be re-processed (and re-belled) every run.
+    // isolated — a broken mail setup must not stop the other workshops.
     const emailReminders = reminders.filter((r) => r.notifyEmail)
     if (emailReminders.length > 0) {
       try {
@@ -189,22 +227,22 @@ export async function processDueReminders(now = new Date()) {
     notified += reminders.length
   }
 
-  await db.reminder.updateMany({
-    where: { id: { in: due.map((r) => r.id) } },
-    data: { notifiedAt: now },
-  })
-
   return notified
 }
 
 /** Hourly scan for reminders that have come due. */
 export function checkDueReminders() {
   const summary = createTickSummary('Due reminders notified')
+  let ticking = false
   const job = new CronJob('*/10 * * * *', async () => {
+    if (ticking) return
+    ticking = true
     try {
       summary.add(await processDueReminders())
     } catch (error) {
       log.error('Scan failed', { err: error })
+    } finally {
+      ticking = false
     }
   })
   job.start()
