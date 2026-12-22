@@ -23,7 +23,7 @@ import { loadBookingContext } from '@/features/workboard/Lib/bookings'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { atZonedTime, startOfZonedDay, zonedParts } from '@/lib/timezone'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, nextJobNumber } from '@/lib/job-number'
+import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, takeJobNumber } from '@/lib/job-number'
 import { DEFAULT_TECHNICIAN_SETTING_KEYS, resolveDefaultTechnician } from './defaultTechnician'
 import {
   resolveWorkOrderTitle,
@@ -72,12 +72,13 @@ export async function createDraftRecord(
     shopWork?: boolean
     /**
      * The transaction the record is written in, when the caller has more to
-     * write that must land with it or not at all. Reads stay on the pool.
+     * write that must land with it or not at all. Reads stay on the pool until
+     * the job takes its number; after that the caller reads through this too
+     * (see takeJobNumber).
      */
     tx?: TxClient
   }
 ) {
-  const writer = opts.tx ?? db
   const [settings, org, currentUser, timeZone] = await Promise.all([
     db.appSetting.findMany({
       where: {
@@ -142,12 +143,6 @@ export async function createDraftRecord(
 
   const now = new Date()
   const today = zonedParts(now, timeZone)
-  const { invoiceNumber, usesNextNumberSetting } = await nextJobNumber({
-    organizationId,
-    settings: settingsMap,
-    timeZone,
-    now,
-  })
 
   // The workshop's default tax, components included when it splits its tax.
   // Tax-exempt customers always get a 0% rate regardless of org default.
@@ -211,19 +206,9 @@ export async function createDraftRecord(
     timeZone
   )
 
-  // Named from the template once everything it can mention is known: the
-  // number just allocated, the car, its owner, the technician and the day.
-  const title =
-    opts.title ??
-    resolveWorkOrderTitle(
-      workOrderTitleTemplateFrom(settingsMap, SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE),
-      workOrderTitleValues({
-        orderNumber: invoiceNumber,
-        ...(await titleSubject(organizationId, opts.vehicleId, opts.customerId)),
-        technicianName: techName,
-        date: `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`,
-      })
-    )
+  // What the title template can mention of the car and its owner.
+  const subject =
+    opts.title === null ? await titleSubject(organizationId, opts.vehicleId, opts.customerId) : null
 
   // The workshop's standing warranty, for work on a vehicle. A sale over the
   // counter is not a repair, and terms written for one would misdescribe it;
@@ -254,35 +239,59 @@ export async function createDraftRecord(
         }
       : null
 
-  const created = await writer.serviceRecord.create({
-    data: {
+  const write = async (tx: TxClient) => {
+    const { invoiceNumber, usesNextNumberSetting } = await takeJobNumber(tx, {
       organizationId,
-      createdById: userId,
-      title,
-      type: 'maintenance',
-      status: 'pending',
-      vehicleId: opts.vehicleId,
-      customerId: opts.customerId,
-      shopName,
-      techName,
-      technicianId: resolvedTechId || undefined,
-      workBayId: opts.workBayId || undefined,
-      invoiceNumber,
-      ...taxFields,
-      ...(feeTotals ?? {}),
-      ...(feeLine ? { laborItems: { create: [feeLine] } } : {}),
-      ...warranty,
-      warrantyExpiresAt: warrantyExpiryFor(warranty, serviceDate, timeZone),
-      serviceDate,
-      // No invoice date: the invoice is dated the day it is issued
-      // (invoiceDateAtIssue), not the day the job was opened.
-      startDateTime: defaultStart,
-      endDateTime: defaultEnd ?? new Date(defaultStart.getTime() + 3600000),
-    },
-  })
-  // Spent only once the job is written, and in its transaction when it has one.
-  if (usesNextNumberSetting) await clearNextNumberSetting(organizationId, opts.tx)
-  return created
+      settings: settingsMap,
+      timeZone,
+      now,
+    })
+    // Named from the template once everything it can mention is known: the
+    // number just allocated, the car, its owner, the technician and the day.
+    const title =
+      opts.title ??
+      resolveWorkOrderTitle(
+        workOrderTitleTemplateFrom(settingsMap, SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE),
+        workOrderTitleValues({
+          orderNumber: invoiceNumber,
+          vehicle: subject?.vehicle ?? null,
+          customerName: subject?.customerName ?? null,
+          technicianName: techName,
+          date: `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`,
+        })
+      )
+
+    const created = await tx.serviceRecord.create({
+      data: {
+        organizationId,
+        createdById: userId,
+        title,
+        type: 'maintenance',
+        status: 'pending',
+        vehicleId: opts.vehicleId,
+        customerId: opts.customerId,
+        shopName,
+        techName,
+        technicianId: resolvedTechId || undefined,
+        workBayId: opts.workBayId || undefined,
+        invoiceNumber,
+        ...taxFields,
+        ...(feeTotals ?? {}),
+        ...(feeLine ? { laborItems: { create: [feeLine] } } : {}),
+        ...warranty,
+        warrantyExpiresAt: warrantyExpiryFor(warranty, serviceDate, timeZone),
+        serviceDate,
+        // No invoice date: the invoice is dated the day it is issued
+        // (invoiceDateAtIssue), not the day the job was opened.
+        startDateTime: defaultStart,
+        endDateTime: defaultEnd ?? new Date(defaultStart.getTime() + 3600000),
+      },
+    })
+    // Spent only once the job is written, in the same transaction.
+    if (usesNextNumberSetting) await clearNextNumberSetting(organizationId, tx)
+    return created
+  }
+  return opts.tx ? write(opts.tx) : db.$transaction(write)
 }
 
 /** The car and the customer a job is for, as far as the title template cares. */

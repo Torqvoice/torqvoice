@@ -68,8 +68,17 @@ describe('the equipment tables', () => {
       }
     }
     const workOn = readFileSync('src/features/equipment/Lib/equipmentWorkOn.server.ts', 'utf8')
+    // Run inside the caller's transaction, so the caller asks before it opens one.
     for (const writer of workOn.matchAll(/export async function (\w+)/g)) {
-      expect(bodyOf(workOn, writer.index), writer[1]).toMatch(/equipmentEnabled\(/)
+      expect(bodyOf(workOn, writer.index), writer[1]).toMatch(/!input\.enabled\) return/)
+    }
+    const convert = readFileSync('src/features/quotes/Lib/convertQuote.server.ts', 'utf8')
+    for (const caller of convert.matchAll(/export async function (\w+)/g)) {
+      const body = bodyOf(convert, caller.index)
+      if (!body.includes('copyQuoteEquipmentToJob(')) continue
+      expect(body, caller[1]).toMatch(
+        /equipmentOn = await equipmentEnabled\(organizationId\)[\s\S]*\$transaction\([\s\S]*enabled: equipmentOn/
+      )
     }
   })
 

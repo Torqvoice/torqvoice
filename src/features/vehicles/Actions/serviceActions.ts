@@ -53,7 +53,7 @@ import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { randomUUID } from 'crypto'
 import { releaseFiles } from '@/lib/files/manager'
 import { serviceRecordFileUrls } from '@/lib/files/collect'
-import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, nextJobNumber } from '@/lib/job-number'
+import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, takeJobNumber } from '@/lib/job-number'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { notificationBus } from '@/lib/notification-bus'
@@ -531,13 +531,6 @@ export async function createServiceRecord(input: unknown) {
         labor: taxedLabor,
       })
 
-      // The next number in the workshop's format; see src/lib/job-number.ts.
-      const { invoiceNumber, usesNextNumberSetting } = await nextJobNumber({
-        organizationId,
-        settings: settingsMap,
-        timeZone,
-      })
-
       const {
         concerns,
         partItems,
@@ -570,6 +563,12 @@ export async function createServiceRecord(input: unknown) {
       const warrantyStartsOn = startsAt
 
       const record = await db.$transaction(async (tx) => {
+        // The next number in the workshop's format; see src/lib/job-number.ts.
+        const { invoiceNumber, usesNextNumberSetting } = await takeJobNumber(tx, {
+          organizationId,
+          settings: settingsMap,
+          timeZone,
+        })
         const created = await tx.serviceRecord.create({
           data: {
             ...recordData,

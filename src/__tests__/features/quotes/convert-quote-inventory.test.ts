@@ -15,6 +15,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // The equipment a quote is for goes with it; nothing of it here.
+vi.mock('@/features/equipment/Lib/equipmentGate.server', () => ({
+  equipmentEnabled: async () => false,
+}))
 vi.mock('@/features/equipment/Lib/equipmentWorkOn.server', () => ({
   copyQuoteEquipmentToJob: vi.fn(),
 }))
@@ -29,6 +32,18 @@ vi.mock('@/lib/invoice-utils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/invoice-utils')>()),
   resolveInvoicePrefix: vi.fn((p: string) => p),
 }))
+
+// The number is read from the mocked db: a test's own transaction holds only
+// what the job writes. The lock around it is tested on PostgreSQL, in
+// db/recurring-invoices.db.test.ts.
+vi.mock('@/lib/job-number', async (original) => {
+  const actual = await original<typeof import('@/lib/job-number')>()
+  return {
+    ...actual,
+    takeJobNumber: (_tx: unknown, input: Parameters<typeof actual.nextJobNumber>[0]) =>
+      actual.nextJobNumber(input),
+  }
+})
 
 vi.mock('@/lib/db', () => ({
   db: {

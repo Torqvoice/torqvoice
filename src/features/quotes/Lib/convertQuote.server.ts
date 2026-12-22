@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { equipmentEnabled } from '@/features/equipment/Lib/equipmentGate.server'
 import { copyQuoteEquipmentToJob } from '@/features/equipment/Lib/equipmentWorkOn.server'
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
 import { assertInvoiceEditable } from '@/lib/document-lock.server'
@@ -36,7 +37,7 @@ import {
 } from '../Lib/conversionConflicts'
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
-import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, nextJobNumber } from '@/lib/job-number'
+import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, takeJobNumber } from '@/lib/job-number'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import {
   DEFAULT_TECHNICIAN_SETTING_KEYS,
@@ -167,13 +168,6 @@ export async function raiseJobFromQuote(
   // converted job was nobody's: it never showed on the dashboard's "My active
   // jobs" or in the technician app, which list only a technician's own jobs.
   const technician = await resolveDefaultTechnician(organizationId, settingsMap)
-  // The next number in the workshop's format, like any new job; see
-  // src/lib/job-number.ts. It ignored "Next invoice number" before.
-  const { invoiceNumber, usesNextNumberSetting } = await nextJobNumber({
-    organizationId,
-    settings: settingsMap,
-    timeZone,
-  })
 
   // What the customer was told on the quote is what the job carries, "not
   // included" as much as twelve months: they accepted on those words. A
@@ -184,7 +178,16 @@ export async function raiseJobFromQuote(
     ? normalizeWarranty(quote)
     : warrantyFieldsForNewDocument(readWarrantyDefaults(settingsMap), 'workOrder')
 
+  const equipmentOn = await equipmentEnabled(organizationId)
+
   const record = await db.$transaction(async (tx) => {
+    // The next number in the workshop's format, like any new job; see
+    // src/lib/job-number.ts. It ignored "Next invoice number" before.
+    const { invoiceNumber, usesNextNumberSetting } = await takeJobNumber(tx, {
+      organizationId,
+      settings: settingsMap,
+      timeZone,
+    })
     const settled = chosen.settle ? await chosen.settle(tx, quote) : null
     const vehicleId = settled?.vehicleId ?? chosen.id
     const created = await tx.serviceRecord.create({
@@ -263,6 +266,7 @@ export async function raiseJobFromQuote(
       quoteId: quote.id,
       jobId: created.id,
       vehicleId,
+      enabled: equipmentOn,
     })
 
     // Marking it converted is what claims it: two clicks at once cannot
@@ -419,6 +423,8 @@ export async function addQuoteToJob(
     }
   }
 
+  const equipmentOn = await equipmentEnabled(organizationId)
+
   await db.$transaction(async (tx) => {
     // Marking it converted is what claims it: two clicks at once cannot
     // both put the lines on the job.
@@ -458,6 +464,7 @@ export async function addQuoteToJob(
       quoteId: quote.id,
       jobId: record.id,
       vehicleId: record.vehicleId,
+      enabled: equipmentOn,
     })
 
     // Links the job did not have, and the answers to the conflicts. A

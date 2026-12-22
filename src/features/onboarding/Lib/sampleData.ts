@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { resolveInvoicePrefix } from '@/lib/invoice-utils'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import type { SampleDataIds } from './onboardingKeys'
 import type { Translator } from './onboardingDefaults'
 
@@ -56,7 +57,7 @@ export async function seedSampleData(
 ): Promise<SampleDataIds> {
   const prefix = t('sample.prefix')
   const label = (name: string) => `${prefix} ${name}`
-  const invoicePrefix = resolveInvoicePrefix('{year}-')
+  const invoicePrefix = resolveInvoicePrefix('{year}-', await workshopTimeZone(organizationId))
   const hourlyRate = 95
 
   return db.$transaction(async (tx) => {

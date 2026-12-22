@@ -12,20 +12,11 @@ import {
   type UpdateRecurringInvoiceInput,
 } from '../Schema/recurringInvoiceSchema'
 import {
-  clearNextNumberSetting,
-  type JobNumber,
-  JOB_NUMBER_SETTING_KEYS,
-  nextJobNumber,
-} from '@/lib/job-number'
-import {
-  documentTotals,
   readWorkshopTax,
   taxFieldsForNewDocument,
   WORKSHOP_TAX_SETTING_KEYS,
 } from '@/features/settings/Lib/workshopTax'
-import { lineTotal } from '@/features/inventory/Lib/partPricing'
-import { calculateNextRunDate, recurringTaxableSubtotal } from '@/lib/cron/recurring-invoices'
-import { laborTaxable } from '@/lib/taxable-lines'
+import { billRecurringInvoice, nextRunDateOnResume } from '@/lib/cron/recurring-invoices'
 import { endOfWorkshopDay, toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 
@@ -265,13 +256,25 @@ export async function toggleRecurringInvoice(id: string) {
       })
       if (!existing) throw new Error('Recurring invoice not found')
 
-      const updated = await db.recurringInvoice.update({
-        where: { id },
-        data: { isActive: !existing.isActive },
+      // Only while it is as it was read. Resumed by two clicks at once, the
+      // slower one would put back a period billed in between.
+      await db.recurringInvoice.updateMany({
+        where: { id, isActive: existing.isActive, nextRunDate: existing.nextRunDate },
+        data: existing.isActive
+          ? { isActive: false }
+          : {
+              isActive: true,
+              nextRunDate: nextRunDateOnResume(
+                existing.nextRunDate,
+                existing.frequency,
+                await workshopTimeZone(organizationId),
+                new Date()
+              ),
+            },
       })
 
       revalidatePath('/billing/recurring')
-      return updated
+      return { id }
     },
     {
       requiredPermissions: [
@@ -279,16 +282,6 @@ export async function toggleRecurringInvoice(id: string) {
       ],
     }
   )
-}
-
-/** The next job number in the workshop's format; see src/lib/job-number.ts. */
-async function generateInvoiceNumber(organizationId: string, timeZone: string): Promise<JobNumber> {
-  const settings = await db.appSetting.findMany({
-    where: { organizationId, key: { in: [...JOB_NUMBER_SETTING_KEYS] } },
-  })
-  const settingsMap: Record<string, string> = {}
-  for (const s of settings) settingsMap[s.key] = s.value
-  return nextJobNumber({ organizationId, settings: settingsMap, timeZone })
 }
 
 export async function processRecurringInvoices() {
@@ -306,7 +299,6 @@ export async function processRecurringInvoices() {
         include: {
           templateParts: true,
           templateLabor: true,
-          vehicle: { select: { organizationId: true } },
         },
       })
 
@@ -314,93 +306,13 @@ export async function processRecurringInvoices() {
       const taxApplies = await loadTaxApplies(organizationId)
 
       for (const ri of dueInvoices) {
-        const { invoiceNumber, usesNextNumberSetting } = await generateInvoiceNumber(
+        const serviceRecord = await billRecurringInvoice(ri, {
           organizationId,
-          timeZone
-        )
-
-        // Calculate totals
-        const partsSubtotal = ri.templateParts.reduce((s, p) => s + p.quantity * p.unitPrice, 0)
-        const laborSubtotal = ri.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-        const subtotal = ri.cost + partsSubtotal + laborSubtotal
-        // A template's lines carry no tax choice of their own, so each
-        // invoice it generates follows the workshop's rule on the day.
-        const { taxAmount, totalAmount, taxComponents, taxableSubtotal } = documentTotals({
-          subtotal,
-          discountAmount: 0,
-          taxRate: ri.taxRate,
-          taxInclusive: ri.taxInclusive,
-          taxComponents: ri.taxComponents,
-          taxableSubtotal: recurringTaxableSubtotal(ri, taxApplies),
+          timeZone,
+          taxApplies,
+          now,
         })
-
-        const serviceRecord = await db.$transaction(async (tx) => {
-          const sr = await tx.serviceRecord.create({
-            data: {
-              organizationId,
-              title: ri.title,
-              description: ri.description,
-              type: ri.type,
-              status: 'completed',
-              cost: ri.cost,
-              serviceDate: now,
-              startDateTime: now,
-              invoiceNotes: ri.invoiceNotes,
-              subtotal,
-              taxRate: ri.taxRate,
-              taxInclusive: ri.taxInclusive,
-              taxComponents,
-              taxableSubtotal,
-              taxAmount,
-              totalAmount,
-              invoiceNumber,
-              vehicleId: ri.vehicleId,
-              partItems: {
-                create: ri.templateParts.map((p) => ({
-                  name: p.name,
-                  partNumber: p.partNumber,
-                  quantity: p.quantity,
-                  unitPrice: p.unitPrice,
-                  total: lineTotal(p.quantity, p.unitPrice),
-                  taxable: taxApplies.parts,
-                })),
-              },
-              laborItems: {
-                create: ri.templateLabor.map((l) => ({
-                  description: l.description,
-                  hours: l.hours,
-                  rate: l.rate,
-                  total: l.hours * l.rate,
-                  // The kind goes with the line, as the hourly run copies it,
-                  // so a shop fee stays a shop fee and is taxed as one.
-                  pricingType: l.pricingType || 'hourly',
-                  taxable: laborTaxable(l, taxApplies),
-                })),
-              },
-            },
-          })
-
-          // Spent only once the job is written, in the same transaction.
-          if (usesNextNumberSetting) await clearNextNumberSetting(organizationId, tx)
-
-          // Update recurring invoice
-          const nextRunDate = calculateNextRunDate(ri.nextRunDate, ri.frequency, timeZone)
-          const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate
-
-          await tx.recurringInvoice.update({
-            where: { id: ri.id },
-            data: {
-              lastRunAt: now,
-              runCount: { increment: 1 },
-              nextRunDate,
-              ...(shouldDeactivate && { isActive: false }),
-            },
-          })
-
-          return sr
-        })
-
-        results.push({ id: ri.id, serviceRecordId: serviceRecord.id })
+        if (serviceRecord) results.push({ id: ri.id, serviceRecordId: serviceRecord.id })
       }
 
       revalidatePath('/billing')

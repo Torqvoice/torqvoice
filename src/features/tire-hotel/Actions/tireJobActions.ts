@@ -23,6 +23,7 @@ import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { addTireLineToRecord } from '../Lib/addTireLine'
 import { copySetFilesToJob } from '../Lib/copySetFilesToJob'
 import { resolveInvoicePrefix } from '@/lib/invoice-utils'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { matchStock, parseTireSize, formatTireSize, sizesMatch } from '../Lib/tireMatching'
 import { TREATMENT_TYPES } from '../Lib/treatments'
 import { billablePrep, storageLine, treatmentLines } from '../Lib/jobLines'
@@ -322,7 +323,10 @@ export async function createQuoteFromTireSet(input: unknown) {
         customerExempt: set.customer?.taxExempt,
       })
 
-      const prefix = resolveInvoicePrefix(map.get('workshop.quotePrefix') ?? 'QT-')
+      const prefix = resolveInvoicePrefix(
+        map.get('workshop.quotePrefix') ?? 'QT-',
+        await workshopTimeZone(organizationId)
+      )
       const lastQuote = await db.quote.findFirst({
         where: { organizationId },
         orderBy: { createdAt: 'desc' },

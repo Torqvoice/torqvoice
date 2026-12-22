@@ -1,7 +1,6 @@
 import 'server-only'
 
 import type { db } from '@/lib/db'
-import { equipmentEnabled } from './equipmentGate.server'
 
 type Tx = {
   quoteEquipment: { findMany: typeof db.quoteEquipment.findMany }
@@ -18,10 +17,16 @@ type Tx = {
  */
 export async function copyQuoteEquipmentToJob(
   tx: Tx,
-  input: { organizationId: string; quoteId: string; jobId: string; vehicleId: string | null }
+  input: {
+    organizationId: string
+    quoteId: string
+    jobId: string
+    vehicleId: string | null
+    /** `equipmentEnabled`, asked before the transaction: it does not read through `tx`. */
+    enabled: boolean
+  }
 ): Promise<void> {
-  if (!input.vehicleId) return
-  if (!(await equipmentEnabled(input.organizationId))) return
+  if (!input.vehicleId || !input.enabled) return
   const picked = await tx.quoteEquipment.findMany({
     where: {
       organizationId: input.organizationId,
