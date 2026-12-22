@@ -11,5 +11,10 @@
     "delete": "Ištrinti",
     "cancel": "Atšaukti"
   },
-  "openNotifications": "Atidaryti pranešimus"
+  "openNotifications": "Atidaryti pranešimus",
+  "invoicePayment": {
+    "title": "Gautas sąskaitos mokėjimas",
+    "message": "{customer} sumokėjo {amount} už sąskaitą {ref}",
+    "unnamedCustomer": "Klientas"
+  }
 }

@@ -1,11 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { type APIRequestContext, expect, test } from '@playwright/test'
 import Stripe from 'stripe'
 import {
   deleteVendorPaymentRows,
   forgetConnections,
   insertVendorPaymentRow,
+  paymentNotifications,
   vendorPaymentRows,
 } from '../../support/db'
+import { settle } from '../../support/hydration'
 import { connectVendor, expectConnection, paymentSink } from '../../support/payments'
 import {
   addPart,
@@ -62,6 +64,38 @@ test.afterAll(async () => {
   await forgetConnections(['stripe', 'paypal'])
 })
 
+/** The customer starts a payment and pays it at the vendor; nobody has told the app yet. */
+async function payAtVendor(request: APIRequestContext, amount: number): Promise<string> {
+  const checkout = await request.post(`/api/public/share/invoice/${org}/${token}/checkout`, {
+    data: { provider: 'stripe', amount },
+  })
+  expect(checkout.ok(), 'the checkout starts').toBe(true)
+  const { externalId } = (await checkout.json()) as { externalId: string }
+  await request.post(`http://127.0.0.1:8026/pay/stripe/${externalId}`, { maxRedirects: 0 })
+  return externalId
+}
+
+/** Stripe's own notification for a paid session, ready to send as often as wanted. */
+async function stripeWebhook(request: APIRequestContext, externalId: string) {
+  const session = (await paymentSink()).stripe.find((s) => s.id === externalId)
+  expect(session?.payment_status, 'paid at the vendor').toBe('paid')
+  const payload = JSON.stringify({
+    id: `evt_${externalId}`,
+    object: 'event',
+    type: 'checkout.session.completed',
+    data: { object: session },
+  })
+  const signature = new Stripe('sk_test_unused').webhooks.generateTestHeaderString({
+    payload,
+    secret: SECRET,
+  })
+  return () =>
+    request.post('/api/webhooks/stripe', {
+      data: payload,
+      headers: { 'content-type': 'application/json', 'stripe-signature': signature },
+    })
+}
+
 test('the database refuses a second row for a payment it already holds', async () => {
   // Not timing, so not luck: whatever the app does, the table itself must
   // not hold the same vendor payment against the same invoice twice.
@@ -94,32 +128,8 @@ test('a payment reported by the browser and by Stripe at the same moment is book
   const rows: number[] = []
 
   for (let round = 0; round < ROUNDS; round++) {
-    const checkout = await request.post(`/api/public/share/invoice/${org}/${token}/checkout`, {
-      data: { provider: 'stripe', amount: 10 },
-    })
-    expect(checkout.ok(), `checkout in round ${round}`).toBe(true)
-    const { externalId } = (await checkout.json()) as { externalId: string }
-
-    // The customer pays at the vendor.
-    await request.post(`http://127.0.0.1:8026/pay/stripe/${externalId}`, { maxRedirects: 0 })
-    const session = (await paymentSink()).stripe.find((s) => s.id === externalId)
-    expect(session?.payment_status, `paid at the vendor in round ${round}`).toBe('paid')
-
-    const payload = JSON.stringify({
-      id: `evt_once_${stamp}_${round}`,
-      object: 'event',
-      type: 'checkout.session.completed',
-      data: { object: session },
-    })
-    const signature = new Stripe('sk_test_unused').webhooks.generateTestHeaderString({
-      payload,
-      secret: SECRET,
-    })
-    const notify = () =>
-      request.post('/api/webhooks/stripe', {
-        data: payload,
-        headers: { 'content-type': 'application/json', 'stripe-signature': signature },
-      })
+    const externalId = await payAtVendor(request, 10)
+    const notify = await stripeWebhook(request, externalId)
 
     // Everything at once, the way it arrives when it goes wrong.
     const answers = await Promise.all([
@@ -136,4 +146,26 @@ test('a payment reported by the browser and by Stripe at the same moment is book
   }
 
   expect(rows, `rows per payment across ${ROUNDS} rounds`).toEqual(Array(ROUNDS).fill(1))
+  // Whoever wrote the row told the workshop, and nobody else did.
+  expect(await paymentNotifications(jobId), 'one notification per payment').toHaveLength(ROUNDS)
+})
+
+test('a customer who never comes back is still announced to the workshop, by the vendor alone', async ({
+  page,
+  request,
+}) => {
+  const notify = await stripeWebhook(request, await payAtVendor(request, 12.34))
+  expect((await notify()).status()).toBe(200)
+
+  await page.goto('/')
+  await settle(page)
+  const panel = page.getByRole('dialog', { name: 'Notifications' })
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Open notifications' }).click()
+    await expect(panel).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
+  const notice = panel.getByRole('button').filter({ hasText: 'paid $12.34 for invoice' })
+  await expect(notice).toContainText('Invoice Payment Received')
+  await notice.click()
+  await page.waitForURL(new RegExp(`/service/${jobId}`), { timeout: 15_000 })
 })

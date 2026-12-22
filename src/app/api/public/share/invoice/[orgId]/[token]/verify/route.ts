@@ -3,13 +3,10 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { PAYMENT_CONNECTOR_IDS, paymentProviderFor } from '@/features/integrations/Lib/payments'
 import { paymentMatchesRecord } from '@/lib/payment-providers/attribution'
-import { recordVendorPayment } from '@/lib/payment-providers/record-payment'
+import { recordOnlinePayment } from '@/lib/payment-providers/record-online-payment'
 import { rateLimit } from '@/lib/rate-limit'
-import { notify } from '@/lib/notify'
-import { serviceRecordHref } from '@/lib/service-record'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { refuseClosedShareLink } from '@/lib/share-link-route'
-import { workshopMoneyFormatter } from '@/lib/workshop-currency'
 
 const verifySchema = z.object({
   provider: z.enum(PAYMENT_CONNECTOR_IDS as [string, ...string[]]),
@@ -35,10 +32,7 @@ export async function POST(
 
     const record = await db.serviceRecord.findUnique({
       where: { publicToken: token },
-      include: {
-        customer: { select: { name: true } },
-        vehicle: { select: { id: true, customer: { select: { name: true } } } },
-      },
+      select: { id: true, organizationId: true },
     })
 
     if (!record || record.organizationId !== orgId) {
@@ -84,26 +78,13 @@ export async function POST(
 
     // Once, however many reports arrive together: the vendor's notification
     // usually lands in the same second as the customer coming back.
-    const { created } = await recordVendorPayment({
+    await recordOnlinePayment(orgId, {
       amount: result.amount,
       method: provider,
       provider,
       externalId,
       serviceRecordId: record.id,
     })
-
-    if (created) {
-      const money = await workshopMoneyFormatter(orgId)
-      notify({
-        organizationId: orgId,
-        type: 'invoice_payment',
-        title: 'Invoice Payment Received',
-        message: `${(record.customer ?? record.vehicle?.customer)?.name || 'A customer'} paid ${money(result.amount)} for invoice ${record.invoiceNumber || record.title}`,
-        entityType: 'invoice',
-        entityId: record.id,
-        entityUrl: serviceRecordHref(record),
-      })
-    }
 
     return NextResponse.json({
       verified: true,

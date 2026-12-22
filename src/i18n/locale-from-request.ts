@@ -140,3 +140,12 @@ export async function resolveDocumentLocale(organizationId: string): Promise<Loc
   const { saved } = await workshopLocaleSettings(organizationId)
   return saved ?? (await requesterLocale()) ?? defaultLocale
 }
+
+/**
+ * The workshop's saved language, else English: for text the workshop reads
+ * that a customer's request caused, whose own language must not decide it.
+ */
+export async function resolveWorkshopLocale(organizationId: string): Promise<Locale> {
+  const { saved } = await workshopLocaleSettings(organizationId)
+  return saved ?? defaultLocale
+}

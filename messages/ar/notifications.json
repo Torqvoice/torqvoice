@@ -11,5 +11,10 @@
     "delete": "حذف",
     "cancel": "إلغاء"
   },
-  "openNotifications": "فتح الإشعارات"
+  "openNotifications": "فتح الإشعارات",
+  "invoicePayment": {
+    "title": "تم استلام دفعة على فاتورة",
+    "message": "دفعة بقيمة {amount} من {customer} عن الفاتورة {ref}",
+    "unnamedCustomer": "أحد العملاء"
+  }
 }

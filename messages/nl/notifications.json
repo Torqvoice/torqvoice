@@ -11,5 +11,10 @@
     "delete": "Verwijderen",
     "cancel": "Annuleren"
   },
-  "openNotifications": "Meldingen openen"
+  "openNotifications": "Meldingen openen",
+  "invoicePayment": {
+    "title": "Factuurbetaling ontvangen",
+    "message": "{customer} heeft {amount} betaald voor factuur {ref}",
+    "unnamedCustomer": "Een klant"
+  }
 }

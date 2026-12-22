@@ -11,5 +11,10 @@
     "delete": "Löschen",
     "cancel": "Abbrechen"
   },
-  "openNotifications": "Benachrichtigungen öffnen"
+  "openNotifications": "Benachrichtigungen öffnen",
+  "invoicePayment": {
+    "title": "Rechnungszahlung eingegangen",
+    "message": "{customer} hat {amount} für Rechnung {ref} bezahlt",
+    "unnamedCustomer": "Ein Kunde"
+  }
 }

@@ -4,7 +4,7 @@ import { restoringResponse } from '@/lib/backup/freeze-response'
 import { isRestoring } from '@/lib/backup/freeze'
 import { paymentProviderFor } from '@/features/integrations/Lib/payments'
 import { paymentMatchesRecord } from '@/lib/payment-providers/attribution'
-import { recordVendorPayment } from '@/lib/payment-providers/record-payment'
+import { recordOnlinePayment } from '@/lib/payment-providers/record-online-payment'
 
 export async function POST(request: Request) {
   try {
@@ -83,7 +83,7 @@ async function processVippsPayment(reference: string, orgId: string, serviceReco
   })
 
   if (record && record.organizationId === orgId) {
-    await recordVendorPayment({
+    await recordOnlinePayment(orgId, {
       amount: result.amount,
       method: 'vipps',
       provider: 'vipps',

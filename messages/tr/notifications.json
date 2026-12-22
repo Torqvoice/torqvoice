@@ -11,5 +11,10 @@
     "delete": "Sil",
     "cancel": "İptal"
   },
-  "openNotifications": "Bildirimleri aç"
+  "openNotifications": "Bildirimleri aç",
+  "invoicePayment": {
+    "title": "Fatura ödemesi alındı",
+    "message": "{customer}, {ref} faturası için {amount} ödedi",
+    "unnamedCustomer": "Bir müşteri"
+  }
 }

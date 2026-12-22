@@ -9,7 +9,7 @@ import {
   paystackAttribution,
   paystackSignatureValid,
 } from '@/lib/payment-providers/paystack'
-import { recordVendorPayment } from '@/lib/payment-providers/record-payment'
+import { recordOnlinePayment } from '@/lib/payment-providers/record-online-payment'
 
 interface PaystackEvent {
   event?: unknown
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
     if (record && record.organizationId === orgId) {
       // Once, however many reports arrive together: Paystack retries, and
       // the customer coming back to the invoice reports the same reference.
-      await recordVendorPayment({
+      await recordOnlinePayment(orgId, {
         amount: result.amount,
         method: 'paystack',
         provider: 'paystack',

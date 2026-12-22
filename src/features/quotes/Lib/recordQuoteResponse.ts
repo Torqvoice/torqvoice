@@ -1,3 +1,4 @@
+import { publishEvent } from '@/lib/audit'
 import { assertNotRestoring } from '@/lib/backup/freeze'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
@@ -68,6 +69,17 @@ export async function recordQuoteResponse(
       entityId: quote.id,
       entityUrl: `/quotes/${quote.id}`,
     })
+    // The event the workshop's own status change gives (updateQuoteStatus).
+    await publishEvent(
+      { userId: null, organizationId: quote.organizationId },
+      {
+        action: 'quote.status',
+        entity: 'Quote',
+        entityId: quote.id,
+        details: { key: 'quote_status', params: { status: answer } },
+        metadata: { quoteId: quote.id, status: answer },
+      }
+    )
   }
   return true
 }
