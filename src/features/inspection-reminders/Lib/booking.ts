@@ -1,6 +1,10 @@
-import { loadBookingContext } from '@/features/workboard/Lib/bookings'
+import { type BoardReader, loadBookingContext } from '@/features/workboard/Lib/bookings'
 import { type Booking, type Slot, findConflicts } from '@/features/workboard/Lib/availability'
-import { db } from '@/lib/db'
+import {
+  DEFAULT_TECHNICIAN_SETTING_KEYS,
+  resolveDefaultTechnician,
+} from '@/features/vehicles/Lib/defaultTechnician'
+import { db, type TxClient } from '@/lib/db'
 import {
   addZonedDays,
   atZonedTime,
@@ -48,14 +52,17 @@ export function dayKey(d: Date, timeZone: string): string {
 }
 
 /** Bays when the shop has any, else technicians: what a booking occupies. */
-export async function bookingResources(organizationId: string): Promise<Resource[]> {
-  const bays = await db.workBay.findMany({
+export async function bookingResources(
+  organizationId: string,
+  client: Pick<TxClient, 'workBay' | 'technician'> = db
+): Promise<Resource[]> {
+  const bays = await client.workBay.findMany({
     where: { organizationId, isActive: true },
     select: { id: true },
     orderBy: { name: 'asc' },
   })
   if (bays.length > 0) return bays.map((b) => ({ workBayId: b.id }))
-  const techs = await db.technician.findMany({
+  const techs = await client.technician.findMany({
     where: { organizationId, isActive: true },
     select: { id: true },
     orderBy: { name: 'asc' },
@@ -179,12 +186,20 @@ export async function availabilityFor(
 /**
  * Whether one start is bookable right now, and which resource takes it.
  * Read again at confirm time, so two customers cannot both get 08:00.
+ *
+ * In a shop with bays it is the bays that say how many cars it can take. The
+ * technician new jobs go to comes along when they are free then. When they
+ * are not, the job is left for the workshop to assign, rather than put on top
+ * of what they already have.
+ *
+ * Reads through `client`, the transaction the booking is written in.
  */
 export async function claimableResource(
   organizationId: string,
   settings: InspectionReminderSettings,
   start: Date,
-  now = new Date()
+  now = new Date(),
+  client: BoardReader & Pick<TxClient, 'workBay' | 'technician'> = db
 ): Promise<Resource | null> {
   const zone = settings.timeZone
   const first = firstBookableDay(now, settings.leadDays, zone)
@@ -192,10 +207,13 @@ export async function claimableResource(
   const horizonEnd = addZonedDays(first, settings.horizonWeeks * 7, zone)
   if (start >= horizonEnd) return null
 
-  const resources = await bookingResources(organizationId)
+  const resources = await bookingResources(organizationId, client)
   if (resources.length === 0) return null
   // Read around the start itself, however far into the horizon it is.
-  const { bookings, hours } = await loadBookingContext(organizationId, start, { days: 2 })
+  const { bookings, hours } = await loadBookingContext(organizationId, start, {
+    days: 2,
+    client,
+  })
   // The same stretches and grid the page offered, read again: a closure added
   // since the page opened takes the time away.
   const offered = bookingStretches(start, settings, hours.calendar).some((stretch) =>
@@ -203,5 +221,19 @@ export async function claimableResource(
   )
   if (!offered) return null
   const free = freeResources(start, settings.durationMinutes, resources, bookings)
-  return free.length > settings.walkInReserve ? free[0] : null
+  if (free.length <= settings.walkInReserve) return null
+  if (free[0].technicianId) return free[0]
+
+  const rows = await client.appSetting.findMany({
+    where: { organizationId, key: { in: [...DEFAULT_TECHNICIAN_SETTING_KEYS] } },
+    select: { key: true, value: true },
+  })
+  const usual = await resolveDefaultTechnician(
+    organizationId,
+    Object.fromEntries(rows.map((r) => [r.key, r.value])),
+    client
+  )
+  const theirs = usual ? [{ technicianId: usual.id }] : []
+  const [technician] = freeResources(start, settings.durationMinutes, theirs, bookings)
+  return { ...free[0], technicianId: technician?.technicianId ?? null }
 }

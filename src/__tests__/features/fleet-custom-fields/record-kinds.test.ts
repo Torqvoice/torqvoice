@@ -15,6 +15,7 @@ const db = vi.hoisted(() => ({
   customer: { count: vi.fn() },
   appSetting: { findMany: vi.fn(), upsert: vi.fn() },
   $transaction: vi.fn(),
+  $queryRaw: vi.fn(),
 }))
 vi.mock('@/lib/db', () => ({ db }))
 
@@ -73,7 +74,8 @@ beforeEach(() => {
   db.customFieldValue.upsert.mockReturnValue('upsert')
   db.vehicle.count.mockResolvedValue(1)
   db.customer.count.mockResolvedValue(1)
-  db.$transaction.mockResolvedValue([])
+  db.$transaction.mockImplementation((work: (tx: typeof db) => unknown) => work(db))
+  db.$queryRaw.mockResolvedValue([{ id: 'job-1' }])
 })
 
 describe.each([

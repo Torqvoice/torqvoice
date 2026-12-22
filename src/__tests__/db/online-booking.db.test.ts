@@ -30,6 +30,17 @@ vi.mock('next-intl/server', () => ({
   getLocale: async () => 'en',
 }))
 
+// Somebody at the desk of the workshop the test at hand runs in.
+vi.mock('@/lib/with-auth', () => ({
+  withAuth: async (action: (ctx: { userId: string; organizationId: string }) => unknown) => {
+    try {
+      return { success: true, data: await action({ userId, organizationId }) }
+    } catch (error) {
+      return { success: false, error: (error as Error).message }
+    }
+  },
+}))
+
 const stamp = randomUUID().slice(0, 8)
 const DAY = 86_400_000
 
@@ -75,12 +86,14 @@ beforeAll(async () => {
   ).id
 })
 
-beforeEach(async () => {
+async function newWorkshop() {
   organizationId = (await db.organization.create({ data: { name: `Online ${stamp}` } })).id
   workshops.push(organizationId)
   for (const [key, value] of Object.entries(SETTINGS)) await setting(key, value)
   workBayId = (await db.workBay.create({ data: { name: 'Bay 1', organizationId } })).id
-})
+}
+
+beforeEach(newWorkshop)
 
 afterAll(async () => {
   // Everything a workshop has goes with it.
@@ -238,6 +251,36 @@ describe('two bookings that arrive together', () => {
     expect(await db.scheduledMessage.count({ where: { organizationId } })).toBe(1)
   })
 
+  it('gives two cars in two bays at once one technician only once', async () => {
+    await db.workBay.create({ data: { name: 'Bay 2', organizationId } })
+    const usual = await db.technician.create({ data: { name: 'Ola', organizationId } })
+    await setting('workshop.defaultTechnicianId', usual.id)
+    const [one, two] = [await link(), await link()]
+    const start = await firstStart(one.token)
+
+    await Promise.all([
+      actions.confirmBooking({ token: one.token, start }),
+      actions.confirmBooking({ token: two.token, start }),
+    ])
+
+    const jobs = await db.serviceRecord.findMany({ where: { organizationId } })
+    expect(new Set(jobs.map((job) => job.workBayId)).size).toBe(2)
+    expect(jobs.map((job) => job.technicianId).sort()).toEqual([usual.id, null].sort())
+  })
+
+  it('books in more workshops at once than there are database connections', async () => {
+    const bookings: { token: string; start: string }[] = []
+    for (let i = 0; i < 14; i++) {
+      if (i > 0) await newWorkshop()
+      const { token } = await link()
+      bookings.push({ token, start: await firstStart(token) })
+    }
+
+    const results = await Promise.allSettled(bookings.map((b) => actions.confirmBooking(b)))
+
+    expect(results.filter((r) => r.status === 'rejected')).toEqual([])
+  })
+
   it('asks for a double tap once when the workshop approves first', async () => {
     await setting('inspectionReminders.bookingMode', 'request')
     const { token } = await link()
@@ -263,6 +306,19 @@ describe('cancelling from the link', () => {
     expect(await lastNotice()).toMatchObject({ entityType: 'vehicle', entityId: vehicleId })
     expect(await firstStart(token)).toBe(start)
   })
+
+  /** The workshop's own field for work orders. */
+  const ownField = () =>
+    db.customFieldDefinition.create({
+      data: {
+        organizationId,
+        userId,
+        name: 'key_tag',
+        label: 'Key tag',
+        fieldType: 'text',
+        entityType: 'service_record',
+      },
+    })
 
   const TOUCHED: [string, (id: string) => Promise<unknown>][] = [
     [
@@ -292,6 +348,18 @@ describe('cancelling from the link', () => {
             fileUrl: `/api/protected/files/${organizationId}/services/car.jpg`,
             fileType: 'image/jpeg',
             fileSize: 1,
+          },
+        }),
+    ],
+    [
+      "an answer in one of the workshop's own fields",
+      async (id) =>
+        db.customFieldValue.create({
+          data: {
+            fieldId: (await ownField()).id,
+            entityId: id,
+            entityType: 'service_record',
+            value: 'Hook 7',
           },
         }),
     ],
@@ -356,6 +424,23 @@ describe('cancelling from the link', () => {
     await cancelling
 
     expect(await db.payment.count({ where: { serviceRecordId: job.id } })).toBe(1)
+  })
+
+  it('refuses an answer in an own field once the job it is for has gone', async () => {
+    const { job } = await booked()
+    const field = await ownField()
+    const { saveValidatedCustomFieldValues } = await import(
+      '@/features/custom-fields/Actions/customFieldActions'
+    )
+    let saving: Promise<unknown> = Promise.resolve()
+    await db.$transaction(async (tx) => {
+      await tx.serviceRecord.delete({ where: { id: job.id } })
+      saving = saveValidatedCustomFieldValues(job.id, 'service_record', { [field.id]: 'Hook 7' })
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    })
+
+    expect(await saving).toMatchObject({ success: false })
+    expect(await db.customFieldValue.count({ where: { entityId: job.id } })).toBe(0)
   })
 
   it('cancels once when the button is pressed twice', async () => {
@@ -443,6 +528,20 @@ describe('a requested time the workshop has acted on', () => {
     })
     expect(await lastNotice()).toMatchObject({ entityType: 'service_record', entityId: job.id })
     expect(await actions.getBookingPage(token)).toMatchObject({ state: 'open', booking: null })
+  })
+
+  it("keeps a job whose request the workshop has confirmed in the customer's own words", async () => {
+    const { token, job } = await converted()
+    await db.serviceConcern.updateMany({
+      where: { serviceRecordId: job.id },
+      data: { confirmedAt: new Date(), confirmedById: userId },
+    })
+
+    await actions.cancelBooking(token)
+
+    expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
+      startDateTime: null,
+    })
   })
 
   it("deletes a job holding only the customer's own words, and its link on the request", async () => {

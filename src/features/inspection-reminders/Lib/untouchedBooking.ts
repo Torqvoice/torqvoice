@@ -11,6 +11,9 @@ import type { Prisma } from '@/generated/prisma/client'
  * The shop fee does not count: a workshop that charges one gets it on every
  * new job (createDraftRecord). Nor do the customer's own words, which a
  * request turned into a work order carries as its first concern.
+ *
+ * The workshop's own fields are not on the job but beside it, so the caller
+ * looks at those itself.
  */
 export function untouchedBookingWhere(
   customersWords: string | null
@@ -36,6 +39,7 @@ export function untouchedBookingWhere(
                 { cause: { not: null } },
                 { correction: { not: null } },
                 { confirmation: { not: null } },
+                { confirmedAt: { not: null } },
               ],
             },
     },

@@ -1,6 +1,6 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { z } from 'zod'
 import {
@@ -227,6 +227,20 @@ const saveValuesSchema = z.object({
  */
 export type { CustomFieldError } from '../Lib/customFieldValueRules'
 
+/**
+ * Keeps the work order from being deleted until its values are written, as a
+ * foreign key would if the values had one. A customer cancelling online
+ * deletes a job with nothing on it: the values land before that is looked at,
+ * or the job is gone and so is the save.
+ */
+async function holdJob(tx: TxClient, organizationId: string, id: string) {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "public"."service_records"
+    WHERE id = ${id} AND "organizationId" = ${organizationId}
+    FOR KEY SHARE`
+  if (rows.length === 0) throw new Error('Record not found')
+}
+
 /** What a save of a record's values comes back with. */
 export type SaveCustomFieldValuesResult =
   | { saved: true }
@@ -316,15 +330,18 @@ export async function saveValidatedCustomFieldValues(
       if (fieldErrors.length > 0) return { saved: false, fieldErrors }
 
       if (changed.length > 0) {
-        await db.$transaction(
-          changed.map(({ fieldId, value }) =>
-            db.customFieldValue.upsert({
+        await db.$transaction(async (tx) => {
+          if (entityType === 'service_record') {
+            await holdJob(tx, organizationId, input.entityId)
+          }
+          for (const { fieldId, value } of changed) {
+            await tx.customFieldValue.upsert({
               where: { fieldId_entityId: { fieldId, entityId: input.entityId } },
               create: { fieldId, entityId: input.entityId, entityType, value },
               update: { value },
             })
-          )
-        )
+          }
+        })
       }
       return { saved: true }
     },

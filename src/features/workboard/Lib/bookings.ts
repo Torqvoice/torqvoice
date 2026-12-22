@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { resolveWorkshopTimeZone } from '@/lib/workshop-timezone'
 import { dayOf } from '@/features/workshop-calendar/Lib/calendar'
 import {
@@ -21,10 +21,20 @@ const WINDOW_DAYS = 45
 /** The most a caller can ask for: a year and a bit. */
 export const MAX_WINDOW_DAYS = 400
 
+/** What reading the board takes: the database, or a transaction on it. */
+export type BoardReader = Pick<
+  TxClient,
+  'serviceRecord' | 'inspection' | 'appSetting' | 'workshopClosure' | 'technicianAbsence'
+>
+
 /**
  * `days` is how far past `from` to read. Online booking asks for its whole
  * horizon: jobs, closed days and leave past the default window would
  * otherwise be invisible, and a closed day there offered to a customer.
+ *
+ * `client` is for a caller inside a transaction. Reading beside it takes a
+ * second connection from a pool of ten while holding the first, and enough
+ * callers doing that at once leave none for any of them to finish on.
  */
 export interface BookingContext {
   bookings: Booking[]
@@ -35,8 +45,9 @@ export interface BookingContext {
 export async function loadBookingContext(
   organizationId: string,
   from: Date,
-  opts: { days?: number } = {}
+  opts: { days?: number; client?: BoardReader } = {}
 ): Promise<BookingContext> {
+  const client = opts.client ?? db
   const days = Math.min(Math.max(Math.ceil(opts.days ?? WINDOW_DAYS), 1), MAX_WINDOW_DAYS)
   const windowStart = new Date(from)
   windowStart.setDate(windowStart.getDate() - 1)
@@ -53,7 +64,7 @@ export async function loadBookingContext(
   }
 
   const [records, inspections, settings] = await Promise.all([
-    db.serviceRecord.findMany({
+    client.serviceRecord.findMany({
       where: { organizationId, ...booked },
       select: {
         id: true,
@@ -67,7 +78,7 @@ export async function loadBookingContext(
         vehicle: { select: { make: true, model: true, licensePlate: true } },
       },
     }),
-    db.inspection.findMany({
+    client.inspection.findMany({
       where: { organizationId, ...booked },
       select: {
         id: true,
@@ -78,7 +89,7 @@ export async function loadBookingContext(
         vehicle: { select: { make: true, model: true, licensePlate: true } },
       },
     }),
-    db.appSetting.findMany({
+    client.appSetting.findMany({
       where: {
         organizationId,
         key: {
@@ -129,7 +140,8 @@ export async function loadBookingContext(
   // Time off joins the bookings, so a technician away is never free.
   const { enabled, calendar } = await loadWorkshopCalendar(
     organizationId,
-    rangeAround(dayOf(from, timeZone), days)
+    rangeAround(dayOf(from, timeZone), days),
+    client
   )
   return {
     bookings: [...bookings, ...absenceBookings(calendar)],

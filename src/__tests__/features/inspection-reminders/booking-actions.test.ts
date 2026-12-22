@@ -17,7 +17,7 @@ const serviceRequest = {
 const scheduledMessage = { create: vi.fn() }
 const appSetting = { findUnique: vi.fn() }
 // A deleted placeholder job takes its custom field values with it.
-const customFieldValue = { deleteMany: vi.fn() }
+const customFieldValue = { deleteMany: vi.fn(), count: vi.fn(async () => 0) }
 const db = {
   inspectionReminderSend,
   serviceRecord,

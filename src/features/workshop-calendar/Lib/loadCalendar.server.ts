@@ -1,5 +1,5 @@
 import 'server-only'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { resolveWorkshopTimeZone } from '@/lib/workshop-timezone'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import {
@@ -80,9 +80,10 @@ export async function calendarEnabled(organizationId: string): Promise<boolean> 
  */
 export async function loadWorkshopCalendar(
   organizationId: string,
-  range: { from: string; to: string }
+  range: { from: string; to: string },
+  client: Pick<TxClient, 'appSetting' | 'workshopClosure' | 'technicianAbsence'> = db
 ): Promise<LoadedCalendar> {
-  const rows = await db.appSetting.findMany({
+  const rows = await client.appSetting.findMany({
     where: { organizationId, key: { in: KEYS } },
     select: { key: true, value: true },
   })
@@ -100,7 +101,7 @@ export async function loadWorkshopCalendar(
   const from = new Date(`${range.from}T00:00:00Z`)
   const to = new Date(`${range.to}T00:00:00Z`)
   const [closureRows, absenceRows] = await Promise.all([
-    db.workshopClosure.findMany({
+    client.workshopClosure.findMany({
       where: {
         organizationId,
         OR: [{ repeatsYearly: true }, { startDate: { lte: to }, endDate: { gte: from } }],
@@ -114,7 +115,7 @@ export async function loadWorkshopCalendar(
         repeatsYearly: true,
       },
     }),
-    db.technicianAbsence.findMany({
+    client.technicianAbsence.findMany({
       where: { organizationId, startDate: { lte: to }, endDate: { gte: from } },
       select: {
         id: true,

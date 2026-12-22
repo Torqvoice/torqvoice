@@ -165,8 +165,9 @@ const lines = new Map<string, Promise<unknown>>()
  *
  * The lock holds across processes. Its key is its own: createDraftRecord may
  * take others, always after this one. The line in front of it is there because
- * waiting for the lock holds a database connection, and the one whose turn it
- * is needs more of them to read the board: ten waiting at once left it none.
+ * waiting for the lock holds a database connection, and a busy workshop's
+ * customers would take all ten. `work` reads through its transaction for the
+ * same reason: one booking, one connection.
  */
 async function inTurn<T>(organizationId: string, work: (tx: TxClient) => Promise<T>): Promise<T> {
   const ahead = lines.get(organizationId) ?? Promise.resolve()
@@ -278,7 +279,7 @@ export async function confirmBooking(raw: unknown) {
     if (!latest || stateOf(latest, await currentBooking(latest, tx), now) !== 'open') {
       throw new Error('This link can no longer book')
     }
-    const resource = await claimableResource(send.organizationId, settings, start, now)
+    const resource = await claimableResource(send.organizationId, settings, start, now, tx)
     if (!resource) throw new Error('That time was just taken, please pick another')
 
     const booked = { record: null as BookedJob | null, requestId: null as string | null }
@@ -294,7 +295,8 @@ export async function confirmBooking(raw: unknown) {
           title,
           startDateTime: start,
           endDateTime: end,
-          technicianId: resource.technicianId ?? undefined,
+          // Null when whoever new jobs go to is taken then.
+          technicianId: resource.technicianId ?? null,
           workBayId: resource.workBayId ?? undefined,
           tx,
         }
@@ -435,16 +437,28 @@ async function releaseJob(
   // Hold the job still: a part or a payment being added right now lands
   // before the look below, or after the delete and is refused.
   await lockJobTeam(tx, { organizationId, serviceRecordId: job.id })
-  const deleted = await tx.serviceRecord.deleteMany({
+  // Kept by id beside the job, so the job itself cannot be asked about them.
+  const filledIn = await tx.customFieldValue.count({
     where: {
-      id: job.id,
-      organizationId,
-      ...(request
-        ? { status: { in: ['pending', 'scheduled'] } }
-        : { bookingSource: 'online', status: 'scheduled' }),
-      ...untouchedBookingWhere(request?.description ?? null),
+      entityType: 'service_record',
+      entityId: job.id,
+      value: { not: '' },
+      field: { organizationId },
     },
   })
+  const deleted =
+    filledIn > 0
+      ? { count: 0 }
+      : await tx.serviceRecord.deleteMany({
+          where: {
+            id: job.id,
+            organizationId,
+            ...(request
+              ? { status: { in: ['pending', 'scheduled'] } }
+              : { bookingSource: 'online', status: 'scheduled' }),
+            ...untouchedBookingWhere(request?.description ?? null),
+          },
+        })
   if (deleted.count > 0) {
     await deleteCustomFieldValuesOf(tx, organizationId, 'service_record', [job.id])
     if (request) {

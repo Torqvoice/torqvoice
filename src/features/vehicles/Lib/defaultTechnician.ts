@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 
 /** The settings that name a workshop's default technician. */
 export const DEFAULT_TECHNICIAN_SETTING_KEYS = [
@@ -16,11 +16,12 @@ export const DEFAULT_TECHNICIAN_SETTING_KEYS = [
  */
 export async function resolveDefaultTechnician(
   organizationId: string,
-  settings: Record<string, string>
+  settings: Record<string, string>,
+  client: Pick<TxClient, 'technician'> = db
 ): Promise<{ id: string; name: string } | null> {
   const defaultId = settings['workshop.defaultTechnicianId']
   if (defaultId) {
-    const tech = await db.technician.findFirst({
+    const tech = await client.technician.findFirst({
       where: { id: defaultId, organizationId, isActive: true },
       select: { id: true, name: true },
     })
@@ -29,7 +30,7 @@ export async function resolveDefaultTechnician(
   // Legacy fallback: look up by name
   const defaultName = settings['workshop.defaultTechnician']
   if (defaultName) {
-    const tech = await db.technician.findFirst({
+    const tech = await client.technician.findFirst({
       where: { organizationId, name: defaultName, isActive: true },
       select: { id: true, name: true },
     })
