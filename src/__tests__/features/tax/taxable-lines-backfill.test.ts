@@ -17,6 +17,18 @@ vi.mock('@/lib/document-lock.server', () => ({
   getDocumentLockSettings: vi.fn().mockResolvedValue({}),
 }))
 
+// The number is read from the mocked db: a test's own transaction holds only
+// what the job writes. The lock around it is tested on PostgreSQL, in
+// db/recurring-invoices.db.test.ts.
+vi.mock('@/lib/job-number', async (original) => {
+  const actual = await original<typeof import('@/lib/job-number')>()
+  return {
+    ...actual,
+    takeJobNumber: (_tx: unknown, input: Parameters<typeof actual.nextJobNumber>[0]) =>
+      actual.nextJobNumber(input),
+  }
+})
+
 vi.mock('@/lib/db', () => ({
   db: {
     // Nothing yet in the workshop's number format (src/lib/job-number.ts). A plain
@@ -86,8 +98,8 @@ describe('an invoice generated from a recurring template', () => {
     templateLabor: [{ description: 'Service', hours: 3, rate: 100, pricingType: 'hourly' }],
   }
 
-  function generate() {
-    vi.mocked(db.recurringInvoice.findMany).mockResolvedValue([template] as never)
+  function generate(data: Partial<typeof template> = {}) {
+    vi.mocked(db.recurringInvoice.findMany).mockResolvedValue([{ ...template, ...data }] as never)
     const create = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
       id: 'sr-1',
       ...data,
@@ -95,7 +107,7 @@ describe('an invoice generated from a recurring template', () => {
     vi.mocked(db.$transaction).mockImplementation((async (run: (tx: unknown) => unknown) =>
       run({
         serviceRecord: { create },
-        recurringInvoice: { update: vi.fn() },
+        recurringInvoice: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       })) as never)
     return processRecurringInvoices().then((result) => ({
       result,
@@ -104,7 +116,7 @@ describe('an invoice generated from a recurring template', () => {
         totalAmount: number
         taxableSubtotal: number | null
         partItems: { create: { taxable: boolean }[] }
-        laborItems: { create: { taxable: boolean }[] }
+        laborItems: { create: { taxable: boolean; total: number }[] }
       },
     }))
   }
@@ -126,6 +138,27 @@ describe('an invoice generated from a recurring template', () => {
     expect(data).toMatchObject({ taxableSubtotal: 200, taxAmount: 16, totalAmount: 516 })
     expect(data.partItems.create.map((p) => p.taxable)).toEqual([true])
     expect(data.laborItems.create.map((l) => l.taxable)).toEqual([false])
+  })
+
+  it('carries the base cost as a line, taxed as it is in the total', async () => {
+    settings([
+      { key: 'workshop.taxSelective', value: 'true' },
+      { key: 'workshop.taxAppliesToLabor', value: 'false' },
+    ])
+    const { data } = await generate({ cost: 500 })
+    // 200 of parts and the 500; the 300 of labor is untaxed.
+    expect(data).toMatchObject({ taxableSubtotal: 700, taxAmount: 56, totalAmount: 1056 })
+    expect(data.laborItems.create).toEqual([
+      {
+        description: 'Fleet service',
+        hours: 1,
+        rate: 500,
+        total: 500,
+        pricingType: 'service',
+        taxable: true,
+      },
+      expect.objectContaining({ description: 'Service', total: 300, taxable: false }),
+    ])
   })
 })
 
