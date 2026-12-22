@@ -122,9 +122,20 @@ function formatDateRange(start: Date, end: Date, timeZone: string, dateFormat: s
 // Revenue and tax are the reports screen's own (Lib/financialReports.ts).
 // The rest replicate the logic from reportActions.ts but accept orgId directly.
 
+/**
+ * The jobs a report counts, as on screen: a cancelled one was never charged.
+ * The parts report keeps them, since the parts were taken from stock whatever
+ * became of the invoice.
+ */
+const NOT_CANCELLED = { status: { not: 'cancelled' } }
+
 async function fetchServices(orgId: string, start: Date, end: Date) {
   const records = await db.serviceRecord.findMany({
-    where: { organizationId: orgId, AND: [workDateIn({ gte: start, lt: end })] },
+    where: {
+      organizationId: orgId,
+      AND: [workDateIn({ gte: start, lt: end })],
+      ...NOT_CANCELLED,
+    },
     select: { type: true, status: true },
   })
   const byStatus: Record<string, number> = {}
@@ -150,7 +161,7 @@ async function fetchCustomers(orgId: string, start: Date, end: Date) {
       vehicles: {
         select: {
           serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })] },
+            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
             select: { totalAmount: true, cost: true },
           },
         },
@@ -182,6 +193,7 @@ async function fetchTechnicians(orgId: string, start: Date, end: Date) {
     where: {
       organizationId: orgId,
       AND: [workDateIn({ gte: start, lt: end })],
+      ...NOT_CANCELLED,
       OR: [{ technicianId: { not: null } }, { techName: { not: null } }],
     },
     select: {
@@ -290,7 +302,11 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
 
 async function fetchJobAnalytics(orgId: string, start: Date, end: Date, timeZone: string) {
   const records = await db.serviceRecord.findMany({
-    where: { organizationId: orgId, AND: [workDateIn({ gte: start, lt: end })] },
+    where: {
+      organizationId: orgId,
+      AND: [workDateIn({ gte: start, lt: end })],
+      ...NOT_CANCELLED,
+    },
     select: {
       type: true,
       totalAmount: true,
@@ -349,7 +365,7 @@ async function fetchRetention(orgId: string, start: Date, end: Date) {
       vehicles: {
         select: {
           serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })] },
+            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
             select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
             orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
           },
