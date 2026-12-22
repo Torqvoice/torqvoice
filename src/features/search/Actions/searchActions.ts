@@ -120,13 +120,14 @@ export async function globalSearch(query: string) {
       }
 
       // The palette opens for everyone with a dashboard, and finds for each
-      // role only the kinds of record its own pages would show it.
+      // role only the kinds of record it could open.
       const { reads } = await accessFor(ctx)
       const vehiclesOn = reads(PermissionSubject.VEHICLES)
-      const jobsOn = reads(PermissionSubject.SERVICES) || reads(PermissionSubject.WORK_ORDERS)
-      // Appointments live on the calendar, and seeing the calendar is reading
-      // jobs: a role that cannot open it is not shown them here either.
-      const appointmentsOn = reads(PermissionSubject.SERVICES)
+      // A result opens the job itself, which takes reading services; reading
+      // work orders alone is for the list of them. Appointments live on the
+      // calendar, and seeing the calendar is reading jobs as well.
+      const jobsOn = reads(PermissionSubject.SERVICES)
+      const appointmentsOn = jobsOn
 
       // Tire sets are looked up at the desk by plate, customer or shelf code —
       // "where are the Hansen tires" is the question, and the answer is a shelf.

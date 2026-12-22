@@ -22,6 +22,7 @@ vi.mock('@/features/vehicles/Components/service-page/PhotoHandoffButton', () => 
   PhotoHandoffButton: () => null,
 }))
 
+import { toast } from 'sonner'
 import { updateInspectionItem } from '@/features/inspections/Actions/inspectionActions'
 import {
   InspectionItemRow,
@@ -116,6 +117,31 @@ describe('the grade of a check with a reading', () => {
     expect(saves()).toEqual([expect.objectContaining({ measuredValue: 1.2, condition: 'fail' })])
   })
 
+  it('stays when the technician chose the grade the last reading would give', async () => {
+    renderRow({ measuredValue: 1.2, condition: 'fail', notes: 'Cut in the sidewall' })
+    type('6')
+    await leave()
+    expect(saves()).toEqual([expect.objectContaining({ measuredValue: 6, condition: 'fail' })])
+  })
+
+  it('goes back to what the technician chose when a reading that made it worse is corrected', async () => {
+    renderRow({ measuredValue: 5, condition: 'attention', notes: 'Worn unevenly' })
+    type('1.2')
+    await leave()
+    type('6')
+    await leave()
+    expect(saves().at(-1)).toEqual(
+      expect.objectContaining({ measuredValue: 6, condition: 'attention' })
+    )
+  })
+
+  it('follows a corrected reading after the page was reloaded, when the reading set it', async () => {
+    renderRow({ measuredValue: 0.5, condition: 'fail' })
+    type('5')
+    await leave()
+    expect(saves()).toEqual([expect.objectContaining({ measuredValue: 5, condition: 'pass' })])
+  })
+
   it('follows a corrected reading when the reading set it', async () => {
     renderRow({})
     type('0.5')
@@ -123,6 +149,24 @@ describe('the grade of a check with a reading', () => {
     type('5')
     await leave()
     expect(saves().at(-1)).toEqual(expect.objectContaining({ measuredValue: 5, condition: 'pass' }))
+  })
+})
+
+describe('a save that does not reach the server', () => {
+  it.each([
+    ['is refused', () => Promise.resolve({ success: false as const, error: 'No' })],
+    ['has no connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('is sent again when the field is left once more (it %s)', async (_, answer) => {
+    vi.mocked(updateInspectionItem).mockImplementationOnce(answer)
+    renderRow({})
+    type('5')
+    await leave()
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    await leave()
+    expect(saves()).toHaveLength(2)
+    expect(saves()[1]).toEqual(expect.objectContaining({ measuredValue: 5, condition: 'pass' }))
+    await leave()
+    expect(saves()).toHaveLength(2)
   })
 })
 

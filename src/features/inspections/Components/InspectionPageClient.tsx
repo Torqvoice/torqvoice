@@ -285,7 +285,9 @@ export function InspectionPageClient({
   // inspection from one that silently failed halfway down a long Annex I sheet.
   const [savingIds, setSavingIds] = useState<Set<string>>(new Set())
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null)
-  const [saveFailed, setSaveFailed] = useState(false)
+  // Checks whose last save failed: the server still has the grade from before.
+  const [failedIds, setFailedIds] = useState<Set<string>>(new Set())
+  const [retrySaves, setRetrySaves] = useState(0)
   // Checks showing something the server does not have, and why: a defect still
   // waiting for its note. The certificate would print what was saved before.
   const [unsaved, setUnsaved] = useState<Record<string, string>>({})
@@ -371,7 +373,9 @@ export function InspectionPageClient({
       ),
     [inspection.items, grades, photoCounts]
   )
-  const unsavedChecks = inspection.items.filter((item) => unsaved[item.id])
+  const whyUnsaved = (itemId: string) =>
+    unsaved[itemId] ?? (failedIds.has(itemId) ? t('saveFailed') : null)
+  const unsavedChecks = inspection.items.filter((item) => whyUnsaved(item.id))
   // What stands in the way of completing, named: a check with something unsaved
   // is listed for that, whatever else it still lacks.
   const outstanding = [
@@ -379,7 +383,7 @@ export function InspectionPageClient({
       label: item.code ? `${item.code} ${item.name}` : item.name,
     })),
     ...blockers
-      .filter((blocker) => !unsaved[blocker.id])
+      .filter((blocker) => !whyUnsaved(blocker.id))
       .map((blocker) => ({
         label: blocker.label,
         detail:
@@ -406,11 +410,14 @@ export function InspectionPageClient({
       else next.delete(itemId)
       return next
     })
-    if (state === 'saved') {
-      setLastSavedAt(new Date())
-      setSaveFailed(false)
-    }
-    if (state === 'error') setSaveFailed(true)
+    if (state === 'saving') return
+    setFailedIds((prev) => {
+      const next = new Set(prev)
+      if (state === 'error') next.add(itemId)
+      else next.delete(itemId)
+      return next
+    })
+    if (state === 'saved') setLastSavedAt(new Date())
   }
 
   const handleUnsaved = (itemId: string, reason: string | null) => {
@@ -425,11 +432,12 @@ export function InspectionPageClient({
    * Fields commit on blur, so a note still being typed has not reached the
    * server yet. Taking focus off it is what actually saves; the button exists
    * because "it saves as you go" is not something a technician should have to
-   * take on trust.
+   * take on trust. It also sends what failed to save once more.
    */
   const handleSaveNow = () => {
     ;(document.activeElement as HTMLElement | null)?.blur()
-    if (savingIds.size === 0 && !saveFailed && unsavedChecks.length === 0) {
+    setRetrySaves((presses) => presses + 1)
+    if (savingIds.size === 0 && unsavedChecks.length === 0) {
       toast.success(t('allSaved'))
     }
   }
@@ -562,7 +570,7 @@ export function InspectionPageClient({
                 <p className="text-muted-foreground hidden text-xs sm:block" role="status">
                   {savingIds.size > 0
                     ? t('saving')
-                    : saveFailed
+                    : failedIds.size > 0
                       ? t('saveFailed')
                       : lastSavedAt
                         ? t('savedAt', {
@@ -831,6 +839,7 @@ export function InspectionPageClient({
                       quoteRequested={requestedIds.has(item.id)}
                       onOpenImage={openImage}
                       onSaveState={handleSaveState}
+                      retrySaves={retrySaves}
                       onUnsaved={handleUnsaved}
                       vehicle={{
                         id: inspection.vehicle.id,
@@ -1147,7 +1156,7 @@ export function InspectionPageClient({
               {t('completeBlocked', { count: blockers.length })}
             </p>
           )}
-          {[...new Set(unsavedChecks.map((item) => unsaved[item.id]))].map((reason) => (
+          {[...new Set(unsavedChecks.map((item) => whyUnsaved(item.id)))].map((reason) => (
             <p key={reason} className="text-destructive font-medium">
               {reason}
             </p>

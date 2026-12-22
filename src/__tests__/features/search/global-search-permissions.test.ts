@@ -133,7 +133,8 @@ describe('what the search palette finds for a role', () => {
     [['customers'], ['customers']],
     [['vehicles'], ['reminders', 'vehicles']],
     [['services'], ['services']],
-    [['work_orders'], ['services']],
+    // The list of jobs, but not a job: a result would open on a refusal.
+    [['work_orders'], []],
     [['quotes'], ['quotes']],
     [['inventory'], ['parts']],
     [['inspections'], ['inspections']],

@@ -5,7 +5,14 @@
  */
 import type { ReactElement } from 'react'
 import { ConfirmProvider } from '@/components/confirm-dialog'
-import { act, fireEvent, render as renderBare, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render as renderBare,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }))
@@ -46,6 +53,7 @@ vi.mock('@/features/inspections/Components/InspectionCertificateCard', () => ({
 }))
 vi.mock('@/components/pdf-preview-dialog', () => ({ PdfPreviewDialog: () => null }))
 
+import { updateInspectionItem } from '@/features/inspections/Actions/inspectionActions'
 import {
   InspectionPageClient,
   type InspectionData,
@@ -124,6 +132,40 @@ describe('completing with a defect that has no note yet', () => {
     await act(async () => void fireEvent.blur(notes))
 
     dialog = openComplete()
-    expect(within(dialog).getByRole('button', { name: 'Complete' })).toBeEnabled()
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Complete' })).toBeEnabled()
+    )
+  })
+})
+
+describe('completing after a save that failed', () => {
+  it.each([
+    ['was refused', () => Promise.resolve({ success: false as const, error: 'No' })],
+    ['had no connection', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('is refused until Save has sent it again (the save %s)', async (_, answer) => {
+    render(<InspectionPageClient inspection={inspection} organizationId="org" />)
+    fireEvent.click(screen.getByRole('radio', { name: /^Major/ }))
+    const notes = screen.getByLabelText('Notes for Brake hose')
+    // The page puts the cursor there itself, a moment after the grade.
+    await waitFor(() => expect(notes).toHaveFocus())
+    fireEvent.change(notes, { target: { value: 'Chafed' } })
+    vi.mocked(updateInspectionItem).mockImplementationOnce(answer)
+    await act(async () => notes.blur())
+
+    let dialog = openComplete()
+    expect(await within(dialog).findByText('Some changes did not save')).toBeInTheDocument()
+    expect(within(dialog).getByText('1.1.12 Brake hose')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Complete' })).toBeDisabled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+    expect(updateInspectionItem).toHaveBeenLastCalledWith(
+      'hose',
+      expect.objectContaining({ condition: 'fail', notes: 'Chafed' })
+    )
+    dialog = openComplete()
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Complete' })).toBeEnabled()
+    )
   })
 })
