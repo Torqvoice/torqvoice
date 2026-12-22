@@ -51,20 +51,31 @@ function retryDelayMs(attempt: number, res: Response | null): number {
  * Refresh under a lock. A second caller waiting on the same connection gets
  * the same promise, so the vendor sees one refresh. The database is reread
  * first, in case another process refreshed already.
+ *
+ * `rejectedToken` is an access token the vendor just turned down. While it is
+ * still the stored one it is refreshed whatever its expiry says: a vendor can
+ * end a token early.
  */
 export async function refreshUnderLock(
   connectionId: string,
-  spec: OAuth2Spec
+  spec: OAuth2Spec,
+  rejectedToken?: string
 ): Promise<OAuthCredentials> {
-  const inflight = refreshLocks.get(connectionId)
-  if (inflight) return inflight
+  let inflight = refreshLocks.get(connectionId)
+  while (inflight) {
+    const fresh = await inflight
+    // A look that found the stored token still in date can hand back the
+    // very one that was turned down; then this caller takes its own turn.
+    if (!rejectedToken || fresh.accessToken !== rejectedToken) return fresh
+    inflight = refreshLocks.get(connectionId)
+  }
   const run = (async () => {
     const row = await db.integrationConnection.findUnique({
       where: { id: connectionId },
       select: { credentials: true },
     })
     const current = openCredentials(row?.credentials) as unknown as OAuthCredentials
-    if (!needsRefresh(current)) return current
+    if (!needsRefresh(current) && current.accessToken !== rejectedToken) return current
     const client = resolveClient(spec, current as unknown as Record<string, unknown>)
     if (!client) throw new Error('No OAuth client configured for this connection')
     const next = await refreshToken({ spec, client, credentials: current })
@@ -96,11 +107,11 @@ export function createConnectorHttp(input: {
     if (input.auth.oauth) {
       const oauth = credentials as unknown as OAuthCredentials
       if (force || needsRefresh(oauth)) {
-        if (force) {
-          // Make the lock refresh even when the stored expiry looks fine.
-          credentials = { ...credentials, expiresAt: 0 }
-        }
-        const fresh = await refreshUnderLock(input.connectionId, input.auth.oauth)
+        const fresh = await refreshUnderLock(
+          input.connectionId,
+          input.auth.oauth,
+          force ? oauth.accessToken : undefined
+        )
         credentials = fresh as unknown as Record<string, unknown>
       }
       const scheme = input.auth.oauth.authScheme ?? 'Bearer'
