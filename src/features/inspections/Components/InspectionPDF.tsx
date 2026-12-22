@@ -143,6 +143,7 @@ export function InspectionPDF({
   torqvoiceLogoDataUri,
   dateFormat,
   timezone,
+  locale,
   template,
   portalUrl,
   labels = {},
@@ -157,6 +158,8 @@ export function InspectionPDF({
   torqvoiceLogoDataUri?: string
   dateFormat?: string
   timezone?: string
+  /** The report's language, for a date format that spells the month. */
+  locale?: string
   template?: TemplateConfig
   portalUrl?: string
   labels?: Record<string, string>
@@ -180,7 +183,7 @@ export function InspectionPDF({
 
   const df = dateFormat || DEFAULT_DATE_FORMAT
   const tz = timezone || undefined
-  const testDate = formatDateForPdf(data.completedAt ?? data.createdAt, df, tz)
+  const testDate = formatDateForPdf(data.completedAt ?? data.createdAt, df, tz, locale)
   const shopName = workshop?.name || 'Torqvoice'
 
   const label = (key: string) => labels[key] || FALLBACK[key] || key
@@ -495,7 +498,7 @@ export function InspectionPDF({
       ? [{ label: label('testLocation'), value: data.testLocation || workshop?.address || '' }]
       : []),
     ...(data.nextTestDue
-      ? [{ label: label('nextTestDue'), value: formatDateForPdf(data.nextTestDue, df, tz) }]
+      ? [{ label: label('nextTestDue'), value: formatDateForPdf(data.nextTestDue, df, tz, locale) }]
       : []),
   ]
 

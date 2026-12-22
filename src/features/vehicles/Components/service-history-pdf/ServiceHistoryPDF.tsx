@@ -63,6 +63,8 @@ interface ServiceHistoryPDFProps {
   }
   torqvoiceLogoDataUri?: string
   labels?: Record<string, string>
+  /** The document's language, for a date format that spells the month. */
+  locale?: string
 }
 
 export function ServiceHistoryPDF({
@@ -74,6 +76,7 @@ export function ServiceHistoryPDF({
   template,
   torqvoiceLogoDataUri,
   labels = {},
+  locale,
 }: ServiceHistoryPDFProps) {
   const primaryColor = template?.primaryColor || '#d97706'
   const fontFamily = template?.fontFamily || 'Helvetica'
@@ -143,7 +146,7 @@ export function ServiceHistoryPDF({
             <Text style={styles.invoiceTitle}>
               {labels.serviceHistoryTitle || 'SERVICE HISTORY'}
             </Text>
-            <Text style={styles.invoiceNumber}>{formatDateForPdf(new Date(), df, tz)}</Text>
+            <Text style={styles.invoiceNumber}>{formatDateForPdf(new Date(), df, tz, locale)}</Text>
           </View>
         </View>
 
@@ -290,7 +293,7 @@ export function ServiceHistoryPDF({
             return (
               <View key={record.id} style={styles.tableRow} wrap={false}>
                 <Text style={[styles.tableCell, { width: '15%' }]}>
-                  {formatDateForPdf(record.serviceDate, df, tz)}
+                  {formatDateForPdf(record.serviceDate, df, tz, locale)}
                 </Text>
                 <View style={{ width: '30%' }}>
                   <Text style={styles.tableCellBold}>{record.title}</Text>

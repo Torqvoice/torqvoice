@@ -32,7 +32,8 @@ export function equipmentForPrint(
   if (!lists || (lists.job.length === 0 && lists.vehicle.length === 0)) return undefined
   const nums = documentNumbers(options.locale)
   const df = options.dateFormat || DEFAULT_DATE_FORMAT
-  const day = (value: string | null) => (value ? formatDateForPdf(dayToDate(value), df, 'UTC') : '')
+  const day = (value: string | null) =>
+    value ? formatDateForPdf(dayToDate(value), df, 'UTC', options.locale) : ''
   const row = (item: PrintableEquipment): EquipmentRow => ({
     type: item.type,
     make: item.make ?? '',

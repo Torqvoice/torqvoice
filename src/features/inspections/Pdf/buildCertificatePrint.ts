@@ -313,8 +313,8 @@ export function certificateDocumentData(
 
   const df = input.dateFormat || DEFAULT_DATE_FORMAT
   const tz = input.timezone || undefined
-  const testDate = formatDateForPdf(data.completedAt ?? data.createdAt, df, tz)
-  const nextDue = data.nextTestDue ? formatDateForPdf(data.nextTestDue, df, tz) : null
+  const testDate = formatDateForPdf(data.completedAt ?? data.createdAt, df, tz, input.locale)
+  const nextDue = data.nextTestDue ? formatDateForPdf(data.nextTestDue, df, tz, input.locale) : null
   const shopName = workshop?.name || 'Torqvoice'
   const scale: SeverityScale =
     (data.severityScale ?? data.template.severityScale) === 'basic' ? 'basic' : 'eu'

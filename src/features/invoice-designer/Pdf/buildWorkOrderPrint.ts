@@ -261,9 +261,9 @@ export function buildWorkOrderPrintSpec(input: WorkOrderPrintInput): DocumentSpe
 
   const df = invoiceSettings?.dateFormat || DEFAULT_DATE_FORMAT
   const tz = invoiceSettings?.timezone || undefined
-  const day = (value: Date | string) => formatDateForPdf(value, df, tz)
+  const day = (value: Date | string) => formatDateForPdf(value, df, tz, input.locale)
   const timeFormat = invoiceSettings?.timeFormat === '24h' ? '24h' : DEFAULT_TIME_FORMAT
-  const moment = (value: Date | string) => formatDateTime(value, df, timeFormat, tz)
+  const moment = (value: Date | string) => formatDateTime(value, df, timeFormat, tz, input.locale)
   const openedOn = day(data.startDateTime ?? data.serviceDate)
   const printedOn = day(job.printedAt)
 
@@ -349,6 +349,7 @@ export function buildWorkOrderPrintSpec(input: WorkOrderPrintInput): DocumentSpe
       labels,
       dateFormat: df,
       timezone: tz,
+      locale: input.locale,
     })
   }
 

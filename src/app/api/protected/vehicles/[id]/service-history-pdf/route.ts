@@ -179,6 +179,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       template: templateConfig,
       torqvoiceLogoDataUri,
       labels,
+      locale,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as any
     await pdfFontsReady()

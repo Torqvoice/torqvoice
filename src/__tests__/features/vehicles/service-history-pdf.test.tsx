@@ -19,7 +19,7 @@ const record = (over: Record<string, unknown>) => ({
   ...over,
 })
 
-const print = (records: ReturnType<typeof record>[]) =>
+const print = (records: ReturnType<typeof record>[], locale?: string) =>
   renderToStaticMarkup(
     ServiceHistoryPDF({
       vehicle: {
@@ -33,6 +33,7 @@ const print = (records: ReturnType<typeof record>[]) =>
       },
       records,
       invoiceSettings: { currencyCode: 'USD', dateFormat: 'd MMMM yyyy', timezone: 'UTC' },
+      locale,
     })
   )
 
@@ -47,5 +48,10 @@ describe('the service history PDF', () => {
     // At the top and at the foot, beside the row of the job itself.
     expect(sheet.match(/\$100\.00/g)).toHaveLength(3)
     expect(sheet).not.toContain('$1,000.00')
+  })
+
+  it('names the month in the language of the document', () => {
+    expect(print([record({})], 'fr')).toContain('14 août 2026')
+    expect(print([record({})])).toContain('14 August 2026')
   })
 })

@@ -181,6 +181,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       torqvoiceLogoDataUri,
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
       timezone: settingsMap['workshop.timezone'] || undefined,
+      locale,
       template,
       labels,
       photos,

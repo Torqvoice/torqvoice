@@ -193,6 +193,7 @@ export async function buildCustomerCertificatePdf({
     torqvoiceLogoDataUri,
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
     timezone: settingsMap['workshop.timezone'] || undefined,
+    locale,
     template,
     portalUrl,
     labels,

@@ -202,7 +202,7 @@ export function invoiceDocumentData(
   const df = invoiceSettings?.dateFormat || DEFAULT_DATE_FORMAT
   const tz = invoiceSettings?.timezone || undefined
   const effectiveInvoiceDate = data.invoiceDate ?? data.startDateTime ?? data.serviceDate
-  const serviceDate = formatDateForPdf(effectiveInvoiceDate, df, tz)
+  const serviceDate = formatDateForPdf(effectiveInvoiceDate, df, tz, input.locale)
   const dueDateRaw = data.invoiceDueDate
     ? new Date(data.invoiceDueDate)
     : (invoiceSettings?.dueDays || 0) > 0
@@ -210,7 +210,7 @@ export function invoiceDocumentData(
           new Date(effectiveInvoiceDate).getTime() + (invoiceSettings?.dueDays || 0) * 86400000
         )
       : null
-  const dueDate = dueDateRaw ? formatDateForPdf(dueDateRaw, df, tz) : null
+  const dueDate = dueDateRaw ? formatDateForPdf(dueDateRaw, df, tz, input.locale) : null
 
   const balanceDue = balanceAfterPayments(displayTotal, paymentSummary?.totalPaid ?? 0)
   const isPaidInFull = paymentSummary ? balanceDue <= 0 : false
@@ -296,6 +296,7 @@ export function invoiceDocumentData(
       labels,
       dateFormat: df,
       timezone: tz,
+      locale: input.locale,
     })
   }
 
@@ -572,7 +573,7 @@ export function invoiceDocumentData(
       locale: input.locale,
       unitSystem: invoiceSettings?.unitSystem,
       expires: data.warrantyExpiresAt
-        ? formatDateForPdf(data.warrantyExpiresAt, df, tz)
+        ? formatDateForPdf(data.warrantyExpiresAt, df, tz, input.locale)
         : undefined,
     }),
     payment,
