@@ -6,7 +6,7 @@ import { withAuth } from '@/lib/with-auth'
 import { auditDetails } from '@/lib/audit'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
-import { addZonedDays, startOfZonedDay, zonedDayKey } from '@/lib/timezone'
+import { addZonedDays, startOfZonedDay, zonedDayKey, zonedParts } from '@/lib/timezone'
 import { parseWorkshopDateTime, workshopDayRange } from '@/lib/workshop-datetime'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -67,8 +67,7 @@ export async function getTimesheet(input: z.input<typeof rangeSchema>) {
       // the week, in the workshop's days. The same arithmetic as the page's
       // "This week" preset, so the two agree on what the week is.
       const todayStart = startOfZonedDay(now, timeZone)
-      const dow = new Date(todayStart.getTime() + 12 * 3_600_000).getUTCDay()
-      const sinceWeekStart = (dow - weekStartDay + 7) % 7
+      const sinceWeekStart = (zonedParts(now, timeZone).weekday - weekStartDay + 7) % 7
       const weekStart = addZonedDays(todayStart, -sinceWeekStart, timeZone)
       const range = workshopDayRange(args.from, args.to, timeZone, {
         start: weekStart,

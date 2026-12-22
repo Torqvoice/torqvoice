@@ -46,7 +46,7 @@ import { AppCard } from '@/components/app-card'
 import { useConfirm } from '@/components/confirm-dialog'
 import { useDateSettings } from '@/components/date-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
-import { addZonedDays, startOfZonedDay, zonedDayKey } from '@/lib/timezone'
+import { addZonedDays, startOfZonedDay, zonedDayKey, zonedParts } from '@/lib/timezone'
 import { cn } from '@/lib/utils'
 import {
   deleteTimeEntry,
@@ -113,10 +113,7 @@ function presetRange(
   const today = startOfZonedDay(now, timeZone)
   const key = (d: Date) => zonedDayKey(d, timeZone)
   const shift = (d: Date, n: number) => addZonedDays(d, n, timeZone)
-  // Day of week in the workshop, 0 = Sunday, read off a noon instant so a
-  // DST edge cannot tip it into the wrong day.
-  const dow = new Date(today.getTime() + 12 * 3_600_000).getUTCDay()
-  const sinceWeekStart = (dow - weekStartDay + 7) % 7
+  const sinceWeekStart = (zonedParts(now, timeZone).weekday - weekStartDay + 7) % 7
   const weekStart = shift(today, -sinceWeekStart)
   const monthKey = key(today).slice(0, 7)
   switch (preset) {
