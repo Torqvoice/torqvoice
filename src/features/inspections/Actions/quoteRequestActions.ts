@@ -7,6 +7,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { notify } from '@/lib/notify'
 import { assertNotRestoring } from '@/lib/backup/freeze'
 import { z } from 'zod'
+import { revalidatePath } from 'next/cache'
 
 const createQuoteRequestSchema = z.object({
   inspectionId: z.string().min(1),
@@ -171,6 +172,8 @@ export async function updateQuoteRequestStatus(id: string, status: 'quoted' | 'd
         data: { status },
       })
 
+      revalidatePath('/')
+      revalidatePath(`/inspections/${request.inspectionId}`)
       return { success: true, requestId: id, status }
     },
     {
