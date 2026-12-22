@@ -115,6 +115,15 @@ describe('import plan', () => {
         'bare',
       ])
     })
+
+    it('is known by the VIN of the row that claimed it, whatever a later plate says', () => {
+      const vehicles = [{ ...van, id: 'bare', licensePlate: null }]
+      const vin = 'WF0XXXTTGXKA11111'
+      expect(planned([row('BB 22222', vin), row('CC 33333', vin)], vehicles)).toEqual([
+        'bare',
+        'bare',
+      ])
+    })
   })
 
   it('matches existing customers by number, email, phone, then name', () => {

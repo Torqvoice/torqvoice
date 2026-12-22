@@ -26,6 +26,7 @@ import { assertOwnUploads } from '@/lib/upload-url'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { db } from '@/lib/db'
 import { assertNoInvoicesWentOut } from '@/features/invoices/Lib/wentOutInvoices.server'
+import { holdForDelete } from '@/features/vehicles/Lib/holdForDelete.server'
 import { returnPartsOfDeletedJobs } from '@/features/inventory/Lib/returnPartsOfDeletedJobs'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { unlinkMeterReadingsOfDeletedJobs } from '@/features/meters/Lib/jobMeterReading.server'
@@ -542,8 +543,6 @@ export async function deleteVehicle(vehicleId: string) {
         select: { year: true, make: true, model: true, licensePlate: true },
       })
       if (!vehicle) throw new Error('Vehicle not found')
-      // Its jobs go with it, and an invoice that went out keeps its number.
-      await assertNoInvoicesWentOut(organizationId, [vehicleId])
 
       // Everything the delete cascades to, read while it still exists, and
       // let go once the rows are gone.
@@ -552,6 +551,9 @@ export async function deleteVehicle(vehicleId: string) {
       // on the work order's id alone and have to be removed by name.
       const workOrderIds = await workOrderIdsOfVehicles(organizationId, [vehicleId])
       await db.$transaction(async (tx) => {
+        await holdForDelete(tx, organizationId, { vehicles: { id: vehicleId } })
+        // Its jobs go with it, and an invoice that went out keeps its number.
+        await assertNoInvoicesWentOut(tx, organizationId, [vehicleId])
         // Readings its jobs took on equipment that has since moved to another
         // vehicle stay in that item's history, at the date they count at now.
         await unlinkMeterReadingsOfDeletedJobs(tx, {

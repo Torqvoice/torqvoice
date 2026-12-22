@@ -2,6 +2,7 @@
 
 import { db } from '@/lib/db'
 import { assertNoInvoicesWentOut } from '@/features/invoices/Lib/wentOutInvoices.server'
+import { holdForDelete } from '@/features/vehicles/Lib/holdForDelete.server'
 import { returnPartsOfDeletedJobs } from '@/features/inventory/Lib/returnPartsOfDeletedJobs'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { unlinkMeterReadingsOfDeletedJobs } from '@/features/meters/Lib/jobMeterReading.server'
@@ -18,8 +19,6 @@ import {
 export async function deleteVehicle(vehicleId: string) {
   return withAuth(
     async ({ organizationId, userId }) => {
-      // Its jobs go with it, and an invoice that went out keeps its number.
-      await assertNoInvoicesWentOut(organizationId, [vehicleId])
       // Its files are read while the rows exist and let go once they are gone:
       // this path used to leave every photo of every job on disk.
       const files = await vehicleFileUrls(organizationId, [vehicleId])
@@ -27,6 +26,9 @@ export async function deleteVehicle(vehicleId: string) {
       // on the work order's id alone and have to be removed by name.
       const workOrderIds = await workOrderIdsOfVehicles(organizationId, [vehicleId])
       const result = await db.$transaction(async (tx) => {
+        await holdForDelete(tx, organizationId, { vehicles: { id: vehicleId } })
+        // Its jobs go with it, and an invoice that went out keeps its number.
+        await assertNoInvoicesWentOut(tx, organizationId, [vehicleId])
         // Readings its jobs took on equipment that has since moved to another
         // vehicle stay in that item's history, at the date they count at now.
         await unlinkMeterReadingsOfDeletedJobs(tx, {

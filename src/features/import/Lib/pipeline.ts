@@ -561,6 +561,8 @@ class ExistingIndex {
         // What this row says it is, for the rows after it.
         found.vin ??= v.vin
         found.plate ??= p
+        if (v.vin && !this.byVin.has(v.vin)) this.byVin.set(v.vin, found.vehicle)
+        if (p && !this.byPlate.has(p)) this.byPlate.set(p, found.vehicle)
         return hit(found.vehicle, 'makeModelYear')
       }
     }

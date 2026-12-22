@@ -7,7 +7,7 @@ import {
 } from '@/features/custom-fields/Lib/deleteCustomFieldValues'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { FeatureGatedError, getFeatures } from '@/lib/features'
@@ -51,6 +51,7 @@ import {
 import { escapeHtml } from '@/features/email/Render/escape'
 import { organizationTranslator } from '@/i18n/organization-translator'
 import { serviceRecordFileUrls, vehicleFileUrls } from '@/lib/files/collect'
+import { holdForDelete } from '@/features/vehicles/Lib/holdForDelete.server'
 import { returnPartsOfDeletedJobs } from '@/features/inventory/Lib/returnPartsOfDeletedJobs'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { assertImportCanBeUndone } from '@/features/invoices/Lib/wentOutInvoices.server'
@@ -874,7 +875,6 @@ export async function undoImportBatch(batchId: string) {
       const batch = await db.importBatch.findFirst({ where: { id: batchId, organizationId } })
       if (!batch) throw new Error('Import not found')
       if (batch.status !== 'completed') throw new Error('This import has already been undone')
-      await assertImportCanBeUndone(organizationId, batchId)
 
       // Anything added to the imported jobs and vehicles since (photos taken
       // on an imported job) goes with them; the files are let go afterwards.
@@ -911,7 +911,15 @@ export async function undoImportBatch(batchId: string) {
         ]),
       ]
 
-      const result = await db.$transaction(async (tx) => {
+      const undo = async (tx: TxClient) => {
+        const ofBatch = { importBatchId: batchId }
+        await holdForDelete(tx, organizationId, {
+          customers: ofBatch,
+          // A customer's other vehicles stay, and lose the customer.
+          vehicles: { OR: [ofBatch, { customer: ofBatch }] },
+          jobs: ofBatch,
+        })
+        await assertImportCanBeUndone(tx, organizationId, batchId)
         await returnPartsOfDeletedJobs(tx, organizationId, jobsOfBatch(batchId), userId)
         const serviceRecords = await tx.serviceRecord.deleteMany({
           where: { organizationId, ...jobsOfBatch(batchId) },
@@ -949,7 +957,9 @@ export async function undoImportBatch(batchId: string) {
           vehicles: vehicles.count,
           customers: customers.count,
         }
-      })
+      }
+      // An import can be thousands of rows, more than the usual five seconds.
+      const result = await db.$transaction(undo, { timeout: 60_000 })
       await releaseFiles(files, { organizationId, reason: 'import undone' })
       // The jobs' parts went back on the shelf.
       await onInventoryChanged(organizationId)

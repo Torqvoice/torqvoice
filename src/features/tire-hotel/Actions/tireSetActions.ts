@@ -100,6 +100,20 @@ function measurementRows(measurements: MeasurementInput[] | undefined, userId: s
 }
 
 /**
+ * Holds a set until the transaction ends, so that where it sits and how many
+ * tires it is, read next, still stand when it is written: a set growing here
+ * while it is moved there was counted against the shelf it had left. Taken
+ * before the shelf (assertRoom), always in that order.
+ */
+async function holdSet(tx: TxClient, id: string, organizationId: string) {
+  await tx.$queryRaw`
+    SELECT 1 FROM "public"."tire_sets"
+    WHERE "id" = ${id} AND "organizationId" = ${organizationId}
+    FOR NO KEY UPDATE
+  `
+}
+
+/**
  * Confirms a location can take `quantity` tires of one set. Runs inside the
  * same transaction as the write and holds the location's row until it ends, so
  * two technicians checking in at once cannot both pass the check and overfill
@@ -632,6 +646,7 @@ export async function returnTireSet(input: unknown) {
       })
 
       const returned = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           select: { id: true, reference: true, status: true, quantity: true, vehicleId: true },
@@ -747,6 +762,7 @@ export async function disposeTireSet(input: unknown) {
       const data = disposeSetSchema.parse(input)
 
       const disposed = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -802,6 +818,7 @@ export async function checkOutTireSet(input: unknown) {
       const data = checkOutSchema.parse(input)
 
       const updated = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -857,6 +874,7 @@ export async function relocateTireSet(input: unknown) {
       const data = relocateSchema.parse(input)
 
       const updated = await db.$transaction(async (tx) => {
+        await holdSet(tx, data.id, organizationId)
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -919,6 +937,7 @@ export async function updateTireSet(input: unknown) {
       const { id, measurements, ...data } = updateTireSetSchema.parse(input)
 
       const updated = await db.$transaction(async (tx) => {
+        await holdSet(tx, id, organizationId)
         const set = await tx.tireSet.findFirst({ where: { id, organizationId } })
         if (!set) throw new Error('Tire set not found')
         // A set moved to another vehicle or customer stays within the workshop.

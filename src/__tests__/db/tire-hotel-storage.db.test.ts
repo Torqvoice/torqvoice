@@ -136,6 +136,30 @@ describe('room on a shelf', () => {
     expect(await onShelf(free)).toBe(4)
   })
 
+  it('is counted where the set is, when it grows while it is being moved', async () => {
+    const big = await makeShelf('D1', 40)
+    const small = await makeShelf('D2', 4)
+    const set = await storeSet(big)
+
+    let grown: ReturnType<typeof sets.updateTireSet> | undefined
+    await db.$transaction(async (tx) => {
+      await tx.tireSet.update({ where: { id: set }, data: { locationId: small } })
+      grown = sets.updateTireSet({ id: set, quantity: 8 })
+      await vi.waitFor(async () => {
+        const waiting = await db.$queryRaw<unknown[]>`
+          SELECT 1 FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'`
+        expect(waiting).toHaveLength(1)
+      }, 3000)
+    })
+
+    expect(await grown).toMatchObject({
+      success: false,
+      error: expect.stringContaining('D2 has room for 4 more tire(s), but this set has 8'),
+    })
+    expect(await onShelf(small)).toBe(4)
+  })
+
   it('lets two sets swap shelves at the same time', async () => {
     for (let round = 0; round < 5; round++) {
       const left = await makeShelf(`L${round}`, 8)

@@ -13,6 +13,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { TxClient } from '@/lib/db'
 
 const url = process.env.E2E_DATABASE_URL ?? ''
 const databaseName = url.split('/').pop()?.split('?')[0]?.toLowerCase() ?? ''
@@ -83,6 +84,25 @@ const stock = async () =>
 const ledger = () => db.stockMovement.findMany({ where: { inventoryPartId: partId } })
 const jobs = () => db.serviceRecord.count({ where: { organizationId: session.organizationId } })
 
+/**
+ * Makes a change the action runs into: written but not committed when the
+ * action starts, and committed once it is waiting on it.
+ */
+async function during<T>(change: (tx: TxClient) => Promise<unknown>, action: () => Promise<T>) {
+  let running: Promise<T> | undefined
+  await db.$transaction(async (tx) => {
+    await change(tx)
+    running = action()
+    await vi.waitFor(async () => {
+      const waiting = await db.$queryRaw<unknown[]>`
+        SELECT 1 FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event_type = 'Lock'`
+      expect(waiting).toHaveLength(1)
+    }, 3000)
+  })
+  return running as Promise<T>
+}
+
 beforeAll(async () => {
   ;({ db } = await import('@/lib/db'))
   imports = await import('@/features/import/Actions/importActions')
@@ -152,6 +172,64 @@ describe('deleting a vehicle', () => {
     expect(await jobs()).toBe(0)
     expect(await stock()).toBe(7 + 5 * 3)
   })
+
+  it('is refused when its invoice goes out at that moment', async () => {
+    const vehicleId = await makeVehicle()
+    const jobId = await makeJob(vehicleId, { invoiceNumber: '1004' })
+
+    const result = await during(
+      (tx) => tx.serviceRecord.update({ where: { id: jobId }, data: { issuedAt: new Date() } }),
+      () => deleteFromPage(vehicleId)
+    )
+
+    expect(result).toMatchObject({ success: false, error: expect.stringContaining('1004') })
+    expect(await jobs()).toBe(1)
+    expect(await stock()).toBe(7)
+  })
+
+  it('returns a part added to its job at that moment', async () => {
+    const vehicleId = await makeVehicle()
+    const jobId = await makeJob(vehicleId, { partItems: undefined })
+
+    await during(
+      async (tx) => {
+        await tx.servicePart.create({
+          data: {
+            name: 'Brake pads',
+            quantity: 2,
+            unitPrice: 10,
+            total: 20,
+            inventoryPartId: partId,
+            serviceRecordId: jobId,
+          },
+        })
+        await tx.inventoryPart.update({
+          where: { id: partId },
+          data: { quantity: { decrement: 2 } },
+        })
+      },
+      () => deleteFromList(vehicleId)
+    )
+
+    expect(await jobs()).toBe(0)
+    expect(await stock()).toBe(7)
+  })
+
+  it('leaves a job moved to another vehicle at that moment, and its parts used', async () => {
+    const vehicleId = await makeVehicle()
+    const other = await makeVehicle()
+    const jobId = await makeJob(vehicleId)
+
+    await during(
+      (tx) => tx.serviceRecord.update({ where: { id: jobId }, data: { vehicleId: other } }),
+      () => deleteFromPage(vehicleId)
+    )
+
+    expect(await db.serviceRecord.findUnique({ where: { id: jobId } })).toMatchObject({
+      vehicleId: other,
+    })
+    expect(await stock()).toBe(7)
+  })
 })
 
 describe('undoing an import', () => {
@@ -184,6 +262,34 @@ describe('undoing an import', () => {
 
     expect(result.error).toMatch(/undoRefused: 1003/)
     expect(await db.customer.count({ where: { id: customer.id } })).toBe(1)
+  })
+
+  it('is refused when an imported customer has an invoice on a vehicle of their own', async () => {
+    const customer = await db.customer.create({
+      data: { name: 'Sample Customer', importBatchId: batchId, ...session },
+    })
+    const vehicleId = await makeVehicle({ customerId: customer.id })
+    await makeJob(vehicleId, { invoiceNumber: '1005', sentAt: new Date() })
+
+    const result = await imports.undoImportBatch(batchId)
+
+    expect(result.error).toMatch(/undoRefused: 1005/)
+    expect(await db.vehicle.findUnique({ where: { id: vehicleId } })).toMatchObject({
+      customerId: customer.id,
+    })
+  })
+
+  it('is refused when an invoice is paid at that moment', async () => {
+    const vehicleId = await makeVehicle({ importBatchId: batchId })
+    const jobId = await makeJob(vehicleId, { invoiceNumber: '1006' })
+
+    const result = await during(
+      (tx) => tx.payment.create({ data: { amount: 50, method: 'card', serviceRecordId: jobId } }),
+      () => imports.undoImportBatch(batchId)
+    )
+
+    expect(result.error).toMatch(/undoRefused: 1006/)
+    expect(await db.payment.count({ where: { serviceRecordId: jobId } })).toBe(1)
   })
 
   it('is refused for a job from another import too', async () => {
