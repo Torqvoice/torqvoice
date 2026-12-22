@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { logAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { apiError, apiOk, withApiAuth } from '@/lib/with-api-auth'
@@ -125,12 +126,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       }
 
       try {
-        const { part } = await addPart({
+        const { part, ref } = await addPart({
           organizationId: ctx.organizationId,
           userId: ctx.userId,
           input: line,
         })
         if (line.inventoryPartId) await onInventoryChanged(ctx.organizationId)
+        await logAudit(ctx, {
+          action: 'service.update',
+          entity: 'ServiceRecord',
+          entityId: job.id,
+          details: { key: 'service_update', params: { ref } },
+          metadata: { serviceRecordId: job.id, via: 'tech-parts', partId: part.id },
+        })
         return apiOk({ part }, 201)
       } catch (err) {
         if (err instanceof AddPartError) return apiError(404, 'not_found', err.message)

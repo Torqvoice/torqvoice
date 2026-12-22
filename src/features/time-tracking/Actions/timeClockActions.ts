@@ -71,6 +71,7 @@ export async function startMyClock(input: { serviceRecordId: string }) {
         technicianId: technicianIds[0],
         technicianIds,
         serviceRecordId,
+        userId: ctx.userId,
         source: 'web',
       })
       return {

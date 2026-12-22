@@ -27,6 +27,7 @@ export async function POST(request: Request) {
           technicianId: ctx.technicianIds[0],
           technicianIds: ctx.technicianIds,
           serviceRecordId,
+          userId: ctx.userId,
           source: 'app',
         })
 

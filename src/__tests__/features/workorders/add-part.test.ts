@@ -32,6 +32,9 @@ vi.mock('@/lib/db', () => {
   return { db }
 })
 
+vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }))
+
+import { logAudit } from '@/lib/audit'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { addPartToServiceRecord } from '@/features/vehicles/Actions/addPartToServiceRecord'
@@ -100,6 +103,41 @@ describe('addPartToServiceRecord — totals recalculation', () => {
           taxAmount: 50,
           totalAmount: 250,
         }),
+      })
+    )
+  })
+
+  it('writes the change down, which is what tells the bookkeeping about it', async () => {
+    setupAuth()
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+      id: RECORD_ID,
+      vehicleId: VEHICLE_ID,
+      invoiceNumber: 'WO-1',
+      subtotal: 0,
+      taxRate: 0,
+      taxInclusive: false,
+      discountType: null,
+      discountValue: 0,
+    } as any)
+    vi.mocked(db.servicePart.create).mockResolvedValue({ id: 'part-1' } as any)
+    vi.mocked(db.servicePart.aggregate).mockResolvedValue({ _sum: { total: 100 } } as any)
+    vi.mocked(db.serviceLabor.aggregate).mockResolvedValue({ _sum: { total: 0 } } as any)
+
+    await addPartToServiceRecord({
+      serviceRecordId: RECORD_ID,
+      name: 'New Part',
+      quantity: 1,
+      unitPrice: 100,
+      total: 100,
+      unitCost: 50,
+    })
+
+    expect(logAudit).toHaveBeenCalledWith(
+      { userId: USER_ID, organizationId: ORG },
+      expect.objectContaining({
+        action: 'service.update',
+        entityId: RECORD_ID,
+        details: { key: 'service_update', params: { ref: 'WO-1' } },
       })
     )
   })

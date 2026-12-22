@@ -1,5 +1,6 @@
 import { discountAmountFor } from '@/lib/tax'
 import { z } from 'zod'
+import { logAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { documentTotals } from '@/features/settings/Lib/workshopTax'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -53,6 +54,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         select: {
           id: true,
           title: true,
+          invoiceNumber: true,
           taxRate: true,
           taxInclusive: true,
           taxComponents: true,
@@ -126,6 +128,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         organizationId: ctx.organizationId,
         serviceRecordId: job.id,
         laborId: line.id,
+      })
+
+      await logAudit(ctx, {
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: job.id,
+        details: { key: 'service_update', params: { ref: job.invoiceNumber || job.id } },
+        metadata: { serviceRecordId: job.id, via: 'tech-labor', laborId: line.id },
       })
 
       return apiOk({ labor: line }, 201)

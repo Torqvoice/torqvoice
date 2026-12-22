@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
+import { logAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { FAULT_STATUSES, faultLine, normalizeFaultCode } from '@/features/fault-codes/Lib/codes'
+import { findingWebhookFields } from '@/features/fault-codes/Lib/findings'
 import { lookupMeanings, vehicleForCodes } from '@/features/fault-codes/Lib/service.server'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { apiError, apiOk, withApiAuth } from '@/lib/with-api-auth'
@@ -118,6 +120,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             : {}),
         },
         select: FINDING_SELECT,
+      })
+
+      // The same row, and the same finding.create webhook, as one added at the desk.
+      await logAudit(ctx, {
+        action: 'finding.create',
+        entity: 'VehicleFinding',
+        entityId: finding.id,
+        details: {
+          key: 'finding_create',
+          params: { description: finding.description, vehicleId: job.vehicleId },
+        },
+        metadata: {
+          findingId: finding.id,
+          vehicleId: job.vehicleId,
+          via: 'tech-findings',
+          ...findingWebhookFields(finding),
+        },
       })
 
       return apiOk({ finding }, 201)
