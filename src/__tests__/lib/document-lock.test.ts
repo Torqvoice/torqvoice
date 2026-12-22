@@ -116,6 +116,38 @@ describe('invoicePaymentStatus', () => {
     ).toBe('paid')
   })
 
+  it('is paid when instalments add up to the total', () => {
+    // 90.09 + 210.20 is 300.28999999999996 in binary, a hair under 300.29.
+    expect(
+      invoicePaymentStatus({
+        manuallyPaid: false,
+        totalAmount: 300.29,
+        cost: 0,
+        payments: [{ amount: 90.09 }, { amount: 210.2 }],
+      })
+    ).toBe('paid')
+    // A cent short is still a debt.
+    expect(
+      invoicePaymentStatus({
+        manuallyPaid: false,
+        totalAmount: 300.29,
+        cost: 0,
+        payments: [{ amount: 90.09 }, { amount: 210.19 }],
+      })
+    ).toBe('partial')
+  })
+
+  it('is unpaid when what came in was handed back', () => {
+    expect(
+      invoicePaymentStatus({
+        manuallyPaid: false,
+        totalAmount: 300.29,
+        cost: 0,
+        payments: [{ amount: 0.1 }, { amount: 0.2 }, { amount: -0.3 }],
+      })
+    ).toBe('unpaid')
+  })
+
   it('treats an overpayment as paid', () => {
     expect(
       invoicePaymentStatus({

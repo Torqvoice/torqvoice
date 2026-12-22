@@ -5,6 +5,8 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { Prisma } from '@/generated/prisma/client'
 import { effectiveDateSql } from '@/lib/date-sort'
+import { balanceAfterPayments } from '@/lib/money'
+import { billingStatusFilterSql, paymentsSumSql } from '@/features/billing/Lib/billingList.server'
 import { getBillingSummary } from '@/features/billing/Lib/billingSummary.server'
 
 export async function getBillingHistory(params: {
@@ -40,16 +42,7 @@ export async function getBillingHistory(params: {
           )`
           : Prisma.empty
 
-        let statusCondition: Prisma.Sql
-        if (params.status === 'paid') {
-          statusCondition = Prisma.sql`AND job_status <> 'cancelled' AND (manually_paid = true OR (paid_amount >= effective_total AND effective_total > 0))`
-        } else if (params.status === 'partial') {
-          statusCondition = Prisma.sql`AND job_status <> 'cancelled' AND manually_paid = false AND paid_amount > 0 AND paid_amount < effective_total`
-        } else if (params.status === 'unpaid') {
-          statusCondition = Prisma.sql`AND job_status <> 'cancelled' AND manually_paid = false AND paid_amount = 0`
-        } else {
-          statusCondition = Prisma.empty
-        }
+        const statusCondition = billingStatusFilterSql(params.status)
 
         // Finished work only, for a workshop that bills a job once it is done.
         const completedCondition = params.completedOnly
@@ -71,7 +64,7 @@ export async function getBillingHistory(params: {
             CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
             CASE WHEN sr."manuallyPaid" = true
               THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-              ELSE COALESCE((SELECT SUM(p.amount) FROM "public"."payments" p WHERE p."serviceRecordId" = sr.id), 0)
+              ELSE ${paymentsSumSql}
             END AS paid_amount,
             sr."sentAt" AS sent_at,
             sr."viewCount" AS view_count,
@@ -144,7 +137,7 @@ export async function getBillingHistory(params: {
             CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
             CASE WHEN sr."manuallyPaid" = true
               THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-              ELSE COALESCE((SELECT SUM(p.amount) FROM "public"."payments" p WHERE p."serviceRecordId" = sr.id), 0)
+              ELSE ${paymentsSumSql}
             END AS paid_amount,
             v.id AS vehicle_id,
             v.make AS vehicle_make,
@@ -205,7 +198,8 @@ export async function getBillingHistory(params: {
             const paymentStatus =
               r.job_status === 'cancelled'
                 ? 'cancelled'
-                : manuallyPaid || (paidAmount >= effectiveTotal && effectiveTotal > 0)
+                : manuallyPaid ||
+                    (effectiveTotal > 0 && balanceAfterPayments(effectiveTotal, paidAmount) <= 0)
                   ? 'paid'
                   : paidAmount > 0
                     ? 'partial'

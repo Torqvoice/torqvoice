@@ -12,6 +12,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { refuseClosedShareLink } from '@/lib/share-link-route'
 import { invoiceDisplayTotal } from '@/lib/invoice-display-total'
+import { balanceAfterPayments } from '@/lib/money'
 import { getFeatures } from '@/lib/features'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
@@ -78,7 +79,7 @@ export async function POST(
     const displayTotal = invoiceDisplayTotal(record)
     const paidFromPayments = record.payments.reduce((sum, p) => sum + p.amount, 0)
     const totalPaid = record.manuallyPaid ? displayTotal : paidFromPayments
-    const balanceDue = displayTotal - totalPaid
+    const balanceDue = balanceAfterPayments(displayTotal, totalPaid)
 
     if (balanceDue <= 0) {
       return NextResponse.json({ error: 'Invoice is already paid in full' }, { status: 400 })

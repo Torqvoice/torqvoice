@@ -1,4 +1,4 @@
-import { roundAsPrinted, roundMoney } from '@/lib/money'
+import { balanceAfterPayments } from '@/lib/money'
 
 /**
  * What may still be paid on a job, to the cent: its total as the invoice
@@ -12,5 +12,5 @@ import { roundAsPrinted, roundMoney } from '@/lib/money'
  */
 export function paymentBalanceDue(job: { totalAmount: number; cost: number }, paid: number) {
   const total = job.totalAmount > 0 ? job.totalAmount : job.cost
-  return Math.max(0, roundMoney(roundAsPrinted(total) - roundMoney(paid)))
+  return Math.max(0, balanceAfterPayments(total, paid))
 }

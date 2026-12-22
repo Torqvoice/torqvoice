@@ -735,14 +735,14 @@ Key relationships:
 - inspections."technicianId" → technicians.id
 
 IMPORTANT business rules:
-- A service record is considered PAID if "manuallyPaid" = true OR the sum of payments.amount for that service >= the effective total (use "totalAmount" if > 0, otherwise use cost).
+- A service record is considered PAID if "manuallyPaid" = true OR the sum of payments.amount for that service covers the effective total (use "totalAmount" if > 0, otherwise use cost). Amounts are floating point: ROUND(...::numeric, 2) both sides before comparing them.
 - To find UNPAID invoices, use this pattern:
   SELECT sr.*, COALESCE(p.paid, 0) AS paid_amount
   FROM service_records sr
-  LEFT JOIN (SELECT "serviceRecordId", SUM(amount) AS paid FROM payments GROUP BY "serviceRecordId") p ON p."serviceRecordId" = sr.id
+  LEFT JOIN (SELECT "serviceRecordId", ROUND(SUM(amount)::numeric, 2) AS paid FROM payments GROUP BY "serviceRecordId") p ON p."serviceRecordId" = sr.id
   WHERE sr."manuallyPaid" = false
     AND (CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END) > 0
-    AND COALESCE(p.paid, 0) < (CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END)
+    AND COALESCE(p.paid, 0) < ROUND((CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END)::numeric, 2)
 - Quote statuses: draft, sent, accepted, rejected, expired, converted
 - Service record statuses: pending, in_progress, waiting_parts, completed
 - Service record types: maintenance, repair, upgrade, inspection

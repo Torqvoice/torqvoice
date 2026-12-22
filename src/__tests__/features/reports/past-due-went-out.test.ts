@@ -2,7 +2,7 @@
  * An invoice nobody sent cannot be overdue. The Past Due Invoices report,
  * on screen and in the scheduled email, lists only invoices that went out:
  * issued, or sent, paid or marked paid before issuing existed. A draft with
- * a due date typed in stays off it.
+ * a due date typed in stays off it, and so does an invoice paid in full.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
@@ -49,6 +49,7 @@ type Row = {
   sentAt: Date | null
   manuallyPaid: boolean
   payments: { amount: number }[]
+  totalAmount?: number
 }
 
 /** Just enough of Prisma's where to run the clauses these queries use. */
@@ -100,6 +101,15 @@ const rows: Row[] = [
     sentAt: null,
     manuallyPaid: false,
     payments: [{ amount: 10 }],
+  },
+  // Paid in full by instalments that add up to 300.28999999999996 in binary.
+  {
+    id: 'paid-by-instalments',
+    issuedAt: new Date('2026-04-01'),
+    sentAt: null,
+    manuallyPaid: false,
+    totalAmount: 300.29,
+    payments: [{ amount: 90.09 }, { amount: 210.2 }],
   },
 ]
 

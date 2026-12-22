@@ -3,6 +3,7 @@ import { meterLine } from '@/features/meters/Lib/meterValue'
 import { DEFAULT_DATE_FORMAT, formatCurrency, formatDateForPdf } from '@/lib/format'
 import { documentLaborLines, isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { documentNumbers, serviceTypeName } from '@/lib/document-numbers'
+import { balanceAfterPayments } from '@/lib/money'
 import { calculateTotals, discountAmountFor } from '@/lib/tax'
 import { parseTaxComponents } from '@/lib/tax-components'
 import { taxLines } from './taxLines'
@@ -211,8 +212,8 @@ export function invoiceDocumentData(
       : null
   const dueDate = dueDateRaw ? formatDateForPdf(dueDateRaw, df, tz) : null
 
-  const balanceDue = paymentSummary ? displayTotal - paymentSummary.totalPaid : displayTotal
-  const isPaidInFull = paymentSummary ? paymentSummary.totalPaid >= displayTotal : false
+  const balanceDue = balanceAfterPayments(displayTotal, paymentSummary?.totalPaid ?? 0)
+  const isPaidInFull = paymentSummary ? balanceDue <= 0 : false
 
   const shopDisplayName = workshop?.name || data.shopName || 'Torqvoice'
   const customer = data.customer ?? data.vehicle?.customer

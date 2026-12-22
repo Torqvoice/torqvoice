@@ -287,6 +287,27 @@ describe('InvoiceView', () => {
       expect(screen.queryByRole('button', { name: /pay with stripe/i })).not.toBeInTheDocument()
     })
 
+    it('asks for nothing more once instalments add up to the total', () => {
+      // 90.09 + 210.20 is 300.28999999999996 in binary.
+      const props = {
+        ...DEFAULT_PROPS,
+        enabledProviders: ['stripe'],
+        record: {
+          ...BASE_RECORD,
+          subtotal: 300.29,
+          totalAmount: 300.29,
+          payments: [
+            { amount: 90.09, date: new Date(), method: 'card' },
+            { amount: 210.2, date: new Date(), method: 'card' },
+          ],
+        },
+      }
+      renderView(props)
+      expect(screen.queryByRole('button', { name: /pay with stripe/i })).not.toBeInTheDocument()
+      expect(screen.getAllByText('PAID IN FULL').length).toBeGreaterThanOrEqual(1)
+      expect(screen.queryByText('Amount Due')).not.toBeInTheDocument()
+    })
+
     it('shows Stripe pay button when stripe provider is enabled', () => {
       renderView({ ...DEFAULT_PROPS, enabledProviders: ['stripe'] })
       expect(screen.getByRole('button', { name: /pay with stripe/i })).toBeInTheDocument()

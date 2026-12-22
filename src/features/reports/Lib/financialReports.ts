@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal, taxedNetAmountOf } from '@/lib/tax'
 import { workshopMonthKey } from '@/lib/workshop-datetime'
 import { type DateRange, documentDateIn, documentDateOf, manualPaidIn } from './reportDates'
@@ -155,7 +156,8 @@ export async function computeRevenue(
     totalPartsRevenue += partsRevenue
     totalLaborRevenue += laborRevenue
     // Still owed on this invoice today, whenever it was paid.
-    if (!r.manuallyPaid) outstanding += Math.max(0, total - sumPayments(r.payments))
+    if (!r.manuallyPaid)
+      outstanding += Math.max(0, balanceAfterPayments(total, sumPayments(r.payments)))
 
     if (!byType[r.type]) byType[r.type] = { revenue: 0, count: 0 }
     byType[r.type].revenue += total
@@ -180,7 +182,7 @@ export async function computeRevenue(
     const coveredBefore = markedAt
       ? r.payments.filter((p) => p.date <= markedAt)
       : r.payments.filter((p) => p.amount > 0)
-    const remainder = Math.max(0, chargedTotal(r) - sumPayments(coveredBefore))
+    const remainder = Math.max(0, balanceAfterPayments(chargedTotal(r), sumPayments(coveredBefore)))
     if (remainder === 0) continue
     month(r.manuallyPaidAt ?? documentDateOf(r)).collected += remainder
     totalCollected += remainder

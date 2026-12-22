@@ -197,6 +197,26 @@ describe('ask AI context', () => {
     expect(ctx?.text).toContain('purchase price: 250000.00 NOK')
   })
 
+  it('calls a job paid once its instalments add up to the total', async () => {
+    const date = new Date('2026-05-03T10:00:00Z')
+    vehicle.findFirst.mockResolvedValue(
+      vehicleRow({
+        serviceRecords: [
+          job({
+            totalAmount: 300.29,
+            payments: [
+              { amount: 90.09, date, method: 'card' },
+              { amount: 210.2, date, method: 'card' },
+            ],
+          }),
+        ],
+      })
+    )
+    const ctx = await buildAskAiContext(ORG, { type: 'vehicle', id: 'veh_1' }, options)
+    expect(ctx?.text).toContain('300.29 NOK')
+    expect(ctx?.text).not.toContain('partly paid')
+  })
+
   it('leaves every amount out for a user who may not see money', async () => {
     vehicle.findFirst.mockResolvedValue(vehicleRow())
     const ctx = await buildAskAiContext(

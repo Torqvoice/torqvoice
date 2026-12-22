@@ -8,6 +8,7 @@ import {
 import { isFleetNumberEnabled } from '@/features/vehicles/Lib/fleetNumberSetting'
 import { db } from '@/lib/db'
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
+import { balanceAfterPayments } from '@/lib/money'
 import { zonedDayKey } from '@/lib/timezone'
 import { formatTypeKey } from '@/features/vehicles/Lib/typeKey'
 import { isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
@@ -187,7 +188,7 @@ function paymentState(job: JobRow): string {
   const paid = job.payments.reduce((sum, p) => sum + p.amount, 0)
   const total = effectiveTotal(job)
   if (total <= 0) return 'nothing to pay'
-  if (paid >= total) return 'paid'
+  if (balanceAfterPayments(total, paid) <= 0) return 'paid'
   return paid > 0 ? 'partly paid' : 'unpaid'
 }
 

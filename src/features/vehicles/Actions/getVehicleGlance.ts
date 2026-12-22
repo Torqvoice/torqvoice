@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { invoicePaymentStatus } from '@/lib/document-lock'
+import { balanceAfterPayments } from '@/lib/money'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
@@ -112,7 +113,7 @@ export async function getVehicleGlance(vehicleId: string) {
         const status = invoicePaymentStatus(job)
         if (status === 'paid') continue
         const paid = job.payments.reduce((sum, p) => sum + p.amount, 0)
-        unpaid += Math.max(0, total - paid)
+        unpaid += Math.max(0, balanceAfterPayments(total, paid))
         owed[job.id] = status
       }
 
