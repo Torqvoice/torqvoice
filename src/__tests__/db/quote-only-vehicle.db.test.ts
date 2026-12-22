@@ -391,6 +391,73 @@ describe('converting', () => {
     ).toBe(customerId)
   })
 
+  describe('from a quote with a saved vehicle', () => {
+    const saved = { ...focus }
+    for (const key of Object.keys(saved)) saved[key as 'typedVehicleVin'] = null
+    const newJob = async (quoteId: string, vehicleId: string) =>
+      (await import('@/features/quotes/Actions/quoteActions')).convertQuoteToServiceRecord(
+        quoteId,
+        vehicleId
+      )
+    const addTo = async (quoteId: string, vehicleId: string, jobId: string) =>
+      (await import('@/features/quotes/Actions/quoteActions')).addQuoteToServiceRecord(
+        quoteId,
+        vehicleId,
+        jobId
+      )
+
+    it('refuses another customer’s vehicle, for a new job and an open one', async () => {
+      const bob = await another()
+      const vehicle = await newVehicle({ customerId: bob.id })
+      const job = await openJob(vehicle.id)
+      const quote = await newQuote({ ...saved, vehicleId: vehicle.id })
+      for (const result of [
+        await newJob(quote.id, vehicle.id),
+        await addTo(quote.id, vehicle.id, job.id),
+      ]) {
+        expect(result.success).toBe(false)
+        expect(result.error).toContain('belongs to another customer')
+      }
+      expect(await jobs()).toHaveLength(1)
+      expect((await db.quote.findUniqueOrThrow({ where: { id: quote.id } })).status).toBe(
+        'accepted'
+      )
+    })
+
+    it('names the quote’s customer on the job for a vehicle with no owner', async () => {
+      const vehicle = await newVehicle()
+      const quote = await newQuote({ ...saved, vehicleId: vehicle.id })
+      expect((await newJob(quote.id, vehicle.id)).success).toBe(true)
+      expect((await jobs())[0].customerId).toBe(customerId)
+      expect((await vehicles())[0].customerId).toBeNull()
+    })
+
+    it('leaves the job to find its customer through a vehicle that is theirs', async () => {
+      const vehicle = await newVehicle({ customerId })
+      const quote = await newQuote({ ...saved, vehicleId: vehicle.id })
+      expect((await newJob(quote.id, vehicle.id)).success).toBe(true)
+      expect((await jobs())[0].customerId).toBeNull()
+    })
+
+    it('refuses an open job that is another customer’s, and names one that is nobody’s', async () => {
+      const bob = await another()
+      const vehicle = await newVehicle()
+      const theirs = await openJob(vehicle.id, { customerId: bob.id })
+      const nobodys = await openJob(vehicle.id)
+      const quote = await newQuote({ ...saved, vehicleId: vehicle.id })
+      expect((await addTo(quote.id, vehicle.id, theirs.id)).error).toBe(
+        'That work order is for another customer than the quote'
+      )
+      expect((await db.quote.findUniqueOrThrow({ where: { id: quote.id } })).status).toBe(
+        'accepted'
+      )
+      expect((await addTo(quote.id, vehicle.id, nobodys.id)).success).toBe(true)
+      expect(
+        (await db.serviceRecord.findUniqueOrThrow({ where: { id: nobodys.id } })).customerId
+      ).toBe(customerId)
+    })
+  })
+
   it('keeps the quote’s inspection only when it is of the vehicle settled on', async () => {
     const template = await db.inspectionTemplate.create({
       data: { name: 'ZZ', organizationId: org } as never,

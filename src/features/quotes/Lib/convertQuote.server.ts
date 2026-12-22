@@ -76,6 +76,53 @@ export type SettleVehicle = (
   customerId: string | null
 }>
 
+/**
+ * A job on a vehicle is its owner's: the portal lists it for them, whatever
+ * customer the job itself names. So a quote for one customer never becomes a
+ * job on another customer's vehicle.
+ */
+const VEHICLE_OF_ANOTHER =
+  'This vehicle belongs to another customer. Save the vehicle on the quote as a new one, or change the owner or the quote’s customer first.'
+const JOB_OF_ANOTHER = 'That work order is for another customer than the quote'
+
+/**
+ * The customer a job for this vehicle has to name itself: the quote's when the
+ * vehicle has no owner to find one through, null otherwise. The vehicle's
+ * owner is never changed here. Refuses a vehicle that is another customer's.
+ */
+export function customerForJob(
+  quoteCustomerId: string | null,
+  ownerId: string | null
+): string | null {
+  if (quoteCustomerId && ownerId && ownerId !== quoteCustomerId) {
+    throw new Error(VEHICLE_OF_ANOTHER)
+  }
+  return ownerId ? null : quoteCustomerId
+}
+
+/**
+ * Makes sure the open job a quote is added to is for the quote's customer: one
+ * that is nobody's is given them, another customer's is refused.
+ */
+export async function giveJobToQuoteCustomer(
+  tx: TxClient,
+  organizationId: string,
+  jobId: string,
+  quoteCustomerId: string | null
+): Promise<void> {
+  if (!quoteCustomerId) return
+  await tx.serviceRecord.updateMany({
+    where: { id: jobId, organizationId, customerId: null, vehicle: { customerId: null } },
+    data: { customerId: quoteCustomerId },
+  })
+  const job = await tx.serviceRecord.findFirst({
+    where: { id: jobId, organizationId },
+    select: { customerId: true, vehicle: { select: { customerId: true } } },
+  })
+  const jobCustomer = job?.customerId ?? job?.vehicle?.customerId ?? null
+  if (jobCustomer !== quoteCustomerId) throw new Error(JOB_OF_ANOTHER)
+}
+
 export const CONFLICT_QUOTE_SELECT = {
   discountAmount: true,
   taxRate: true,
@@ -123,11 +170,13 @@ export async function raiseJobFromQuote(
   // stock twice.
   if (quote.status === 'converted') throw new Error('Quote is already converted')
 
+  let customerId: string | null = null
   if (chosen.id !== null) {
     const vehicle = await db.vehicle.findFirst({
       where: { id: chosen.id, organizationId },
     })
     if (!vehicle) throw new Error('Vehicle not found')
+    customerId = customerForJob(quote.customerId, vehicle.customerId)
   }
 
   // The inspection the quote was raised from goes with it, so the job
@@ -190,6 +239,7 @@ export async function raiseJobFromQuote(
     })
     const settled = chosen.settle ? await chosen.settle(tx, quote) : null
     const vehicleId = settled?.vehicleId ?? chosen.id
+    const jobCustomerId = settled ? settled.customerId : customerId
     const created = await tx.serviceRecord.create({
       data: {
         organizationId,
@@ -199,7 +249,7 @@ export async function raiseJobFromQuote(
         type: 'repair',
         status: 'pending',
         vehicleId,
-        ...(settled?.customerId ? { customerId: settled.customerId } : {}),
+        ...(jobCustomerId ? { customerId: jobCustomerId } : {}),
         // Carried across so a job born from a tire hotel quote still knows
         // which set it is for, and which shelf it sits on. Losing it here
         // would put the technician back to asking.
@@ -321,6 +371,7 @@ export async function addQuoteToJob(
     where: { id: vehicleId, organizationId },
   })
   if (!vehicle) throw new Error('Vehicle not found')
+  customerForJob(quote.customerId, vehicle.customerId)
 
   // Adds part and labor lines and retotals the job, so it is an edit to
   // what the invoice says it is owed and a locked one refuses it.
@@ -433,7 +484,8 @@ export async function addQuoteToJob(
       data: { status: 'converted', convertedToId: record.id },
     })
     if (claimed.count === 0) throw new Error('Quote is already converted')
-    await settle?.(tx, quote)
+    if (settle) await settle(tx, quote)
+    else await giveJobToQuoteCustomer(tx, organizationId, record.id, quote.customerId)
 
     await copyQuotePartsToJob(tx, {
       organizationId,
