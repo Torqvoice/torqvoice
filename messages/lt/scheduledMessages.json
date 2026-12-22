@@ -69,6 +69,7 @@
     "cancel": "Atšaukti siuntimą",
     "sentNow": "Žinutė išsiųsta",
     "sendError": "Nepavyko išsiųsti žinutės",
+    "alreadySending": "Ši žinutė jau siunčiama",
     "cancelled": "Siuntimas atšauktas",
     "cancelError": "Nepavyko atšaukti žinutės",
     "deleted": "Žinutė ištrinta",

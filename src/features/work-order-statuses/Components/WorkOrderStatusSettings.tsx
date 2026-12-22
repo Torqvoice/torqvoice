@@ -83,7 +83,14 @@ const SUGGESTIONS: { key: string; stage: Stage; color: StatusColor; notify: bool
  * up in that stage's menu on every work order, and one that asks for it
  * offers to tell the customer when a job reaches it.
  */
-export function WorkOrderStatusSettings({ statuses }: { statuses: WorkOrderStatusOption[] }) {
+export function WorkOrderStatusSettings({
+  statuses,
+  defaultMessage,
+}: {
+  statuses: WorkOrderStatusOption[]
+  /** In the workshop's language: it is what the customer is sent, or what is saved. */
+  defaultMessage: string
+}) {
   const t = useTranslations('settings.workOrderStatuses')
   const tService = useTranslations('service')
   const router = useRouter()
@@ -97,10 +104,7 @@ export function WorkOrderStatusSettings({ statuses }: { statuses: WorkOrderStatu
 
   /** What is sent when the message is left empty, naming the status as it stands. */
   const suggestedMessage = (d: Draft) =>
-    String(tService.raw('customStatus.defaultMessage')).replace(
-      '{status}',
-      d.name.trim() || t('namePlaceholder')
-    )
+    defaultMessage.replace('{status}', d.name.trim() || t('namePlaceholder'))
 
   const blank = (stage: Stage): Draft => ({
     id: null,

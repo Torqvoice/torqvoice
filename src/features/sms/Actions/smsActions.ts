@@ -8,6 +8,7 @@ import { getPlatformSmsAllowance, normalizeOrgPhone } from '@/lib/sms'
 import { requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { notifyTexts } from '../Lib/notifyTexts.server'
 import { smsTemplateDefaults } from '../Lib/smsTemplateDefaults.server'
 import { demoGuard } from '@/lib/demo'
 import { deliverSms } from '../Lib/deliverSms.server'
@@ -138,7 +139,7 @@ export async function getConversation(customerId: string, cursor?: string, limit
           organizationId,
           customerId,
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit + 1,
         ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         select: {
@@ -157,7 +158,8 @@ export async function getConversation(customerId: string, cursor?: string, limit
 
       return {
         messages: items.reverse(),
-        nextCursor: hasMore ? items[items.length - 1]?.id : null,
+        // Turned round in place, so the oldest shown is now the first.
+        nextCursor: hasMore ? (items[0]?.id ?? null) : null,
         customerName: customer?.name ?? '',
         customerPhone: customer?.phone ?? null,
         // Set when the workshop texts from the platform's shared number: the
@@ -228,7 +230,7 @@ export async function getSmsTemplates() {
         SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
         SETTING_KEYS.SMS_TEMPLATE_PAYMENT_RECEIVED,
       ]
-      const [settings, org, user, defaults] = await Promise.all([
+      const [settings, org, user, defaults, notify] = await Promise.all([
         db.appSetting.findMany({
           where: { organizationId, key: { in: smsKeys } },
         }),
@@ -241,6 +243,7 @@ export async function getSmsTemplates() {
           select: { name: true },
         }),
         smsTemplateDefaults(organizationId),
+        notifyTexts(organizationId),
       ])
 
       const templates: Record<string, string> = {}
@@ -250,6 +253,7 @@ export async function getSmsTemplates() {
       }
       return {
         templates,
+        notify,
         companyName: org?.name || '',
         currentUser: user?.name || '',
       }

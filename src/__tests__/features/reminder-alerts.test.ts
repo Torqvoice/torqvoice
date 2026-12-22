@@ -28,6 +28,7 @@ vi.mock('@/lib/db', () => ({
       create: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
+      updateManyAndReturn: vi.fn(),
     },
     organizationMember: { findMany: vi.fn() },
     organization: { findUnique: vi.fn() },
@@ -67,6 +68,10 @@ const dueReminder = (overrides: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(db.reminder.updateMany).mockResolvedValue({ count: 1 } as never)
+  // Every reminder asked for is still free to claim.
+  vi.mocked(db.reminder.updateManyAndReturn).mockImplementation((async (args: {
+    where: { id: { in: string[] } }
+  }) => args.where.id.in.map((id) => ({ id }))) as never)
 })
 
 afterEach(() => {
@@ -98,6 +103,7 @@ describe('processDueReminders', () => {
     expect(count).toBe(0)
     expect(vi.mocked(notify)).not.toHaveBeenCalled()
     expect(vi.mocked(db.reminder.updateMany)).not.toHaveBeenCalled()
+    expect(vi.mocked(db.reminder.updateManyAndReturn)).not.toHaveBeenCalled()
   })
 
   it('only picks up uncompleted, unnotified reminders with a channel enabled', async () => {
@@ -130,9 +136,9 @@ describe('processDueReminders', () => {
       })
     )
     expect(vi.mocked(sendOrgMail)).not.toHaveBeenCalled()
-    expect(vi.mocked(db.reminder.updateMany)).toHaveBeenCalledWith(
+    expect(vi.mocked(db.reminder.updateManyAndReturn)).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: { in: ['rem-1'] } },
+        where: expect.objectContaining({ id: { in: ['rem-1'] } }),
         data: { notifiedAt: expect.any(Date) },
       })
     )
@@ -167,7 +173,86 @@ describe('processDueReminders', () => {
 
     await processDueReminders(new Date('2026-08-13T12:00:00Z'))
 
-    expect(vi.mocked(db.reminder.updateMany)).toHaveBeenCalled()
+    expect(vi.mocked(db.reminder.updateManyAndReturn)).toHaveBeenCalled()
+  })
+})
+
+describe('a run that takes longer than the time to the next one', () => {
+  type Row = ReturnType<typeof dueReminder> & { isCompleted: boolean; notifiedAt: Date | null }
+  let rows: Row[]
+
+  /** The reminder table, as far as the queries here ask about it. */
+  function useTable(...reminders: Partial<Row>[]) {
+    rows = reminders.map((r) => ({
+      ...dueReminder({ notifyEmail: true }),
+      isCompleted: false,
+      notifiedAt: null,
+      ...r,
+    }))
+    const free = (r: Row) => !r.isCompleted && !r.notifiedAt
+    vi.mocked(db.reminder.findMany).mockImplementation((async () =>
+      rows.filter(free).map((r) => ({ ...r }))) as never)
+    const stamp = (args: {
+      where: { id: { in: string[] }; notifiedAt?: null }
+      data: { notifiedAt: Date }
+    }) => {
+      const hit = rows.filter(
+        (r) => args.where.id.in.includes(r.id) && (args.where.notifiedAt !== null || free(r))
+      )
+      for (const r of hit) r.notifiedAt = args.data.notifiedAt
+      return hit
+    }
+    vi.mocked(db.reminder.updateMany).mockImplementation((async (args: never) => ({
+      count: stamp(args).length,
+    })) as never)
+    vi.mocked(db.reminder.updateManyAndReturn).mockImplementation((async (args: never) =>
+      stamp(args).map((r) => ({ id: r.id }))) as never)
+    vi.mocked(db.organizationMember.findMany).mockResolvedValue([
+      { user: { email: 'owner@shop.no', name: 'Owner' } },
+    ] as never)
+  }
+
+  /** The mail server takes the first mail and does not answer until told to. */
+  function holdFirstMail() {
+    let release: (() => void) | undefined
+    const reached = new Promise<void>((onReached) => {
+      vi.mocked(sendOrgMail).mockImplementationOnce((() => {
+        onReached()
+        return new Promise<void>((done) => {
+          release = done
+        })
+      }) as never)
+    })
+    return { reached, release: () => release?.() }
+  }
+
+  it('tells about a reminder once when the next run starts before the mail is out', async () => {
+    useTable({ id: 'rem-1' })
+    const mail = holdFirstMail()
+
+    const first = processDueReminders(new Date('2026-08-13T12:00:00Z'))
+    await mail.reached
+    const second = await processDueReminders(new Date('2026-08-13T12:10:00Z'))
+    mail.release()
+
+    expect(second).toBe(0)
+    expect(await first).toBe(1)
+    expect(vi.mocked(notify)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(sendOrgMail)).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves out a reminder completed while another workshop was being mailed', async () => {
+    useTable({ id: 'rem-1' }, { id: 'rem-2', organizationId: 'org-b' })
+    const mail = holdFirstMail()
+
+    const run = processDueReminders(new Date('2026-08-13T12:00:00Z'))
+    await mail.reached
+    rows[1].isCompleted = true
+    mail.release()
+
+    expect(await run).toBe(1)
+    expect(vi.mocked(notify)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(sendOrgMail)).toHaveBeenCalledTimes(1)
   })
 })
 

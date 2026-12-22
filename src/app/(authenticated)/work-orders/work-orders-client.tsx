@@ -230,7 +230,7 @@ export function WorkOrdersClient({
   } | null>(null)
   const [notifyVehicle, setNotifyVehicle] = useState<WorkOrder['vehicle']>(null)
   const [notifyMessage, setNotifyMessage] = useState('')
-  const [notifyStatus, setNotifyStatus] = useState('')
+  const [notifySubject, setNotifySubject] = useState('')
 
   // The same filters the page's first batch was read with, so every batch
   // after it continues that list.
@@ -338,7 +338,12 @@ export function WorkOrdersClient({
       setNotifyCustomer(notifyTarget)
       setNotifyVehicle(workOrder.vehicle)
       setNotifyMessage(message)
-      setNotifyStatus(newStatus)
+      // The customer reads the subject too: the workshop's language, and the
+      // status by name rather than as stored.
+      setNotifySubject(
+        tplData?.notify.statusChangeSubjects[newStatus] ??
+          t('emailSubject', { status: serviceLabel.status(newStatus) })
+      )
       setShowNotifyDialog(true)
     }
   }
@@ -870,7 +875,7 @@ export function WorkOrdersClient({
           customer={notifyCustomer}
           vehicle={notifyVehicle}
           defaultMessage={notifyMessage}
-          emailSubject={t('emailSubject', { status: notifyStatus })}
+          emailSubject={notifySubject}
           smsEnabled={smsEnabled}
           emailEnabled={emailEnabled}
           relatedEntityType="work-order"

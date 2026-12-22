@@ -69,6 +69,7 @@
     "cancel": "Atcelt sūtīšanu",
     "sentNow": "Ziņojums nosūtīts",
     "sendError": "Ziņojumu nevarēja nosūtīt",
+    "alreadySending": "Šis ziņojums jau tiek sūtīts",
     "cancelled": "Sūtīšana atcelta",
     "cancelError": "Ziņojumu nevarēja atcelt",
     "deleted": "Ziņojums dzēsts",

@@ -339,6 +339,8 @@ export interface SendWhatsappOptions {
   customerId?: string
   relatedEntityType?: string
   relatedEntityId?: string
+  /** For the template's vehicle, when what it relates to does not name one. */
+  vehicleId?: string
   /**
    * Overrides the workshop's default template when the window has closed.
    * Ignored while the conversation is still open.
@@ -479,6 +481,7 @@ async function templateFor(
     mediaToken: mediaTokenFor(config.organizationId, options.mediaUrl),
     relatedEntityType: options.relatedEntityType,
     relatedEntityId: options.relatedEntityId,
+    vehicleId: options.vehicleId,
   })
 
   return {

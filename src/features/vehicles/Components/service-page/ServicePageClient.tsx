@@ -402,6 +402,7 @@ export function ServicePageClient({
   const [showWorkOrderPreview, setShowWorkOrderPreview] = useState(false)
   const [showNotifyDialog, setShowNotifyDialog] = useState(false)
   const [notifyMessage, setNotifyMessage] = useState('')
+  const [notifySubject, setNotifySubject] = useState('')
 
   const handleNotifyCustomer = useCallback(async () => {
     if (!customer) return
@@ -418,8 +419,9 @@ export function ServicePageClient({
       current_user: tplData?.currentUser || '',
     })
     setNotifyMessage(message)
+    setNotifySubject(tplData?.notify.statusSubject ?? t('invoice.statusEmailSubject'))
     setShowNotifyDialog(true)
-  }, [formState.status, customer, record.vehicle, record.title]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [formState.status, customer, record.vehicle, record.title, t]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // One of the workshop's own statuses asked for the customer to be told. The
   // message is the status's own, or a plain one naming it; either way it opens
@@ -434,7 +436,9 @@ export function ServicePageClient({
         // Read raw: the text carries {tokens} of its own, which are filled in
         // below and are not message arguments.
         option.messageTemplate?.trim() ||
-          String(t.raw('customStatus.defaultMessage')).replace('{status}', option.name),
+          (
+            tplData?.notify.customStatusMessage ?? String(t.raw('customStatus.defaultMessage'))
+          ).replace('{status}', option.name),
         {
           customer_name: customer.name,
           vehicle,
@@ -443,6 +447,7 @@ export function ServicePageClient({
         }
       )
       setNotifyMessage(message)
+      setNotifySubject(tplData?.notify.statusSubject ?? t('invoice.statusEmailSubject'))
       setShowNotifyDialog(true)
     },
     [customer, record.vehicle, record.title, t]
@@ -1139,7 +1144,7 @@ export function ServicePageClient({
                   customer={customer}
                   vehicle={record.vehicle}
                   defaultMessage={actions.paymentNotifyMessage}
-                  emailSubject={t('invoice.emailSubject')}
+                  emailSubject={actions.paymentNotifySubject || t('invoice.emailSubject')}
                   smsEnabled={smsEnabled}
                   emailEnabled={emailEnabled}
                   relatedEntityType="service-record"
@@ -1151,7 +1156,7 @@ export function ServicePageClient({
                   customer={customer}
                   vehicle={record.vehicle}
                   defaultMessage={notifyMessage}
-                  emailSubject={t('invoice.statusEmailSubject')}
+                  emailSubject={notifySubject}
                   smsEnabled={smsEnabled}
                   emailEnabled={emailEnabled}
                   relatedEntityType="service-record"

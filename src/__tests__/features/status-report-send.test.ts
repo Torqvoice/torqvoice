@@ -32,6 +32,7 @@ vi.mock('@/lib/with-auth', () => ({
 vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: string) => key,
 }))
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'en' }))
 
 const sendNotificationEmail = vi.fn()
 const sendSmsToCustomer = vi.fn()

@@ -95,6 +95,8 @@ interface ServiceRequestItem {
    * shown whole.
    */
   words?: RequestTextParts
+  /** How a text about this request opens, in the workshop's language. */
+  smsText?: string
   preferredDate: Date | null
   /** "morning" or "afternoon", when the customer said which suits. */
   preferredTime?: string | null
@@ -1335,7 +1337,9 @@ export function ServiceRequestCard({
           customerName={customerName}
           customerPhone={customerPhone!}
           entityLabel={t('smsLabel')}
-          defaultMessage={t('smsDefault', { name: customerName, vehicle: vehicleDisplay })}
+          defaultMessage={
+            request.smsText ?? t('smsDefault', { name: customerName, vehicle: vehicleDisplay })
+          }
           relatedEntityType="service_request"
           relatedEntityId={request.id}
         />

@@ -61,5 +61,9 @@
     "label": "Telegram'ı Etkinleştir",
     "hint": "Telegram'ı kenar çubuğunda ve müşteri sayfalarında göster.",
     "disabledInfo": "Telegram şu anda devre dışı. Telegram üzerinden mesaj gönderip almaya başlamak için etkinleştirin."
+  },
+  "bot": {
+    "howToConnect": "Bu sohbeti hesabınıza bağlamak için Telegram bağlantısını açın veya faturanızdaki ya da müşteri portalındaki QR kodunu tarayın.",
+    "linked": "Merhaba {name}! Telegram hesabınız artık müşteri kaydınıza bağlandı. Mesajları buradan alacaksınız."
   }
 }

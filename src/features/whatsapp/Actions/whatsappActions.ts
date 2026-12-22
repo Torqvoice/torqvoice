@@ -231,9 +231,10 @@ export async function searchWhatsappRecipients(search?: string, limit = 30) {
 export async function getWhatsappConversation(customerId: string, limit = 100) {
   return withAuth(
     async ({ organizationId }) => {
-      return db.whatsappMessage.findMany({
+      // The newest messages, turned round to read top to bottom.
+      const messages = await db.whatsappMessage.findMany({
         where: { organizationId, customerId },
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit,
         select: {
           id: true,
@@ -248,6 +249,7 @@ export async function getWhatsappConversation(customerId: string, limit = 100) {
           createdAt: true,
         },
       })
+      return messages.reverse()
     },
     {
       requiredPermissions: [
@@ -268,13 +270,14 @@ export async function getWhatsappConversation(customerId: string, limit = 100) {
 export async function getWhatsappConversationByPhone(phone: string, limit = 100) {
   return withAuth(
     async ({ organizationId }) => {
-      return db.whatsappMessage.findMany({
+      // The newest messages, turned round to read top to bottom.
+      const messages = await db.whatsappMessage.findMany({
         where: {
           organizationId,
           customerId: null,
           OR: [{ fromNumber: phone }, { toNumber: phone }],
         },
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit,
         select: {
           id: true,
@@ -289,6 +292,7 @@ export async function getWhatsappConversationByPhone(phone: string, limit = 100)
           createdAt: true,
         },
       })
+      return messages.reverse()
     },
     {
       requiredPermissions: [

@@ -4,14 +4,19 @@ import { smsRefusalForPerson } from '@/features/sms/Lib/smsRefusalText.server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { recipientFitsChannel } from '../Lib/recipient'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuard } from '@/lib/demo'
 import { MESSAGE_CHANNELS } from '@/features/scheduled-messages/Schema/scheduledMessageSchema'
+import {
+  SEND_INTERRUPTED,
+  sendClaimed,
+} from '@/features/scheduled-messages/Lib/claimScheduledMessage'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
 import { getAvailableChannels } from '@/features/scheduled-messages/Lib/availableChannels'
-import { TIRE_MESSAGE_REASONS } from '../Lib/messageTemplates'
+import { TIRE_MESSAGE_REASONS, type TireMessageReason } from '../Lib/messageTemplates'
 import { requireTireHotel } from '../Lib/tireHotelSettings'
 
 const UPDATE = [{ action: PermissionAction.UPDATE, subject: PermissionSubject.TIRE_HOTEL }]
@@ -34,6 +39,29 @@ const messageSchema = z
 
 /// The channels this composer offers, in the order the picker shows them.
 const CUSTOMER_CHANNELS = ['email', 'sms', 'telegram'] as const
+
+/**
+ * The words the message is built from, in the workshop's language: the
+ * customer reads them, not whoever has the composer open. Read raw because
+ * the texts hold {placeholders} the composer fills in itself.
+ */
+async function messageWords(organizationId: string, season: string) {
+  const locale = await resolveDocumentLocale(organizationId)
+  const messages = (await import(`../../../../messages/${locale}/tireHotel.json`)).default as {
+    messaging: {
+      subjects: Record<TireMessageReason, string>
+      bodies: Record<TireMessageReason, string>
+    }
+    seasons: Record<string, string>
+    positions: Record<string, string>
+  }
+  return {
+    subjects: messages.messaging.subjects,
+    bodies: messages.messaging.bodies,
+    season: messages.seasons[season] ?? season,
+    positions: messages.positions,
+  }
+}
 
 /**
  * What the composer needs to open: who the customer is, how they can be
@@ -64,9 +92,10 @@ export async function getMessageContext(tireSetId: string) {
       })
       if (!set) throw new Error('Tire set not found')
 
-      const [available, org] = await Promise.all([
+      const [available, org, words] = await Promise.all([
         getAvailableChannels(organizationId),
         db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
+        messageWords(organizationId, set.season),
       ])
 
       const customer = set.customer
@@ -95,6 +124,7 @@ export async function getMessageContext(tireSetId: string) {
         size: set.size,
         shelf: set.location?.code ?? null,
         shopName: org?.name ?? '',
+        words,
         customer: customer
           ? {
               id: customer.id,
@@ -170,6 +200,11 @@ export async function messageCustomerAboutTireSet(input: unknown) {
           recipient: override || null,
           customerId: set.customerId,
           vehicleId: set.vehicleId,
+          // Claimed from the start (see claimScheduledMessage), not queued: it is
+          // due now, so the scheduler would send it a second time.
+          status: 'failed',
+          errorMessage: SEND_INTERRUPTED,
+          lastRunAt: new Date(),
           sendAt: new Date(),
           frequency: 'once',
           organizationId,
@@ -179,7 +214,7 @@ export async function messageCustomerAboutTireSet(input: unknown) {
 
       const now = new Date()
       try {
-        await dispatchScheduledMessage(record)
+        await sendClaimed(record.id, () => dispatchScheduledMessage(record))
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error'
         // The row stays as the record of an attempt: a failed send the

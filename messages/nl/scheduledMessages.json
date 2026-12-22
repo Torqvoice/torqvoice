@@ -69,6 +69,7 @@
     "cancel": "Verzenden annuleren",
     "sentNow": "Bericht verzonden",
     "sendError": "Kan het bericht niet versturen",
+    "alreadySending": "Dit bericht wordt al verzonden",
     "cancelled": "Verzenden geannuleerd",
     "cancelError": "Kan het bericht niet annuleren",
     "deleted": "Bericht verwijderd",

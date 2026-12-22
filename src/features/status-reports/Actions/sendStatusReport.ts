@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getTranslations } from 'next-intl/server'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { sendStatusReportSchema } from '../Schema/statusReportSchema'
 import { sendSmsToCustomer } from '@/features/sms/Actions/smsActions'
 import { sendNotificationEmail } from '@/features/email/Actions/emailActions'
@@ -54,7 +55,10 @@ export async function sendStatusReport(input: unknown) {
         ? `${vehicleNameOf(vehicle)}`
         : (report.serviceRecord?.title ?? report.inspection?.template.name ?? '')
 
-      const t = await getTranslations('statusReport.notify')
+      // The customer reads this, so it is in the workshop's language, not in
+      // the one the person sending it reads the app in.
+      const locale = await resolveDocumentLocale(organizationId)
+      const t = await getTranslations({ locale, namespace: 'statusReport.notify' })
       const messageBody = data.customMessage
         ? `${data.customMessage}\n\n${t('viewReport', { url: publicUrl })}`
         : t('defaultMessage', { name: customer.name, vehicle: vehicleName, url: publicUrl })

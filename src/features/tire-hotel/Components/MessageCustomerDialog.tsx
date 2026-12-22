@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -24,18 +24,6 @@ import { SMS_SOFT_LIMIT, interpolate, type TireMessageReason } from '../Lib/mess
 
 type Context = NonNullable<Awaited<ReturnType<typeof getMessageContext>>['data']>
 
-/**
- * A message template as written, before any substitution.
- *
- * Falls back to an empty string rather than the key: a missing template
- * should leave the composer blank for the tech to write in, not paste
- * "messaging.bodies.low_tread" into a customer's inbox.
- */
-function rawMessage(t: ReturnType<typeof useTranslations>, key: string): string {
-  const value = t.raw(key)
-  return typeof value === 'string' ? value : ''
-}
-
 const CHANNEL_ICONS = {
   email: Mail,
   sms: MessageSquare,
@@ -56,6 +44,7 @@ export function MessageCustomerDialog({
   tireSetId,
   reason,
   variables,
+  positions,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -63,6 +52,8 @@ export function MessageCustomerDialog({
   reason: TireMessageReason
   /** Merge values resolved by the caller, which already has the readings. */
   variables: Record<string, string>
+  /** The wheels the message is about, as stored. Named in the workshop's language. */
+  positions: string[]
 }) {
   const t = useTranslations('tireHotel')
   const router = useRouter()
@@ -73,6 +64,22 @@ export function MessageCustomerDialog({
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [recipient, setRecipient] = useState('')
+
+  // Written once per opening. The caller's values are new objects on every
+  // render, and writing again for those would undo what somebody has typed.
+  const compose = useEffectEvent((data: Context | null) => {
+    // The words come with the context, in the workshop's language: `t` here
+    // speaks the language of whoever is holding the wheel.
+    const words = data?.words
+    const merged = {
+      ...variables,
+      season: words?.season.toLowerCase() ?? '',
+      positions: positions.map((p) => (words?.positions[p] ?? p).toLowerCase()).join(', '),
+      shop_name: data?.shopName ?? '',
+    }
+    setSubject(interpolate(words?.subjects[reason] ?? '', merged))
+    setBody(interpolate(words?.bodies[reason] ?? '', merged))
+  })
 
   useEffect(() => {
     if (!open) {
@@ -86,13 +93,7 @@ export function MessageCustomerDialog({
       if (cancelled) return
       const data = result.success && result.data ? result.data : null
       setContext(data)
-
-      // t.raw, not t: these templates carry {placeholders} that this dialog
-      // substitutes itself, and next-intl would otherwise parse them as ICU
-      // arguments and throw for every one it was not handed.
-      const merged = { ...variables, shop_name: data?.shopName ?? '' }
-      setSubject(interpolate(rawMessage(t, `messaging.subjects.${reason}`), merged))
-      setBody(interpolate(rawMessage(t, `messaging.bodies.${reason}`), merged))
+      compose(data)
 
       // Open on a channel that can actually carry the message, preferring the
       // one a customer is most likely to read quickly. A channel the shop has
@@ -109,7 +110,7 @@ export function MessageCustomerDialog({
     return () => {
       cancelled = true
     }
-  }, [open, tireSetId, reason, variables, t])
+  }, [open, tireSetId])
 
   const channels = context?.channels ?? []
   const active = channels.find((c) => c.channel === channel)

@@ -61,5 +61,9 @@
     "label": "Telegram aktivieren",
     "hint": "Telegram in der Seitenleiste und auf Kundenseiten anzeigen.",
     "disabledInfo": "Telegram ist derzeit deaktiviert. Aktivieren Sie es, um Nachrichten über Telegram zu senden und zu empfangen."
+  },
+  "bot": {
+    "howToConnect": "Um diesen Chat mit Ihrem Konto zu verbinden, öffnen Sie den Telegram-Link oder scannen Sie den QR-Code auf Ihrer Rechnung oder im Kundenportal.",
+    "linked": "Hallo {name}! Ihr Telegram ist jetzt mit Ihrem Konto verknüpft. Sie erhalten Nachrichten ab sofort hier."
   }
 }

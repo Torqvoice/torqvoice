@@ -1,6 +1,10 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import {
+  claimScheduledMessage,
+  sendClaimed,
+} from '@/features/scheduled-messages/Lib/claimScheduledMessage'
+import {
   dispatchScheduledMessage,
   nextSendAt,
 } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
@@ -33,6 +37,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
     },
     select: {
       id: true,
+      status: true,
       channel: true,
       subject: true,
       body: true,
@@ -67,8 +72,8 @@ export async function processDueMessages(now = new Date()): Promise<number> {
     if (isStale) {
       // A day late is no longer the message the workshop meant to send, so it
       // is recorded as missed rather than delivered out of context.
-      await db.scheduledMessage.update({
-        where: { id: message.id },
+      const { count } = await db.scheduledMessage.updateMany({
+        where: { id: message.id, status: 'scheduled', sendAt: message.sendAt },
         data: {
           status: following ? 'scheduled' : 'failed',
           sendAt: following ?? message.sendAt,
@@ -76,6 +81,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
           errorMessage: 'Missed its send window and was skipped',
         },
       })
+      if (count === 0) continue
       log.warn('Skipped a stale message', {
         organizationId: message.organizationId,
         messageId: message.id,
@@ -83,31 +89,24 @@ export async function processDueMessages(now = new Date()): Promise<number> {
       continue
     }
 
+    // Claimed before it goes out: a batch can take longer than the minute to
+    // the next tick, and be cancelled in the middle.
+    if (!(await claimScheduledMessage(message, following, new Date()))) continue
+
+    // The claim has moved a repeating message on already, so what follows says
+    // how it went and leaves its status alone: it may be cancelled by now.
     try {
-      await dispatchScheduledMessage(message)
-      await db.scheduledMessage.update({
+      await sendClaimed(message.id, () => dispatchScheduledMessage(message))
+      await db.scheduledMessage.updateMany({
         where: { id: message.id },
-        data: {
-          status: following ? 'scheduled' : 'sent',
-          sendAt: following ?? message.sendAt,
-          sentAt: now,
-          lastRunAt: now,
-          runCount: message.runCount + 1,
-          errorMessage: null,
-        },
+        data: { ...(following ? {} : { status: 'sent' }), sentAt: now, errorMessage: null },
       })
       sent++
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-      await db.scheduledMessage.update({
+      await db.scheduledMessage.updateMany({
         where: { id: message.id },
-        data: {
-          status: following ? 'scheduled' : 'failed',
-          sendAt: following ?? message.sendAt,
-          lastRunAt: now,
-          runCount: message.runCount + 1,
-          errorMessage,
-        },
+        data: { errorMessage },
       })
       log.error('Send failed', {
         organizationId: message.organizationId,
@@ -123,11 +122,17 @@ export async function processDueMessages(now = new Date()): Promise<number> {
 /** Minute-by-minute scan, so a message goes out on the minute it was set for. */
 export function processScheduledMessages() {
   const summary = createTickSummary('Scheduled messages sent')
+  let ticking = false
   const job = new CronJob('* * * * *', async () => {
+    // A big batch can outlast the minute; the next tick waits its turn.
+    if (ticking) return
+    ticking = true
     try {
       summary.add(await processDueMessages())
     } catch (error) {
       log.error('Scan failed', { err: error })
+    } finally {
+      ticking = false
     }
   })
   job.start()

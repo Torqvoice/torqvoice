@@ -264,12 +264,8 @@ export function TireSetClient({
     customer_name: set.customer?.name ?? '',
     vehicle: set.vehicle ? `${set.vehicle.make} ${set.vehicle.model}` : '',
     plate: set.vehicle?.licensePlate ?? '',
-    season: t(`seasons.${set.season}`).toLowerCase(),
     size: set.size ?? '',
     tread: formatTread(worstTread),
-    positions: (lowPositions.length > 0 ? lowPositions : latest)
-      .map((m) => t(`positions.${m.position}`).toLowerCase())
-      .join(', '),
     shelf: set.location?.code ?? '',
   }
 
@@ -593,6 +589,7 @@ export function TireSetClient({
         tireSetId={set.id}
         reason={reasonForCondition(grade)}
         variables={messageVariables}
+        positions={(lowPositions.length > 0 ? lowPositions : latest).map((m) => m.position)}
       />
 
       <EditTireSetDialog

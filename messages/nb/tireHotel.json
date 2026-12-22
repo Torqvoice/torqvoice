@@ -308,7 +308,7 @@
     "subjects": {
       "low_tread": "Dekkene dine ({season})",
       "damage": "Dekkene dine ({season})",
-      "stored": "{season}dekkene dine er lagret",
+      "stored": "Dekkene dine ({season}) er lagret",
       "custom": "Dekkene dine ({season})"
     },
     "bodies": {

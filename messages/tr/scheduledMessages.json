@@ -69,6 +69,7 @@
     "cancel": "Göndermeyi iptal et",
     "sentNow": "Mesaj gönderildi",
     "sendError": "Mesaj gönderilemedi",
+    "alreadySending": "Bu mesaj zaten gönderiliyor",
     "cancelled": "Gönderim iptal edildi",
     "cancelError": "Mesaj iptal edilemedi",
     "deleted": "Mesaj silindi",

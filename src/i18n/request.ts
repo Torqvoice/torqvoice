@@ -10,7 +10,7 @@ import { resolvePortalOrg } from '@/lib/portal-slug'
 import { savedUserLocale } from './user-locale'
 import { requestPathname } from '@/lib/request-path'
 
-export default getRequestConfig(async () => {
+export default getRequestConfig(async ({ locale: asked }) => {
   const headerStore = await headers()
   const acceptLanguage = headerStore.get('accept-language')
   const pathname = requestPathname(headerStore)
@@ -22,7 +22,11 @@ export default getRequestConfig(async () => {
   // Accept-Language — never the viewer's cookie (which may belong to
   // a team member testing the page).
   const customerOrgParam = extractCustomerOrgParam(pathname)
-  if (customerOrgParam) {
+  if (locales.includes(asked as Locale)) {
+    // `getTranslations({ locale })`: text for somebody other than the reader,
+    // such as a message to a customer, which is in the workshop's language.
+    locale = asked as Locale
+  } else if (customerOrgParam) {
     const org = await resolvePortalOrg(customerOrgParam)
     const orgId = org?.id ?? customerOrgParam
     locale = await resolveCustomerLocale(orgId, acceptLanguage)

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { restoringResponse } from '@/lib/backup/freeze-response'
 import { isRestoring } from '@/lib/backup/freeze'
-import { BARE_START_REPLY, getOrgTelegramWebhookSecret, sendTelegramMessage } from '@/lib/telegram'
+import { getOrgTelegramWebhookSecret, sendTelegramMessage } from '@/lib/telegram'
+import { organizationTranslator } from '@/i18n/organization-translator'
 import { notify } from '@/lib/notify'
 import { safeEqual } from '@/lib/webhook-signatures'
 
@@ -119,9 +120,15 @@ export async function POST(
   }
 }
 
+/**
+ * What the bot says to somebody who opened it by name rather than through a
+ * link that names them: there is nobody to link the chat to, so say where
+ * such a link is found.
+ */
 async function handleBareStart(organizationId: string, chatId: string) {
   try {
-    await sendTelegramMessage(organizationId, { chatId, text: BARE_START_REPLY })
+    const t = await organizationTranslator(organizationId, 'telegram')
+    await sendTelegramMessage(organizationId, { chatId, text: t('bot.howToConnect') })
   } catch (error) {
     console.error('[webhook/telegram] Could not answer a bare /start:', error)
   }
@@ -159,9 +166,10 @@ async function handleStartCommand(
 
   // Send confirmation message back
   try {
+    const t = await organizationTranslator(organizationId, 'telegram')
     await sendTelegramMessage(organizationId, {
       chatId,
-      text: `Hi ${firstName || customer.name}! Your Telegram is now linked to your account. You will receive messages here.`,
+      text: t('bot.linked', { name: firstName || customer.name }),
     })
   } catch (error) {
     console.error('[webhook/telegram] Failed to send confirmation:', error)

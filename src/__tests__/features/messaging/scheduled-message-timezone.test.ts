@@ -44,7 +44,7 @@ vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
     customer: { findFirst: vi.fn() },
-    scheduledMessage: { findMany: vi.fn(), update: vi.fn(), create: vi.fn() },
+    scheduledMessage: { findMany: vi.fn(), updateMany: vi.fn(), create: vi.fn() },
   },
 }))
 
@@ -112,14 +112,18 @@ describe('processDueMessages', () => {
       { ...base, id: 'msg-1', sendAt: new Date('2026-10-24T16:00:00Z') },
       { ...base, id: 'msg-2', sendAt: new Date('2026-10-24T16:00:00Z') },
     ] as any)
-    vi.mocked(db.scheduledMessage.update).mockResolvedValue({} as any)
+    vi.mocked(db.scheduledMessage.updateMany).mockResolvedValue({ count: 1 } as any)
 
     const sent = await processDueMessages(new Date('2026-10-24T16:00:30Z'))
 
     expect(sent).toBe(2)
-    const updates = vi.mocked(db.scheduledMessage.update).mock.calls.map((c) => c[0].data)
-    expect(updates[0].sendAt).toEqual(new Date('2026-10-25T17:00:00.000Z'))
-    expect(updates[1].sendAt).toEqual(new Date('2026-10-25T17:00:00.000Z'))
+    const moved = vi
+      .mocked(db.scheduledMessage.updateMany)
+      .mock.calls.flatMap((c) => c[0].data.sendAt ?? [])
+    expect(moved).toEqual([
+      new Date('2026-10-25T17:00:00.000Z'),
+      new Date('2026-10-25T17:00:00.000Z'),
+    ])
     expect(zoneLookups).toEqual(['org-oslo'])
   })
 
@@ -148,13 +152,13 @@ describe('processDueMessages', () => {
       },
       { ...base, id: 'msg-live', organizationId: 'org-oslo' },
     ] as any)
-    vi.mocked(db.scheduledMessage.update).mockResolvedValue({} as any)
+    vi.mocked(db.scheduledMessage.updateMany).mockResolvedValue({ count: 1 } as any)
 
     const sent = await processDueMessages(new Date('2026-10-24T16:00:30Z'))
 
     expect(sent).toBe(1)
-    const updated = vi.mocked(db.scheduledMessage.update).mock.calls.map((c) => c[0].where.id)
-    expect(updated).toEqual(['msg-live'])
+    const updated = vi.mocked(db.scheduledMessage.updateMany).mock.calls.map((c) => c[0].where?.id)
+    expect(new Set(updated)).toEqual(new Set(['msg-live']))
     expect(vi.mocked(notify)).toHaveBeenCalledTimes(1)
     expect(vi.mocked(notify).mock.calls[0][0]).toMatchObject({ organizationId: 'org-oslo' })
     expect(zoneLookups).toEqual(['org-oslo'])

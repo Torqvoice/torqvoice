@@ -16,11 +16,14 @@ const { db, sendTelegramMessage, notify } = vi.hoisted(() => ({
   db: {
     customer: { findFirst: vi.fn(), update: vi.fn() },
     telegramMessage: { create: vi.fn(), updateMany: vi.fn() },
+    appSetting: { findMany: vi.fn() },
   },
   sendTelegramMessage: vi.fn(),
   notify: vi.fn(),
 }))
 vi.mock('@/lib/db', () => ({ db }))
+// The real one: the bot's words are what is looked at here.
+vi.unmock('next-intl')
 vi.mock('@/lib/telegram', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/telegram')>()),
   getOrgTelegramWebhookSecret: async () => 'hook-secret',
@@ -34,7 +37,6 @@ vi.mock('@/lib/backup/freeze', async (importOriginal) => ({
 
 import { POST } from '@/app/api/webhooks/telegram/[organizationId]/route'
 import { isRestoring, RESTORE_IN_PROGRESS_MESSAGE } from '@/lib/backup/freeze'
-import { BARE_START_REPLY } from '@/lib/telegram'
 
 const ORG = 'org_1'
 
@@ -51,6 +53,10 @@ function update(text: string, chatId = 4242) {
   })
 }
 
+/** The language chosen under Settings → Localization. */
+const workshopSpeaks = (value: string) =>
+  db.appSetting.findMany.mockResolvedValue([{ key: 'workshop.locale', value }])
+
 const params = Promise.resolve({ organizationId: ORG })
 
 describe('the Telegram webhook', () => {
@@ -59,6 +65,7 @@ describe('the Telegram webhook', () => {
     vi.mocked(isRestoring).mockReturnValue(false)
     db.telegramMessage.create.mockResolvedValue({ id: 'msg_1' })
     db.telegramMessage.updateMany.mockResolvedValue({ count: 0 })
+    workshopSpeaks('en')
   })
 
   it('links the chat to the customer named in a deep link, and says so', async () => {
@@ -95,11 +102,24 @@ describe('the Telegram webhook', () => {
     expect(response.status).toBe(200)
     expect(sendTelegramMessage).toHaveBeenCalledWith(ORG, {
       chatId: '4242',
-      text: BARE_START_REPLY,
+      text: expect.stringMatching(/open the Telegram link or scan the QR code/),
     })
     expect(db.customer.update).not.toHaveBeenCalled()
     expect(db.telegramMessage.create).not.toHaveBeenCalled()
     expect(notify, 'nothing for the workshop to act on').not.toHaveBeenCalled()
+  })
+
+  it("answers in the workshop's language", async () => {
+    workshopSpeaks('nb')
+    db.customer.findFirst.mockResolvedValue({ id: 'cust_42', name: 'Jane Cooper' })
+    db.customer.update.mockResolvedValue({})
+
+    await POST(update('/start cust_42'), { params })
+    await POST(update('/start'), { params })
+
+    const said = sendTelegramMessage.mock.calls.map((call) => call[1].text)
+    expect(said[0]).toBe('Hei Jane! Telegram er nå koblet til kontoen din. Du får meldinger her.')
+    expect(said[1]).toMatch(/^For å koble denne chatten til kontoen din/)
   })
 
   it('does not link a chat to a customer of another workshop', async () => {
