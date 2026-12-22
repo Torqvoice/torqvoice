@@ -9,7 +9,9 @@ import { zonedDate, zonedParts } from '@/lib/timezone'
  * When a workshop's backups run, on the workshop's own clock. Pure functions:
  * no I/O, no server-local time. Calendar steps (next day, last day of the
  * month) are done on UTC calendar dates, which carry no zone; every instant
- * comes from `zonedDate` in the workshop's zone.
+ * comes from `zonedDate` in the workshop's zone. That gives one instant per
+ * wall time, so an autumn repeat runs once, and a time that does not exist
+ * (spring forward) runs at the first instant after the gap, 03:00 for 02:30.
  */
 
 export const BACKUP_SETTING_DEFAULTS: BackupSettings = {
@@ -150,36 +152,6 @@ function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
-function wallKey(date: Date, timeZone: string): number {
-  const p = zonedParts(date, timeZone)
-  return (((p.year * 100 + p.month) * 100 + p.day) * 100 + p.hour) * 100 + p.minute
-}
-
-/**
- * The instant the workshop clock reads this date and time. Once per wall
- * time, so an autumn repeat yields one instant. A time that does not exist
- * (spring forward) gives the first instant after the gap, e.g. 03:00 for 02:30.
- */
-function slotInstant(
-  year: number,
-  month: number,
-  day: number,
-  hour: number,
-  minute: number,
-  timeZone: string
-): Date {
-  const instant = zonedDate(year, month, day, hour, minute, timeZone)
-  const want = (((year * 100 + month) * 100 + day) * 100 + hour) * 100 + minute
-  if (wallKey(instant, timeZone) === want) return instant
-  // Every zone in use shifts on a 15-minute UTC boundary; scan around the guess.
-  const step = 15 * MINUTE
-  const start = Math.floor((instant.getTime() - 4 * HOUR) / step) * step
-  for (let t = start; t <= instant.getTime() + 4 * HOUR; t += step) {
-    if (wallKey(new Date(t), timeZone) >= want) return new Date(t)
-  }
-  return instant
-}
-
 function parseTime(time: string): { hour: number; minute: number } {
   const m = /^(\d{2}):(\d{2})$/.exec(time)
   if (!m) return { hour: 2, minute: 0 }
@@ -208,7 +180,7 @@ function nextSlot(settings: BackupSettings, threshold: number, timeZone: string)
       const month = (monthIndex % 12) + 1
       const day =
         settings.monthDay === 'last' ? daysInMonth(year, month) : Number(settings.monthDay) || 1
-      const slot = slotInstant(year, month, day, hour, minute, timeZone)
+      const slot = zonedDate(year, month, day, hour, minute, timeZone)
       if (slot.getTime() > threshold) return slot
     }
     throw new Error('No monthly backup slot found')
@@ -222,7 +194,7 @@ function nextSlot(settings: BackupSettings, threshold: number, timeZone: string)
     const day = calendarDay(first.year, first.month, first.day, i)
     if (settings.frequency === 'weekly' && day.weekday !== settings.weekday) continue
     for (const { hour, minute } of times) {
-      const slot = slotInstant(day.year, day.month, day.day, hour, minute, timeZone)
+      const slot = zonedDate(day.year, day.month, day.day, hour, minute, timeZone)
       if (slot.getTime() > threshold) return slot
     }
   }

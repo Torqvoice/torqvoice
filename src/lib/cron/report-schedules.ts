@@ -10,6 +10,7 @@ import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal } from '@/lib/tax'
+import { daysBetween } from '@/features/billing/Lib/billingReportModel'
 import { computeRevenue, computeTax } from '@/features/reports/Lib/financialReports'
 import { workDateIn, workDateOf } from '@/features/reports/Lib/reportDates'
 import {
@@ -34,8 +35,17 @@ const log = createLogger('cron')
 // All in the workshop's zone: the server runs in UTC and its clock says
 // nothing about which day a report window or a run time falls on.
 
-/** The next run is 08:00 on the workshop's clock, one period on from `current`. */
-function calculateNextRunDate(current: Date, frequency: string, timeZone: string): Date {
+/**
+ * The next run is 08:00 on the workshop's clock, one period on from `current`.
+ * A schedule made on the 29th to the 31st runs on the last day of a shorter
+ * month, and goes back to its own day after it: `startedOn` is when it was made.
+ */
+function calculateNextRunDate(
+  current: Date,
+  frequency: string,
+  timeZone: string,
+  startedOn?: Date
+): Date {
   let next = current
   switch (frequency) {
     case 'daily':
@@ -63,7 +73,21 @@ function calculateNextRunDate(current: Date, frequency: string, timeZone: string
       next = shiftWorkshopTime(current, { years: 1 }, timeZone)
       break
   }
+  const run = zonedParts(current, timeZone)
+  const startDay = startedOn ? zonedParts(startedOn, timeZone).day : 0
+  if (
+    !['daily', 'weekly', 'biweekly'].includes(frequency) &&
+    startDay > run.day &&
+    run.day === lastDayOfMonth(run.year, run.month)
+  ) {
+    const { year, month } = zonedParts(next, timeZone)
+    next = zonedDate(year, month, Math.min(startDay, lastDayOfMonth(year, month)), 0, 0, timeZone)
+  }
   return atZonedTime(next, '08:00', timeZone)
+}
+
+function lastDayOfMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
 /**
@@ -121,9 +145,20 @@ function formatDateRange(start: Date, end: Date, timeZone: string, dateFormat: s
 // Revenue and tax are the reports screen's own (Lib/financialReports.ts).
 // The rest replicate the logic from reportActions.ts but accept orgId directly.
 
+/**
+ * The jobs a report counts, as on screen: a cancelled one was never charged.
+ * The parts report keeps them, since the parts were taken from stock whatever
+ * became of the invoice.
+ */
+const NOT_CANCELLED = { status: { not: 'cancelled' } }
+
 async function fetchServices(orgId: string, start: Date, end: Date) {
   const records = await db.serviceRecord.findMany({
-    where: { organizationId: orgId, AND: [workDateIn({ gte: start, lt: end })] },
+    where: {
+      organizationId: orgId,
+      AND: [workDateIn({ gte: start, lt: end })],
+      ...NOT_CANCELLED,
+    },
     select: { type: true, status: true },
   })
   const byStatus: Record<string, number> = {}
@@ -149,7 +184,7 @@ async function fetchCustomers(orgId: string, start: Date, end: Date) {
       vehicles: {
         select: {
           serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })] },
+            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
             select: { totalAmount: true, cost: true },
           },
         },
@@ -181,6 +216,7 @@ async function fetchTechnicians(orgId: string, start: Date, end: Date) {
     where: {
       organizationId: orgId,
       AND: [workDateIn({ gte: start, lt: end })],
+      ...NOT_CANCELLED,
       OR: [{ technicianId: { not: null } }, { techName: { not: null } }],
     },
     select: {
@@ -289,7 +325,11 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
 
 async function fetchJobAnalytics(orgId: string, start: Date, end: Date, timeZone: string) {
   const records = await db.serviceRecord.findMany({
-    where: { organizationId: orgId, AND: [workDateIn({ gte: start, lt: end })] },
+    where: {
+      organizationId: orgId,
+      AND: [workDateIn({ gte: start, lt: end })],
+      ...NOT_CANCELLED,
+    },
     select: {
       type: true,
       totalAmount: true,
@@ -348,7 +388,7 @@ async function fetchRetention(orgId: string, start: Date, end: Date) {
       vehicles: {
         select: {
           serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })] },
+            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
             select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
             orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
           },
@@ -440,7 +480,8 @@ async function fetchPastDue(orgId: string, timeZone: string) {
   const records = await db.serviceRecord.findMany({
     where: {
       organizationId: orgId,
-      invoiceDueDate: { lt: now },
+      // Due today is not late: past due from the day after, as on screen.
+      invoiceDueDate: { lt: startOfZonedDay(now, timeZone) },
       status: { not: 'cancelled' },
       // The same rule as the report on screen: only invoices that went out.
       AND: [WENT_OUT_WHERE],
@@ -487,7 +528,7 @@ async function fetchPastDue(orgId: string, timeZone: string) {
     const amountDue = balanceAfterPayments(total, paid)
     if (amountDue <= 0) continue
     const dueDate = r.invoiceDueDate!
-    const days = Math.floor((now.getTime() - dueDate.getTime()) / 86400000)
+    const days = daysBetween(zonedDayKey(dueDate, timeZone), zonedDayKey(now, timeZone))
     invoices.push({
       id: r.id,
       invoiceNumber: r.invoiceNumber,
@@ -523,21 +564,20 @@ async function fetchPastDue(orgId: string, timeZone: string) {
 
 // --------------- process a single schedule ---------------
 
-export async function processOneSchedule(
-  schedule: {
-    id: string
-    name: string
-    frequency: string
-    dateRange: string
-    sections: string
-    recipients: string
-    organizationId: string
-    endDate: Date | null
-  },
-  knownTimeZone?: string
-) {
-  const now = new Date()
-  const timeZone = knownTimeZone ?? (await workshopTimeZone(schedule.organizationId))
+type ScheduleToRun = {
+  id: string
+  name: string
+  frequency: string
+  dateRange: string
+  sections: string
+  recipients: string
+  organizationId: string
+  endDate: Date | null
+  createdAt?: Date
+}
+
+/** Builds the report and emails it. Returns how many people it was sent to. */
+async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string): Promise<number> {
   const sections: string[] = JSON.parse(schedule.sections)
   const recipientIds: string[] = JSON.parse(schedule.recipients)
   const { start, end } = getDateRange(schedule.dateRange || 'last30d', now, timeZone)
@@ -627,9 +667,13 @@ export async function processOneSchedule(
   await pdfFontsReady()
   const pdfBuffer = await renderToBuffer(element as any)
 
-  // Resolve recipient emails
+  // Resolve recipient emails. Someone who has left the workshop since they
+  // were chosen gets no more of its figures.
   const recipients = await db.user.findMany({
-    where: { id: { in: recipientIds } },
+    where: {
+      id: { in: recipientIds },
+      organizationMembers: { some: { organizationId: schedule.organizationId } },
+    },
     select: { name: true, email: true },
   })
 
@@ -640,6 +684,7 @@ export async function processOneSchedule(
   })
 
   // Send email to each recipient
+  let sent = 0
   for (const recipient of recipients) {
     try {
       await sendOrgMail(schedule.organizationId, {
@@ -654,6 +699,7 @@ export async function processOneSchedule(
           },
         ],
       })
+      sent++
     } catch (emailErr) {
       log.error('Could not email a scheduled report', {
         organizationId: schedule.organizationId,
@@ -663,8 +709,23 @@ export async function processOneSchedule(
     }
   }
 
+  log.debug('Scheduled report emailed', {
+    organizationId: schedule.organizationId,
+    scheduleId: schedule.id,
+    recipients: recipients.length,
+    sent,
+  })
+  return sent
+}
+
+/** The scheduled run: sends the report and sets when it runs next. */
+export async function processOneSchedule(schedule: ScheduleToRun, knownTimeZone?: string) {
+  const now = new Date()
+  const timeZone = knownTimeZone ?? (await workshopTimeZone(schedule.organizationId))
+  await emailReport(schedule, now, timeZone)
+
   // Update schedule
-  const nextRunDate = calculateNextRunDate(now, schedule.frequency, timeZone)
+  const nextRunDate = calculateNextRunDate(now, schedule.frequency, timeZone, schedule.createdAt)
   const shouldDeactivate = schedule.endDate && nextRunDate > schedule.endDate
 
   await db.reportSchedule.update({
@@ -673,49 +734,74 @@ export async function processOneSchedule(
       lastRunAt: now,
       runCount: { increment: 1 },
       nextRunDate,
-      isActive: !shouldDeactivate,
+      ...(shouldDeactivate ? { isActive: false } : {}),
     },
   })
+}
 
-  log.debug('Report schedule processed', {
-    organizationId: schedule.organizationId,
-    scheduleId: schedule.id,
-    recipients: recipients.length,
+/**
+ * Send Now: the report goes out as it is, and the schedule keeps its own
+ * time, paused or not. False when it reached nobody.
+ */
+export async function sendScheduledReportNow(schedule: ScheduleToRun): Promise<boolean> {
+  const now = new Date()
+  const sent = await emailReport(schedule, now, await workshopTimeZone(schedule.organizationId))
+  if (sent === 0) return false
+  await db.reportSchedule.update({
+    where: { id: schedule.id },
+    data: { lastRunAt: now, runCount: { increment: 1 } },
   })
+  return true
 }
 
 // --------------- main cron ---------------
 
+/** Shorter than the hour between runs, so a report that failed is tried again by the next one. */
+const CLAIM_MS = 30 * 60_000
+
+/**
+ * Sends the reports whose time has come. Each is claimed by moving its next
+ * run on before it is built, so two runs that overlap never email it twice.
+ */
+export async function processDueReportSchedules(): Promise<number> {
+  let processed = 0
+  const dueSchedules = await db.reportSchedule.findMany({
+    where: { isActive: true, nextRunDate: { lte: new Date() } },
+  })
+  // One settings read per workshop, however many of its schedules are due
+  const zones = new Map<string, string>()
+
+  for (const schedule of dueSchedules) {
+    // A workshop halfway through a restore would report on half its rows; the next hourly run sends it.
+    if (isRestoring(schedule.organizationId)) continue
+    try {
+      const claimed = await db.reportSchedule.updateMany({
+        where: { id: schedule.id, isActive: true, nextRunDate: schedule.nextRunDate },
+        data: { nextRunDate: new Date(Date.now() + CLAIM_MS) },
+      })
+      if (claimed.count === 0) continue
+      let timeZone = zones.get(schedule.organizationId)
+      if (!timeZone) {
+        timeZone = await workshopTimeZone(schedule.organizationId)
+        zones.set(schedule.organizationId, timeZone)
+      }
+      await processOneSchedule(schedule, timeZone)
+      processed++
+    } catch (err) {
+      log.error('Report schedule failed', {
+        organizationId: schedule.organizationId,
+        scheduleId: schedule.id,
+        err,
+      })
+    }
+  }
+  return processed
+}
+
 export function processReportSchedules() {
   const summary = createTickSummary('Report schedules processed')
   const job = new CronJob('0 * * * *', async () => {
-    let processed = 0
-    const dueSchedules = await db.reportSchedule.findMany({
-      where: { isActive: true, nextRunDate: { lte: new Date() } },
-    })
-    // One settings read per workshop, however many of its schedules are due
-    const zones = new Map<string, string>()
-
-    for (const schedule of dueSchedules) {
-      // A workshop halfway through a restore would report on half its rows; the next hourly run sends it.
-      if (isRestoring(schedule.organizationId)) continue
-      try {
-        let timeZone = zones.get(schedule.organizationId)
-        if (!timeZone) {
-          timeZone = await workshopTimeZone(schedule.organizationId)
-          zones.set(schedule.organizationId, timeZone)
-        }
-        await processOneSchedule(schedule, timeZone)
-        processed++
-      } catch (err) {
-        log.error('Report schedule failed', {
-          organizationId: schedule.organizationId,
-          scheduleId: schedule.id,
-          err,
-        })
-      }
-    }
-    summary.add(processed)
+    summary.add(await processDueReportSchedules())
   })
 
   job.start()

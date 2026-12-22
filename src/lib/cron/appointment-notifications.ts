@@ -10,7 +10,7 @@ import { zonedDayKey } from '@/lib/timezone'
 import { serviceRecordHref } from '@/lib/service-record'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
-import { isNotificationDue } from '@/features/calendar/Lib/notificationTiming'
+import { AT_START_GRACE_MS, isNotificationDue } from '@/features/calendar/Lib/notificationTiming'
 import { MAX_NOTICE_MINUTES } from '@/features/calendar/Schema/bookingSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { DEFAULT_TIME_FORMAT } from '@/lib/format'
@@ -64,13 +64,15 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
   // Nothing further ahead than the longest notice, plus a day for "at"
   // times, can be due yet.
   const horizon = new Date(now.getTime() + (MAX_NOTICE_MINUTES + 24 * 60) * 60_000)
+  // Started, but not longer ago than one set for the start may still go out.
+  const from = new Date(now.getTime() - AT_START_GRACE_MS)
   const rows = await db.appointmentNotification.findMany({
     where: {
       ...(frozen.length ? { organizationId: { notIn: frozen } } : {}),
       OR: [
-        { appointment: { startAt: { gt: now, lte: horizon } } },
+        { appointment: { startAt: { gt: from, lte: horizon } } },
         {
-          serviceRecord: { status: 'scheduled', startDateTime: { gt: now, lte: horizon } },
+          serviceRecord: { status: 'scheduled', startDateTime: { gt: from, lte: horizon } },
         },
       ],
     },
@@ -83,7 +85,9 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
       sentForStart: true,
       updatedAt: true,
       organizationId: true,
-      user: { select: { email: true } },
+      user: {
+        select: { email: true, organizationMembers: { select: { organizationId: true } } },
+      },
       appointment: {
         select: {
           id: true,
@@ -209,7 +213,11 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
           })
           break
         case 'email': {
-          if (!row.user?.email) throw new Error('Nobody to email: whoever set it has left')
+          const inWorkshop = row.user?.organizationMembers.some(
+            (m) => m.organizationId === row.organizationId
+          )
+          if (!row.user?.email || !inWorkshop)
+            throw new Error('Nobody to email: whoever set it has left')
           const subject = shop.t('emailSubject', { title, when })
           await sendOrgMail(row.organizationId, {
             from: await getOrgFromAddress(row.organizationId),

@@ -48,7 +48,7 @@ function appointmentRow(overrides: Partial<Row> = {}): Row {
     sentForStart: null,
     updatedAt: new Date('2026-11-10T12:00:00Z'),
     organizationId: ORG,
-    user: { email: 'kari@shop.example' },
+    user: { email: 'kari@shop.example', organizationMembers: [{ organizationId: ORG }] },
     appointment: {
       id: 'appt-1',
       title: 'Brake check',
@@ -203,6 +203,26 @@ describe('a notification in the app', () => {
   })
 })
 
+describe('a notification set for the start itself', () => {
+  it('goes out once, in the minute the appointment starts', async () => {
+    const rows = [appointmentRow({ amount: 0, unit: 'minutes' })]
+    table(rows)
+    // The query decides what the run gets to see, so answer it as the database would.
+    vi.mocked(db.appointmentNotification.findMany).mockImplementation((async (args: {
+      where: { OR: { appointment?: { startAt: { gt: Date } } }[] }
+    }) => {
+      const from = args.where.OR[0].appointment?.startAt.gt as Date
+      return START > from ? rows.map((r) => ({ ...r })) : []
+    }) as never)
+
+    const minute = (n: number) => new Date(START.getTime() + n * 60_000)
+    expect(await processDueAppointmentNotifications(minute(-1))).toBe(0)
+    expect(await processDueAppointmentNotifications(minute(0))).toBe(1)
+    expect(await processDueAppointmentNotifications(minute(1))).toBe(0)
+    expect(notify).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('an email notification', () => {
   it('goes to whoever set it, with the title made safe for HTML', async () => {
     table([
@@ -226,6 +246,16 @@ describe('an email notification', () => {
     expect(mail.html).toContain('Brakes &lt;b&gt;&amp; pads&lt;/b&gt;')
     expect(mail.html).not.toContain('<b>&')
     expect(notify).not.toHaveBeenCalled()
+  })
+})
+
+describe('an email notification set by someone who has left', () => {
+  it('is not sent to them', async () => {
+    const user = { email: 'nils@shop.example', organizationMembers: [{ organizationId: 'org-2' }] }
+    table([appointmentRow({ channel: 'email', user })])
+
+    expect(await processDueAppointmentNotifications(HOUR_BEFORE)).toBe(0)
+    expect(sendOrgMail).not.toHaveBeenCalled()
   })
 })
 
@@ -290,7 +320,7 @@ describe('a booked job', () => {
     expect(where?.OR).toContainEqual({
       serviceRecord: {
         status: 'scheduled',
-        startDateTime: { gt: now, lte: expect.any(Date) },
+        startDateTime: { gt: new Date(now.getTime() - 5 * 60_000), lte: expect.any(Date) },
       },
     })
   })

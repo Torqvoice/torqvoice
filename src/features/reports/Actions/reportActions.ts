@@ -6,9 +6,10 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal, netLineTotal } from '@/lib/tax'
+import { daysBetween } from '@/features/billing/Lib/billingReportModel'
 import { computeRevenue, computeTax } from '../Lib/financialReports'
 import { workDateIn, workDateOf } from '../Lib/reportDates'
-import { zonedDate, zonedDayKey, zonedParts } from '@/lib/timezone'
+import { startOfZonedDay, zonedDate, zonedDayKey, zonedParts } from '@/lib/timezone'
 import { workshopDayRange, workshopMonthKey } from '@/lib/workshop-datetime'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
@@ -690,7 +691,8 @@ export async function getPastDueInvoicesReport() {
       const records = await db.serviceRecord.findMany({
         where: {
           organizationId,
-          invoiceDueDate: { lt: now },
+          // Due today is not late: past due from the day after, as in the portal.
+          invoiceDueDate: { lt: startOfZonedDay(now, tz) },
           status: { not: 'cancelled' },
           // A draft with a due date typed in was never sent, so it is not overdue.
           AND: [WENT_OUT_WHERE],
@@ -742,7 +744,7 @@ export async function getPastDueInvoicesReport() {
         if (amountDue <= 0) continue
 
         const dueDate = r.invoiceDueDate!
-        const daysPastDue = Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24))
+        const daysPastDue = daysBetween(zonedDayKey(dueDate, tz), zonedDayKey(now, tz))
 
         const vehicleParts = r.vehicle
           ? [r.vehicle.year, r.vehicle.make, r.vehicle.model].filter(Boolean)

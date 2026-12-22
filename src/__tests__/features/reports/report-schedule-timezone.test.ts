@@ -34,6 +34,7 @@ vi.mock('@/lib/db', () => ({
     serviceRecord: { findMany: vi.fn() },
     payment: { findMany: vi.fn() },
     organization: { findUnique: vi.fn() },
+    organizationMember: { findMany: vi.fn() },
     reportSchedule: { create: vi.fn(), update: vi.fn() },
   },
 }))
@@ -70,6 +71,7 @@ afterEach(() => {
 describe('createReportSchedule', () => {
   it('sets the next run to 08:00 in the workshop and the end date to the end of its day', async () => {
     setupAuth()
+    vi.mocked(db.organizationMember.findMany).mockResolvedValue([{ userId: 'user-1' }] as any)
     vi.mocked(db.reportSchedule.create).mockImplementation((async ({ data }: any) => ({
       id: 'sched-1',
       ...data,

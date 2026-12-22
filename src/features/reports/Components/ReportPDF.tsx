@@ -19,14 +19,19 @@ import { vehicleName } from '@/lib/vehicle-name'
 
 // --------------- fonts ---------------
 
-Font.register({
-  family: 'Roboto',
-  fonts: [
-    { src: '/fonts/Roboto-Regular.ttf', fontWeight: 400 },
-    { src: '/fonts/Roboto-Bold.ttf', fontWeight: 700 },
-  ],
-})
-Font.register({ family: 'Roboto-Bold', src: '/fonts/Roboto-Bold.ttf' })
+// Only a browser can fetch these. On the server the report is drawn with the
+// fonts read from disk (invoice-pdf/fonts.ts), which every PDF made there
+// shares: registered first, these paths would break them all.
+if (typeof window !== 'undefined') {
+  Font.register({
+    family: 'Roboto',
+    fonts: [
+      { src: '/fonts/Roboto-Regular.ttf', fontWeight: 400 },
+      { src: '/fonts/Roboto-Bold.ttf', fontWeight: 700 },
+    ],
+  })
+  Font.register({ family: 'Roboto-Bold', src: '/fonts/Roboto-Bold.ttf' })
+}
 Font.registerHyphenationCallback(keepWordsWhole)
 
 // --------------- colour helpers ---------------
