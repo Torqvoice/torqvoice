@@ -306,10 +306,10 @@
     "failed": "Mesaj gönderilemedi",
     "smsLong": "Uzun mesajlar birkaç SMS’e bölünebilir.",
     "subjects": {
-      "low_tread": "{season} lastikleriniz",
-      "damage": "{season} lastikleriniz",
-      "stored": "{season} lastikleriniz depoda",
-      "custom": "{season} lastikleriniz"
+      "low_tread": "Lastikleriniz ({season})",
+      "damage": "Lastikleriniz ({season})",
+      "stored": "Lastikleriniz ({season}) depoda",
+      "custom": "Lastikleriniz ({season})"
     },
     "bodies": {
       "low_tread": "Merhaba {customer_name}, {season} lastikleriniz {shop_name} deposunda duruyor. Kabul ederken {positions} {tread} ölçtü, sınırın altında. Bir sezon daha çıkarmazlar. Yeni takım için fiyat çıkaralım mı?",
