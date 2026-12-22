@@ -103,6 +103,21 @@ it('charges storage at the figure the desk settled on, open-ended from today', a
   expect(line?.description).toBe(`Tire storage · 225/45R17 · 4 pcs · from ${today}`)
 })
 
+it('dates storage by the workshop’s day, not UTC’s', async () => {
+  // Late evening of the 1st in UTC, already the 2nd in Auckland.
+  vi.useFakeTimers({ now: new Date('2026-03-01T22:30:00Z') })
+  vi.mocked(db.appSetting.findMany).mockResolvedValue([
+    { key: 'workshop.timezone', value: 'Pacific/Auckland' },
+  ] as never)
+  try {
+    const [line] = await checkInJobLines(ORG, SET, [], { storageAmount: 1200 })
+    expect(line?.description).toBe('Tire storage · 225/45R17 · 4 pcs · from 2026-03-02')
+  } finally {
+    vi.mocked(db.appSetting.findMany).mockResolvedValue([])
+    vi.useRealTimers()
+  }
+})
+
 it('writes the lines and retotals the job in the same transaction', async () => {
   const tx = { serviceLabor: { createMany: vi.fn() } }
   const lines = await checkInJobLines(ORG, SET, [], { storageAmount: 1200 })

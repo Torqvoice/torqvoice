@@ -1,5 +1,7 @@
 import { db, type TxClient } from '@/lib/db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { zonedDayKey } from '@/lib/timezone'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { loadTaxApplies } from '@/features/settings/Lib/loadTaxApplies'
 import { invoiceLineWords, treatmentNames } from './serverMessages'
@@ -35,10 +37,11 @@ export type TireJobLine = {
 export async function storageLine(
   organizationId: string,
   set: { size: string | null; quantity: number },
+  /** The dates are days, held at midnight UTC as a date field arrives. */
   data: { storageAmount?: number; storageFrom?: Date; storageTo?: Date }
 ): Promise<TireJobLine> {
   const amount = Math.round((data.storageAmount ?? 0) * 100) / 100
-  const words = await invoiceLineWords()
+  const words = await invoiceLineWords(organizationId)
 
   // An open-ended period is the normal case: the shop knows when the tires
   // arrived and not when they will be collected, and inventing an end date
@@ -89,7 +92,7 @@ export async function treatmentLines(
   treatments: { type: string; status: string }[],
   only?: string[]
 ): Promise<TireJobLine[]> {
-  const names = await treatmentNames()
+  const names = await treatmentNames(organizationId)
   const billable = await billablePrep(organizationId, treatments)
   const wanted = only ? new Set(only) : null
   const taxable = (await loadTaxApplies(organizationId)).labor
@@ -141,7 +144,8 @@ export async function checkInJobLines(
     lines.push(
       await storageLine(organizationId, set, {
         storageAmount: billing.storageAmount,
-        storageFrom: new Date(),
+        // Today is the workshop's day, which near midnight is not UTC's.
+        storageFrom: new Date(zonedDayKey(new Date(), await workshopTimeZone(organizationId))),
       })
     )
   }

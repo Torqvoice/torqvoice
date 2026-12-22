@@ -1,9 +1,10 @@
 /**
- * Shelves of the tire hotel, on a real PostgreSQL (`npm run
+ * Shelves and quotes of the tire hotel, on a real PostgreSQL (`npm run
  * test:db` with E2E_DATABASE_URL set).
  *
  * A shelf holds what it holds, also when two people put tires on it in the
- * same second; that rests on a lock the unit tests cannot show.
+ * same second; that rests on a lock the unit tests cannot show. And a quote
+ * raised from a stored set has to come out like any other quote.
  *
  * It makes one person and one workshop of its own and removes them again; it
  * empties nothing.
@@ -39,6 +40,7 @@ const stamp = randomUUID().slice(0, 8)
 
 let db: typeof import('@/lib/db')['db']
 let sets: typeof import('@/features/tire-hotel/Actions/tireSetActions')
+let jobs: typeof import('@/features/tire-hotel/Actions/tireJobActions')
 let warehouseId = ''
 
 async function makeShelf(code: string, capacity: number) {
@@ -68,9 +70,12 @@ const onShelf = async (locationId: string) =>
     0
   )
 
+const setting = (key: string, value: string) => ({ key, value, ...session })
+
 beforeAll(async () => {
   ;({ db } = await import('@/lib/db'))
   sets = await import('@/features/tire-hotel/Actions/tireSetActions')
+  jobs = await import('@/features/tire-hotel/Actions/tireJobActions')
   const user = await db.user.create({
     data: { name: `Tires ${stamp}`, email: `tires-${stamp}@example.com` },
   })
@@ -142,5 +147,62 @@ describe('room on a shelf', () => {
       ])
       expect(moves.map((move) => move.success)).toEqual([true, true])
     }
+  })
+})
+
+describe('a quote raised from a stored set', () => {
+  it('has no last day in a workshop whose quotes have none, and carries the shop fee', async () => {
+    await db.appSetting.createMany({
+      data: [
+        setting('workshop.quoteValidDays', '0'),
+        setting('invoice.shopFeeEnabled', 'true'),
+        setting('invoice.shopFeeMode', 'flat'),
+        setting('invoice.shopFeeAmount', '150'),
+        setting('workshop.defaultTaxRate', '25'),
+        setting('workshop.taxEnabled', 'true'),
+      ],
+    })
+    const set = await storeSet(await makeShelf('C1', 8))
+
+    const result = await jobs.createQuoteFromTireSet({
+      tireSetId: set,
+      unitPrice: 1000,
+      includeStorage: true,
+      storageAmount: 600,
+    })
+
+    expect(result).toMatchObject({ success: true, data: { tireSetId: set } })
+    const quote = await db.quote.findUniqueOrThrow({
+      where: { id: result.data?.id },
+      include: { partItems: true, laborItems: { orderBy: { sortOrder: 'asc' } } },
+    })
+    expect(quote.validUntil).toBeNull()
+    expect(quote.tireSetId).toBe(set)
+    expect(quote.partItems).toMatchObject([{ quantity: 4, unitPrice: 1000, total: 4000 }])
+    expect(quote.laborItems).toMatchObject([
+      { pricingType: 'service', total: 600 },
+      { pricingType: 'shopFee', total: 150 },
+    ])
+    expect(quote).toMatchObject({ subtotal: 4750, taxAmount: 1187.5, totalAmount: 5937.5 })
+  })
+
+  it('is written in the workshop’s language, not that of whoever raises it', async () => {
+    await db.appSetting.createMany({ data: [setting('workshop.locale', 'nb')] })
+    const set = await storeSet(await makeShelf('C2', 8))
+
+    const result = await jobs.createQuoteFromTireSet({
+      tireSetId: set,
+      includeStorage: true,
+      storageAmount: 600,
+      storageFrom: '2026-10-15',
+    })
+
+    const quote = await db.quote.findUniqueOrThrow({
+      where: { id: result.data?.id },
+      include: { laborItems: true },
+    })
+    expect(quote.title).toMatch(/vinterdekk/i)
+    // The day typed in the dialog is that day, whatever the zone.
+    expect(quote.laborItems[0].description).toBe('Dekklagring · 205/55R16 · 4 stk · fra 2026-10-15')
   })
 })

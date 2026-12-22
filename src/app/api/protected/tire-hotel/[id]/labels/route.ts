@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server'
 import React from 'react'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
-import { cookies } from 'next/headers'
-import { createTranslator } from 'next-intl'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { generateQrDataUri } from '@/lib/qr'
@@ -14,7 +12,8 @@ import {
   type LabelData,
   type LabelFormat,
 } from '@/features/tire-hotel/Lib/labels'
-import { TireLabelPDF, type LabelLabels } from '@/features/tire-hotel/Components/TireLabelPDF'
+import { labelWords } from '@/features/tire-hotel/Lib/serverMessages'
+import { TireLabelPDF } from '@/features/tire-hotel/Components/TireLabelPDF'
 
 /**
  * Printable stickers for one stored set.
@@ -63,45 +62,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       ? Math.max(1, Math.min(40, Math.round(copiesParam)))
       : defaultCopies(set.quantity)
 
-    const cookieStore = await cookies()
-    const locale = cookieStore.get('locale')?.value || 'en'
-    // The namespace mixes strings and nested objects, so it is read loosely
-    // and each value checked where it is used.
-    let messages: Record<string, unknown>
-    try {
-      messages = (await import(`../../../../../../../messages/${locale}/tireHotel.json`)).default
-    } catch {
-      messages = (await import(`../../../../../../../messages/en/tireHotel.json`)).default
-    }
-
-    const group = (key: string): Record<string, string> => {
-      const value = messages[key]
-      return value && typeof value === 'object' ? (value as Record<string, string>) : {}
-    }
-    // Through next-intl rather than a string replace, so a plural rule is a
-    // plural rule. "4 opon" is what a raw substitution prints in Polish, and
-    // it is wrong on a sticker somebody has to read.
-    // Cast because the messages are read loosely here, which leaves next-intl
-    // with no key union to check against.
-    const translate = createTranslator({
-      locale,
-      messages,
-      namespace: 'label',
-    } as Parameters<typeof createTranslator>[0]) as unknown as (
-      key: string,
-      values?: Record<string, unknown>
-    ) => string
-
-    const label = group('label')
-    const labels: LabelLabels = {
-      reference: label.reference ?? 'Ref',
-      quantity: translate('quantity', { count: set.quantity }),
-      withRims: label.withRims ?? 'On rims',
-      tpms: label.tpms ?? 'TPMS',
-      studded: label.studded ?? 'Studded',
-      unassigned: label.unassigned ?? 'Unassigned',
-    }
-    const seasonLabel = group('seasons')[set.season] ?? set.season
+    const { labels, seasonLabel } = await labelWords(ctx.organizationId, set)
 
     const org = await db.organization.findUnique({
       where: { id: ctx.organizationId },
