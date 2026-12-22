@@ -4,7 +4,6 @@ import { formatDateTime } from '@/lib/format'
 const inspectionReminderSend = { findUnique: vi.fn(), update: vi.fn() }
 const serviceRecord = {
   findUnique: vi.fn(),
-  findFirst: vi.fn(),
   update: vi.fn(),
   updateMany: vi.fn(),
   deleteMany: vi.fn(),
@@ -19,21 +18,6 @@ const scheduledMessage = { create: vi.fn() }
 const appSetting = { findUnique: vi.fn() }
 // A deleted placeholder job takes its custom field values with it.
 const customFieldValue = { deleteMany: vi.fn() }
-// These tests are about workshop scoping, not files: the file manager and the
-// files a delete collects have tests of their own (src/__tests__/lib/files).
-vi.mock('@/lib/files/collect', () => ({
-  serviceRecordFileUrls: vi.fn(async () => []),
-  inspectionFileUrls: vi.fn(async () => []),
-  vehicleFileUrls: vi.fn(async () => []),
-  quoteFileUrls: vi.fn(async () => []),
-  tireSetFileUrls: vi.fn(async () => []),
-  inventoryPartFileUrls: vi.fn(async () => []),
-}))
-vi.mock('@/lib/files/manager', () => ({
-  releaseFiles: vi.fn(async () => ({ removed: [], kept: [], skipped: [] })),
-  parseStoredFileUrl: vi.fn(() => null),
-}))
-
 const db = {
   inspectionReminderSend,
   serviceRecord,
@@ -310,6 +294,36 @@ describe('booking link', () => {
         field: { organizationId: 'org-a' },
       },
     })
+    expect(logAudit.mock.calls.map(([, event]) => [event.action, event.entityId])).toEqual([
+      ['service.delete', 'rec-1'],
+    ])
+  })
+
+  it('keeps a job with something on it, takes its time away and says so', async () => {
+    inspectionReminderSend.findUnique.mockResolvedValue(
+      send({ bookedAt: new Date(), bookedServiceRecordId: 'rec-1' })
+    )
+    serviceRecord.findUnique.mockResolvedValue({
+      ...JOB,
+      startDateTime: future,
+      endDateTime: new Date(future.getTime() + 3_600_000),
+      status: 'scheduled',
+    })
+    serviceRecord.deleteMany.mockResolvedValue({ count: 0 })
+
+    await cancelBooking(TOKEN)
+
+    expect(serviceRecord.updateMany.mock.calls[0][0]).toMatchObject({
+      where: { id: 'rec-1', organizationId: 'org-a' },
+      data: { startDateTime: null, endDateTime: null },
+    })
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'online_booking_cancelled',
+        entityUrl: '/vehicles/v-1/service/rec-1',
+      })
+    )
+    expect(logAudit.mock.calls.map(([, event]) => event.action)).toEqual(['service.update'])
   })
 
   it('keeps the custom field values of a job somebody started before the cancel landed', async () => {
@@ -323,7 +337,6 @@ describe('booking link', () => {
       status: 'scheduled',
     })
     // Still a placeholder when looked up, in progress by the time of the delete.
-    serviceRecord.findFirst.mockResolvedValue({ id: 'rec-1' })
     serviceRecord.deleteMany.mockResolvedValue({ count: 0 })
     serviceRecord.updateMany.mockResolvedValue({ count: 0 })
 

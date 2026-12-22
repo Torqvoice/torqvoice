@@ -1,10 +1,12 @@
 'use server'
 
+import { convertedWorkOrderId, withoutWorkOrder } from '@/features/customers/Lib/convertedWorkOrder'
 import { deleteCustomFieldValuesOf } from '@/features/custom-fields/Lib/deleteCustomFieldValues'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
+import { lockJobTeam } from '@/features/workboard/Lib/jobTeam'
 import { logAudit } from '@/lib/audit'
 import { db, type TxClient } from '@/lib/db'
 import { formatDateTime } from '@/lib/format'
@@ -12,8 +14,7 @@ import { notify } from '@/lib/notify'
 import { serviceRecordHref } from '@/lib/service-record'
 import { type BookableDay, availabilityFor, claimableResource } from '../Lib/booking'
 import { type InspectionReminderSettings, loadInspectionReminderSettings } from '../Lib/settings'
-import { releaseFiles } from '@/lib/files/manager'
-import { serviceRecordFileUrls } from '@/lib/files/collect'
+import { untouchedBookingWhere } from '../Lib/untouchedBooking'
 import { assertNotRestoring } from '@/lib/backup/freeze'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -90,29 +91,63 @@ async function loadSend(token: string, client: Pick<TxClient, 'inspectionReminde
 
 type Send = NonNullable<Awaited<ReturnType<typeof loadSend>>>
 
+/** What the link has booked, and what holds it: a job, or a request nobody has answered. */
+interface CurrentBooking {
+  start: Date
+  end: Date
+  pendingApproval: boolean
+  job: { id: string; vehicleId: string | null; invoiceNumber: string | null } | null
+  /** Set when the job was made from the customer's request. */
+  request: { id: string; description: string; adminNotes: string | null } | null
+}
+
 async function currentBooking(
   send: Send,
   client: Pick<TxClient, 'serviceRecord' | 'serviceRequest'> = db
-) {
-  if (send.bookedServiceRecordId) {
+): Promise<CurrentBooking | null> {
+  const jobBooking = async (id: string, request: CurrentBooking['request']) => {
     const r = await client.serviceRecord.findUnique({
-      where: { id: send.bookedServiceRecordId },
-      select: { startDateTime: true, endDateTime: true, status: true },
+      where: { id, organizationId: send.organizationId },
+      select: {
+        id: true,
+        vehicleId: true,
+        invoiceNumber: true,
+        startDateTime: true,
+        endDateTime: true,
+        status: true,
+      },
     })
-    if (r?.startDateTime && r.endDateTime && r.status !== 'cancelled') {
-      return { start: r.startDateTime, end: r.endDateTime, pendingApproval: false }
+    if (!r?.startDateTime || !r.endDateTime || r.status === 'cancelled') return null
+    return {
+      start: r.startDateTime,
+      end: r.endDateTime,
+      pendingApproval: false,
+      job: { id: r.id, vehicleId: r.vehicleId, invoiceNumber: r.invoiceNumber },
+      request,
     }
+  }
+
+  if (send.bookedServiceRecordId) {
+    const booking = await jobBooking(send.bookedServiceRecordId, null)
+    if (booking) return booking
   }
   if (send.bookedServiceRequestId) {
     const r = await client.serviceRequest.findUnique({
       where: { id: send.bookedServiceRequestId },
-      select: { preferredDate: true, status: true },
+      select: { id: true, description: true, adminNotes: true, preferredDate: true, status: true },
     })
-    if (r?.preferredDate && r.status !== 'cancelled') {
+    if (!r || r.status === 'cancelled' || r.status === 'dismissed') return null
+    const converted = r.status === 'converted'
+    // Approved: the job holds the time from here on, wherever the desk put it.
+    const jobId = converted ? convertedWorkOrderId(r.adminNotes) : null
+    if (jobId) return jobBooking(jobId, r)
+    if (r.preferredDate) {
       return {
         start: r.preferredDate,
         end: new Date(r.preferredDate.getTime() + 60 * 60_000),
-        pendingApproval: true,
+        pendingApproval: !converted,
+        job: null,
+        request: r,
       }
     }
   }
@@ -123,7 +158,7 @@ async function currentBooking(
 const lines = new Map<string, Promise<unknown>>()
 
 /**
- * Runs what books in one workshop one customer at a time. The
+ * Runs what books or cancels in one workshop one customer at a time. The
  * lookups before it are passed by two customers who tap the same time
  * together, or one who taps twice, so everything that decides a booking is
  * read inside.
@@ -153,11 +188,7 @@ async function inTurn<T>(organizationId: string, work: (tx: TxClient) => Promise
   }
 }
 
-function stateOf(
-  send: Send,
-  booking: Awaited<ReturnType<typeof currentBooking>>,
-  now: Date
-): BookingState {
+function stateOf(send: Send, booking: CurrentBooking | null, now: Date): BookingState {
   if (booking && booking.start.getTime() > now.getTime()) return 'booked'
   if (send.cancelledAt && !booking) return now > send.expiresAt ? 'expired' : 'open'
   if (now > send.expiresAt) return 'expired'
@@ -387,6 +418,54 @@ async function auditJob(organizationId: string, job: BookedJob, action: string, 
   )
 }
 
+/**
+ * Takes the customer off a job they cancelled.
+ *
+ * A job nobody has put anything on goes with the booking. One somebody has is
+ * kept with everything on it (its parts are out of stock, its deposit is
+ * money taken) and only loses its time, so the slot can be booked again and
+ * the job waits among the unscheduled ones for the office. One somebody has
+ * started stays as it is.
+ */
+async function releaseJob(
+  tx: TxClient,
+  organizationId: string,
+  { job, request }: { job: BookedJob; request: CurrentBooking['request'] }
+): Promise<'deleted' | 'freed' | 'kept'> {
+  // Hold the job still: a part or a payment being added right now lands
+  // before the look below, or after the delete and is refused.
+  await lockJobTeam(tx, { organizationId, serviceRecordId: job.id })
+  const deleted = await tx.serviceRecord.deleteMany({
+    where: {
+      id: job.id,
+      organizationId,
+      ...(request
+        ? { status: { in: ['pending', 'scheduled'] } }
+        : { bookingSource: 'online', status: 'scheduled' }),
+      ...untouchedBookingWhere(request?.description ?? null),
+    },
+  })
+  if (deleted.count > 0) {
+    await deleteCustomFieldValuesOf(tx, organizationId, 'service_record', [job.id])
+    if (request) {
+      await tx.serviceRequest.update({
+        where: { id: request.id },
+        data: { adminNotes: withoutWorkOrder(request.adminNotes) },
+      })
+    }
+    return 'deleted'
+  }
+  const freed = await tx.serviceRecord.updateMany({
+    where: {
+      id: job.id,
+      organizationId,
+      status: { in: ['pending', 'scheduled', 'waiting-parts'] },
+    },
+    data: { startDateTime: null, endDateTime: null },
+  })
+  return freed.count > 0 ? 'freed' : 'kept'
+}
+
 /** Free the slot again. The link stays usable for a new time while it is open. */
 export async function cancelBooking(rawToken: string) {
   const token = tokenSchema.parse(rawToken)
@@ -395,52 +474,42 @@ export async function cancelBooking(rawToken: string) {
   if (!send) throw new Error('This link is not valid')
   assertNotRestoring(send.organizationId)
   const now = new Date()
-  const booking = await currentBooking(send)
-  if (!booking || booking.start.getTime() <= now.getTime()) {
-    throw new Error('There is no upcoming booking to cancel')
-  }
   const t = await getTranslations('portal.booking')
   const vehicleLabel = `${vehicleName(send.vehicle)}`
 
-  if (send.bookedServiceRecordId) {
-    // Only the placeholder the link created, and only while nobody has
-    // started on it. Anything else stays for the office to decide.
-    const placeholder = {
-      id: send.bookedServiceRecordId,
-      organizationId: send.organizationId,
-      bookingSource: 'online',
-      status: 'scheduled',
+  const { booking, outcome } = await inTurn(send.organizationId, async (tx) => {
+    const latest = await loadSend(token, tx)
+    const booking = latest && (await currentBooking(latest, tx))
+    if (!booking || booking.start.getTime() <= now.getTime()) {
+      throw new Error('There is no upcoming booking to cancel')
     }
-    const stillPlaceholder = await db.serviceRecord.findFirst({
-      where: placeholder,
-      select: { id: true },
-    })
-    const files = stillPlaceholder
-      ? await serviceRecordFileUrls(send.organizationId, [stillPlaceholder.id])
-      : []
-    const removed = await db.serviceRecord.deleteMany({ where: placeholder })
-    // Only when the delete really took the job: one a technician started
-    // since the lookup above is kept, and keeps its custom field values.
-    if (removed.count > 0) {
-      await deleteCustomFieldValuesOf(db, send.organizationId, 'service_record', [
-        send.bookedServiceRecordId,
-      ])
+    const { job, request } = booking
+    const outcome = job ? await releaseJob(tx, send.organizationId, { job, request }) : 'kept'
+    // A request made into a job stays converted, whatever became of the job.
+    if (!job && request) {
+      await tx.serviceRequest.updateMany({
+        where: {
+          id: request.id,
+          organizationId: send.organizationId,
+          status: { not: 'converted' },
+        },
+        data: { status: 'cancelled' },
+      })
     }
-    await releaseFiles(files, {
-      organizationId: send.organizationId,
-      reason: 'online booking cancelled',
+    await tx.inspectionReminderSend.update({
+      where: { id: send.id },
+      data: { cancelledAt: now, bookedServiceRecordId: null, bookedServiceRequestId: null },
     })
-  }
-  if (send.bookedServiceRequestId) {
-    await db.serviceRequest.updateMany({
-      where: { id: send.bookedServiceRequestId, organizationId: send.organizationId },
-      data: { status: 'cancelled' },
-    })
-  }
-  await db.inspectionReminderSend.update({
-    where: { id: send.id },
-    data: { cancelledAt: now, bookedServiceRecordId: null, bookedServiceRequestId: null },
+    return { booking, outcome }
   })
+
+  const { job, request } = booking
+  if (job && outcome === 'deleted') {
+    await auditJob(send.organizationId, job, 'service.delete', 'service_delete')
+  } else if (job && outcome === 'freed') {
+    await auditJob(send.organizationId, job, 'service.update', 'service_update')
+  }
+
   await notify({
     organizationId: send.organizationId,
     type: 'online_booking_cancelled',
@@ -459,13 +528,21 @@ export async function cancelBooking(rawToken: string) {
         )
       })(),
     }),
-    // A cancelled request stays listed on the customer, marked cancelled; a
-    // booked slot is deleted, which leaves the vehicle as the place to look.
-    entityType: send.bookedServiceRequestId ? 'service_request' : 'vehicle',
-    entityId: send.bookedServiceRequestId ?? send.vehicleId,
-    entityUrl: send.bookedServiceRequestId
-      ? `/customers/${send.customerId}?tab=requests`
-      : `/vehicles/${send.vehicleId}`,
+    // Where to look: the job when it was kept, a cancelled request on the
+    // customer, and the vehicle when the booked slot was deleted.
+    ...(job && outcome !== 'deleted'
+      ? { entityType: 'service_record', entityId: job.id, entityUrl: serviceRecordHref(job) }
+      : request && !job
+        ? {
+            entityType: 'service_request',
+            entityId: request.id,
+            entityUrl: `/customers/${send.customerId}?tab=requests`,
+          }
+        : {
+            entityType: 'vehicle',
+            entityId: send.vehicleId,
+            entityUrl: `/vehicles/${send.vehicleId}`,
+          }),
   })
   return { ok: true }
 }

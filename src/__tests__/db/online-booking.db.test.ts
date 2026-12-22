@@ -4,8 +4,8 @@
  *
  * The unit tests mock the database, so they cannot show what these do: that
  * the job a customer books is written like any other (number, tax, shop fee,
- * warranty), and that two customers who tap the same time together cannot both
- * have it.
+ * warranty), that two customers who tap the same time together cannot both
+ * have it, and that a cancel only takes a job nobody has put anything on.
  *
  * It makes a workshop of its own for each test and removes them again; it
  * empties nothing.
@@ -152,6 +152,12 @@ const events = (entityId: string) =>
     .findMany({ where: { organizationId, entityId }, orderBy: { timestamp: 'asc' } })
     .then((rows) => rows.map((row) => row.action))
 
+const lastNotice = () =>
+  db.notification.findFirstOrThrow({
+    where: { organizationId, type: 'online_booking_cancelled' },
+    orderBy: { createdAt: 'desc' },
+  })
+
 describe('a job booked from a reminder link', () => {
   it('is numbered, taxed and given the shop fee and warranty like any other job', async () => {
     const { job, start } = await booked()
@@ -243,5 +249,211 @@ describe('two bookings that arrive together', () => {
     ])
 
     expect(await db.serviceRequest.count({ where: { organizationId } })).toBe(1)
+  })
+})
+
+describe('cancelling from the link', () => {
+  it('deletes the job when all it carries is the automatic shop fee', async () => {
+    const { token, job, start, vehicleId } = await booked()
+
+    await actions.cancelBooking(token)
+
+    expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toBeNull()
+    expect(await events(job.id)).toEqual(['service.create', 'service.delete'])
+    expect(await lastNotice()).toMatchObject({ entityType: 'vehicle', entityId: vehicleId })
+    expect(await firstStart(token)).toBe(start)
+  })
+
+  const TOUCHED: [string, (id: string) => Promise<unknown>][] = [
+    [
+      'a deposit',
+      (id) => db.payment.create({ data: { serviceRecordId: id, amount: 500, method: 'card' } }),
+    ],
+    [
+      'parts',
+      (id) =>
+        db.servicePart.create({ data: { serviceRecordId: id, name: 'Oil filter', quantity: 2 } }),
+    ],
+    [
+      'labor',
+      (id) => db.serviceLabor.create({ data: { serviceRecordId: id, description: 'Brakes' } }),
+    ],
+    [
+      'an issued invoice',
+      (id) => db.serviceRecord.update({ where: { id }, data: { issuedAt: new Date() } }),
+    ],
+    [
+      'a file',
+      (id) =>
+        db.serviceAttachment.create({
+          data: {
+            serviceRecordId: id,
+            fileName: 'car.jpg',
+            fileUrl: `/api/protected/files/${organizationId}/services/car.jpg`,
+            fileType: 'image/jpeg',
+            fileSize: 1,
+          },
+        }),
+    ],
+    [
+      'a condition',
+      (id) => db.serviceConcern.create({ data: { serviceRecordId: id, description: 'Rattles' } }),
+    ],
+    [
+      'a note',
+      (id) => db.serviceRecord.update({ where: { id }, data: { diagnosticNotes: 'Bring keys' } }),
+    ],
+  ]
+
+  it.each(TOUCHED)('keeps a job with %s, frees its slot and tells the desk', async (_, touch) => {
+    const { token, job, start } = await booked()
+    await touch(job.id)
+
+    await actions.cancelBooking(token)
+
+    expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
+      invoiceNumber: job.invoiceNumber,
+      startDateTime: null,
+      endDateTime: null,
+    })
+    expect(await events(job.id)).toEqual(['service.create', 'service.update'])
+    // The notice opens the job that was kept.
+    expect(await lastNotice()).toMatchObject({ entityType: 'service_record', entityId: job.id })
+    expect(await firstStart(token)).toBe(start)
+  })
+
+  it('keeps the deposit and the parts on a job it keeps', async () => {
+    const { token, job } = await booked()
+    await db.payment.create({ data: { serviceRecordId: job.id, amount: 500, method: 'card' } })
+    await db.servicePart.create({ data: { serviceRecordId: job.id, name: 'Oil', quantity: 2 } })
+
+    await actions.cancelBooking(token)
+
+    expect(await db.payment.count({ where: { serviceRecordId: job.id } })).toBe(1)
+    expect(await db.servicePart.count({ where: { serviceRecordId: job.id } })).toBe(1)
+  })
+
+  it('leaves a job somebody has started exactly where it is', async () => {
+    const { token, job } = await booked()
+    await db.serviceRecord.update({ where: { id: job.id }, data: { status: 'in-progress' } })
+
+    await actions.cancelBooking(token)
+
+    expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
+      status: 'in-progress',
+      startDateTime: job.startDateTime,
+    })
+  })
+
+  it('waits for a deposit being written, and keeps the job it lands on', async () => {
+    const { token, job } = await booked()
+    let cancelling: Promise<unknown> = Promise.resolve()
+    await db.$transaction(async (tx) => {
+      await tx.payment.create({ data: { serviceRecordId: job.id, amount: 500, method: 'card' } })
+      cancelling = actions.cancelBooking(token)
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    })
+    await cancelling
+
+    expect(await db.payment.count({ where: { serviceRecordId: job.id } })).toBe(1)
+  })
+
+  it('cancels once when the button is pressed twice', async () => {
+    const { token } = await booked()
+
+    const results = await Promise.allSettled([
+      actions.cancelBooking(token),
+      actions.cancelBooking(token),
+    ])
+
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    expect(
+      await db.notification.count({ where: { organizationId, type: 'online_booking_cancelled' } })
+    ).toBe(1)
+  })
+})
+
+describe('a requested time the workshop has acted on', () => {
+  /** A customer's request, made a work order on a time of the desk's choosing. */
+  async function converted() {
+    await setting('inspectionReminders.bookingMode', 'request')
+    const customer = await link()
+    await actions.confirmBooking({
+      token: customer.token,
+      start: await firstStart(customer.token),
+    })
+    const request = await db.serviceRequest.findFirstOrThrow({ where: { organizationId } })
+    // What createWorkOrderFromRequest leaves behind.
+    const start = new Date((request.preferredDate as Date).getTime() + 2 * DAY)
+    const job = await db.serviceRecord.create({
+      data: {
+        title: request.description,
+        description: request.description,
+        status: 'pending',
+        organizationId,
+        vehicleId: customer.vehicleId,
+        workBayId,
+        startDateTime: start,
+        endDateTime: new Date(start.getTime() + 3_600_000),
+        concerns: { create: { description: request.description } },
+      },
+    })
+    await db.serviceRequest.update({
+      where: { id: request.id },
+      data: { status: 'converted', adminNotes: `Call first\nWork Order: ${job.id}` },
+    })
+    return { ...customer, request, job, start }
+  }
+
+  it("shows the job's own time, booked rather than waiting", async () => {
+    const { token, start } = await converted()
+
+    expect(await actions.getBookingPage(token)).toMatchObject({
+      state: 'booked',
+      booking: { start: start.toISOString(), pendingApproval: false },
+    })
+  })
+
+  it('takes a dismissed request as no booking, so another time can be asked for', async () => {
+    await setting('inspectionReminders.bookingMode', 'request')
+    const { token } = await link()
+    await actions.confirmBooking({ token, start: await firstStart(token) })
+    await db.serviceRequest.updateMany({
+      where: { organizationId },
+      data: { status: 'dismissed' },
+    })
+
+    expect(await actions.getBookingPage(token)).toMatchObject({ state: 'open', booking: null })
+    await actions.confirmBooking({ token, start: await firstStart(token) })
+    expect(await db.serviceRequest.count({ where: { organizationId, status: 'pending' } })).toBe(1)
+  })
+
+  it('keeps a job with work on it, and the request as converted, when it is cancelled', async () => {
+    const { token, job, request } = await converted()
+    await db.servicePart.create({ data: { serviceRecordId: job.id, name: 'Oil', quantity: 2 } })
+
+    await actions.cancelBooking(token)
+
+    expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
+      startDateTime: null,
+    })
+    expect(await db.serviceRequest.findUnique({ where: { id: request.id } })).toMatchObject({
+      status: 'converted',
+      adminNotes: `Call first\nWork Order: ${job.id}`,
+    })
+    expect(await lastNotice()).toMatchObject({ entityType: 'service_record', entityId: job.id })
+    expect(await actions.getBookingPage(token)).toMatchObject({ state: 'open', booking: null })
+  })
+
+  it("deletes a job holding only the customer's own words, and its link on the request", async () => {
+    const { token, job, request } = await converted()
+
+    await actions.cancelBooking(token)
+
+    expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toBeNull()
+    expect(await db.serviceRequest.findUnique({ where: { id: request.id } })).toMatchObject({
+      status: 'converted',
+      adminNotes: 'Call first',
+    })
   })
 })
