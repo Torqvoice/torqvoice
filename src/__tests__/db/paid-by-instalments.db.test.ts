@@ -44,6 +44,8 @@ let organizationId = ''
 const JOBS = [
   { title: 'covered', payments: [90.09, 210.2], status: 'paid' },
   { title: 'a cent short', payments: [90.09, 210.19], status: 'partial' },
+  // Charged as 187.38, from before totals were stored to the cent.
+  { title: 'half a cent over', total: 187.375, payments: [187.37], status: 'partial' },
   { title: 'handed back', payments: [0.1, 0.2, -0.3], status: 'unpaid' },
   { title: 'nothing yet', payments: [], status: 'unpaid' },
 ]
@@ -68,7 +70,7 @@ beforeAll(async () => {
         title: job.title,
         serviceDate: NOV,
         invoiceDate: NOV,
-        totalAmount: 300.29,
+        totalAmount: job.total ?? 300.29,
         payments: { create: job.payments.map((amount) => ({ amount, date: NOV })) },
       },
     })
@@ -101,13 +103,19 @@ describe('invoices paid by instalments, on PostgreSQL', () => {
 
   it('groups them by the same status', async () => {
     const rows = await getBillingRows({ groupBy: 'status' })
-    expect(rows.data?.rows.map((r) => r.status)).toEqual(['unpaid', 'unpaid', 'partial', 'paid'])
+    expect(rows.data?.rows.map((r) => r.status)).toEqual([
+      'unpaid',
+      'unpaid',
+      'partial',
+      'partial',
+      'paid',
+    ])
     expect(rows.data?.rows.at(-1)).toMatchObject({ title: 'covered', totalPaid: 300.29 })
   })
 
   it('counts them the same way on the cards', async () => {
     const rows = await getBillingRows({})
-    expect(rows.data?.summary).toMatchObject({ paidCount: 1, partialCount: 1, unpaidCount: 2 })
+    expect(rows.data?.summary).toMatchObject({ paidCount: 1, partialCount: 2, unpaidCount: 2 })
   })
 
   it('books nothing for a mark as paid on an invoice already covered', async () => {

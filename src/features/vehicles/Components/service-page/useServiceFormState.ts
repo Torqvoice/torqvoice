@@ -698,7 +698,7 @@ export function useServiceFormState({
   const displayTotal = totalAmount > 0 ? totalAmount : record.cost
   const paidFromPayments = roundMoney(record.payments?.reduce((sum, p) => sum + p.amount, 0) || 0)
   const totalPaid = localManuallyPaid ? displayTotal : paidFromPayments
-  const balanceDue = balanceAfterPayments(displayTotal, totalPaid)
+  const balanceDue = localManuallyPaid ? 0 : balanceAfterPayments(displayTotal, paidFromPayments)
   const paymentStatus = localManuallyPaid
     ? 'paid'
     : totalPaid === 0

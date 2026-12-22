@@ -70,12 +70,13 @@ function part(expr: Prisma.Sql, dir: Direction, kind: Kind, nulls?: 'first' | 'l
 }
 
 /**
- * What is left of a total once the payments are counted, to the cent, as
- * `balanceAfterPayments` reads it. The columns are binary numbers, so a raw
+ * What is left of a total once the payments are counted, as
+ * `balanceAfterPayments` reads it: each to the cent, then the one less the
+ * other. The columns are binary numbers, so a raw
  * `paid >= total` misses instalments that cover the total to the cent.
  */
 export function balanceAfterPaymentsSql(total: Prisma.Sql, paid: Prisma.Sql): Prisma.Sql {
-  return Prisma.sql`ROUND(CAST(${total} - ${paid} AS numeric), 2)`
+  return Prisma.sql`(ROUND(CAST(${total} AS numeric), 2) - ROUND(CAST(${paid} AS numeric), 2))`
 }
 
 /** The payments recorded on a job of the `sr` table, added up to the cent. */
