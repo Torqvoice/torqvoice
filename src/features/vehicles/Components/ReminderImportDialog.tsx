@@ -94,7 +94,7 @@ export function ReminderImportDialog({
   const tr = useTranslations('reminders')
   const to = useTranslations('dataImport.options')
   const router = useRouter()
-  const { formatDate } = useFormatDate()
+  const { formatDay } = useFormatDate()
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -192,8 +192,7 @@ export function ReminderImportDialog({
   const dueLabel = (row: ReminderImportPreviewRow) => {
     const parts: string[] = []
     if (row.dueDay) {
-      // Noon UTC stays on its calendar day in every workshop zone.
-      const day = formatDate(new Date(`${row.dueDay}T12:00:00Z`))
+      const day = formatDay(row.dueDay)
       parts.push(row.dueTime ? `${day} ${row.dueTime}` : day)
     }
     if (row.dueMileage != null) parts.push(`${row.dueMileage.toLocaleString()} ${distUnit}`)

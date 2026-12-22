@@ -76,11 +76,6 @@ import { TimeEntryDialog } from '@/features/time-tracking/Components/TimeEntryDi
 import { TimesheetPrintSheet } from '@/features/time-tracking/Components/TimesheetPrintSheet'
 import { printTimesheet } from '@/features/time-tracking/Lib/print-timesheet'
 
-/** A day key as a Date that formats to that day in any zone within twelve hours of UTC. */
-function noonOf(dayKey: string): Date {
-  return new Date(`${dayKey}T12:00:00Z`)
-}
-
 /** A day key as the browser-local midnight the calendar picker works in. */
 function localDate(dayKey: string): Date {
   const [y, m, d] = dayKey.split('-').map(Number)
@@ -154,7 +149,7 @@ export default function TimesheetsClient({
   const router = useRouter()
   const pathname = usePathname()
   const format = useFormatter()
-  const { formatTime, formatDate } = useFormatDate()
+  const { formatTime, formatDate, formatDay } = useFormatDate()
   const { weekStartDay } = useDateSettings()
   const confirm = useConfirm()
 
@@ -289,14 +284,15 @@ export default function TimesheetsClient({
   }, [data, weekStartDay, now])
 
   const dayLabel = useCallback(
+    // Already the workshop's day, so it is read in UTC and moved by no zone.
     (dayKey: string, style: 'short' | 'long') =>
-      format.dateTime(noonOf(dayKey), {
-        timeZone,
+      format.dateTime(new Date(`${dayKey}T12:00:00Z`), {
+        timeZone: 'UTC',
         weekday: style === 'long' ? 'long' : 'short',
         day: 'numeric',
         month: style === 'long' ? 'long' : 'short',
       }),
-    [format, timeZone]
+    [format]
   )
 
   const todayKey = zonedDayKey(now, timeZone)
@@ -403,8 +399,8 @@ export default function TimesheetsClient({
             disabled={loading}
             label={
               data.fromKey === data.toKey
-                ? formatDate(noonOf(data.fromKey))
-                : `${formatDate(noonOf(data.fromKey))} – ${formatDate(noonOf(data.toKey))}`
+                ? formatDay(data.fromKey)
+                : `${formatDay(data.fromKey)} – ${formatDay(data.toKey)}`
             }
             onApply={(from, to) => void load(from, to, technicianId)}
           />
@@ -674,8 +670,8 @@ export default function TimesheetsClient({
               title={t('title')}
               range={
                 data.fromKey === data.toKey
-                  ? formatDate(noonOf(data.fromKey))
-                  : `${formatDate(noonOf(data.fromKey))} – ${formatDate(noonOf(data.toKey))}`
+                  ? formatDay(data.fromKey)
+                  : `${formatDay(data.fromKey)} – ${formatDay(data.toKey)}`
               }
               technician={
                 data.technicians.find((tech) => tech.id === technicianId)?.name ??
