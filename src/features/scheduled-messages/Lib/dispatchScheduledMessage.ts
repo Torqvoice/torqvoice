@@ -119,6 +119,7 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
         to: number,
         body: message.body,
         customerId: customer?.id,
+        vehicleId: message.vehicleId ?? undefined,
         relatedEntityType: 'ScheduledMessage',
         relatedEntityId: message.id,
       })

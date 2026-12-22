@@ -1,5 +1,6 @@
 import 'server-only'
 import { db } from '@/lib/db'
+import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import type { TemplateToken } from '@/features/whatsapp/Schema/templateTokens'
 
 export type { TemplateToken }
@@ -31,6 +32,38 @@ export interface TemplateContext {
   mediaToken?: string
   relatedEntityType?: string
   relatedEntityId?: string
+  /** The vehicle itself, for a sender that knows it, such as a scheduled message. */
+  vehicleId?: string
+}
+
+const VEHICLE = { make: true, model: true, year: true, licensePlate: true } as const
+
+/** The car a message is about: named outright, or the one its document is for. */
+async function vehicleFor(context: TemplateContext) {
+  const { organizationId, vehicleId } = context
+  if (vehicleId) {
+    return db.vehicle.findFirst({ where: { id: vehicleId, organizationId }, select: VEHICLE })
+  }
+  if (!context.relatedEntityId) return null
+  const where = { id: context.relatedEntityId, organizationId }
+  const select = { vehicle: { select: VEHICLE } }
+  switch (context.relatedEntityType) {
+    // An invoice is the job it bills.
+    case 'ServiceRecord':
+    case 'invoice':
+      return (await db.serviceRecord.findFirst({ where, select }))?.vehicle ?? null
+    case 'quote': {
+      const quote = await db.quote.findFirst({
+        where,
+        select: { ...select, ...TYPED_VEHICLE_SELECT },
+      })
+      return quote && (quote.vehicle ?? typedVehicleAsSaved(quote))
+    }
+    case 'inspection':
+      return (await db.inspection.findFirst({ where, select }))?.vehicle ?? null
+    default:
+      return null
+  }
 }
 
 /**
@@ -38,7 +71,8 @@ export interface TemplateContext {
  *
  * Only what the tokens ask for is looked up, and a blank is never left empty:
  * WhatsApp rejects a template parameter that is an empty string, so a missing
- * value becomes a dash rather than a failed send.
+ * value becomes a dash rather than a failed send. It rejects one with a line
+ * break, a tab or a run of spaces in it as well, so each becomes one space.
  */
 export async function resolveTemplateVariables(
   tokens: TemplateToken[],
@@ -60,18 +94,8 @@ export async function resolveTemplateVariables(
     if (customer) values.customer = customer.name
   }
 
-  // The vehicle is only knowable when the message came from a job, which is
-  // where a workshop sends from anyway.
-  if (
-    (needs.has('vehicle') || needs.has('plate')) &&
-    context.relatedEntityType === 'ServiceRecord' &&
-    context.relatedEntityId
-  ) {
-    const record = await db.serviceRecord.findFirst({
-      where: { id: context.relatedEntityId, organizationId: context.organizationId },
-      select: { vehicle: { select: { make: true, model: true, year: true, licensePlate: true } } },
-    })
-    const vehicle = record?.vehicle
+  if (needs.has('vehicle') || needs.has('plate')) {
+    const vehicle = await vehicleFor(context)
     if (vehicle) {
       values.vehicle = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ')
       if (vehicle.licensePlate) values.plate = vehicle.licensePlate
@@ -86,5 +110,5 @@ export async function resolveTemplateVariables(
     if (organization) values.workshop = organization.name
   }
 
-  return tokens.map((token) => values[token]?.trim() || '-')
+  return tokens.map((token) => values[token]?.replace(/\s+/g, ' ').trim() || '-')
 }
