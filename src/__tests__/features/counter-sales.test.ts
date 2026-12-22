@@ -26,6 +26,18 @@ vi.mock('@/features/inventory/Lib/onInventoryChanged', () => ({
 vi.mock('@/features/meters/Lib/jobMeterReading.server', () => ({
   unlinkJobMeterReadingsFromOtherVehicles: vi.fn(async () => undefined),
 }))
+// The number is read from the mocked db: a test's own transaction holds only
+// what the job writes. The lock around it is tested on PostgreSQL, in
+// db/recurring-invoices.db.test.ts.
+vi.mock('@/lib/job-number', async (original) => {
+  const actual = await original<typeof import('@/lib/job-number')>()
+  return {
+    ...actual,
+    takeJobNumber: (_tx: unknown, input: Parameters<typeof actual.nextJobNumber>[0]) =>
+      actual.nextJobNumber(input),
+  }
+})
+
 vi.mock('@/lib/db', () => ({
   db: {
     // Nothing yet in the workshop's number format (src/lib/job-number.ts). A plain
@@ -292,6 +304,7 @@ describe('createDraftCounterSale — cross-org isolation', () => {
     setupOrgAOwner()
     setupCreateEnvironment()
     vi.mocked(db.customer.findFirst).mockResolvedValue({ id: 'cust-a', taxExempt: false } as any)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: any) => fn(db)) as any)
     vi.mocked(db.serviceRecord.create).mockResolvedValue({
       id: 'sr-draft',
       invoiceNumber: '2026-1001',

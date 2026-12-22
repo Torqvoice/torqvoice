@@ -37,6 +37,18 @@ vi.mock('@/lib/invoice-utils', async (importOriginal) => ({
   }),
 }))
 
+// The number is read from the mocked db: a test's own transaction holds only
+// what the job writes. The lock around it is tested on PostgreSQL, in
+// db/recurring-invoices.db.test.ts.
+vi.mock('@/lib/job-number', async (original) => {
+  const actual = await original<typeof import('@/lib/job-number')>()
+  return {
+    ...actual,
+    takeJobNumber: (_tx: unknown, input: Parameters<typeof actual.nextJobNumber>[0]) =>
+      actual.nextJobNumber(input),
+  }
+})
+
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
@@ -111,6 +123,8 @@ beforeEach(() => {
   vi.mocked(db.inspection.findMany).mockResolvedValue([])
   vi.mocked(db.workshopClosure.findMany).mockResolvedValue([])
   vi.mocked(db.technicianAbsence.findMany).mockResolvedValue([])
+  // A transaction writes to the mocked db, unless a test hands it its own.
+  vi.mocked(db.$transaction).mockImplementation((async (fn: any) => fn(db)) as any)
   // Nothing yet in the workshop's number format.
   vi.mocked(db.$queryRaw).mockResolvedValue([{ highest: null }] as any)
 })

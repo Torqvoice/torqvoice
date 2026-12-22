@@ -46,6 +46,8 @@ vi.mock('@/lib/db', () => ({
     workshopClosure: { findMany: vi.fn() },
     technicianAbsence: { findMany: vi.fn() },
     $queryRaw: vi.fn(),
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -89,6 +91,7 @@ beforeEach(() => {
   vi.mocked(db.workshopClosure.findMany).mockResolvedValue([])
   vi.mocked(db.technicianAbsence.findMany).mockResolvedValue([])
   vi.mocked(db.$queryRaw).mockResolvedValue([{ highest: null }] as any)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: any) => fn(db)) as any)
   vi.mocked(db.serviceRecord.create).mockImplementation((async (args: any) => ({
     id: 'job-1',
     ...args.data,

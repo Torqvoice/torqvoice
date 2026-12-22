@@ -58,11 +58,15 @@ export function jobNumberPattern(format: string): string {
 }
 
 /** The highest running number among this workshop's numbers in `format`. */
-async function highestInFormat(organizationId: string, format: string): Promise<bigint | null> {
+async function highestInFormat(
+  organizationId: string,
+  format: string,
+  client: TxClient | typeof db
+): Promise<bigint | null> {
   const pattern = jobNumberPattern(format)
   // NUMERIC has no length limit, and the answer comes back as text so no
   // driver turns it into a float on the way.
-  const rows = await db.$queryRaw<{ highest: string | null }[]>`
+  const rows = await client.$queryRaw<{ highest: string | null }[]>`
     SELECT MAX(CAST(substring("invoiceNumber", ${pattern}::text) AS NUMERIC))::text AS highest
     FROM "public"."service_records"
     WHERE "organizationId" = ${organizationId} AND "invoiceNumber" ~ ${pattern}::text
@@ -72,8 +76,11 @@ async function highestInFormat(organizationId: string, format: string): Promise<
 }
 
 /** The running number of the newest job that has a number at all. */
-async function newestRunningNumber(organizationId: string): Promise<bigint | null> {
-  const newest = await db.serviceRecord.findFirst({
+async function newestRunningNumber(
+  organizationId: string,
+  client: TxClient | typeof db
+): Promise<bigint | null> {
+  const newest = await client.serviceRecord.findFirst({
     where: { organizationId, invoiceNumber: { not: null } },
     orderBy: { createdAt: 'desc' },
     select: { invoiceNumber: true },
@@ -108,14 +115,16 @@ interface NumberingInput {
  * in the same transaction: cleared before, a failed write would lose it.
  */
 export async function jobNumberSequence(
-  input: NumberingInput
+  input: NumberingInput,
+  client: TxClient | typeof db = db
 ): Promise<{ prefix: string; first: bigint; usesNextNumberSetting: boolean }> {
   const { organizationId, settings, timeZone } = input
   const format = settings['workshop.invoicePrefix'] ?? DEFAULT_JOB_NUMBER_FORMAT
   const startNumber = nextNumberSetting(settings['workshop.invoiceStartNumber'])
 
   const highest =
-    (await highestInFormat(organizationId, format)) ?? (await newestRunningNumber(organizationId))
+    (await highestInFormat(organizationId, format, client)) ??
+    (await newestRunningNumber(organizationId, client))
   // "Next invoice number" can move the sequence forward, never back onto
   // numbers already issued. 1001 is only where a workshop with nothing to
   // continue from starts: as a floor it sent a sequence started at 94 to
@@ -150,11 +159,34 @@ export interface JobNumber {
   usesNextNumberSetting: boolean
 }
 
-/** The next job number. */
-export async function nextJobNumber(input: NumberingInput): Promise<JobNumber> {
-  const sequence = await jobNumberSequence(input)
+/**
+ * What the next job number is right now. Two callers asking together are told
+ * the same one: a job about to be written takes its number with `takeJobNumber`.
+ */
+export async function nextJobNumber(
+  input: NumberingInput,
+  client: TxClient | typeof db = db
+): Promise<JobNumber> {
+  const sequence = await jobNumberSequence(input, client)
   return {
     invoiceNumber: `${sequence.prefix}${sequence.first}`,
     usesNextNumberSetting: sequence.usesNextNumberSetting,
   }
+}
+
+/**
+ * The next job number, for the job this transaction is about to write.
+ *
+ * Taken under a lock per workshop, held until the transaction ends, so two
+ * jobs opened at the same moment never get the same number: the second reads
+ * the highest once the first is written. Every other new job in the workshop
+ * waits meanwhile, so read what the job needs before calling this, and from
+ * here on read through `tx`: those waiting hold connections of their own, and
+ * a read on the pool could wait for one of them. Call it before the
+ * transaction touches rows another new job may touch (stock, a vehicle), or
+ * the two can wait for each other.
+ */
+export async function takeJobNumber(tx: TxClient, input: NumberingInput): Promise<JobNumber> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('job_number'), hashtext(${input.organizationId}))`
+  return nextJobNumber(input, tx)
 }

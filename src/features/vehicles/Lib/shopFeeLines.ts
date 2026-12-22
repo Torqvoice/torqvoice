@@ -8,8 +8,11 @@ import {
 } from '@/features/settings/Lib/shopFee'
 
 /** The workshop's shop fee, read from its settings. */
-export async function loadShopFee(organizationId: string): Promise<ShopFeeConfig | null> {
-  const rows = await db.appSetting.findMany({
+export async function loadShopFee(
+  organizationId: string,
+  client: TxClient | typeof db = db
+): Promise<ShopFeeConfig | null> {
+  const rows = await client.appSetting.findMany({
     where: { organizationId, key: { in: [...SHOP_FEE_SETTING_KEYS] } },
     select: { key: true, value: true },
   })
@@ -33,7 +36,7 @@ export async function refreshShopFeeLines(
     select: { id: true, pricingType: true, hours: true, rate: true, total: true },
   })
   if (!labor.some(isShopFeeLine)) return
-  const config = await loadShopFee(organizationId)
+  const config = await loadShopFee(organizationId, tx)
   if (config?.mode !== 'percent') return
 
   const parts = await tx.servicePart.aggregate({

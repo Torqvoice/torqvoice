@@ -29,6 +29,7 @@ vi.mock('@/lib/db', () => {
     // The job number query (src/lib/job-number.ts, once it lands): nothing yet
     // in the workshop's format, so the number continues from the newest job.
     $queryRaw: async () => [],
+    $executeRaw: async () => 1,
     user: { findUnique: vi.fn() },
     vehicle: { findFirst: vi.fn() },
     customer: { findFirst: vi.fn() },
