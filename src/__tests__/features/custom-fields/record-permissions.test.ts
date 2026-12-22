@@ -16,6 +16,7 @@ const db = vi.hoisted(() => ({
   serviceRecord: { count: vi.fn() },
   quote: { count: vi.fn() },
   $transaction: vi.fn(),
+  $queryRaw: vi.fn(),
 }))
 vi.mock('@/lib/db', () => ({ db }))
 
@@ -60,7 +61,8 @@ beforeEach(() => {
   db.customFieldValue.upsert.mockReset().mockReturnValue('upsert')
   db.serviceRecord.count.mockReset().mockResolvedValue(1)
   db.quote.count.mockReset().mockResolvedValue(1)
-  db.$transaction.mockReset().mockResolvedValue([])
+  db.$transaction.mockReset().mockImplementation((work: (tx: typeof db) => unknown) => work(db))
+  db.$queryRaw.mockReset().mockResolvedValue([{ id: 'job-1' }])
 })
 
 describe("reading a record's custom fields", () => {

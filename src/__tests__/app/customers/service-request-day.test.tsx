@@ -2,7 +2,8 @@
  * The day a customer asked to come in, on the customer's page in the app. It
  * is stored as midnight on the workshop's clock, so it is that day wherever
  * the person reading it sits: a bookkeeper a few zones west of the workshop
- * must not read the day before.
+ * must not read the day before. And where the request stands: one the
+ * customer took back is not a new one waiting for an answer.
  */
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -46,7 +47,7 @@ const WORKSHOP_ZONE = 'Pacific/Kiritimati'
 // Midnight on 10 December 2026 in the workshop.
 const WISHED_DAY = new Date('2026-12-09T10:00:00Z')
 
-function card(preferredTime: string | null = null) {
+function card(preferredTime: string | null = null, status = 'pending') {
   render(
     <DateSettingsProvider dateFormat="yyyy-MM-dd" timeFormat="24h" timezone={WORKSHOP_ZONE}>
       <ServiceRequestCard
@@ -56,7 +57,7 @@ function card(preferredTime: string | null = null) {
           preferredDate: WISHED_DAY,
           preferredTime,
           attachments: [],
-          status: 'pending',
+          status,
           adminNotes: null,
           // 23:30 on 1 December in UTC, already 2 December in the workshop.
           createdAt: new Date('2026-12-01T23:30:00Z'),
@@ -85,5 +86,12 @@ describe("a service request on the customer's page", () => {
   it("dates the request on the workshop's calendar too", () => {
     card()
     expect(screen.getByText('Submitted 2026-12-02')).toBeInTheDocument()
+  })
+
+  it('reads as cancelled, not new, once the customer has cancelled it', () => {
+    card(null, 'cancelled')
+    expect(screen.getByText('Cancelled')).toBeInTheDocument()
+    expect(screen.queryByText('New')).not.toBeInTheDocument()
+    expect(screen.queryByText('Create Work Order')).not.toBeInTheDocument()
   })
 })

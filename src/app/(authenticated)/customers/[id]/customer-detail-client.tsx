@@ -70,6 +70,7 @@ import { SmsConversation } from '@/features/sms/Components/SmsConversation'
 import { WhatsappConversation } from '@/features/whatsapp/Components/WhatsappConversation'
 import { TelegramConversation } from '@/features/telegram/Components/TelegramConversation'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { convertedWorkOrderId } from '@/features/customers/Lib/convertedWorkOrder'
 import { EInvoiceCustomerBadge } from '@/features/einvoice/Components/EInvoiceCustomerBadge'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 import {
@@ -1143,6 +1144,7 @@ export function ServiceRequestCard({
   customerId: string
 }) {
   const t = useTranslations('customers.serviceRequests')
+  const tRequest = useTranslations('portal.status.request')
   // The wished day is stored as midnight on the workshop's clock, so it is
   // read back on that clock: in the browser's zone it is the day before for
   // anyone looking from further west.
@@ -1164,15 +1166,17 @@ export function ServiceRequestCard({
       icon: <CheckCircle2 className="h-3 w-3" />,
     },
     dismissed: { label: t('statusDismissed'), variant: 'outline', icon: <X className="h-3 w-3" /> },
+    // The customer took it back from their booking link.
+    cancelled: {
+      label: tRequest('cancelled'),
+      variant: 'outline',
+      icon: <X className="h-3 w-3" />,
+    },
   }
 
   const config = statusConfig[request.status] ?? statusConfig.pending
 
-  const workOrderId = (() => {
-    if (!request.adminNotes) return null
-    const match = request.adminNotes.match(/Work Order: (\S+)/)
-    return match ? match[1] : null
-  })()
+  const workOrderId = convertedWorkOrderId(request.adminNotes)
 
   const handleCreateWorkOrder = () => {
     startTransition(async () => {

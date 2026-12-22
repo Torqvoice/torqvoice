@@ -1,5 +1,5 @@
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { DEFAULT_DATE_FORMAT } from '@/lib/format'
 import { resolveWorkshopTimeZone } from '@/lib/timezone'
 
@@ -13,8 +13,11 @@ export { resolveWorkshopTimeZone }
  * so a workshop that never chose a zone still gets the right one here rather
  * than UTC. An explicit choice always wins.
  */
-export async function workshopTimeZone(organizationId: string): Promise<string> {
-  const rows = await db.appSetting.findMany({
+export async function workshopTimeZone(
+  organizationId: string,
+  client: Pick<TxClient, 'appSetting'> = db
+): Promise<string> {
+  const rows = await client.appSetting.findMany({
     where: { organizationId, key: { in: [SETTING_KEYS.TIMEZONE, SETTING_KEYS.TIMEZONE_DETECTED] } },
     select: { key: true, value: true },
   })

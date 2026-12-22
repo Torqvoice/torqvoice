@@ -40,7 +40,14 @@ import {
 const DEFAULT_JOB_MINUTES = 60
 
 export async function createDraftRecord(
-  { organizationId, userId }: { organizationId: string; userId: string },
+  {
+    organizationId,
+    userId,
+  }: {
+    organizationId: string
+    /** Who opened the job; null when nobody at the workshop did (an online booking). */
+    userId: string | null
+  },
   opts: {
     vehicleId: string | null
     customerId: string | null
@@ -52,7 +59,12 @@ export async function createDraftRecord(
     title: string | null
     startDateTime?: Date
     endDateTime?: Date
-    technicianId?: string
+    /**
+     * Who does the job. Left out, it goes to the workshop's default
+     * technician; null leaves it to nobody, for a caller that has seen that
+     * the default technician is taken at that time.
+     */
+    technicianId?: string | null
     /** Bay the job was booked into, when it was created from the work board. */
     workBayId?: string
     /**
@@ -72,15 +84,16 @@ export async function createDraftRecord(
     shopWork?: boolean
     /**
      * The transaction the record is written in, when the caller has more to
-     * write that must land with it or not at all. Reads stay on the pool until
-     * the job takes its number; after that the caller reads through this too
-     * (see takeJobNumber).
+     * write that must land with it or not at all. Everything is read through
+     * it too, so a job being made holds one connection and never waits for a
+     * second.
      */
     tx?: TxClient
   }
 ) {
+  const client = opts.tx ?? db
   const [settings, org, currentUser, timeZone] = await Promise.all([
-    db.appSetting.findMany({
+    client.appSetting.findMany({
       where: {
         organizationId,
         key: {
@@ -96,15 +109,17 @@ export async function createDraftRecord(
         },
       },
     }),
-    db.organization.findUnique({
+    client.organization.findUnique({
       where: { id: organizationId },
       select: { name: true },
     }),
-    db.user.findUnique({
-      where: { id: userId },
-      select: { name: true },
-    }),
-    workshopTimeZone(organizationId),
+    userId
+      ? client.user.findUnique({
+          where: { id: userId },
+          select: { name: true },
+        })
+      : null,
+    workshopTimeZone(organizationId, client),
   ])
   const settingsMap: Record<string, string> = {}
   for (const s of settings) settingsMap[s.key] = s.value
@@ -113,13 +128,13 @@ export async function createDraftRecord(
   let techName = currentUser?.name || undefined
 
   // Resolve technician: explicit param > default setting by ID > legacy default by name
-  let resolvedTechId = opts.technicianId
+  let resolvedTechId = opts.technicianId ?? undefined
   if (resolvedTechId) {
     // Named by the caller, so it has to be one of this workshop's. Before
     // this, a lookup that found nothing still wrote the id, and the row
     // then pointed at another workshop's technician: their board showed the
     // job, and renaming their technician rewrote its name.
-    const own = await db.technician.findFirst({
+    const own = await client.technician.findFirst({
       where: { id: resolvedTechId, organizationId },
       select: { name: true },
     })
@@ -127,14 +142,14 @@ export async function createDraftRecord(
     techName = own.name
   }
   if (opts.workBayId) {
-    const bay = await db.workBay.findFirst({
+    const bay = await client.workBay.findFirst({
       where: { id: opts.workBayId, organizationId },
       select: { id: true },
     })
     if (!bay) throw new Error('Work bay not found')
   }
-  if (!resolvedTechId) {
-    const defaultTech = await resolveDefaultTechnician(organizationId, settingsMap)
+  if (opts.technicianId !== null && !resolvedTechId) {
+    const defaultTech = await resolveDefaultTechnician(organizationId, settingsMap, client)
     if (defaultTech) {
       resolvedTechId = defaultTech.id
       techName = defaultTech.name
@@ -175,7 +190,7 @@ export async function createDraftRecord(
       atZonedTime(now, settingsMap['workboard.workDayStart'] || '07:00', timeZone)
   } else {
     const from = askedFrom ?? now
-    const { bookings, hours } = await loadBookingContext(organizationId, from)
+    const { bookings, hours } = await loadBookingContext(organizationId, from, { client })
     const slot = nextAvailableSlot({
       from,
       durationMinutes: DEFAULT_JOB_MINUTES,
@@ -208,7 +223,9 @@ export async function createDraftRecord(
 
   // What the title template can mention of the car and its owner.
   const subject =
-    opts.title === null ? await titleSubject(organizationId, opts.vehicleId, opts.customerId) : null
+    opts.title === null
+      ? await titleSubject(client, organizationId, opts.vehicleId, opts.customerId)
+      : null
 
   // The workshop's standing warranty, for work on a vehicle. A sale over the
   // counter is not a repair, and terms written for one would misdescribe it;
@@ -296,6 +313,7 @@ export async function createDraftRecord(
 
 /** The car and the customer a job is for, as far as the title template cares. */
 async function titleSubject(
+  client: Pick<TxClient, 'vehicle' | 'customer'>,
   organizationId: string,
   vehicleId: string | null,
   customerId: string | null
@@ -310,7 +328,7 @@ async function titleSubject(
   customerName: string | null
 }> {
   if (vehicleId) {
-    const vehicle = await db.vehicle.findFirst({
+    const vehicle = await client.vehicle.findFirst({
       where: { id: vehicleId, organizationId },
       select: {
         licensePlate: true,
@@ -324,7 +342,7 @@ async function titleSubject(
     return { vehicle, customerName: vehicle?.customer?.name ?? null }
   }
   if (customerId) {
-    const customer = await db.customer.findFirst({
+    const customer = await client.customer.findFirst({
       where: { id: customerId, organizationId },
       select: { name: true },
     })
