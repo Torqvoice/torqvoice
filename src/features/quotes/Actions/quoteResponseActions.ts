@@ -1,10 +1,12 @@
 'use server'
 
 import { TYPED_VEHICLE_SELECT } from '@/features/quotes/Lib/typedVehicle'
+import { quoteStillValid } from '@/features/portal/Lib/quoteVisibility'
 import { revalidatePath } from 'next/cache'
 import { findSharedDocument } from '@/lib/share-link.server'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { recordQuoteResponse } from '@/features/quotes/Lib/recordQuoteResponse'
 import { z } from 'zod'
@@ -42,6 +44,13 @@ export async function respondToQuote(input: unknown) {
 
   // Only allow response on quotes that are draft or sent
   if (!ANSWERABLE_FROM.includes(quote.status)) {
+    return { success: false, error: 'This quote can no longer be updated' }
+  }
+  // Nor past its last valid day, which the portal refuses too.
+  if (
+    quote.validUntil &&
+    !quoteStillValid(quote.validUntil, await workshopTimeZone(shared.organizationId))
+  ) {
     return { success: false, error: 'This quote can no longer be updated' }
   }
 

@@ -4,7 +4,7 @@ import {
   gateCustomerReference,
   isCustomerReferenceEnabled,
 } from '@/features/customer-reference/Lib/referenceSetting'
-import { ATTENTION_STATUSES } from '@/features/quotes/Lib/quoteStatus'
+import { ATTENTION_STATUSES, SETTLED_STATUSES } from '@/features/quotes/Lib/quoteStatus'
 import { assertQuoteEditable, getDocumentLockSettings } from '@/lib/document-lock.server'
 import { DocumentLockedError, invoiceLockState, quoteLockState } from '@/lib/document-lock'
 import { deleteCustomFieldValuesOf } from '@/features/custom-fields/Lib/deleteCustomFieldValues'
@@ -262,6 +262,7 @@ export async function updateQuote(input: unknown) {
 
       const {
         id,
+        status,
         partItems,
         laborItems,
         typedVehicle,
@@ -392,6 +393,16 @@ export async function updateQuote(input: unknown) {
       }
 
       const quote = await db.$transaction(async (tx) => {
+        // Left out for a settled quote, where the rest of the save still goes
+        // through. Asked in the write itself: the customer may have answered
+        // since the read above.
+        if (status !== undefined && status !== existing.status) {
+          await tx.quote.updateMany({
+            where: { id, organizationId, status: { notIn: SETTLED_STATUSES } },
+            data: { status },
+          })
+        }
+
         const updated = await tx.quote.update({
           where: { id },
           // Fields left out of the input stay as they are; emptied ones are

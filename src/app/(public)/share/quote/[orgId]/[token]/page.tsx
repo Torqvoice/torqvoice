@@ -1,3 +1,4 @@
+import { quoteStillValid } from '@/features/portal/Lib/quoteVisibility'
 import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { getTranslations } from 'next-intl/server'
 import { vehiclePhotoForDocument } from '@/features/invoice-designer/Lib/vehiclePhoto.server'
@@ -34,6 +35,7 @@ import { closedShareLinkTitle, ShareLinkClosed } from '@/components/share-link-e
 import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
 import { PUBLIC_QUOTE_SELECT, publicAttachment, publicQuoteRecord } from '@/lib/public-payload'
 import { lookUpShareLink } from '@/lib/share-link.server'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { documentSigner } from '@/features/signatures/Lib/memberSignature.server'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
@@ -94,6 +96,7 @@ export default async function PublicQuotePage({
           fileType: true,
           category: true,
           description: true,
+          includeInInvoice: true,
         },
       },
     },
@@ -212,10 +215,11 @@ export default async function PublicQuotePage({
   const rawLogoUrl = documentLogoPath(settingsMap, 'quote')
   const logoUrl = rawLogoUrl ? toPublicUrl(rawLogoUrl) : ''
 
-  // Attachments, named field by field.
+  // Attachments, named field by field, without the ones the workshop switched
+  // off, as on an invoice.
   const attachmentsOf = (category: string) =>
     quote.attachments
-      .filter((file) => file.category === category)
+      .filter((file) => file.category === category && file.includeInInvoice !== false)
       .map((file) => publicAttachment(file, toPublicUrl))
   const imageAttachments = attachmentsOf('image')
   const documentAttachments = attachmentsOf('document')
@@ -327,6 +331,7 @@ export default async function PublicQuotePage({
       layoutConfig={layoutConfig}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
       taxLabel={settingsMap['workshop.taxLabel']?.trim() || undefined}
+      stillValid={quoteStillValid(quote.validUntil, await workshopTimeZone(orgId))}
       expiryNote={<ShareLinkOpenUntil organizationId={orgId} expiry={shared.expiry} />}
       certificateUrl={
         certificateInspection

@@ -555,6 +555,46 @@ describe('the shared quote', () => {
       },
     ])
   })
+
+  it('leaves out a photo and a document the workshop switched off', async () => {
+    const off = (over: Row) =>
+      row(Prisma.QuoteAttachmentScalarFieldEnum, {
+        fileUrl: '/api/protected/files/org1/quotes/off.jpg',
+        includeInInvoice: false,
+        ...over,
+      })
+    const shared = quote()
+    const files = shared.attachments as Row[]
+    files.push(
+      off({ id: 'qatt2', fileName: 'damage-note.jpg', category: 'image' }),
+      off({ id: 'qatt3', fileName: 'supplier-price.pdf', category: 'document' })
+    )
+    table('quote', shared)
+    const { default: Page } = await import('@/app/(public)/share/quote/[orgId]/[token]/page')
+    const props = propsOf<{ imageAttachments: Row[]; documentAttachments: Row[] }>(
+      await Page({ params })
+    )
+    expect(props.imageAttachments.map((file) => file.id)).toEqual(['qatt1'])
+    expect(props.documentAttachments).toEqual([])
+  })
+
+  it('says whether the quote is still valid, by the day at the workshop', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T12:30:00Z') })
+    try {
+      const { default: Page } = await import('@/app/(public)/share/quote/[orgId]/[token]/page')
+      const stillValid = async (zone: string) => {
+        // Valid until the 10th in either zone.
+        table('quote', quote())
+        table('appSetting', { key: 'workshop.timezone', value: zone, organizationId: 'org1' })
+        return propsOf<{ stillValid: boolean }>(await Page({ params })).stillValid
+      }
+      expect(await stillValid('America/Los_Angeles')).toBe(true)
+      // Already the 11th in Auckland.
+      expect(await stillValid('Pacific/Auckland')).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
 
 describe('the shared inspection', () => {

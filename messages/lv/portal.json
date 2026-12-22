@@ -544,7 +544,6 @@
     "yourRequests": "Ko esat pieprasījis",
     "sentOn": "Nosūtīts {date}",
     "preferred": "Vēlamais: {date}",
-    "staffNotes": "Piezīme no darbnīcas: {notes}",
     "requestFiles": "{count, plural, one {# fails, ko nosūtījāt} other {# faili, ko nosūtījāt}}",
     "requestPhoto": "Atvērt fotogrāfiju",
     "requestVideo": "Atvērt video",

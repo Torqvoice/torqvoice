@@ -7,6 +7,7 @@ import { arrayMove } from '@dnd-kit/sortable'
 import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'next-intl'
 import { roundMoney } from '@/lib/money'
+import type { ActionResult } from '@/lib/with-auth'
 import { LINE_TOTAL_MAX, QUANTITY_MAX, READING_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
 import { LINE_ERROR_SELECTOR, useFieldErrorText } from '@/components/field-errors'
 import { findQuoteLineProblem } from '@/features/quotes/Lib/validateQuoteLines'
@@ -21,6 +22,7 @@ import {
   convertQuoteToServiceRecord,
   addQuoteToServiceRecord,
 } from '@/features/quotes/Actions/quoteActions'
+import { SETTLED_STATUSES } from '@/features/quotes/Lib/quoteStatus'
 import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteResponseActions'
 import { calculateTotals, discountAmountFor, storedTaxableSubtotal } from '@/lib/tax'
 import {
@@ -113,10 +115,17 @@ export function useQuoteFormState({
   const [saving, setSaving] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [status, setStatus] = useState(quote.status)
+  /**
+   * A status picked here and not yet saved. A save sends no other: the page may
+   * hold one from before the customer answered, or before the quote was
+   * converted in another tab.
+   */
+  const pickedStatusRef = useRef<string | null>(null)
   // The customer can answer while the quote is open. A refresh brings the new
   // status in as a prop, and the page has to show it rather than the status it
   // was opened with; a status chosen here and not yet saved is left alone.
   useEffect(() => {
+    pickedStatusRef.current = null
     setStatus(quote.status)
   }, [quote.status])
   const [customerId, setCustomerId] = useState(quote.customer?.id || '')
@@ -311,6 +320,7 @@ export function useQuoteFormState({
     // an empty string when no option matches; neither is somebody choosing.
     if (!next || next === status) return
     if (!locked) {
+      pickedStatusRef.current = next
       setStatus(next)
       markDirty()
       return
@@ -640,13 +650,17 @@ export function useQuoteFormState({
     try {
       const formData = new FormData(form)
       const revision = editRevisionRef.current
-      const result = await updateQuote({
+      const pickedStatus = pickedStatusRef.current
+      // Taking a quote on from its answer is updateQuoteStatus's to do; the
+      // save itself leaves such a quote's status alone.
+      const settled = (SETTLED_STATUSES as string[]).includes(quote.status)
+      const saved = await updateQuote({
         id: quote.id,
         title: formData.get('title') as string,
         // Emptied fields go as '' (and a removed discount as 'none') so the
         // update action clears them; undefined would leave the old value.
         description,
-        status,
+        ...(pickedStatus && !settled ? { status: pickedStatus } : {}),
         validUntil: (formData.get('validUntil') as string | null) ?? '',
         customerId,
         ...vehicleFields,
@@ -667,6 +681,12 @@ export function useQuoteFormState({
         warrantyMileage: warranty.warrantyMileage ?? 0,
         warrantyNotes: warranty.warrantyNotes ?? '',
       })
+      // After the fields: a status that locks the quote would refuse them.
+      const result: ActionResult<unknown> =
+        saved.success && pickedStatus && settled
+          ? await updateQuoteStatus(quote.id, pickedStatus)
+          : saved
+      if (result.success && pickedStatusRef.current === pickedStatus) pickedStatusRef.current = null
       if (result.success && editRevisionRef.current !== revision) {
         // Edited while this save ran: still unsaved, and the autosave that
         // edit queued (or a link waiting to leave) saves it next.

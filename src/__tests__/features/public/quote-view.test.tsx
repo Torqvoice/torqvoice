@@ -275,6 +275,16 @@ describe('QuoteView', () => {
       expect(screen.queryByRole('button', { name: /accept quote/i })).not.toBeInTheDocument()
     })
 
+    it.each([
+      'sent',
+      'draft',
+    ])('takes no answer to a %s quote past its last valid day', (status) => {
+      renderView({ ...DEFAULT_PROPS, quote: { ...BASE_QUOTE, status }, stillValid: false })
+      expect(screen.queryByRole('button', { name: /accept quote/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /request changes/i })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /download pdf/i })).toBeInTheDocument()
+    })
+
     it('shows Quote Accepted confirmation when status=accepted', () => {
       const props = { ...DEFAULT_PROPS, quote: { ...BASE_QUOTE, status: 'accepted' } }
       renderView(props)

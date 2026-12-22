@@ -544,7 +544,6 @@
     "yourRequests": "Jūsų užklausos",
     "sentOn": "Išsiųsta {date}",
     "preferred": "Pageidaujama: {date}",
-    "staffNotes": "Dirbtuvių pastaba: {notes}",
     "requestFiles": "{count, plural, one {# jūsų atsiųstas failas} few {# jūsų atsiųsti failai} many {# jūsų atsiųsto failo} other {# jūsų atsiųstų failų}}",
     "requestPhoto": "Atidaryti nuotrauką",
     "requestVideo": "Atidaryti vaizdo įrašą",

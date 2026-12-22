@@ -12,19 +12,16 @@ import { assertOwnedCustomer } from '@/lib/owned-records'
 import { PermissionAction, type PermissionInput, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
 import { resolutionsSchema } from '../Lib/conversionConflicts'
-import { addQuoteToJob, raiseJobFromQuote, type SettleVehicle } from '../Lib/convertQuote.server'
+import {
+  addQuoteToJob,
+  customerForJob,
+  giveJobToQuoteCustomer,
+  raiseJobFromQuote,
+  type SettleVehicle,
+} from '../Lib/convertQuote.server'
 import { typedVehicleColumns, typedVehicleOf } from '../Lib/typedVehicle'
 
 const VEHICLE_CHANGED = 'The vehicle on this quote has changed. Reload the page and try again.'
-
-/**
- * A job on a vehicle is its owner's: the portal lists it for them, whatever
- * customer the job itself names. So a quote for one customer never becomes a
- * job on another customer's vehicle.
- */
-const VEHICLE_OF_ANOTHER =
-  'This vehicle belongs to another customer. Save the vehicle on the quote as a new one, or change the owner or the quote’s customer first.'
-const JOB_OF_ANOTHER = 'That work order is for another customer than the quote'
 
 const inputSchema = z
   .object({
@@ -91,28 +88,9 @@ export async function convertQuoteWithTypedVehicle(input: unknown) {
             select: { customerId: true },
           })
           if (!owner) throw new Error('Vehicle not found')
-          if (quote.customerId && owner.customerId && owner.customerId !== quote.customerId) {
-            throw new Error(VEHICLE_OF_ANOTHER)
-          }
-          // With no owner to find the customer through, the job names the
-          // quote's itself. The vehicle's owner is never changed here.
-          if (!owner.customerId) customerId = quote.customerId
-          if (workOrder && quote.customerId) {
-            await tx.serviceRecord.updateMany({
-              where: {
-                id: workOrder.id,
-                organizationId,
-                customerId: null,
-                vehicle: { customerId: null },
-              },
-              data: { customerId: quote.customerId },
-            })
-            const job = await tx.serviceRecord.findFirst({
-              where: { id: workOrder.id, organizationId },
-              select: { customerId: true, vehicle: { select: { customerId: true } } },
-            })
-            const jobCustomer = job?.customerId ?? job?.vehicle?.customerId ?? null
-            if (jobCustomer !== quote.customerId) throw new Error(JOB_OF_ANOTHER)
+          customerId = customerForJob(quote.customerId, owner.customerId)
+          if (workOrder) {
+            await giveJobToQuoteCustomer(tx, organizationId, workOrder.id, quote.customerId)
           }
         } else {
           await assertOwnedCustomer(quote.customerId, organizationId, tx)

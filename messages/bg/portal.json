@@ -544,7 +544,6 @@
     "yourRequests": "Вашите заявки",
     "sentOn": "Изпратено на {date}",
     "preferred": "Предпочитан час: {date}",
-    "staffNotes": "Бележка от сервиза: {notes}",
     "requestFiles": "{count, plural, one {# изпратен файл} other {# изпратени файла}}",
     "requestPhoto": "Отваряне на снимката",
     "requestVideo": "Отваряне на видеоклипа",

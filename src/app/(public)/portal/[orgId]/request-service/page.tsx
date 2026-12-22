@@ -207,11 +207,6 @@ export default async function PortalRequestServicePage({
                               req.preferredTime === 'afternoon') &&
                             `, ${t(`timeLower.${req.preferredTime}`)}`}
                         </p>
-                        {req.adminNotes && (
-                          <p className="mt-2 whitespace-pre-line break-words rounded-[var(--p-radius-field)] bg-[var(--p-soft)] px-3.5 py-2.5 text-sm">
-                            {t('staffNotes', { notes: req.adminNotes })}
-                          </p>
-                        )}
                       </div>
                       <span data-status={req.status} className="shrink-0">
                         <PortalBadge tone={badge.tone} className={badge.className}>

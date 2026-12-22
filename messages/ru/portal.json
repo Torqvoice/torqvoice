@@ -544,7 +544,6 @@
     "yourRequests": "Ваши заявки",
     "sentOn": "Отправлено {date}",
     "preferred": "Желаемая дата: {date}",
-    "staffNotes": "Комментарий мастерской: {notes}",
     "requestFiles": "{count, plural, one {# файл от вас} few {# файла от вас} many {# файлов от вас} other {# файла от вас}}",
     "requestPhoto": "Открыть фото",
     "requestVideo": "Открыть видео",

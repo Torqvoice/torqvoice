@@ -13,6 +13,9 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/features/vehicles/Actions/createDraftServiceRecord', () => ({
   createDraftServiceRecord: vi.fn(async () => ({ success: true, data: { id: 'job-1' } })),
 }))
+vi.mock('@/lib/workshop-timezone', () => ({
+  workshopTimeZone: async () => 'Pacific/Auckland',
+}))
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
@@ -67,5 +70,27 @@ describe('a portal request turned into a work order', () => {
     const args = vi.mocked(createDraftServiceRecord).mock.calls[0] as unknown[]
     expect(args[1]).toBeUndefined()
     expect(args[5]).toEqual(ASKED)
+  })
+
+  it.each([
+    // Noon on the 16th in Auckland.
+    ['afternoon', new Date('2026-11-15T23:00:00Z')],
+    ['morning', new Date('2026-11-15T11:00:00Z')],
+    [null, new Date('2026-11-15T11:00:00Z')],
+  ])('asked for the %s, looks for a slot from there', async (preferredTime, from) => {
+    vi.mocked(db.serviceRequest.findFirst).mockResolvedValue({
+      id: 'req-1',
+      status: 'pending',
+      description: WORDS,
+      // The 16th, as the workshop's midnight.
+      preferredDate: new Date('2026-11-15T11:00:00Z'),
+      preferredTime,
+      vehicleId: 'veh-1',
+      adminNotes: null,
+      vehicle: { id: 'veh-1' },
+    } as never)
+    await createWorkOrderFromRequest('req-1')
+    const args = vi.mocked(createDraftServiceRecord).mock.calls[0] as unknown[]
+    expect(args[5]).toEqual(from)
   })
 })

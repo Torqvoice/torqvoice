@@ -85,10 +85,32 @@ const serviceAttachments: Row[] = [
 ]
 
 const quoteAttachments: Row[] = [
-  { quoteId: 'quote', fileUrl: url('quotes', 'quote-photo.jpg'), category: 'image' },
-  { quoteId: 'quote', fileUrl: url('quotes', 'quote-terms.pdf'), category: 'document' },
+  {
+    quoteId: 'quote',
+    fileUrl: url('quotes', 'quote-photo.jpg'),
+    category: 'image',
+    includeInInvoice: true,
+  },
+  {
+    quoteId: 'quote',
+    fileUrl: url('quotes', 'quote-terms.pdf'),
+    category: 'document',
+    includeInInvoice: true,
+  },
+  // Switched off by the workshop: the page does not list it.
+  {
+    quoteId: 'quote',
+    fileUrl: url('quotes', 'quote-switched-off.jpg'),
+    category: 'image',
+    includeInInvoice: false,
+  },
   // A category the share page does not list.
-  { quoteId: 'quote', fileUrl: url('quotes', 'quote-other.jpg'), category: 'internal' },
+  {
+    quoteId: 'quote',
+    fileUrl: url('quotes', 'quote-other.jpg'),
+    category: 'internal',
+    includeInInvoice: true,
+  },
 ]
 
 const inspectionItems: Row[] = [
@@ -249,6 +271,7 @@ describe('a quote link', () => {
 
   it('opens nothing the page does not list, and no job’s files', async () => {
     expect(await opens('quote-token', 'quotes', 'quote-other.jpg')).toBe(false)
+    expect(await opens('quote-token', 'quotes', 'quote-switched-off.jpg')).toBe(false)
     expect(await opens('quote-token', 'services', 'job-photo.jpg')).toBe(false)
     expect(await opens('quote-token', 'services', 'stranger-photo.jpg')).toBe(false)
   })

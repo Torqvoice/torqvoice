@@ -331,7 +331,6 @@
     "yourRequests": "Talepleriniz",
     "sentOn": "Gönderildi: {date}",
     "preferred": "Tercih edilen: {date}",
-    "staffNotes": "Servisten not: {notes}",
     "requestFiles": "{count, plural, one {Gönderdiğiniz # dosya} other {Gönderdiğiniz # dosya}}",
     "requestPhoto": "Fotoğrafı aç",
     "requestVideo": "Videoyu aç",

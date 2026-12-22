@@ -1588,6 +1588,8 @@ export function DashboardClient({
                                       router.push(
                                         `/vehicles/${resp.vehicleId}/service/${result.data.id}`
                                       )
+                                    } else if (result.error) {
+                                      toast.error(result.error)
                                     }
                                   })
                                 }}

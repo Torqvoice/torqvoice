@@ -544,7 +544,6 @@
     "yourRequests": "ما طلبته",
     "sentOn": "أُرسل في {date}",
     "preferred": "المفضّل: {date}",
-    "staffNotes": "ملاحظة من الورشة: {notes}",
     "requestFiles": "{count, plural, one {ملف واحد أرسلته} other {# ملفات أرسلتها}}",
     "requestPhoto": "فتح الصورة",
     "requestVideo": "فتح الفيديو",

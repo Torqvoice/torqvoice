@@ -152,3 +152,34 @@ describe('updateVehicle with only a customer', () => {
     expect(data.readingBeforeJob).toBeNull()
   })
 })
+
+describe('a vehicle its owner reported sold', () => {
+  const written = () => vi.mocked(db.vehicle.updateMany).mock.calls[0][0].data
+  beforeEach(() => {
+    vi.mocked(db.vehicle.findFirst).mockResolvedValue({
+      year: 2013,
+      make: 'Land Rover',
+      model: 'Evoque',
+      licensePlate: null,
+      vin: null,
+      imageUrl: null,
+      mileage: 50000,
+      customerId: 'cus-1',
+      soldReportedAt: new Date('2026-10-01T09:00:00Z'),
+    } as any)
+  })
+
+  it('is no longer reported sold once it has a new owner', async () => {
+    const result = await updateVehicle({ id: 'veh-a', customerId: 'cus-2' })
+    expect(result.success).toBe(true)
+    expect(written()).toMatchObject({ customerId: 'cus-2', soldReportedAt: null })
+  })
+
+  it('stays so while the owner is the same, or was not sent', async () => {
+    await updateVehicle({ id: 'veh-a', customerId: 'cus-1', color: 'Red' })
+    expect(written()).not.toHaveProperty('soldReportedAt')
+    vi.mocked(db.vehicle.updateMany).mockClear()
+    await updateVehicle({ id: 'veh-a', color: 'Red' })
+    expect(written()).not.toHaveProperty('soldReportedAt')
+  })
+})
