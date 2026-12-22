@@ -541,21 +541,19 @@ async function fetchPastDue(orgId: string, timeZone: string) {
 
 // --------------- process a single schedule ---------------
 
-export async function processOneSchedule(
-  schedule: {
-    id: string
-    name: string
-    frequency: string
-    dateRange: string
-    sections: string
-    recipients: string
-    organizationId: string
-    endDate: Date | null
-  },
-  knownTimeZone?: string
-) {
-  const now = new Date()
-  const timeZone = knownTimeZone ?? (await workshopTimeZone(schedule.organizationId))
+type ScheduleToRun = {
+  id: string
+  name: string
+  frequency: string
+  dateRange: string
+  sections: string
+  recipients: string
+  organizationId: string
+  endDate: Date | null
+}
+
+/** Builds the report and emails it. Returns how many people it was sent to. */
+async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string): Promise<number> {
   const sections: string[] = JSON.parse(schedule.sections)
   const recipientIds: string[] = JSON.parse(schedule.recipients)
   const { start, end } = getDateRange(schedule.dateRange || 'last30d', now, timeZone)
@@ -662,6 +660,7 @@ export async function processOneSchedule(
   })
 
   // Send email to each recipient
+  let sent = 0
   for (const recipient of recipients) {
     try {
       await sendOrgMail(schedule.organizationId, {
@@ -676,6 +675,7 @@ export async function processOneSchedule(
           },
         ],
       })
+      sent++
     } catch (emailErr) {
       log.error('Could not email a scheduled report', {
         organizationId: schedule.organizationId,
@@ -684,6 +684,21 @@ export async function processOneSchedule(
       })
     }
   }
+
+  log.debug('Scheduled report emailed', {
+    organizationId: schedule.organizationId,
+    scheduleId: schedule.id,
+    recipients: recipients.length,
+    sent,
+  })
+  return sent
+}
+
+/** The scheduled run: sends the report and sets when it runs next. */
+export async function processOneSchedule(schedule: ScheduleToRun, knownTimeZone?: string) {
+  const now = new Date()
+  const timeZone = knownTimeZone ?? (await workshopTimeZone(schedule.organizationId))
+  await emailReport(schedule, now, timeZone)
 
   // Update schedule
   const nextRunDate = calculateNextRunDate(now, schedule.frequency, timeZone)
@@ -695,49 +710,74 @@ export async function processOneSchedule(
       lastRunAt: now,
       runCount: { increment: 1 },
       nextRunDate,
-      isActive: !shouldDeactivate,
+      ...(shouldDeactivate ? { isActive: false } : {}),
     },
   })
+}
 
-  log.debug('Report schedule processed', {
-    organizationId: schedule.organizationId,
-    scheduleId: schedule.id,
-    recipients: recipients.length,
+/**
+ * Send Now: the report goes out as it is, and the schedule keeps its own
+ * time, paused or not. False when it reached nobody.
+ */
+export async function sendScheduledReportNow(schedule: ScheduleToRun): Promise<boolean> {
+  const now = new Date()
+  const sent = await emailReport(schedule, now, await workshopTimeZone(schedule.organizationId))
+  if (sent === 0) return false
+  await db.reportSchedule.update({
+    where: { id: schedule.id },
+    data: { lastRunAt: now, runCount: { increment: 1 } },
   })
+  return true
 }
 
 // --------------- main cron ---------------
 
+/** Shorter than the hour between runs, so a report that failed is tried again by the next one. */
+const CLAIM_MS = 30 * 60_000
+
+/**
+ * Sends the reports whose time has come. Each is claimed by moving its next
+ * run on before it is built, so two runs that overlap never email it twice.
+ */
+export async function processDueReportSchedules(): Promise<number> {
+  let processed = 0
+  const dueSchedules = await db.reportSchedule.findMany({
+    where: { isActive: true, nextRunDate: { lte: new Date() } },
+  })
+  // One settings read per workshop, however many of its schedules are due
+  const zones = new Map<string, string>()
+
+  for (const schedule of dueSchedules) {
+    // A workshop halfway through a restore would report on half its rows; the next hourly run sends it.
+    if (isRestoring(schedule.organizationId)) continue
+    try {
+      const claimed = await db.reportSchedule.updateMany({
+        where: { id: schedule.id, isActive: true, nextRunDate: schedule.nextRunDate },
+        data: { nextRunDate: new Date(Date.now() + CLAIM_MS) },
+      })
+      if (claimed.count === 0) continue
+      let timeZone = zones.get(schedule.organizationId)
+      if (!timeZone) {
+        timeZone = await workshopTimeZone(schedule.organizationId)
+        zones.set(schedule.organizationId, timeZone)
+      }
+      await processOneSchedule(schedule, timeZone)
+      processed++
+    } catch (err) {
+      log.error('Report schedule failed', {
+        organizationId: schedule.organizationId,
+        scheduleId: schedule.id,
+        err,
+      })
+    }
+  }
+  return processed
+}
+
 export function processReportSchedules() {
   const summary = createTickSummary('Report schedules processed')
   const job = new CronJob('0 * * * *', async () => {
-    let processed = 0
-    const dueSchedules = await db.reportSchedule.findMany({
-      where: { isActive: true, nextRunDate: { lte: new Date() } },
-    })
-    // One settings read per workshop, however many of its schedules are due
-    const zones = new Map<string, string>()
-
-    for (const schedule of dueSchedules) {
-      // A workshop halfway through a restore would report on half its rows; the next hourly run sends it.
-      if (isRestoring(schedule.organizationId)) continue
-      try {
-        let timeZone = zones.get(schedule.organizationId)
-        if (!timeZone) {
-          timeZone = await workshopTimeZone(schedule.organizationId)
-          zones.set(schedule.organizationId, timeZone)
-        }
-        await processOneSchedule(schedule, timeZone)
-        processed++
-      } catch (err) {
-        log.error('Report schedule failed', {
-          organizationId: schedule.organizationId,
-          scheduleId: schedule.id,
-          err,
-        })
-      }
-    }
-    summary.add(processed)
+    summary.add(await processDueReportSchedules())
   })
 
   job.start()

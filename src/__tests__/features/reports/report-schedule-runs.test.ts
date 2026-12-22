@@ -39,10 +39,11 @@ vi.mock('@/lib/db', () => ({
 
 import {
   createReportSchedule,
+  sendReportNow,
   updateReportSchedule,
 } from '@/features/report-schedule/Actions/reportScheduleActions'
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
-import { processOneSchedule } from '@/lib/cron/report-schedules'
+import { processDueReportSchedules, processOneSchedule } from '@/lib/cron/report-schedules'
 import { db } from '@/lib/db'
 import { getOrgFromAddress, sendOrgMail } from '@/lib/email'
 import { renderToBuffer } from '@react-pdf/renderer'
@@ -142,6 +143,97 @@ describe('who a report goes to', () => {
     })
     expect(result.success).toBe(true)
     expect(updated().recipients).toBe('["user-1"]')
+  })
+})
+
+describe('Send Now', () => {
+  it('counts the send and leaves the schedule as it was, paused or not', async () => {
+    vi.mocked(db.reportSchedule.findFirst).mockResolvedValue(schedule({ isActive: false }) as Any)
+
+    const result = await sendReportNow('sched-1')
+
+    expect(result.success).toBe(true)
+    expect(mailedTo()).toEqual(['kari@example.com', 'per@example.com'])
+    expect(updated()).toEqual({ lastRunAt: new Date(), runCount: { increment: 1 } })
+  })
+
+  it('is a success when the report reached somebody', async () => {
+    vi.mocked(db.reportSchedule.findFirst).mockResolvedValue(schedule() as Any)
+    vi.mocked(sendOrgMail).mockRejectedValueOnce(new Error('mailbox full'))
+    expect((await sendReportNow('sched-1')).success).toBe(true)
+    expect(updated().runCount).toEqual({ increment: 1 })
+  })
+
+  it('fails when no email could be sent, and is not counted', async () => {
+    vi.mocked(db.reportSchedule.findFirst).mockResolvedValue(schedule() as Any)
+    vi.mocked(sendOrgMail).mockRejectedValue(new Error('smtp down'))
+
+    const result = await sendReportNow('sched-1')
+
+    // No words of its own, so the screen says its translated "Failed to send".
+    expect(result).toMatchObject({ success: false, error: '' })
+    expect(db.reportSchedule.update).not.toHaveBeenCalled()
+  })
+
+  it('fails when everyone it was for has left', async () => {
+    vi.mocked(db.reportSchedule.findFirst).mockResolvedValue(
+      schedule({ recipients: '["left"]' }) as Any
+    )
+    expect((await sendReportNow('sched-1')).success).toBe(false)
+  })
+})
+
+describe('the hourly run', () => {
+  /** The schedules table as two servers see it at once: both read, then both write. */
+  function table(row: ReturnType<typeof schedule>) {
+    vi.mocked(db.reportSchedule.findMany).mockImplementation((async ({ where }: Any) =>
+      row.isActive && row.nextRunDate <= where.nextRunDate.lte ? [{ ...row }] : []) as Any)
+    vi.mocked(db.reportSchedule.updateMany).mockImplementation((async ({ where, data }: Any) => {
+      if (!row.isActive || row.nextRunDate.getTime() !== where.nextRunDate.getTime())
+        return { count: 0 }
+      Object.assign(row, data)
+      return { count: 1 }
+    }) as Any)
+    vi.mocked(db.reportSchedule.update).mockImplementation((async ({ data }: Any) => {
+      const { runCount: _count, ...rest } = data
+      Object.assign(row, rest)
+      return row
+    }) as Any)
+    return row
+  }
+
+  it('emails a report once when two runs overlap', async () => {
+    const row = table(schedule({ recipients: '["user-1"]' }))
+    const processed = await Promise.all([processDueReportSchedules(), processDueReportSchedules()])
+    expect(processed.reduce((a, b) => a + b, 0)).toBe(1)
+    expect(sendOrgMail).toHaveBeenCalledTimes(1)
+    expect(row.nextRunDate).toEqual(new Date('2026-07-08T06:00:00Z'))
+  })
+
+  it('tries a run that failed again an hour later', async () => {
+    const row = table(schedule())
+    vi.mocked(renderToBuffer).mockRejectedValueOnce(new Error('no memory'))
+    expect(await processDueReportSchedules()).toBe(0)
+    expect(sendOrgMail).not.toHaveBeenCalled()
+
+    vi.setSystemTime(new Date('2026-07-01T07:00:00Z'))
+    expect(await processDueReportSchedules()).toBe(1)
+    expect(row.nextRunDate).toEqual(new Date('2026-07-08T06:00:00Z'))
+  })
+
+  it('leaves a schedule paused while its report was going out paused', async () => {
+    const row = table(schedule())
+    vi.mocked(sendOrgMail).mockImplementation(async () => {
+      row.isActive = false
+    })
+    await processDueReportSchedules()
+    expect(row.isActive).toBe(false)
+  })
+
+  it('switches a schedule off when its next run is past its end date', async () => {
+    const row = table(schedule({ endDate: new Date('2026-07-05T21:59:59.999Z') }))
+    await processDueReportSchedules()
+    expect(row.isActive).toBe(false)
   })
 })
 

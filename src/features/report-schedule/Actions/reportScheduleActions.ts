@@ -206,9 +206,11 @@ export async function sendReportNow(id: string) {
       })
       if (!schedule) throw new Error('Schedule not found')
 
-      // Dynamically import and run the cron's processing logic for this single schedule
-      const { processOneSchedule } = await import('@/lib/cron/report-schedules')
-      await processOneSchedule(schedule)
+      // Dynamically import and run the cron's sending logic for this single schedule
+      const { sendScheduledReportNow } = await import('@/lib/cron/report-schedules')
+      // No words of its own: the screen then says its own "Failed to send", in
+      // the language of whoever pressed the button. Why is in the log.
+      if (!(await sendScheduledReportNow(schedule))) throw new Error('')
 
       revalidatePath('/settings/report-schedule')
       return { sent: true }
