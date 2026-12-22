@@ -467,7 +467,11 @@ class ExistingIndex {
   private byName = new Map<string, ExistingCustomer>()
   private byVin = new Map<string, ExistingVehicle>()
   private byPlate = new Map<string, ExistingVehicle>()
-  private byMmy = new Map<string, ExistingVehicle>()
+  /** Every vehicle of one make, model, year and owner: a fleet has several alike. */
+  private byMmy = new Map<
+    string,
+    { vehicle: ExistingVehicle; vin: string | null; plate: string | null }[]
+  >()
   readonly invoiceNumbers: Set<string>
 
   constructor(existing: ExistingData) {
@@ -483,10 +487,10 @@ class ExistingIndex {
       if (vin) this.byVin.set(vin, v)
       const p = plateKey(v.licensePlate)
       if (p) this.byPlate.set(p, v)
-      this.byMmy.set(
-        `${v.make.toLowerCase()}|${v.model.toLowerCase()}|${v.year}|${v.customerId ?? ''}`,
-        v
-      )
+      const mmy = `${v.make.toLowerCase()}|${v.model.toLowerCase()}|${v.year}|${v.customerId ?? ''}`
+      const alike = this.byMmy.get(mmy) ?? []
+      alike.push({ vehicle: v, vin, plate: p })
+      this.byMmy.set(mmy, alike)
     }
     this.invoiceNumbers = new Set(existing.invoiceNumbers.map((n) => n.toLowerCase()))
   }
@@ -543,13 +547,22 @@ class ExistingIndex {
       if (m) return m
     }
     if (v.make && v.model && v.year) {
-      const m = hit(
-        this.byMmy.get(
-          `${v.make.toLowerCase()}|${v.model.toLowerCase()}|${v.year}|${customerId ?? ''}`
-        ),
-        'makeModelYear'
+      const alike = this.byMmy.get(
+        `${v.make.toLowerCase()}|${v.model.toLowerCase()}|${v.year}|${customerId ?? ''}`
       )
-      if (m) return m
+      // Only a match when neither the VIN nor the plate says it is another
+      // one: two vans alike are two vans, and an update would write the second
+      // one's plate over the first's.
+      const found = alike?.find(
+        (known) =>
+          !(v.vin && known.vin && known.vin !== v.vin) && !(p && known.plate && known.plate !== p)
+      )
+      if (found) {
+        // What this row says it is, for the rows after it.
+        found.vin ??= v.vin
+        found.plate ??= p
+        return hit(found.vehicle, 'makeModelYear')
+      }
     }
     return undefined
   }
