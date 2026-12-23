@@ -74,6 +74,10 @@ const KNOWN_REFUSALS: Record<
 > = {
   'Mark not found': { status: 404, code: 'not_found' },
   'Work order not found': { status: 404, code: 'not_found' },
+  'Inspection not found': { status: 404, code: 'not_found' },
+  'Check not found': { status: 404, code: 'not_found' },
+  // A completed inspection keeps its marks as they were.
+  'Reopen the inspection to change its condition map': { status: 409, code: 'conflict' },
   'Unknown kind of mark': { status: 400, code: 'invalid_request' },
   'A file in this request is not an upload of this workshop': {
     status: 400,
@@ -89,18 +93,6 @@ export async function answeringRefusals(run: () => Promise<NextResponse>): Promi
     if (known && err instanceof Error) return apiError(known.status, known.code, err.message)
     throw err
   }
-}
-
-/** Whether a mark was drawn on this job, and so is the app's to change. */
-export async function editableMark(
-  organizationId: string,
-  job: { id: string; vehicleId: string },
-  markId: string
-) {
-  return db.conditionMark.findFirst({
-    where: { id: markId, organizationId, vehicleId: job.vehicleId, serviceRecordId: job.id },
-    select: { id: true, imageUrls: true },
-  })
 }
 
 /**

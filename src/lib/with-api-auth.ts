@@ -68,6 +68,8 @@ export type ApiErrorCode =
   | 'document_locked'
   /** A job not completed until the meters in `details.meters` have readings. */
   | 'meters_required'
+  /** An inspection not completed until the checks in `details.blockers` are done. */
+  | 'checks_outstanding'
   | 'server_error'
 
 export function apiError(status: number, code: ApiErrorCode, message: string, extra?: unknown) {

@@ -6,7 +6,8 @@
  * by whoever runs the workshop, so a workshop with everything off gets the
  * payload it always had: the reference and the fleet number are left out, key
  * and all. Only the keys `tech-api-features.ts` promises on every job are
- * added: `meters` (empty), `equipment` (null) and `documentLock`.
+ * added: `meters` (empty), `equipment` (null), `inspection` (null) and
+ * `documentLock`.
  *
  * The database answers with exactly the fields the route selects, so the
  * keys compared here are the route's own projection.
@@ -35,6 +36,7 @@ vi.mock('@/lib/db', () => ({
       findFirst: vi.fn(async ({ select }: { select: Record<string, unknown> }) => ({
         ...project(select),
         id: 'job-1',
+        inspectionId: null,
         startDateTime: null,
         serviceDate: new Date('2026-11-20T08:00:00Z'),
       })),
@@ -113,7 +115,7 @@ const MAIN_VEHICLE_KEYS = [
   'customer',
 ]
 /** Promised on every job by tech-api-features.ts, whatever the workshop uses. */
-const ALWAYS_PRESENT = ['meters', 'equipment', 'documentLock']
+const ALWAYS_PRESENT = ['meters', 'equipment', 'inspection', 'documentLock']
 
 async function job() {
   const res = await GET(new Request('https://app.test/api/v1/tech/jobs/job-1'), {
@@ -140,6 +142,8 @@ describe('the technician app’s job, for a workshop with every optional detail 
     expect(body.vehicle).not.toHaveProperty('fleetNumber')
     expect(body.meters).toEqual([])
     expect(body.equipment).toBeNull()
+    expect(body.inspection).toBeNull()
+    expect(body).not.toHaveProperty('inspectionId')
     expect(body.documentLock).toEqual({ locked: false, reason: null })
   })
 

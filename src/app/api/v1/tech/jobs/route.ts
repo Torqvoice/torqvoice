@@ -4,6 +4,7 @@ import { apiOk, withApiAuth } from '@/lib/with-api-auth'
 import { getOpenEntry } from '@/features/time-tracking/Lib/timeEntries'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { addZonedDays, startOfZonedDay } from '@/lib/timezone'
+import { inspectionSummaries } from '@/features/inspections/Lib/techInspection.server'
 import { onJobWhere } from '@/features/workboard/Lib/jobTeam'
 
 /** Statuses that mean "this is on my plate right now". */
@@ -49,6 +50,7 @@ export async function GET(request: Request) {
           status: true,
           updatedAt: true,
           startDateTime: true,
+          inspectionId: true,
           vehicle: {
             select: {
               id: true,
@@ -67,7 +69,13 @@ export async function GET(request: Request) {
         take: 50,
       })
 
-      const openEntry = await getOpenEntry(ctx.organizationId, ctx.technicianIds)
+      const [openEntry, inspections] = await Promise.all([
+        getOpenEntry(ctx.organizationId, ctx.technicianIds),
+        inspectionSummaries(
+          ctx.organizationId,
+          records.map((r) => r.inspectionId)
+        ),
+      ])
 
       return apiOk({
         openEntryJobId: openEntry?.serviceRecordId ?? null,
@@ -93,6 +101,8 @@ export async function GET(request: Request) {
           videoCount: r.attachments.filter((a) => a.category === 'video').length,
           partCount: r._count.partItems,
           laborCount: r._count.laborItems,
+          // The inspection the job is for, and how far along it is.
+          inspection: (r.inspectionId && inspections.get(r.inspectionId)) || null,
           isRunning: openEntry?.serviceRecordId === r.id,
         })),
       })

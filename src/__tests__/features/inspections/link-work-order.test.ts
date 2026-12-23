@@ -7,7 +7,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { db, tx } = vi.hoisted(() => {
   const tx = {
     // findFirst: whether a later job on the vehicle already has a reading.
-    serviceRecord: { update: vi.fn(), findFirst: vi.fn(async () => null) },
+    serviceRecord: {
+      update: vi.fn(),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+      findFirst: vi.fn(async () => null),
+    },
     // The vehicle's reading, moved up when the job's is news to it: read,
     // then set only as it was read.
     vehicle: {
@@ -216,9 +220,24 @@ describe('starting an inspection from a booked job', () => {
       organizationId: 'org',
       vehicleId: 'veh-1',
     })
-    expect(tx.serviceRecord.update).toHaveBeenCalledWith({
-      where: { id: 'job-1' },
+    // Only while the job still has none, whoever else is starting one.
+    expect(tx.serviceRecord.updateMany).toHaveBeenCalledWith({
+      where: { id: 'job-1', organizationId: 'org', inspectionId: null },
       data: { inspectionId: 'insp-new' },
+    })
+  })
+
+  it('starts none when the job got one meanwhile', async () => {
+    db.serviceRecord.findFirst.mockResolvedValue({ id: 'job-1', inspectionId: null })
+    tx.serviceRecord.updateMany.mockResolvedValueOnce({ count: 0 })
+    const result = await createInspection({
+      vehicleId: 'veh-1',
+      templateId: 'tpl-1',
+      serviceRecordId: 'job-1',
+    })
+    expect(result).toMatchObject({
+      success: false,
+      error: 'That work order already has an inspection',
     })
   })
 

@@ -104,12 +104,15 @@ export async function ownMark(organizationId: string, id: string): Promise<Condi
 export async function createMark(
   organizationId: string,
   userId: string | null,
-  input: MarkInput
+  input: MarkInput,
+  /** Its id, when the app chose one so that a repeat can be told. */
+  id?: string
 ): Promise<ConditionMarkData> {
   await assertSheetOpen(organizationId, input)
   await assertKnownKind(organizationId, input.kind)
   const mark = await db.conditionMark.create({
     data: {
+      id,
       organizationId,
       vehicleId: input.vehicleId,
       inspectionId: input.inspectionId ?? null,

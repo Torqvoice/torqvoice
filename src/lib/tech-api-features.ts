@@ -45,6 +45,11 @@
  *   `item` ({ id, label }) and take readings through `/jobs/:id/meters`.
  *   Added since, told by their presence: each item's `state` (null, "moved"
  *   or "removed"), and `meters` beside `equipment` in the PUT's answer.
+ * - `inspections`: vehicle inspections under `/inspections`: the checklists,
+ *   starting one on a job, grading its checks with notes, readings and
+ *   photos, its condition maps, files, and completing it. A job carries
+ *   `inspection`, a summary of the one it is for, or null. Photos and files
+ *   take an `uploadId` (a uuid) that makes sending one again harmless.
  *
  * Also told by presence rather than a name: the job's `documentLock`
  * (`{ locked, reason }`) and the 409 `document_locked` answer's
@@ -58,4 +63,5 @@ export const TECH_API_FEATURES = [
   'vehicle-fleet-number',
   'vehicle-meters',
   'vehicle-equipment',
+  'inspections',
 ] as const

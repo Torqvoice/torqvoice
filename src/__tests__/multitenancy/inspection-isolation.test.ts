@@ -44,6 +44,7 @@ vi.mock('@/lib/db', () => ({
     },
     inspectionItem: {
       findFirst: vi.fn(),
+      findMany: vi.fn(),
       update: vi.fn(),
     },
     // Completion reads the certificate design settings to freeze them.
@@ -55,6 +56,8 @@ vi.mock('@/lib/db', () => ({
     },
     // Completing freezes the inspector's signature; nobody here has one.
     memberSignature: { findFirst: vi.fn().mockResolvedValue(null) },
+    $queryRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -184,6 +187,8 @@ describe('completeInspection — cross-org isolation', () => {
     vi.mocked(db.inspection.updateMany).mockResolvedValue({ count: 1 } as any)
     // No certificate design saved: completion freezes the default one.
     vi.mocked(db.appSetting.findMany).mockResolvedValue([] as any)
+    vi.mocked(db.inspectionItem.findMany).mockResolvedValue([])
+    vi.mocked(db.$transaction).mockImplementation(async (cb: any) => cb(db))
 
     await completeInspection('insp-a')
 

@@ -67,10 +67,12 @@ vi.mock('@/lib/db', () => ({
     },
     inspectionItem: {
       findFirst: vi.fn(),
+      findMany: vi.fn(),
       update: vi.fn(),
     },
     // A deleted work order or quote takes its custom field values with it.
     customFieldValue: { deleteMany: vi.fn() },
+    $queryRaw: vi.fn(),
     $transaction: vi.fn(),
   },
 }))
@@ -142,6 +144,8 @@ beforeEach(() => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   vi.mocked(db.$transaction).mockImplementation(async (cb: any) => cb(db))
   vi.mocked(db.documentDesignSnapshot.findUnique).mockResolvedValue({ id: 'snap-1' } as any)
+  // Completing asks once more what is outstanding.
+  vi.mocked(db.inspectionItem.findMany).mockResolvedValue([])
   // Locking is read before any edit to an invoice or quote; no settings
   // rows means locking is off, which is how these tests expect to run.
   vi.mocked(db.appSetting.findMany).mockResolvedValue([] as any)
