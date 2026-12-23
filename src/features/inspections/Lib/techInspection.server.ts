@@ -331,7 +331,7 @@ export async function loadTechInspection(ctx: ApiAuthContext, id: string, locale
 
   const scale = scaleOf(row.severityScale, row.template.severityScale)
   const done = row.status === 'completed'
-  const [serviceTypeRow, fleetNumberOn, lib, history] = await Promise.all([
+  const [serviceTypeRow, fleetNumberOn, lib, history, markRows] = await Promise.all([
     db.appSetting.findFirst({
       where: { organizationId, key: SETTING_KEYS.SERVICE_TYPE },
       select: { value: true },
@@ -341,7 +341,18 @@ export async function loadTechInspection(ctx: ApiAuthContext, id: string, locale
     done
       ? Promise.resolve<Awaited<ReturnType<typeof commonDefectNotes>>>({})
       : commonDefectNotes(organizationId, row.id),
+    db.conditionMark.groupBy({
+      by: ['inspectionItemId'],
+      where: {
+        organizationId,
+        inspectionId: row.id,
+        // One a later visit drew again is still this sheet's own.
+        OR: [{ resolvedAt: null }, { carriedToId: { not: null } }],
+      },
+      _count: { _all: true },
+    }),
   ])
+  const marks = new Map(markRows.map((m) => [m.inspectionItemId, m._count._all]))
   const requested = new Set(row.quoteRequests[0]?.selectedItemIds ?? [])
 
   return {
@@ -386,6 +397,8 @@ export async function loadTechInspection(ctx: ApiAuthContext, id: string, locale
       measuredValue: item.measuredValue,
       textValue: item.textValue,
       imageUrls: item.imageUrls,
+      /** On its drawing, for a check that has one. */
+      markCount: marks.get(item.id) ?? 0,
       quoteRequested: requested.has(item.id),
       suggestions: done
         ? []

@@ -584,6 +584,9 @@ describe('the condition map of a check', () => {
     const shown = (await answer(await map.GET(get(), p({ id, itemId })))).data
     expect(shown.sheet.panels.length).toBeGreaterThan(5)
     expect(shown.marks).toHaveLength(1)
+    const read = (await answer(await one.GET(get(), p({ id })))).data
+    const counts = read.items.map((i: { name: string; markCount: number }) => [i.name, i.markCount])
+    expect(Object.fromEntries(counts)).toMatchObject({ Damage: 1, Fuel: 0 })
 
     const params = p({ id, itemId, markId: added.data.id })
     const changed = await answer(await oneMark.PATCH(send('PATCH', { severity: 'major' }), params))
