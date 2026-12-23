@@ -22,6 +22,14 @@ export function readDeviceCookie(
 }
 
 /**
+ * A browser names where a sign-in comes from, or brings back a cookie. On
+ * plain http it leaves the Sec-Fetch headers out, so any one of these will do.
+ */
+function isFromBrowser(headers: Headers): boolean {
+  return ['cookie', 'origin', 'referer', 'sec-fetch-site'].some((name) => headers.has(name))
+}
+
+/**
  * Gives a browser its device id before better-auth sees the request.
  *
  * The session hook that records devices runs after the response has been
@@ -29,8 +37,14 @@ export function readDeviceCookie(
  * id is minted here instead, added to the request's cookie header so the
  * hook reads it like any returning device, and set on the response so the
  * browser brings it back next time.
+ *
+ * Browsers only. The technician app keeps no cookies and is known by its
+ * user agent (known-devices.ts). Handing it one here makes better-auth take
+ * the request for a browser's and ask for the Origin header a native app
+ * never sends, which refuses every sign-in with an email and password.
  */
 export function withDeviceCookie(request: Request): { request: Request; issued: string | null } {
+  if (!isFromBrowser(request.headers)) return { request, issued: null }
   if (readDeviceCookie(request.headers)) return { request, issued: null }
 
   const issued = randomBytes(24).toString('hex')
