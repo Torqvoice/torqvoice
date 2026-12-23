@@ -34,6 +34,27 @@ describe('device cookie', () => {
     expect(cookies[1]).toContain('SameSite=Lax')
   })
 
+  it('mints one for a browser on its first visit, which has no cookies yet', () => {
+    const incoming = new Request('http://app.test/api/public/auth/sign-in/email', {
+      method: 'POST',
+      headers: { origin: 'http://app.test' },
+    })
+    const { request, issued } = withDeviceCookie(incoming)
+    expect(issued).toMatch(/^[a-f0-9]{48}$/)
+    expect(readDeviceCookie(request.headers)).toBe(issued)
+  })
+
+  it('gives a native app no cookie, or its sign-in is refused for having no origin', () => {
+    const incoming = new Request('http://app.test/api/public/auth/sign-in/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'user-agent': 'okhttp/4.12.0' },
+    })
+    const { request, issued } = withDeviceCookie(incoming)
+    expect(issued).toBeNull()
+    expect(request).toBe(incoming)
+    expect(request.headers.has('cookie')).toBe(false)
+  })
+
   it('leaves a returning browser alone', () => {
     const id = 'a'.repeat(48)
     const incoming = new Request('http://app.test/x', {
