@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { loadMarkTypeRows } from '@/features/condition-map/Lib/loadMarks.server'
@@ -30,6 +31,25 @@ export class InspectionBlockedError extends Error {
   }
 }
 
+const OUTSTANDING_SELECT = {
+  id: true,
+  name: true,
+  code: true,
+  condition: true,
+  required: true,
+  photoRequired: true,
+  imageUrls: true,
+} as const
+
+type CheckState = Prisma.InspectionItemGetPayload<{ select: typeof OUTSTANDING_SELECT }>
+
+function assertComplete(items: CheckState[]) {
+  const blockers = findCompletionBlockers(
+    items.map(({ imageUrls, ...item }) => ({ ...item, photoCount: imageUrls.length }))
+  )
+  if (blockers.length > 0) throw new InspectionBlockedError(blockers)
+}
+
 export async function finishInspection(
   organizationId: string,
   userId: string,
@@ -39,18 +59,7 @@ export async function finishInspection(
     where: { id, organizationId },
     include: {
       technician: { select: { name: true } },
-      items: {
-        select: {
-          id: true,
-          name: true,
-          code: true,
-          condition: true,
-          required: true,
-          photoRequired: true,
-          imageUrls: true,
-        },
-        orderBy: { sortOrder: 'asc' },
-      },
+      items: { select: OUTSTANDING_SELECT, orderBy: { sortOrder: 'asc' } },
     },
   })
   if (!inspection) throw new Error('Inspection not found')
@@ -59,20 +68,7 @@ export async function finishInspection(
   // mandatory, or requiring a photo of a defect, is a promise the report
   // makes to whoever reads it. A client-side warning alone would let a
   // report be issued that quietly breaks it.
-  const blockers = findCompletionBlockers(
-    inspection.items.map((item) => ({
-      id: item.id,
-      name: item.name,
-      code: item.code,
-      condition: item.condition,
-      required: item.required,
-      photoRequired: item.photoRequired,
-      photoCount: item.imageUrls.length,
-    }))
-  )
-  if (blockers.length > 0) {
-    throw new InspectionBlockedError(blockers)
-  }
+  assertComplete(inspection.items)
 
   // Annex IV(i) wants the tester named on the certificate. Snapshot it now so
   // the record stays accurate if the technician later leaves or is renamed.
@@ -108,16 +104,29 @@ export async function finishInspection(
   // as the design: a kind renamed later never changes this certificate.
   const markTypesSnapshot = await loadMarkTypeRows(organizationId)
 
-  await db.inspection.updateMany({
-    where: { id, organizationId },
-    data: {
-      status: 'completed',
-      completedAt: new Date(),
-      designSnapshotId,
-      signatureSnapshotId,
-      markTypesSnapshot,
-      ...(inspection.inspectorName ? {} : { inspectorName }),
-    },
+  await db.$transaction(async (tx) => {
+    // Asked again with the inspection held, which a phone changing a check
+    // waits for: a photo taken off while the certificate was being put
+    // together would leave it without the evidence it was issued on.
+    await tx.$queryRaw`SELECT id FROM "public"."inspections" WHERE id = ${id} FOR UPDATE`
+    assertComplete(
+      await tx.inspectionItem.findMany({
+        where: { inspectionId: id },
+        select: OUTSTANDING_SELECT,
+        orderBy: { sortOrder: 'asc' },
+      })
+    )
+    await tx.inspection.updateMany({
+      where: { id, organizationId },
+      data: {
+        status: 'completed',
+        completedAt: new Date(),
+        designSnapshotId,
+        signatureSnapshotId,
+        markTypesSnapshot,
+        ...(inspection.inspectorName ? {} : { inspectorName }),
+      },
+    })
   })
 
   notificationBus.emit('workboard', {

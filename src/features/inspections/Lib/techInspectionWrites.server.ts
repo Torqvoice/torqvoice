@@ -4,10 +4,11 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { db } from '@/lib/db'
+import { type TxClient, db } from '@/lib/db'
 import { logAudit } from '@/lib/audit'
 import { assertContentLength } from '@/lib/backup/zip-guard'
 import { discardUnsavedUpload, releaseFiles } from '@/lib/files/manager'
+import { repeatId } from '@/lib/repeat-id'
 import { uploadsRoot } from '@/lib/upload-root'
 import { type ApiAuthContext, apiError, apiOk } from '@/lib/with-api-auth'
 import {
@@ -34,6 +35,21 @@ const completedAnswer = () =>
   apiError(409, 'conflict', 'This inspection is completed. Reopen it to change it.', {
     reason: 'completed',
   })
+
+/**
+ * Holds the inspection open until the transaction ends. Completing it takes
+ * the same row for itself alone (completeInspection.server.ts), so a check
+ * never changes under a certificate being issued. Any number of changes to
+ * the checks go side by side. Taken before a check's own row, everywhere.
+ */
+async function holdOpen(tx: TxClient, inspectionId: string): Promise<boolean> {
+  await tx.$queryRaw`SELECT id FROM "public"."inspections" WHERE id = ${inspectionId} FOR SHARE`
+  const row = await tx.inspection.findFirst({
+    where: { id: inspectionId },
+    select: { status: true },
+  })
+  return !!row && row.status !== 'completed'
+}
 
 const checkSchema = z
   .object({
@@ -82,39 +98,24 @@ export async function saveCheck(
     return apiError(400, 'invalid_request', 'That is not one of the answers to this check.')
   }
 
-  // Only while the inspection is open, asked in the write itself: the desk
-  // may complete it between the look above and here.
-  const saved = await db.inspectionItem.updateMany({
-    where: {
-      id: itemId,
-      inspectionId: inspection.id,
-      inspection: { status: { not: 'completed' } },
-    },
-    data: { condition, notes: tidy(notes), measuredValue, textValue: tidy(textValue) },
+  // Asked again with the inspection held: the desk may complete it between
+  // the look above and here.
+  const saved = await db.$transaction(async (tx) => {
+    if (!(await holdOpen(tx, inspection.id))) return false
+    await tx.inspectionItem.updateMany({
+      where: { id: itemId, inspectionId: inspection.id },
+      data: { condition, notes: tidy(notes), measuredValue, textValue: tidy(textValue) },
+    })
+    return true
   })
-  if (saved.count === 0) return completedAnswer()
+  if (!saved) return completedAnswer()
   const now = await db.inspectionItem.findFirst({ where: { id: itemId }, select: SAVED_SELECT })
   return apiOk({ item: now })
 }
 
-const uploadIdSchema = z.string().uuid()
-
-/**
- * The stored name of an upload the app may send twice: the same for the same
- * upload of the same record, and nobody else's. Made up when the app sent no
- * id of its own, which makes every request a new file.
- */
-function uploadName(recordId: string, uploadId: FormDataEntryValue | null): string {
-  const parsed = uploadIdSchema.safeParse(uploadId)
-  if (!parsed.success) return crypto.randomUUID()
-  // Shaped as the uuid any upload is named by: the sweep of unused files
-  // only ever considers those (lib/files/manager.ts).
-  return crypto
-    .createHash('sha256')
-    .update(`${recordId}:${parsed.data.toLowerCase()}`)
-    .digest('hex')
-    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5')
-}
+/** The stored name of an upload. Without an id from the app, every request is a new file. */
+const uploadName = (recordId: string, uploadId: FormDataEntryValue | null) =>
+  repeatId(recordId, uploadId) ?? crypto.randomUUID()
 
 const urlOf = (organizationId: string, filename: string) =>
   `/api/protected/files/${organizationId}/services/${filename}`
@@ -159,13 +160,14 @@ export async function addCheckPhoto(
     imageUrls = await db.$transaction(async (tx) => {
       // Appended under the row lock, so the desk's photos and this one each
       // land, the limit holds against both, and a repeat finds the first.
+      const open = await holdOpen(tx, inspection.id)
       await tx.$queryRaw`SELECT id FROM "public"."inspection_items" WHERE id = ${item.id} FOR UPDATE`
       const current = await tx.inspectionItem.findFirst({
         where: { id: item.id },
-        select: { imageUrls: true, inspection: { select: { status: true } } },
+        select: { imageUrls: true },
       })
       if (current?.imageUrls.includes(saved.url)) return current.imageUrls
-      if (!current || current.inspection.status === 'completed') return 'closed' as const
+      if (!current || !open) return 'closed' as const
       if (current.imageUrls.length >= INSPECTION_ITEM_PHOTO_LIMIT) return 'full' as const
       const updated = await tx.inspectionItem.update({
         where: { id: item.id },
@@ -203,7 +205,9 @@ export async function removeCheckPhoto(
   if (!item) return apiError(404, 'not_found', 'That check is not on this inspection.')
   if (inspection.status === 'completed') return completedAnswer()
 
-  const { imageUrls, removed } = await db.$transaction(async (tx) => {
+  const taken = await db.$transaction(async (tx) => {
+    // Required evidence stays on an inspection that was completed with it.
+    if (!(await holdOpen(tx, inspection.id))) return null
     await tx.$queryRaw`SELECT id FROM "public"."inspection_items" WHERE id = ${item.id} FOR UPDATE`
     const current = await tx.inspectionItem.findFirst({
       where: { id: item.id },
@@ -219,6 +223,8 @@ export async function removeCheckPhoto(
     })
     return { imageUrls: next, removed: true }
   })
+  if (!taken) return completedAnswer()
+  const { imageUrls, removed } = taken
   // Only a photo this check had, and only once the row no longer names it.
   if (removed) {
     await releaseFiles([url], {
@@ -285,17 +291,18 @@ export async function addInspectionFile(
   if (known) return apiOk({ file: known })
 
   const limit = INSPECTION_ATTACHMENT_LIMITS[category]
-  const count = await db.inspectionAttachment.count({
-    where: { inspectionId: inspection.id, category },
-  })
-  if (count >= limit) {
-    return apiError(
+  const full = () =>
+    apiError(
       409,
       'conflict',
       `An inspection can have at most ${limit} ${pdf ? 'documents' : 'photos'}.`,
       { reason: 'limit' }
     )
-  }
+  const isFull = async (client: TxClient | typeof db) =>
+    (await client.inspectionAttachment.count({
+      where: { inspectionId: inspection.id, category },
+    })) >= limit
+  if (await isFull(db)) return full()
 
   let stored: { filename: string; size: number }
   if (pdf) {
@@ -326,7 +333,7 @@ export async function addInspectionFile(
   const original = (typeof named === 'string' && named.trim()) || file.name
   const label = (original || (pdf ? 'document' : 'photo')).replace(/\.[^.]*$/, '').slice(0, 190)
   const description = form?.get('description')
-  let added: { file: InspectionFile; repeat: boolean }
+  let added: { file: InspectionFile; repeat: boolean } | null
   try {
     added = await db.$transaction(async (tx) => {
       // One at a time per inspection, so a repeat sent while the first is
@@ -337,6 +344,8 @@ export async function addInspectionFile(
         select: FILE_SELECT,
       })
       if (first) return { file: first, repeat: true }
+      // Counted again now that no other upload can slip in between.
+      if (await isFull(tx)) return null
       const file = await tx.inspectionAttachment.create({
         data: {
           fileName: `${label}.${pdf ? 'pdf' : 'jpg'}`,
@@ -359,6 +368,10 @@ export async function addInspectionFile(
   } catch (err) {
     await discardUnsavedUpload(ctx.organizationId, 'services', stored.filename)
     throw err
+  }
+  if (!added) {
+    await discardUnsavedUpload(ctx.organizationId, 'services', stored.filename)
+    return full()
   }
   if (added.repeat) return apiOk({ file: added.file })
 

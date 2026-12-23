@@ -554,6 +554,29 @@ describe('files on the inspection', () => {
     expect(named.data.file.fileName).toBe('Brake test, axle 1.pdf')
     await oneFile.DELETE(send('DELETE'), p({ id, fileId: named.data.file.id }))
 
+    // Room for one more, and two different ones at the same moment.
+    await db.inspectionAttachment.createMany({
+      data: Array.from({ length: 18 }, (_, i) => ({
+        fileName: `${i}.pdf`,
+        fileUrl: `/x/${i}.pdf`,
+        fileType: 'application/pdf',
+        fileSize: 1,
+        category: 'document',
+        inspectionId: id,
+      })),
+    })
+    const last = () =>
+      inspectionFiles.POST(
+        upload('%PDF-1.7\n%%EOF', 'application/pdf', randomUUID(), 'Last.pdf'),
+        p({ id })
+      )
+    const both = await Promise.all([last(), last()])
+    expect(both.map((r) => r.status).sort()).toEqual([201, 409])
+    expect(await db.inspectionAttachment.count({ where: { inspectionId: id } })).toBe(20)
+    await db.inspectionAttachment.deleteMany({
+      where: { inspectionId: id, id: { not: a.data.file.id } },
+    })
+
     as(ben)
     const params = p({ id, fileId: a.data.file.id })
     expect((await oneFile.DELETE(send('DELETE'), params)).status).toBe(404)
@@ -592,6 +615,22 @@ describe('the condition map of a check', () => {
     const changed = await answer(await oneMark.PATCH(send('PATCH', { severity: 'major' }), params))
     expect(changed.data.marks[0].severity).toBe('major')
     expect((await answer(await oneMark.DELETE(send('DELETE'), params))).data.marks).toEqual([])
+  })
+
+  it('draws a mark once however often the phone sends it', async () => {
+    const { id, items } = await started()
+    const params = p({ id, itemId: items('Damage') })
+    const uploadId = randomUUID()
+    const post = (body = {}) =>
+      marks.POST(send('POST', { ...dent, uploadId, ...body }), params).then(answer)
+    const sent = await Promise.all([post(), post(), post()])
+    expect(sent.map((r) => r.status).sort()).toEqual([200, 200, 201])
+    // Changed before it was sent again: the change counts.
+    const again = await post({ severity: 'major', note: 'By the handle' })
+    expect(again.data.marks).toMatchObject([
+      { id: sent[0].data.id, severity: 'major', note: 'By the handle' },
+    ])
+    expect((await post({ uploadId: randomUUID() })).data.marks).toHaveLength(2)
   })
 
   it('is closed with the inspection, and is on no other kind of check', async () => {
@@ -648,6 +687,28 @@ describe('completing', () => {
   })
 })
 
+describe('completing while a phone changes a check', () => {
+  it('never issues a certificate without the photo it was issued on', async () => {
+    for (let round = 0; round < 12; round++) {
+      const { id, items } = await started()
+      const itemId = items('Brake pads')
+      await save(id, itemId, { condition: 'fail', notes: 'Worn' })
+      const photo = await answer(await photos.POST(upload(PNG, 'image/png'), p({ id, itemId })))
+      const query = `?url=${encodeURIComponent(photo.data.url)}`
+      const [done, off] = await Promise.all([
+        complete.POST(send('POST'), p({ id })),
+        photos.DELETE(get(query), p({ id, itemId })),
+      ])
+      expect([done.status, off.status].sort()).toEqual([200, 409])
+      const row = await db.inspection.findUniqueOrThrow({ where: { id }, include: { items: true } })
+      const kept = row.items.find((i) => i.id === itemId)?.imageUrls.length
+      expect([row.status, kept]).toEqual(
+        done.status === 200 ? ['completed', 1] : ['in_progress', 0]
+      )
+    }
+  })
+})
+
 describe('the reading and the remarks', () => {
   it('puts a reading typed wrong right on the job and the vehicle too', async () => {
     const job = await makeJob(anna)
@@ -664,6 +725,30 @@ describe('the reading and the remarks', () => {
     expect(row.mileage).toBe(120_000)
     expect(row.vehicle?.mileage).toBe(120_000)
     expect(row.inspection).toMatchObject({ mileage: 120_000, notes: 'Quiet car' })
+  })
+
+  it('clears one there as well, so the right one can take its place', async () => {
+    const job = await makeJob(anna)
+    const { data } = await start(anna, job.id, 1_200_000)
+    const change = (mileage: number | null) =>
+      one.PATCH(send('PATCH', { mileage }), p({ id: data.id }))
+    const readings = async () => {
+      const row = await db.serviceRecord.findUniqueOrThrow({
+        where: { id: job.id },
+        include: { vehicle: true, inspection: true },
+      })
+      return [row.inspection?.mileage, row.mileage, row.vehicle?.mileage]
+    }
+    await change(null)
+    expect(await readings()).toEqual([null, null, 100_000])
+    await change(120_000)
+    expect(await readings()).toEqual([120_000, 120_000, 120_000])
+
+    // Several at once leave all three on the same one.
+    await Promise.all([change(121_000), change(122_000), change(123_000)])
+    const [mine, theirs, vehicles] = await readings()
+    expect(theirs).toBe(mine)
+    expect(vehicles).toBe(mine)
   })
 
   it('leaves a reading the desk typed since alone', async () => {

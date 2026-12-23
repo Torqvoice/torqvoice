@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { logAudit } from '@/lib/audit'
 import { assertContentLength } from '@/lib/backup/zip-guard'
 import { discardUnsavedUpload } from '@/lib/files/manager'
+import { repeatId } from '@/lib/repeat-id'
 import { type ApiAuthContext, apiError, apiOk } from '@/lib/with-api-auth'
 import { checkinMarkList } from './checkin.server'
 import {
@@ -117,7 +118,9 @@ async function editable(ctx: ApiAuthContext, map: AppMap, markId: string) {
 
 /**
  * A mark drawn where the technician tapped (a panel of a view, as fractions
- * of the view's box): what kind of damage, how bad, and a note.
+ * of the view's box): what kind of damage, how bad, and a note. With an
+ * `uploadId`, a uuid, sending it again after a lost answer does not draw it
+ * twice, and what was changed in between is kept.
  */
 export async function addMark(
   request: Request,
@@ -130,13 +133,31 @@ export async function addMark(
     ...map.sheet,
   })
   if (!parsed.success) return apiError(400, 'invalid_request', 'That mark is not complete.')
+  const sheetId = map.sheet.inspectionItemId ?? map.sheet.serviceRecordId ?? ''
+  const id = repeatId(sheetId, body?.uploadId) ?? undefined
+  const drawnAlready = async () => {
+    if (!id || !(await editable(ctx, map, id))) return null
+    const { kind, severity, note } = parsed.data
+    await patchMark(ctx.organizationId, id, { kind, severity, note: note ?? null })
+    return apiOk({ id, marks: await marksOf(request, ctx, map) })
+  }
 
   return answeringRefusals(async () => {
+    const repeat = await drawnAlready()
+    if (repeat) return repeat
     // Refused before the booking is touched: a mark that will not be
     // saved is no arrival.
     await assertKnownKind(ctx.organizationId, parsed.data.kind)
     await map.arrive?.()
-    const mark = await createMark(ctx.organizationId, ctx.userId, parsed.data)
+    let mark: Awaited<ReturnType<typeof createMark>>
+    try {
+      mark = await createMark(ctx.organizationId, ctx.userId, parsed.data, id)
+    } catch (err) {
+      // The first of the two was still being saved when this one looked.
+      const first = (err as { code?: string }).code === 'P2002' ? await drawnAlready() : null
+      if (first) return first
+      throw err
+    }
     await logAudit(ctx, {
       action: 'conditionMark.add',
       entity: 'ConditionMark',

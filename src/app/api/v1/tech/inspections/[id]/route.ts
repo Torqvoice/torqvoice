@@ -63,6 +63,13 @@ export async function PATCH(request: Request, { params }: Params) {
       const { mileage, notes } = parsed.data
 
       const saved = await db.$transaction(async (tx) => {
+        // One correction at a time: the reading the job is asked to let go of
+        // is the one this inspection has now, not the one read above.
+        await tx.$queryRaw`SELECT id FROM "public"."inspections" WHERE id = ${inspection.id} FOR UPDATE`
+        const before = await tx.inspection.findFirst({
+          where: { id: inspection.id, organizationId: ctx.organizationId },
+          select: { mileage: true },
+        })
         const written = await tx.inspection.updateMany({
           where: {
             id: inspection.id,
@@ -71,10 +78,11 @@ export async function PATCH(request: Request, { params }: Params) {
           },
           data: { mileage, notes: notes === undefined ? undefined : notes?.trim() || null },
         })
-        if (written.count === 0 || mileage == null) return written.count > 0
+        if (written.count === 0 || mileage === undefined) return written.count > 0
         // A reading typed wrong when the inspection was started went to the
         // job as well, and is put right there too. One the job got from
-        // somebody else is left alone.
+        // somebody else is left alone. Cleared here, it is cleared there, or
+        // the right one could not take its place afterwards.
         const job = await tx.serviceRecord.findFirst({
           where: {
             inspectionId: inspection.id,
@@ -89,7 +97,7 @@ export async function PATCH(request: Request, { params }: Params) {
             organizationId: ctx.organizationId,
             jobId: job.id,
             mileage,
-            replacing: inspection.mileage,
+            replacing: before?.mileage,
           })
         }
         return true

@@ -150,12 +150,18 @@ export async function startInspection(input: StartInspection) {
  */
 export async function writeJobReading(
   tx: TxClient,
-  args: { organizationId: string; jobId: string; mileage: number; replacing?: number | null }
+  args: {
+    organizationId: string
+    jobId: string
+    mileage: number | null
+    replacing?: number | null
+  }
 ) {
   const { organizationId, jobId, mileage } = args
   const locked = await lockJobReading(tx, { organizationId, jobId })
   if (!locked?.vehicleId) return
   if (locked.mileage != null && locked.mileage !== args.replacing) return
+  if (locked.mileage === mileage) return
   const job = await tx.serviceRecord.findFirst({
     where: { id: jobId, organizationId },
     select: { startDateTime: true, serviceDate: true },
