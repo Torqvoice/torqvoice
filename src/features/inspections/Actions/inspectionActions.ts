@@ -1,21 +1,11 @@
 'use server'
 
 import { assertInvoiceEditable } from '@/lib/document-lock.server'
-import { loadMarkTypeRows } from '@/features/condition-map/Lib/loadMarks.server'
 
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import { createQuoteRecord } from '@/features/quotes/Lib/createQuoteRecord'
 import { createQuoteSchema } from '@/features/quotes/Schema/quoteSchema'
 import { getTranslations } from 'next-intl/server'
-import {
-  ensureAssetSnapshot,
-  ensureDesignSnapshot,
-} from '@/features/invoice-designer/Lib/designSnapshots'
-import {
-  inspectorUserId,
-  memberSignatureDataUri,
-} from '@/features/signatures/Lib/memberSignature.server'
-import { liveCertificateDesign } from '../Pdf/certificateDesign'
 import { loadTaxApplies } from '@/features/settings/Lib/loadTaxApplies'
 import {
   applyJobReading,
@@ -24,6 +14,9 @@ import {
 } from '@/features/vehicles/Lib/vehicleReading'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
+import { commonDefectNotes } from '../Lib/commonDefectNotes.server'
+import { finishInspection, takeUpInspection } from '../Lib/completeInspection.server'
+import { startInspection } from '../Lib/startInspection.server'
 import { defectLineText, defectsWorstFirst } from '../Lib/conversion'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
@@ -34,8 +27,6 @@ import {
 } from '../Schema/inspectionSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { notificationBus } from '@/lib/notification-bus'
-import { findCompletionBlockers, summariseBlockers } from '../Lib/completion'
 import { clearedToNull } from '@/lib/clearable'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { zonedDayKey } from '@/lib/timezone'
@@ -247,94 +238,19 @@ export async function createInspection(input: unknown) {
     async ({ userId, organizationId }) => {
       const data = createInspectionSchema.parse(input)
 
-      // Verify vehicle belongs to org
-      const vehicle = await db.vehicle.findFirst({
-        where: { id: data.vehicleId, organizationId },
-      })
-      if (!vehicle) throw new Error('Vehicle not found')
-
-      // Verify template belongs to org
-      const template = await db.inspectionTemplate.findFirst({
-        where: { id: data.templateId, organizationId },
-        include: {
-          sections: {
-            include: { items: { orderBy: { sortOrder: 'asc' } } },
-            orderBy: { sortOrder: 'asc' },
-          },
-        },
-      })
-      if (!template) throw new Error('Template not found')
-
-      // Started from a booked job: the job has to be this car's, and not
-      // already the work of another inspection.
-      if (data.serviceRecordId) {
-        const job = await db.serviceRecord.findFirst({
-          where: { id: data.serviceRecordId, organizationId, vehicleId: data.vehicleId },
-          select: { id: true, inspectionId: true },
-        })
-        if (!job) throw new Error('Work order not found')
-        if (job.inspectionId) throw new Error('That work order already has an inspection')
-      }
-
       // Look up technician linked to current user
       const technician = await db.technician.findFirst({
         where: { userId, organizationId, isActive: true },
         select: { id: true },
       })
 
-      const inspection = await db.$transaction(async (tx) => {
-        const created = await tx.inspection.create({
-          data: {
-            vehicleId: data.vehicleId,
-            templateId: data.templateId,
-            mileage: data.mileage,
-            technicianId: technician?.id ?? null,
-            // Snapshotted so editing the template later cannot relabel a
-            // certificate that has already been issued from this inspection.
-            severityScale: template.severityScale,
-            country: template.country,
-            organizationId,
-          },
-        })
-
-        // Copy template items into inspection items with globally unique sortOrder
-        // so sections always appear in a stable order when sorted by sortOrder.
-        // The whole check definition is copied, not just the name, so editing or
-        // deleting the template later cannot change what an issued inspection says.
-        const items = template.sections.flatMap((section, sIdx) =>
-          section.items.map((item) => ({
-            name: item.name,
-            section: section.name,
-            sectionCode: section.code,
-            description: item.description,
-            code: item.code,
-            sortOrder: sIdx * 1000 + item.sortOrder,
-            inputType: item.inputType,
-            unit: item.unit,
-            minValue: item.minValue,
-            maxValue: item.maxValue,
-            choices: item.choices,
-            required: item.required,
-            photoRequired: item.photoRequired,
-            allowNotApplicable: item.allowNotApplicable,
-            defaultSeverity: item.defaultSeverity,
-            defectSuggestions: item.defectSuggestions,
-            inspectionId: created.id,
-          }))
-        )
-
-        if (items.length > 0) {
-          await tx.inspectionItem.createMany({ data: items })
-        }
-
-        if (data.serviceRecordId) {
-          await tx.serviceRecord.update({
-            where: { id: data.serviceRecordId },
-            data: { inspectionId: created.id },
-          })
-        }
-
-        return created
+      const inspection = await startInspection({
+        organizationId,
+        vehicleId: data.vehicleId,
+        templateId: data.templateId,
+        technicianId: technician?.id ?? null,
+        mileage: data.mileage,
+        serviceRecordId: data.serviceRecordId,
       })
 
       revalidatePath('/inspections')
@@ -456,101 +372,11 @@ export async function updateInspectionDetails(id: string, input: unknown) {
 export async function completeInspection(id: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const inspection = await db.inspection.findFirst({
-        where: { id, organizationId },
-        include: {
-          technician: { select: { name: true } },
-          items: {
-            select: {
-              id: true,
-              name: true,
-              code: true,
-              condition: true,
-              required: true,
-              photoRequired: true,
-              imageUrls: true,
-            },
-            orderBy: { sortOrder: 'asc' },
-          },
-        },
-      })
-      if (!inspection) throw new Error('Inspection not found')
-
-      // Enforced here, not only in the form: a template marking a check
-      // mandatory, or requiring a photo of a defect, is a promise the report
-      // makes to whoever reads it. A client-side warning alone would let a
-      // report be issued that quietly breaks it.
-      const blockers = findCompletionBlockers(
-        inspection.items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          code: item.code,
-          condition: item.condition,
-          required: item.required,
-          photoRequired: item.photoRequired,
-          photoCount: item.imageUrls.length,
-        }))
-      )
-      if (blockers.length > 0) {
-        throw new Error(summariseBlockers(blockers))
-      }
-
-      // Annex IV(i) wants the tester named on the certificate. Snapshot it now so
-      // the record stays accurate if the technician later leaves or is renamed.
-      let inspectorName = inspection.inspectorName ?? inspection.technician?.name ?? null
-      if (!inspectorName) {
-        const user = await db.user.findUnique({ where: { id: userId }, select: { name: true } })
-        inspectorName = user?.name ?? null
-      }
-
-      // The certificate design as it is today, frozen onto the inspection the
-      // way an issued invoice freezes its design: a design edited next year
-      // must not relabel a certificate a customer already holds. A workshop
-      // that has never designed one freezes the default (Regulatory) design.
-      const settingRows = await db.appSetting.findMany({
-        where: { organizationId, key: { startsWith: 'certificate.' } },
-        select: { key: true, value: true },
-      })
-      const certificateSettings: Record<string, string> = {}
-      for (const row of settingRows) certificateSettings[row.key] = row.value
-      const liveDesign = liveCertificateDesign(certificateSettings)
-      const designSnapshotId = await ensureDesignSnapshot(organizationId, liveDesign)
-
-      // The inspector's signature, frozen with the design for the same reason.
-      const signatureDataUri = await memberSignatureDataUri(
-        organizationId,
-        await inspectorUserId(inspection, userId)
-      )
-      const signatureSnapshotId = signatureDataUri
-        ? await ensureAssetSnapshot(organizationId, signatureDataUri)
-        : null
-
-      // The kinds of mark as the workshop has them now, for the same reason
-      // as the design: a kind renamed later never changes this certificate.
-      const markTypesSnapshot = await loadMarkTypeRows(organizationId)
-
-      await db.inspection.updateMany({
-        where: { id, organizationId },
-        data: {
-          status: 'completed',
-          completedAt: new Date(),
-          designSnapshotId,
-          signatureSnapshotId,
-          markTypesSnapshot,
-          ...(inspection.inspectorName ? {} : { inspectorName }),
-        },
-      })
-
-      notificationBus.emit('workboard', {
-        type: 'job_status_changed',
-        organizationId,
-        inspectionId: id,
-        status: 'completed',
-      })
+      const { vehicleId } = await finishInspection(organizationId, userId, id)
 
       revalidatePath('/inspections')
       revalidatePath(`/inspections/${id}`)
-      revalidatePath(`/vehicles/${inspection.vehicleId}`)
+      revalidatePath(`/vehicles/${vehicleId}`)
       return { success: true, inspectionId: id }
     },
     {
@@ -568,41 +394,15 @@ export async function completeInspection(id: string) {
   )
 }
 
-/**
- * Puts a completed inspection back into progress so its checks can be edited.
- *
- * The certificate snapshot is left alone: the inspector, certificate number and
- * next-test date stay as recorded, since reopening is usually a correction
- * rather than a fresh test. `completedAt` is cleared, so the result reverts to
- * in-progress until it is completed again.
- */
+/** Puts a completed inspection back into progress so its checks can be edited. */
 export async function reopenInspection(id: string) {
   return withAuth(
     async ({ organizationId }) => {
-      const inspection = await db.inspection.findFirst({
-        where: { id, organizationId },
-        select: { id: true, status: true, vehicleId: true },
-      })
-      if (!inspection) throw new Error('Inspection not found')
-      if (inspection.status !== 'completed') {
-        throw new Error('This inspection is already in progress')
-      }
-
-      await db.inspection.updateMany({
-        where: { id, organizationId },
-        data: { status: 'in_progress', completedAt: null },
-      })
-
-      notificationBus.emit('workboard', {
-        type: 'job_status_changed',
-        organizationId,
-        inspectionId: id,
-        status: 'in_progress',
-      })
+      const { vehicleId } = await takeUpInspection(organizationId, id)
 
       revalidatePath('/inspections')
       revalidatePath(`/inspections/${id}`)
-      revalidatePath(`/vehicles/${inspection.vehicleId}`)
+      revalidatePath(`/vehicles/${vehicleId}`)
       return { success: true, inspectionId: id }
     },
     {
@@ -651,75 +451,13 @@ export async function deleteInspection(id: string) {
   )
 }
 
-/**
- * The defect notes this organization has written most often against each check
- * on a given inspection, so a shop's own phrasing is offered back to it.
- *
- * Deliberately one grouped query for the whole page rather than one per check:
- * an Annex I checklist runs to ninety-odd items, and a per-item lookup would
- * mean ninety round-trips to render a form.
- */
+/** The defect notes this organization has written most often against each check. */
 export async function getCommonDefectNotes(inspectionId: string) {
-  return withAuth(
-    async ({ organizationId }) => {
-      const items = await db.inspectionItem.findMany({
-        where: { inspectionId, inspection: { organizationId } },
-        select: { name: true },
-        distinct: ['name'],
-      })
-      if (items.length === 0) return {} as Record<string, { text: string; severity: string }[]>
-
-      const names = items.map((i) => i.name)
-
-      const grouped = await db.inspectionItem.groupBy({
-        by: ['name', 'notes', 'condition'],
-        where: {
-          inspection: { organizationId },
-          // Exclude this inspection so a note just typed does not immediately
-          // reappear as a suggestion under the field it was typed into.
-          inspectionId: { not: inspectionId },
-          name: { in: names },
-          condition: { in: ['attention', 'fail', 'dangerous'] },
-          notes: { not: null },
-        },
-        _count: { _all: true },
-        orderBy: { _count: { name: 'desc' } },
-        take: 400,
-      })
-
-      const byName: Record<string, { text: string; severity: string; count: number }[]> = {}
-      for (const row of grouped) {
-        const text = row.notes?.trim()
-        if (!text || text.length > 200) continue
-        const bucket = (byName[row.name] ??= [])
-        // The same wording can have been graded differently on different
-        // vehicles; keep the grade it carried most often.
-        const existing = bucket.find((b) => b.text.toLowerCase() === text.toLowerCase())
-        if (existing) {
-          if (row._count._all > existing.count) {
-            existing.severity = row.condition
-            existing.count = row._count._all
-          }
-          continue
-        }
-        bucket.push({ text, severity: row.condition, count: row._count._all })
-      }
-
-      const result: Record<string, { text: string; severity: string }[]> = {}
-      for (const [name, list] of Object.entries(byName)) {
-        result[name] = list
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 4)
-          .map(({ text, severity }) => ({ text, severity }))
-      }
-      return result
-    },
-    {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.INSPECTIONS },
-      ],
-    }
-  )
+  return withAuth(({ organizationId }) => commonDefectNotes(organizationId, inspectionId), {
+    requiredPermissions: [
+      { action: PermissionAction.READ, subject: PermissionSubject.INSPECTIONS },
+    ],
+  })
 }
 
 /**

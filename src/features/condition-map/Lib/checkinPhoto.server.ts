@@ -29,7 +29,9 @@ export const PHOTO_REFUSALS: Record<PhotoRefusal, string> = {
 
 export async function saveCheckinPhoto(
   organizationId: string,
-  file: FormDataEntryValue | null
+  file: FormDataEntryValue | null,
+  /** The stored name, without its extension; made up when left out. Never the client's word. */
+  name: string = crypto.randomUUID()
 ): Promise<SavedPhoto | { refused: PhotoRefusal }> {
   if (!(file instanceof File)) return { refused: 'noFile' }
   if (!PHOTO_TYPES.has(file.type)) return { refused: 'type' }
@@ -44,7 +46,7 @@ export async function saveCheckinPhoto(
     return { refused: 'type' }
   }
 
-  const filename = `${crypto.randomUUID()}.jpg`
+  const filename = `${name}.jpg`
   const dir = path.join(uploadsRoot(), organizationId, 'services')
   await mkdir(dir, { recursive: true })
   await writeFile(path.join(dir, filename), data)

@@ -11,6 +11,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { apiError, apiOk, withApiAuth } from '@/lib/with-api-auth'
 import { getOpenEntry } from '@/features/time-tracking/Lib/timeEntries'
 import { gateTypeKey, isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
+import { inspectionSummaries } from '@/features/inspections/Lib/techInspection.server'
 import { jobScopeFor } from '@/features/workboard/Lib/jobTeam'
 
 /**
@@ -28,6 +29,8 @@ import { jobScopeFor } from '@/features/workboard/Lib/jobTeam'
  *   edit sent anyway answers 409 `document_locked` with `details.reason`.
  * - `meters`: as `GET /jobs/:id/meters` answers them, `askAbove` included.
  * - `equipment`: as `GET /jobs/:id/equipment` answers it.
+ * - `inspection`: the inspection the job is for, summarised (its checklist,
+ *   how many checks are graded and what they come to), or null.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return withApiAuth(
@@ -72,6 +75,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           // The customer's reference / PO, for a workshop that uses the field.
           customerReference: true,
           mileage: true,
+          inspectionId: true,
           startDateTime: true,
           endDateTime: true,
           // What a meter reading on the job is dated by; not sent itself.
@@ -131,7 +135,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       })
 
       if (!job) return apiError(404, 'not_found', 'That job is not on your list.')
-      const { serviceDate, ...shown } = job
+      const { serviceDate, inspectionId, ...shown } = job
 
       const openEntry = await getOpenEntry(ctx.organizationId, ctx.technicianIds)
       const totalMinutes = job.timeEntries.reduce((sum, e) => sum + (e.durationMinutes ?? 0), 0)
@@ -153,6 +157,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         id: job.id,
         vehicleId: job.vehicle?.id ?? null,
       })
+      const inspections = await inspectionSummaries(ctx.organizationId, [inspectionId])
       const lock = await getInvoiceLockState(job.id, ctx.organizationId)
 
       return apiOk({
@@ -166,6 +171,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         totalMinutes,
         meters,
         equipment,
+        inspection: (inspectionId && inspections.get(inspectionId)) || null,
         documentLock: { locked: lock.locked, reason: lock.locked ? lock.reason : null },
       })
     },

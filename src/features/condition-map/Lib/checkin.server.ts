@@ -64,7 +64,19 @@ export interface CheckinSheet {
   lines: string[]
 }
 
-export interface Checkin {
+/** The condition map as the app draws it, on whichever sheet it is. */
+export interface AppConditionMap {
+  /** automotive or marine: says whether mileage is kilometres or engine hours. */
+  serviceType: string
+  bodies: { key: string; name: string }[]
+  sheet: CheckinSheet
+  /** Every kind, hidden ones too: a mark may carry one. The picker leaves those out. */
+  kinds: { key: string; name: string; shape: string; color: string; hidden: boolean }[]
+  severities: { key: string; name: string }[]
+  marks: CheckinMark[]
+}
+
+export interface Checkin extends AppConditionMap {
   job: { id: string; mileage: number | null; status: string }
   vehicle: {
     id: string
@@ -76,14 +88,6 @@ export interface Checkin {
     /** The body chosen for the vehicle, or null when the drawing is a guess. */
     bodyType: string | null
   }
-  /** automotive or marine: says whether mileage is kilometres or engine hours. */
-  serviceType: string
-  bodies: { key: string; name: string }[]
-  sheet: CheckinSheet
-  /** Every kind, hidden ones too: a mark may carry one. The picker leaves those out. */
-  kinds: { key: string; name: string; shape: string; color: string; hidden: boolean }[]
-  severities: { key: string; name: string }[]
-  marks: CheckinMark[]
   photos: { id: string; slot: string; url: string; createdAt: string }[]
   slots: readonly string[]
 }
@@ -156,6 +160,45 @@ export function checkinMarks(
   }))
 }
 
+/** A vehicle's condition map for one sheet: the drawing, the kinds and the marks. */
+export async function loadAppMap(
+  organizationId: string,
+  vehicle: { id: string; bodyType: string | null },
+  scope: MarkScope,
+  locale: string,
+  opts: { body?: string | null } = {}
+): Promise<AppConditionMap> {
+  const [serviceTypeRow, messages, kinds, marks] = await Promise.all([
+    db.appSetting.findFirst({
+      where: { organizationId, key: SETTING_KEYS.SERVICE_TYPE },
+      select: { value: true },
+    }),
+    loadConditionMapMessages(locale),
+    markTypeCatalogue(organizationId, locale),
+    loadVehicleConditionMarks(organizationId, vehicle.id),
+  ])
+  const serviceType = serviceTypeRow?.value === 'marine' ? 'marine' : 'automotive'
+  const body = isBodyType(opts.body) ? opts.body : bodyTypeFor(vehicle, { serviceType })
+
+  return {
+    serviceType,
+    bodies: BODY_TYPES.map((key) => ({ key, name: messages.bodies[key] ?? key })),
+    sheet: checkinSheet(body, messages),
+    kinds: kinds.map((kind) => ({
+      key: kind.key,
+      name: kind.name,
+      shape: kind.shape,
+      color: kind.color,
+      hidden: kind.hidden,
+    })),
+    severities: (['minor', 'major'] as const).map((key) => ({
+      key,
+      name: messages.severities[key] ?? key,
+    })),
+    marks: checkinMarks(marks, scope, messages.panels),
+  }
+}
+
 export async function loadCheckin(
   organizationId: string,
   jobId: string,
@@ -191,18 +234,6 @@ export async function loadCheckin(
   if (!job?.vehicle) return null
   const vehicle = job.vehicle
 
-  const [serviceTypeRow, messages, kinds, marks] = await Promise.all([
-    db.appSetting.findFirst({
-      where: { organizationId, key: SETTING_KEYS.SERVICE_TYPE },
-      select: { value: true },
-    }),
-    loadConditionMapMessages(locale),
-    markTypeCatalogue(organizationId, locale),
-    loadVehicleConditionMarks(organizationId, vehicle.id),
-  ])
-  const serviceType = serviceTypeRow?.value === 'marine' ? 'marine' : 'automotive'
-  const body = isBodyType(opts.body) ? opts.body : bodyTypeFor(vehicle, { serviceType })
-
   return {
     job: { id: job.id, mileage: job.mileage, status: job.status },
     vehicle: {
@@ -214,21 +245,7 @@ export async function loadCheckin(
       mileage: vehicle.mileage,
       bodyType: isBodyType(vehicle.bodyType) ? vehicle.bodyType : null,
     },
-    serviceType,
-    bodies: BODY_TYPES.map((key) => ({ key, name: messages.bodies[key] ?? key })),
-    sheet: checkinSheet(body, messages),
-    kinds: kinds.map((kind) => ({
-      key: kind.key,
-      name: kind.name,
-      shape: kind.shape,
-      color: kind.color,
-      hidden: kind.hidden,
-    })),
-    severities: (['minor', 'major'] as const).map((key) => ({
-      key,
-      name: messages.severities[key] ?? key,
-    })),
-    marks: checkinMarks(marks, jobScope(job), messages.panels),
+    ...(await loadAppMap(organizationId, vehicle, jobScope(job), locale, opts)),
     photos: job.attachments.map((a) => ({
       id: a.id,
       slot: isDropoffSlot(a.description) ? a.description : 'other',
