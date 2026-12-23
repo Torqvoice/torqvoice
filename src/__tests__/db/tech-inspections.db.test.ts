@@ -542,6 +542,18 @@ describe('files on the inspection', () => {
     const fake = await inspectionFiles.POST(upload('hello', 'application/pdf'), p({ id }))
     expect(fake.status).toBe(400)
 
+    // Sent from the phone's own copy, whose name says nothing.
+    const form = new FormData()
+    form.set(
+      'file',
+      new File(['%PDF-1.7\n%%EOF'], `${randomUUID()}.pdf`, { type: 'application/pdf' })
+    )
+    form.set('name', 'Brake test, axle 1.pdf')
+    const request = new Request('http://x/', { method: 'POST', body: form })
+    const named = await answer(await inspectionFiles.POST(request, p({ id })))
+    expect(named.data.file.fileName).toBe('Brake test, axle 1.pdf')
+    await oneFile.DELETE(send('DELETE'), p({ id, fileId: named.data.file.id }))
+
     as(ben)
     const params = p({ id, fileId: a.data.file.id })
     expect((await oneFile.DELETE(send('DELETE'), params)).status).toBe(404)

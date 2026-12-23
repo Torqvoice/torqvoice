@@ -320,7 +320,11 @@ export async function addInspectionFile(
     stored = saved
   }
 
-  const label = (file.name || (pdf ? 'document' : 'photo')).replace(/\.[^.]*$/, '').slice(0, 190)
+  // The app stores a file under a name of its own until it is sent, and says
+  // here what the technician knew it as.
+  const named = form?.get('name')
+  const original = (typeof named === 'string' && named.trim()) || file.name
+  const label = (original || (pdf ? 'document' : 'photo')).replace(/\.[^.]*$/, '').slice(0, 190)
   const description = form?.get('description')
   let added: { file: InspectionFile; repeat: boolean }
   try {
