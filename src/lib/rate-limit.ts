@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { isIP } from 'node:net'
 import { NextResponse } from 'next/server'
 
 interface RateLimitEntry {
@@ -23,7 +24,7 @@ const store = new Map<string, RateLimitEntry>()
  * Turning this on is a statement that the origin refuses direct traffic.
  *
  * Off by default, for the self-hosted install behind nothing but its own
- * nginx, where trusting it would hand every caller their own rate limit.
+ * proxy, where trusting it would hand every caller their own rate limit.
  */
 const TRUST_CLOUDFLARE = process.env.TRUST_CF_CONNECTING_IP === 'true'
 
@@ -33,11 +34,11 @@ let warnedAboutCloudflare = false
 /**
  * Who to hold responsible for a request.
  *
- * Only headers a hop we control has overwritten. `X-Real-IP` is set by the
- * proxy from the real connection and a client cannot influence it.
- * `X-Forwarded-For` is appended to rather than replaced, so the entry the
- * proxy added is the last one and everything before it is whatever the caller
- * felt like typing.
+ * Only headers a hop we control has overwritten. `X-Real-IP` is written by
+ * our own server from the connection (client-address.ts), over whatever the
+ * caller sent. `X-Forwarded-For` is appended to rather than replaced, so the
+ * entry the proxy added is the last one and everything before it is whatever
+ * the caller felt like typing.
  */
 function clientAddress(request: Request): string {
   const cf = request.headers.get('cf-connecting-ip')?.trim()
@@ -63,6 +64,22 @@ function clientAddress(request: Request): string {
 
   const chain = request.headers.get('x-forwarded-for')?.split(',') ?? []
   return chain[chain.length - 1]?.trim() || 'unknown'
+}
+
+/**
+ * An IPv6 connection is handed a whole /64, so one caller has as many
+ * addresses as they like inside it. Counted as the one network they are.
+ */
+function networkOf(address: string): string {
+  if (isIP(address) !== 6) return address
+  const [head, tail] = address.split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const zeros = tail === undefined ? 0 : 8 - left.length - right.length
+  return [...left, ...Array<string>(Math.max(0, zeros)).fill('0'), ...right]
+    .slice(0, 4)
+    .map((group) => Number.parseInt(group, 16).toString(16))
+    .join(':')
 }
 
 // Clean up expired entries every 5 minutes
@@ -104,7 +121,7 @@ export function rateLimit(
     anonymous?: boolean
   } = {}
 ): NextResponse | null {
-  const ip = clientAddress(request)
+  const ip = networkOf(clientAddress(request))
   // Prefer the caller's own token over their IP.
   //
   // A workshop is one public address: eight technicians on the shop wifi share

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { takeAttempt } from '@/lib/attempt-budget'
 import { db } from '@/lib/db'
 import {
   generateLoginCode,
@@ -47,6 +48,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     /* nothing usable in the body, answered exactly like anything else */
   }
   if (!identifier) return ok(channel)
+
+  // Counted before anything is looked up, and by the number however it was
+  // written, so the answer is the same for a number nobody here has. Every
+  // code sent is five more guesses at the account and one more text.
+  const recipient =
+    channel === 'email'
+      ? identifier
+      : ((await normalizeOrgPhone(orgId, identifier)) ?? identifier.replace(/\D/g, ''))
+  const { refused } = takeAttempt('message', 'tech', orgId, recipient)
+  if (refused) return refused
 
   const org = await db.organization.findUnique({
     where: { id: orgId },

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { organizationTranslator } from '@/i18n/organization-translator'
 import { portalCustomerForPhone } from '@/lib/customer-lookup'
+import { takeAttempt } from '@/lib/attempt-budget'
 import { db } from '@/lib/db'
 import { generatePortalCode, hashPortalCode } from '@/lib/portal-code'
 import { rateLimit } from '@/lib/rate-limit'
@@ -64,6 +65,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     if (numbers.length === 0) {
       return NextResponse.json({ success: true })
     }
+
+    // Before the lookup, so running out says nothing about who is a customer.
+    const { refused } = takeAttempt('message', 'portal', orgId, numbers[0])
+    if (refused) return refused
 
     // However the workshop typed the number: without a country code, with a
     // trunk prefix, or with spaces and brackets.

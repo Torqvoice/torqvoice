@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { isDemoMode } from '@/lib/demo'
+import { takeAccountAttempt } from '@/lib/auth-account-limit'
 import { limitAuthRequest } from '@/lib/auth-rate-limit'
 import { toNextJsHandler } from 'better-auth/next-js'
 import { db } from '@/lib/db'
@@ -63,9 +64,16 @@ async function POST(incoming: Request) {
   // The end-to-end suite signs in on nearly every test and loads the sign-in
   // page more often still, each load a passkey probe on the same prefix; its
   // server runs with the limiter off. Nothing else sets this variable.
+  let refund: (() => void) | undefined
   if (process.env.AUTH_RATE_LIMIT !== 'off') {
     const limited = limitAuthRequest(request, pathname)
     if (limited) return limited
+
+    const attempt = await takeAccountAttempt(request, pathname)
+    if (attempt?.refused) return attempt.refused
+    // Only a wrong password counts against the account. A mail asked for
+    // counts whatever came of it.
+    if (pathname.startsWith('/api/public/auth/sign-in')) refund = attempt?.refund
   }
 
   const isAuthAttempt = authAuditPrefixes.some((p) => pathname.startsWith(p))
@@ -77,6 +85,8 @@ async function POST(incoming: Request) {
       await explainInvalidOrigin(cloned, await authPOST(request)),
       issued
     )
+
+    if (response.status !== 401) refund?.()
 
     // Log failed authentication attempts (fire-and-forget to avoid timing side-channels)
     if (!response.ok) {

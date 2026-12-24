@@ -240,10 +240,11 @@ export const auth = betterAuth({
   advanced: {
     useSecureCookies: isProduction,
     ipAddress: {
-      // Only headers a proxy we control has overwritten. The proxy sets
-      // x-real-ip from the real connection; cf-connecting-ip is whatever the
-      // caller typed unless Cloudflare genuinely fronts every request, which
-      // it does not while production runs grey-clouded. Trusting it let a
+      // Only headers a hop we control has overwritten. Our own server sets
+      // x-real-ip from the real connection (lib/client-address.ts);
+      // cf-connecting-ip is whatever the caller typed unless Cloudflare
+      // genuinely fronts every request, which TRUST_CF_CONNECTING_IP says it
+      // does. Trusting it otherwise let a
       // caller change one digit and become a different person to every
       // per-address limit in the product. See lib/rate-limit.ts.
       ipAddressHeaders: AUTH_IP_HEADERS,
