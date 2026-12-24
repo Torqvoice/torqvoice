@@ -34,6 +34,8 @@ vi.mock('@/lib/sms', () => ({
 vi.mock('@/lib/email', () => ({ sendOrgMail: vi.fn(), getOrgFromAddress: vi.fn() }))
 vi.mock('@/lib/audit', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(() => null) }))
+// Its own subject, in account-limits.test.ts; these tests reuse one number.
+vi.mock('@/lib/attempt-budget', () => ({ takeAttempt: vi.fn(() => ({ refused: null })) }))
 
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'

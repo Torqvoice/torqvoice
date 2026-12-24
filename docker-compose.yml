@@ -16,6 +16,9 @@ services:
       - BACKUP_MAX_DATA_FILE_MB=${BACKUP_MAX_DATA_FILE_MB:-}
       # Optional, see .env.example: error, warn, info (the default) or debug.
       - LOG_LEVEL=${LOG_LEVEL:-}
+      # Optional, see .env.example: which reverse proxies may say who a visitor
+      # is. A proxy on this machine or its private network is trusted already.
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
     volumes:
       - uploads:/app/data/uploads
       - backups:/app/data/backups

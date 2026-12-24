@@ -71,6 +71,15 @@ describe('client address', () => {
     expect(rateLimit(req({ 'x-real-ip': '203.0.113.1' }), ATTACKER)?.status).toBe(429)
   })
 
+  it('counts an IPv6 connection as its network, since it can use any address in it', async () => {
+    const rateLimit = await freshLimiter()
+
+    expect(rateLimit(req({ 'x-real-ip': '2001:db8:1:2::1' }), ATTACKER)).toBeNull()
+    expect(rateLimit(req({ 'x-real-ip': '2001:db8:1:2:a:b:c:d' }), ATTACKER)).toBeNull()
+    expect(rateLimit(req({ 'x-real-ip': '2001:db8:1:2::3' }), ATTACKER)?.status).toBe(429)
+    expect(rateLimit(req({ 'x-real-ip': '2001:db8:1:3::1' }), ATTACKER)).toBeNull()
+  })
+
   it('counts one workshop’s technicians separately once they are signed in', async () => {
     const rateLimit = await freshLimiter()
     // Eight technicians share one public address on the shop wifi, so an

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { portalCustomerForEmail } from '@/lib/customer-lookup'
+import { takeAttempt } from '@/lib/attempt-budget'
 import { db } from '@/lib/db'
 import { rateLimit } from '@/lib/rate-limit'
 import { MAGIC_LINK_DURATION } from '@/lib/customer-session'
@@ -37,6 +38,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     if (!(await isPortalLive(orgId))) {
       return NextResponse.json({ success: true })
     }
+
+    // Before the lookup, so running out says nothing about who is a customer.
+    const { refused } = takeAttempt('message', 'portal', orgId, email)
+    if (refused) return refused
 
     // Look up customer
     const customer = await portalCustomerForEmail(orgId, email)

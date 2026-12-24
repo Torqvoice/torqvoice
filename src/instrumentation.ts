@@ -1,5 +1,6 @@
 /**
- * Background work, started once per Node server.
+ * What has to be in place before the first request, and background work,
+ * started once per Node server.
  *
  * `DISABLE_BACKGROUND_JOBS=1` leaves every timer unstarted, which is what a
  * test harness wants: the schedulers otherwise tick through a run, writing to
@@ -10,6 +11,8 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { installClientAddress } = await import('./lib/client-address')
+    installClientAddress()
     if (process.env.DISABLE_BACKGROUND_JOBS === '1') {
       const { warnAboutAppUrl } = await import('./lib/auth-origin-hint')
       warnAboutAppUrl()
