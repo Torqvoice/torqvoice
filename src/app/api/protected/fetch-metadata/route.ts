@@ -2,10 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { checkWebhookUrl } from '@/features/webhooks/Lib/ssrf'
+import { guardedFetch, PrivateAddressError } from '@/lib/guarded-fetch.server'
 
 // Cap the redirect chain we will follow (mirrors browser/undici defaults) so a
 // malicious or misconfigured target can't loop us indefinitely.
 const MAX_REDIRECTS = 20
+
+// What is read of a page. The product data sits in its head and its JSON-LD.
+const MAX_PAGE_BYTES = 5 * 1024 * 1024
 
 interface Metadata {
   name?: string
@@ -56,10 +60,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }
 
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10000)
   try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 10000)
-
     const requestHeaders = {
       'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -83,42 +86,35 @@ export async function POST(request: NextRequest) {
     // `redirect: "follow"` would let an allowed public URL bounce (via 3xx) into
     // the internal network; here the initial URL and every Location target are
     // validated by checkWebhookUrl (blocks private/loopback/link-local/metadata
-    // hosts and non-http(s) schemes, with DNS resolution) before we fetch them.
+    // hosts and non-http(s) schemes, with DNS resolution) before we fetch them,
+    // and guardedFetch holds the connection to the same rule.
     // Strip fragment from URL (servers don't receive it).
     let currentUrl = url.split('#')[0]
     let response: Response
     for (let redirects = 0; ; redirects++) {
       const safety = await checkWebhookUrl(currentUrl)
       if (!safety.ok) {
-        clearTimeout(timeout)
         return lookupFailed('not_allowed', 'This URL is not allowed.', 400)
       }
 
-      response = await fetch(currentUrl, {
+      response = await guardedFetch(currentUrl, {
         signal: controller.signal,
         headers: requestHeaders,
-        redirect: 'manual',
+        maxBytes: MAX_PAGE_BYTES,
       })
 
       // Non-3xx → this is the final response (its body is read below).
       if (response.status < 300 || response.status >= 400) break
 
-      // It's a redirect: capture the target, then release this intermediate
-      // response body so undici can free the socket instead of holding it open
-      // across the chain until GC.
       const location = response.headers.get('location')
-      await response.body?.cancel()
       if (!location) break // redirect without a target — treat as final
 
       if (redirects >= MAX_REDIRECTS) {
-        clearTimeout(timeout)
         return lookupFailed('too_many_redirects', 'Too many redirects')
       }
       // Resolve relative redirects against the current URL; drop any fragment.
       currentUrl = new URL(location, currentUrl).toString().split('#')[0]
     }
-
-    clearTimeout(timeout)
 
     if (!response.ok) {
       // Detect Cloudflare / bot-protection challenges
@@ -149,7 +145,12 @@ export async function POST(request: NextRequest) {
     if (err instanceof Error && err.name === 'AbortError') {
       return lookupFailed('timeout', 'Request timed out')
     }
+    if (err instanceof PrivateAddressError) {
+      return lookupFailed('not_allowed', 'This URL is not allowed.', 400)
+    }
     return lookupFailed('fetch_failed', 'Failed to fetch metadata')
+  } finally {
+    clearTimeout(timeout)
   }
 }
 

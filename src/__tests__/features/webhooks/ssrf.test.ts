@@ -18,6 +18,8 @@ describe('isPrivateAddress', () => {
     ['fc00::1', true],
     ['fd12:3456::1', true],
     ['fe80::1', true],
+    ['febf::1', true],
+    ['64:ff9b::a00:1', true],
     ['2001:4860:4860::8888', false],
   ])('classifies %s correctly', (addr, expected) => {
     expect(isPrivateAddress(addr)).toBe(expected)

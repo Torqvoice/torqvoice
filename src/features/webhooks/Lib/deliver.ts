@@ -1,9 +1,11 @@
 import { db } from '@/lib/db'
+import { guardedFetch, PrivateAddressError } from '@/lib/guarded-fetch.server'
 import { signPayload } from './sign'
 import { checkWebhookUrl } from './ssrf'
 
 const DELIVERY_TIMEOUT_MS = 10_000
 const RESPONSE_TRUNCATE_BYTES = 4096
+const MAX_RESPONSE_BYTES = 64 * 1024
 const MAX_PAYLOAD_BYTES = 256 * 1024
 const USER_AGENT = 'Torqvoice-Webhooks/1.0'
 const AUTO_DISABLE_THRESHOLD = 20
@@ -100,15 +102,16 @@ export async function deliverOnce(deliveryId: string): Promise<void> {
   let responseBody: string | null = null
   let errorMessage: string | null = null
   let ok = false
+  let forceFinal = false
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), DELIVERY_TIMEOUT_MS)
 
   try {
-    const res = await fetch(delivery.webhook.url, {
+    const res = await guardedFetch(delivery.webhook.url, {
       method: 'POST',
       signal: controller.signal,
-      redirect: 'manual',
+      maxBytes: MAX_RESPONSE_BYTES,
       headers: {
         'content-type': 'application/json',
         'user-agent': USER_AGENT,
@@ -131,6 +134,9 @@ export async function deliverOnce(deliveryId: string): Promise<void> {
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       errorMessage = `timeout after ${DELIVERY_TIMEOUT_MS}ms`
+    } else if (err instanceof PrivateAddressError) {
+      errorMessage = `target rejected: ${err.message}`
+      forceFinal = true
     } else {
       errorMessage = err instanceof Error ? err.message : String(err)
     }
@@ -144,6 +150,7 @@ export async function deliverOnce(deliveryId: string): Promise<void> {
     responseBody,
     errorMessage,
     durationMs: Date.now() - startedAt,
+    forceFinal,
   })
 }
 
