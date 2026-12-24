@@ -2,7 +2,7 @@
  * Regression guard for the SSRF fix in POST /api/protected/fetch-metadata
  * (GHSA-cpp2-8rm9-f8c5). Locks in that:
  *   - the SSRF guard runs on the initial URL AND every redirect hop,
- *   - redirects are followed manually (redirect: "manual", not "follow"),
+ *   - redirects are followed by the route, one checked hop at a time,
  *   - a blocked target (direct or via redirect) is rejected before fetch,
  *   - legitimate direct + redirecting URLs still return parsed metadata.
  */
@@ -20,7 +20,14 @@ vi.mock('@/features/webhooks/Lib/ssrf', () => ({
   checkWebhookUrl: vi.fn(),
 }))
 
+const mockFetch = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/guarded-fetch.server', () => ({
+  guardedFetch: mockFetch,
+  PrivateAddressError: class PrivateAddressError extends Error {},
+}))
+
 import { auth } from '@/lib/auth'
+import { PrivateAddressError } from '@/lib/guarded-fetch.server'
 import { headers } from 'next/headers'
 import { checkWebhookUrl } from '@/features/webhooks/Lib/ssrf'
 import { POST } from '@/app/api/protected/fetch-metadata/route'
@@ -28,7 +35,6 @@ import type { NextRequest } from 'next/server'
 
 const mockGetSession = vi.mocked(auth.api.getSession)
 const mockCheck = vi.mocked(checkWebhookUrl)
-const mockFetch = vi.fn()
 
 function req(url: unknown): NextRequest {
   return { json: async () => ({ url }) } as unknown as NextRequest
@@ -45,7 +51,6 @@ function res(status: number, headers: Record<string, string> = {}, body = ''): R
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.stubGlobal('fetch', mockFetch)
   // resetAllMocks wipes implementations, so re-establish the default mocks.
   vi.mocked(headers).mockResolvedValue(new Headers())
   mockGetSession.mockResolvedValue({ user: { id: 'user-1' } } as never)
@@ -76,7 +81,6 @@ describe('POST /api/protected/fetch-metadata — SSRF guard', () => {
     const r = await POST(req('https://example.com'))
     expect(r.status).toBe(200)
     expect((await r.json()).name).toBe('Example Domain')
-    expect(mockFetch.mock.calls[0][1].redirect).toBe('manual')
   })
 
   it('follows a redirect and validates EVERY hop', async () => {
@@ -93,8 +97,6 @@ describe('POST /api/protected/fetch-metadata — SSRF guard', () => {
     // Guard ran on both the initial URL and the redirect target.
     expect(mockCheck).toHaveBeenCalledWith('http://start.example')
     expect(mockCheck).toHaveBeenCalledWith('https://final.example/page')
-    // Never delegates redirect-following to fetch.
-    expect(mockFetch.mock.calls[0][1].redirect).toBe('manual')
   })
 
   it('blocks a redirect that points at an internal target (no second fetch)', async () => {
@@ -108,6 +110,14 @@ describe('POST /api/protected/fetch-metadata — SSRF guard', () => {
     expect(r.status).toBe(400)
     expect(mockFetch).toHaveBeenCalledTimes(1) // never fetched the internal target
     expect(mockCheck).toHaveBeenCalledWith('http://127.0.0.1:5432/')
+  })
+
+  it('gives the same answer when the connection itself is refused', async () => {
+    mockCheck.mockResolvedValue({ ok: true })
+    mockFetch.mockRejectedValue(new PrivateAddressError('resolves_private'))
+    const r = await POST(req('http://start.example'))
+    expect(r.status).toBe(400)
+    expect(await r.json()).toEqual({ code: 'not_allowed', error: 'This URL is not allowed.' })
   })
 
   it('stops with 422 on a redirect loop instead of following forever', async () => {

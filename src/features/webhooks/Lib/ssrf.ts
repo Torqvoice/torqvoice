@@ -17,7 +17,8 @@ const PRIVATE_V4 = [
   /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./, // CGNAT
 ]
 
-const PRIVATE_V6_PREFIXES = ['::1', 'fc', 'fd', 'fe80:', '::ffff:']
+// fe80::/10 runs to febf; 64:ff9b:: carries an IPv4 address through NAT64.
+const PRIVATE_V6_PREFIXES = ['::1', 'fc', 'fd', 'fe8', 'fe9', 'fea', 'feb', '::ffff:', '64:ff9b:']
 
 const BLOCKED_HOSTS = new Set(['metadata.google.internal', 'metadata.goog'])
 

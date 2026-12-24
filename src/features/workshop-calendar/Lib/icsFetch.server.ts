@@ -1,8 +1,8 @@
 import 'server-only'
-import { type LookupAddress, lookup as dnsLookup } from 'node:dns'
 import { type IncomingMessage, request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
-import { checkWebhookUrl, isPrivateAddress } from '@/features/webhooks/Lib/ssrf'
+import { checkWebhookUrl } from '@/features/webhooks/Lib/ssrf'
+import { guardedLookup, PrivateAddressError } from '@/lib/guarded-fetch.server'
 import { MAX_FEED_BYTES } from '../Schema/calendarSchema'
 
 /**
@@ -23,47 +23,6 @@ const TIMEOUT_MS = 15_000
 const MAX_REDIRECTS = 5
 
 export class FeedFetchError extends Error {}
-
-/** Raised from the lookup when a name resolves to an address the server must not reach. */
-class PrivateAddressError extends Error {
-  code = 'EPRIVATEADDRESS'
-}
-
-type Resolve = (
-  hostname: string,
-  options: { all: true; family?: number },
-  callback: (err: NodeJS.ErrnoException | null, addresses: LookupAddress[]) => void
-) => void
-
-type LookupCallback = (
-  err: NodeJS.ErrnoException | null,
-  address: string | LookupAddress[],
-  family?: number
-) => void
-
-/**
- * A `lookup` for http(s).request that resolves as usual and refuses to hand
- * the connection a private, loopback or link-local address. The same opt-out
- * as webhooks applies, for testing against a local server.
- */
-export function guardedLookup(resolve: Resolve = dnsLookup as unknown as Resolve) {
-  return (
-    hostname: string,
-    options: { all?: boolean; family?: number },
-    callback: LookupCallback
-  ): void => {
-    resolve(hostname, { all: true, family: options.family }, (err, addresses) => {
-      if (err) return callback(err, [])
-      if (addresses.length === 0) return callback(new Error(`No address for ${hostname}`), [])
-      const allowPrivate = process.env.WEBHOOKS_ALLOW_PRIVATE_TARGETS === 'true'
-      if (!allowPrivate && addresses.some((a) => isPrivateAddress(a.address))) {
-        return callback(new PrivateAddressError('resolves_private'), [])
-      }
-      if (options.all) return callback(null, addresses)
-      return callback(null, addresses[0].address, addresses[0].family)
-    })
-  }
-}
 
 function get(url: URL, signal: AbortSignal): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {

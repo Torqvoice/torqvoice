@@ -17,7 +17,8 @@ vi.mock('@/features/webhooks/Lib/ssrf', async (importOriginal) => {
 })
 
 import { checkWebhookUrl } from '@/features/webhooks/Lib/ssrf'
-import { fetchIcs, guardedLookup } from '@/features/workshop-calendar/Lib/icsFetch.server'
+import { fetchIcs } from '@/features/workshop-calendar/Lib/icsFetch.server'
+import { guardedLookup } from '@/lib/guarded-fetch.server'
 
 const CALENDAR =
   'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Christmas Day\r\nEND:VEVENT\r\nEND:VCALENDAR'
