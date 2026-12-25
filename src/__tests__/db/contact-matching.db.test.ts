@@ -31,6 +31,8 @@ vi.mock('@/lib/sms', async (original) => ({
   sendOrgSms,
 }))
 vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(() => null) }))
+// Its own subject, in account-limits.test.ts; these tests reuse one number.
+vi.mock('@/lib/attempt-budget', () => ({ takeAttempt: vi.fn(() => ({ refused: null })) }))
 vi.mock('@/lib/account-mail', () => ({ sendAccountMail: vi.fn(async () => undefined) }))
 vi.mock('@/features/portal/Lib/portalLive', () => ({ isPortalLive: vi.fn(async () => true) }))
 vi.mock('next/headers', () => ({
