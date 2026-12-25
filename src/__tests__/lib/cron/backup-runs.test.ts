@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * The backup scheduler against an in-memory database. The engine is a fake:
@@ -197,7 +197,9 @@ vi.mock('@/lib/backup/restic', () => ({
 }))
 
 vi.mock('@/lib/backup/explore', () => ({ sweepRestorePoints: vi.fn(async () => undefined) }))
-vi.mock('@/lib/email', () => ({ sendMail: vi.fn(async () => undefined) }))
+vi.mock('@/lib/backup/operator-alert', () => ({
+  mailOperatorOverdue: vi.fn(async () => undefined),
+}))
 
 vi.mock('@/integrations/registry', () => ({
   getManifest: (id: string) => h.manifests[id],
@@ -225,6 +227,7 @@ import {
   queueBackupRun,
   reportOverdue,
 } from '@/lib/backup/engine'
+import { mailOperatorOverdue } from '@/lib/backup/operator-alert'
 import { PAUSED_GRACE_MS } from '@/lib/backup/platform'
 import { resticForgetSnapshots, resticSnapshots } from '@/lib/backup/restic'
 import { getFeatures } from '@/lib/features'
@@ -534,6 +537,24 @@ describe('processDueBackups, overdue alert', () => {
     expect(reportOverdue).not.toHaveBeenCalled()
   })
 
+  it('does not count the time a plan was paused as failing', async () => {
+    const lastGood = '2026-10-08T02:05:00.000Z'
+    addConnection('c1', { state: { ...notDue, 'backup.lastGoodAt': lastGood } })
+    h.features = { backups: false, integrations: true }
+    await processDueBackups(t('2026-10-08T10:00:00Z'))
+    expect(state('c1')['backup.pausedAt']).toBe('2026-10-08T10:00:00.000Z')
+
+    // Back on the plan three weeks later: no alert then, nor within the limit.
+    h.features = { backups: true, integrations: true }
+    await processDueBackups(now)
+    await processDueBackups(new Date(now.getTime() + 47 * HOUR))
+    expect(reportOverdue).not.toHaveBeenCalled()
+
+    // Still nothing after two days: now it is failing.
+    await processDueBackups(new Date(now.getTime() + 49 * HOUR))
+    expect(reportOverdue).toHaveBeenCalledTimes(1)
+  })
+
   it('queues a due run and still reports an overdue destination in the same tick', async () => {
     addConnection('c1', {
       state: {
@@ -591,6 +612,7 @@ describe('processDuePlatformBackups', () => {
         retryAt: null,
         pausedAt: null,
         purgedAt: null,
+        resumedAt: null,
         createdAt: new Date(now.getTime() - HOUR),
         ...row,
       })
@@ -714,6 +736,45 @@ describe('processDuePlatformBackups', () => {
       { kind: 'platform', organizationId: 'orgb' },
       'scheduled'
     )
+  })
+
+  describe('overdue alert', () => {
+    beforeEach(() => vi.stubEnv('PLATFORM_BACKUP_ALERT_EMAIL', 'ops@example.com'))
+    afterEach(() => vi.unstubAllEnvs())
+
+    it('tells the operator and the workshop once a day', async () => {
+      const lastGoodAt = new Date(now.getTime() - 37 * HOUR)
+      addOrg('orga', true, { lastScheduledAt: now, lastGoodAt })
+
+      await processDuePlatformBackups(now)
+      await processDuePlatformBackups(new Date(now.getTime() + 23 * HOUR))
+      expect(mailOperatorOverdue).toHaveBeenCalledTimes(1)
+      expect(mailOperatorOverdue).toHaveBeenCalledWith(
+        'ops@example.com',
+        'orga',
+        expect.objectContaining({ lastGoodAt }),
+        now
+      )
+      expect(reportOverdue).toHaveBeenCalledWith(null, 'orga', lastGoodAt)
+
+      await processDuePlatformBackups(new Date(now.getTime() + 24 * HOUR))
+      expect(mailOperatorOverdue).toHaveBeenCalledTimes(2)
+    })
+
+    it('says nothing when a workshop comes back to the plan after a long pause', async () => {
+      const pausedAt = new Date(now.getTime() - 21 * DAY)
+      addOrg('orgb', true, { lastScheduledAt: pausedAt, lastGoodAt: pausedAt, pausedAt })
+
+      expect(await processDuePlatformBackups(now)).toBe(1)
+      await processDuePlatformBackups(new Date(now.getTime() + 35 * HOUR))
+      expect(mailOperatorOverdue).not.toHaveBeenCalled()
+      expect(reportOverdue).not.toHaveBeenCalled()
+
+      // No good backup a day and a half after it came back is a real one.
+      await processDuePlatformBackups(new Date(now.getTime() + 37 * HOUR))
+      expect(mailOperatorOverdue).toHaveBeenCalledTimes(1)
+      expect(reportOverdue).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('goes on with the next workshop when one is already queued', async () => {
