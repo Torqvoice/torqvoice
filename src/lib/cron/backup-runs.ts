@@ -18,6 +18,7 @@ import {
   reportBackupRollup,
   reportOverdue,
 } from '@/lib/backup/engine'
+import { mailOperatorOverdue } from '@/lib/backup/operator-alert'
 import {
   PAUSED_GRACE_MS,
   platformBackupAllowed,
@@ -29,7 +30,6 @@ import { sweepAbandonedRestoreDirs } from '@/lib/backup/restore'
 import { resticForgetSnapshots, resticSnapshots } from '@/lib/backup/restic'
 import { BACKUP_SETTING_DEFAULTS, intervalMs, isDue } from '@/lib/backup/schedule'
 import { db } from '@/lib/db'
-import { sendMail } from '@/lib/email'
 import { getFeatures } from '@/lib/features'
 import { createLogger } from '@/lib/logger'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
@@ -68,6 +68,11 @@ function stateDate(state: Record<string, unknown>, key: string): Date | null {
   if (typeof v !== 'string') return null
   const d = new Date(v)
   return Number.isNaN(d.getTime()) ? null : d
+}
+
+/** The later of a date and one that may not be there. */
+function latest(date: Date, other: Date | null): Date {
+  return other && other > date ? other : date
 }
 
 /**
@@ -169,11 +174,27 @@ export async function processDueBackups(now = new Date()): Promise<number> {
     const manifest = getManifest(c.connectorId)
     if (!manifest?.capabilities.includes(BACKUP_CAPABILITY)) continue
     try {
+      const state = (c.state as Record<string, unknown>) ?? {}
+      const paused = stateDate(state, BACKUP_STATE.pausedAt) !== null
       // A destination connected on Pro stops when the plan no longer
       // includes it; nothing in the workshop's bucket is touched.
-      if (!connectorAllowed(manifest, await getFeatures(c.organizationId))) continue
+      if (!connectorAllowed(manifest, await getFeatures(c.organizationId))) {
+        // Marked only once there is a rhythm to interrupt, so the overdue
+        // alert can tell the pause from backups that failed.
+        if (!paused && stateDate(state, BACKUP_STATE.firstScheduledAt)) {
+          await patchState(c.id, { [BACKUP_STATE.pausedAt]: now.toISOString() })
+        }
+        continue
+      }
+      if (paused) {
+        const resumed = {
+          [BACKUP_STATE.pausedAt]: null,
+          [BACKUP_STATE.resumedAt]: now.toISOString(),
+        }
+        await patchState(c.id, resumed)
+        Object.assign(state, resumed)
+      }
       const settings = destinationSettings((c.settings as Record<string, unknown>) ?? {})
-      const state = (c.state as Record<string, unknown>) ?? {}
       const timeZone = await workshopTimeZone(c.organizationId)
       const lastScheduled = stateDate(state, BACKUP_STATE.lastScheduledAt)
       const retryAt = stateDate(state, BACKUP_STATE.retryAt)
@@ -227,7 +248,7 @@ async function alertIfOverdue(
   // Nothing to miss until the first scheduled run has had its chance.
   if (!firstScheduled) return
   const limit = Math.max(2 * intervalMs(settings), OVERDUE_MIN_MS)
-  const reference = lastGood ?? firstScheduled
+  const reference = latest(lastGood ?? firstScheduled, stateDate(state, BACKUP_STATE.resumedAt))
   if (now.getTime() - reference.getTime() < limit) return
   const lastAlert = stateDate(state, BACKUP_STATE.lastOverdueAlertAt)
   if (lastAlert && now.getTime() - lastAlert.getTime() < OVERDUE_ALERT_EVERY_MS) return
@@ -271,7 +292,7 @@ export async function processDuePlatformBackups(now = new Date()): Promise<numbe
   for (const org of organizations) {
     try {
       const allowed = platformBackupAllowed(await getFeatures(org.id))
-      const row = org.platformBackup
+      let row = org.platformBackup
       if (!allowed) {
         if (row && !row.pausedAt) {
           await db.platformBackup.update({
@@ -288,10 +309,9 @@ export async function processDuePlatformBackups(now = new Date()): Promise<numbe
         continue
       }
       if (row?.pausedAt) {
-        await db.platformBackup.update({
-          where: { organizationId: org.id },
-          data: { pausedAt: null, purgedAt: null },
-        })
+        const resumed = { pausedAt: null, purgedAt: null, resumedAt: now }
+        await db.platformBackup.update({ where: { organizationId: org.id }, data: resumed })
+        row = { ...row, ...resumed }
       }
       const timeZone = await workshopTimeZone(org.id)
       // A workshop new to the cycle gets its first backup now, not at its
@@ -348,7 +368,8 @@ async function purgeRepository(organizationId: string): Promise<void> {
  * A platform repository with no good backup for a day and a half is our
  * problem before it is the workshop's: the operator is mailed once a day
  * (PLATFORM_BACKUP_ALERT_EMAIL), and the workshop's owners hear the same
- * way a destination's would.
+ * way a destination's would. Time spent paused, off the plan, does not count:
+ * a workshop that comes back gets its day and a half from the day it did.
  */
 async function alertIfPlatformOverdue(
   organizationId: string,
@@ -356,12 +377,13 @@ async function alertIfPlatformOverdue(
     lastScheduledAt: Date | null
     lastGoodAt: Date | null
     lastOverdueAlertAt: Date | null
+    resumedAt: Date | null
     createdAt: Date
   },
   now: Date
 ): Promise<void> {
   if (!row.lastScheduledAt) return
-  const reference = row.lastGoodAt ?? row.createdAt
+  const reference = latest(row.lastGoodAt ?? row.createdAt, row.resumedAt)
   if (now.getTime() - reference.getTime() < PLATFORM_OVERDUE_MS) return
   if (
     row.lastOverdueAlertAt &&
@@ -377,12 +399,7 @@ async function alertIfPlatformOverdue(
   const operator = process.env.PLATFORM_BACKUP_ALERT_EMAIL?.trim()
   if (operator) {
     try {
-      await sendMail({
-        to: operator,
-        from: process.env.SMTP_FROM_EMAIL || operator,
-        subject: `Platform backup overdue: workshop ${organizationId}`,
-        html: `<p>No platform backup of workshop <code>${organizationId}</code> has succeeded since ${row.lastGoodAt?.toISOString() ?? 'it was first scheduled'}.</p><p>See the Backups page on torqvoice.com admin for the failing runs.</p>`,
-      })
+      await mailOperatorOverdue(operator, organizationId, row, now)
     } catch (err) {
       log.error('Could not mail the operator', { organizationId, err })
     }

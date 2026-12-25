@@ -248,6 +248,9 @@ model PlatformBackup {
   /// Set while the workshop's plan no longer includes platform backups.
   /// Runs stop; the repository is kept for a grace period, then forgotten.
   pausedAt           DateTime?
+  /// When the plan last included platform backups again after a pause. The
+  /// overdue clock starts here, so the pause itself is not counted as failing.
+  resumedAt          DateTime?
   /// The repository's snapshots were forgotten after the grace period.
   purgedAt           DateTime?
   repositorySize     BigInt?

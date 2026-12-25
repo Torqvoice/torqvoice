@@ -40,6 +40,10 @@ export const BACKUP_STATE = {
   lastOverdueAlertAt: 'backup.lastOverdueAlertAt',
   /** One retry half an hour after a failed scheduled run. */
   retryAt: 'backup.retryAt',
+  /** Set while the workshop's plan does not include backups; no runs are missed meanwhile. */
+  pausedAt: 'backup.pausedAt',
+  /** When the plan last included backups again: the overdue clock restarts here. */
+  resumedAt: 'backup.resumedAt',
 } as const
 
 /**
