@@ -86,7 +86,7 @@
     "pg": "^8.20.0",
     "posthog-js": "^1.417.1",
     "postmark": "^4.0.7",
-    "prisma": "^7.9.1",
+    "prisma": "^8.0.1",
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0",
     "radix-ui": "^1.4.3",
