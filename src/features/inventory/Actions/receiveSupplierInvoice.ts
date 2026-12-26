@@ -42,6 +42,8 @@ const receiveSchema = z.object({
         quantity: z.number().positive().max(QUANTITY_MAX),
         /** What one cost the workshop, purchase tax included when it pays one. */
         unitCost: z.number().min(0).max(UNIT_PRICE_MAX),
+        /** The purchase tax in unitCost; null when the workshop pays none. */
+        costTaxPercent: z.number().min(0).max(100).nullish(),
       })
     )
     .min(1)
@@ -133,6 +135,7 @@ export async function receiveSupplierInvoice(input: unknown) {
           const delivered: { inventoryPartId: string; quantity: number }[] = []
           for (const line of lines) {
             const unitCost = roundMoney(line.unitCost)
+            const costTaxPercent = line.costTaxPercent ?? null
             const existing = line.inventoryPartId ? owned.get(line.inventoryPartId) : undefined
             let partId = existing?.id
             if (existing) {
@@ -140,7 +143,7 @@ export async function receiveSupplierInvoice(input: unknown) {
                 where: { id: existing.id, organizationId },
                 data: {
                   // A free replacement says nothing about what the part costs.
-                  ...(unitCost > 0 && { unitCost }),
+                  ...(unitCost > 0 && { unitCost, costTaxPercent }),
                   ...(!existing.supplier && supplier && { supplier }),
                 },
               })
@@ -160,6 +163,7 @@ export async function receiveSupplierInvoice(input: unknown) {
                     // Counted in below, so the history starts with the delivery.
                     quantity: 0,
                     unitCost,
+                    costTaxPercent,
                     sellPrice: sellPriceOf(unitCost),
                     userId,
                     organizationId,

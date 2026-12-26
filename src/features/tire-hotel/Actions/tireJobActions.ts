@@ -286,6 +286,7 @@ export async function createQuoteFromTireSet(input: unknown) {
               unit: true,
               category: true,
               unitCost: true,
+              costTaxPercent: true,
               sellPrice: true,
             },
           })
@@ -312,6 +313,7 @@ export async function createQuoteFromTireSet(input: unknown) {
                   unit: part?.unit ?? null,
                   category: part?.category ?? null,
                   unitCost: part?.unitCost ?? 0,
+                  costTaxPercent: part?.costTaxPercent ?? null,
                   unitPrice,
                   total: unitPrice * lineQuantity,
                   inventoryPartId: part?.id ?? null,
@@ -386,6 +388,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
               unit: true,
               category: true,
               unitCost: true,
+              costTaxPercent: true,
               sellPrice: true,
             },
           })
@@ -410,6 +413,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
             category: part?.category ?? null,
             unitPrice,
             unitCost: part?.unitCost ?? 0,
+            costTaxPercent: part?.costTaxPercent ?? null,
             inventoryPartId: part?.id ?? null,
             recordLabel: record.invoiceNumber || describeSet(set, seasons),
           })
@@ -559,6 +563,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
               unit: true,
               category: true,
               unitCost: true,
+              costTaxPercent: true,
               sellPrice: true,
             },
           })
@@ -580,6 +585,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
             category: part?.category ?? null,
             unitPrice,
             unitCost: part?.unitCost ?? 0,
+            costTaxPercent: part?.costTaxPercent ?? null,
             inventoryPartId: part?.id ?? null,
             recordLabel: record.invoiceNumber || describeSet(set, seasons),
           })

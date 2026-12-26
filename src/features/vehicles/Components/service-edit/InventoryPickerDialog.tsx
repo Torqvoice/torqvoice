@@ -135,6 +135,7 @@ export function InventoryPickerDialog({
                   unitPrice: price,
                   total: price,
                   unitCost: ip.unitCost,
+                  costTaxPercent: ip.costTaxPercent ?? null,
                   markupPercent,
                   // The markup is held to one decimal, so a sell price can sit
                   // a cent off cost plus markup. It is the part's own price,

@@ -179,6 +179,21 @@ describe('turning stock tracking off', () => {
   })
 })
 
+describe('the purchase tax in a cost', () => {
+  it('is no longer known when a page that does not send it saves a new cost', async () => {
+    m.inventoryPart.findFirst.mockResolvedValue({ id: 'filter', trackStock: true, unitCost: 42.8 })
+
+    await updateInventoryPart({ id: 'filter', unitCost: 50 })
+    expect(m.inventoryPart.updateMany.mock.lastCall[0].data).toMatchObject({
+      unitCost: 50,
+      costTaxPercent: null,
+    })
+
+    await updateInventoryPart({ id: 'filter', name: 'Oil filter', unitCost: 42.8 })
+    expect(m.inventoryPart.updateMany.mock.lastCall[0].data).not.toHaveProperty('costTaxPercent')
+  })
+})
+
 describe('an untracked part', () => {
   it('is created with no stock, whatever quantity came with it', async () => {
     m.inventoryPart.create.mockResolvedValue({ id: 'fee', name: 'Consumables fee' })

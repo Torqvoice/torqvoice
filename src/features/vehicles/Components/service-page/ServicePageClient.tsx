@@ -360,6 +360,7 @@ export function ServicePageClient({
             unitPrice,
             total: lineTotal(1, unitPrice),
             unitCost: part.unitCost,
+            costTaxPercent: part.costTaxPercent ?? null,
             markupPercent,
             priceOverridden: isPriceOverridden({
               unitCost: part.unitCost,
@@ -527,6 +528,7 @@ export function ServicePageClient({
         total: lineTotal(part.quantity, part.unitPrice),
         // The cost of the linked stock item, so the job's margin is real.
         ...costFieldsForPrice(part.unitCost, part.unitPrice),
+        costTaxPercent: part.costTaxPercent ?? null,
         inventoryPartId: part.inventoryPartId || '',
       }))
       formState.dirtySetPartItems((prev) => [...newParts, ...prev])

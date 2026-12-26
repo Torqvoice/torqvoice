@@ -1179,6 +1179,7 @@ export async function restoreBackup(
                 trackStock: p.trackStock !== false,
                 unit: (p.unit as string) || null,
                 unitCost: (p.unitCost as number) || 0,
+                costTaxPercent: typeof p.costTaxPercent === 'number' ? p.costTaxPercent : null,
                 sellPrice: (p.sellPrice as number) || 0,
                 supplier: (p.supplier as string) || null,
                 supplierPhone: (p.supplierPhone as string) || null,

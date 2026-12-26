@@ -199,6 +199,7 @@ export function QuotePageClient({
           category: part.category ?? null,
           // The cost of the linked stock item, so the quote's margin is real.
           ...costFieldsForPrice(part.unitCost, part.unitPrice),
+          costTaxPercent: part.costTaxPercent ?? null,
           unitPrice: part.unitPrice,
           total: lineTotal(part.quantity, part.unitPrice),
           excluded: false,

@@ -156,7 +156,11 @@
       "rate": "Innkjøpsavgift",
       "cost": "Kostpris",
       "workshopRate": "{rate}% (verksted)",
-      "none": "0% (ingen avgift)"
+      "none": "0% (ingen avgift)",
+      "unknown": "Avgift?",
+      "unknownIntro": "Denne kostprisen ble lagret uten avgiftssats. Er innkjøpsavgiften på {rate}% med?",
+      "included": "Ja, {rate}% er med",
+      "add": "Nei, legg {rate}% til kostprisen"
     },
     "unitPrice": "Enhetspris",
     "total": "Total",

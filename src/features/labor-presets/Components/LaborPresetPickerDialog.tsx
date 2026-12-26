@@ -27,6 +27,8 @@ export interface LaborPresetOption {
     unitPrice: number
     /** The linked stock item's cost; 0 or absent for a part with no stock link. */
     unitCost?: number
+    /** Purchase tax already in that cost; null when it is not known. */
+    costTaxPercent?: number | null
     inventoryPartId: string | null
     sortOrder: number
   }[]

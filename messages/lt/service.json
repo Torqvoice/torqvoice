@@ -156,7 +156,11 @@
       "rate": "Pirkimo mokestis",
       "cost": "Savikaina",
       "workshopRate": "{rate}% (dirbtuvės)",
-      "none": "0% (be mokesčio)"
+      "none": "0% (be mokesčio)",
+      "unknown": "Mokestis?",
+      "unknownIntro": "Ši savikaina išsaugota be mokesčio tarifo. Ar į ją įtrauktas {rate}% pirkimo mokestis?",
+      "included": "Taip, {rate}% įtraukta",
+      "add": "Ne, pridėti {rate}% prie savikainos"
     },
     "unitPrice": "Vnt. kaina",
     "total": "Suma",

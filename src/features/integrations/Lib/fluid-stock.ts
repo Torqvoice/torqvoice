@@ -28,6 +28,8 @@ export interface StockPart {
   category?: string | null
   unit?: string | null
   unitCost: number
+  /** Purchase tax already in unitCost; null when it is not known. */
+  costTaxPercent?: number | null
   sellPrice: number
   /** In stock, in `unit`. */
   quantity: number
@@ -43,6 +45,7 @@ export interface FluidPartLine {
   unit: string | null
   category: string | null
   unitCost: number
+  costTaxPercent: number | null
   markupPercent: number
   unitPrice: number
   total: number
@@ -250,6 +253,7 @@ export function fluidPartLine(
       unit: part.unit ?? null,
       category: part.category ?? null,
       unitCost: Number(part.unitCost) || 0,
+      costTaxPercent: part.costTaxPercent ?? null,
       markupPercent,
       unitPrice,
       total: lineTotal(quantity, unitPrice),
@@ -265,6 +269,7 @@ export function fluidPartLine(
     unit: needed ? unit : null,
     category: null,
     unitCost: 0,
+    costTaxPercent: null,
     markupPercent: 0,
     unitPrice: 0,
     total: 0,

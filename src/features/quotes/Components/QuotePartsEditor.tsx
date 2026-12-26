@@ -295,8 +295,8 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
       onUpdate(index, 'partNumber', picked.partNumber ?? '')
       onUpdate(index, 'unit', picked.unit ?? null)
       onUpdate(index, 'category', picked.category ?? null)
-      // A stocked part's cost is what it was stocked at, tax and all.
-      onUpdate(index, 'costTaxPercent', null)
+      // What it was stocked at, with the tax that is in it when known.
+      onUpdate(index, 'costTaxPercent', picked.costTaxPercent ?? null)
       onUpdate(index, 'unitCost', unitCost)
       onUpdate(index, 'markupPercent', markupFromCostAndPrice(unitCost, unitPrice))
       onUpdate(index, 'unitPrice', unitPrice)
@@ -405,6 +405,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
                 unit: picked.unit ?? null,
                 category: picked.category ?? null,
                 unitCost: Number(picked.unitCost) || 0,
+                costTaxPercent: picked.costTaxPercent ?? null,
                 markupPercent: Number(picked.markupPercent) || 0,
                 unitPrice: picked.unitPrice,
                 priceOverridden: picked.priceOverridden ?? false,

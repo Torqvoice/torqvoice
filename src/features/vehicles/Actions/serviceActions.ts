@@ -610,12 +610,15 @@ export async function createServiceRecord(input: unknown) {
           const enrichedParts = []
           for (const p of taxedParts) {
             let resolvedUnitCost = p.unitCost ?? 0
+            let costTaxPercent = p.costTaxPercent ?? null
             if (p.inventoryPartId) {
               const invPart = await tx.inventoryPart.findFirst({
                 where: { id: p.inventoryPartId, organizationId },
               })
               if (invPart) {
                 resolvedUnitCost = invPart.unitCost ?? resolvedUnitCost
+                // The rate that is in that cost, never one from another.
+                costTaxPercent = invPart.costTaxPercent ?? null
               }
             }
             enrichedParts.push({
@@ -628,7 +631,7 @@ export async function createServiceRecord(input: unknown) {
               total: p.total,
               unitCost: resolvedUnitCost,
               markupPercent: p.markupPercent ?? 0,
-              costTaxPercent: p.costTaxPercent ?? null,
+              costTaxPercent,
               inventoryPartId: p.inventoryPartId || null,
               taxable: p.taxable,
               serviceRecordId: created.id,

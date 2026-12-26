@@ -156,7 +156,10 @@ describe('amounts', () => {
 
 describe('fluidPartLine', () => {
   it('adds a stocked item in its own unit at its price', () => {
-    const line = fluidPartLine(OIL, { units: 'both', part: part('a', 'Motorolje 0W-20') })
+    const line = fluidPartLine(OIL, {
+      units: 'both',
+      part: part('a', 'Motorolje 0W-20', { costTaxPercent: 7 }),
+    })
     expect(line).toEqual({
       partNumber: '',
       name: 'Motorolje 0W-20',
@@ -164,6 +167,8 @@ describe('fluidPartLine', () => {
       unit: 'l',
       category: null,
       unitCost: 100,
+      // The purchase tax that was in the stocked cost.
+      costTaxPercent: 7,
       // The markup the sell price implies over the cost, as the part row shows it.
       markupPercent: 89,
       unitPrice: 189,
@@ -212,6 +217,7 @@ describe('fluidPartLine', () => {
       unit: 'l',
       category: null,
       unitCost: 0,
+      costTaxPercent: null,
       markupPercent: 0,
       unitPrice: 0,
       total: 0,

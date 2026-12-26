@@ -5,6 +5,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import { customerReferenceEnabledIn } from '@/features/customer-reference/Lib/referenceSetting'
 import { fleetNumberEnabledIn } from '@/features/vehicles/Lib/fleetNumberSetting'
+import { parsePurchaseTaxPercent } from '@/features/inventory/Lib/partPricing'
 import { getFeatures } from './features'
 import { type EngineSizeUnit, engineSizeUnitOf } from '@/lib/engine-size'
 
@@ -38,6 +39,8 @@ type AuthResult =
       typeKeyEnabled: boolean
       /** Whether work orders and quotes carry the customer's reference / PO. */
       customerReferenceEnabled: boolean
+      /** The purchase tax a new part's cost starts with; null when there is none. */
+      purchaseTaxPercent: number | null
       /** Whether vehicles carry a Fleet / unit number. */
       fleetNumberEnabled: boolean
       /** Whether the workshop sends e-invoices (Settings, E-invoicing). */
@@ -99,6 +102,7 @@ export async function getLayoutData(): Promise<AuthResult> {
                 SETTING_KEYS.SERVICE_TYPE,
                 SETTING_KEYS.VEHICLE_TYPE_KEY_ENABLED,
                 SETTING_KEYS.CUSTOMER_REFERENCE_ENABLED,
+                SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT,
                 SETTING_KEYS.VEHICLE_FLEET_NUMBER_ENABLED,
                 SETTING_KEYS.EINVOICE_ENABLED,
                 SETTING_KEYS.ENGINE_SIZE_UNIT,
@@ -175,6 +179,9 @@ export async function getLayoutData(): Promise<AuthResult> {
     serviceType: orgMap.get(SETTING_KEYS.SERVICE_TYPE) || undefined,
     typeKeyEnabled: typeKeyEnabledIn(Object.fromEntries(orgMap)),
     customerReferenceEnabled,
+    purchaseTaxPercent: parsePurchaseTaxPercent(
+      orgMap.get(SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT)
+    ),
     fleetNumberEnabled,
     eInvoicingEnabled: orgMap.get(SETTING_KEYS.EINVOICE_ENABLED) === 'true',
     recordCustomFields,

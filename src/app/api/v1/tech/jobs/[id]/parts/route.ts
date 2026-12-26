@@ -66,6 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             unit: true,
             category: true,
             unitCost: true,
+            costTaxPercent: true,
             sellPrice: true,
           },
         })
@@ -108,6 +109,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           quantity: body.quantity,
           unitPrice,
           unitCost: stock.unitCost,
+          costTaxPercent: stock.costTaxPercent,
           total: roundMoney(unitPrice * body.quantity),
         }
       } else {

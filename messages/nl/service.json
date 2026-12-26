@@ -156,7 +156,11 @@
       "rate": "Inkoopbelasting",
       "cost": "Kostprijs",
       "workshopRate": "{rate}% (werkplaats)",
-      "none": "0% (geen belasting)"
+      "none": "0% (geen belasting)",
+      "unknown": "Belasting?",
+      "unknownIntro": "Deze kostprijs is opgeslagen zonder belastingtarief. Zit de {rate}% inkoopbelasting erin?",
+      "included": "Ja, {rate}% zit erin",
+      "add": "Nee, tel {rate}% bij de kostprijs op"
     },
     "unitPrice": "Eenheidsprijs",
     "total": "Totaal",

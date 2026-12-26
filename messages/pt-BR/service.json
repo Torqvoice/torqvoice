@@ -156,7 +156,11 @@
       "rate": "Imposto na compra",
       "cost": "Custo",
       "workshopRate": "{rate}% (oficina)",
-      "none": "0% (sem imposto)"
+      "none": "0% (sem imposto)",
+      "unknown": "Imposto?",
+      "unknownIntro": "Este custo foi salvo sem alíquota de imposto. Ele inclui os {rate}% de imposto na compra?",
+      "included": "Sim, {rate}% já está incluído",
+      "add": "Não, somar {rate}% ao custo"
     },
     "unitPrice": "Preço Unitário",
     "total": "Total",

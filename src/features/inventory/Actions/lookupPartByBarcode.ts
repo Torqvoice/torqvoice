@@ -29,6 +29,7 @@ export async function lookupPartByBarcode(barcode: string) {
           description: true,
           unit: true,
           unitCost: true,
+          costTaxPercent: true,
           sellPrice: true,
           quantity: true,
           trackStock: true,

@@ -297,17 +297,21 @@ export async function getLaborPresetsList() {
       const stock = stockIds.length
         ? await db.inventoryPart.findMany({
             where: { id: { in: stockIds }, organizationId },
-            select: { id: true, unitCost: true },
+            select: { id: true, unitCost: true, costTaxPercent: true },
           })
         : []
-      const costOf = new Map(stock.map((s) => [s.id, s.unitCost]))
+      const costOf = new Map(stock.map((s) => [s.id, s]))
 
       return presets.map((preset) => ({
         ...preset,
-        parts: preset.parts.map((part) => ({
-          ...part,
-          unitCost: (part.inventoryPartId && costOf.get(part.inventoryPartId)) || 0,
-        })),
+        parts: preset.parts.map((part) => {
+          const item = part.inventoryPartId ? costOf.get(part.inventoryPartId) : undefined
+          return {
+            ...part,
+            unitCost: item?.unitCost || 0,
+            costTaxPercent: item?.costTaxPercent ?? null,
+          }
+        }),
       }))
     },
     {

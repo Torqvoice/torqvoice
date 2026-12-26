@@ -30,6 +30,8 @@ export interface AddPartInput {
   unitPrice: number
   total: number
   unitCost: number
+  /** Purchase tax already in unitCost; left out when it is not known. */
+  costTaxPercent?: number | null
   inventoryPartId?: string | null
   /** Left out, the line takes the workshop's answer for parts. */
   taxable?: boolean
@@ -65,6 +67,7 @@ export async function addPart(args: {
     unitPrice: sent.unitPrice,
     total: sent.total,
     unitCost: sent.unitCost,
+    costTaxPercent: sent.costTaxPercent,
     inventoryPartId: sent.inventoryPartId ?? undefined,
     taxable: sent.taxable,
   })
@@ -74,6 +77,7 @@ export async function addPart(args: {
     unitPrice: line.unitPrice,
     total: line.total,
     unitCost: line.unitCost,
+    costTaxPercent: line.costTaxPercent,
   }
 
   // Guarded here rather than at each caller: the server action and the
@@ -111,6 +115,7 @@ export async function addPart(args: {
         unitPrice: input.unitPrice,
         total: input.total,
         unitCost: input.unitCost,
+        costTaxPercent: input.costTaxPercent ?? null,
         // Stored beside the cost, as the work order's part row works it out,
         // so the line reads the same margin there as everywhere else.
         markupPercent: markupFromCostAndPrice(input.unitCost, input.unitPrice),

@@ -156,7 +156,11 @@
       "rate": "Purchase tax",
       "cost": "Cost",
       "workshopRate": "{rate}% (workshop)",
-      "none": "0% (no tax)"
+      "none": "0% (no tax)",
+      "unknown": "Tax?",
+      "unknownIntro": "This cost was saved without a tax rate. Is the {rate}% purchase tax in it?",
+      "included": "Yes, {rate}% is included",
+      "add": "No, add {rate}% to the cost"
     },
     "unitPrice": "Unit Price",
     "total": "Total",

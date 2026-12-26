@@ -1294,7 +1294,7 @@
     "markupAppliesToInventory": "Zastosuj marżę do części z magazynu",
     "markupAppliesToInventoryHint": "Gdy włączone, części wybrane z magazynu również używają kosztu + domyślnej marży (zastępuje cenę sprzedaży z magazynu).",
     "purchaseTaxPercent": "Podatek przy zakupie %",
-    "purchaseTaxPercentHint": "Podatek doliczany przez dostawców do cen netto, którego nie możesz odliczyć. Nowe pozycje części dodają go do wpisanej ceny netto, aby narzut liczył się od rzeczywistego kosztu części. Zostaw puste, jeśli go odliczasz.",
+    "purchaseTaxPercentHint": "Podatek doliczany przez dostawców do cen netto, którego nie możesz odliczyć. Nowe pozycje części i nowe części w magazynie dodają go do wpisanej ceny netto, aby narzut liczył się od rzeczywistego kosztu części. Zostaw puste, jeśli go odliczasz.",
     "defaultMarkupPercentMatrixOn": "Nieużywany, gdy macierz narzutu jest włączona.",
     "markupMatrix": {
       "title": "Użyj macierzy narzutu",

@@ -237,7 +237,7 @@ export async function updateInventoryPart(input: unknown) {
       // gallery rows are keyed by the part alone.
       const owned = await db.inventoryPart.findFirst({
         where: { id, organizationId },
-        select: { id: true, trackStock: true, quantity: true },
+        select: { id: true, trackStock: true, quantity: true, unitCost: true },
       })
       if (!owned) throw new Error('Part not found')
 
@@ -307,6 +307,15 @@ export async function updateInventoryPart(input: unknown) {
           updateData.supplierUrl !== undefined ? updateData.supplierUrl || null : undefined,
         location: updateData.location !== undefined ? updateData.location || null : undefined,
         tags: updateData.tags !== undefined ? normalizePartTags(updateData.tags) : undefined,
+      }
+      // A new cost from a page that says nothing about tax: the stored rate
+      // was for the old cost, so whether this one has tax in it is not known.
+      if (
+        updateData.costTaxPercent === undefined &&
+        updateData.unitCost !== undefined &&
+        updateData.unitCost !== owned.unitCost
+      ) {
+        changes.costTaxPercent = null
       }
       const writePart = (client: Pick<TxClient, 'inventoryPart'>) =>
         client.inventoryPart.updateMany({ where: { id, organizationId }, data: changes })
@@ -520,6 +529,7 @@ export async function getInventoryPartsList() {
           description: true,
           unit: true,
           unitCost: true,
+          costTaxPercent: true,
           sellPrice: true,
           quantity: true,
           trackStock: true,
