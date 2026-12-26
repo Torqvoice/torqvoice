@@ -647,6 +647,17 @@ export default function ReportsClient({
         totalHours: t('pdf.totalHours'),
         avgHours: t('pdf.avgHours'),
         totalJobs: t('pdf.totalJobs'),
+        clockedTimeSection: t('tabs.clockedTime'),
+        clockedTimeTable: t('technicians.time.tableTitle'),
+        clockedTimeHint: t('technicians.time.hint'),
+        clockedHours: t('technicians.time.clockedHours'),
+        billedHours: t('technicians.time.billedHours'),
+        techniciansClocked: t('technicians.time.techniciansClocked'),
+        clocked: t('technicians.time.clocked'),
+        billed: t('technicians.time.billed'),
+        efficiency: t('technicians.time.efficiency'),
+        jobsClocked: t('technicians.time.jobsClocked'),
+        noClock: t('technicians.time.noClock'),
         partName: t('pdf.partName'),
         partNumber: t('pdf.partNumber'),
         usageCount: t('pdf.usageCount'),
@@ -707,6 +718,9 @@ export default function ReportsClient({
           }
           filename = 'past-due-invoices-report'
         }
+      } else if (activeTab === 'technicians' && technicianSubTab === 'clocked-time') {
+        pdfProps.technicianTimeData = technicianTimeData
+        filename = 'technician-time-report'
       } else {
         filename = `${activeTab}-report`
         const dataMap: Record<string, [string, unknown]> = {

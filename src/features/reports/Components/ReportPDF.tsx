@@ -7,6 +7,7 @@ import type {
   CustomerReport,
   InventoryReport,
   TechnicianReport,
+  TechnicianTimeReport,
   PartsUsageReport,
   JobAnalyticsReport,
   CustomerRetentionReport,
@@ -151,6 +152,7 @@ interface ReportPDFProps {
   customerData?: CustomerReport | null
   inventoryData?: InventoryReport | null
   technicianData?: TechnicianReport | null
+  technicianTimeData?: TechnicianTimeReport | null
   partsData?: PartsUsageReport | null
   jobAnalyticsData?: JobAnalyticsReport | null
   retentionData?: CustomerRetentionReport | null
@@ -300,6 +302,7 @@ export function ReportPDF({
   customerData,
   inventoryData,
   technicianData,
+  technicianTimeData,
   partsData,
   jobAnalyticsData,
   retentionData,
@@ -657,6 +660,71 @@ export function ReportPDF({
               ])}
             />
           </View>
+          <PageFooter s={s} />
+        </Page>
+      )}
+
+      {/* ==================== CLOCKED TIME ==================== */}
+      {technicianTimeData && (
+        <Page size="A4" style={s.page}>
+          <ReportHeader
+            title={l.reportTitle || 'Business Report'}
+            subtitle={l.clockedTimeSection || 'Clocked time'}
+          />
+
+          <SummaryCards
+            s={s}
+            items={[
+              {
+                label: l.clockedHours || 'Clocked hours',
+                value: (technicianTimeData.totalClockedMinutes / 60).toFixed(1),
+              },
+              {
+                label: l.billedHours || 'Billed hours',
+                value: technicianTimeData.totalBilledHours.toFixed(1),
+              },
+              {
+                label: l.efficiency || 'Efficiency',
+                value:
+                  technicianTimeData.efficiency === null
+                    ? '–'
+                    : `${technicianTimeData.efficiency.toFixed(0)}%`,
+              },
+              {
+                label: l.techniciansClocked || 'Technicians clocked',
+                value: String(
+                  technicianTimeData.technicians.filter((t) => t.clockedMinutes > 0).length
+                ),
+              },
+            ]}
+          />
+
+          {technicianTimeData.technicians.length > 0 && (
+            <View style={s.section}>
+              <Text style={s.sectionTitle}>{l.clockedTimeTable || 'Clocked against billed'}</Text>
+              <TableBlock
+                s={s}
+                headers={[
+                  l.technician || 'Technician',
+                  l.clocked || 'Clocked',
+                  l.billed || 'Billed',
+                  l.efficiency || 'Efficiency',
+                  l.jobsClocked || 'Jobs clocked',
+                ]}
+                widths={[32, 17, 17, 17, 17]}
+                rows={technicianTimeData.technicians.map((t) => [
+                  t.techName,
+                  (t.clockedMinutes / 60).toFixed(1),
+                  t.billedHours.toFixed(1),
+                  t.efficiency === null ? l.noClock || 'No clock' : `${t.efficiency.toFixed(0)}%`,
+                  String(t.jobsClocked),
+                ])}
+              />
+              <Text style={{ fontSize: 7, color: gray, marginTop: 6 }}>
+                {l.clockedTimeHint || ''}
+              </Text>
+            </View>
+          )}
           <PageFooter s={s} />
         </Page>
       )}
