@@ -8,6 +8,8 @@ import {
   seededTenantFixtures,
 } from '../../support/db'
 import { settle } from '../../support/hydration'
+import { giveBarcode, lineCosts, stockCost } from '../../support/purchase-tax'
+import { archiveInventoryPart, plantInventoryPart } from '../../support/quote-conversion'
 import { laborRows, saveWorkOrder, setTitle } from '../../support/work-order'
 
 /**
@@ -354,6 +356,35 @@ test.describe('the technician app', () => {
     // No barcode at all is the client's mistake, not the workshop's.
     const nothing = await phone(device).get('/api/v1/tech/parts/lookup')
     expect(nothing.status()).toBe(400)
+  })
+
+  test('a part scanned onto the job costs what it was stocked at', async () => {
+    // The purchase tax is in the stocked cost already. The phone names no
+    // money, so whatever lands on the line is this server's doing.
+    const barcode = `74${stamp}`
+    const partId = await plantInventoryPart({
+      name: `E2E Tech Taxed Part ${stamp}`,
+      quantity: 5,
+      unitCost: 42.8,
+      costTaxPercent: 7,
+      sellPrice: 64.2,
+    })
+    await giveBarcode(partId, barcode)
+
+    const found = await phone(device).get(`/api/v1/tech/parts/lookup?barcode=${barcode}`)
+    expect(found.status()).toBe(200)
+    const added = await phone(device).post(`/api/v1/tech/jobs/${jobId}/parts`, {
+      inventoryPartId: partId,
+      quantity: 2,
+    })
+    expect(added.ok()).toBe(true)
+
+    const lines = await lineCosts('job', jobId)
+    expect(lines.filter((line) => line.inventoryPartId === partId)).toMatchObject([
+      { unitCost: 42.8, costTaxPercent: 7, unitPrice: 64.2, total: 128.4 },
+    ])
+    expect(await stockCost(partId)).toEqual({ unitCost: 42.8, costTaxPercent: 7, sellPrice: 64.2 })
+    await archiveInventoryPart(partId)
   })
 
   test('moves a job through its statuses', async () => {
