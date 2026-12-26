@@ -156,7 +156,11 @@
       "rate": "Einkaufssteuer",
       "cost": "Kosten",
       "workshopRate": "{rate}% (Werkstatt)",
-      "none": "0% (keine Steuer)"
+      "none": "0% (keine Steuer)",
+      "unknown": "Steuer?",
+      "unknownIntro": "Diese Kosten wurden ohne Steuersatz gespeichert. Sind die {rate}% Einkaufssteuer enthalten?",
+      "included": "Ja, {rate}% sind enthalten",
+      "add": "Nein, {rate}% zu den Kosten addieren"
     },
     "unitPrice": "Stückpreis",
     "total": "Gesamt",

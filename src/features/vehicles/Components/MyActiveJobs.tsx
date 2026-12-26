@@ -112,6 +112,7 @@ export function MyActiveJobs({
     category: string | null
     sellPrice: number
     unitCost: number
+    costTaxPercent?: number | null
   } | null>(null)
   const [addQty, setAddQty] = useState(1)
   const [addingPart, setAddingPart] = useState(false)
@@ -244,6 +245,7 @@ export function MyActiveJobs({
       unitPrice: price,
       total: price * qty,
       unitCost: scannedPart.unitCost,
+      costTaxPercent: scannedPart.costTaxPercent ?? null,
       inventoryPartId: scannedPart.id,
     })
     setAddingPart(false)

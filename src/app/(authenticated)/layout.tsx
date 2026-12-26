@@ -28,6 +28,7 @@ import { redirectToSignIn } from '@/lib/sign-in-redirect.server'
 import { InstallBanner } from '@/components/pwa-install-prompt'
 import { getAppBranding } from '@/lib/branding'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
+import { PurchaseTaxProvider } from '@/components/purchase-tax-context'
 import { SupportBubble } from '@/features/support/Components/SupportBubble'
 import { isSupportEnabled } from '@/lib/support'
 import { ServiceTypeProvider } from '@/components/service-type-context'
@@ -563,7 +564,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               included={includedAi.included}
               status={getIncludedAiStatus}
             >
-              {page}
+              <PurchaseTaxProvider rate={data.purchaseTaxPercent}>{page}</PurchaseTaxProvider>
             </IncludedAiProvider>
           </RecordCustomFieldsProvider>
         </EInvoicingProvider>

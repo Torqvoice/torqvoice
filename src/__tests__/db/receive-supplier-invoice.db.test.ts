@@ -154,6 +154,23 @@ describe('receiving a supplier invoice', () => {
     await db.appSetting.deleteMany({ where: { organizationId } })
   })
 
+  it('keeps the purchase tax that is in each new cost', async () => {
+    const taxed = { unitCost: 53.5, costTaxPercent: 7 }
+    const stocked = await makePart({})
+    const free = await makePart({ name: 'Free replacement', costTaxPercent: 20 })
+    await receive(
+      invoice([
+        line({ inventoryPartId: stocked.id, ...taxed }),
+        line({ partNumber: 'AF-2002', name: 'Air filter', ...taxed }),
+        line({ inventoryPartId: free.id, unitCost: 0, costTaxPercent: 7 }),
+      ])
+    )
+    const byName = Object.fromEntries((await parts()).map((part) => [part.name, part]))
+    expect(byName[stocked.name]).toMatchObject(taxed)
+    expect(byName['Air filter']).toMatchObject(taxed)
+    expect(byName['Free replacement']).toMatchObject({ unitCost: 40, costTaxPercent: 20 })
+  })
+
   it('does not count the same invoice twice unless told to', async () => {
     const delivery = invoice([line()])
     await receive(delivery)

@@ -230,3 +230,50 @@ describe('a quote raised from a stored set', () => {
     expect(quote.laborItems[0].description).toBe('Dekklagring · 205/55R16 · 4 stk · fra 2026-10-15')
   })
 })
+
+describe('a stocked tire', () => {
+  // 1000.00 net and 7% purchase tax: already in the cost, so nothing adds it.
+  const stocked = { unitCost: 1070, costTaxPercent: 7 }
+
+  async function stockedTire() {
+    return db.inventoryPart.create({
+      data: { name: 'Winter 205/55R16', quantity: 40, ...stocked, sellPrice: 1500, ...session },
+    })
+  }
+
+  it('goes on a quote, a new job and an open one at the cost it was stocked at', async () => {
+    const tire = await stockedTire()
+    const customer = await db.customer.create({ data: { name: 'Owner', ...session } })
+    const vehicle = await db.vehicle.create({
+      data: { make: 'Test', model: 'Car', year: 2020, customerId: customer.id, ...session },
+    })
+    const set = await storeSet(await makeShelf('E1', 8))
+    await db.tireSet.update({
+      where: { id: set },
+      data: { vehicleId: vehicle.id, customerId: customer.id },
+    })
+    const input = { tireSetId: set, inventoryPartId: tire.id }
+    const line = { ...stocked, unitPrice: 1500, quantity: 4, inventoryPartId: tire.id }
+
+    const quote = await jobs.createQuoteFromTireSet(input)
+    expect(quote).toMatchObject({ success: true })
+    expect(await db.quotePart.findMany({ where: { quoteId: quote.data?.id } })).toMatchObject([
+      line,
+    ])
+
+    const job = await jobs.createWorkOrderFromTireSet(input)
+    expect(job).toMatchObject({ success: true })
+    const serviceRecordId = job.data?.id as string
+    expect(await db.servicePart.findMany({ where: { serviceRecordId } })).toMatchObject([line])
+
+    const added = await jobs.addTireSetToWorkOrder({ ...input, serviceRecordId })
+    expect(added).toMatchObject({ success: true })
+    expect(await db.servicePart.findMany({ where: { serviceRecordId } })).toMatchObject([
+      line,
+      line,
+    ])
+    expect(await db.inventoryPart.findUniqueOrThrow({ where: { id: tire.id } })).toMatchObject(
+      stocked
+    )
+  })
+})

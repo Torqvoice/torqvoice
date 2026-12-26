@@ -1294,7 +1294,7 @@
     "markupAppliesToInventory": "Appliquer la marge aux pièces du stock",
     "markupAppliesToInventoryHint": "Lorsque activé, les pièces sélectionnées dans le stock utilisent aussi coût + marge par défaut (remplace le prix de vente du stock).",
     "purchaseTaxPercent": "Taxe d'achat %",
-    "purchaseTaxPercentHint": "Taxe que vos fournisseurs ajoutent à leurs prix nets et que vous ne pouvez pas récupérer. Les nouvelles lignes de pièces l'ajoutent au prix net saisi, pour que la marge soit calculée sur le coût réel de la pièce. Laissez vide si vous la récupérez.",
+    "purchaseTaxPercentHint": "Taxe que vos fournisseurs ajoutent à leurs prix nets et que vous ne pouvez pas récupérer. Les nouvelles lignes de pièces et les nouvelles pièces en stock l'ajoutent au prix net saisi, pour que la marge soit calculée sur le coût réel de la pièce. Laissez vide si vous la récupérez.",
     "defaultMarkupPercentMatrixOn": "Non utilisée tant que la grille de marge est active.",
     "markupMatrix": {
       "title": "Utiliser une grille de marge",

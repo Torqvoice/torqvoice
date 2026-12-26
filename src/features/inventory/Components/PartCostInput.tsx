@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
@@ -24,10 +25,15 @@ type CostOptions = { commit?: boolean }
  * actually in front of whoever is entering it. The tag opens the net price and
  * the rate, so a used part bought without tax can be set to 0%.
  *
- * A line with no rate (a part from stock, or every line of a workshop that
- * reclaims its purchase tax) is an ordinary cost box with no tag.
+ * A line with no rate (a part stocked without one, or every line of a workshop
+ * that reclaims its purchase tax) is an ordinary cost box with no tag.
+ *
+ * On a stocked part (`askWhenUnknown`) a cost without a rate may or may not
+ * have the tax in it: parts stocked before the rate was kept don't say. The
+ * tag then asks, and nothing changes until somebody answers.
  */
 export function PartCostInput({
+  id,
   unitCost,
   costTaxPercent,
   workshopRate,
@@ -36,7 +42,9 @@ export function PartCostInput({
   placeholder,
   title,
   invalidProps,
+  askWhenUnknown = false,
 }: {
+  id?: string
   unitCost: unknown
   /** The line's purchase tax; null or undefined when its cost was entered whole. */
   costTaxPercent: number | null | undefined
@@ -48,13 +56,17 @@ export function PartCostInput({
   placeholder?: string
   title?: string
   invalidProps?: Record<string, unknown>
+  /** Offer to say whether a cost with no rate has the workshop's tax in it. */
+  askWhenUnknown?: boolean
 }) {
   const t = useTranslations('service.parts.purchaseTax')
   const rate = parsePurchaseTaxPercent(costTaxPercent)
   const taxed = rate !== null && rate > 0
-  // Only on a line that carries a rate: a part from stock was stocked at its
-  // full cost, and a tag on every such line would only be noise.
-  const showTag = rate !== null
+  const workshop = parsePurchaseTaxPercent(workshopRate)
+  const unknown = askWhenUnknown && rate === null && workshop !== null && workshop > 0
+  // Only on a cost that carries a rate, or that is asked about: a tag on every
+  // other line would only be noise.
+  const showTag = rate !== null || unknown
   // What is being typed, as typed, while the box has focus. The cost itself is
   // worked out from it on every keystroke, but the box keeps showing the
   // digits going in rather than a figure recomputed back from the cost.
@@ -64,7 +76,15 @@ export function PartCostInput({
   const net = taxed ? netFromCostAndTax(unitCost, rate) : Number(unitCost) || 0
   const shown = draft ?? (taxed ? String(Number(unitCost) || 0) : String(unitCost ?? 0))
 
-  const costFor = (typed: string) => (taxed ? costFromNetAndTax(typed, rate) : typed)
+  // The net price the cost already stands for leaves the cost alone. A cost off
+  // an invoice can sit a cent away from its rounded net price plus tax, and
+  // only clicking into the box must not move it.
+  const costFor = (typed: string) => {
+    if (!taxed) return typed
+    return typed !== '' && Number(typed) === net
+      ? Number(unitCost) || 0
+      : costFromNetAndTax(typed, rate)
+  }
 
   const setRate = (next: number | null) => {
     onRateChange(next)
@@ -74,6 +94,7 @@ export function PartCostInput({
   return (
     <div className="relative w-full">
       <Input
+        id={id}
         type="number"
         min="0"
         step="0.01"
@@ -111,67 +132,107 @@ export function PartCostInput({
                 taxed ? 'border-primary/60 text-primary' : 'border-border text-muted-foreground'
               )}
             >
-              {draft !== null && taxed ? t('net') : taxed ? `+${rate}%` : '0%'}
+              {unknown
+                ? t('unknown')
+                : draft !== null && taxed
+                  ? t('net')
+                  : taxed
+                    ? `+${rate}%`
+                    : '0%'}
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-64 space-y-3 p-3 text-sm">
-            <p className="text-xs text-muted-foreground">{t('intro')}</p>
-            <label className="flex items-center justify-between gap-3">
-              <span>{t('netPrice')}</span>
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                className="h-8 w-28"
-                value={net}
-                onChange={(e) =>
-                  onCostChange(taxed ? costFromNetAndTax(e.target.value, rate) : e.target.value, {
-                    commit: true,
-                  })
-                }
-              />
-            </label>
-            <label className="flex items-center justify-between gap-3">
-              <span>{t('rate')}</span>
-              <span className="flex items-center gap-1.5">
-                <Input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  inputMode="decimal"
-                  className="h-8 w-20"
-                  value={rate ?? 0}
-                  onChange={(e) => setRate(parsePurchaseTaxPercent(e.target.value) ?? 0)}
-                />
-                %
-              </span>
-            </label>
-            <div className="flex items-center justify-between border-t pt-2 font-medium">
-              <span>{t('cost')}</span>
-              <span className="tabular-nums">
-                {(taxed ? costFromNetAndTax(net, rate) : net).toFixed(2)}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {parsePurchaseTaxPercent(workshopRate) !== null && (
-                <button
-                  type="button"
-                  className="rounded-full border border-primary/50 bg-primary/15 px-2 text-xs text-primary"
-                  onClick={() => setRate(parsePurchaseTaxPercent(workshopRate))}
-                >
-                  {t('workshopRate', { rate: parsePurchaseTaxPercent(workshopRate) ?? 0 })}
-                </button>
-              )}
-              <button
-                type="button"
-                className="rounded-full border bg-muted px-2 text-xs text-muted-foreground"
-                onClick={() => setRate(0)}
-              >
-                {t('none')}
-              </button>
-            </div>
+            {unknown ? (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  {t('unknownIntro', { rate: workshop })}
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onRateChange(workshop)}
+                  >
+                    {t('included', { rate: workshop })}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setRate(workshop)}
+                  >
+                    {t('add', { rate: workshop })}
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setRate(0)}>
+                    {t('none')}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">{t('intro')}</p>
+                <label className="flex items-center justify-between gap-3">
+                  <span>{t('netPrice')}</span>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    className="h-8 w-28"
+                    value={net}
+                    onChange={(e) =>
+                      onCostChange(
+                        taxed ? costFromNetAndTax(e.target.value, rate) : e.target.value,
+                        {
+                          commit: true,
+                        }
+                      )
+                    }
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-3">
+                  <span>{t('rate')}</span>
+                  <span className="flex items-center gap-1.5">
+                    <Input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      inputMode="decimal"
+                      className="h-8 w-20"
+                      value={rate ?? 0}
+                      onChange={(e) => setRate(parsePurchaseTaxPercent(e.target.value) ?? 0)}
+                    />
+                    %
+                  </span>
+                </label>
+                <div className="flex items-center justify-between border-t pt-2 font-medium">
+                  <span>{t('cost')}</span>
+                  <span className="tabular-nums">
+                    {(taxed ? costFromNetAndTax(net, rate) : net).toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {workshop !== null && (
+                    <button
+                      type="button"
+                      className="rounded-full border border-primary/50 bg-primary/15 px-2 text-xs text-primary"
+                      onClick={() => setRate(workshop)}
+                    >
+                      {t('workshopRate', { rate: workshop })}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="rounded-full border bg-muted px-2 text-xs text-muted-foreground"
+                    onClick={() => setRate(0)}
+                  >
+                    {t('none')}
+                  </button>
+                </div>
+              </>
+            )}
           </PopoverContent>
         </Popover>
       )}

@@ -69,6 +69,10 @@ model InventoryPart {
   /// part had when it was billed.
   unit          String?
   unitCost      Float    @default(0)
+  /// Purchase tax already in `unitCost`, as a percentage, and copied onto a
+  /// line that takes the part from stock. Null when nobody has said whether
+  /// the cost has tax in it (see ServicePart.costTaxPercent).
+  costTaxPercent Float?
   sellPrice     Float    @default(0)
   supplier      String?
   supplierPhone String?

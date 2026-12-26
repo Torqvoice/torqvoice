@@ -103,6 +103,7 @@ interface InventoryPart {
   trackStock: boolean
   unit: string | null
   unitCost: number
+  costTaxPercent?: number | null
   sellPrice: number
   supplier: string | null
   supplierPhone: string | null

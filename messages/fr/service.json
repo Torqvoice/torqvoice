@@ -156,7 +156,11 @@
       "rate": "Taxe d'achat",
       "cost": "Coût",
       "workshopRate": "{rate} % (atelier)",
-      "none": "0 % (sans taxe)"
+      "none": "0 % (sans taxe)",
+      "unknown": "Taxe ?",
+      "unknownIntro": "Ce coût a été enregistré sans taux de taxe. Inclut-il les {rate} % de taxe d'achat ?",
+      "included": "Oui, {rate} % sont inclus",
+      "add": "Non, ajouter {rate} % au coût"
     },
     "unitPrice": "Prix Unitaire",
     "total": "Total",

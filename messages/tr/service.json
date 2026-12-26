@@ -156,7 +156,11 @@
       "rate": "Alış vergisi",
       "cost": "Maliyet",
       "workshopRate": "%{rate} (atölye)",
-      "none": "%0 (vergi yok)"
+      "none": "%0 (vergi yok)",
+      "unknown": "Vergi?",
+      "unknownIntro": "Bu maliyet vergi oranı olmadan kaydedildi. %{rate} alış vergisi dahil mi?",
+      "included": "Evet, %{rate} dahil",
+      "add": "Hayır, maliyete %{rate} ekle"
     },
     "unitPrice": "Birim Fiyatı",
     "total": "Toplam",

@@ -29,6 +29,7 @@ const WIPER: InventoryPartOption = {
   description: null,
   unit: null,
   unitCost: 6.4,
+  costTaxPercent: 7,
   sellPrice: 12.5,
   quantity: 8,
   category: null,
@@ -81,12 +82,17 @@ describe('a part picked from inventory on a work order', () => {
     pickWiper()
 
     expect(screen.getByPlaceholderText('Cost')).toHaveValue(6.4)
+    // The tax that was in the stocked cost is still told apart on the line.
+    expect(screen.getByRole('button', { name: 'Net price and purchase tax' })).toHaveTextContent(
+      '+7%'
+    )
     expect(screen.getByPlaceholderText('Markup %')).toHaveValue(95.3)
     expect(screen.getByDisplayValue('12.5')).toBeInTheDocument()
 
     // What the save sends: the cost and markup survive the schema.
     expect(servicePartSchema.parse(rows[0])).toMatchObject({
       unitCost: 6.4,
+      costTaxPercent: 7,
       markupPercent: 95.3,
       unitPrice: 12.5,
       total: 12.5,
@@ -119,6 +125,7 @@ describe('a part picked from inventory on a quote', () => {
     const [added] = onAddBulk.mock.calls[0][0] as QuotePartInput[]
     expect(quotePartSchema.parse(added)).toMatchObject({
       unitCost: 6.4,
+      costTaxPercent: 7,
       markupPercent: 95.3,
       unitPrice: 12.5,
       inventoryPartId: 'inv-wiper',

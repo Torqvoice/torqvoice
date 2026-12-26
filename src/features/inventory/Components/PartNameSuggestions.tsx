@@ -17,6 +17,8 @@ export interface PartSuggestion {
   description?: string | null
   unit?: string | null
   unitCost: number
+  /** Purchase tax already in unitCost; null when it is not known. */
+  costTaxPercent?: number | null
   sellPrice: number
   quantity: number
   /** False for a fee or consumable that is charged but never counted. */

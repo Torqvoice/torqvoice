@@ -156,7 +156,11 @@
       "rate": "Podatek przy zakupie",
       "cost": "Koszt",
       "workshopRate": "{rate}% (warsztat)",
-      "none": "0% (bez podatku)"
+      "none": "0% (bez podatku)",
+      "unknown": "Podatek?",
+      "unknownIntro": "Ten koszt zapisano bez stawki podatku. Czy zawiera {rate}% podatku przy zakupie?",
+      "included": "Tak, {rate}% jest wliczone",
+      "add": "Nie, dolicz {rate}% do kosztu"
     },
     "unitPrice": "Cena Jednostkowa",
     "total": "Razem",

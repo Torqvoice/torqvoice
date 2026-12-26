@@ -1294,7 +1294,7 @@
     "markupAppliesToInventory": "Aufschlag auf Lagerteile anwenden",
     "markupAppliesToInventoryHint": "Wenn aktiviert, verwenden aus dem Lager gewählte Teile ebenfalls Einkaufspreis + Standard-Aufschlag (überschreibt den Verkaufspreis des Lagers).",
     "purchaseTaxPercent": "Einkaufssteuer %",
-    "purchaseTaxPercentHint": "Steuer, die Ihre Lieferanten auf den Nettopreis aufschlagen und die Sie nicht zurückfordern können. Neue Teilezeilen addieren sie zum eingegebenen Nettopreis, damit der Aufschlag von den echten Kosten berechnet wird. Leer lassen, wenn Sie sie zurückfordern.",
+    "purchaseTaxPercentHint": "Steuer, die Ihre Lieferanten auf den Nettopreis aufschlagen und die Sie nicht zurückfordern können. Neue Teilezeilen und neue Lagerteile addieren sie zum eingegebenen Nettopreis, damit der Aufschlag von den echten Kosten berechnet wird. Leer lassen, wenn Sie sie zurückfordern.",
     "defaultMarkupPercentMatrixOn": "Wird nicht verwendet, solange die Markup-Matrix aktiv ist.",
     "markupMatrix": {
       "title": "Markup-Matrix verwenden",

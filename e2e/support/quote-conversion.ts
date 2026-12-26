@@ -71,16 +71,26 @@ export async function plantInventoryPart(part: {
   name: string
   quantity: number
   unitCost: number
+  /** The purchase tax in the cost; left out, nobody has said. */
+  costTaxPercent?: number
   sellPrice: number
 }): Promise<string> {
   const organizationId = await ownerOrganizationId()
   const userId = await userIdFor('demo@torqvoice.com')
   return withDb(async (db) => {
     const result = await db.query<{ id: string }>(
-      `insert into inventory_parts (id, name, quantity, "unitCost", "sellPrice", "userId", "organizationId", "updatedAt")
-       values (md5(random()::text || clock_timestamp()::text), $1, $2, $3, $4, $5, $6, now())
+      `insert into inventory_parts (id, name, quantity, "unitCost", "sellPrice", "userId", "organizationId", "costTaxPercent", "updatedAt")
+       values (md5(random()::text || clock_timestamp()::text), $1, $2, $3, $4, $5, $6, $7, now())
        returning id`,
-      [part.name, part.quantity, part.unitCost, part.sellPrice, userId, organizationId]
+      [
+        part.name,
+        part.quantity,
+        part.unitCost,
+        part.sellPrice,
+        userId,
+        organizationId,
+        part.costTaxPercent ?? null,
+      ]
     )
     return result.rows[0].id
   })

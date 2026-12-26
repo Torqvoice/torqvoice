@@ -137,6 +137,7 @@ export async function getInventoryPart(id: string) {
           // out here would be cleared when the part is saved from this page.
           unit: true,
           unitCost: true,
+          costTaxPercent: true,
           sellPrice: true,
           supplier: true,
           supplierPhone: true,

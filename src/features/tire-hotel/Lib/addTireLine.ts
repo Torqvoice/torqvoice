@@ -13,6 +13,8 @@ export type TireLineInput = {
   category?: string | null
   unitPrice: number
   unitCost: number
+  /** Purchase tax already in unitCost; null when it is not known. */
+  costTaxPercent: number | null
   /** Null for a set that is not a catalogue item, which moves no stock. */
   inventoryPartId: string | null
   /**
@@ -53,6 +55,7 @@ export async function addTireLineToRecord(
       category: line.category ?? null,
       unitPrice: line.unitPrice,
       unitCost: line.unitCost,
+      costTaxPercent: line.costTaxPercent,
       total: Math.round(line.unitPrice * line.quantity * 100) / 100,
       inventoryPartId: line.inventoryPartId,
       // Tires are a part, taxed as the workshop taxes parts.

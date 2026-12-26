@@ -156,7 +156,11 @@
       "rate": "Impuesto de compra",
       "cost": "Coste",
       "workshopRate": "{rate}% (taller)",
-      "none": "0% (sin impuesto)"
+      "none": "0% (sin impuesto)",
+      "unknown": "¿Impuesto?",
+      "unknownIntro": "Este coste se guardó sin tipo de impuesto. ¿Incluye el {rate}% de impuesto de compra?",
+      "included": "Sí, el {rate}% está incluido",
+      "add": "No, sumar el {rate}% al coste"
     },
     "unitPrice": "Precio Unitario",
     "total": "Total",

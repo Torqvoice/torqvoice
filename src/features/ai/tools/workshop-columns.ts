@@ -355,6 +355,7 @@ export const TABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
     'trackStock',
     'unit',
     'unitCost',
+    'costTaxPercent',
     'sellPrice',
     'supplier',
     'supplierPhone',

@@ -58,8 +58,11 @@ import { cn } from '@/lib/utils'
 import { compressImage } from '@/lib/compress-image'
 import {
   markupPercentFromMultiplier,
+  costFromNetAndTax,
   priceFromCostAndMultiplier,
 } from '@/features/inventory/Lib/partPricing'
+import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
+import { usePurchaseTaxRate } from '@/components/purchase-tax-context'
 import { UnitCombobox } from '@/features/inventory/Components/UnitCombobox'
 import { clearableInput } from '@/lib/clearable'
 import { TagInput } from '@/components/tag-input'
@@ -102,6 +105,11 @@ interface InventoryPartFormProps {
     trackStock?: boolean
     unit: string | null
     unitCost: number
+    /**
+     * Purchase tax already in that cost; null when it is not known. A part
+     * opened without it keeps what is stored, as long as its cost does too.
+     */
+    costTaxPercent?: number | null
     sellPrice: number
     supplier: string | null
     supplierPhone: string | null
@@ -153,12 +161,21 @@ export function InventoryPartForm({
   const modal = useGlassModal()
   const t = useTranslations('inventory')
   const tNav = useTranslations('navigation')
+  const tTax = useTranslations('service.parts.purchaseTax')
   const format = useFormatter()
   const isMarine = useServiceType() === 'marine'
   // A sell price that appears by itself needs to say where it came from. Only
   // while it still follows the cost: a part that already has a price keeps it.
   const autoFillMarkupPercent =
     part?.sellPrice && part.sellPrice > 0 ? 0 : markupPercentFromMultiplier(markupMultiplier)
+  const workshopTaxRate = usePurchaseTaxRate()
+  // A new part's cost is typed net and the workshop's purchase tax is added,
+  // as on a job line. A part already costed keeps what is known about it: its
+  // cost may have the tax in it already, and the app cannot tell.
+  const initialCostTax =
+    part && part.unitCost !== 0 ? part.costTaxPercent : (part?.costTaxPercent ?? workshopTaxRate)
+  const [unitCost, setUnitCost] = useState<string | number>(part?.unitCost ?? 0)
+  const [costTaxPercent, setCostTaxPercent] = useState<number | null | undefined>(initialCostTax)
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -205,6 +222,8 @@ export function InventoryPartForm({
       setCategory(part?.category ?? '')
       setUnit(part ? (part.unit ?? '') : (defaultUnit ?? ''))
       setTrackStock(part?.trackStock ?? true)
+      setUnitCost(part?.unitCost ?? 0)
+      setCostTaxPercent(initialCostTax)
       setCategorySearch('')
       setTags(part?.tags ?? [])
       sellPriceManualRef.current = !!(part?.sellPrice && part.sellPrice > 0)
@@ -322,10 +341,14 @@ export function InventoryPartForm({
         setIfEmpty('supplier', metadata.supplier)
         if (metadata.category && !category) setCategory(metadata.category)
         if (metadata.unitCost !== undefined) {
-          const unitCostInput = form.elements.namedItem('unitCost') as HTMLInputElement | null
-          if (unitCostInput && (!unitCostInput.value || unitCostInput.value === '0')) {
-            unitCostInput.value = String(metadata.unitCost)
-          }
+          // The supplier's price, so the purchase tax goes on top as when typed.
+          setUnitCost((current) =>
+            Number(current)
+              ? current
+              : costTaxPercent
+                ? costFromNetAndTax(metadata.unitCost, costTaxPercent)
+                : metadata.unitCost
+          )
         }
         if (metadata.imageUrl && gallery.length === 0) {
           setGallery([{ url: metadata.imageUrl, sortOrder: 0 }])
@@ -336,7 +359,7 @@ export function InventoryPartForm({
         setFetching(false)
       }
     },
-    [supplierUrl, gallery]
+    [supplierUrl, gallery, costTaxPercent]
   )
 
   const aiSurface = useAiSurface(open && gallery.length > 0)
@@ -419,6 +442,17 @@ export function InventoryPartForm({
   // Switching tracking off on a part that has a count: Save takes it to zero.
   const willEmptyStock = Boolean(part?.trackStock) && !trackStock && part?.quantity !== 0
 
+  const handleCostChange = (value: string | number) => {
+    setUnitCost(value)
+    // Leaving the box reports the cost once more; only a new one reprices.
+    if (Number(value) === Number(unitCost)) return
+    if (!markupMultiplier || markupMultiplier <= 0 || sellPriceManualRef.current) return
+    const sellPriceInput = document.getElementById('sellPrice') as HTMLInputElement | null
+    if (sellPriceInput) {
+      sellPriceInput.value = String(priceFromCostAndMultiplier(value, markupMultiplier))
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
@@ -469,7 +503,8 @@ export function InventoryPartForm({
       minQuantity: trackStock ? Number(formData.get('minQuantity')) || 0 : (part?.minQuantity ?? 0),
       trackStock: knowsTrackStock ? trackStock : undefined,
       unit: unit.trim(),
-      unitCost: Number(formData.get('unitCost')) || 0,
+      unitCost: Number(unitCost) || 0,
+      costTaxPercent,
       sellPrice: Number(formData.get('sellPrice')) || 0,
       supplier: optional(formData.get('supplier')),
       supplierPhone: optional(formData.get('supplierPhone')),
@@ -965,30 +1000,14 @@ export function InventoryPartForm({
                   )}
                   <div className="space-y-2">
                     <Label htmlFor="unitCost">{t('form.unitCost')}</Label>
-                    <Input
+                    <PartCostInput
                       id="unitCost"
-                      name="unitCost"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      defaultValue={part?.unitCost ?? 0}
-                      onChange={(e) => {
-                        if (
-                          !markupMultiplier ||
-                          markupMultiplier <= 0 ||
-                          sellPriceManualRef.current
-                        )
-                          return
-                        const cost = Number(e.target.value) || 0
-                        const sellPriceInput = document.getElementById(
-                          'sellPrice'
-                        ) as HTMLInputElement | null
-                        if (sellPriceInput) {
-                          sellPriceInput.value = String(
-                            priceFromCostAndMultiplier(cost, markupMultiplier)
-                          )
-                        }
-                      }}
+                      unitCost={unitCost}
+                      costTaxPercent={costTaxPercent}
+                      workshopRate={workshopTaxRate}
+                      askWhenUnknown
+                      onRateChange={setCostTaxPercent}
+                      onCostChange={handleCostChange}
                     />
                   </div>
                   <div className="space-y-2">
@@ -1006,6 +1025,11 @@ export function InventoryPartForm({
                     />
                   </div>
                 </div>
+                {Boolean(costTaxPercent) && (
+                  <p className="text-xs text-muted-foreground">
+                    {tTax('typeNet', { rate: costTaxPercent ?? 0 })}
+                  </p>
+                )}
                 {autoFillMarkupPercent > 0 && (
                   <p className="text-xs text-muted-foreground">
                     {t('form.sellPriceMarkupHint', {

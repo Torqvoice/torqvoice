@@ -23,6 +23,7 @@ const LINE: TireLineInput = {
   unit: null,
   unitPrice: 1800,
   unitCost: 1200,
+  costTaxPercent: 7,
   inventoryPartId: 'part-1',
   recordLabel: 'INV-1001',
 }

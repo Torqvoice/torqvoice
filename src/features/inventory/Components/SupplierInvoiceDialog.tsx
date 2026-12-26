@@ -574,6 +574,7 @@ function InvoiceReview({
             purchaseTaxPercent === null
               ? netUnitCost
               : costFromNetAndTax(netUnitCost, purchaseTaxPercent),
+          costTaxPercent: purchaseTaxPercent,
         })),
       })
       if (!result.success || !result.data) {

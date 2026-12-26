@@ -399,8 +399,8 @@ export function PartsEditor({
             unit: picked.unit ?? null,
             category: picked.category ?? null,
             unitCost: picked.unitCost,
-            // A stocked part's cost is what it was stocked at, tax and all.
-            costTaxPercent: null,
+            // What it was stocked at, with the tax that is in it when known.
+            costTaxPercent: picked.costTaxPercent ?? null,
             unitPrice,
             markupPercent,
             priceOverridden: isPriceOverridden({

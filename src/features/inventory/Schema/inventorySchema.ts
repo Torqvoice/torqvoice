@@ -17,6 +17,8 @@ export const createInventoryPartSchema = z.object({
   trackStock: z.boolean().optional(),
   unit: z.string().max(20).optional(),
   unitCost: z.coerce.number().min(0, 'Unit cost must be 0 or more').default(0),
+  // Purchase tax already in unitCost; null when it is not known.
+  costTaxPercent: z.coerce.number().min(0).max(100).nullish(),
   sellPrice: z.coerce.number().min(0, 'Sell price must be 0 or more').default(0),
   supplier: z.string().optional(),
   supplierPhone: z.string().optional(),

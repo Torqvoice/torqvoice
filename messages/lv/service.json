@@ -156,7 +156,11 @@
       "rate": "Iepirkuma nodoklis",
       "cost": "Pašizmaksa",
       "workshopRate": "{rate}% (darbnīca)",
-      "none": "0% (bez nodokļa)"
+      "none": "0% (bez nodokļa)",
+      "unknown": "Nodoklis?",
+      "unknownIntro": "Šī pašizmaksa saglabāta bez nodokļa likmes. Vai tajā ir iekļauts {rate}% iepirkuma nodoklis?",
+      "included": "Jā, {rate}% ir iekļauti",
+      "add": "Nē, pieskaitīt pašizmaksai {rate}%"
     },
     "unitPrice": "Vienības cena",
     "total": "Kopā",

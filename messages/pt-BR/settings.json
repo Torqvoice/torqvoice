@@ -1294,7 +1294,7 @@
     "markupAppliesToInventory": "Aplicar margem a peças do estoque",
     "markupAppliesToInventoryHint": "Quando ativado, peças selecionadas do estoque também usam custo + margem padrão (substitui o preço de venda do estoque).",
     "purchaseTaxPercent": "Imposto na compra %",
-    "purchaseTaxPercentHint": "Imposto que seus fornecedores somam ao preço líquido e que você não consegue recuperar. Novas linhas de peças o somam ao preço líquido digitado, para que a margem seja calculada sobre o custo real da peça. Deixe vazio se você o recupera.",
+    "purchaseTaxPercentHint": "Imposto que seus fornecedores somam ao preço líquido e que você não consegue recuperar. Novas linhas de peças e novas peças do estoque o somam ao preço líquido digitado, para que a margem seja calculada sobre o custo real da peça. Deixe vazio se você o recupera.",
     "defaultMarkupPercentMatrixOn": "Não é usada enquanto a matriz de margem estiver ligada.",
     "markupMatrix": {
       "title": "Usar matriz de margem",
