@@ -289,6 +289,14 @@ function PageFooter({ s }: { s: ReportStyles }) {
   )
 }
 
+/** What the purchase tax figure is, for the emailed report, which has no labels. */
+function purchaseTaxNote(linesWithout: number) {
+  const note =
+    'Purchase tax on parts is what suppliers charged on the parts used on these jobs. It is already in Parts Cost and is not taken off any other figure.'
+  if (linesWithout === 0) return note
+  return `${note} Part lines with a cost but no purchase tax rate, not counted: ${linesWithout}.`
+}
+
 // --------------- main document ---------------
 
 export function ReportPDF({
@@ -433,8 +441,21 @@ export function ReportPDF({
                 value: fmt(taxData.summary.totalTaxableAmount),
               },
               { label: l.invoices || 'Invoices', value: String(taxData.summary.totalInvoices) },
+              ...(taxData.summary.purchaseTaxOnParts > 0
+                ? [
+                    {
+                      label: l.purchaseTaxOnParts || 'Purchase tax on parts',
+                      value: fmt(taxData.summary.purchaseTaxOnParts),
+                    },
+                  ]
+                : []),
             ]}
           />
+          {taxData.summary.purchaseTaxOnParts > 0 && (
+            <Text style={{ fontSize: 7, color: gray, marginBottom: 14 }}>
+              {l.purchaseTaxNote || purchaseTaxNote(taxData.summary.partLinesWithoutPurchaseTax)}
+            </Text>
+          )}
 
           <View style={s.section}>
             <Text style={s.sectionTitle}>{l.monthlyBreakdown || 'Monthly Breakdown'}</Text>

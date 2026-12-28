@@ -215,7 +215,10 @@
       "invoices": "Faktury",
       "month": "Miesiąc",
       "taxableAmount": "Kwota Opodatkowana"
-    }
+    },
+    "purchaseTaxOnParts": "Podatek przy zakupie części",
+    "purchaseTaxHint": "Podatek przy zakupie części to podatek doliczony przez dostawców do części użytych w tych zleceniach. Jest już zawarty w koszcie części i nie jest odejmowany od żadnej innej kwoty.",
+    "purchaseTaxUnknown": "{count, plural, one {# pozycja części ma koszt, ale nie ma stawki podatku przy zakupie, więc nie jest wliczona.} few {# pozycje części mają koszt, ale nie mają stawki podatku przy zakupie, więc nie są wliczone.} many {# pozycji części ma koszt, ale nie ma stawki podatku przy zakupie, więc nie jest wliczonych.} other {# pozycji części ma koszt, ale nie ma stawki podatku przy zakupie, więc nie jest wliczonych.}}"
   },
   "vehicles": {
     "selectVehicle": "Wybierz pojazd...",

@@ -215,7 +215,10 @@
       "invoices": "Faturas",
       "month": "Mês",
       "taxableAmount": "Valor Tributável"
-    }
+    },
+    "purchaseTaxOnParts": "Imposto na compra de peças",
+    "purchaseTaxHint": "O imposto na compra de peças é o que seus fornecedores cobraram sobre as peças usadas nestes serviços. Ele já está no custo de peças e não é descontado de nenhum outro valor.",
+    "purchaseTaxUnknown": "{count, plural, one {# linha de peça tem custo, mas não tem alíquota de imposto na compra, e não é contada.} other {# linhas de peças têm custo, mas não têm alíquota de imposto na compra, e não são contadas.}}"
   },
   "vehicles": {
     "selectVehicle": "Selecionar um veículo...",

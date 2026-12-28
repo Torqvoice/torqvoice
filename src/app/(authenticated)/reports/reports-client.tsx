@@ -633,6 +633,8 @@ export default function ReportsClient({
         over60: t('pdf.over60'),
         over90: t('pdf.over90'),
         taxCollected: t('pdf.taxCollected'),
+        purchaseTaxOnParts: t('tax.purchaseTaxOnParts'),
+        purchaseTaxNote,
         taxableAmount: t('pdf.taxableAmount'),
         taxRate: t('pdf.taxRate'),
         invoiceCount: t('pdf.invoiceCount'),
@@ -769,6 +771,17 @@ export default function ReportsClient({
       setPdfLoading(false)
     }
   }
+
+  // Only for a workshop that pays purchase tax: one that reclaims it has none
+  // on its part lines, and a zero here would only raise a question.
+  const showPurchaseTax = (taxData?.summary.purchaseTaxOnParts ?? 0) > 0
+  const linesWithoutTax = taxData?.summary.partLinesWithoutPurchaseTax ?? 0
+  const purchaseTaxNote = [
+    t('tax.purchaseTaxHint'),
+    linesWithoutTax > 0 ? t('tax.purchaseTaxUnknown', { count: linesWithoutTax }) : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   // Determine if we have data for the current view
   const hasData = (() => {
@@ -1528,7 +1541,12 @@ export default function ReportsClient({
           <TabsContent value="tax">
             {!loading && taxData && (
               <div className="space-y-4">
-                <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
+                <div
+                  className={cn(
+                    'grid gap-3 grid-cols-1',
+                    showPurchaseTax ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+                  )}
+                >
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10">
@@ -1568,8 +1586,28 @@ export default function ReportsClient({
                       </div>
                     </CardContent>
                   </Card>
+                  {showPurchaseTax && (
+                    <Card>
+                      <CardContent className="flex items-center gap-3 p-4">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-500/10">
+                          <Package className="h-4 w-4 text-orange-500" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">
+                            {t('tax.purchaseTaxOnParts')}
+                          </p>
+                          <p className="text-lg font-semibold truncate">
+                            {fmtCurrency(taxData.summary.purchaseTaxOnParts)}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground">{t('revenue.dateBasisHint')}</p>
+                {showPurchaseTax && (
+                  <p className="text-xs text-muted-foreground">{purchaseTaxNote}</p>
+                )}
 
                 {taxData.monthly.length > 0 && (
                   <AppCard title={t('tax.monthlyTaxCollected')}>

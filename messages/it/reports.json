@@ -215,7 +215,10 @@
       "invoices": "Fatture",
       "month": "Mese",
       "taxableAmount": "Importo Tassabile"
-    }
+    },
+    "purchaseTaxOnParts": "Imposta d'acquisto sui ricambi",
+    "purchaseTaxHint": "L'imposta d'acquisto sui ricambi è quella addebitata dai fornitori sui ricambi usati in questi lavori. È già inclusa nel costo ricambi e non viene sottratta da nessun'altra cifra.",
+    "purchaseTaxUnknown": "{count, plural, one {# riga ricambio ha un costo ma nessuna aliquota d'acquisto, quindi non è conteggiata.} other {# righe ricambi hanno un costo ma nessuna aliquota d'acquisto, quindi non sono conteggiate.}}"
   },
   "vehicles": {
     "selectVehicle": "Seleziona un veicolo...",

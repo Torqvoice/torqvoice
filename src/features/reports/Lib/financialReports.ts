@@ -1,7 +1,8 @@
 import { db } from '@/lib/db'
-import { balanceAfterPayments } from '@/lib/money'
+import { balanceAfterPayments, roundMoney } from '@/lib/money'
 import { earnedLineTotal, taxedNetAmountOf } from '@/lib/tax'
 import { workshopMonthKey } from '@/lib/workshop-datetime'
+import { purchaseTaxOnLine } from '@/features/inventory/Lib/partPricing'
 import { type DateRange, documentDateIn, documentDateOf, manualPaidIn } from './reportDates'
 import { TaxByRateTable } from './taxByRate'
 
@@ -231,6 +232,7 @@ export async function computeTax(
       taxInclusive: true,
       taxComponents: true,
       totalAmount: true,
+      partItems: { select: { unitCost: true, quantity: true, costTaxPercent: true } },
     },
   })
 
@@ -242,8 +244,18 @@ export async function computeTax(
   let totalTaxCollected = 0
   let totalTaxableAmount = 0
   let totalInvoices = 0
+  let purchaseTaxOnParts = 0
+  let partLinesWithoutPurchaseTax = 0
 
   for (const r of byDocumentDate(records)) {
+    // Before the check below: the supplier's tax was paid whether or not the
+    // customer was charged any.
+    for (const part of r.partItems) {
+      const tax = purchaseTaxOnLine(part)
+      if (tax === null) partLinesWithoutPurchaseTax += 1
+      else purchaseTaxOnParts += tax
+    }
+
     if (r.taxAmount <= 0) continue
 
     const month = workshopMonthKey(documentDateOf(r), timeZone)
@@ -270,6 +282,12 @@ export async function computeTax(
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([month, data]) => ({ month, ...data })),
     byRate: byRate.list(),
-    summary: { totalTaxCollected, totalTaxableAmount, totalInvoices },
+    summary: {
+      totalTaxCollected,
+      totalTaxableAmount,
+      totalInvoices,
+      purchaseTaxOnParts: roundMoney(purchaseTaxOnParts),
+      partLinesWithoutPurchaseTax,
+    },
   }
 }

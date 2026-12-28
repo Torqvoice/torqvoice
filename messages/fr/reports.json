@@ -215,7 +215,10 @@
       "invoices": "Factures",
       "month": "Mois",
       "taxableAmount": "Montant Taxable"
-    }
+    },
+    "purchaseTaxOnParts": "Taxe d'achat sur les pièces",
+    "purchaseTaxHint": "La taxe d'achat sur les pièces est celle que vos fournisseurs ont facturée sur les pièces utilisées pour ces travaux. Elle est déjà comprise dans le coût des pièces et n'est déduite d'aucun autre montant.",
+    "purchaseTaxUnknown": "{count, plural, one {# ligne de pièce a un coût mais pas de taux de taxe d'achat et n'est pas comptée.} other {# lignes de pièces ont un coût mais pas de taux de taxe d'achat et ne sont pas comptées.}}"
   },
   "vehicles": {
     "selectVehicle": "Sélectionner un véhicule...",

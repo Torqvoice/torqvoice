@@ -215,7 +215,10 @@
       "invoices": "Rechnungen",
       "month": "Monat",
       "taxableAmount": "Steuerpflichtiger Betrag"
-    }
+    },
+    "purchaseTaxOnParts": "Einkaufssteuer auf Teile",
+    "purchaseTaxHint": "Die Einkaufssteuer auf Teile ist die Steuer, die Ihre Lieferanten auf die Teile dieser Aufträge berechnet haben. Sie ist bereits in den Teilekosten enthalten und wird von keinem anderen Wert abgezogen.",
+    "purchaseTaxUnknown": "{count, plural, one {# Teilezeile hat Kosten, aber keinen Einkaufssteuersatz und wird nicht mitgezählt.} other {# Teilezeilen haben Kosten, aber keinen Einkaufssteuersatz und werden nicht mitgezählt.}}"
   },
   "vehicles": {
     "selectVehicle": "Fahrzeug auswählen...",

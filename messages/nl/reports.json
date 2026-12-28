@@ -215,7 +215,10 @@
       "invoices": "Facturen",
       "month": "Maand",
       "taxableAmount": "Belastbaar Bedrag"
-    }
+    },
+    "purchaseTaxOnParts": "Inkoopbelasting op onderdelen",
+    "purchaseTaxHint": "Inkoopbelasting op onderdelen is wat je leveranciers rekenden over de onderdelen op deze klussen. Het zit al in de onderdeelkosten en wordt van geen enkel ander bedrag afgetrokken.",
+    "purchaseTaxUnknown": "{count, plural, one {# onderdeelregel heeft een kostprijs maar geen tarief voor inkoopbelasting en telt niet mee.} other {# onderdeelregels hebben een kostprijs maar geen tarief voor inkoopbelasting en tellen niet mee.}}"
   },
   "vehicles": {
     "selectVehicle": "Selecteer een voertuig...",

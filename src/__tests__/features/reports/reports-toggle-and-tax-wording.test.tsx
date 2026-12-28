@@ -12,7 +12,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DateSettingsProvider } from '@/components/date-settings-context'
 
-const { searchParams } = vi.hoisted(() => ({ searchParams: { value: '' } }))
+const { searchParams, purchaseTax } = vi.hoisted(() => ({
+  searchParams: { value: '' },
+  purchaseTax: { purchaseTaxOnParts: 0, partLinesWithoutPurchaseTax: 0 },
+}))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -36,7 +39,12 @@ vi.mock('@/features/reports/Actions/reportActions', () => {
       data: {
         monthly: [{ month: '2026-11', taxCollected: 120, invoiceCount: 2, taxableAmount: 600 }],
         byRate: [{ taxRate: 20, taxCollected: 120, invoiceCount: 2 }],
-        summary: { totalTaxCollected: 120, totalTaxableAmount: 600, totalInvoices: 2 },
+        summary: {
+          totalTaxCollected: 120,
+          totalTaxableAmount: 600,
+          totalInvoices: 2,
+          ...purchaseTax,
+        },
       },
     }),
     getPastDueInvoicesReport: none,
@@ -90,5 +98,23 @@ describe('the tax report', () => {
     expect(screen.getByText('Monthly Tax')).toBeInTheDocument()
     expect(screen.getAllByRole('columnheader', { name: 'Tax' }).length).toBeGreaterThan(0)
     expect(screen.queryByText(/Tax (Collected|Invoiced)/i)).toBeNull()
+  })
+
+  it('leaves purchase tax out for a workshop that has none on its parts', async () => {
+    Object.assign(purchaseTax, { purchaseTaxOnParts: 0, partLinesWithoutPurchaseTax: 7 })
+    await openReports('tab=financial&subtab=tax')
+
+    expect(await screen.findByText('Total Tax')).toBeInTheDocument()
+    expect(screen.queryByText(/Purchase tax/i)).toBeNull()
+    expect(screen.queryByText(/no purchase tax rate/i)).toBeNull()
+  })
+
+  it('shows the purchase tax on parts and how many costs it could not count', async () => {
+    Object.assign(purchaseTax, { purchaseTaxOnParts: 34.5, partLinesWithoutPurchaseTax: 1 })
+    await openReports('tab=financial&subtab=tax')
+
+    expect(await screen.findByText('Purchase tax on parts')).toBeInTheDocument()
+    expect(screen.getByText('£34.50')).toBeInTheDocument()
+    expect(screen.getByText(/already in Parts Cost.*1 part line has a cost/)).toBeInTheDocument()
   })
 })

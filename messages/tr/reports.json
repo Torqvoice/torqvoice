@@ -215,7 +215,10 @@
       "invoices": "Faturalar",
       "month": "Ay",
       "taxableAmount": "Vergilendirilebilir Tutar"
-    }
+    },
+    "purchaseTaxOnParts": "Parçalarda alış vergisi",
+    "purchaseTaxHint": "Parçalarda alış vergisi, bu işlerde kullanılan parçalar için tedarikçilerinizin aldığı vergidir. Parça maliyetine zaten dahildir ve başka hiçbir tutardan düşülmez.",
+    "purchaseTaxUnknown": "{count, plural, one {# parça satırının maliyeti var ama alış vergisi oranı yok, bu yüzden sayılmadı.} other {# parça satırının maliyeti var ama alış vergisi oranı yok, bu yüzden sayılmadı.}}"
   },
   "vehicles": {
     "selectVehicle": "Bir araç seçin...",
