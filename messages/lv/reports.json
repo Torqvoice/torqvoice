@@ -215,7 +215,10 @@
       "invoices": "Rēķini",
       "month": "Mēnesis",
       "taxableAmount": "Apliekamā summa"
-    }
+    },
+    "purchaseTaxOnParts": "Iepirkuma nodoklis detaļām",
+    "purchaseTaxHint": "Iepirkuma nodoklis detaļām ir nodoklis, ko piegādātāji aprēķinājuši par šajos darbos izmantotajām detaļām. Tas jau ir iekļauts detaļu izmaksās un netiek atņemts no citām summām.",
+    "purchaseTaxUnknown": "{count, plural, zero {# detaļu rindām ir pašizmaksa, bet nav iepirkuma nodokļa likmes, tāpēc tās nav ieskaitītas.} one {# detaļu rindai ir pašizmaksa, bet nav iepirkuma nodokļa likmes, tāpēc tā nav ieskaitīta.} other {# detaļu rindām ir pašizmaksa, bet nav iepirkuma nodokļa likmes, tāpēc tās nav ieskaitītas.}}"
   },
   "vehicles": {
     "selectVehicle": "Izvēlieties transportlīdzekli...",

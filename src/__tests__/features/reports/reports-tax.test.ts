@@ -271,6 +271,7 @@ describe('getTaxReport — taxableAmount formula', () => {
         subtotal: 200,
         taxRate: 25,
         taxAmount: 45,
+        partItems: [],
         taxInclusive: false,
         totalAmount: 225, // 180 net + 45 tax
       },
@@ -293,6 +294,7 @@ describe('getTaxReport — taxableAmount formula', () => {
         subtotal: 225, // gross
         taxRate: 25,
         taxAmount: 45,
+        partItems: [],
         taxInclusive: true,
         totalAmount: 225, // gross customer total
       },
@@ -316,6 +318,7 @@ describe('getTaxReport — taxableAmount formula', () => {
         subtotal: 100,
         taxRate: 25,
         taxAmount: 25,
+        partItems: [],
         taxInclusive: false,
         totalAmount: 125,
       },
@@ -326,6 +329,7 @@ describe('getTaxReport — taxableAmount formula', () => {
         subtotal: 125,
         taxRate: 25,
         taxAmount: 25,
+        partItems: [],
         taxInclusive: true,
         totalAmount: 125,
       },
@@ -350,6 +354,7 @@ describe('getTaxReport — split taxes', () => {
         subtotal: 900,
         taxRate: 14.975,
         taxAmount: 134.78,
+        partItems: [],
         taxInclusive: false,
         taxComponents: [
           { name: 'GST', rate: 5, amount: 45 },
@@ -364,6 +369,7 @@ describe('getTaxReport — split taxes', () => {
         subtotal: 100,
         taxRate: 14.975,
         taxAmount: 14.98,
+        partItems: [],
         taxInclusive: false,
         taxComponents: [
           { name: 'GST', rate: 5, amount: 5 },
@@ -378,6 +384,7 @@ describe('getTaxReport — split taxes', () => {
         subtotal: 100,
         taxRate: 5,
         taxAmount: 5,
+        partItems: [],
         taxInclusive: false,
         taxComponents: null,
         totalAmount: 105,
@@ -394,6 +401,68 @@ describe('getTaxReport — split taxes', () => {
     // The combined figures are untouched by the split.
     expect(result.data?.summary.totalTaxCollected).toBeCloseTo(154.76)
     expect(result.data?.summary.totalInvoices).toBe(3)
+  })
+})
+
+describe('getTaxReport — purchase tax on parts', () => {
+  const job = (partItems: Record<string, unknown>[], fields: Record<string, unknown> = {}) => ({
+    serviceDate: new Date('2026-02-10'),
+    startDateTime: new Date('2026-02-10'),
+    subtotal: 100,
+    taxRate: 25,
+    taxAmount: 25,
+    taxInclusive: false,
+    totalAmount: 125,
+    partItems,
+    ...fields,
+  })
+
+  it('adds up the supplier tax inside each cost, for the whole quantity', async () => {
+    setupAuth()
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValue([
+      job([
+        { unitCost: 110, quantity: 2, costTaxPercent: 10 }, // 100 net, 10 tax, twice
+        { unitCost: 21, quantity: 1, costTaxPercent: 5 }, // 20 net, 1 tax
+      ]),
+      job([{ unitCost: 55, quantity: 1, costTaxPercent: 10 }]),
+    ] as any)
+
+    const result = await getTaxReport({})
+
+    expect(result.data?.summary.purchaseTaxOnParts).toBe(26)
+    expect(result.data?.summary.partLinesWithoutPurchaseTax).toBe(0)
+    // A figure to read: the tax charged to customers is what it was.
+    expect(result.data?.summary.totalTaxCollected).toBe(50)
+    expect(result.data?.summary.totalTaxableAmount).toBe(200)
+  })
+
+  it('counts a job the customer paid no tax on, without counting it as a taxed invoice', async () => {
+    setupAuth()
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValue([
+      job([{ unitCost: 110, quantity: 1, costTaxPercent: 10 }], { taxRate: 0, taxAmount: 0 }),
+    ] as any)
+
+    const result = await getTaxReport({})
+
+    expect(result.data?.summary.purchaseTaxOnParts).toBe(10)
+    expect(result.data?.summary.totalInvoices).toBe(0)
+  })
+
+  it('says how many costs have no rate, apart from a line at 0% and one that cost nothing', async () => {
+    setupAuth()
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValue([
+      job([
+        { unitCost: 110, quantity: 1, costTaxPercent: 10 },
+        { unitCost: 40, quantity: 1, costTaxPercent: null },
+        { unitCost: 30, quantity: 1, costTaxPercent: 0 },
+        { unitCost: 0, quantity: 1, costTaxPercent: null },
+      ]),
+    ] as any)
+
+    const result = await getTaxReport({})
+
+    expect(result.data?.summary.purchaseTaxOnParts).toBe(10)
+    expect(result.data?.summary.partLinesWithoutPurchaseTax).toBe(1)
   })
 })
 

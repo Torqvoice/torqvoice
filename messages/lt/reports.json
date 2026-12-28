@@ -215,7 +215,10 @@
       "invoices": "Sąskaitos",
       "month": "Mėnuo",
       "taxableAmount": "Apmokestinama suma"
-    }
+    },
+    "purchaseTaxOnParts": "Dalių pirkimo mokestis",
+    "purchaseTaxHint": "Dalių pirkimo mokestis – tai mokestis, kurį tiekėjai pritaikė šiuose darbuose panaudotoms dalims. Jis jau įtrauktas į dalių savikainą ir neatimamas iš jokios kitos sumos.",
+    "purchaseTaxUnknown": "{count, plural, one {# dalių eilutė turi savikainą, bet neturi pirkimo mokesčio tarifo, todėl neįskaičiuota.} few {# dalių eilutės turi savikainą, bet neturi pirkimo mokesčio tarifo, todėl neįskaičiuotos.} other {# dalių eilučių turi savikainą, bet neturi pirkimo mokesčio tarifo, todėl neįskaičiuota.}}"
   },
   "vehicles": {
     "selectVehicle": "Pasirinkite transporto priemonę...",

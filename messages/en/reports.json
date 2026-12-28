@@ -215,7 +215,10 @@
       "invoices": "Invoices",
       "month": "Month",
       "taxableAmount": "Taxable Amount"
-    }
+    },
+    "purchaseTaxOnParts": "Purchase tax on parts",
+    "purchaseTaxHint": "Purchase tax on parts is what your suppliers charged on the parts used on these jobs. It is already in Parts Cost and is not taken off any other figure.",
+    "purchaseTaxUnknown": "{count, plural, one {# part line has a cost but no purchase tax rate, so it is not counted.} other {# part lines have a cost but no purchase tax rate, so they are not counted.}}"
   },
   "vehicles": {
     "selectVehicle": "Select a vehicle...",

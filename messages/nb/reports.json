@@ -215,7 +215,10 @@
       "invoices": "Fakturaer",
       "month": "Måned",
       "taxableAmount": "Grunnlag for MVA"
-    }
+    },
+    "purchaseTaxOnParts": "Innkjøpsavgift på deler",
+    "purchaseTaxHint": "Innkjøpsavgift på deler er det leverandørene la på delene som er brukt på disse jobbene. Den er allerede med i delekostnaden og trekkes ikke fra noe annet tall.",
+    "purchaseTaxUnknown": "{count, plural, one {# delelinje har kostpris, men ingen sats for innkjøpsavgift, og er ikke med.} other {# delelinjer har kostpris, men ingen sats for innkjøpsavgift, og er ikke med.}}"
   },
   "vehicles": {
     "selectVehicle": "Velg et kjøretøy...",

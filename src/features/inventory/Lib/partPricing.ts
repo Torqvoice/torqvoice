@@ -354,6 +354,22 @@ export function netFromCostAndTax(cost: unknown, taxPercent: unknown): number {
   return roundMoney(parseNumber(cost) / (1 + parseNumber(taxPercent) / 100))
 }
 
+/**
+ * The purchase tax in the cost of a part line, for its whole quantity. Null
+ * when the line has a cost and no rate: whether tax is in that cost is not
+ * known, which is not the same as a line somebody set to 0%.
+ */
+export function purchaseTaxOnLine(line: {
+  unitCost: number
+  quantity: number
+  costTaxPercent: number | null
+}): number | null {
+  if (line.unitCost === 0) return 0
+  const rate = parsePurchaseTaxPercent(line.costTaxPercent)
+  if (rate === null) return null
+  return roundMoney((line.unitCost - netFromCostAndTax(line.unitCost, rate)) * line.quantity)
+}
+
 export function resolvePartPrice(part: PricedPart, pricing: PricingSettings = {}): ResolvedPrice {
   const { defaultMarkupPercent = 0, markupAppliesToInventory = false } = pricing
   const cost = parseNumber(part.unitCost)

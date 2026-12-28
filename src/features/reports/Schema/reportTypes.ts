@@ -230,6 +230,13 @@ export interface TaxReport {
     totalTaxCollected: number
     totalTaxableAmount: number
     totalInvoices: number
+    /**
+     * Tax suppliers charged on the parts of these jobs. A figure to read: it
+     * is part of the parts cost and nothing here is worked out from it.
+     */
+    purchaseTaxOnParts: number
+    /** Part lines with a cost and no purchase tax rate, left out of it. */
+    partLinesWithoutPurchaseTax: number
   }
 }
 

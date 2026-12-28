@@ -215,7 +215,10 @@
       "invoices": "Facturas",
       "month": "Mes",
       "taxableAmount": "Monto Gravable"
-    }
+    },
+    "purchaseTaxOnParts": "Impuesto de compra en piezas",
+    "purchaseTaxHint": "El impuesto de compra en piezas es lo que cobraron tus proveedores por las piezas usadas en estos trabajos. Ya está incluido en el coste de piezas y no se resta de ninguna otra cifra.",
+    "purchaseTaxUnknown": "{count, plural, one {# línea de pieza tiene coste pero no tipo de impuesto de compra, así que no se cuenta.} other {# líneas de piezas tienen coste pero no tipo de impuesto de compra, así que no se cuentan.}}"
   },
   "vehicles": {
     "selectVehicle": "Seleccionar un vehículo...",

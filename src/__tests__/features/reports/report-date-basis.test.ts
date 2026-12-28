@@ -363,6 +363,7 @@ describe('tax', () => {
     taxInclusive: false,
     taxComponents: null,
     totalAmount: 125,
+    partItems: [],
     ...fields,
   })
 
