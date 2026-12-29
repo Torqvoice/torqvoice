@@ -50,7 +50,7 @@
     "moreActions": "Más acciones",
     "designMenu": "Diseño de la factura",
     "designMenuLoading": "Comprobando con qué diseño se imprime esta factura...",
-    "designMenuExplain": "Se envió al cliente el {date}, así que sigue imprimiéndose con el diseño del envío. Elegir otro solo cambia el aspecto. Lo que dice la factura se mantiene tal como se envió, y el aspecto anterior no se conserva.",
+    "designMenuExplain": "Esta factura está pagada o bloqueada, así que conserva el diseño que tenía el {date}. Elegir otro solo cambia el aspecto. Lo que dice la factura no cambia, y el aspecto anterior no se conserva.",
     "designSentWith": "El diseño con el que se envió",
     "designFollow": "Seguir el diseño predeterminado",
     "designFollowNamed": "Seguir el diseño predeterminado ({name})",

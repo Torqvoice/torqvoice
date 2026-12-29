@@ -176,10 +176,10 @@
     "failed": "Nie udało się wygenerować podglądu PDF."
   },
   "sentCopy": {
-    "note": "Wysłano {date}. Zmiany wprowadzone tutaj trafią na fakturę, gdy zostanie wysłana ponownie.",
-    "confirmTitle": "Ta faktura została już wysłana",
-    "confirmBody": "Kopia klienta pozostaje taka, jaką wysłano. Zmiana zostanie zapisana w zleceniu i trafi na fakturę, gdy zostanie ona ponownie otwarta i wysłana.",
-    "confirm": "Zapisz na następną wysyłkę",
+    "note": "Ta faktura jest opłacona lub zablokowana, więc zmiany wprowadzone tutaj się na niej nie pojawią.",
+    "confirmTitle": "Ta faktura jest opłacona lub zablokowana",
+    "confirmBody": "Zmiana zostanie zapisana w zleceniu. Faktura pozostaje bez zmian.",
+    "confirm": "Zapisz w zleceniu",
     "cancel": "Anuluj"
   },
   "videoRecorder": {

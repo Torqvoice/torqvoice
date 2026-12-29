@@ -10,20 +10,20 @@
       "accepted": "Deze offerte is vergrendeld omdat ze is geaccepteerd"
     }
   },
-  "lockedBody": "Onderdelen, arbeid, prijzen, korting, btw, nummer en datum kunnen niet meer worden gewijzigd. Betalingen, statuswijzigingen, versturen en bijlagen werken nog gewoon.",
-  "lockedAdminHint": "Als eigenaar of beheerder kunt u het ontgrendelen als er echt iets gecorrigeerd moet worden. Het ontgrendelen wordt vastgelegd in het activiteitenlog.",
-  "lockedMemberHint": "Vraag een eigenaar of beheerder om het te ontgrendelen als er iets gecorrigeerd moet worden.",
+  "lockedBody": "Het blijft zoals het nu is.",
+  "lockedAdminHint": "Om iets toe te voegen of te wijzigen, opent u het eerst opnieuw.",
+  "lockedMemberHint": "Vraag een eigenaar of beheerder om het opnieuw te openen als u iets wilt toevoegen of wijzigen.",
   "lockedEInvoiceHint": "Om hem te wijzigen, annuleert u de factuur: er gaat op dezelfde manier een creditnota naar de koper. Factureer het werk daarna opnieuw.",
-  "unlock": "Ontgrendelen om te bewerken",
+  "unlock": "Heropenen om te bewerken",
   "relock": "Opnieuw vergrendelen",
-  "unlockConfirmTitle": "Dit document ontgrendelen?",
+  "unlockConfirmTitle": "Dit document heropenen?",
   "unlockConfirmDescription": {
-    "invoice": "Het wordt weer bewerkbaar en de wijziging wordt met uw naam vastgelegd in het activiteitenlog. Gebruik liever een creditnota als de regels in uw land dat vereisen.",
-    "quote": "Het wordt weer bewerkbaar en de wijziging wordt met uw naam vastgelegd in het activiteitenlog."
+    "invoice": "U kunt de factuur weer wijzigen, en de link van de klant toont de wijzigingen meteen. Vergrendel de factuur opnieuw als u klaar bent. Gebruik in plaats daarvan een creditnota als de regels in uw land dat vereisen.",
+    "quote": "U kunt de offerte weer wijzigen. Vergrendel de offerte opnieuw als u klaar bent."
   },
-  "unlocked": "Ontgrendeld om te bewerken",
+  "unlocked": "Geopend om te bewerken",
   "relocked": "Opnieuw vergrendeld",
-  "reopenedTitle": "Dit document is ontgrendeld om te bewerken",
-  "reopenedBody": "Het blijft bewerkbaar totdat het opnieuw wordt vergrendeld.",
+  "reopenedTitle": "Dit document is weer geopend om te bewerken",
+  "reopenedBody": "Vergrendel het opnieuw als u klaar bent.",
   "failed": "Kon de vergrendeling niet wijzigen"
 }

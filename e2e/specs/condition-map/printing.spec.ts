@@ -16,6 +16,7 @@ import {
   plantJobOnVehicle,
   userIdFor,
 } from '../../support/db'
+import { markPaid } from '../../support/invoice-payments'
 import { shareLink } from '../../support/work-order'
 
 /**
@@ -25,8 +26,8 @@ import { shareLink } from '../../support/work-order'
  *   and nothing at all when the job recorded none of its own.
  * - The invoice prints this visit only (the drop-off and the linked
  *   inspection), is off unless the design or the job's own switch turns it on,
- *   and once sent it is the copy the customer holds: a later change on the job
- *   reaches it only when it is sent again.
+ *   and follows the job until it is paid: a change made after that is the
+ *   job's alone.
  *
  * Read from the PDFs themselves, as text. Panel names are the app's English
  * ("Bonnet" for the hood).
@@ -161,7 +162,7 @@ test.describe('the invoice', () => {
     expect(pdf.flat).not.toContain('recorded earlier')
   })
 
-  test('once sent, keeps the map it was sent with until it is sent again', async ({ page }) => {
+  test('follows the job once shared, and keeps its map once paid', async ({ page }) => {
     const job = await plantConditionJob(organizationId, userId, `E2E sent map ${stamp}`)
     await plantConditionMark(
       organizationId,
@@ -182,23 +183,34 @@ test.describe('the invoice', () => {
     await shareLink(page)
     await page.keyboard.press('Escape')
 
-    // A dent found after it went out is the job's, not the sent invoice's.
+    // A dent found after the link was shared is on the invoice too, and the
+    // switch needs no question.
     const again = await openDropoff(page, jobUrl(job))
     await addMark(page, again, 'top', 'trunk')
     await closeEditor(page)
-    const sent = await invoicePdf(page, job.serviceRecordId)
-    expect(printsMap(sent)).toBe(true)
-    expect(sent.flat).toContain('Left front door')
-    expect(sent.flat, 'added after it was sent').not.toContain('Boot lid')
+    const shared = await invoicePdf(page, job.serviceRecordId)
+    expect(shared.flat).toContain('Left front door')
+    expect(shared.flat, 'added after the link was shared').toContain('Boot lid')
+    await expect(page.getByTestId('sent-copy-note')).toHaveCount(0)
 
-    // The switch stays usable, and says where its change will land.
+    // Paid. A mark added now is the job's, not the invoice's.
+    await page.goto(jobUrl(job))
+    await markPaid(page)
+    const later = await openDropoff(page, jobUrl(job))
+    await addMark(page, later, 'top', 'roof')
+    await closeEditor(page)
+    const paid = await invoicePdf(page, job.serviceRecordId)
+    expect(paid.flat).toContain('Boot lid')
+    expect(paid.flat, 'added after it was paid').not.toContain('Roof')
+
+    // The switch stays usable, and says its change will not show.
     await expect(onInvoice).toBeEnabled()
     await expect(page.getByTestId('sent-copy-note')).toContainText(
-      'Changes here go on the invoice when it is sent again'
+      'This invoice is paid or locked, so changes here do not show on it'
     )
 
-    // Unticked on the sent invoice, it asks first: the sent copy keeps its map.
-    const asked = page.getByRole('alertdialog', { name: 'This invoice has already been sent' })
+    // Unticked on the paid invoice, it asks first: the invoice keeps its map.
+    const asked = page.getByRole('alertdialog', { name: 'This invoice is paid or locked' })
     await onInvoice.click()
     await expect(asked).toBeVisible()
     await asked.getByRole('button', { name: 'Cancel' }).click()
@@ -207,10 +219,10 @@ test.describe('the invoice', () => {
     expect(await conditionMapOnInvoice(job.serviceRecordId)).toBe(true)
 
     await onInvoice.click()
-    await asked.getByRole('button', { name: 'Save for the next send' }).click()
+    await asked.getByRole('button', { name: 'Save on the job' }).click()
     await expect(onInvoice).not.toBeChecked()
     await expect.poll(() => conditionMapOnInvoice(job.serviceRecordId)).toBe(false)
-    // Saved for the job; the invoice the customer holds still has its map.
+    // Saved for the job; the invoice still has its map.
     expect(printsMap(await invoicePdf(page, job.serviceRecordId))).toBe(true)
   })
 })

@@ -176,10 +176,10 @@
     "failed": "Impossibile generare l'anteprima del PDF."
   },
   "sentCopy": {
-    "note": "Inviata il {date}. Le modifiche fatte qui entrano nella fattura quando viene inviata di nuovo.",
-    "confirmTitle": "Questa fattura è già stata inviata",
-    "confirmBody": "La copia del cliente resta come è stata inviata. La modifica viene salvata sul lavoro ed entra nella fattura quando viene riaperta e inviata di nuovo.",
-    "confirm": "Salva per il prossimo invio",
+    "note": "Questa fattura è pagata o bloccata, quindi le modifiche fatte qui non vi compaiono.",
+    "confirmTitle": "Questa fattura è pagata o bloccata",
+    "confirmBody": "La modifica viene salvata sul lavoro. La fattura resta com'è.",
+    "confirm": "Salva sul lavoro",
     "cancel": "Annulla"
   },
   "videoRecorder": {

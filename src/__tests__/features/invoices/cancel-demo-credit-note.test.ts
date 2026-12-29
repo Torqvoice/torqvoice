@@ -24,6 +24,7 @@ vi.mock('@/lib/audit', () => ({
 vi.mock('@/features/time-tracking/Lib/timeEntries', () => ({
   stopJobClocks: vi.fn(async () => []),
 }))
+vi.mock('@/features/invoices/Lib/issueInvoice', () => ({ issueInvoice: vi.fn(async () => false) }))
 const prepareCreditNote = vi.fn()
 const deliverCreditNote = vi.fn()
 vi.mock('@/features/einvoice/Lib/einvoice.server', () => ({

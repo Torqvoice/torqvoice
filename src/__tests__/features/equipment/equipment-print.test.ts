@@ -461,7 +461,7 @@ describe('an issued invoice', () => {
     db.serviceRecord.findUnique.mockResolvedValue(record())
     const live = await assembleInvoicePrint('rec-1', { mode: 'live', inspectionResults: 'rows' })
     const issuedData = JSON.parse(JSON.stringify(buildIssuedInvoiceData(live!)))
-    return record({ issuedAt: new Date('2026-09-25T10:00:00Z'), issuedData })
+    return record({ manuallyPaid: true, issuedAt: new Date('2026-09-25T10:00:00Z'), issuedData })
   }
 
   beforeEach(() => {

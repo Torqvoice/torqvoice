@@ -10,20 +10,20 @@
       "accepted": "Ce devis est verrouillé car il a été accepté"
     }
   },
-  "lockedBody": "Ses pièces, sa main-d'œuvre, ses prix, sa remise, sa taxe, son numéro et sa date ne peuvent plus être modifiés. Les paiements, les changements de statut, l'envoi et les pièces jointes restent possibles.",
-  "lockedAdminHint": "En tant que propriétaire ou administrateur, vous pouvez le déverrouiller si une correction est vraiment nécessaire. Le déverrouillage est consigné dans le journal d'audit.",
-  "lockedMemberHint": "Demandez à un propriétaire ou à un administrateur de le déverrouiller si une correction est nécessaire.",
+  "lockedBody": "Il reste tel qu'il est maintenant.",
+  "lockedAdminHint": "Pour ajouter ou modifier quelque chose, rouvrez-le d'abord.",
+  "lockedMemberHint": "Pour ajouter ou modifier quelque chose, demandez à un propriétaire ou à un administrateur de le rouvrir.",
   "lockedEInvoiceHint": "Pour la modifier, annulez la facture : un avoir part à l'acheteur par le même canal. Facturez ensuite le travail à nouveau.",
-  "unlock": "Déverrouiller pour modifier",
+  "unlock": "Rouvrir pour modifier",
   "relock": "Verrouiller à nouveau",
-  "unlockConfirmTitle": "Déverrouiller ce document ?",
+  "unlockConfirmTitle": "Rouvrir ce document ?",
   "unlockConfirmDescription": {
-    "invoice": "Il redeviendra modifiable, et le changement sera consigné dans le journal d'audit avec votre nom. Préférez un avoir lorsque la réglementation locale l'exige.",
-    "quote": "Il redeviendra modifiable, et le changement sera consigné dans le journal d'audit avec votre nom."
+    "invoice": "Vous pourrez de nouveau la modifier, et le lien du client affiche les modifications immédiatement. Verrouillez-la à nouveau quand vous avez terminé. Utilisez plutôt un avoir lorsque la réglementation locale l'exige.",
+    "quote": "Vous pourrez de nouveau le modifier. Verrouillez-le à nouveau quand vous avez terminé."
   },
-  "unlocked": "Déverrouillé pour modification",
+  "unlocked": "Ouvert pour modification",
   "relocked": "Verrouillé à nouveau",
-  "reopenedTitle": "Ce document a été déverrouillé pour modification",
-  "reopenedBody": "Il reste modifiable jusqu'à ce qu'il soit à nouveau verrouillé.",
+  "reopenedTitle": "Ce document est de nouveau ouvert pour modification",
+  "reopenedBody": "Verrouillez-le à nouveau quand vous avez terminé.",
   "failed": "Impossible de modifier le verrouillage"
 }

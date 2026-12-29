@@ -10,20 +10,20 @@
       "accepted": "Dieses Angebot ist gesperrt, weil es angenommen wurde"
     }
   },
-  "lockedBody": "Teile, Arbeitsleistung, Preise, Rabatt, Steuer, Nummer und Datum können nicht mehr geändert werden. Zahlungen, Statusänderungen, Versand und Anhänge funktionieren weiterhin.",
-  "lockedAdminHint": "Als Inhaber oder Admin können Sie die Sperre aufheben, wenn wirklich etwas korrigiert werden muss. Das Entsperren wird im Prüfprotokoll festgehalten.",
-  "lockedMemberHint": "Bitten Sie einen Inhaber oder Admin, die Sperre aufzuheben, wenn etwas korrigiert werden muss.",
+  "lockedBody": "Es bleibt so, wie es jetzt ist.",
+  "lockedAdminHint": "Um etwas hinzuzufügen oder zu ändern, öffnen Sie es zuerst wieder.",
+  "lockedMemberHint": "Um etwas hinzuzufügen oder zu ändern, bitten Sie einen Inhaber oder Admin, es wieder zu öffnen.",
   "lockedEInvoiceHint": "Um sie zu ändern, stornieren Sie die Rechnung: Eine Gutschrift geht auf demselben Weg an den Käufer. Stellen Sie die Arbeit dann neu in Rechnung.",
-  "unlock": "Zum Bearbeiten entsperren",
+  "unlock": "Zum Bearbeiten wieder öffnen",
   "relock": "Wieder sperren",
-  "unlockConfirmTitle": "Dieses Dokument entsperren?",
+  "unlockConfirmTitle": "Dieses Dokument wieder öffnen?",
   "unlockConfirmDescription": {
-    "invoice": "Es wird wieder bearbeitbar, und die Änderung wird mit Ihrem Namen im Prüfprotokoll festgehalten. Erstellen Sie lieber eine Gutschrift, wo die Vorschriften in Ihrem Land das verlangen.",
-    "quote": "Es wird wieder bearbeitbar, und die Änderung wird mit Ihrem Namen im Prüfprotokoll festgehalten."
+    "invoice": "Sie können sie wieder ändern, und der Link des Kunden zeigt die Änderungen sofort. Sperren Sie sie wieder, wenn Sie fertig sind. Erstellen Sie stattdessen eine Gutschrift, wo die Vorschriften in Ihrem Land das verlangen.",
+    "quote": "Sie können es wieder ändern. Sperren Sie es wieder, wenn Sie fertig sind."
   },
-  "unlocked": "Zum Bearbeiten entsperrt",
+  "unlocked": "Zum Bearbeiten geöffnet",
   "relocked": "Wieder gesperrt",
-  "reopenedTitle": "Dieses Dokument wurde zum Bearbeiten entsperrt",
-  "reopenedBody": "Es bleibt bearbeitbar, bis es wieder gesperrt wird.",
+  "reopenedTitle": "Dieses Dokument ist wieder zum Bearbeiten geöffnet",
+  "reopenedBody": "Sperren Sie es wieder, wenn Sie fertig sind.",
   "failed": "Die Sperre konnte nicht geändert werden"
 }

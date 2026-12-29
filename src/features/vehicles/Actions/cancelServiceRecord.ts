@@ -10,6 +10,7 @@ import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permis
 import { notificationBus } from '@/lib/notification-bus'
 import { stopJobClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { invoiceWentOut } from '@/features/invoices/Lib/issuedInvoice'
+import { issueInvoice } from '@/features/invoices/Lib/issueInvoice'
 import { refundableAmount } from '@/features/invoices/Lib/cancelInvoice'
 import { CANCELLED, isCancelled, statusColumns } from '@/features/work-order-statuses/Lib/stages'
 import { reasonCode } from '@/features/einvoice/Lib/status'
@@ -89,6 +90,9 @@ export async function cancelServiceRecord(input: unknown) {
           throw new Error(`A refund cannot be more than was paid (${most.toFixed(2)})`)
         }
       }
+
+      // Cancelled, it stays as it was: the copy is taken while it is still open.
+      if (record.issuedAt) await issueInvoice(record.id, organizationId, 'closing')
 
       const refundAmount = refund ? Math.round(refund.amount * 100) / 100 : 0
       // An invoice that went to the buyer as an e-invoice sits in their books,

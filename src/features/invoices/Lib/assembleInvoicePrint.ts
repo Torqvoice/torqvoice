@@ -72,6 +72,9 @@ import {
 import { vehicleBlockTone, vehiclePhotoStyleOf } from '@/features/invoice-designer/Lib/vehiclePhoto'
 import {
   readIssuedInvoiceData,
+  capturedAtOf,
+  isInvoiceLocked,
+  OUT_EINVOICES,
   rendersFromIssue,
   thawConditionMap,
   thawEquipment,
@@ -86,7 +89,7 @@ import {
   gateCustomerReference,
 } from '@/features/customer-reference/Lib/referenceSetting'
 import { getFeatures } from '@/lib/features'
-import { getInvoiceLockState } from '@/lib/document-lock.server'
+import { LOCK_SETTING_KEYS, readDocumentLockSettings } from '@/lib/document-lock'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import {
   loadMarkTypeRows,
@@ -118,6 +121,7 @@ const RECORD_INCLUDE = {
   laborItems: true,
   attachments: true,
   payments: { orderBy: { date: 'desc' as const } },
+  eInvoices: OUT_EINVOICES,
   // The linked technician's current name is the source of truth; the stored
   // techName string is only a fallback for records without the link.
   technician: { select: { name: true } },
@@ -465,14 +469,27 @@ export async function assembleInvoicePrint(
       invoiceReferencePrints(settingsMap, await getFeatures(organizationId), loaded)
   )
 
+  const lock = readDocumentLockSettings(settingsMap, LOCK_SETTING_KEYS)
   const frozen: IssuedInvoiceData | null =
-    mode === 'auto' && rendersFromIssue(record) ? readIssuedInvoiceData(record.issuedData) : null
+    mode === 'auto' && rendersFromIssue(record, lock)
+      ? readIssuedInvoiceData(record.issuedData)
+      : null
 
   const results = options.inspectionResults ?? 'print'
   const photo = options.vehiclePhoto !== false
   const all = options.content === 'all'
   if (frozen)
-    return assembleFrozen(record, organizationId, org, settingsMap, frozen, results, photo, all)
+    return assembleFrozen(
+      record,
+      organizationId,
+      org,
+      settingsMap,
+      frozen,
+      results,
+      photo,
+      all,
+      isInvoiceLocked(record, lock)
+    )
   return assembleLive(
     record,
     organizationId,
@@ -512,34 +529,29 @@ async function openFindings(serviceRecordId: string, addedAfter?: Date) {
 }
 
 /**
- * The observations an issued invoice prints: the ones it was issued with, and
- * above them the ones written on the job since.
+ * The observations a paid invoice prints: the ones kept with it, and above
+ * them the ones written on the job since, for as long as it is not locked.
  *
- * Sharing a link issues the invoice, and a job is often shared while the work
- * is still going on. Its lines go on printing as they stand, so an observation
- * added next to them has to print too. The ones it went out with stay as they
- * were: adding an observation to a later work order deletes it from the
- * vehicle, and that must not take it off this invoice. A locked or cancelled
- * invoice takes nothing new, whoever adds it to the job.
+ * The kept ones stay whatever becomes of them on the vehicle: adding an
+ * observation to a later work order deletes it there, and that must not take
+ * it off this invoice.
  */
 async function issuedFindings(
   record: InvoiceRecordForPrint,
-  organizationId: string,
-  frozen: IssuedInvoiceData
+  frozen: IssuedInvoiceData,
+  locked: boolean
 ) {
-  const sent = (frozen.findings ?? []).map((f) => ({ ...f, notes: f.notes ?? null }))
-  if (!record.issuedAt || isCancelled(record.status)) return sent
+  const kept = (frozen.findings ?? []).map((f) => ({ ...f, notes: f.notes ?? null }))
+  const capturedAt = capturedAtOf(record)
+  if (locked || !capturedAt || isCancelled(record.status)) return kept
 
-  const since = await openFindings(record.id, record.issuedAt)
-  if (since.length === 0) return sent
-  if ((await getInvoiceLockState(record.id, organizationId)).locked) return sent
-
-  // An older invoice frozen from invoice settings is dated to when it was
-  // sent, before its observations were read, so some may be on it already.
+  // A copy an older version took of an old invoice carries the date it was
+  // sent, not the later one it was taken, so some may be on it already.
   const key = (f: { description: string; severity: string; notes: string | null }) =>
     JSON.stringify([f.description, f.severity, f.notes])
-  const already = new Set(sent.map(key))
-  return [...since.filter((f) => !already.has(key(f))), ...sent]
+  const already = new Set(kept.map(key))
+  const since = await openFindings(record.id, capturedAt)
+  return [...since.filter((f) => !already.has(key(f))), ...kept]
 }
 
 async function assembleLive(
@@ -713,7 +725,8 @@ async function assembleFrozen(
   frozen: IssuedInvoiceData,
   results: NonNullable<AssembleOptions['inspectionResults']>,
   photo: boolean,
-  all: boolean
+  all: boolean,
+  locked: boolean
 ): Promise<InvoicePrintAssembly> {
   const snapshot = record.issuedDesignSnapshot
   const frozenSource = snapshot && designSourceFromSnapshot(snapshot.layout, snapshot.template)
@@ -777,7 +790,7 @@ async function assembleFrozen(
     // The vehicle's and customer's fields as they stood at issue; none on an
     // invoice issued before they could be printed.
     recordCustomFields: frozen.recordCustomFields ?? [],
-    findings: await issuedFindings(record, organizationId, frozen),
+    findings: await issuedFindings(record, frozen, locked),
     // The equipment it was issued with: none for one issued before equipment
     // was recorded, never today's.
     equipment: thawEquipment(frozen.equipment),
@@ -829,7 +842,7 @@ async function assembleFrozen(
     organizationId,
     org,
     settingsMap,
-    issuedAt: record.issuedAt,
+    issuedAt: capturedAtOf(record),
     designFrozen: Boolean(frozenSource),
     data,
     workshop: { ...frozen.workshop, slogan: frozen.workshop.slogan || undefined },

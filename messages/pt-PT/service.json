@@ -50,7 +50,7 @@
     "moreActions": "Mais ações",
     "designMenu": "Design da fatura",
     "designMenuLoading": "A verificar com que design esta fatura é impressa...",
-    "designMenuExplain": "Foi enviada ao cliente em {date}, por isso continua a ser impressa com o design com que foi enviada. Escolher outro muda apenas o aspeto. O conteúdo da fatura mantém-se tal como foi enviado, e o aspeto anterior não é guardado.",
+    "designMenuExplain": "Esta fatura está paga ou bloqueada, por isso mantém o design que tinha a {date}. Escolher outro muda apenas o aspeto. O conteúdo da fatura mantém-se igual, e o aspeto anterior não é guardado.",
     "designSentWith": "O design com que foi enviada",
     "designFollow": "Seguir o design predefinido",
     "designFollowNamed": "Seguir o design predefinido ({name})",

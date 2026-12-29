@@ -285,8 +285,8 @@
     "customersDont": "Klanten zien deze balk niet.",
     "onlyWorkshop": "Alleen je werkplaats ziet dit.",
     "invoice": {
-      "locked": "Deze factuur is vergrendeld",
-      "lockedBody": "Houdt het ontwerp waarmee ze op {date} is verzonden.",
+      "locked": "Deze factuur is betaald of vergrendeld",
+      "lockedBody": "Houdt het ontwerp dat ze op {date} had.",
       "default": "Deze factuur volgt je standaardontwerp",
       "own": "Deze factuur volgt \"{design}\""
     },

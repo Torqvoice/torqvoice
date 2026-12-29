@@ -547,7 +547,7 @@ export async function sendInvoiceAsEInvoice(
     })
   }
   const { issueInvoice } = await import('@/features/invoices/Lib/issueInvoice')
-  await issueInvoice(recordId, organizationId, 'sent')
+  await issueInvoice(recordId, organizationId, 'closing')
   record = await loadRecordForEInvoice(organizationId, recordId)
   if (!record) throw new EInvoiceProblem('notIssued')
 

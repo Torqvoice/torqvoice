@@ -50,7 +50,7 @@
     "moreActions": "Flere handlinger",
     "designMenu": "Fakturadesign",
     "designMenuLoading": "Sjekker hvilket design denne fakturaen skrives ut med ...",
-    "designMenuExplain": "Sendt til kunden {date}, så den skrives fortsatt ut med designet den ble sendt med. Å velge et annet endrer bare utseendet. Det fakturaen sier står som da den ble sendt, og det gamle utseendet tas ikke vare på.",
+    "designMenuExplain": "Denne fakturaen er betalt eller låst, så den beholder designet den hadde {date}. Å velge et annet endrer bare utseendet. Det fakturaen sier står som det er, og det gamle utseendet tas ikke vare på.",
     "designSentWith": "Designet den ble sendt med",
     "designFollow": "Følg gjeldende standard",
     "designFollowNamed": "Følg gjeldende standard ({name})",

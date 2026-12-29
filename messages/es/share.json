@@ -285,8 +285,8 @@
     "customersDont": "Los clientes no ven esta barra.",
     "onlyWorkshop": "Solo lo ve tu taller.",
     "invoice": {
-      "locked": "Esta factura está bloqueada",
-      "lockedBody": "Conserva el diseño con el que se envió el {date}.",
+      "locked": "Esta factura está pagada o bloqueada",
+      "lockedBody": "Conserva el diseño que tenía el {date}.",
       "default": "Esta factura sigue tu diseño predeterminado",
       "own": "Esta factura sigue «{design}»"
     },

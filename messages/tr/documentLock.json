@@ -10,20 +10,20 @@
       "accepted": "Bu teklif kabul edildiği için kilitli"
     }
   },
-  "lockedBody": "Parçaları, işçiliği, fiyatları, indirimi, vergisi, numarası ve tarihi artık değiştirilemez. Ödemeler, durum değişiklikleri, gönderim ve ekler çalışmaya devam eder.",
-  "lockedAdminHint": "Sahip veya yönetici olarak, gerçekten düzeltilmesi gereken bir şey varsa kilidi açabilirsiniz. Kilidin açılması denetim günlüğüne yazılır.",
-  "lockedMemberHint": "Düzeltilmesi gereken bir şey varsa kilidi açması için bir sahip ya da yöneticiye başvurun.",
+  "lockedBody": "Şu anki haliyle kalır.",
+  "lockedAdminHint": "Bir şey eklemek veya değiştirmek için önce yeniden açın.",
+  "lockedMemberHint": "Bir şey eklemek veya değiştirmek için bir sahip ya da yöneticiden yeniden açmasını isteyin.",
   "lockedEInvoiceHint": "Değiştirmek için faturayı iptal edin: alıcıya aynı yolla bir iade faturası gider. Ardından işi yeniden faturalayın.",
-  "unlock": "Düzenleme için kilidi aç",
+  "unlock": "Düzenlemek için yeniden aç",
   "relock": "Yeniden kilitle",
-  "unlockConfirmTitle": "Bu belgenin kilidi açılsın mı?",
+  "unlockConfirmTitle": "Bu belge yeniden açılsın mı?",
   "unlockConfirmDescription": {
-    "invoice": "Belge yeniden düzenlenebilir hale gelir ve değişiklik adınızla birlikte denetim günlüğüne yazılır. Yerel kurallarınız gerektiriyorsa bunun yerine iade faturası kullanın.",
-    "quote": "Belge yeniden düzenlenebilir hale gelir ve değişiklik adınızla birlikte denetim günlüğüne yazılır."
+    "invoice": "Faturayı yeniden değiştirebilirsiniz ve müşterinin bağlantısı değişiklikleri hemen gösterir. İşiniz bitince yeniden kilitleyin. Yerel kurallarınız gerektiriyorsa bunun yerine iade faturası kullanın.",
+    "quote": "Teklifi yeniden değiştirebilirsiniz. İşiniz bitince yeniden kilitleyin."
   },
-  "unlocked": "Düzenleme için kilit açıldı",
+  "unlocked": "Düzenlemeye açıldı",
   "relocked": "Yeniden kilitlendi",
-  "reopenedTitle": "Bu belgenin kilidi düzenleme için açıldı",
-  "reopenedBody": "Yeniden kilitlenene kadar düzenlenebilir kalır.",
+  "reopenedTitle": "Bu belge yeniden düzenlemeye açık",
+  "reopenedBody": "İşiniz bitince yeniden kilitleyin.",
   "failed": "Kilit değiştirilemedi"
 }

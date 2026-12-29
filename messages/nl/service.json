@@ -50,7 +50,7 @@
     "moreActions": "Meer acties",
     "designMenu": "Factuurontwerp",
     "designMenuLoading": "Bezig met nagaan met welk ontwerp deze factuur wordt afgedrukt...",
-    "designMenuExplain": "Op {date} naar de klant gegaan, dus ze wordt nog steeds afgedrukt met het ontwerp van toen. Een ander kiezen verandert alleen het uiterlijk. Wat de factuur zegt blijft zoals ze is verstuurd, en het oude uiterlijk wordt niet bewaard.",
+    "designMenuExplain": "Deze factuur is betaald of vergrendeld en houdt dus het ontwerp dat ze op {date} had. Een ander kiezen verandert alleen het uiterlijk. Wat de factuur zegt blijft hetzelfde, en het oude uiterlijk wordt niet bewaard.",
     "designSentWith": "Het ontwerp bij verzending",
     "designFollow": "Het huidige standaardontwerp volgen",
     "designFollowNamed": "Het huidige standaardontwerp volgen ({name})",

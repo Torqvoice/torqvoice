@@ -117,7 +117,7 @@ async function issue(job: Record<string, unknown> = {}) {
   const live = await assembleInvoicePrint('rec-1', { mode: 'live', inspectionResults: 'rows' })
   // Through JSON, as the column stores it.
   const issuedData = JSON.parse(JSON.stringify(buildIssuedInvoiceData(live!)))
-  return record({ ...job, issuedAt: ISSUED_AT, issuedData })
+  return record({ ...job, manuallyPaid: true, issuedAt: ISSUED_AT, issuedData })
 }
 
 beforeEach(() => {

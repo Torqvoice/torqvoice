@@ -285,8 +285,8 @@
     "customersDont": "Klientai šios juostos nemato.",
     "onlyWorkshop": "Tai mato tik jūsų servisas.",
     "invoice": {
-      "locked": "Ši sąskaita užrakinta",
-      "lockedBody": "Išlaiko dizainą, su kuriuo buvo išsiųsta {date}.",
+      "locked": "Ši sąskaita apmokėta arba užrakinta",
+      "lockedBody": "Išlaiko dizainą, kurį turėjo {date}.",
       "default": "Ši sąskaita naudoja numatytąjį dizainą",
       "own": "Ši sąskaita naudoja „{design}“"
     },

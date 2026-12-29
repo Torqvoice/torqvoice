@@ -176,10 +176,10 @@
     "failed": "Die PDF-Vorschau konnte nicht erstellt werden."
   },
   "sentCopy": {
-    "note": "Gesendet am {date}. Änderungen hier kommen auf die Rechnung, wenn sie erneut gesendet wird.",
-    "confirmTitle": "Diese Rechnung wurde bereits gesendet",
-    "confirmBody": "Die Kopie des Kunden bleibt so, wie sie gesendet wurde. Ihre Änderung wird am Auftrag gespeichert und kommt auf die Rechnung, wenn sie wieder geöffnet und erneut gesendet wird.",
-    "confirm": "Für den nächsten Versand speichern",
+    "note": "Diese Rechnung ist bezahlt oder gesperrt, daher erscheinen Änderungen hier nicht darauf.",
+    "confirmTitle": "Diese Rechnung ist bezahlt oder gesperrt",
+    "confirmBody": "Ihre Änderung wird am Auftrag gespeichert. Die Rechnung bleibt, wie sie ist.",
+    "confirm": "Am Auftrag speichern",
     "cancel": "Abbrechen"
   },
   "videoRecorder": {

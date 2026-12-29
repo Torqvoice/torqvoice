@@ -285,8 +285,8 @@
     "customersDont": "Klienci nie widzą tego paska.",
     "onlyWorkshop": "Widzi to tylko Twój warsztat.",
     "invoice": {
-      "locked": "Ta faktura jest zablokowana",
-      "lockedBody": "Zachowuje projekt, z którym została wysłana {date}.",
+      "locked": "Ta faktura jest opłacona lub zablokowana",
+      "lockedBody": "Zachowuje projekt z dnia {date}.",
       "default": "Ta faktura korzysta z projektu domyślnego",
       "own": "Ta faktura korzysta z projektu „{design}”"
     },

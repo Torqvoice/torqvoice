@@ -10,20 +10,20 @@
       "accepted": "Questo preventivo è bloccato perché è stato accettato"
     }
   },
-  "lockedBody": "Ricambi, manodopera, prezzi, sconto, imposta, numero e data non possono più essere modificati. Pagamenti, cambi di stato, invio e allegati funzionano ancora.",
-  "lockedAdminHint": "Come proprietario o amministratore puoi sbloccarlo se qualcosa deve davvero essere corretto. Lo sblocco viene registrato nel registro attività.",
-  "lockedMemberHint": "Chiedi a un proprietario o a un amministratore di sbloccarlo se qualcosa deve essere corretto.",
+  "lockedBody": "Resta com'è adesso.",
+  "lockedAdminHint": "Per aggiungere o modificare qualcosa, riapri prima il documento.",
+  "lockedMemberHint": "Per aggiungere o modificare qualcosa, chiedi a un proprietario o a un amministratore di riaprire il documento.",
   "lockedEInvoiceHint": "Per modificarla, annulla la fattura: una nota di credito va all'acquirente nello stesso modo. Poi fattura di nuovo il lavoro.",
-  "unlock": "Sblocca per modificare",
+  "unlock": "Riapri per modificare",
   "relock": "Blocca di nuovo",
-  "unlockConfirmTitle": "Sbloccare questo documento?",
+  "unlockConfirmTitle": "Riaprire questo documento?",
   "unlockConfirmDescription": {
-    "invoice": "Tornerà modificabile e la modifica verrà registrata nel registro attività con il tuo nome. Preferisci una nota di credito dove le norme locali la richiedono.",
-    "quote": "Tornerà modificabile e la modifica verrà registrata nel registro attività con il tuo nome."
+    "invoice": "Potrai modificarla di nuovo e il link del cliente mostra subito le modifiche. Bloccala di nuovo quando hai finito. Usa invece una nota di credito dove le norme locali la richiedono.",
+    "quote": "Potrai modificarlo di nuovo. Bloccalo di nuovo quando hai finito."
   },
-  "unlocked": "Sbloccato per la modifica",
+  "unlocked": "Aperto per la modifica",
   "relocked": "Bloccato di nuovo",
-  "reopenedTitle": "Questo documento è stato sbloccato per la modifica",
-  "reopenedBody": "Resta modificabile finché non viene bloccato di nuovo.",
+  "reopenedTitle": "Questo documento è di nuovo aperto per la modifica",
+  "reopenedBody": "Bloccalo di nuovo quando hai finito.",
   "failed": "Impossibile modificare il blocco"
 }

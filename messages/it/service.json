@@ -50,7 +50,7 @@
     "moreActions": "Altre azioni",
     "designMenu": "Design della fattura",
     "designMenuLoading": "Controllo con quale design viene stampata questa fattura...",
-    "designMenuExplain": "Andata al cliente il {date}, quindi viene ancora stampata con il design di allora. Sceglierne un altro cambia solo l'aspetto. Quello che la fattura dice resta come è stato inviato, e l'aspetto precedente non viene conservato.",
+    "designMenuExplain": "Questa fattura è pagata o bloccata, quindi mantiene il design che aveva il {date}. Sceglierne un altro cambia solo l'aspetto. Quello che la fattura dice resta uguale, e l'aspetto precedente non viene conservato.",
     "designSentWith": "Il design con cui è stata inviata",
     "designFollow": "Segui il design predefinito",
     "designFollowNamed": "Segui il design predefinito ({name})",

@@ -7,20 +7,13 @@ import {
   assertEditable,
   invoiceLockState,
   quoteLockState,
+  LOCK_SETTING_KEYS,
   readDocumentLockSettings,
   type DocumentLockSettings,
   type LockState,
 } from './document-lock'
-import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { CancelledInvoiceError } from '@/features/invoices/Lib/cancelInvoice'
-
-const LOCK_SETTING_KEYS = {
-  invoiceLockEnabled: SETTING_KEYS.INVOICE_LOCK_ENABLED,
-  invoiceLockTrigger: SETTING_KEYS.INVOICE_LOCK_TRIGGER,
-  quoteLockEnabled: SETTING_KEYS.QUOTE_LOCK_ENABLED,
-  quoteLockTrigger: SETTING_KEYS.QUOTE_LOCK_TRIGGER,
-}
 
 /**
  * The org's lock configuration, read straight from the settings table.

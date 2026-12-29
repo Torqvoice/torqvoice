@@ -7,11 +7,12 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { issueInvoice } from '../Lib/issueInvoice'
 
 /**
- * Invoices that reached a customer before issuing existed: sent, shared,
- * paid or marked paid, and never issued. They print from live rows, so a
- * changed address, logo, terms or title still reaches them. Nothing captures
- * them behind the workshop's back; invoice settings shows the count and
- * offers to lock them with the design and details in use right now.
+ * Invoices that were paid before issuing existed, and never issued. They
+ * print from live rows, so a changed address, logo, terms or title still
+ * reaches them. Nothing captures them behind the workshop's back; invoice
+ * settings shows the count and offers to lock them with the design and
+ * details in use right now. One that was only sent follows its job until it
+ * is paid, like any other.
  *
  * The screen says "lock", which is the word a workshop uses for a document
  * that must stop changing, and the same word the manual uses. In the code the
@@ -20,7 +21,7 @@ import { issueInvoice } from '../Lib/issueInvoice'
 const LEGACY_WHERE = (organizationId: string) => ({
   organizationId,
   issuedAt: null,
-  OR: [{ sentAt: { not: null } }, { manuallyPaid: true }, { payments: { some: {} } }],
+  OR: [{ manuallyPaid: true }, { payments: { some: {} } }],
 })
 
 export async function countUnfrozenInvoices() {

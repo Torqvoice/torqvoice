@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { getDocumentLockSettings } from '@/lib/document-lock.server'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { resolveWorkshopTimeZone, startOfZonedDay } from '@/lib/timezone'
 import type { Prisma } from '@/generated/prisma/client'
@@ -14,8 +15,11 @@ import {
   freezeInspectionResults,
   dueDateAtIssue,
   invoiceDateAtIssue,
+  isFinalCopy,
   ISSUED_INVOICE_VERSION,
+  OUT_EINVOICES,
   readIssuedInvoiceData,
+  reopenedSinceIssue,
   shouldIssue,
   wentOutBeforeIssue,
   type IssueReason,
@@ -110,15 +114,19 @@ type InvoiceDating = 'ifUnset' | 'redate' | 'keep'
 async function captureIssue(
   record: {
     id: string
+    issuedAt: Date | null
     invoiceDate?: Date | null
     invoiceDueDate?: Date | null
     issuedData?: unknown
   },
   organizationId: string,
   issuedAt: Date,
-  dating: InvoiceDating
+  dating: InvoiceDating,
+  final: boolean
 ): Promise<boolean> {
   const recordId = record.id
+  // Before the rows are read, so what is added while they are is newer.
+  const capturedAt = new Date()
   // The inspection's rows are frozen, never its photographs, so they are not
   // decoded here only to be thrown away.
   // The photo is kept for good, so issuing waits longer for it than a
@@ -184,7 +192,7 @@ async function captureIssue(
   await db.serviceRecord.update({
     where: { id: recordId },
     data: {
-      issuedAt,
+      ...(record.issuedAt?.getTime() === issuedAt.getTime() ? {} : { issuedAt }),
       ...(dated.write ? { invoiceDate: dated.write } : {}),
       ...(due.write !== undefined ? { invoiceDueDate: due.write } : {}),
       issuedDesignSnapshotId,
@@ -195,12 +203,16 @@ async function captureIssue(
         ...buildIssuedInvoiceData(assembly),
         autoInvoiceDate: dated.auto,
         autoInvoiceDueDate: due.auto,
+        capturedAt: capturedAt.toISOString(),
+        final,
       } as unknown as Prisma.InputJsonValue,
     },
   })
   // Issuing is the moment an accounting connector wants the invoice, and
-  // sending or sharing logs no service event of its own. Lazy so this
-  // module stays free of the integrations platform.
+  // sending or sharing logs no service event of its own. Taking the copy
+  // again under the same issue is nothing new to it. Lazy so this module
+  // stays free of the integrations platform.
+  if (record.issuedAt?.getTime() === issuedAt.getTime()) return true
   import('@/features/integrations/Lib/events')
     .then(({ notifyIntegrations }) =>
       notifyIntegrations({
@@ -221,8 +233,8 @@ async function captureIssue(
  * sending by email or link, recording a payment, marking it paid, and the
  * freeze of older invoices a workshop asks for in invoice settings. The
  * decision of whether to capture is in shouldIssue; this does the capture.
- * An invoice already issued is left exactly as it is unless an owner has
- * unlocked it since.
+ * An invoice already paid or locked is left exactly as it is unless an owner
+ * has reopened it since.
  * Returns whether a snapshot was taken.
  */
 export async function issueInvoice(
@@ -230,30 +242,52 @@ export async function issueInvoice(
   organizationId: string,
   reason: IssueReason
 ): Promise<boolean> {
-  const record = await db.serviceRecord.findFirst({
-    where: { id: recordId, organizationId },
-    select: {
-      id: true,
-      issuedAt: true,
-      editUnlockedAt: true,
-      sentAt: true,
-      invoiceDate: true,
-      invoiceDueDate: true,
-      issuedData: true,
-      manuallyPaid: true,
-      payments: { select: { id: true } },
-    },
-  })
+  const [record, lock] = await Promise.all([
+    db.serviceRecord.findFirst({
+      where: { id: recordId, organizationId },
+      select: {
+        id: true,
+        status: true,
+        issuedAt: true,
+        editUnlockedAt: true,
+        sentAt: true,
+        invoiceDate: true,
+        invoiceDueDate: true,
+        issuedData: true,
+        manuallyPaid: true,
+        manuallyPaidAt: true,
+        totalAmount: true,
+        cost: true,
+        payments: { select: { id: true, amount: true, createdAt: true } },
+        eInvoices: OUT_EINVOICES,
+      },
+    }),
+    getDocumentLockSettings(organizationId),
+  ])
   if (!record) return false
-  if (!shouldIssue(record, reason)) return false
+  if (!shouldIssue(record, reason, lock)) return false
 
   // A backfilled invoice is dated to when it was sent, which is the
   // nearest thing to when it was issued that the record knows. Its dates
   // are the ones the customer already holds, and stay; so do those of any
   // invoice sent or paid before issuing tracked it.
-  const issuedAt = reason === 'backfill' ? (record.sentAt ?? new Date()) : new Date()
+  // A copy taken again while the invoice followed the job is still the same
+  // issue; one an owner reopened is issued anew.
+  const now = new Date()
+  const issuedAt =
+    reason === 'backfill'
+      ? (record.sentAt ?? now)
+      : record.issuedAt && !reopenedSinceIssue(record)
+        ? record.issuedAt
+        : now
   const dating = reason === 'backfill' || wentOutBeforeIssue(record, reason) ? 'keep' : 'ifUnset'
-  return captureIssue(record, organizationId, issuedAt, dating)
+  return captureIssue(
+    record,
+    organizationId,
+    issuedAt,
+    dating,
+    isFinalCopy(record, reason, lock, now)
+  )
 }
 
 /**
@@ -285,5 +319,5 @@ export async function reissueInvoice(recordId: string, organizationId: string): 
   if (!record?.issuedAt) return false
   // A cancelled invoice keeps the copy it went out with.
   if (record.status === 'cancelled') return false
-  return captureIssue(record, organizationId, new Date(), 'redate')
+  return captureIssue(record, organizationId, new Date(), 'redate', true)
 }

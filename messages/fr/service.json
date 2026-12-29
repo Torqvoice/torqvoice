@@ -50,7 +50,7 @@
     "moreActions": "Autres actions",
     "designMenu": "Design de la facture",
     "designMenuLoading": "Recherche du design avec lequel cette facture s'imprime...",
-    "designMenuExplain": "Partie au client le {date}, elle s'imprime donc toujours avec le design de l'envoi. En choisir un autre ne change que l'apparence. Ce que dit la facture reste tel qu'envoyé, et l'ancienne apparence n'est pas conservée.",
+    "designMenuExplain": "Cette facture est payée ou verrouillée, elle garde donc le design qu'elle avait le {date}. En choisir un autre ne change que l'apparence. Ce que dit la facture ne change pas, et l'ancienne apparence n'est pas conservée.",
     "designSentWith": "Le design lors de l'envoi",
     "designFollow": "Suivre le design par défaut",
     "designFollowNamed": "Suivre le design par défaut ({name})",

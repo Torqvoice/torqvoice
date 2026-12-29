@@ -176,10 +176,10 @@
     "failed": "Nevarēja izveidot PDF priekšskatījumu."
   },
   "sentCopy": {
-    "note": "Nosūtīts {date}. Šeit veiktās izmaiņas tiks iekļautas rēķinā, kad tas tiks nosūtīts vēlreiz.",
-    "confirmTitle": "Šis rēķins jau ir nosūtīts",
-    "confirmBody": "Klienta eksemplārā paliek tas, ar ko tas tika nosūtīts. Jūsu izmaiņas tiek saglabātas darbā un tiks iekļautas rēķinā, kad to atvērsiet un nosūtīsiet vēlreiz.",
-    "confirm": "Saglabāt nākamajai sūtīšanai",
+    "note": "Šis rēķins ir apmaksāts vai bloķēts, tāpēc šeit veiktās izmaiņas tajā neparādās.",
+    "confirmTitle": "Šis rēķins ir apmaksāts vai bloķēts",
+    "confirmBody": "Jūsu izmaiņas tiek saglabātas darbā. Rēķins paliek tāds, kāds ir.",
+    "confirm": "Saglabāt darbā",
     "cancel": "Atcelt"
   },
   "videoRecorder": {

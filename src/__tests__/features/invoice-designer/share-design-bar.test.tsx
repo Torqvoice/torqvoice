@@ -168,13 +168,11 @@ describe('who may open the designer', () => {
 })
 
 describe('what it says', () => {
-  it('names the day a locked invoice went out, on the workshop’s clock', async () => {
+  it('names the day a paid or locked invoice is from, on the workshop’s clock', async () => {
     // Still the 23rd in UTC; already the 24th in Auckland.
     await show(invoice({ locked: { at: new Date('2026-11-23T20:00:00Z') } }))
-    expect(screen.getByText('This invoice is locked')).toBeInTheDocument()
-    expect(
-      screen.getByText(/Keeps the design it was sent with on 24\/11\/2026\./)
-    ).toBeInTheDocument()
+    expect(screen.getByText('This invoice is paid or locked')).toBeInTheDocument()
+    expect(screen.getByText(/Keeps the design it had on 24\/11\/2026\./)).toBeInTheDocument()
     expect(button()).toBeInTheDocument()
   })
 

@@ -21,6 +21,7 @@
  */
 
 import { balanceAfterPayments, roundMoney } from '@/lib/money'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
 /** When an invoice stops being editable. */
 export type InvoiceLockTrigger = 'sent' | 'paid'
@@ -99,6 +100,14 @@ export function readDocumentLockSettings(
       DOCUMENT_LOCK_DEFAULTS.quoteLockTrigger
     ),
   }
+}
+
+/** Where those settings are stored. */
+export const LOCK_SETTING_KEYS = {
+  invoiceLockEnabled: SETTING_KEYS.INVOICE_LOCK_ENABLED,
+  invoiceLockTrigger: SETTING_KEYS.INVOICE_LOCK_TRIGGER,
+  quoteLockEnabled: SETTING_KEYS.QUOTE_LOCK_ENABLED,
+  quoteLockTrigger: SETTING_KEYS.QUOTE_LOCK_TRIGGER,
 }
 
 export type PaymentStatus = 'paid' | 'partial' | 'unpaid'

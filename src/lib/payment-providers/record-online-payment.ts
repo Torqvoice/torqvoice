@@ -25,6 +25,11 @@ export async function recordOnlinePayment(
 ): Promise<{ id: string; created: boolean }> {
   const recorded = await recordVendorPayment(payment)
   if (recorded.created) {
+    // Paid, the invoice stays as it is now. Lazy, as the invoice code reads
+    // the payment providers.
+    await import('@/features/invoices/Lib/issueInvoice')
+      .then(({ issueInvoice }) => issueInvoice(payment.serviceRecordId, organizationId, 'paid'))
+      .catch(logFailure)
     // The money is on the books by now. Failing the report over the telling
     // would only make the vendor send it again.
     await tellWorkshop(organizationId, recorded.id, payment).catch(logFailure)

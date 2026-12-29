@@ -285,8 +285,8 @@
     "customersDont": "Kunden sehen diese Leiste nicht.",
     "onlyWorkshop": "Nur deine Werkstatt sieht das.",
     "invoice": {
-      "locked": "Diese Rechnung ist gesperrt",
-      "lockedBody": "Behält das Design, mit dem sie am {date} gesendet wurde.",
+      "locked": "Diese Rechnung ist bezahlt oder gesperrt",
+      "lockedBody": "Behält das Design vom {date}.",
       "default": "Diese Rechnung folgt deinem Standarddesign",
       "own": "Diese Rechnung folgt „{design}“"
     },

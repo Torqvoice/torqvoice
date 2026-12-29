@@ -1,5 +1,13 @@
 import { z } from 'zod'
 import { addZonedDays } from '@/lib/timezone'
+import {
+  invoiceLockState,
+  invoicePaymentStatus,
+  type DocumentLockSettings,
+  type LockableInvoice,
+} from '@/lib/document-lock'
+import { OUT_STATUSES } from '@/features/einvoice/Lib/status'
+import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import type { Prisma } from '@/generated/prisma/client'
 import type { ConditionMarkData } from '@/features/condition-map/Lib/marks'
 import type { MarkTypeRow } from '@/features/condition-map/Lib/markTypes'
@@ -18,9 +26,10 @@ import type {
  * workshop's address and bank account, the customer's address, the vehicle,
  * the technician's name, the open findings, the custom field definitions.
  * Issuing the invoice copies those here, so the sheet the customer holds is
- * the sheet the workshop can print again in five years. Observations written
- * on the job after that are the exception: they join the ones kept here for as
- * long as the invoice can be edited (issuedFindings in assembleInvoicePrint).
+ * the sheet the workshop can print again in five years.
+ *
+ * Until the invoice is paid or locked it prints from the job, whatever was
+ * copied here (rendersFromIssue). Sharing or emailing it changes nothing.
  *
  * The shape is read leniently: unknown keys pass, and everything but the
  * version is optional. A snapshot written today must still render on the
@@ -266,6 +275,14 @@ export const issuedInvoiceDataSchema = z
      * null or absent when somebody set it, or the terms gave none.
      */
     autoInvoiceDueDate: z.string().nullable().optional().catch(null),
+    /** When this copy was taken: later than the issue when the invoice went on following the job. */
+    capturedAt: z.string().optional().catch(undefined),
+    /**
+     * False when the copy was taken before the invoice was paid or locked, so
+     * it is not what the invoice came to say. Absent on copies from before
+     * this was recorded, which are the customer's copy.
+     */
+    final: z.boolean().optional().catch(undefined),
   })
   .passthrough()
 
@@ -521,52 +538,125 @@ export function readIssuedInvoiceData(raw: unknown): IssuedInvoiceData | null {
 export interface IssueMarks {
   issuedAt: Date | null
   editUnlockedAt?: Date | null
+  issuedData?: unknown
+}
+
+/** What decides whether an invoice is finished: paid, locked or cancelled. */
+export interface SettledMarks extends LockableInvoice {
+  status?: string | null
+  /** The e-invoices of it that went out. */
+  eInvoices?: unknown[]
+}
+
+/** Prisma: the e-invoices that lock the invoice. A failed send does not. */
+export const OUT_EINVOICES = {
+  where: { kind: 'invoice', status: { in: OUT_STATUSES } },
+  select: { id: true },
+  take: 1,
+} satisfies Prisma.ServiceRecord$eInvoicesArgs
+
+/** When the stored copy was taken, which is the issue unless it was taken again since. */
+export function capturedAtOf(record: IssueMarks): Date | null {
+  const at = (record.issuedData as { capturedAt?: unknown } | null | undefined)?.capturedAt
+  return typeof at === 'string' ? new Date(at) : record.issuedAt
 }
 
 /**
- * Whether an owner has reopened the document since it was issued. An unlock
- * is the one deliberate act that says "this copy is being corrected"; nothing
- * else, and in particular not sending, reopens an issued invoice.
+ * Whether an owner has reopened the document since its copy was taken. While
+ * reopened it follows the job again, until it is sent or locked once more.
  */
 export function reopenedSinceIssue(record: IssueMarks): boolean {
+  const capturedAt = capturedAtOf(record)
   return Boolean(
     record.issuedAt &&
+      capturedAt &&
       record.editUnlockedAt &&
-      record.editUnlockedAt.getTime() > record.issuedAt.getTime()
+      record.editUnlockedAt.getTime() > capturedAt.getTime()
+  )
+}
+
+/** Whether the invoice may no longer be edited: by the lock setting, or as an e-invoice. */
+export function isInvoiceLocked(record: SettledMarks, lock: DocumentLockSettings): boolean {
+  return (record.eInvoices?.length ?? 0) > 0 || invoiceLockState(record, lock).locked
+}
+
+function isSettled(record: SettledMarks, lock: DocumentLockSettings): boolean {
+  return (
+    isCancelled(record.status) ||
+    invoicePaymentStatus(record) === 'paid' ||
+    isInvoiceLocked(record, lock)
   )
 }
 
 /**
- * Whether the invoice prints from what was issued rather than from live
- * data. While an unlock is newer than the issue the owner is correcting the
- * document, and the sheet has to show the correction as they work; sending
- * it again then issues the corrected copy and freezes it once more.
+ * Whether the invoice prints from the copy that was kept rather than from the
+ * job. One rule: it follows the job until it is paid or locked. Sharing,
+ * emailing and part payments do not stop it, because the work is often still
+ * going on then. A reopened invoice follows the job again.
  */
-export function rendersFromIssue(record: IssueMarks & { issuedData?: unknown }): boolean {
+export function rendersFromIssue(
+  record: IssueMarks & SettledMarks,
+  lock: DocumentLockSettings
+): boolean {
   if (!record.issuedAt || record.issuedData == null) return false
-  return !reopenedSinceIssue(record)
+  if ((record.issuedData as { final?: unknown }).final === false) return false
+  return isSettled(record, lock) && !reopenedSinceIssue(record)
 }
 
 /**
- * Why an invoice is being issued. Sending issues a document that was never
- * issued, or one an owner reopened; payment, and the freeze a workshop asks
- * for on invoices that went out before issuing existed, only ever fill an
- * empty slot.
+ * Why an invoice is being issued. `closing` is a deliberate end to it: locked
+ * again after being reopened, sent as an e-invoice, or cancelled. `backfill`
+ * is the freeze a workshop asks for on invoices from before issuing existed.
  */
-export type IssueReason = 'sent' | 'paid' | 'backfill'
+export type IssueReason = 'sent' | 'paid' | 'closing' | 'backfill'
+
+interface PaidMarks {
+  manuallyPaidAt?: Date | null
+  payments?: { amount: number; createdAt?: Date }[]
+}
+
+/** The invoice as it was before the payment, or the paid mark, just made on it. */
+function beforeLastPayment<T extends SettledMarks & PaidMarks>(record: T): T {
+  const payments = [...(record.payments ?? [])].sort(
+    (a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0)
+  )
+  const last = payments.pop()?.createdAt?.getTime() ?? 0
+  if (record.manuallyPaid && record.manuallyPaidAt && record.manuallyPaidAt.getTime() >= last) {
+    return { ...record, manuallyPaid: false }
+  }
+  return { ...record, payments }
+}
 
 /**
- * Whether to capture now. An issued invoice keeps its snapshot through every
- * later send: the customer already holds that copy, and a preview and a
- * re-send must show the same sheet whatever the workshop has changed since.
- * The one way to a fresh capture is an owner's unlock followed by a send,
- * which is the corrected copy going out. The lock setting plays no part, so
- * a workshop that never turned locking on gets the same guarantee.
+ * Whether to take a copy now. The first issue always does. After that a copy
+ * is taken again for as long as the invoice still follows the job, so the one
+ * in force is from the moment it was paid or locked; from then on it is left
+ * alone until an owner reopens it.
  */
-export function shouldIssue(record: IssueMarks, reason: IssueReason): boolean {
+export function shouldIssue(
+  record: IssueMarks & SettledMarks & PaidMarks,
+  reason: IssueReason,
+  lock: DocumentLockSettings
+): boolean {
   if (!record.issuedAt) return true
-  if (reason === 'sent') return reopenedSinceIssue(record)
-  return false
+  if (reason === 'backfill') return false
+  if (reason !== 'paid') return !rendersFromIssue(record, lock)
+  return (
+    invoicePaymentStatus(record) === 'paid' &&
+    !reopenedSinceIssue(record) &&
+    !rendersFromIssue(beforeLastPayment(record), lock)
+  )
+}
+
+/** Whether a copy taken now is the one that stays, rather than one on the way there. */
+export function isFinalCopy(
+  record: SettledMarks,
+  reason: IssueReason,
+  lock: DocumentLockSettings,
+  now: Date
+): boolean {
+  if (reason === 'closing' || reason === 'backfill') return true
+  return isSettled(reason === 'sent' ? { ...record, sentAt: now } : record, lock)
 }
 
 /**

@@ -10,20 +10,20 @@
       "accepted": "This quote is locked because it has been accepted"
     }
   },
-  "lockedBody": "Its parts, labor, prices, discount, tax, number and date can no longer be changed. Payments, status changes, sending and attachments all still work.",
-  "lockedAdminHint": "As an owner or admin you can unlock it if something genuinely needs correcting. The unlock is recorded in the audit log.",
-  "lockedMemberHint": "Ask an owner or admin to unlock it if something needs correcting.",
+  "lockedBody": "It stays as it is now.",
+  "lockedAdminHint": "To add or change anything, reopen it first.",
+  "lockedMemberHint": "To add or change anything, ask an owner or admin to reopen it.",
   "lockedEInvoiceHint": "To change it, cancel the invoice: a credit note goes to the buyer the same way. Then invoice the work again.",
-  "unlock": "Unlock for editing",
+  "unlock": "Reopen to edit",
   "relock": "Lock again",
-  "unlockConfirmTitle": "Unlock this document?",
+  "unlockConfirmTitle": "Reopen this document?",
   "unlockConfirmDescription": {
-    "invoice": "It will become editable again, and the change will be recorded in the audit log with your name. Prefer a credit note where your local rules require one.",
-    "quote": "It will become editable again, and the change will be recorded in the audit log with your name."
+    "invoice": "You can change it again, and the customer's link shows the changes right away. Lock it again when you are done. Use a credit note instead where your local rules require one.",
+    "quote": "You can change it again. Lock it again when you are done."
   },
-  "unlocked": "Unlocked for editing",
+  "unlocked": "Open for editing",
   "relocked": "Locked again",
-  "reopenedTitle": "This document has been unlocked for editing",
-  "reopenedBody": "It stays editable until it is locked again.",
+  "reopenedTitle": "This document is open for editing again",
+  "reopenedBody": "Lock it again when you are done.",
   "failed": "Could not change the lock"
 }

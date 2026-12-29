@@ -50,7 +50,7 @@
     "moreActions": "Więcej działań",
     "designMenu": "Projekt faktury",
     "designMenuLoading": "Sprawdzanie, z jakim projektem drukuje się ta faktura...",
-    "designMenuExplain": "Trafiła do klienta {date}, więc nadal drukuje się z projektem z chwili wysyłki. Wybór innego zmienia tylko wygląd. To, co faktura mówi, pozostaje takie jak przy wysyłce, a poprzedni wygląd nie jest zachowywany.",
+    "designMenuExplain": "Ta faktura jest opłacona lub zablokowana, więc zachowuje projekt z dnia {date}. Wybór innego zmienia tylko wygląd. To, co faktura mówi, pozostaje bez zmian, a poprzedni wygląd nie jest zachowywany.",
     "designSentWith": "Projekt z chwili wysyłki",
     "designFollow": "Zgodnie z bieżącym domyślnym",
     "designFollowNamed": "Zgodnie z bieżącym domyślnym ({name})",
