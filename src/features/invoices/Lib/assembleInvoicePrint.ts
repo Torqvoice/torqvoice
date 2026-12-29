@@ -86,6 +86,8 @@ import {
   gateCustomerReference,
 } from '@/features/customer-reference/Lib/referenceSetting'
 import { getFeatures } from '@/lib/features'
+import { getInvoiceLockState } from '@/lib/document-lock.server'
+import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import {
   loadMarkTypeRows,
   loadVisitConditionMap,
@@ -483,6 +485,63 @@ export async function assembleInvoicePrint(
   )
 }
 
+/** The job's open observations as they print now, the newest first. */
+async function openFindings(serviceRecordId: string, addedAfter?: Date) {
+  const rows = await db.vehicleFinding.findMany({
+    where: {
+      serviceRecordId,
+      status: { not: 'resolved' },
+      ...(addedAfter ? { createdAt: { gt: addedAfter } } : {}),
+    },
+    select: {
+      description: true,
+      severity: true,
+      notes: true,
+      faultCode: true,
+      faultMeaning: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  // A fault code prints as the code and the meaning saved with it,
+  // "P0420 Catalyst efficiency below threshold", never what the code
+  // service says today: a print does not wait on it.
+  return rows.map(({ faultCode, faultMeaning, ...f }) => ({
+    ...f,
+    description: findingLine({ description: f.description, faultCode, faultMeaning }),
+  }))
+}
+
+/**
+ * The observations an issued invoice prints: the ones it was issued with, and
+ * above them the ones written on the job since.
+ *
+ * Sharing a link issues the invoice, and a job is often shared while the work
+ * is still going on. Its lines go on printing as they stand, so an observation
+ * added next to them has to print too. The ones it went out with stay as they
+ * were: adding an observation to a later work order deletes it from the
+ * vehicle, and that must not take it off this invoice. A locked or cancelled
+ * invoice takes nothing new, whoever adds it to the job.
+ */
+async function issuedFindings(
+  record: InvoiceRecordForPrint,
+  organizationId: string,
+  frozen: IssuedInvoiceData
+) {
+  const sent = (frozen.findings ?? []).map((f) => ({ ...f, notes: f.notes ?? null }))
+  if (!record.issuedAt || isCancelled(record.status)) return sent
+
+  const since = await openFindings(record.id, record.issuedAt)
+  if (since.length === 0) return sent
+  if ((await getInvoiceLockState(record.id, organizationId)).locked) return sent
+
+  // An older invoice frozen from invoice settings is dated to when it was
+  // sent, before its observations were read, so some may be on it already.
+  const key = (f: { description: string; severity: string; notes: string | null }) =>
+    JSON.stringify([f.description, f.severity, f.notes])
+  const already = new Set(sent.map(key))
+  return [...since.filter((f) => !already.has(key(f))), ...sent]
+}
+
 async function assembleLive(
   record: InvoiceRecordForPrint,
   organizationId: string,
@@ -495,27 +554,7 @@ async function assembleLive(
 ): Promise<InvoicePrintAssembly> {
   const customerRow = record.customer ?? record.vehicle?.customer ?? null
   const [findings, customFields, look, signatureDataUri, conditionMap] = await Promise.all([
-    db.vehicleFinding
-      .findMany({
-        where: { serviceRecordId: record.id, status: { not: 'resolved' } },
-        select: {
-          description: true,
-          severity: true,
-          notes: true,
-          faultCode: true,
-          faultMeaning: true,
-        },
-        orderBy: { createdAt: 'desc' },
-      })
-      // A fault code prints as the code and the meaning saved with it,
-      // "P0420 Catalyst efficiency below threshold", never what the code
-      // service says today: a print does not wait on it.
-      .then((rows) =>
-        rows.map(({ faultCode, faultMeaning, ...f }) => ({
-          ...f,
-          description: findingLine({ description: f.description, faultCode, faultMeaning }),
-        }))
-      ),
+    openFindings(record.id),
     getCustomFieldsForPrint(organizationId, record.id, 'service_record'),
     currentLook(organizationId, settingsMap, record, customerRow?.invoiceDesignId),
     memberSignatureDataUri(organizationId, record.createdBy?.id),
@@ -738,7 +777,7 @@ async function assembleFrozen(
     // The vehicle's and customer's fields as they stood at issue; none on an
     // invoice issued before they could be printed.
     recordCustomFields: frozen.recordCustomFields ?? [],
-    findings: (frozen.findings ?? []).map((f) => ({ ...f, notes: f.notes ?? null })),
+    findings: await issuedFindings(record, organizationId, frozen),
     // The equipment it was issued with: none for one issued before equipment
     // was recorded, never today's.
     equipment: thawEquipment(frozen.equipment),

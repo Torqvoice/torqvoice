@@ -18,7 +18,9 @@ import type {
  * workshop's address and bank account, the customer's address, the vehicle,
  * the technician's name, the open findings, the custom field definitions.
  * Issuing the invoice copies those here, so the sheet the customer holds is
- * the sheet the workshop can print again in five years.
+ * the sheet the workshop can print again in five years. Observations written
+ * on the job after that are the exception: they join the ones kept here for as
+ * long as the invoice can be edited (issuedFindings in assembleInvoicePrint).
  *
  * The shape is read leniently: unknown keys pass, and everything but the
  * version is optional. A snapshot written today must still render on the
