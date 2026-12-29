@@ -285,8 +285,8 @@
     "customersDont": "Les clients ne voient pas cette barre.",
     "onlyWorkshop": "Seul votre atelier voit ceci.",
     "invoice": {
-      "locked": "Cette facture est verrouillée",
-      "lockedBody": "Conserve le design avec lequel elle a été envoyée le {date}.",
+      "locked": "Cette facture est payée ou verrouillée",
+      "lockedBody": "Garde le design qu'elle avait le {date}.",
       "default": "Cette facture suit votre design par défaut",
       "own": "Cette facture suit « {design} »"
     },

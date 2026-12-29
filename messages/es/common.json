@@ -176,10 +176,10 @@
     "failed": "No se pudo generar la vista previa del PDF."
   },
   "sentCopy": {
-    "note": "Enviada el {date}. Los cambios hechos aquí pasan a la factura cuando se vuelva a enviar.",
-    "confirmTitle": "Esta factura ya se ha enviado",
-    "confirmBody": "La copia del cliente se queda como se envió. Su cambio se guarda en el trabajo y pasa a la factura cuando se reabra y se vuelva a enviar.",
-    "confirm": "Guardar para el próximo envío",
+    "note": "Esta factura está pagada o bloqueada, así que los cambios hechos aquí no aparecen en ella.",
+    "confirmTitle": "Esta factura está pagada o bloqueada",
+    "confirmBody": "Su cambio se guarda en el trabajo. La factura se queda como está.",
+    "confirm": "Guardar en el trabajo",
     "cancel": "Cancelar"
   },
   "videoRecorder": {

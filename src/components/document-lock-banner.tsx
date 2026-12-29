@@ -15,8 +15,8 @@ import type { LockState } from '@/lib/document-lock'
  *
  * The server refuses the edit either way, so this exists to stop someone
  * discovering the lock only after retyping a line. It names the rule that
- * applied and what still works, because "you cannot edit this" with no reason
- * reads as a fault rather than a policy.
+ * applied and what to do about it, because "you cannot edit this" with no
+ * reason reads as a fault rather than a policy.
  */
 export function DocumentLockBanner({
   state,
@@ -91,8 +91,8 @@ export function DocumentLockBanner({
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <div>
           <p className="text-sm font-medium">{t(`lockedTitle.${kind}.${state.reason}`)}</p>
-          <p className="text-xs text-muted-foreground">{t('lockedBody')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
+            {t('lockedBody')}{' '}
             {/* An e-invoice is in the buyer's books: a credit note, not an unlock, changes it. */}
             {state.reason === 'einvoiced'
               ? t('lockedEInvoiceHint')

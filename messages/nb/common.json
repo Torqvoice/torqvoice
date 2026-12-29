@@ -176,10 +176,10 @@
     "failed": "Kunne ikke generere PDF-forhåndsvisningen."
   },
   "sentCopy": {
-    "note": "Sendt {date}. Endringer her kommer på fakturaen når den sendes på nytt.",
-    "confirmTitle": "Denne fakturaen er allerede sendt",
-    "confirmBody": "Kundens kopi forblir slik den ble sendt. Endringen lagres på jobben og kommer på fakturaen når den åpnes igjen og sendes på nytt.",
-    "confirm": "Lagre til neste sending",
+    "note": "Denne fakturaen er betalt eller låst, så endringer her vises ikke på den.",
+    "confirmTitle": "Denne fakturaen er betalt eller låst",
+    "confirmBody": "Endringen lagres på jobben. Fakturaen blir stående som den er.",
+    "confirm": "Lagre på jobben",
     "cancel": "Avbryt"
   },
   "videoRecorder": {

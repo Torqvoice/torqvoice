@@ -499,6 +499,7 @@ describe('an issued invoice', () => {
     return {
       source,
       issued: record({
+        manuallyPaid: true,
         issuedAt: new Date('2026-09-25T10:00:00Z'),
         issuedData,
         issuedVehiclePhotoSnapshot: { id: 'asset-photo', mimeType: 'image/jpeg', data: bytes },

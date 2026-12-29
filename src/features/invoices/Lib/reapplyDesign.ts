@@ -33,6 +33,7 @@ import {
   materializeDesignSource,
 } from '@/features/invoice-designer/Lib/designSource'
 import { currentLook, designLook, type DesignLook } from './assembleInvoicePrint'
+import { capturedAtOf } from './issuedInvoice'
 import type { DesignSource } from '@/features/invoice-designer/Lib/designSource'
 
 /** Only invoices that were issued have a look to re-apply; drafts follow the
@@ -176,6 +177,7 @@ export async function issuedDesignState(organizationId: string, recordId: string
     select: {
       ...RECORD_SELECT,
       issuedAt: true,
+      issuedData: true,
       issuedDesignSnapshot: { select: { hash: true, layout: true, template: true } },
     },
   })
@@ -216,7 +218,7 @@ export async function issuedDesignState(organizationId: string, recordId: string
         ?.id ?? null)
 
   return {
-    issuedAt: record.issuedAt.toISOString(),
+    issuedAt: (capturedAtOf(record) ?? record.issuedAt).toISOString(),
     followsDefault,
     matchedDesignId,
     /** True when the frozen look is no design the workshop still has. */

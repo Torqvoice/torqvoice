@@ -10,20 +10,20 @@
       "accepted": "Este orçamento está bloqueado porque já foi aceite"
     }
   },
-  "lockedBody": "As peças, a mão de obra, os preços, o desconto, o IVA, o número e a data já não podem ser alterados. Os pagamentos, as alterações de estado, o envio e os anexos continuam a funcionar.",
-  "lockedAdminHint": "Como proprietário ou administrador, pode desbloqueá-lo se algo precisar mesmo de ser corrigido. O desbloqueio fica guardado no registo de auditoria.",
-  "lockedMemberHint": "Peça a um proprietário ou administrador que o desbloqueie se algo precisar de ser corrigido.",
+  "lockedBody": "Fica como está agora.",
+  "lockedAdminHint": "Para adicionar ou alterar algo, reabra primeiro o documento.",
+  "lockedMemberHint": "Para adicionar ou alterar algo, peça a um proprietário ou administrador que reabra o documento.",
   "lockedEInvoiceHint": "Para a alterar, anule a fatura: é enviada uma nota de crédito ao comprador pelo mesmo meio. Depois, fature novamente o trabalho.",
-  "unlock": "Desbloquear para edição",
+  "unlock": "Reabrir para editar",
   "relock": "Bloquear novamente",
-  "unlockConfirmTitle": "Desbloquear este documento?",
+  "unlockConfirmTitle": "Reabrir este documento?",
   "unlockConfirmDescription": {
-    "invoice": "Passará a ser editável novamente e a alteração ficará guardada no registo de auditoria com o seu nome. Opte por uma nota de crédito quando as regras do seu país a exigirem.",
-    "quote": "Passará a ser editável novamente e a alteração ficará guardada no registo de auditoria com o seu nome."
+    "invoice": "Poderá alterá-la de novo, e o link do cliente mostra as alterações de imediato. Volte a bloqueá-la quando terminar. Opte por uma nota de crédito quando as regras do seu país a exigirem.",
+    "quote": "Poderá alterá-lo de novo. Volte a bloqueá-lo quando terminar."
   },
-  "unlocked": "Desbloqueado para edição",
+  "unlocked": "Aberto para edição",
   "relocked": "Bloqueado novamente",
-  "reopenedTitle": "Este documento foi desbloqueado para edição",
-  "reopenedBody": "Continua editável até voltar a ser bloqueado.",
+  "reopenedTitle": "Este documento está novamente aberto para edição",
+  "reopenedBody": "Volte a bloqueá-lo quando terminar.",
   "failed": "Não foi possível alterar o bloqueio"
 }

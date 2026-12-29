@@ -285,8 +285,8 @@
     "customersDont": "Kundene ser ikke denne linjen.",
     "onlyWorkshop": "Bare verkstedet ser dette.",
     "invoice": {
-      "locked": "Denne fakturaen er låst",
-      "lockedBody": "Beholder designet den ble sendt med {date}.",
+      "locked": "Denne fakturaen er betalt eller låst",
+      "lockedBody": "Beholder designet den hadde {date}.",
       "default": "Denne fakturaen følger standarddesignet",
       "own": "Denne fakturaen følger «{design}»"
     },

@@ -50,7 +50,7 @@
     "moreActions": "More actions",
     "designMenu": "Invoice design",
     "designMenuLoading": "Checking which design this invoice prints with...",
-    "designMenuExplain": "Sent to the customer on {date}, so it still prints with the design it was sent with. Choosing another changes only how it looks. What it says stays as it was sent, and the old look is not kept.",
+    "designMenuExplain": "This invoice is paid or locked, so it keeps the design it had on {date}. Choosing another changes only how it looks. What it says stays the same, and the old look is not kept.",
     "designSentWith": "The design it was sent with",
     "designFollow": "Follow the current default",
     "designFollowNamed": "Follow the current default ({name})",

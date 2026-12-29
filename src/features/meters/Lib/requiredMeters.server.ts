@@ -3,7 +3,7 @@ import 'server-only'
 import { getTranslations } from 'next-intl/server'
 import { db } from '@/lib/db'
 import { getInvoiceLockState } from '@/lib/document-lock.server'
-import { shouldIssue } from '@/features/invoices/Lib/issuedInvoice'
+import { reopenedSinceIssue } from '@/features/invoices/Lib/issuedInvoice'
 import { jobReadingDate } from '@/features/vehicles/Lib/vehicleReading'
 import { itemsOnVehicle } from '@/features/equipment/Lib/equipmentGate.server'
 import { type JobMeterView, jobMeterViews } from './meters.server'
@@ -116,6 +116,7 @@ export async function missingRequiredMeters(
       startDateTime: true,
       serviceDate: true,
       issuedAt: true,
+      issuedData: true,
       editUnlockedAt: true,
     },
   })
@@ -126,8 +127,11 @@ export async function missingRequiredMeters(
   // meters were never asked of it, and its readings stayed with the old one.
   if (job.status === 'completed' && vehicleId === job.vehicleId) return []
   if (!vehicleId) return []
-  // Sending and sharing issue the invoice the way any send does.
-  if ((occasion === 'send' || occasion === 'share') && !shouldIssue(job, 'sent')) return []
+  // Asked when the invoice first goes out, and again once an owner has
+  // reopened it. A second send or a new link asks nothing.
+  if ((occasion === 'send' || occasion === 'share') && job.issuedAt && !reopenedSinceIssue(job)) {
+    return []
+  }
 
   let meters = await jobMeterViews(organizationId, {
     id: job.id,

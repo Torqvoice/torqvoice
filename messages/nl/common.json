@@ -176,10 +176,10 @@
     "failed": "Kon het PDF-voorbeeld niet genereren."
   },
   "sentCopy": {
-    "note": "Verzonden op {date}. Wijzigingen hier komen op de factuur wanneer die opnieuw wordt verzonden.",
-    "confirmTitle": "Deze factuur is al verzonden",
-    "confirmBody": "De kopie van de klant blijft zoals die is verzonden. Uw wijziging wordt op de opdracht bewaard en komt op de factuur wanneer die wordt heropend en opnieuw verzonden.",
-    "confirm": "Bewaren voor de volgende verzending",
+    "note": "Deze factuur is betaald of vergrendeld, dus wijzigingen hier komen er niet op.",
+    "confirmTitle": "Deze factuur is betaald of vergrendeld",
+    "confirmBody": "Uw wijziging wordt op de opdracht bewaard. De factuur blijft zoals die is.",
+    "confirm": "Op de opdracht bewaren",
     "cancel": "Annuleren"
   },
   "videoRecorder": {

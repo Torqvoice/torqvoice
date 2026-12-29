@@ -98,6 +98,7 @@ const record = (over: Record<string, unknown> = {}) => ({
 
 const issued = (over: Record<string, unknown> = {}) =>
   record({
+    manuallyPaid: true,
     issuedAt: ISSUED_AT,
     issuedData: {
       version: 1,

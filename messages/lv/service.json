@@ -50,7 +50,7 @@
     "moreActions": "Citas darbības",
     "designMenu": "Rēķina dizains",
     "designMenuLoading": "Pārbauda, ar kuru dizainu šis rēķins tiek drukāts...",
-    "designMenuExplain": "Klientam nosūtīts {date}, tāpēc tas joprojām tiek drukāts ar dizainu, ar kuru tika nosūtīts. Izvēloties citu, mainās tikai izskats. Saturs paliek tāds, kāds tika nosūtīts, un vecais izskats netiek saglabāts.",
+    "designMenuExplain": "Šis rēķins ir apmaksāts vai bloķēts, tāpēc tas saglabā dizainu, kāds tam bija {date}. Izvēloties citu, mainās tikai izskats. Saturs paliek tāds pats, un vecais izskats netiek saglabāts.",
     "designSentWith": "Dizains, ar kuru tas tika nosūtīts",
     "designFollow": "Sekot pašreizējam noklusējumam",
     "designFollowNamed": "Sekot pašreizējam noklusējumam ({name})",

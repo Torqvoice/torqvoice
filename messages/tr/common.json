@@ -176,10 +176,10 @@
     "failed": "PDF önizlemesi oluşturulamadı."
   },
   "sentCopy": {
-    "note": "{date} tarihinde gönderildi. Buradaki değişiklikler fatura yeniden gönderildiğinde faturaya yansır.",
-    "confirmTitle": "Bu fatura zaten gönderildi",
-    "confirmBody": "Müşterinin kopyası gönderildiği gibi kalır. Değişikliğiniz işte kaydedilir ve fatura yeniden açılıp tekrar gönderildiğinde faturaya yansır.",
-    "confirm": "Sonraki gönderim için kaydet",
+    "note": "Bu fatura ödendi veya kilitlendi, bu yüzden buradaki değişiklikler faturada görünmez.",
+    "confirmTitle": "Bu fatura ödendi veya kilitlendi",
+    "confirmBody": "Değişikliğiniz işe kaydedilir. Fatura olduğu gibi kalır.",
+    "confirm": "İşe kaydet",
     "cancel": "İptal"
   },
   "videoRecorder": {

@@ -10,20 +10,20 @@
       "accepted": "Šis pasiūlymas užrakintas, nes jis jau priimtas"
     }
   },
-  "lockedBody": "Dalių, darbų, kainų, nuolaidos, mokesčių, numerio ir datos nebegalima keisti. Mokėjimai, būsenos keitimai, siuntimas ir priedai vis dar veikia.",
-  "lockedAdminHint": "Kaip savininkas ar administratorius galite atrakinti dokumentą, jei tikrai reikia ką nors pataisyti. Atrakinimas įrašomas į audito žurnalą.",
-  "lockedMemberHint": "Jei reikia ką nors pataisyti, paprašykite savininko ar administratoriaus atrakinti dokumentą.",
+  "lockedBody": "Jis lieka toks, koks yra dabar.",
+  "lockedAdminHint": "Norėdami ką nors pridėti ar pakeisti, pirmiausia atidarykite jį iš naujo.",
+  "lockedMemberHint": "Norėdami ką nors pridėti ar pakeisti, paprašykite savininko ar administratoriaus atidaryti jį iš naujo.",
   "lockedEInvoiceHint": "Norėdami ją pakeisti, atšaukite sąskaitą: pirkėjui tuo pačiu būdu išsiunčiama kreditinė sąskaita. Tada išrašykite sąskaitą už darbą iš naujo.",
-  "unlock": "Atrakinti redagavimui",
+  "unlock": "Atidaryti redagavimui",
   "relock": "Vėl užrakinti",
-  "unlockConfirmTitle": "Atrakinti šį dokumentą?",
+  "unlockConfirmTitle": "Atidaryti šį dokumentą iš naujo?",
   "unlockConfirmDescription": {
-    "invoice": "Dokumentą vėl bus galima redaguoti, o pakeitimas bus įrašytas į audito žurnalą su jūsų vardu. Jei to reikalauja vietinės taisyklės, verčiau išrašykite kreditinę sąskaitą.",
-    "quote": "Dokumentą vėl bus galima redaguoti, o pakeitimas bus įrašytas į audito žurnalą su jūsų vardu."
+    "invoice": "Galėsite ją vėl keisti, o kliento nuoroda pakeitimus rodo iš karto. Baigę vėl ją užrakinkite. Jei to reikalauja vietinės taisyklės, verčiau išrašykite kreditinę sąskaitą.",
+    "quote": "Galėsite jį vėl keisti. Baigę vėl jį užrakinkite."
   },
-  "unlocked": "Atrakinta redagavimui",
+  "unlocked": "Atidaryta redagavimui",
   "relocked": "Vėl užrakinta",
-  "reopenedTitle": "Šis dokumentas atrakintas redagavimui",
-  "reopenedBody": "Jį bus galima redaguoti, kol jis vėl bus užrakintas.",
+  "reopenedTitle": "Šis dokumentas vėl atidarytas redagavimui",
+  "reopenedBody": "Baigę vėl jį užrakinkite.",
   "failed": "Nepavyko pakeisti užrakto"
 }

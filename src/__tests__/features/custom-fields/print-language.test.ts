@@ -371,6 +371,7 @@ describe('an invoice that was already issued', () => {
   it('issued before the change reprints with the words it was sent with', async () => {
     db.serviceRecord.findUnique.mockResolvedValue(
       record({
+        manuallyPaid: true,
         issuedAt: new Date('2026-05-01T10:00:00Z'),
         issuedData: OLD_SNAPSHOT,
         issuedDesignSnapshot: { layout: design('invoice'), template: {} },
@@ -402,6 +403,7 @@ describe('an invoice that was already issued', () => {
     liveCustomFields.mockResolvedValue([])
     db.serviceRecord.findUnique.mockResolvedValue(
       record({
+        manuallyPaid: true,
         issuedAt: new Date('2026-11-19T10:00:00Z'),
         issuedData,
         issuedDesignSnapshot: { layout: design('invoice'), template: {} },

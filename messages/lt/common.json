@@ -176,10 +176,10 @@
     "failed": "Nepavyko sugeneruoti PDF peržiūros."
   },
   "sentCopy": {
-    "note": "Išsiųsta {date}. Čia atlikti pakeitimai pateks į sąskaitą, kai ji bus išsiųsta dar kartą.",
-    "confirmTitle": "Ši sąskaita jau išsiųsta",
-    "confirmBody": "Kliento kopija lieka tokia, kokia buvo išsiųsta. Jūsų pakeitimas išsaugomas darbe ir pateks į sąskaitą, kai ji bus vėl atidaryta ir išsiųsta iš naujo.",
-    "confirm": "Išsaugoti kitam siuntimui",
+    "note": "Ši sąskaita apmokėta arba užrakinta, todėl čia atlikti pakeitimai joje nerodomi.",
+    "confirmTitle": "Ši sąskaita apmokėta arba užrakinta",
+    "confirmBody": "Jūsų pakeitimas išsaugomas darbe. Sąskaita lieka tokia, kokia yra.",
+    "confirm": "Išsaugoti darbe",
     "cancel": "Atšaukti"
   },
   "videoRecorder": {

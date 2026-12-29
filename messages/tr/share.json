@@ -285,8 +285,8 @@
     "customersDont": "Müşteriler bu çubuğu görmez.",
     "onlyWorkshop": "Bunu yalnızca servisiniz görür.",
     "invoice": {
-      "locked": "Bu fatura kilitli",
-      "lockedBody": "{date} tarihinde gönderildiği tasarımı korur.",
+      "locked": "Bu fatura ödendi veya kilitlendi",
+      "lockedBody": "{date} tarihindeki tasarımını korur.",
       "default": "Bu fatura varsayılan tasarımınızı izliyor",
       "own": "Bu fatura \"{design}\" tasarımını izliyor"
     },

@@ -10,20 +10,20 @@
       "accepted": "Šis piedāvājums ir bloķēts, jo tas ir pieņemts"
     }
   },
-  "lockedBody": "Tā detaļas, darbs, cenas, atlaide, nodoklis, numurs un datums vairs nevar tikt mainīti. Maksājumi, statusa maiņa, sūtīšana un pielikumi joprojām darbojas.",
-  "lockedAdminHint": "Kā īpašnieks vai administrators jūs varat to atbloķēt, ja kaut kas patiešām ir jālabo. Atbloķēšana tiek ierakstīta audita žurnālā.",
-  "lockedMemberHint": "Lūdziet īpašniekam vai administratoram to atbloķēt, ja kaut kas ir jālabo.",
+  "lockedBody": "Tas paliek tāds, kāds ir tagad.",
+  "lockedAdminHint": "Lai kaut ko pievienotu vai mainītu, vispirms atveriet to vēlreiz.",
+  "lockedMemberHint": "Lai kaut ko pievienotu vai mainītu, lūdziet īpašniekam vai administratoram to atvērt vēlreiz.",
   "lockedEInvoiceHint": "Lai to mainītu, atceliet rēķinu: kredītrēķins pircējam tiek nosūtīts tādā pat veidā. Pēc tam vēlreiz izrakstiet rēķinu par darbu.",
-  "unlock": "Atbloķēt rediģēšanai",
+  "unlock": "Atvērt rediģēšanai",
   "relock": "Bloķēt vēlreiz",
-  "unlockConfirmTitle": "Atbloķēt šo dokumentu?",
+  "unlockConfirmTitle": "Atvērt šo dokumentu vēlreiz?",
   "unlockConfirmDescription": {
-    "invoice": "Tas atkal kļūs rediģējams, un izmaiņa tiks ierakstīta audita žurnālā ar jūsu vārdu. Ja jūsu vietējie noteikumi to prasa, dodiet priekšroku kredītrēķinam.",
-    "quote": "Tas atkal kļūs rediģējams, un izmaiņa tiks ierakstīta audita žurnālā ar jūsu vārdu."
+    "invoice": "Jūs to atkal varēsiet mainīt, un klienta saite izmaiņas rāda uzreiz. Kad esat pabeidzis, bloķējiet to vēlreiz. Ja jūsu vietējie noteikumi to prasa, izmantojiet kredītrēķinu.",
+    "quote": "Jūs to atkal varēsiet mainīt. Kad esat pabeidzis, bloķējiet to vēlreiz."
   },
-  "unlocked": "Atbloķēts rediģēšanai",
+  "unlocked": "Atvērts rediģēšanai",
   "relocked": "Atkal bloķēts",
-  "reopenedTitle": "Šis dokuments ir atbloķēts rediģēšanai",
-  "reopenedBody": "Tas paliek rediģējams, līdz tas tiks atkal bloķēts.",
+  "reopenedTitle": "Šis dokuments atkal ir atvērts rediģēšanai",
+  "reopenedBody": "Kad esat pabeidzis, bloķējiet to vēlreiz.",
   "failed": "Nevarēja mainīt bloķējumu"
 }

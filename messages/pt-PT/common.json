@@ -176,10 +176,10 @@
     "failed": "Não foi possível gerar a pré-visualização do PDF."
   },
   "sentCopy": {
-    "note": "Enviada a {date}. As alterações feitas aqui entram na fatura quando for enviada novamente.",
-    "confirmTitle": "Esta fatura já foi enviada",
-    "confirmBody": "A cópia do cliente fica como foi enviada. A alteração é guardada no trabalho e entra na fatura quando for reaberta e enviada novamente.",
-    "confirm": "Guardar para o próximo envio",
+    "note": "Esta fatura está paga ou bloqueada, por isso as alterações feitas aqui não aparecem nela.",
+    "confirmTitle": "Esta fatura está paga ou bloqueada",
+    "confirmBody": "A alteração é guardada no trabalho. A fatura fica como está.",
+    "confirm": "Guardar no trabalho",
     "cancel": "Cancelar"
   },
   "videoRecorder": {

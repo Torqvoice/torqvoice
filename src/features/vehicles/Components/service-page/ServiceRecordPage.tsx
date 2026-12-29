@@ -26,7 +26,7 @@ import { getLaborPresetsList } from '@/features/labor-presets/Actions/laborPrese
 import { getTechnicians, getOrgMembers } from '@/features/workboard/Actions/technicianActions'
 import { getJobClock } from '@/features/time-tracking/Actions/timeClockActions'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { getInvoiceLockState } from '@/lib/document-lock.server'
+import { getDocumentLockSettings, getInvoiceLockState } from '@/lib/document-lock.server'
 import {
   designRuleSubjectOf,
   findRuleDesign,
@@ -52,7 +52,7 @@ import { canEditVehicles } from '@/lib/vehicle-access'
 import { canTakePayments } from '@/lib/billing-access'
 import { ServicePageClient } from '@/features/vehicles/Components/service-page/ServicePageClient'
 import { listDesignOptions } from '@/features/invoice-designer/Actions/documentDesignActions'
-import { rendersFromIssue } from '@/features/invoices/Lib/issuedInvoice'
+import { capturedAtOf, rendersFromIssue } from '@/features/invoices/Lib/issuedInvoice'
 import { invoiceDateFields } from '@/features/vehicles/Lib/invoiceDateFields'
 import { offeredPaymentProviders } from '@/features/integrations/Lib/payments'
 import { listWorkOrderStatuses } from '@/features/work-order-statuses/Actions/workOrderStatusActions'
@@ -269,7 +269,14 @@ export async function ServiceRecordPage({
     designOptions.find((d) => d.id === activeDesignId)?.name ??
     null
   const designFollowsRule = ruleDesign?.autoRule ?? null
-  const designPinnedAt = rendersFromIssue(record) ? (record.issuedAt?.toISOString() ?? null) : null
+  // Set once the invoice is paid or locked and prints from the copy it kept.
+  const invoiceKept =
+    !!organizationId &&
+    rendersFromIssue(
+      { ...record, eInvoices: lockState.reason === 'einvoiced' ? [lockState] : [] },
+      await getDocumentLockSettings(organizationId)
+    )
+  const designPinnedAt = invoiceKept ? (capturedAtOf(record)?.toISOString() ?? null) : null
   const aiEnabled = features?.ai === true && aiConfigured
   // Dictation is better through a speech model, when the workshop has one:
   // its Speech to text connection, or a chat provider that can transcribe.

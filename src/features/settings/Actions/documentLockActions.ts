@@ -1,6 +1,7 @@
 'use server'
 
 import { CancelledInvoiceError } from '@/features/invoices/Lib/cancelInvoice'
+import { issueInvoice } from '@/features/invoices/Lib/issueInvoice'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
@@ -34,11 +35,14 @@ export async function setInvoiceEditUnlocked(recordId: string, unlocked: boolean
 
       const record = await db.serviceRecord.findFirst({
         where: { id: recordId, organizationId },
-        select: { id: true, vehicleId: true, invoiceNumber: true, status: true },
+        select: { id: true, vehicleId: true, invoiceNumber: true, status: true, issuedAt: true },
       })
       if (!record) throw new Error('Record not found')
       // A cancelled invoice is not reopened: its copy is final.
       if (unlocked && isCancelled(record.status)) throw new CancelledInvoiceError()
+
+      // Locked again, it keeps what was changed while it was open.
+      if (!unlocked && record.issuedAt) await issueInvoice(recordId, organizationId, 'closing')
 
       await db.serviceRecord.update({
         where: { id: recordId },

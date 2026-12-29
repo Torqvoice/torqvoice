@@ -285,8 +285,8 @@
     "customersDont": "Klienti šo joslu neredz.",
     "onlyWorkshop": "To redz tikai jūsu darbnīca.",
     "invoice": {
-      "locked": "Šis rēķins ir bloķēts",
-      "lockedBody": "Saglabā dizainu, ar kuru tas tika nosūtīts {date}.",
+      "locked": "Šis rēķins ir apmaksāts vai bloķēts",
+      "lockedBody": "Saglabā dizainu, kāds tam bija {date}.",
       "default": "Šim rēķinam tiek izmantots jūsu noklusējuma dizains",
       "own": "Šim rēķinam tiek izmantots „{design}”"
     },

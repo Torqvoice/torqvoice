@@ -72,6 +72,9 @@ import {
 import { vehicleBlockTone, vehiclePhotoStyleOf } from '@/features/invoice-designer/Lib/vehiclePhoto'
 import {
   readIssuedInvoiceData,
+  capturedAtOf,
+  isInvoiceLocked,
+  OUT_EINVOICES,
   rendersFromIssue,
   thawConditionMap,
   thawEquipment,
@@ -86,6 +89,8 @@ import {
   gateCustomerReference,
 } from '@/features/customer-reference/Lib/referenceSetting'
 import { getFeatures } from '@/lib/features'
+import { LOCK_SETTING_KEYS, readDocumentLockSettings } from '@/lib/document-lock'
+import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
 import {
   loadMarkTypeRows,
   loadVisitConditionMap,
@@ -116,6 +121,7 @@ const RECORD_INCLUDE = {
   laborItems: true,
   attachments: true,
   payments: { orderBy: { date: 'desc' as const } },
+  eInvoices: OUT_EINVOICES,
   // The linked technician's current name is the source of truth; the stored
   // techName string is only a fallback for records without the link.
   technician: { select: { name: true } },
@@ -463,14 +469,27 @@ export async function assembleInvoicePrint(
       invoiceReferencePrints(settingsMap, await getFeatures(organizationId), loaded)
   )
 
+  const lock = readDocumentLockSettings(settingsMap, LOCK_SETTING_KEYS)
   const frozen: IssuedInvoiceData | null =
-    mode === 'auto' && rendersFromIssue(record) ? readIssuedInvoiceData(record.issuedData) : null
+    mode === 'auto' && rendersFromIssue(record, lock)
+      ? readIssuedInvoiceData(record.issuedData)
+      : null
 
   const results = options.inspectionResults ?? 'print'
   const photo = options.vehiclePhoto !== false
   const all = options.content === 'all'
   if (frozen)
-    return assembleFrozen(record, organizationId, org, settingsMap, frozen, results, photo, all)
+    return assembleFrozen(
+      record,
+      organizationId,
+      org,
+      settingsMap,
+      frozen,
+      results,
+      photo,
+      all,
+      isInvoiceLocked(record, lock)
+    )
   return assembleLive(
     record,
     organizationId,
@@ -481,6 +500,58 @@ export async function assembleInvoicePrint(
     options.photoWaitMs,
     all
   )
+}
+
+/** The job's open observations as they print now, the newest first. */
+async function openFindings(serviceRecordId: string, addedAfter?: Date) {
+  const rows = await db.vehicleFinding.findMany({
+    where: {
+      serviceRecordId,
+      status: { not: 'resolved' },
+      ...(addedAfter ? { createdAt: { gt: addedAfter } } : {}),
+    },
+    select: {
+      description: true,
+      severity: true,
+      notes: true,
+      faultCode: true,
+      faultMeaning: true,
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  // A fault code prints as the code and the meaning saved with it,
+  // "P0420 Catalyst efficiency below threshold", never what the code
+  // service says today: a print does not wait on it.
+  return rows.map(({ faultCode, faultMeaning, ...f }) => ({
+    ...f,
+    description: findingLine({ description: f.description, faultCode, faultMeaning }),
+  }))
+}
+
+/**
+ * The observations a paid invoice prints: the ones kept with it, and above
+ * them the ones written on the job since, for as long as it is not locked.
+ *
+ * The kept ones stay whatever becomes of them on the vehicle: adding an
+ * observation to a later work order deletes it there, and that must not take
+ * it off this invoice.
+ */
+async function issuedFindings(
+  record: InvoiceRecordForPrint,
+  frozen: IssuedInvoiceData,
+  locked: boolean
+) {
+  const kept = (frozen.findings ?? []).map((f) => ({ ...f, notes: f.notes ?? null }))
+  const capturedAt = capturedAtOf(record)
+  if (locked || !capturedAt || isCancelled(record.status)) return kept
+
+  // A copy an older version took of an old invoice carries the date it was
+  // sent, not the later one it was taken, so some may be on it already.
+  const key = (f: { description: string; severity: string; notes: string | null }) =>
+    JSON.stringify([f.description, f.severity, f.notes])
+  const already = new Set(kept.map(key))
+  const since = await openFindings(record.id, capturedAt)
+  return [...since.filter((f) => !already.has(key(f))), ...kept]
 }
 
 async function assembleLive(
@@ -495,27 +566,7 @@ async function assembleLive(
 ): Promise<InvoicePrintAssembly> {
   const customerRow = record.customer ?? record.vehicle?.customer ?? null
   const [findings, customFields, look, signatureDataUri, conditionMap] = await Promise.all([
-    db.vehicleFinding
-      .findMany({
-        where: { serviceRecordId: record.id, status: { not: 'resolved' } },
-        select: {
-          description: true,
-          severity: true,
-          notes: true,
-          faultCode: true,
-          faultMeaning: true,
-        },
-        orderBy: { createdAt: 'desc' },
-      })
-      // A fault code prints as the code and the meaning saved with it,
-      // "P0420 Catalyst efficiency below threshold", never what the code
-      // service says today: a print does not wait on it.
-      .then((rows) =>
-        rows.map(({ faultCode, faultMeaning, ...f }) => ({
-          ...f,
-          description: findingLine({ description: f.description, faultCode, faultMeaning }),
-        }))
-      ),
+    openFindings(record.id),
     getCustomFieldsForPrint(organizationId, record.id, 'service_record'),
     currentLook(organizationId, settingsMap, record, customerRow?.invoiceDesignId),
     memberSignatureDataUri(organizationId, record.createdBy?.id),
@@ -674,7 +725,8 @@ async function assembleFrozen(
   frozen: IssuedInvoiceData,
   results: NonNullable<AssembleOptions['inspectionResults']>,
   photo: boolean,
-  all: boolean
+  all: boolean,
+  locked: boolean
 ): Promise<InvoicePrintAssembly> {
   const snapshot = record.issuedDesignSnapshot
   const frozenSource = snapshot && designSourceFromSnapshot(snapshot.layout, snapshot.template)
@@ -738,7 +790,7 @@ async function assembleFrozen(
     // The vehicle's and customer's fields as they stood at issue; none on an
     // invoice issued before they could be printed.
     recordCustomFields: frozen.recordCustomFields ?? [],
-    findings: (frozen.findings ?? []).map((f) => ({ ...f, notes: f.notes ?? null })),
+    findings: await issuedFindings(record, frozen, locked),
     // The equipment it was issued with: none for one issued before equipment
     // was recorded, never today's.
     equipment: thawEquipment(frozen.equipment),
@@ -790,7 +842,7 @@ async function assembleFrozen(
     organizationId,
     org,
     settingsMap,
-    issuedAt: record.issuedAt,
+    issuedAt: capturedAtOf(record),
     designFrozen: Boolean(frozenSource),
     data,
     workshop: { ...frozen.workshop, slogan: frozen.workshop.slogan || undefined },

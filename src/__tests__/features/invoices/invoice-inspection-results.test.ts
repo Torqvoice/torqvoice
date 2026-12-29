@@ -213,6 +213,7 @@ async function issue(layout: unknown) {
   // Through JSON, as the column stores it.
   const issuedData = JSON.parse(JSON.stringify(buildIssuedInvoiceData(live!)))
   return record({
+    manuallyPaid: true,
     issuedAt: new Date('2026-09-25T10:00:00Z'),
     issuedData,
     issuedDesignSnapshot: { layout, template: {} },
@@ -367,6 +368,7 @@ describe('an issued invoice', () => {
       db.inspection.findFirst.mockResolvedValue(inspectionToday())
       db.serviceRecord.findUnique.mockResolvedValue(
         record({
+          manuallyPaid: true,
           issuedAt: new Date('2026-09-25T10:00:00Z'),
           issuedData,
           issuedDesignSnapshot: { layout: design(true), template: {} },

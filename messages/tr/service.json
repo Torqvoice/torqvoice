@@ -50,7 +50,7 @@
     "moreActions": "Diğer işlemler",
     "designMenu": "Fatura tasarımı",
     "designMenuLoading": "Bu faturanın hangi tasarımla yazdırıldığı kontrol ediliyor...",
-    "designMenuExplain": "{date} tarihinde müşteriye gitti, bu yüzden hâlâ gönderildiği tasarımla yazdırılıyor. Başka birini seçmek yalnızca görünümü değiştirir. Faturanın söyledikleri gönderildiği gibi kalır, eski görünüm ise saklanmaz.",
+    "designMenuExplain": "Bu fatura ödendi veya kilitlendi, bu yüzden {date} tarihindeki tasarımını korur. Başka birini seçmek yalnızca görünümü değiştirir. Faturada yazanlar aynı kalır ve eski görünüm saklanmaz.",
     "designSentWith": "Gönderildiği tasarım",
     "designFollow": "Geçerli varsayılanı izle",
     "designFollowNamed": "Geçerli varsayılanı izle ({name})",

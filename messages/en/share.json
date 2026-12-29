@@ -285,8 +285,8 @@
     "customersDont": "Customers don't see this bar.",
     "onlyWorkshop": "Only your workshop sees this.",
     "invoice": {
-      "locked": "This invoice is locked",
-      "lockedBody": "Keeps the design it was sent with on {date}.",
+      "locked": "This invoice is paid or locked",
+      "lockedBody": "Keeps the design it had on {date}.",
       "default": "This invoice follows your default design",
       "own": "This invoice follows “{design}”"
     },

@@ -207,6 +207,7 @@ describe('an invoice issued before the fields existed', () => {
     const data = JSON.parse(JSON.stringify(buildIssuedInvoiceData(live!)))
     const { fleetNumber: _n, meterReadings: _m, ...vehicleBefore } = data.vehicle
     return record({
+      manuallyPaid: true,
       issuedAt: ISSUED_AT,
       issuedData: { ...data, vehicle: vehicleBefore },
       issuedDesignSnapshot: { layout: frozenBeforeTheFields(), template: {} },

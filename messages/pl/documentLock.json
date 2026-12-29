@@ -10,20 +10,20 @@
       "accepted": "Ta wycena jest zablokowana, ponieważ została zaakceptowana"
     }
   },
-  "lockedBody": "Nie można już zmieniać części, robocizny, cen, rabatu, podatku, numeru ani daty. Płatności, zmiany statusu, wysyłanie i załączniki nadal działają.",
-  "lockedAdminHint": "Jako właściciel lub administrator możesz go odblokować, jeśli coś naprawdę wymaga poprawki. Odblokowanie zostanie zapisane w dzienniku audytu.",
-  "lockedMemberHint": "Poproś właściciela lub administratora o odblokowanie, jeśli coś wymaga poprawki.",
+  "lockedBody": "Pozostaje taki, jaki jest teraz.",
+  "lockedAdminHint": "Aby coś dodać lub zmienić, najpierw otwórz go ponownie.",
+  "lockedMemberHint": "Aby coś dodać lub zmienić, poproś właściciela lub administratora o ponowne otwarcie.",
   "lockedEInvoiceHint": "Aby ją zmienić, anuluj fakturę: faktura korygująca trafi do nabywcy tą samą drogą. Następnie zafakturuj pracę ponownie.",
-  "unlock": "Odblokuj do edycji",
+  "unlock": "Otwórz ponownie do edycji",
   "relock": "Zablokuj ponownie",
-  "unlockConfirmTitle": "Odblokować ten dokument?",
+  "unlockConfirmTitle": "Otworzyć ten dokument ponownie?",
   "unlockConfirmDescription": {
-    "invoice": "Dokument znów będzie można edytować, a zmiana zostanie zapisana w dzienniku audytu z Twoim nazwiskiem. Jeśli lokalne przepisy tego wymagają, wystaw raczej fakturę korygującą.",
-    "quote": "Dokument znów będzie można edytować, a zmiana zostanie zapisana w dzienniku audytu z Twoim nazwiskiem."
+    "invoice": "Znów będzie można ją zmieniać, a link klienta od razu pokazuje zmiany. Zablokuj ją ponownie, gdy skończysz. Jeśli lokalne przepisy tego wymagają, wystaw raczej fakturę korygującą.",
+    "quote": "Znów będzie można ją zmieniać. Zablokuj ją ponownie, gdy skończysz."
   },
-  "unlocked": "Odblokowano do edycji",
+  "unlocked": "Otwarto do edycji",
   "relocked": "Zablokowano ponownie",
-  "reopenedTitle": "Ten dokument został odblokowany do edycji",
-  "reopenedBody": "Pozostaje edytowalny, dopóki nie zostanie ponownie zablokowany.",
+  "reopenedTitle": "Ten dokument jest znów otwarty do edycji",
+  "reopenedBody": "Zablokuj go ponownie, gdy skończysz.",
   "failed": "Nie udało się zmienić blokady"
 }

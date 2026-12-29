@@ -176,10 +176,10 @@
     "failed": "Impossible de générer l'aperçu du PDF."
   },
   "sentCopy": {
-    "note": "Envoyée le {date}. Les modifications faites ici passent sur la facture lorsqu'elle est renvoyée.",
-    "confirmTitle": "Cette facture a déjà été envoyée",
-    "confirmBody": "La copie du client reste telle qu'elle a été envoyée. Votre modification est enregistrée sur le travail et passe sur la facture lorsqu'elle est rouverte et renvoyée.",
-    "confirm": "Enregistrer pour le prochain envoi",
+    "note": "Cette facture est payée ou verrouillée, les modifications faites ici n'y apparaissent donc pas.",
+    "confirmTitle": "Cette facture est payée ou verrouillée",
+    "confirmBody": "Votre modification est enregistrée sur le travail. La facture reste telle quelle.",
+    "confirm": "Enregistrer sur le travail",
     "cancel": "Annuler"
   },
   "videoRecorder": {

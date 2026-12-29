@@ -15,7 +15,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const serviceRecord = { findFirst: vi.fn(), update: vi.fn() }
-vi.mock('@/lib/db', () => ({ db: { serviceRecord } }))
+const appSetting = { findMany: vi.fn(async () => []) }
+vi.mock('@/lib/db', () => ({ db: { serviceRecord, appSetting } }))
 
 const assembleInvoicePrint = vi.fn()
 vi.mock('@/features/invoices/Lib/assembleInvoicePrint', () => ({
@@ -128,18 +129,44 @@ describe('the first issue', () => {
 })
 
 describe('an invoice already issued', () => {
-  it('is untouched when sent again', async () => {
-    serviceRecord.findFirst.mockResolvedValue({
-      id: 'rec-1',
-      issuedAt: new Date('2026-11-01T01:00:00Z'),
-      editUnlockedAt: null,
-      sentAt: new Date('2026-11-01T01:00:00Z'),
-      invoiceDate: new Date('2026-10-31T11:00:00Z'),
-      issuedData: { version: 1, autoInvoiceDate: '2026-10-31T11:00:00.000Z' },
-    })
+  const issued = (over: Record<string, unknown>) => ({
+    id: 'rec-1',
+    issuedAt: new Date('2026-11-01T01:00:00Z'),
+    editUnlockedAt: null,
+    sentAt: new Date('2026-11-01T01:00:00Z'),
+    manuallyPaid: false,
+    totalAmount: 100,
+    cost: 100,
+    payments: [],
+    invoiceDate: new Date('2026-10-31T11:00:00Z'),
+    issuedData: { version: 1, autoInvoiceDate: '2026-10-31T11:00:00.000Z' },
+    ...over,
+  })
+
+  it('is untouched when sent again after it was paid', async () => {
+    serviceRecord.findFirst.mockResolvedValue(issued({ manuallyPaid: true }))
 
     expect(await issueInvoice('rec-1', 'org-1', 'sent')).toBe(false)
     expect(serviceRecord.update).not.toHaveBeenCalled()
+  })
+
+  it('keeps its dates when the job has moved on and it is sent again or paid', async () => {
+    for (const [reason, over] of [
+      ['sent', {}],
+      ['paid', { payments: [{ id: 'p-1', amount: 100, createdAt: NOW }] }],
+    ] as const) {
+      serviceRecord.update.mockClear()
+      serviceRecord.findFirst.mockResolvedValue(issued(over))
+
+      expect(await issueInvoice('rec-1', 'org-1', reason)).toBe(true)
+
+      const data = updateData()
+      // The same invoice, issued when it first went out.
+      expect(data).not.toHaveProperty('issuedAt')
+      expect(data).not.toHaveProperty('invoiceDate')
+      expect(data.issuedData.capturedAt).toBe(NOW.toISOString())
+      expect(data.issuedData.final).toBe(reason === 'paid')
+    }
   })
 
   it('keeps its date when an owner unlocks it and sends the corrected copy', async () => {

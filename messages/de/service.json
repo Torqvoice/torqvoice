@@ -50,7 +50,7 @@
     "moreActions": "Weitere Aktionen",
     "designMenu": "Rechnungsdesign",
     "designMenuLoading": "Prüfe, mit welchem Design diese Rechnung gedruckt wird ...",
-    "designMenuExplain": "Am {date} an den Kunden gegangen, daher wird sie weiterhin mit dem damaligen Design gedruckt. Ein anderes zu wählen ändert nur das Aussehen. Was die Rechnung sagt, bleibt wie versendet, und das alte Aussehen wird nicht aufbewahrt.",
+    "designMenuExplain": "Diese Rechnung ist bezahlt oder gesperrt, daher behält sie das Design vom {date}. Ein anderes zu wählen ändert nur das Aussehen. Was die Rechnung sagt, bleibt gleich, und das alte Aussehen wird nicht aufbewahrt.",
     "designSentWith": "Das Design beim Versand",
     "designFollow": "Aktueller Standard",
     "designFollowNamed": "Aktueller Standard ({name})",
