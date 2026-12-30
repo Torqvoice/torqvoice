@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('@/components/infinite-list/use-infinite-rows', () => ({
-  useInfiniteRows: () => ({ rows: [], total: 0, hasMore: false }),
+  useInfiniteRows: () => ({ rows: [], total: 0, hasMore: false, firstPage: {} }),
 }))
 vi.mock('@/hooks/use-remembered-sort', () => ({ useRememberedSort: vi.fn() }))
 vi.mock('@/features/vehicles/Actions/getVehicleRows', () => ({ getVehicleRows: vi.fn() }))

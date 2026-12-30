@@ -3,6 +3,7 @@
 import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
+import { documentCustomerId } from '@/features/invoices/Lib/telegramQr'
 import { db } from '@/lib/db'
 import { sameEmail } from '@/lib/email-address'
 import { withAuth } from '@/lib/with-auth'
@@ -150,7 +151,12 @@ export async function sendQuoteEmail(input: {
       }
       // The certificate of the inspection the quote came from goes with it.
       const certificate = attachPdf
-        ? await linkedCertificateAttachment(organizationId, quoteInspectionId(quote), locale)
+        ? await linkedCertificateAttachment(
+            organizationId,
+            quoteInspectionId(quote),
+            quote.customerId,
+            locale
+          )
         : null
       const quoteNum = quote.quoteNumber || `QT-${quote.id.slice(-8).toUpperCase()}`
 
@@ -334,7 +340,12 @@ export async function sendInvoiceEmail(input: {
       }
       // The certificate of the inspection linked to the job goes with it.
       const certificate = attachPdf
-        ? await linkedCertificateAttachment(organizationId, record.inspectionId, locale)
+        ? await linkedCertificateAttachment(
+            organizationId,
+            record.inspectionId,
+            documentCustomerId(owned),
+            locale
+          )
         : null
       const invoiceNum = invoiceNumberOf(record)
 
@@ -379,7 +390,7 @@ export async function sendInvoiceEmail(input: {
             shareLink: publicLink,
           },
           thread: {
-            customerId: owned.customerId ?? owned.vehicle?.customerId ?? null,
+            customerId: documentCustomerId(owned),
             kind: 'document',
             relatedEntityType: 'service_record',
             relatedEntityId: serviceRecordId,

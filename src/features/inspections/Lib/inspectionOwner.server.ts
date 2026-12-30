@@ -137,3 +137,80 @@ export async function inspectionsOfCustomer(
     OR: [{ id: { in: theirs } }, { id: { notIn: others }, vehicle: { customerId } }],
   }
 }
+
+/**
+ * Whether an inspection stayed with another customer than the one a document
+ * is for. A job that followed its vehicle to the new owner, or was raised
+ * later from the old inspection, still links to it: the new owner's copy then
+ * goes without its certificate and its results.
+ */
+export async function isAnotherOwnersInspection(
+  organizationId: string,
+  inspection: { id: string; vehicleId: string },
+  customerId: string | null
+): Promise<boolean> {
+  const keptBy = await keptInspectionOwner(organizationId, inspection.id, inspection.vehicleId)
+  return keptBy !== null && keptBy !== customerId
+}
+
+/** Every inspection of these settings rows that stayed with an earlier owner, by its id. */
+function keptBy(rows: { value: string }[]): Map<string, string> {
+  return new Map(rows.flatMap((row) => Object.entries(parseKept(row.value))))
+}
+
+/**
+ * The same as `inspectionCustomer`, for a list: whom to name on each
+ * inspection, asked with the owner its vehicle has now.
+ */
+export async function inspectionCustomers(
+  organizationId: string,
+  inspections: { id: string; vehicleId: string }[]
+): Promise<
+  <C>(inspectionId: string, current: C | null) => C | { id: string; name: string } | null
+> {
+  const kept = inspections.length
+    ? keptBy(
+        await db.appSetting.findMany({
+          where: {
+            organizationId,
+            key: { in: [...new Set(inspections.map((i) => keyOf(i.vehicleId)))] },
+          },
+          select: { value: true },
+        })
+      )
+    : new Map<string, string>()
+  const owners = kept.size
+    ? await db.customer.findMany({
+        where: { organizationId, id: { in: [...new Set(kept.values())] } },
+        select: { id: true, name: true },
+      })
+    : []
+  const byId = new Map(owners.map((owner) => [owner.id, owner]))
+  return (inspectionId, current) => {
+    const owner = kept.get(inspectionId)
+    return owner ? (byId.get(owner) ?? null) : current
+  }
+}
+
+/** The inspections a customer search finds: by whom each was done for, not a later owner. */
+export async function inspectionCustomerSearch(
+  organizationId: string,
+  customer: Prisma.CustomerWhereInput
+): Promise<Prisma.InspectionWhereInput[]> {
+  const kept = keptBy(
+    await db.appSetting.findMany({
+      where: { organizationId, key: { startsWith: KEPT_PREFIX } },
+      select: { value: true },
+    })
+  )
+  if (kept.size === 0) return [{ vehicle: { customer } }]
+  const found = await db.customer.findMany({
+    where: { organizationId, id: { in: [...new Set(kept.values())] }, AND: [customer] },
+    select: { id: true },
+  })
+  const theirs = new Set(found.map((c) => c.id))
+  return [
+    { id: { in: [...kept].filter(([, owner]) => theirs.has(owner)).map(([id]) => id) } },
+    { id: { notIn: [...kept.keys()] }, vehicle: { customer } },
+  ]
+}

@@ -54,6 +54,8 @@ vi.mock('@/lib/db', () => {
       findFirst: vi.fn(async () => job),
       update: vi.fn(async () => ({ ...job, vehicle: { customer: null } })),
     },
+    // No vehicle here has had another owner.
+    appSetting: { findMany: vi.fn(async () => []) },
     $queryRaw: vi.fn(async () => [{ technicianId: 'andy' }]),
     $transaction: vi.fn(async (run: (tx: unknown) => unknown) => run(db)),
   }

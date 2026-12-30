@@ -18,7 +18,7 @@ import {
   ON_BOARD,
   SERVICE_JOB_SELECT,
   VEHICLE_SELECT,
-  inspectionToJob,
+  inspectionsToJobs,
   serviceRecordToJob,
 } from './mappers'
 import type { WorkBoardJob, WorkBoardSettings } from './types'
@@ -75,7 +75,7 @@ export async function getBoardJobs(weekStart: string) {
 
       const jobs: WorkBoardJob[] = [
         ...serviceRecords.map(serviceRecordToJob),
-        ...inspections.map(inspectionToJob),
+        ...(await inspectionsToJobs(organizationId, inspections)),
       ]
       jobs.sort((a, b) => a.sortOrder - b.sortOrder)
 
@@ -186,7 +186,7 @@ export async function assignTechnician(input: unknown) {
           data: { technicianId: data.technicianId, ...timeData },
           select: INSPECTION_JOB_SELECT,
         })
-        job = inspectionToJob(insp)
+        job = (await inspectionsToJobs(organizationId, [insp]))[0]
       }
 
       notificationBus.emit('workboard', {
@@ -272,7 +272,7 @@ export async function moveJob(input: unknown) {
           },
           select: INSPECTION_JOB_SELECT,
         })
-        job = inspectionToJob(insp)
+        job = (await inspectionsToJobs(organizationId, [insp]))[0]
       }
 
       notificationBus.emit('workboard', {

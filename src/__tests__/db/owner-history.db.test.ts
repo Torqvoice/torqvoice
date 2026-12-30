@@ -372,6 +372,125 @@ describe('a vehicle sold to another customer', () => {
     expect(await nameOn(after.id)).toBe('Inspection buyer')
   })
 
+  it('gives the buyer’s invoice no certificate or results of the seller’s inspection', async () => {
+    const seller = await customer('Certificate seller')
+    const buyer = await customer('Certificate buyer')
+    const { id } = await car(seller.id)
+    const seen = await inspection(id)
+    await db.inspectionItem.create({
+      data: { inspectionId: seen.id, name: 'Brakes', section: 'Front', condition: 'fail' },
+    })
+    const billed = await job(id, 'seller job', { inspectionId: seen.id })
+    // Still open at the sale, so it follows the car, with its link to the inspection.
+    const open = await job(id, 'buyer job', { inspectionId: seen.id, status: 'pending' })
+    await giveTo(id, buyer.id)
+    await db.serviceRecord.update({ where: { id: open.id }, data: { status: 'completed' } })
+
+    const certificateFor = async (customerId: string, jobId: string) => {
+      who.customerId = customerId
+      const sheet = await portal.getPortalInvoiceSheet(jobId)
+      expect(sheet.error).toBeUndefined()
+      return Boolean(sheet.data?.hasCertificate)
+    }
+    expect(await certificateFor(seller.id, billed.id)).toBe(true)
+    expect(await certificateFor(buyer.id, open.id)).toBe(false)
+
+    const { assembleInvoicePrint } = await import('@/features/invoices/Lib/assembleInvoicePrint')
+    const resultsOn = async (jobId: string) =>
+      (await assembleInvoicePrint(jobId, { content: 'all' }))?.inspectionResults ?? null
+    expect((await resultsOn(billed.id))?.items).toHaveLength(1)
+    expect(await resultsOn(open.id)).toBeNull()
+  })
+
+  it('names the seller on their inspections wherever the workshop reads them', async () => {
+    const seller = await customer('Named Seller')
+    const buyer = await customer('Named Buyer')
+    const { id } = await car(seller.id)
+    const bay = await db.workBay.create({
+      data: { name: 'Bay 1', organizationId: home.organizationId },
+    })
+    const slot = {
+      workBayId: bay.id,
+      startDateTime: new Date('2030-01-07T09:00:00Z'),
+      endDateTime: new Date('2030-01-07T10:00:00Z'),
+    }
+    const before = await inspection(id, { ...slot, publicToken: randomUUID() })
+    const item = await db.inspectionItem.create({
+      data: { inspectionId: before.id, name: 'Brakes', section: 'Front', condition: 'fail' },
+    })
+    await db.inspectionQuoteRequest.create({
+      data: {
+        inspectionId: before.id,
+        organizationId: home.organizationId,
+        status: 'pending',
+        selectedItemIds: [item.id],
+      } as never,
+    })
+    await db.statusReport.create({
+      data: {
+        organizationId: home.organizationId,
+        inspectionId: before.id,
+        title: 'Named report',
+        publicToken: randomUUID(),
+        status: 'sent',
+        sentAt: new Date(),
+      } as never,
+    })
+    await giveTo(id, buyer.id)
+    const after = await inspection(id, slot)
+
+    const { listShareLinks } = await import('@/features/share-links/Lib/listShareLinks.server')
+    const links = await listShareLinks(home.organizationId, {
+      status: 'all',
+      kind: 'all',
+      search: 'Named',
+      page: 1,
+      pageSize: 50,
+    } as never)
+    expect(links.rows.map((row) => [row.kind, row.customer]).sort()).toEqual([
+      ['inspection', 'Named Seller'],
+      ['statusReport', 'Named Seller'],
+    ])
+
+    const { getInspectionRows } = await import('@/features/inspections/Actions/getInspectionRows')
+    const found = async (search: string) =>
+      (await getInspectionRows({ search })).data?.rows.map((row) => row.id)
+    expect(await found('Named Seller')).toEqual([before.id])
+    expect(await found('Named Buyer')).toEqual([after.id])
+
+    const { getBoardJobs } = await import('@/features/workboard/Actions/boardActions/assignments')
+    const board = (await getBoardJobs('2030-01-07')).data ?? []
+    const onBoard = (jobId: string) => board.find((j) => j.id === jobId)?.customerName
+    expect(onBoard(before.id)).toBe('Named Seller')
+    expect(onBoard(after.id)).toBe('Named Buyer')
+
+    // The quote the seller asked for from their link is the seller's.
+    const { getQuoteRequests } = await import('@/features/inspections/Actions/quoteRequestActions')
+    const request = (await getQuoteRequests()).data?.find((r) => r.inspectionId === before.id)
+    expect(request?.inspection.vehicle.customer?.name).toBe('Named Seller')
+    const { createQuoteFromInspection } = await import(
+      '@/features/inspections/Actions/inspectionActions'
+    )
+    const raised = await createQuoteFromInspection(before.id)
+    expect(raised.error).toBeUndefined()
+    const quote = await db.quote.findUnique({ where: { id: raised.data?.id } })
+    expect(quote?.customerId).toBe(seller.id)
+  })
+
+  it('does not count what the seller owes as the new owner’s', async () => {
+    const seller = await customer('Owing seller')
+    const buyer = await customer('Owing buyer')
+    const { id } = await car(seller.id)
+    const theirs = await job(id, 'seller owes', { totalAmount: 300 })
+    await giveTo(id, buyer.id)
+    const own = await job(id, 'buyer owes', { totalAmount: 50 })
+    const { getVehicleGlance } = await import('@/features/vehicles/Actions/getVehicleGlance')
+    const glance = (await getVehicleGlance(id)).data
+    expect(glance).toMatchObject({ unpaid: 50, unpaidJobIds: [own.id] })
+    // The seller's job is still marked in the vehicle's list.
+    expect(Object.keys(glance?.owed ?? {}).sort()).toEqual([theirs.id, own.id].sort())
+  })
+
   it('does not show the buyer tyres the workshop stores for the seller', async () => {
     const seller = await customer('Tyre seller')
     const buyer = await customer('Tyre buyer')

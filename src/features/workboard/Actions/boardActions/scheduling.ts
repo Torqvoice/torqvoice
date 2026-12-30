@@ -13,7 +13,7 @@ import {
 import {
   INSPECTION_JOB_SELECT,
   SERVICE_JOB_SELECT,
-  inspectionToJob,
+  inspectionsToJobs,
   serviceRecordToJob,
 } from './mappers'
 import type { WorkBoardJob } from './types'
@@ -231,7 +231,7 @@ export async function scheduleJob(input: unknown) {
           data: { ...lane, ...times },
           select: INSPECTION_JOB_SELECT,
         })
-        job = inspectionToJob(insp)
+        job = (await inspectionsToJobs(organizationId, [insp]))[0]
       }
 
       notificationBus.emit('workboard', {

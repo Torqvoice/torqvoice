@@ -49,24 +49,28 @@ describe('a service record on the board', () => {
 
 describe('an inspection on the board', () => {
   it('has no promise at all: it is booked, never promised', () => {
-    const job = inspectionToJob({
-      id: 'insp-1',
-      status: 'pending',
-      startDateTime: null,
-      endDateTime: null,
-      technicianId: null,
-      workBayId: null,
-      sortOrder: 0,
-      vehicle: {
-        id: 'v-1',
-        make: 'Volvo',
-        model: 'V70',
-        year: 2015,
-        licensePlate: 'AB12345',
-        customer: null,
+    const job = inspectionToJob(
+      {
+        id: 'insp-1',
+        vehicleId: 'v-1',
+        status: 'pending',
+        startDateTime: null,
+        endDateTime: null,
+        technicianId: null,
+        workBayId: null,
+        sortOrder: 0,
+        vehicle: {
+          id: 'v-1',
+          make: 'Volvo',
+          model: 'V70',
+          year: 2015,
+          licensePlate: 'AB12345',
+          customer: null,
+        },
+        template: { name: 'Annual check' },
       },
-      template: { name: 'Annual check' },
-    })
+      null
+    )
 
     expect(job.promisedAt).toBeNull()
   })

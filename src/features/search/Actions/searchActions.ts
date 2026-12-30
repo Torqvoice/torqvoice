@@ -444,7 +444,10 @@ export async function globalSearch(query: string) {
                       { title: { contains: word, mode } },
                       { description: { contains: word, mode } },
                       { customer: { name: { contains: word, mode } } },
-                      { vehicle: { customer: { name: { contains: word, mode } } } },
+                      {
+                        customerId: null,
+                        vehicle: { customer: { name: { contains: word, mode } } },
+                      },
                       { vehicle: { make: { contains: word, mode } } },
                       { vehicle: { model: { contains: word, mode } } },
                       { vehicle: { licensePlate: { contains: word, mode } } },

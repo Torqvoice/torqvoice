@@ -632,7 +632,13 @@ export async function createQuoteFromInspection(id: string) {
         where: { id, organizationId },
         include: {
           vehicle: {
-            select: { id: true, make: true, model: true, year: true, customerId: true },
+            select: {
+              id: true,
+              make: true,
+              model: true,
+              year: true,
+              customer: { select: { id: true } },
+            },
           },
           template: { select: { name: true } },
           items: { orderBy: { sortOrder: 'asc' } },
@@ -648,6 +654,10 @@ export async function createQuoteFromInspection(id: string) {
 
       const t = await documentTranslator(organizationId)
       const vehicle = inspection.vehicle
+      // Whose inspection it is, and who asked for the quote from its link.
+      const customer = await inspectionCustomer(organizationId, inspection, vehicle.customer, {
+        id: true,
+      })
       const request = inspection.quoteRequests?.[0] ?? null
       const requested = request
         ? inspection.items.filter((item) => request.selectedItemIds.includes(item.id))
@@ -662,7 +672,7 @@ export async function createQuoteFromInspection(id: string) {
             vehicle: `${vehicleName(vehicle)}`,
           }),
           vehicleId: vehicle.id,
-          customerId: vehicle.customerId ?? undefined,
+          customerId: customer?.id,
           inspectionId: inspection.id,
           status: 'draft',
           notes: request

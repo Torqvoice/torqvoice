@@ -273,7 +273,7 @@ export async function getPortalInvoiceSheet(invoiceId: string) {
           documentCustomerId(assembly.record)
         ),
         visitConditionMapIn(organizationId, assembly.conditionMap, locale),
-        linkedCertificateInspectionId(organizationId, assembly.record.inspectionId),
+        linkedCertificateInspectionId(organizationId, assembly.record.inspectionId, customerId),
         record.publicToken ? openInvoiceLinkIds(organizationId, [record.id]) : new Set<string>(),
       ])
     const torqvoiceLogoDataUri = features.brandingRemoved

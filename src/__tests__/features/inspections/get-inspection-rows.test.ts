@@ -25,6 +25,8 @@ vi.mock('@/lib/db', async () => {
         ]),
       },
       $queryRaw: queryRaw,
+      // No vehicle here has had another owner.
+      appSetting: { findMany: async () => [] },
     },
   }
 })

@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = {
   serviceRecord: { findUnique: vi.fn() },
-  appSetting: { findMany: vi.fn() },
+  appSetting: { findMany: vi.fn(), findUnique: vi.fn() },
   organization: { findUnique: vi.fn() },
   vehicleFinding: { findMany: vi.fn() },
   documentDesign: { findFirst: vi.fn() },

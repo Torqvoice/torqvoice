@@ -221,14 +221,15 @@ export async function buildCustomerCertificatePdf({
 
 /**
  * The certificate of the inspection a job or a quote is linked to, for the
- * customer, or null when there is none to give.
+ * customer it is for, or null when there is none to give.
  */
 export async function linkedCertificatePdf(
   organizationId: string,
   inspectionId: string | null | undefined,
+  customerId: string | null,
   locale: string
 ): Promise<{ body: ArrayBuffer; fileName: string } | null> {
-  const id = await linkedCertificateInspectionId(organizationId, inspectionId)
+  const id = await linkedCertificateInspectionId(organizationId, inspectionId, customerId)
   if (!id) return null
   return buildCustomerCertificatePdf({ inspectionId: id, organizationId, locale })
 }
@@ -240,9 +241,10 @@ export async function linkedCertificatePdf(
 export async function linkedCertificateAttachment(
   organizationId: string,
   inspectionId: string | null | undefined,
+  customerId: string | null,
   locale: string
 ): Promise<{ filename: string; content: Buffer } | null> {
-  const certificate = await linkedCertificatePdf(organizationId, inspectionId, locale)
+  const certificate = await linkedCertificatePdf(organizationId, inspectionId, customerId, locale)
   if (!certificate) return null
   return { filename: certificate.fileName, content: Buffer.from(certificate.body) }
 }

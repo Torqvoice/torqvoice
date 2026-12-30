@@ -2,7 +2,10 @@
 
 import { db } from '@/lib/db'
 import { findSharedDocument } from '@/lib/share-link.server'
-import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
+import {
+  inspectionCustomer,
+  inspectionCustomers,
+} from '@/features/inspections/Lib/inspectionOwner.server'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { notify } from '@/lib/notify'
@@ -153,7 +156,18 @@ export async function getQuoteRequests() {
         orderBy: { createdAt: 'desc' },
         take: 20,
       })
-      return requests
+      const customerOf = await inspectionCustomers(
+        organizationId,
+        requests.map((request) => request.inspection)
+      )
+      return requests.map((request) => {
+        const { inspection } = request
+        const customer = customerOf(inspection.id, inspection.vehicle.customer)
+        return {
+          ...request,
+          inspection: { ...inspection, vehicle: { ...inspection.vehicle, customer } },
+        }
+      })
     },
     {
       requiredPermissions: [
