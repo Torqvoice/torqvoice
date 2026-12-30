@@ -61,6 +61,7 @@ import {
   costFromNetAndTax,
   priceFromCostAndMultiplier,
 } from '@/features/inventory/Lib/partPricing'
+import { PartPictureDialog } from '@/features/inventory/Components/PartPictureDialog'
 import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
 import { usePurchaseTaxRate } from '@/components/purchase-tax-context'
 import { UnitCombobox } from '@/features/inventory/Components/UnitCombobox'
@@ -88,7 +89,6 @@ interface InventoryPartFormProps {
   categories?: string[]
   /** Tags the workshop's parts already carry, suggested in the tag field. */
   tagSuggestions?: string[]
-  onViewImages?: (urls: string[], startIndex: number) => void
   part?: {
     id: string
     partNumber: string | null
@@ -155,7 +155,6 @@ export function InventoryPartForm({
   initialBarcode,
   categories = [],
   tagSuggestions = [],
-  onViewImages,
 }: InventoryPartFormProps) {
   const router = useRouter()
   const modal = useGlassModal()
@@ -206,6 +205,7 @@ export function InventoryPartForm({
     if (part?.imageUrl) return [{ url: part.imageUrl, sortOrder: 0 }]
     return []
   })
+  const [pictureIndex, setPictureIndex] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -655,13 +655,7 @@ export function InventoryPartForm({
                       <div
                         key={g.url}
                         className="relative aspect-square overflow-hidden rounded-lg border bg-muted cursor-pointer"
-                        {...interactiveRow(() => {
-                          onOpenChange(false)
-                          onViewImages?.(
-                            gallery.map((img) => img.url),
-                            i
-                          )
-                        })}
+                        {...interactiveRow(() => setPictureIndex(i))}
                       >
                         <img
                           src={g.url}
@@ -770,6 +764,11 @@ export function InventoryPartForm({
                     {t('form.upload')}
                   </Button>
                 </div>
+                <PartPictureDialog
+                  urls={gallery.map((img) => img.url)}
+                  index={pictureIndex}
+                  onIndexChange={setPictureIndex}
+                />
                 <CameraPhotoDialog
                   open={cameraOpen}
                   onOpenChange={setCameraOpen}

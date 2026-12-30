@@ -1019,10 +1019,6 @@ export function InventoryClient({
         initialBarcode={!editPart ? newPartBarcode : undefined}
         categories={categories}
         tagSuggestions={tags}
-        onViewImages={(urls, startIndex) => {
-          setGalleryImages(urls)
-          setGalleryIndex(startIndex)
-        }}
       />
 
       {/* The form above takes the saved markup, never what is being typed
