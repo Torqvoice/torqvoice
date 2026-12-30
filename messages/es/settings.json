@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nuevo"
   },
+  "notSaved": {
+    "title": "Los cambios no se han guardado",
+    "signedOut": "Se ha cerrado su sesión. Inicie sesión de nuevo y vuelva a guardar.",
+    "connection": "El servidor no respondió. Compruebe la conexión a internet e inténtelo de nuevo."
+  },
   "readOnly": {
     "banner": "Tiene acceso de solo lectura a la configuración. Contacte a un administrador para realizar cambios."
   },

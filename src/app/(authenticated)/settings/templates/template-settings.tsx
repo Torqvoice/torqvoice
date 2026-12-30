@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AppCard } from '@/components/app-card'
 import { toast } from 'sonner'
-import { setSetting } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { presetsFor } from '@/features/settings/Schema/layoutPresets'
 import {
@@ -25,6 +24,7 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 import { cn } from '@/lib/utils'
 import { TemplateListClient } from '@/features/inspections/Components/TemplateListClient'
 import { MarkTypeSettings } from '@/features/condition-map/Components/MarkTypeSettings'
@@ -596,6 +596,7 @@ export function TemplateSettings({
       ? [{ id: 'messages' as const, tab: 'sms' as const, icon: MessageSquare }]
       : []),
   ]
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [smsValues, setSmsValues] = useState<Record<string, string>>(initialSmsTemplates)
 
@@ -604,17 +605,9 @@ export function TemplateSettings({
   // page was opened with, undoing the design just chosen.
   const handleSaveSms = async () => {
     setSaving(true)
-    try {
-      await Promise.all(
-        Object.entries(smsValues).map(([key, value]) =>
-          setSetting(key as Parameters<typeof setSetting>[0], value)
-        )
-      )
-      toast.success(t('templates.smsTemplateSaved'))
-    } catch {
-      toast.error(t('templates.failedSave'))
-    }
+    const saved = await saveSettings(smsValues)
     setSaving(false)
+    if (saved) toast.success(t('templates.smsTemplateSaved'))
   }
 
   return (

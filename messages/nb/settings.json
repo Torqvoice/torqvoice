@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Ny"
   },
+  "notSaved": {
+    "title": "Endringene ble ikke lagret",
+    "signedOut": "Du er logget ut. Logg inn igjen og lagre på nytt.",
+    "connection": "Serveren svarte ikke. Sjekk internettforbindelsen og prøv igjen."
+  },
   "readOnly": {
     "banner": "Du har kun lesetilgang til innstillingene. Kontakt en administrator for å gjøre endringer."
   },

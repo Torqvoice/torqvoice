@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nouveau"
   },
+  "notSaved": {
+    "title": "Vos modifications n'ont pas été enregistrées",
+    "signedOut": "Vous avez été déconnecté. Reconnectez-vous et enregistrez à nouveau.",
+    "connection": "Le serveur n'a pas répondu. Vérifiez la connexion internet et réessayez."
+  },
   "readOnly": {
     "banner": "Vous avez un accès en lecture seule aux paramètres. Contactez un administrateur pour effectuer des modifications."
   },

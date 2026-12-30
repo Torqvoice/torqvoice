@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
-import { setSetting, setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { normalizeCountryCode } from '@/lib/portal-phone'
 import { Input } from '@/components/ui/input'
@@ -43,6 +42,7 @@ import {
 import { setLocale } from '@/i18n/actions'
 import { locales, localeNames, localeSearchWords } from '@/i18n/config'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 
 const DATE_FORMAT_OPTIONS = [
   { value: 'MMM d, yyyy', label: 'MMM D, YYYY', example: 'Feb 15, 2026' },
@@ -118,6 +118,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
   const workshopLocale = (locales as readonly string[]).includes(savedWorkshopLocale)
     ? savedWorkshopLocale
     : currentLocale
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [currencyOpen, setCurrencyOpen] = useState(false)
   const [timezoneOpen, setTimezoneOpen] = useState(false)
@@ -181,7 +182,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
     }
 
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.CURRENCY_CODE]: currencyCode,
       [SETTING_KEYS.CURRENCY_FORMAT]: currencyFormat,
       [SETTING_KEYS.DATE_FORMAT]: dateFormat,
@@ -192,15 +193,17 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
       [SETTING_KEYS.WORKBOARD_WEEK_START_DAY]: weekStartDay,
       [SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE]: normalizedCountryCode ?? '',
     })
+    setSaving(false)
+    if (!saved) return
     // Reflect the normalized form back in the input.
     if (normalizedCountryCode) setDefaultCountryCode(normalizedCountryCode)
-    setSaving(false)
     router.refresh()
     toast.success(t('localization.saved'))
   }
 
   const handleLanguageChange = async (value: string) => {
-    await Promise.all([setLocale(value), setSetting(SETTING_KEYS.WORKSHOP_LOCALE, value)])
+    if (!(await saveSettings({ [SETTING_KEYS.WORKSHOP_LOCALE]: value }))) return
+    await setLocale(value)
     router.refresh()
   }
 
@@ -209,17 +212,25 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
     // Writes the language this page shows, so force mode always has a target
     // on installs where workshop.locale was never written, without replacing a
     // saved workshop language with whatever the admin happens to be browsing in.
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.FORCE_CUSTOMER_LOCALE]: String(value),
       [SETTING_KEYS.WORKSHOP_LOCALE]: workshopLocale,
     })
+    if (!saved) {
+      setForceCustomerLocale(!value)
+      return
+    }
     router.refresh()
   }
 
   const handleDocumentSecondLocaleChange = async (value: string) => {
     const next = value === NO_SECOND_LOCALE ? '' : value
+    const previous = documentSecondLocale
     setDocumentSecondLocale(next)
-    await setSetting(SETTING_KEYS.DOCUMENT_SECOND_LOCALE, next)
+    if (!(await saveSettings({ [SETTING_KEYS.DOCUMENT_SECOND_LOCALE]: next }))) {
+      setDocumentSecondLocale(previous)
+      return
+    }
     router.refresh()
   }
 

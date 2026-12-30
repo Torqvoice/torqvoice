@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nauja"
   },
+  "notSaved": {
+    "title": "Jūsų pakeitimai neišsaugoti",
+    "signedOut": "Jūs atjungti. Prisijunkite iš naujo ir išsaugokite dar kartą.",
+    "connection": "Serveris neatsakė. Patikrinkite interneto ryšį ir bandykite dar kartą."
+  },
   "readOnly": {
     "banner": "Turite tik peržiūros prieigą prie nustatymų. Susisiekite su administratoriumi, kad atliktumėte pakeitimus."
   },

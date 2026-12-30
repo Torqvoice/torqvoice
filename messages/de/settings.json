@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Neu"
   },
+  "notSaved": {
+    "title": "Ihre Änderungen wurden nicht gespeichert",
+    "signedOut": "Sie wurden abgemeldet. Melden Sie sich wieder an und speichern Sie noch einmal.",
+    "connection": "Der Server hat nicht geantwortet. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+  },
   "readOnly": {
     "banner": "Sie haben nur Lesezugriff auf die Einstellungen. Kontaktieren Sie einen Administrator, um Anderungen vorzunehmen."
   },

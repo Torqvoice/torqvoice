@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nieuw"
   },
+  "notSaved": {
+    "title": "Uw wijzigingen zijn niet opgeslagen",
+    "signedOut": "U bent uitgelogd. Log opnieuw in en sla nog een keer op.",
+    "connection": "De server gaf geen antwoord. Controleer de internetverbinding en probeer het opnieuw."
+  },
   "readOnly": {
     "banner": "U heeft alleen-lezen toegang tot de instellingen. Neem contact op met een beheerder om wijzigingen aan te brengen."
   },

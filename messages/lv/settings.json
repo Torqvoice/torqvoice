@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Jauns"
   },
+  "notSaved": {
+    "title": "Jūsu izmaiņas netika saglabātas",
+    "signedOut": "Jūs esat izrakstīts. Pierakstieties vēlreiz un saglabājiet no jauna.",
+    "connection": "Serveris neatbildēja. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz."
+  },
   "readOnly": {
     "banner": "Jums ir tikai skatīšanās piekļuve iestatījumiem. Lai veiktu izmaiņas, sazinieties ar administratoru."
   },

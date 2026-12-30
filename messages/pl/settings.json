@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nowość"
   },
+  "notSaved": {
+    "title": "Zmiany nie zostały zapisane",
+    "signedOut": "Nastąpiło wylogowanie. Zaloguj się ponownie i zapisz jeszcze raz.",
+    "connection": "Serwer nie odpowiedział. Sprawdź połączenie z internetem i spróbuj ponownie."
+  },
   "readOnly": {
     "banner": "Masz dostęp tylko do odczytu ustawień. Skontaktuj się z administratorem, aby wprowadzić zmiany."
   },

@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "New"
   },
+  "notSaved": {
+    "title": "Your changes were not saved",
+    "signedOut": "You have been signed out. Sign in again and save once more.",
+    "connection": "The server did not answer. Check the internet connection and try again."
+  },
   "readOnly": {
     "banner": "You have view-only access to settings. Contact an admin to make changes."
   },
