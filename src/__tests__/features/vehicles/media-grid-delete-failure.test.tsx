@@ -2,9 +2,10 @@
  * Deleting a file tile on a work order or an inspection. When the delete
  * never reaches the server the tile says it failed and can be pressed again.
  * It used to stay busy, with its Delete button dead, until the page was
- * reloaded.
+ * reloaded. It asks first: one tap on the bin, beside the eye, used to take a
+ * photo of the car as it came in for good.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const toastError = vi.fn()
@@ -31,6 +32,7 @@ vi.mock('@/features/whatsapp/Components/SendPhotoToWhatsapp', () => ({
   SendPhotoToWhatsapp: () => null,
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import {
   MediaGrid,
   type MediaStore,
@@ -56,11 +58,20 @@ const store: MediaStore = {
 }
 
 const renderGrid = () =>
-  render(<MediaGrid kind="document" serviceRecordId="job1" store={store} files={[FILE]} />)
+  render(
+    <ConfirmProvider>
+      <MediaGrid kind="document" serviceRecordId="job1" store={store} files={[FILE]} />
+    </ConfirmProvider>
+  )
 
 const pressDelete = () =>
   act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  })
+
+const answer = (name: string) =>
+  act(async () => {
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name }))
   })
 
 describe('deleting a file tile', () => {
@@ -69,11 +80,25 @@ describe('deleting a file tile', () => {
     toastError.mockClear()
   })
 
+  it('names the file and deletes nothing when the answer is no', async () => {
+    renderGrid()
+
+    await pressDelete()
+    expect(screen.getByRole('alertdialog', { name: 'Delete Attachment' })).toHaveTextContent(
+      'alignment-report.pdf'
+    )
+    await answer('Cancel')
+
+    expect(remove).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+  })
+
   it('removes the tile once the server has deleted the file', async () => {
     remove.mockResolvedValue({ success: true })
     renderGrid()
 
     await pressDelete()
+    await answer('Delete')
 
     expect(remove).toHaveBeenCalledWith('f1')
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
@@ -85,6 +110,7 @@ describe('deleting a file tile', () => {
     renderGrid()
 
     await pressDelete()
+    await answer('Delete')
 
     expect(toastError).toHaveBeenCalledWith('Failed to delete')
     expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
