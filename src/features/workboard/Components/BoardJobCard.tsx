@@ -9,8 +9,10 @@ import type { WorkBoardJob } from '../Actions/boardActions'
 import { getJobDateRange, getDurationMinutes } from '../utils/datetime'
 import { formatDuration } from './DurationSlider'
 import { PromiseOverdueMark } from './PromiseOverdueMark'
+import { useFormatDate } from '@/lib/use-format-date'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
+import type { UnassignedInspection, UnassignedServiceRecord } from '../store/workboardStore'
 
 /** How many people are on a job besides its technician, on the card itself. */
 export function TeamCount({ count }: { count: number }) {
@@ -97,37 +99,34 @@ export function BoardJobCard({ job, onClick }: { job: WorkBoardJob; onClick?: ()
   )
 }
 
-type UnassignedJob =
-  | {
-      id: string
-      title: string
-      status: string
-      vehicle: {
-        id: string
-        make: string
-        model: string
-        year: number
-        licensePlate: string | null
-      } | null
-    }
-  | {
-      id: string
-      status: string
-      vehicle: {
-        id: string
-        make: string
-        model: string
-        year: number
-        licensePlate: string | null
-      }
-      template: { name: string }
-    }
+/**
+ * The day and time a waiting job is already booked for, on the workshop's
+ * clock, so nobody plans it as if the customer had no appointment.
+ */
+function BookedFor({ start, end }: { start?: Date | string | null; end?: Date | string | null }) {
+  const { formatDate, formatDateTime, formatTime } = useFormatDate()
+  if (!start) return null
+  const until = !end
+    ? null
+    : formatDate(start) === formatDate(end)
+      ? formatTime(end)
+      : formatDateTime(end)
+  return (
+    <p className="mt-0.5 flex items-center gap-1 text-[10px]" data-testid="unassigned-booked">
+      <Clock className="h-2.5 w-2.5 shrink-0" />
+      <span className="truncate">
+        {formatDateTime(start)}
+        {until && ` – ${until}`}
+      </span>
+    </p>
+  )
+}
 
 export function UnassignedJobCard({
   job,
   type,
 }: {
-  job: UnassignedJob
+  job: UnassignedServiceRecord | UnassignedInspection
   type: 'serviceRecord' | 'inspection'
 }) {
   const dragId = type === 'serviceRecord' ? `unassigned-sr-${job.id}` : `unassigned-insp-${job.id}`
@@ -168,7 +167,7 @@ export function UnassignedJobLink({
   job,
   type,
 }: {
-  job: UnassignedJob
+  job: UnassignedServiceRecord | UnassignedInspection
   type: 'serviceRecord' | 'inspection'
 }) {
   const href =
@@ -192,7 +191,7 @@ function UnassignedJobBody({
   job,
   type,
 }: {
-  job: UnassignedJob
+  job: UnassignedServiceRecord | UnassignedInspection
   type: 'serviceRecord' | 'inspection'
 }) {
   const isServiceRecord = type === 'serviceRecord'
@@ -216,6 +215,7 @@ function UnassignedJobBody({
           {job.vehicle.licensePlate ? ` · ${job.vehicle.licensePlate}` : ''}
         </p>
       )}
+      <BookedFor start={job.startDateTime} end={job.endDateTime} />
     </div>
   )
 }

@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Camera, Check, ImagePlus, Loader2, TriangleAlert } from 'lucide-react'
+import { Camera, Check, ImagePlus, Loader2, RotateCcw, TriangleAlert } from 'lucide-react'
+import { compressImage } from '@/lib/compress-image'
 import { cn } from '@/lib/utils'
 import { PlateChip } from '@/components/plate-chip'
 
@@ -17,7 +18,7 @@ function initials(name: string): string {
   )
 }
 
-type State = { preview: string; status: 'uploading' | 'saved' | 'failed' } | null
+type State = { file: File; preview: string; status: 'uploading' | 'saved' | 'failed' } | null
 
 /**
  * The phone side of a vehicle's "Add from phone" code: take or choose one
@@ -44,13 +45,19 @@ export function VehicleHandoffClient({
   const library = useRef<HTMLInputElement>(null)
   const url = `/api/public/vehicle-handoff/${encodeURIComponent(token)}`
 
-  const send = async (files: FileList | null) => {
-    const file = files?.[0]
+  const send = async (file: File | undefined) => {
     if (!file) return
     setError(null)
-    setState({ preview: URL.createObjectURL(file), status: 'uploading' })
+    setState((s) => ({
+      file,
+      preview: s?.file === file ? s.preview : URL.createObjectURL(file),
+      status: 'uploading',
+    }))
     const body = new FormData()
-    body.append('file', file)
+    // Made smaller here, as the work order's page does: straight off the camera
+    // it can be more than the server takes, and slow on a weak signal. The
+    // server keeps 1600 pixels of it, so nothing is lost.
+    body.append('file', await compressImage(file, 1600, 0.8))
     const res = await fetch(url, { method: 'POST', body }).catch(() => null)
     const reply = (await res?.json().catch(() => null)) as { code?: string } | null
     if (res?.status === 410) setExpired(true)
@@ -123,7 +130,7 @@ export function VehicleHandoffClient({
                   <img src={state.preview} alt="" className="size-full object-cover" />
                   <span
                     className={cn(
-                      'absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm',
+                      'absolute bottom-2 end-2 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium shadow-sm',
                       state.status === 'saved' && 'bg-emerald-600 text-white',
                       state.status === 'uploading' && 'bg-background/90 text-foreground',
                       state.status === 'failed' && 'bg-destructive text-white'
@@ -171,14 +178,14 @@ export function VehicleHandoffClient({
                   accept="image/*"
                   capture="environment"
                   hidden
-                  onChange={(e) => void send(e.target.files)}
+                  onChange={(e) => void send(e.target.files?.[0])}
                 />
                 <input
                   ref={library}
                   type="file"
                   accept="image/*"
                   hidden
-                  onChange={(e) => void send(e.target.files)}
+                  onChange={(e) => void send(e.target.files?.[0])}
                 />
               </div>
 
@@ -186,6 +193,18 @@ export function VehicleHandoffClient({
                 <p role="alert" className="mt-3 text-center text-sm text-destructive">
                   {error}
                 </p>
+              )}
+              {/* The photo is still here: a lost signal is no reason to walk
+                  back to the car and take it again. */}
+              {state?.status === 'failed' && (
+                <button
+                  type="button"
+                  onClick={() => void send(state.file)}
+                  className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center gap-2 text-sm font-medium text-primary"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden />
+                  {t('retry')}
+                </button>
               )}
               {state?.status === 'saved' && (
                 <p className="mt-4 text-center text-sm text-muted-foreground">

@@ -194,6 +194,7 @@ export default async function PortalVehicleDetailPage({
 
             <PortalPanel tone="soft">
               <ReportSoldButton
+                orgParam={orgId}
                 vehicleId={v.id}
                 reportedAt={v.soldReportedAt?.toISOString() ?? null}
               />

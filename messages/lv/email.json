@@ -49,6 +49,13 @@
       "outro": "Uzaicinājums ir spēkā līdz {invite_expires}. Ja to negaidījāt, varat šo e-pastu ignorēt."
     }
   },
+  "teamAdded": {
+    "subject": "Tagad jums ir piekļuve: {workshop_name}",
+    "heading": "Tagad jums ir piekļuve: {workshop_name}",
+    "intro": "Jūs esat pievienots komandai ({workshop_name}) Torqvoice sistēmā. Jūsu loma: {role}.\n\nKonts jums jau ir, tāpēc vienkārši piesakieties kā parasti.",
+    "button": "Pieteikties",
+    "outro": "Ja to negaidījāt, varat šo e-pastu ignorēt."
+  },
   "attachmentNote": "Šī e-pasta pielikumā ir dokumenta PDF kopija.",
   "summary": {
     "reference": "Atsauce",

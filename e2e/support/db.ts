@@ -1,4 +1,4 @@
-import { randomBytes, scryptSync } from 'node:crypto'
+import { randomBytes, randomUUID, scryptSync } from 'node:crypto'
 import { Client } from 'pg'
 
 /**
@@ -914,6 +914,32 @@ export async function invitationTokenFor(
   })
 }
 
+/** An invitation put straight in the table, live or run out; its token. */
+export async function plantInvitation(
+  email: string,
+  organizationId: string,
+  { expired = false }: { expired?: boolean } = {}
+): Promise<string> {
+  const token = randomUUID()
+  await withDb((db) =>
+    db.query(
+      `insert into team_invitations
+         (id, email, role, token, status, "expiresAt", "createdAt", "organizationId", "invitedById")
+       select $1, $2, 'member', $3, 'pending', now() + ($4 || ' days')::interval, now(), $5, m."userId"
+         from organization_members m
+        where m."organizationId" = $5 and m.role = 'owner'
+        limit 1`,
+      [randomUUID(), email, token, expired ? '-1' : '7', organizationId]
+    )
+  )
+  return token
+}
+
+/** Takes back every invitation to an address, whatever became of it. */
+export async function removeInvitations(email: string): Promise<void> {
+  await withDb((db) => db.query('delete from team_invitations where email = $1', [email]))
+}
+
 /** How much of the workshop there is, for a test that must find it all still there. */
 export async function contentCounts(organizationId: string): Promise<Record<string, number>> {
   return withDb(async (db) => {
@@ -1678,6 +1704,35 @@ export async function accountSecurityEntries(email: string, since: Date): Promis
     )
     return result.rows.map((row) => row.message)
   })
+}
+
+/** The customer a vehicle belongs to. */
+export async function customerIdOfVehicle(vehicleId: string): Promise<string> {
+  return withDb(async (db) => {
+    const result = await db.query<{ customerId: string | null }>(
+      `select "customerId" from vehicles where id = $1`,
+      [vehicleId]
+    )
+    const id = result.rows[0]?.customerId
+    if (!id) throw new Error(`vehicle ${vehicleId} has no customer`)
+    return id
+  })
+}
+
+/** Signs a customer in to the portal, and gives the token their cookie would hold. */
+export async function plantPortalSession(
+  organizationId: string,
+  customerId: string
+): Promise<string> {
+  const token = randomBytes(32).toString('hex')
+  await withDb((db) =>
+    db.query(
+      `insert into customer_sessions (id, token, "expiresAt", "customerId", "organizationId")
+       values (gen_random_uuid()::text, $1, now() + interval '1 hour', $2, $3)`,
+      [token, customerId, organizationId]
+    )
+  )
+  return token
 }
 
 /**

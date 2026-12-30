@@ -2,7 +2,13 @@ import { create } from 'zustand'
 import type { WorkBay, WorkBoardJob } from '../Actions/boardActions'
 import { helpersAfterTechnicianChange } from '../utils/lanes'
 
-type UnassignedServiceRecord = {
+/** When a waiting job is already booked, as the server or a live update sends it. */
+type BookedTimes = {
+  startDateTime?: Date | string | null
+  endDateTime?: Date | string | null
+}
+
+export type UnassignedServiceRecord = BookedTimes & {
   id: string
   title: string
   status: string
@@ -16,7 +22,7 @@ type UnassignedServiceRecord = {
   } | null
 }
 
-type UnassignedInspection = {
+export type UnassignedInspection = BookedTimes & {
   id: string
   status: string
   vehicle: {
@@ -82,6 +88,9 @@ type WorkBoardState = {
 
   setWeekStart: (weekStart: string) => void
   setConnection: (connection: 'connecting' | 'open' | 'closed') => void
+
+  /** New times for a waiting job, so its card shows them and a drop keeps them. */
+  updateUnassignedTimes: (jobId: string, startDateTime: string, endDateTime: string) => void
 
   updateServiceTimes: (jobId: string, startDateTime: string, endDateTime: string) => void
   optimisticMove: (jobId: string, newTechId: string) => void
@@ -158,6 +167,16 @@ export const useWorkBoardStore = create<WorkBoardState>((set) => ({
           }
         : { unassignedInspections: [job as UnassignedInspection, ...s.unassignedInspections] }
     ),
+
+  updateUnassignedTimes: (jobId, startDateTime, endDateTime) =>
+    set((s) => ({
+      unassignedServiceRecords: s.unassignedServiceRecords.map((sr) =>
+        sr.id === jobId ? { ...sr, startDateTime, endDateTime } : sr
+      ),
+      unassignedInspections: s.unassignedInspections.map((i) =>
+        i.id === jobId ? { ...i, startDateTime, endDateTime } : i
+      ),
+    })),
 
   updateServiceTimes: (jobId, startDateTime, endDateTime) =>
     set((s) => ({

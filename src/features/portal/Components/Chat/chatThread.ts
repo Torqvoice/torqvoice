@@ -25,7 +25,7 @@ export interface PortalOutgoing {
   attachments: string[]
   createdAt: string
   state: 'sending' | 'failed'
-  /** Why it failed, as a refusal the chat can say; null for "could not send". */
+  /** Why it failed, as a refusal the chat can say, or 'signed_out'; null for "could not send". */
   problem: string | null
 }
 

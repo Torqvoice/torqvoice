@@ -195,8 +195,14 @@ export function useQuoteFormState({
   // Dialog state
   const [showEmailDialog, setShowEmailDialog] = useState(false)
   const [showShareDialog, setShowShareDialog] = useState(false)
-  const [showConvertDialog, setShowConvertDialog] = useState(false)
+  const [showConvertDialog, setConvertDialogOpen] = useState(false)
   const [convertVehicleId, setConvertVehicleId] = useState(quote.vehicle?.id || '')
+  // Opens on the vehicle the quote has now, which is the one the dialog names:
+  // it may have been picked or changed since the page was opened.
+  const setShowConvertDialog = (open: boolean) => {
+    if (open) setConvertVehicleId(vehicleId)
+    setConvertDialogOpen(open)
+  }
   const [converting, setConverting] = useState(false)
   const targets = useConvertTargets({
     quoteId: quote.id,
@@ -231,7 +237,8 @@ export function useQuoteFormState({
           model: quote.vehicle.model,
           year: quote.vehicle.year,
           licensePlate: quote.vehicle.licensePlate,
-          customerId: quote.customer?.id || null,
+          // The vehicle's own owner, who may be nobody yet.
+          customerId: quote.vehicle.customerId,
           customer: quote.customer ? { id: quote.customer.id, name: quote.customer.name } : null,
         }
       : null
@@ -582,6 +589,14 @@ export function useQuoteFormState({
       lastSaveErrorRef.current = message
       if (!leavingRef.current) show()
     }
+    // A save asked for from the Images or Documents tab is taken to the field
+    // at fault, which is on Details.
+    const showField = (selector?: string) => {
+      setActiveTab('details')
+      const focus = () => selector && form.querySelector<HTMLElement>(selector)?.focus()
+      if (activeTab === 'details') focus()
+      else requestAnimationFrame(focus)
+    }
 
     // Validate and save custom fields before saving; a locked quote saves nothing.
     if (!locked && customFieldsSaveRef.current) {
@@ -604,6 +619,7 @@ export function useQuoteFormState({
               { fields: (outcome.fields ?? []).join(', ') }
             )
           failed(message, () => toast.error(message))
+          if (!autosave) showField()
           return
         }
       } catch (err) {
@@ -613,6 +629,17 @@ export function useQuoteFormState({
         failed(message, () => toast.error(message))
         return
       }
+    }
+
+    // The form carries noValidate, as the work order's does, so a missing
+    // title is said here instead of by the browser.
+    const title = new FormData(form).get('title') as string
+    if (!locked && !title?.trim()) {
+      isSavingRef.current = false
+      const message = t('page.titleMissing')
+      failed(message, () => toast.error(message))
+      if (!autosave) showField('[name="title"]')
+      return
     }
 
     // A figure the server would refuse is said now, in the work order's words,
@@ -628,7 +655,8 @@ export function useQuoteFormState({
         reading: formatNumber(READING_MAX),
       })
       failed(message, () => toast.error(message))
-      if (!autosave) form.querySelector<HTMLElement>(LINE_ERROR_SELECTOR)?.focus()
+      const unnamed = lineProblem === 'partName' || lineProblem === 'laborDescription'
+      if (!autosave) showField(unnamed ? 'textarea[aria-invalid="true"]' : LINE_ERROR_SELECTOR)
       return
     }
 
@@ -656,7 +684,7 @@ export function useQuoteFormState({
       const settled = (SETTLED_STATUSES as string[]).includes(quote.status)
       const saved = await updateQuote({
         id: quote.id,
-        title: formData.get('title') as string,
+        title,
         // Emptied fields go as '' (and a removed discount as 'none') so the
         // update action clears them; undefined would leave the old value.
         description,
@@ -665,8 +693,8 @@ export function useQuoteFormState({
         customerId,
         ...vehicleFields,
         notes,
-        partItems: partItems.filter((p) => p.name),
-        laborItems: shopFeeLinesLast(laborItems.filter((l) => l.description)),
+        partItems: partItems.filter((p) => p.name.trim()),
+        laborItems: shopFeeLinesLast(laborItems.filter((l) => l.description.trim())),
         subtotal,
         taxRate,
         taxInclusive,
@@ -699,6 +727,7 @@ export function useQuoteFormState({
         lastSaveErrorRef.current = message
         if (!autosave) {
           typed.showErrors(vehicleLeftOut)
+          showField()
           failed(message, () => toast.error(message))
         }
         router.refresh()

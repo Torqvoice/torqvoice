@@ -49,6 +49,13 @@
       "outro": "Šis kvietimas galioja iki {invite_expires}. Jei jo nesitikėjote, galite nekreipti dėmesio į šį laišką."
     }
   },
+  "teamAdded": {
+    "subject": "Dabar turite prieigą prie {workshop_name}",
+    "heading": "Dabar turite prieigą prie {workshop_name}",
+    "intro": "Buvote pridėti prie {workshop_name} sistemoje Torqvoice kaip {role}.\n\nPaskyrą jau turite, tad tiesiog prisijunkite kaip įprastai.",
+    "button": "Prisijungti",
+    "outro": "Jei to nesitikėjote, galite nekreipti dėmesio į šį laišką."
+  },
   "attachmentNote": "Prie šio laiško pridėta PDF kopija.",
   "summary": {
     "reference": "Nuoroda",

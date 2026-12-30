@@ -1,5 +1,6 @@
 import { isRestoring, RESTORE_IN_PROGRESS_MESSAGE } from '@/lib/backup/freeze'
 import { type CustomerSessionData, getCustomerSession } from '@/lib/customer-session'
+import { NOT_SIGNED_IN } from './signedOut'
 
 export type PortalResult<T = unknown> = {
   success: boolean
@@ -31,7 +32,7 @@ export async function withPortalAuth<T>(
     const session = await getCustomerSession()
 
     if (!session) {
-      return { success: false, error: 'Not authenticated' }
+      return { success: false, error: NOT_SIGNED_IN }
     }
 
     if (options.writes && isRestoring(session.organizationId)) {

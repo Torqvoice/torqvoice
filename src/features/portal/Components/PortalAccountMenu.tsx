@@ -2,10 +2,9 @@
 
 import { LogOut, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useId, useRef, useState, useTransition } from 'react'
-import { setCustomerLocale } from '@/i18n/actions'
-import { localeNames, locales } from '@/i18n/config'
+import { useTranslations } from 'next-intl'
+import { useEffect, useId, useRef, useState } from 'react'
+import { PortalLanguageSelect } from './PortalLanguageSelect'
 
 /** "Kari Nordmann" -> "KN", "Cher" -> "C". Empty when there is no name. */
 export function customerInitials(name: string): string {
@@ -44,16 +43,6 @@ export function PortalAccountMenu({
   const [open, setOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const initials = customerInitials(customerName)
-  const locale = useLocale()
-  const languageId = useId()
-  const [switching, startSwitch] = useTransition()
-
-  const changeLanguage = (value: string) => {
-    startSwitch(async () => {
-      await setCustomerLocale(value)
-      router.refresh()
-    })
-  }
 
   useEffect(() => {
     if (!open) return
@@ -114,24 +103,7 @@ export function PortalAccountMenu({
             <span className="p-muted block text-xs">{t('signedInAs')}</span>
             <span className="block text-[15px] font-semibold">{customerName}</span>
           </div>
-          <div className="px-3 pb-2">
-            <label htmlFor={languageId} className="p-muted block text-xs">
-              {t('language')}
-            </label>
-            <select
-              id={languageId}
-              value={locale}
-              disabled={switching}
-              onChange={(event) => changeLanguage(event.target.value)}
-              className="mt-1 w-full rounded-md border border-current/20 bg-transparent px-2 py-1.5 text-sm"
-            >
-              {locales.map((loc) => (
-                <option key={loc} value={loc}>
-                  {localeNames[loc]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PortalLanguageSelect className="px-3 pb-2" />
           <button
             ref={firstItem}
             type="button"
