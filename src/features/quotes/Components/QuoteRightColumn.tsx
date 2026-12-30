@@ -130,9 +130,11 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
               onChange={(id, customer) => {
                 state.setCustomerId(id)
                 state.setSelectedCustomer(customer)
-                // A vehicle belonging to another customer no longer fits
+                // A vehicle belonging to another customer no longer fits. One
+                // that is nobody's yet stays: the work order is the customer's.
                 state.typed.customerChanged(id)
-                if (id && state.selectedVehicle && state.selectedVehicle.customerId !== id) {
+                const owner = state.selectedVehicle?.customerId
+                if (id && owner && owner !== id) {
                   state.typed.clear()
                   state.setVehicleId('')
                   state.setSelectedVehicle(null)
