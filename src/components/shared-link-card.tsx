@@ -2,9 +2,10 @@
 
 import { SectionFrame } from '@/components/section-frame'
 import { useState } from 'react'
-import { Link2, Copy, Check, Trash2, Loader2 } from 'lucide-react'
+import { Link2, Copy, Check, Link2Off, Trash2, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { useConfirm } from '@/components/confirm-dialog'
 import { ShareExpiryLine } from '@/features/share-links/Components/ShareExpiryControl'
 import { useFormatDate } from '@/lib/use-format-date'
 
@@ -33,6 +34,7 @@ export function SharedLinkCard({
 }: SharedLinkCardProps) {
   const t = useTranslations(type === 'quote' ? 'quotes' : 'service')
   const tc = useTranslations('common')
+  const confirm = useConfirm()
   // The workshop's own zone and formats, so the server's render and the
   // browser's agree instead of each printing its own clock.
   const { formatDate, formatDateTime } = useFormatDate()
@@ -58,6 +60,14 @@ export function SharedLinkCard({
   // confirmed rather than letting the workshop think the link is gone.
   const handleRevoke = async () => {
     if (!onRevoke || revoking) return
+    const ok = await confirm({
+      title: tc('shareLink.turnOffTitle'),
+      description: tc('shareLink.turnOffDescription'),
+      confirmLabel: tc('shareLink.turnOff'),
+      icon: Link2Off,
+      destructive: true,
+    })
+    if (!ok) return
     setRevoking(true)
     const revoked = await onRevoke().catch(() => false)
     if (!revoked) toast.error(tc('shareLink.revokeFailed'))
@@ -71,6 +81,8 @@ export function SharedLinkCard({
       type="button"
       onClick={handleRevoke}
       disabled={revoking}
+      title={tc('shareLink.turnOff')}
+      aria-label={tc('shareLink.turnOff')}
       className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
     >
       {revoking ? (

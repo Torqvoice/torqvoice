@@ -70,8 +70,11 @@ import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
 import { NotifyCustomerDialog } from '@/components/notify-customer-dialog'
 import { useTranslations } from 'next-intl'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
-import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
+import {
+  interpolateSmsTemplate,
+  SMS_TEMPLATE_DEFAULTS,
+  STATUS_SMS_TEMPLATE_KEYS,
+} from '@/lib/sms-templates'
 import { ListEmpty } from '@/components/list-empty'
 import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
 import { vehicleName } from '@/lib/vehicle-name'
@@ -123,12 +126,6 @@ const statusTabI18nMap: Record<ListStatus<'workOrders'>, string> = {
   'in-progress': 'inProgress',
   'waiting-parts': 'waitingParts',
   completed: 'completed',
-}
-
-const statusTemplateKeys: Record<string, string> = {
-  'in-progress': SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
-  'waiting-parts': SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
-  completed: SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
 }
 
 const statusTransitions: Record<string, { actionKey: string; target: string }[]> = {
@@ -322,7 +319,7 @@ export function WorkOrdersClient({
     toast.success(t('statusUpdated'))
     router.refresh()
 
-    const templateKey = statusTemplateKeys[newStatus]
+    const templateKey = STATUS_SMS_TEMPLATE_KEYS[newStatus]
     const notifyTarget = workOrder.customer ?? workOrder.vehicle?.customer
     if (notifyTarget && templateKey) {
       const tplResult = await getSmsTemplates()

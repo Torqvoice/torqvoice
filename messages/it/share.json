@@ -16,10 +16,7 @@
     "payWithVendor": "Paga con <vendor></vendor>",
     "errorInvalidAmount": "Inserisci un importo valido.",
     "errorExceedsBalance": "L'importo non può superare {amount}.",
-    "errorVerifyFailed": "Impossibile verificare il pagamento. Potrebbe essere ancora in elaborazione.",
-    "errorVerifyRequest": "Verifica dello stato del pagamento non riuscita.",
-    "errorCheckoutFailed": "Avvio del pagamento non riuscito.",
-    "errorPaymentFailed": "Avvio del pagamento non riuscito. Riprova.",
+    "errorCheckoutFailed": "Non è stato possibile avviare il pagamento. Non è stato addebitato nulla. Riprova o contatta l’officina.",
     "billTo": "Fatturare a",
     "taxId": "P. IVA",
     "vehicle": "Veicolo",
@@ -76,7 +73,13 @@
     "tel": "Tel: {phone}",
     "customFields": "Informazioni aggiuntive",
     "cancelledTitle": "Questa fattura è stata annullata",
-    "cancelledBody": "Non è dovuto nulla. Contatta l’officina per qualsiasi domanda."
+    "cancelledBody": "Non è dovuto nulla. Contatta l’officina per qualsiasi domanda.",
+    "errorInvoiceChanged": "Questa fattura è cambiata da quando l’hai aperta. Ora è così.",
+    "paidTitle": "Questa fattura è pagata",
+    "unconfirmedTitle": "Non vediamo ancora il tuo pagamento",
+    "unconfirmedBody": "Se hai pagato, attendi un minuto e premi Controlla di nuovo, così non paghi due volte. Se non hai completato, puoi pagare qui sotto.",
+    "checkAgain": "Controlla di nuovo",
+    "pdfFailed": "Non è stato possibile creare il PDF. Riprova."
   },
   "quote": {
     "title": "Preventivo",

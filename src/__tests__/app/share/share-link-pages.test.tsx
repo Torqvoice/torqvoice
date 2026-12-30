@@ -50,6 +50,8 @@ vi.mock('@/features/status-reports/Actions/submitFeedback', () => ({
 const { ShareLinkOpenUntil } = await import('@/components/share-link-open-until')
 const statusReportPage = await import('@/app/(public)/share/status-report/[orgId]/[token]/page')
 const quotePage = await import('@/app/(public)/share/quote/[orgId]/[token]/page')
+const termsPage = await import('@/app/(public)/share/terms/[orgId]/page')
+const { default: ShareNotFound } = await import('@/app/(public)/share/not-found')
 
 /** Server components are async functions; run them down to plain elements. */
 async function settle(node: ReactNode): Promise<ReactNode> {
@@ -284,5 +286,24 @@ describe('a quote link', () => {
 
   it('stays a plain 404 when no workshop answers to the address', async () => {
     await expect(open('nobody', 'tok')).rejects.toBeInstanceOf(NotFound)
+  })
+})
+
+describe('an address that leads to no workshop', () => {
+  it('tells the customer to ask the sender, and sends nobody to a sign-in', async () => {
+    await show(ShareNotFound())
+    expect(screen.getByRole('heading', { name: 'This link no longer works' })).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+})
+
+describe('the terms of sale', () => {
+  it('shows the logo from the address customers can open', async () => {
+    workshop({
+      'payment.termsOfSale': '<p>30 days</p>',
+      'workshop.logo': '/api/protected/files/org1/logos/logo.png',
+    })
+    await show(await termsPage.default({ params: Promise.resolve({ orgId: 'org1' }) }))
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/api/public/logo/org1')
   })
 })
