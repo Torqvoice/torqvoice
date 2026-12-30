@@ -459,9 +459,10 @@
   },
   "share": {
     "title": "Kopīgot rēķinu",
-    "description": "Izveido publisku saiti, ar kuru ikviens var skatīt un lejupielādēt šo rēķinu bez pierakstīšanās.",
+    "description": "Ikviens, kam ir saite, var atvērt un lejupielādēt šo rēķinu bez pierakstīšanās.",
     "generateLink": "Izveidot publisku saiti",
-    "copyLink": "Kopēt saiti"
+    "copyLink": "Kopēt saiti",
+    "followsJob": "Tas, ko maināt darbā, saitē redzams uzreiz, līdz rēķins ir apmaksāts vai bloķēts."
   },
   "sidebar": {
     "vehicle": "Transportlīdzeklis",

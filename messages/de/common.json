@@ -312,7 +312,8 @@
       "save": "Speichern",
       "saved": "Ablauf des Links gespeichert",
       "saveFailed": "Der Ablauf des Links konnte nicht gespeichert werden. Versuchen Sie es erneut."
-    }
+    },
+    "preview": "Ansehen, was der Kunde sieht"
   },
   "searchableSelect": {
     "choose": "Auswählen...",

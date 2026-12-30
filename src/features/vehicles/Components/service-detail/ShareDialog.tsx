@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useConfirm } from '@/components/confirm-dialog'
+import { useCopy } from '@/components/copy-value'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Check, Copy, Link2, Link2Off, Loader2 } from 'lucide-react'
+import { Check, Copy, ExternalLink, Link2, Link2Off, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   canRevealRequiredMeters,
@@ -41,7 +42,6 @@ export function ShareDialog({
   useEffect(() => setPublicToken(initialToken), [initialToken])
   const [generatingLink, setGeneratingLink] = useState(false)
   const [revoking, setRevoking] = useState(false)
-  const [copied, setCopied] = useState(false)
   // The boxes a refusal named, shown once the dialog has closed for them.
   const metersToReveal = useRef<{ vehicleMeterId: string }[] | null>(null)
   // Read when the answer comes back: the person may have closed it meanwhile.
@@ -52,6 +52,7 @@ export function ShareDialog({
     publicToken && organizationId
       ? `${typeof window !== 'undefined' ? window.location.origin : ''}/share/invoice/${organizationId}/${publicToken}`
       : null
+  const { copied, copy } = useCopy(publicUrl ?? '')
 
   // An action that cannot reach the server throws instead of answering, so
   // both of these catch it and say the same thing a refusal does.
@@ -106,14 +107,6 @@ export function ShareDialog({
     setRevoking(false)
   }
 
-  const handleCopy = () => {
-    if (publicUrl) {
-      navigator.clipboard.writeText(publicUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -135,17 +128,15 @@ export function ShareDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">{t('description')}</p>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>{t('description')}</p>
+            <p>{t('followsJob')}</p>
+          </div>
           {publicUrl ? (
             <>
               <div className="flex items-center gap-2">
                 <Input value={publicUrl} readOnly className="text-xs font-mono" />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleCopy}
-                  aria-label={t('copyLink')}
-                >
+                <Button variant="outline" size="icon" onClick={copy} aria-label={t('copyLink')}>
                   {copied ? (
                     <Check className="h-4 w-4 text-emerald-500" />
                   ) : (
@@ -154,16 +145,24 @@ export function ShareDialog({
                 </Button>
               </div>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:text-destructive"
-                onClick={handleRevoke}
-                disabled={revoking}
-              >
-                {revoking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {tc('shareLink.turnOff')}
-              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <a href={publicUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-4 w-4" />
+                    {tc('shareLink.preview')}
+                  </a>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:text-destructive"
+                  onClick={handleRevoke}
+                  disabled={revoking}
+                >
+                  {revoking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {tc('shareLink.turnOff')}
+                </Button>
+              </div>
             </>
           ) : (
             <Button onClick={handleGenerate} disabled={generatingLink}>

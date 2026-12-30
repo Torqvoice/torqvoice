@@ -160,6 +160,7 @@ export function InvoiceView({
   dateFormat,
   timezone,
   termsOfSaleUrl,
+  countView = true,
   primaryColor = '#d97706',
   headerStyle = 'standard',
   logoSize = 100,
@@ -191,6 +192,8 @@ export function InvoiceView({
   dateFormat?: string
   timezone?: string
   termsOfSaleUrl?: string
+  /** False when somebody from the workshop is looking: only the customer's visits count. */
+  countView?: boolean
   primaryColor?: string
   headerStyle?: string
   logoSize?: number
@@ -223,6 +226,7 @@ export function InvoiceView({
 
   // Track view on mount
   useEffect(() => {
+    if (!countView) return
     fetch('/api/public/track-view', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -230,7 +234,7 @@ export function InvoiceView({
     }).catch(() => {
       /* fire-and-forget */
     })
-  }, [token])
+  }, [token, countView])
 
   const vehicleName = record.vehicle ? `${vehicleNameOf(record.vehicle)}` : ''
   const partsSubtotalStored = record.partItems.reduce((sum, p) => sum + p.total, 0)

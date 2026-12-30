@@ -312,7 +312,8 @@
       "save": "Lagre",
       "saved": "Utløp for lenken er lagret",
       "saveFailed": "Kunne ikke lagre utløpet for lenken. Prøv igjen."
-    }
+    },
+    "preview": "Se hva kunden ser"
   },
   "searchableSelect": {
     "choose": "Velg...",

@@ -459,9 +459,10 @@
   },
   "share": {
     "title": "Share Invoice",
-    "description": "Generate a public link that allows anyone to view and download this invoice without signing in.",
+    "description": "Anyone with the link can open and download this invoice without signing in.",
     "generateLink": "Generate Public Link",
-    "copyLink": "Copy link"
+    "copyLink": "Copy link",
+    "followsJob": "What you change on the job shows on the link right away, until the invoice is paid or locked."
   },
   "sidebar": {
     "vehicle": "Vehicle",
