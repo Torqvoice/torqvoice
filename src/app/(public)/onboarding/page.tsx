@@ -6,6 +6,7 @@ import { SetupWizard } from '@/features/onboarding/Components/setup/SetupWizard'
 import { SingleWorkshopNotice } from '@/features/onboarding/Components/SingleWorkshopNotice'
 import { organizationAllowance } from '@/lib/features'
 import { titleFrom } from '@/lib/page-title'
+import { isInvitePath } from '@/features/team/Lib/invitePath'
 
 export function generateMetadata() {
   return titleFrom('onboarding.form', 'title')
@@ -32,6 +33,15 @@ export default async function OnboardingPage({
 
   if (membership) {
     redirect('/')
+  }
+
+  // Someone who came in by an invitation, such as a first Google sign-in from
+  // the sign-in page, has a workshop waiting: they join that one rather than
+  // set up their own. It is the link they carry that says so; an invitation
+  // that merely matches their address is not mentioned here, because an
+  // address on an account is only what somebody typed.
+  if (redirectTo && isInvitePath(redirectTo)) {
+    redirect(redirectTo)
   }
 
   // A self-hosted install runs one workshop unless licensed for more. Someone
