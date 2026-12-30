@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
 import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { AppCard } from '@/components/app-card'
 import type { InspectionsDueSummary } from '@/features/vehicles/Actions/inspectionStatusActions'
@@ -149,6 +150,7 @@ interface ReminderItem {
   title: string
   description: string | null
   dueDate: Date | null
+  hasDueTime?: boolean
   dueMileage: number | null
   customer: { id: string; name: string } | null
   vehicle: {
@@ -409,6 +411,7 @@ export function DashboardClient({
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
   const router = useRouter()
   const { formatDate } = useFormatDate()
+  const { timezone } = useDateSettings()
   const [navigatingId, setNavigatingId] = useState<string | null>(null)
   const recentNav = useTableKeyboardNav()
   const activeNav = useTableKeyboardNav()
@@ -975,7 +978,7 @@ export function DashboardClient({
                 ) : (
                   <div className="divide-y">
                     {upcomingReminders.map((r) => {
-                      const urgency = reminderUrgency(r, r.vehicle?.mileage)
+                      const urgency = reminderUrgency(r, r.vehicle?.mileage, timezone)
                       const isOverdue = urgency === 'overdue'
                       const isDueSoon = urgency === 'due-soon'
 

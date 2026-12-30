@@ -86,3 +86,25 @@ describe('a reminder with a mileage', () => {
     expect(screen.queryByText('Overdue')).toBeNull()
   })
 })
+
+describe('a reminder for a day without a time', () => {
+  // Saved as noon on 15 June in Auckland.
+  const forTheDay = reminder({ dueDate: new Date('2026-06-15T00:00:00Z') })
+
+  it('is due the whole of that day, not overdue from noon', () => {
+    // 17:00 on the 15th in Auckland.
+    vi.setSystemTime(new Date('2026-06-15T05:00:00Z'))
+    expect(show(forTheDay)).toEqual({ overdue: false, counted: false, dueSoon: true })
+  })
+
+  it('is overdue from the next day', () => {
+    // 00:30 on the 16th in Auckland, still the 15th in UTC.
+    vi.setSystemTime(new Date('2026-06-15T12:30:00Z'))
+    expect(show(forTheDay)).toEqual({ overdue: true, counted: true, dueSoon: false })
+  })
+
+  it('is overdue once its time has passed when it has one', () => {
+    vi.setSystemTime(new Date('2026-06-15T05:00:00Z'))
+    expect(show({ ...forTheDay, hasDueTime: true })).toMatchObject({ overdue: true })
+  })
+})

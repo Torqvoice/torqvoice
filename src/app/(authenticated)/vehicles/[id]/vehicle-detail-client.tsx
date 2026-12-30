@@ -23,6 +23,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
 import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -604,7 +605,9 @@ export function VehicleDetailClient({
     })
   }
 
-  const getUrgency = (r: VehicleDetail['reminders'][number]) => reminderUrgency(r, vehicle.mileage)
+  const { timezone } = useDateSettings()
+  const getUrgency = (r: VehicleDetail['reminders'][number]) =>
+    reminderUrgency(r, vehicle.mileage, timezone)
   const overdueCount = vehicle.reminders.filter((r) => getUrgency(r) === 'overdue').length
 
   const filteredReminders = vehicle.reminders.filter((r) => {

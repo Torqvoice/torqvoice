@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -79,8 +80,9 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const tcm = useTranslations('common.contextMenu')
   const router = useRouter()
   const { formatDate, formatDateTime } = useFormatDate()
+  const { timezone } = useDateSettings()
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
-  const getUrgency = (r: Reminder) => reminderUrgency(r, r.vehicle?.mileage)
+  const getUrgency = (r: Reminder) => reminderUrgency(r, r.vehicle?.mileage, timezone)
 
   const [filter, setFilter] = useState<FilterType>('active')
   const [showForm, setShowForm] = useState(false)
