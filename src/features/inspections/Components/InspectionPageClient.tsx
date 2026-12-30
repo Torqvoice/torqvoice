@@ -1,6 +1,13 @@
 'use client'
 
-import { type ComponentProps, type ComponentType, useMemo, useState, useTransition } from 'react'
+import {
+  type ComponentProps,
+  type ComponentType,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
@@ -304,6 +311,11 @@ export function InspectionPageClient({
   )
 
   const isCompleted = inspection.status === 'completed'
+  // Completed, the rows show what the certificate was issued on and nothing is
+  // left to send, so a save refused for that is not waiting after a reopen.
+  useEffect(() => {
+    if (isCompleted) setFailedIds(new Set())
+  }, [isCompleted])
   // The snapshot wins; the template is the fallback for inspections that
   // predate it, and the migration pinned those templates to their old scale.
   const storedScale = inspection.severityScale ?? inspection.template.severityScale
