@@ -142,6 +142,8 @@ export interface PartsUsageReport {
 
 export interface DayOfWeekDistribution {
   day: string
+  /** The day as a chart has room for it, set where the days are translated. */
+  shortDay?: string
   count: number
 }
 

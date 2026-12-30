@@ -45,7 +45,8 @@ export default async function PublicTermsPage({ params }: { params: Promise<{ or
   const t = await getTranslations('share.terms')
 
   const workshopName = org.name || ''
-  const logoUrl = settingsMap['workshop.logo'] || ''
+  // The stored address opens only for the workshop's own people.
+  const logoUrl = settingsMap['workshop.logo'] ? `/api/public/logo/${orgId}` : ''
   const address = settingsMap['workshop.address'] || ''
   const phone = settingsMap['workshop.phone'] || ''
   const email = settingsMap['workshop.email'] || ''

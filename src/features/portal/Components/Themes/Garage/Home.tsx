@@ -1,13 +1,14 @@
 import { ArrowRight, ArrowUpRight, Check, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import type {
-  PortalHomeData,
-  PortalHomeFormat,
-  PortalHomeInvoice,
-  PortalHomeJob,
-  PortalHomeQuote,
-  PortalHomeTireSet,
+import {
+  noVisitBooked,
+  type PortalHomeData,
+  type PortalHomeFormat,
+  type PortalHomeInvoice,
+  type PortalHomeJob,
+  type PortalHomeQuote,
+  type PortalHomeTireSet,
 } from '../../../Lib/homeTypes'
 import { portalHeroLine, portalJobLine, portalJobSteps, tireSeasonKey } from '../../Home/homeCopy'
 import { PortalAcceptQuoteButton } from '../../Home/PortalAcceptQuoteButton'
@@ -52,7 +53,7 @@ export async function Home({ orgParam, data, format, chat }: PortalHomeProps) {
   const tires = data.tires ?? []
   // With no car in the workshop, the next visit leads and is not said twice.
   const visitLeads = !job && data.nextVisit !== null
-  const showVisitCell = Boolean(job)
+  const showVisitCell = Boolean(job) && (data.nextVisit !== null || noVisitBooked(data))
 
   return (
     <div className="p-shell flex flex-1 flex-col min-[1100px]:flex-row">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,6 +34,9 @@ export function ShareDialog({
   const t = useTranslations('service.share')
   const tc = useTranslations('common')
   const [publicToken, setPublicToken] = useState<string | null>(initialToken)
+  // The link can be turned off or replaced elsewhere on the page (the Shared
+  // Link card, the pay code), and the dialog must not hand out the dead one.
+  useEffect(() => setPublicToken(initialToken), [initialToken])
   const [generatingLink, setGeneratingLink] = useState(false)
   const [revoking, setRevoking] = useState(false)
   const [copied, setCopied] = useState(false)

@@ -478,7 +478,7 @@ export async function ServiceRecordPage({
     : []
 
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
       <PageHeader />
       <ServicePageClient
         record={result.data}
