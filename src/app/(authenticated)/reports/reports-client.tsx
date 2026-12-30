@@ -519,7 +519,7 @@ export default function ReportsClient({
           break
         case 'past-due-invoices':
           if (pastDueData)
-            exportPastDueInvoicesCsv(pastDueData, [
+            exportPastDueInvoicesCsv({ ...pastDueData, invoices: sortedFilteredPastDue }, [
               h('customer'),
               h('company'),
               h('invoiceNumber'),
@@ -650,7 +650,11 @@ export default function ReportsClient({
         reportTitle: t('pdf.reportTitle'),
         revenueSection: t('pdf.revenueSection'),
         taxSection: t('pdf.taxSection'),
-        pastDueSection: t('pdf.pastDueSection'),
+        // A list cut to one age says so, or it reads as everything overdue.
+        pastDueSection:
+          pastDueFilter === 'all'
+            ? t('pdf.pastDueSection')
+            : `${t('pdf.pastDueSection')} · ${t(`pastDueInvoices.${pastDueFilter}plus`)}`,
         servicesSection: t('pdf.servicesSection'),
         customersSection: t('pdf.customersSection'),
         techniciansSection: t('pdf.techniciansSection'),
@@ -779,7 +783,7 @@ export default function ReportsClient({
         } else if (financialSubTab === 'past-due-invoices') {
           pdfProps.pastDueData = pastDueData && {
             ...pastDueData,
-            invoices: pastDueData.invoices.map((inv) => ({
+            invoices: sortedFilteredPastDue.map((inv) => ({
               ...inv,
               dueDate: formatDay(inv.dueDate),
             })),

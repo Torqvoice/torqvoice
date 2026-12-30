@@ -26,6 +26,15 @@ vi.mock('@/features/reports/Components/ServiceCharts', () => ({
 }))
 vi.mock('@/features/reports/Actions/reportActions', () => {
   const none = async () => ({ success: false })
+  const invoice = {
+    customerCompany: null,
+    vehicle: null,
+    invoiceNumber: '1',
+    totalAmount: 200,
+    amountPaid: 0,
+    amountDue: 200,
+    dueDate: '2026-01-05',
+  }
   return {
     getRevenueReport: none,
     getTaxReport: none,
@@ -47,7 +56,16 @@ vi.mock('@/features/reports/Actions/reportActions', () => {
     getPartsUsageReport: none,
     getJobAnalyticsReport: none,
     getCustomerRetentionReport: none,
-    getPastDueInvoicesReport: none,
+    getPastDueInvoicesReport: async () => ({
+      success: true,
+      data: {
+        summary: { totalPastDue: 2, totalAmountDue: 400, over30: 1, over60: 1, over90: 1 },
+        invoices: [
+          { ...invoice, id: 'a', customerName: 'Anna', daysPastDue: 5 },
+          { ...invoice, id: 'b', customerName: 'Bo', daysPastDue: 120 },
+        ],
+      },
+    }),
     getVehicleReport: none,
     getTechnicianTimeReport: none,
   }
@@ -72,6 +90,7 @@ beforeEach(() => {
       }
     }
   )
+  Element.prototype.scrollIntoView = vi.fn()
   URL.createObjectURL = vi.fn(() => 'blob:x')
   URL.revokeObjectURL = vi.fn()
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockReturnValue(undefined)
@@ -117,5 +136,24 @@ describe('the services report', () => {
     await open('tab=services')
     await press('PDF')
     expect(printed().currencyFormat).toBe('code')
+  })
+})
+
+describe('the past due invoices', () => {
+  it('leave out of the files what was filtered out of the list', async () => {
+    await open('tab=financial&subtab=past-due-invoices')
+    await act(async () => void fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' }))
+    await act(async () => {
+      fireEvent.keyDown(screen.getByRole('option', { name: '90+ Days' }), { key: 'Enter' })
+    })
+    expect(screen.queryByText('Anna')).toBeNull()
+
+    await press('CSV')
+    expect(csvRows()).toHaveLength(1)
+    expect(csvRows()[0]).toMatch(/^Bo,/)
+
+    await press('PDF')
+    expect(printed().pastDueData.invoices).toHaveLength(1)
+    expect(printed().labels.pastDueSection).toBe('Past Due Invoices · 90+ Days')
   })
 })
