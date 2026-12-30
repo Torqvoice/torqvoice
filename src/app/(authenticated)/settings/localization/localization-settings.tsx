@@ -42,6 +42,7 @@ import {
 import { setLocale } from '@/i18n/actions'
 import { locales, localeNames, localeSearchWords } from '@/i18n/config'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSettingsPermission } from '../settings-permission-context'
 import { useSaveSettings } from '../use-save-settings'
 
 const DATE_FORMAT_OPTIONS = [
@@ -119,6 +120,9 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
     ? savedWorkshopLocale
     : currentLocale
   const saveSettings = useSaveSettings()
+  // The three language choices save as they are changed. For someone who may
+  // only look they flipped, saved nothing and were back after a reload.
+  const { canEdit } = useSettingsPermission()
   const [saving, setSaving] = useState(false)
   const [currencyOpen, setCurrencyOpen] = useState(false)
   const [timezoneOpen, setTimezoneOpen] = useState(false)
@@ -251,6 +255,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
           <SearchableSelect
             value={workshopLocale}
             onValueChange={handleLanguageChange}
+            disabled={!canEdit}
             className="w-64"
             aria-label={t('localization.language')}
             options={locales.map((loc) => ({
@@ -270,7 +275,11 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
               {t('localization.forceCustomerLocaleHint')}
             </p>
           </div>
-          <Switch checked={forceCustomerLocale} onCheckedChange={handleForceCustomerLocaleChange} />
+          <Switch
+            checked={forceCustomerLocale}
+            onCheckedChange={handleForceCustomerLocaleChange}
+            disabled={!canEdit}
+          />
         </div>
 
         <Separator />
@@ -283,6 +292,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
           <SearchableSelect
             value={documentSecondLocale || NO_SECOND_LOCALE}
             onValueChange={handleDocumentSecondLocaleChange}
+            disabled={!canEdit}
             className="w-64"
             aria-label={t('localization.documentSecondLocale')}
             options={[
