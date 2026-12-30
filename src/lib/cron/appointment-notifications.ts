@@ -11,7 +11,8 @@ import { serviceRecordHref } from '@/lib/service-record'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
 import { AT_START_GRACE_MS, isNotificationDue } from '@/features/calendar/Lib/notificationTiming'
-import { MAX_NOTICE_MINUTES } from '@/features/calendar/Schema/bookingSchema'
+import { appointmentHref } from '@/features/calendar/Lib/appointmentLink'
+import { isCustomerChannel, MAX_NOTICE_MINUTES } from '@/features/calendar/Schema/bookingSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { DEFAULT_TIME_FORMAT } from '@/lib/format'
 import { createLogger } from '@/lib/logger'
@@ -56,8 +57,8 @@ const vehicleLabel = (v: {
  * moving either, from the calendar or on the work board, moves its
  * notifications with it. Each goes out once for each start it is due for:
  * it is claimed by stamping that start before it is sent, so two servers
- * never send it twice, and a failed send is logged rather than retried
- * every minute.
+ * never send it twice, and a failed send is said once in the bell rather
+ * than retried every minute.
  */
 export async function processDueAppointmentNotifications(now = new Date()): Promise<number> {
   const frozen = frozenOrganizationIds()
@@ -263,6 +264,25 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
         channel: row.channel,
         error: error instanceof Error ? error.message : error,
       })
+      // Said once: the row is claimed for this start and not tried again.
+      const toCustomer = isCustomerChannel(row.channel)
+      if (toCustomer || row.channel === 'email') {
+        await notify({
+          organizationId: row.organizationId,
+          type: 'appointment.not_sent',
+          title: !toCustomer
+            ? shop.t('inAppTitle', { title })
+            : customerName
+              ? shop.t('customerFailedTitle', { name: customerName })
+              : shop.t('customerFailedTitleNoName'),
+          message: toCustomer
+            ? shop.t('customerFailed', { title, when })
+            : `${about}. ${shop.t('emailFailed')}`,
+          entityType: a ? 'Appointment' : 'ServiceRecord',
+          entityId: a?.id ?? job?.id ?? '',
+          entityUrl: a ? appointmentHref(a.id) : url,
+        })
+      }
     }
   }
   return sent

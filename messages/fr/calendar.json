@@ -61,6 +61,16 @@
     "empty": "Rien de prévu",
     "emptyHint": "Aucun ordre de travail, rappel, devis ni message sur cette période."
   },
+  "loadFailed": {
+    "title": "Impossible de charger le calendrier",
+    "hint": "Vérifiez la connexion et réessayez.",
+    "tryAgain": "Réessayer"
+  },
+  "allHidden": {
+    "title": "Tout est masqué ici",
+    "hint": "Cette période n'est pas vide, mais ce qu'elle contient est désactivé.",
+    "showAll": "Tout afficher"
+  },
   "peek": {
     "close": "Fermer",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Nouveau bateau",
     "newVehicleNamed": "Nouveau véhicule immatriculé {plate}",
     "newVehicleNamedMarine": "Nouveau bateau immatriculé {plate}",
-    "openCalendar": "Ouvrir le calendrier"
+    "openCalendar": "Ouvrir le calendrier",
+    "timePassed": "Cette heure est déjà passée.",
+    "notificationPassed": "Cette heure est déjà passée, cette notification ne sera donc pas envoyée. Choisissez un délai plus court.",
+    "bookedClosed": "C'est réservé, mais l'atelier est fermé à ce moment-là.",
+    "bookedClosedNamed": "C'est réservé, mais l'atelier est fermé à ce moment-là ({name}).",
+    "customerNoPhone": "{name} n'a pas de numéro de téléphone. Ajoutez-en un ou retirez le SMS au client.",
+    "customerNoEmail": "{name} n'a pas d'adresse email. Ajoutez-en une ou retirez l'email au client."
   },
   "notify": {
     "inAppTitle": "Bientôt : {title}",
     "emailSubject": "Bientôt : {title}, {when}",
     "emailFooter": "Vous avez programmé cette notification dans le calendrier de l'atelier sur Torqvoice.",
     "customerSubject": "Votre rendez-vous chez {workshop}",
-    "customerBody": "Bonjour {name}, nous vous rappelons votre rendez-vous chez {workshop} le {when}. À bientôt !"
+    "customerBody": "Bonjour {name}, nous vous rappelons votre rendez-vous chez {workshop} le {when}. À bientôt !",
+    "customerFailedTitle": "Impossible d'envoyer le rappel à {name}",
+    "customerFailedTitleNoName": "Impossible d'envoyer un rappel à un client",
+    "customerFailed": "{title}, {when}. Vérifiez le numéro de téléphone ou l'adresse email, et contactez le client vous-même.",
+    "emailFailed": "L'email à ce sujet n'a pas pu être envoyé."
   }
 }

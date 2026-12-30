@@ -61,6 +61,16 @@
     "empty": "لا يوجد ما هو مجدول",
     "emptyHint": "لا توجد أوامر عمل أو تذكيرات أو عروض أسعار أو رسائل في هذه الفترة."
   },
+  "loadFailed": {
+    "title": "تعذر تحميل التقويم",
+    "hint": "تحقق من الاتصال وحاول مرة أخرى.",
+    "tryAgain": "حاول مرة أخرى"
+  },
+  "allHidden": {
+    "title": "كل شيء هنا مخفي",
+    "hint": "هذه الفترة ليست فارغة، لكن عرض ما فيها متوقف.",
+    "showAll": "إظهار الكل"
+  },
   "peek": {
     "close": "إغلاق",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "قارب جديد",
     "newVehicleNamed": "مركبة جديدة بلوحة {plate}",
     "newVehicleNamedMarine": "قارب جديد برقم التسجيل {plate}",
-    "openCalendar": "فتح التقويم"
+    "openCalendar": "فتح التقويم",
+    "timePassed": "هذا الوقت قد مضى.",
+    "notificationPassed": "هذا الوقت قد مضى، لذلك لن يُرسل هذا الإشعار. اختر مدة أقصر.",
+    "bookedClosed": "تم الحجز، لكن الورشة مغلقة في ذلك الوقت.",
+    "bookedClosedNamed": "تم الحجز، لكن الورشة مغلقة في ذلك الوقت ({name}).",
+    "customerNoPhone": "لا يوجد رقم هاتف للعميل {name}. أضف رقماً، أو أزل رسالة SMS إلى العميل.",
+    "customerNoEmail": "لا يوجد عنوان بريد إلكتروني للعميل {name}. أضف عنواناً، أو أزل البريد الإلكتروني إلى العميل."
   },
   "notify": {
     "inAppTitle": "قريباً: {title}",
     "emailSubject": "قريباً: {title}، {when}",
     "emailFooter": "لقد ضبطت هذا التنبيه في تقويم الورشة في Torqvoice.",
     "customerSubject": "موعدك في {workshop}",
-    "customerBody": "مرحباً {name}، هذا تذكير بموعدك في {workshop} يوم {when}. نراك هناك."
+    "customerBody": "مرحباً {name}، هذا تذكير بموعدك في {workshop} يوم {when}. نراك هناك.",
+    "customerFailedTitle": "تعذر إرسال التذكير إلى {name}",
+    "customerFailedTitleNoName": "تعذر إرسال تذكير إلى أحد العملاء",
+    "customerFailed": "{title}، {when}. تحقق من رقم الهاتف أو عنوان البريد الإلكتروني، وتواصل مع العميل بنفسك.",
+    "emailFailed": "تعذر إرسال البريد الإلكتروني بهذا الشأن."
   }
 }

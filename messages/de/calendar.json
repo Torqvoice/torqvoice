@@ -61,6 +61,16 @@
     "empty": "Nichts geplant",
     "emptyHint": "Keine Arbeitsaufträge, Erinnerungen, Angebote oder Nachrichten in diesem Zeitraum."
   },
+  "loadFailed": {
+    "title": "Der Kalender konnte nicht geladen werden",
+    "hint": "Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "tryAgain": "Erneut versuchen"
+  },
+  "allHidden": {
+    "title": "Hier ist alles ausgeblendet",
+    "hint": "Dieser Zeitraum ist nicht leer, aber die Einträge sind ausgeschaltet.",
+    "showAll": "Alles anzeigen"
+  },
   "peek": {
     "close": "Schließen",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Neues Boot",
     "newVehicleNamed": "Neues Fahrzeug mit Kennzeichen {plate}",
     "newVehicleNamedMarine": "Neues Boot mit Kennzeichen {plate}",
-    "openCalendar": "Kalender öffnen"
+    "openCalendar": "Kalender öffnen",
+    "timePassed": "Dieser Zeitpunkt ist bereits vorbei.",
+    "notificationPassed": "Dieser Zeitpunkt ist bereits vorbei, daher wird diese Benachrichtigung nicht gesendet. Wählen Sie eine kürzere Zeit.",
+    "bookedClosed": "Gebucht, aber die Werkstatt ist dann geschlossen.",
+    "bookedClosedNamed": "Gebucht, aber die Werkstatt ist dann geschlossen ({name}).",
+    "customerNoPhone": "{name} hat keine Telefonnummer. Fügen Sie eine hinzu oder entfernen Sie die SMS an den Kunden.",
+    "customerNoEmail": "{name} hat keine E-Mail-Adresse. Fügen Sie eine hinzu oder entfernen Sie die E-Mail an den Kunden."
   },
   "notify": {
     "inAppTitle": "Demnächst: {title}",
     "emailSubject": "Demnächst: {title}, {when}",
     "emailFooter": "Sie haben diese Benachrichtigung im Werkstattkalender in Torqvoice eingerichtet.",
     "customerSubject": "Ihr Termin bei {workshop}",
-    "customerBody": "Hallo {name}, wir möchten Sie an Ihren Termin bei {workshop} am {when} erinnern. Wir freuen uns auf Sie!"
+    "customerBody": "Hallo {name}, wir möchten Sie an Ihren Termin bei {workshop} am {when} erinnern. Wir freuen uns auf Sie!",
+    "customerFailedTitle": "Die Erinnerung an {name} konnte nicht gesendet werden",
+    "customerFailedTitleNoName": "Eine Erinnerung an einen Kunden konnte nicht gesendet werden",
+    "customerFailed": "{title}, {when}. Prüfen Sie die Telefonnummer oder E-Mail-Adresse und melden Sie sich selbst beim Kunden.",
+    "emailFailed": "Die E-Mail dazu konnte nicht gesendet werden."
   }
 }

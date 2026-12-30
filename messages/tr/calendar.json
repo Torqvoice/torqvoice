@@ -61,6 +61,16 @@
     "empty": "Planlanmış bir şey yok",
     "emptyHint": "Bu dönemde iş emri, hatırlatıcı, teklif veya mesaj yok."
   },
+  "loadFailed": {
+    "title": "Takvim yüklenemedi",
+    "hint": "Bağlantıyı kontrol edip tekrar deneyin.",
+    "tryAgain": "Tekrar dene"
+  },
+  "allHidden": {
+    "title": "Buradaki her şey gizli",
+    "hint": "Bu dönem boş değil, ancak içindekiler kapatılmış.",
+    "showAll": "Tümünü göster"
+  },
   "peek": {
     "close": "Kapat",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Yeni tekne",
     "newVehicleNamed": "{plate} plakalı yeni araç",
     "newVehicleNamedMarine": "{plate} tescil numaralı yeni tekne",
-    "openCalendar": "Takvimi aç"
+    "openCalendar": "Takvimi aç",
+    "timePassed": "Bu saat çoktan geçti.",
+    "notificationPassed": "O saat çoktan geçti, bu yüzden bu bildirim gönderilmeyecek. Daha kısa bir süre seçin.",
+    "bookedClosed": "Randevu oluşturuldu, ancak atölye o sırada kapalı.",
+    "bookedClosedNamed": "Randevu oluşturuldu, ancak atölye o sırada kapalı ({name}).",
+    "customerNoPhone": "{name} için telefon numarası yok. Bir numara ekleyin veya müşteriye SMS'i kaldırın.",
+    "customerNoEmail": "{name} için e-posta adresi yok. Bir adres ekleyin veya müşteriye e-postayı kaldırın."
   },
   "notify": {
     "inAppTitle": "Yaklaşıyor: {title}",
     "emailSubject": "Yaklaşıyor: {title}, {when}",
     "emailFooter": "Bu bildirimi Torqvoice atölye takviminde ayarladınız.",
     "customerSubject": "{workshop} ile randevunuz",
-    "customerBody": "Merhaba {name}, {workshop} ile olan randevunuzu hatırlatmak isteriz: {when}. Görüşmek üzere!"
+    "customerBody": "Merhaba {name}, {workshop} ile olan randevunuzu hatırlatmak isteriz: {when}. Görüşmek üzere!",
+    "customerFailedTitle": "Hatırlatma gönderilemedi: {name}",
+    "customerFailedTitleNoName": "Bir müşteriye hatırlatma gönderilemedi",
+    "customerFailed": "{title}, {when}. Telefon numarasını veya e-posta adresini kontrol edin ve müşteriyle kendiniz iletişime geçin.",
+    "emailFailed": "Bununla ilgili e-posta gönderilemedi."
   }
 }

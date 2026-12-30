@@ -61,6 +61,16 @@
     "empty": "Niets gepland",
     "emptyHint": "Geen werkorders, herinneringen, offertes of berichten in deze periode."
   },
+  "loadFailed": {
+    "title": "De agenda kon niet worden geladen",
+    "hint": "Controleer de verbinding en probeer het opnieuw.",
+    "tryAgain": "Opnieuw proberen"
+  },
+  "allHidden": {
+    "title": "Alles is hier verborgen",
+    "hint": "Deze periode is niet leeg, maar wat erin staat is uitgezet.",
+    "showAll": "Alles tonen"
+  },
   "peek": {
     "close": "Sluiten",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Nieuwe boot",
     "newVehicleNamed": "Nieuw voertuig met kenteken {plate}",
     "newVehicleNamedMarine": "Nieuwe boot met registratienummer {plate}",
-    "openCalendar": "Kalender openen"
+    "openCalendar": "Kalender openen",
+    "timePassed": "Dit tijdstip is al voorbij.",
+    "notificationPassed": "Dat tijdstip is al voorbij, dus deze melding wordt niet verzonden. Kies een kortere tijd.",
+    "bookedClosed": "Ingepland, maar de werkplaats is dan gesloten.",
+    "bookedClosedNamed": "Ingepland, maar de werkplaats is dan gesloten ({name}).",
+    "customerNoPhone": "{name} heeft geen telefoonnummer. Voeg er een toe of verwijder de sms naar de klant.",
+    "customerNoEmail": "{name} heeft geen e-mailadres. Voeg er een toe of verwijder de e-mail naar de klant."
   },
   "notify": {
     "inAppTitle": "Binnenkort: {title}",
     "emailSubject": "Binnenkort: {title}, {when}",
     "emailFooter": "Je hebt deze melding ingesteld in de werkplaatskalender in Torqvoice.",
     "customerSubject": "Uw afspraak bij {workshop}",
-    "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!"
+    "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!",
+    "customerFailedTitle": "De herinnering aan {name} kon niet worden verzonden",
+    "customerFailedTitleNoName": "Een herinnering aan een klant kon niet worden verzonden",
+    "customerFailed": "{title}, {when}. Controleer het telefoonnummer of e-mailadres en neem zelf contact op.",
+    "emailFailed": "De e-mail hierover kon niet worden verzonden."
   }
 }

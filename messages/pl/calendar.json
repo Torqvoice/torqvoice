@@ -61,6 +61,16 @@
     "empty": "Nic nie zaplanowano",
     "emptyHint": "Brak zleceń, przypomnień, wycen i wiadomości w tym okresie."
   },
+  "loadFailed": {
+    "title": "Nie udało się wczytać kalendarza",
+    "hint": "Sprawdź połączenie i spróbuj ponownie.",
+    "tryAgain": "Spróbuj ponownie"
+  },
+  "allHidden": {
+    "title": "Wszystko jest tu ukryte",
+    "hint": "Ten okres nie jest pusty, ale jego zawartość jest wyłączona.",
+    "showAll": "Pokaż wszystko"
+  },
   "peek": {
     "close": "Zamknij",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Nowa łódź",
     "newVehicleNamed": "Nowy pojazd o numerze rejestracyjnym {plate}",
     "newVehicleNamedMarine": "Nowa łódź o numerze rejestracyjnym {plate}",
-    "openCalendar": "Otwórz kalendarz"
+    "openCalendar": "Otwórz kalendarz",
+    "timePassed": "Ta godzina już minęła.",
+    "notificationPassed": "Ta godzina już minęła, więc to powiadomienie nie zostanie wysłane. Wybierz krótszy czas.",
+    "bookedClosed": "Zapisano, ale warsztat jest wtedy zamknięty.",
+    "bookedClosedNamed": "Zapisano, ale warsztat jest wtedy zamknięty ({name}).",
+    "customerNoPhone": "{name}: brak numeru telefonu. Dodaj go albo usuń SMS do klienta.",
+    "customerNoEmail": "{name}: brak adresu email. Dodaj go albo usuń email do klienta."
   },
   "notify": {
     "inAppTitle": "Wkrótce: {title}",
     "emailSubject": "Wkrótce: {title}, {when}",
     "emailFooter": "To powiadomienie ustawiono w kalendarzu warsztatu w Torqvoice.",
     "customerSubject": "Twoja wizyta w warsztacie {workshop}",
-    "customerBody": "Cześć {name}, przypominamy o Twojej wizycie w warsztacie {workshop}: {when}. Do zobaczenia!"
+    "customerBody": "Cześć {name}, przypominamy o Twojej wizycie w warsztacie {workshop}: {when}. Do zobaczenia!",
+    "customerFailedTitle": "Nie udało się wysłać przypomnienia: {name}",
+    "customerFailedTitleNoName": "Nie udało się wysłać przypomnienia do klienta",
+    "customerFailed": "{title}, {when}. Sprawdź numer telefonu lub adres email i skontaktuj się z klientem samodzielnie.",
+    "emailFailed": "Nie udało się wysłać emaila w tej sprawie."
   }
 }

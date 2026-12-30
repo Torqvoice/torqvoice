@@ -61,6 +61,16 @@
     "empty": "Ingenting planlagt",
     "emptyHint": "Ingen arbeidsordrer, påminnelser, tilbud eller meldinger i denne perioden."
   },
+  "loadFailed": {
+    "title": "Kunne ikke laste kalenderen",
+    "hint": "Sjekk nettforbindelsen og prøv igjen.",
+    "tryAgain": "Prøv igjen"
+  },
+  "allHidden": {
+    "title": "Alt her er skjult",
+    "hint": "Denne perioden er ikke tom, men det som ligger her, er slått av.",
+    "showAll": "Vis alt"
+  },
   "peek": {
     "close": "Lukk",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Ny båt",
     "newVehicleNamed": "Nytt kjøretøy med skilt {plate}",
     "newVehicleNamedMarine": "Ny båt med registreringsnummer {plate}",
-    "openCalendar": "Åpne kalenderen"
+    "openCalendar": "Åpne kalenderen",
+    "timePassed": "Dette tidspunktet er allerede passert.",
+    "notificationPassed": "Det tidspunktet er allerede passert, så dette varselet blir ikke sendt. Velg en kortere tid.",
+    "bookedClosed": "Booket, men verkstedet er stengt da.",
+    "bookedClosedNamed": "Booket, men verkstedet er stengt da ({name}).",
+    "customerNoPhone": "{name} har ikke telefonnummer. Legg det til, eller fjern SMS-en til kunden.",
+    "customerNoEmail": "{name} har ikke e-postadresse. Legg den til, eller fjern e-posten til kunden."
   },
   "notify": {
     "inAppTitle": "Snart: {title}",
     "emailSubject": "Snart: {title}, {when}",
     "emailFooter": "Du satte opp dette varselet i verkstedkalenderen i Torqvoice.",
     "customerSubject": "Timen din hos {workshop}",
-    "customerBody": "Hei {name}! Vi minner om timen din hos {workshop} {when}. Vel møtt!"
+    "customerBody": "Hei {name}! Vi minner om timen din hos {workshop} {when}. Vel møtt!",
+    "customerFailedTitle": "Kunne ikke sende påminnelsen til {name}",
+    "customerFailedTitleNoName": "Kunne ikke sende en påminnelse til en kunde",
+    "customerFailed": "{title}, {when}. Sjekk telefonnummeret eller e-postadressen, og ta kontakt selv.",
+    "emailFailed": "E-posten om dette kunne ikke sendes."
   }
 }

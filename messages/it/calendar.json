@@ -61,6 +61,16 @@
     "empty": "Nulla in programma",
     "emptyHint": "Nessun ordine di lavoro, promemoria, preventivo o messaggio in questo periodo."
   },
+  "loadFailed": {
+    "title": "Impossibile caricare il calendario",
+    "hint": "Controlla la connessione e riprova.",
+    "tryAgain": "Riprova"
+  },
+  "allHidden": {
+    "title": "Qui è tutto nascosto",
+    "hint": "Questo periodo non è vuoto, ma ciò che contiene è disattivato.",
+    "showAll": "Mostra tutto"
+  },
   "peek": {
     "close": "Chiudi",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Nuova imbarcazione",
     "newVehicleNamed": "Nuovo veicolo con targa {plate}",
     "newVehicleNamedMarine": "Nuova imbarcazione con matricola {plate}",
-    "openCalendar": "Apri calendario"
+    "openCalendar": "Apri calendario",
+    "timePassed": "Quest'ora è già passata.",
+    "notificationPassed": "Quell'ora è già passata, quindi questa notifica non verrà inviata. Scegli un anticipo più breve.",
+    "bookedClosed": "Prenotato, ma l'officina è chiusa in quel momento.",
+    "bookedClosedNamed": "Prenotato, ma l'officina è chiusa in quel momento ({name}).",
+    "customerNoPhone": "{name} non ha un numero di telefono. Aggiungilo oppure rimuovi l'SMS al cliente.",
+    "customerNoEmail": "{name} non ha un indirizzo email. Aggiungilo oppure rimuovi l'email al cliente."
   },
   "notify": {
     "inAppTitle": "In arrivo: {title}",
     "emailSubject": "In arrivo: {title}, {when}",
     "emailFooter": "Hai impostato questa notifica nel calendario dell'officina su Torqvoice.",
     "customerSubject": "Il tuo appuntamento presso {workshop}",
-    "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!"
+    "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!",
+    "customerFailedTitle": "Impossibile inviare il promemoria a {name}",
+    "customerFailedTitleNoName": "Impossibile inviare un promemoria a un cliente",
+    "customerFailed": "{title}, {when}. Controlla il numero di telefono o l'indirizzo email e contatta tu il cliente.",
+    "emailFailed": "L'email al riguardo non è stata inviata."
   }
 }

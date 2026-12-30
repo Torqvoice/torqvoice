@@ -61,6 +61,16 @@
     "empty": "Nieko nesuplanuota",
     "emptyHint": "Šiuo laikotarpiu nėra darbo užsakymų, priminimų, pasiūlymų ar žinučių."
   },
+  "loadFailed": {
+    "title": "Nepavyko įkelti kalendoriaus",
+    "hint": "Patikrinkite ryšį ir bandykite dar kartą.",
+    "tryAgain": "Bandyti dar kartą"
+  },
+  "allHidden": {
+    "title": "Čia viskas paslėpta",
+    "hint": "Šis laikotarpis nėra tuščias, bet jo įrašai išjungti.",
+    "showAll": "Rodyti viską"
+  },
   "peek": {
     "close": "Uždaryti",
     "open": {
@@ -279,13 +289,23 @@
     "newVehicleMarine": "Nauja valtis",
     "newVehicleNamed": "Nauja transporto priemonė su numeriu {plate}",
     "newVehicleNamedMarine": "Nauja valtis su registracijos numeriu {plate}",
-    "openCalendar": "Atidaryti kalendorių"
+    "openCalendar": "Atidaryti kalendorių",
+    "timePassed": "Šis laikas jau praėjo.",
+    "notificationPassed": "Tas laikas jau praėjo, todėl šis pranešimas nebus išsiųstas. Pasirinkite trumpesnį laiką.",
+    "bookedClosed": "Užregistruota, bet tuo metu dirbtuvės uždarytos.",
+    "bookedClosedNamed": "Užregistruota, bet tuo metu dirbtuvės uždarytos ({name}).",
+    "customerNoPhone": "{name}: nėra telefono numerio. Pridėkite jį arba pašalinkite SMS klientui.",
+    "customerNoEmail": "{name}: nėra el. pašto adreso. Pridėkite jį arba pašalinkite el. laišką klientui."
   },
   "notify": {
     "inAppTitle": "Artėja: {title}",
     "emailSubject": "Artėja: {title}, {when}",
     "emailFooter": "Šį pranešimą nustatėte dirbtuvių kalendoriuje Torqvoice sistemoje.",
     "customerSubject": "Jūsų vizitas: {workshop}",
-    "customerBody": "Sveiki, {name}! Primename apie jūsų vizitą: {workshop}, {when}. Lauksime jūsų!"
+    "customerBody": "Sveiki, {name}! Primename apie jūsų vizitą: {workshop}, {when}. Lauksime jūsų!",
+    "customerFailedTitle": "Nepavyko išsiųsti priminimo: {name}",
+    "customerFailedTitleNoName": "Nepavyko išsiųsti priminimo klientui",
+    "customerFailed": "{title}, {when}. Patikrinkite telefono numerį arba el. pašto adresą ir susisiekite su klientu patys.",
+    "emailFailed": "Nepavyko išsiųsti el. laiško apie tai."
   }
 }
