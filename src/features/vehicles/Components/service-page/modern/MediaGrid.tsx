@@ -255,11 +255,13 @@ export function MediaGrid({
           fileType: data.fileType,
           fileSize: data.fileSize,
           category: target,
-          // Shown to the customer unless somebody says otherwise, as the
-          // old tabs did. For a video that means the shared link, which
-          // plays it; the printed invoice has nothing to draw for one.
-          // A drop-off photo is the workshop's own record, so it starts hidden.
-          includeInInvoice: target !== 'dropoff',
+          // Photos and videos are shown to the customer unless somebody says
+          // otherwise. For a video that means the shared link, which plays
+          // it; the printed invoice has nothing to draw for one. A document
+          // or a diagnostic report can be a supplier's invoice with the
+          // buying prices on it, and a drop-off photo is the workshop's own
+          // record, so those start hidden until somebody shows them.
+          includeInInvoice: target === 'image' || target === 'video',
         })
         if (result.success && result.data) {
           setItems((prev) => [...prev, result.data as Attachment])
