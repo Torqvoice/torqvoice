@@ -11,7 +11,8 @@ import type { AuthContext } from '@/lib/with-auth'
  * Either right records a payment. Whoever may change a job can already mark
  * its invoice paid, so they may also write down how much came in and how; a
  * bookkeeper who may not touch the job records payments through billing.
- * Deleting and refunding payments ask for more, and do not use this list.
+ * Deleting and refunding payments and accepting less than the invoice says ask
+ * for more, and do not use this list.
  */
 export const RECORD_PAYMENT_PERMISSIONS: PermissionInput[] = [
   { action: PermissionAction.CREATE, subject: PermissionSubject.BILLING },

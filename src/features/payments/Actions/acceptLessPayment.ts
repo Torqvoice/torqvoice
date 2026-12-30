@@ -190,9 +190,10 @@ export async function acceptLessPayment(input: unknown) {
       }
     },
     {
-      // Changing the job is what this takes: it lowers the invoice's total,
-      // and whoever may do that may record a payment too (createPayment).
+      // More than recording a payment (createPayment): it writes off part of
+      // the invoice, so it takes the billing right as well as the job's.
       requiredPermissions: [
+        { action: PermissionAction.CREATE, subject: PermissionSubject.BILLING },
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
       ],
       audit: ({ result }) => ({

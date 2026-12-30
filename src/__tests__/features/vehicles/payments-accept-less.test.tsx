@@ -7,6 +7,7 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ViewerRightsProvider } from '@/components/viewer-rights-context'
 import { WorkOrderLayoutProvider } from '@/components/work-order-layout-context'
 import { PaymentsSection } from '@/features/vehicles/Components/service-detail/PaymentsSection'
 
@@ -117,5 +118,24 @@ describe.each([
     expect(screen.queryByRole('button', { name: 'Accept less' })).toBeNull()
     rerender(<Section modern={modern} cancelled />)
     expect(screen.queryByRole('button', { name: 'Accept less' })).toBeNull()
+  })
+})
+
+describe('accept less by role', () => {
+  const as = (...granted: [action: string, subject: string][]) =>
+    render(
+      <ViewerRightsProvider granted={granted.map(([action, subject]) => ({ action, subject }))}>
+        <Section />
+      </ViewerRightsProvider>
+    )
+
+  it('is not offered to somebody who may record payments but not bill', () => {
+    as(['update', 'services'])
+    expect(screen.queryByRole('button', { name: 'Accept less' })).toBeNull()
+  })
+
+  it('is offered to somebody who may bill and change the job', () => {
+    as(['update', 'services'], ['create', 'billing'])
+    expect(screen.getByRole('button', { name: 'Accept less' })).toBeInTheDocument()
   })
 })

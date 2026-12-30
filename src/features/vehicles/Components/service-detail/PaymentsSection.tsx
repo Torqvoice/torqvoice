@@ -102,9 +102,11 @@ export function PaymentsSection({
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
-  // Taking a payment away is a billing right of its own; recording one is not.
+  // Taking a payment away and writing off part of the invoice are billing
+  // rights; recording a payment is not.
   const { may } = useViewerRights()
   const canDelete = may('delete', 'billing')
+  const canAcceptLess = may('create', 'billing') && may('update', 'services')
   const serviceLabel = useServiceLabels()
   const tc = useTranslations('common.buttons')
   const modern = useModernWorkOrder()
@@ -359,7 +361,7 @@ export function PaymentsSection({
   }
 
   const acceptLessLink =
-    onAcceptLess && !showAcceptLess && displayTotal > 0 ? (
+    onAcceptLess && canAcceptLess && !showAcceptLess && displayTotal > 0 ? (
       <button
         type="button"
         className="self-center text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

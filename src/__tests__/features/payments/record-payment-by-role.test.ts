@@ -1,8 +1,8 @@
 /**
  * Who may write a payment down. Whoever may change a job could already mark
  * its invoice paid, and was refused when they tried to say how much came in
- * and how. Recording follows the job now; taking a payment away again still
- * needs the right to delete in billing.
+ * and how. Recording follows the job now; taking a payment away again, and
+ * writing off part of the invoice, still need the billing rights.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EVERYBODY, PEOPLE, type Person } from '../../helpers/roles'
@@ -64,9 +64,6 @@ describe('recording a payment on a job', () => {
         createPayment({ serviceRecordId: 'job-1', amount: 100, date: '2026-11-24', method: 'card' })
       )
     ).toBe(may)
-    expect(await letIn(() => acceptLessPayment({ serviceRecordId: 'job-1', amount: 100 }))).toBe(
-      may
-    )
     // The button is there for exactly the people the action accepts.
     expect(await canTakePayments({ userId: 'user-1', isAdmin: isAdmin(person) })).toBe(may)
   })
@@ -85,6 +82,29 @@ describe('recording a payment on a job', () => {
     expect(await letIn(() => acceptLessPayment({ serviceRecordId: 'job-1', amount: 100 }))).toBe(
       false
     )
+  })
+})
+
+describe('accepting less than the invoice says', () => {
+  const accept = () => letIn(() => acceptLessPayment({ serviceRecordId: 'job-1', amount: 100 }))
+
+  it.each(EVERYBODY)('%s', async (person) => {
+    actAs(person)
+    expect(await accept()).toBe(isAdmin(person))
+  })
+
+  it('opens for a role that may both bill and change the job', async () => {
+    vi.mocked(getCachedMembership).mockResolvedValue({
+      ...PEOPLE['view-only'],
+      customRole: {
+        isAdmin: false,
+        permissions: [
+          { action: 'create', subject: 'billing' },
+          { action: 'update', subject: 'services' },
+        ],
+      },
+    } as never)
+    expect(await accept()).toBe(true)
   })
 })
 
