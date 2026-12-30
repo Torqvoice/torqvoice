@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Escanear",
   "barcodeScan": {
+    "lookupFailed": "Não foi possível buscar a peça. Verifique a conexão e tente novamente.",
     "title": "Peça escaneada",
     "notFound": "Nenhuma peça encontrada para o código \"{barcode}\"",
     "createNew": "Criar nova peça",

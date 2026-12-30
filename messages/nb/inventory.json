@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Skann",
   "barcodeScan": {
+    "lookupFailed": "Fikk ikke hentet delen. Sjekk nettet og prøv igjen.",
     "title": "Skannet del",
     "notFound": "Ingen del funnet for strekkode \"{barcode}\"",
     "createNew": "Opprett ny del",

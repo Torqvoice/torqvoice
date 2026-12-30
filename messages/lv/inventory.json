@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Skenēt",
   "barcodeScan": {
+    "lookupFailed": "Neizdevās sameklēt detaļu. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "title": "Noskenētā detaļa",
     "notFound": "Detaļa ar svītrkodu „{barcode}” nav atrasta",
     "createNew": "Izveidot jaunu detaļu",

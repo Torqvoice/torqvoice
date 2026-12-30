@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Nuskaityti",
   "barcodeScan": {
+    "lookupFailed": "Nepavyko surasti dalies. Patikrinkite ryšį ir bandykite dar kartą.",
     "title": "Nuskaityta dalis",
     "notFound": "Dalis brūkšniniam kodui \"{barcode}\" nerasta",
     "createNew": "Sukurti naują dalį",

@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Tara",
   "barcodeScan": {
+    "lookupFailed": "Parça aranamadı. Bağlantıyı kontrol edip tekrar deneyin.",
     "title": "Taranan parça",
     "notFound": "\"{barcode}\" barkodu için parça bulunamadı",
     "createNew": "Yeni parça oluştur",

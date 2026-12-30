@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Scan",
   "barcodeScan": {
+    "lookupFailed": "Could not look up the part. Check the connection and try again.",
     "title": "Scanned Part",
     "notFound": "No part found for barcode \"{barcode}\"",
     "createNew": "Create New Part",

@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Scannen",
   "barcodeScan": {
+    "lookupFailed": "Het onderdeel kon niet worden opgezocht. Controleer de verbinding en probeer opnieuw.",
     "title": "Gescand onderdeel",
     "notFound": "Geen onderdeel gevonden voor barcode \"{barcode}\"",
     "createNew": "Nieuw onderdeel aanmaken",

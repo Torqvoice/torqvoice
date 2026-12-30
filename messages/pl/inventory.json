@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Skanuj",
   "barcodeScan": {
+    "lookupFailed": "Nie udało się wyszukać części. Sprawdź połączenie i spróbuj ponownie.",
     "title": "Zeskanowana część",
     "notFound": "Nie znaleziono części dla kodu \"{barcode}\"",
     "createNew": "Utwórz nową część",

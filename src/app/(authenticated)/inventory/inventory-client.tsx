@@ -65,6 +65,7 @@ import { cn } from '@/lib/utils'
 import {
   deleteInventoryPart,
   deleteInventoryParts,
+  getInventoryPart,
 } from '@/features/inventory/Actions/inventoryActions'
 import {
   ArrowDown,
@@ -217,6 +218,9 @@ export function InventoryClient({
   } | null>(null)
   const [scannedBarcode, setScannedBarcode] = useState('')
   const [showScanActions, setShowScanActions] = useState(false)
+  // The code of a scan nothing was found for, on its way into a new part. Kept
+  // apart from the last scan, or Add Part after any scan starts with that code.
+  const [newPartBarcode, setNewPartBarcode] = useState('')
   // The same filters the page's first batch was read with, so every batch
   // after it continues that list.
   const filters = {
@@ -251,17 +255,35 @@ export function InventoryClient({
   const confirm = useConfirm()
 
   const handleBarcodeScan = useCallback(async (barcode: string) => {
-    const result = await lookupPartByBarcode(barcode)
-    setScannedBarcode(barcode)
-    if (result.success && result.data) {
-      setScannedPart(result.data)
-    } else {
-      setScannedPart(null)
+    const result = await lookupPartByBarcode(barcode).catch(() => null)
+    // Not answered is not the same as not in stock: offering to create the
+    // part then makes a second one of it.
+    if (!result?.success) {
+      toast.error(result?.error || t('barcodeScan.lookupFailed'))
+      return
     }
+    setScannedBarcode(barcode)
+    setScannedPart(result.data ?? null)
     setShowScanActions(true)
   }, [])
 
   useHardwareScanner({ onScan: handleBarcodeScan })
+
+  // The scanned part need not be among the rows loaded so far, or in the
+  // search or category being looked at, so it is read when it is not.
+  const editScannedPart = async (partId: string) => {
+    let part: InventoryPart | undefined = parts.find((p) => p.id === partId)
+    if (!part) {
+      const result = await getInventoryPart(partId).catch(() => null)
+      if (!result?.success || !result.data) {
+        toast.error(result?.error || t('barcodeScan.lookupFailed'))
+        return
+      }
+      part = result.data
+    }
+    setEditPart(part)
+    setShowForm(true)
+  }
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -981,20 +1003,20 @@ export function InventoryClient({
       </div>
 
       <InventoryPartForm
-        key={editPart?.id ?? scannedBarcode ?? 'new'}
+        key={editPart?.id ?? newPartBarcode}
         open={showForm}
         onOpenChange={(open) => {
           setShowForm(open)
           if (!open) {
             setEditPart(null)
-            setScannedBarcode('')
+            setNewPartBarcode('')
           }
         }}
         part={editPart ?? undefined}
         markupMultiplier={catalogMultiplier}
         defaultUnit={defaultUnit}
         unitSystem={unitSystem}
-        initialBarcode={!editPart ? scannedBarcode : undefined}
+        initialBarcode={!editPart ? newPartBarcode : undefined}
         categories={categories}
         tagSuggestions={tags}
         onViewImages={(urls, startIndex) => {
@@ -1043,16 +1065,10 @@ export function InventoryClient({
         onOpenChange={setShowScanActions}
         part={scannedPart}
         barcode={scannedBarcode}
-        onEditPart={(partId) => {
-          const part = parts.find((p) => p.id === partId)
-          if (part) {
-            setEditPart(part)
-            setShowForm(true)
-          }
-        }}
+        onEditPart={editScannedPart}
         onCreatePart={(barcode) => {
           setEditPart(null)
-          setScannedBarcode(barcode)
+          setNewPartBarcode(barcode)
           setShowForm(true)
         }}
       />
