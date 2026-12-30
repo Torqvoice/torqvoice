@@ -342,152 +342,158 @@ export function VehiclesClient({
     )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    // Everything below sizes itself off this box, not the screen: beside the
+    // sidebar an upright tablet leaves a list about as much room as a phone.
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Toolbar */}
-      <div className="flex shrink-0 flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex flex-1 items-center gap-2 min-w-0">
-          <div className="flex gap-1 rounded-lg border p-1 shrink-0">
-            <button
-              onClick={() => router.push('/vehicles')}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                !isArchived
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('active')}
-            </button>
-            <button
-              onClick={() => router.push('/vehicles?archived=true')}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                isArchived
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('archived')}
-              {archivedCount > 0 ? ` (${archivedCount})` : ''}
-            </button>
+      {/* One wrapping row. While it is narrow the search and the add button lead,
+          and the rest follows below them, each still saying what it is. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="order-3 flex shrink-0 gap-1 rounded-lg border p-1 @4xl:order-none">
+          <button
+            onClick={() => router.push('/vehicles')}
+            className={`rounded-md px-3 py-1.5 text-xs @4xl:py-1 font-medium transition-colors ${
+              !isArchived
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {t('active')}
+          </button>
+          <button
+            onClick={() => router.push('/vehicles?archived=true')}
+            className={`rounded-md px-3 py-1.5 text-xs @4xl:py-1 font-medium transition-colors ${
+              isArchived
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {t('archived')}
+            {archivedCount > 0 ? ` (${archivedCount})` : ''}
+          </button>
+        </div>
+        {hasInspectionData && !isArchived && (
+          <div className="order-3 hidden shrink-0 gap-1 rounded-lg border p-1 sm:flex @4xl:order-none">
+            {(
+              [
+                ['overdue', t('inspectionOverdue')],
+                [30, t('inspectionDue30')],
+                [90, t('inspectionDue90')],
+              ] as [InspectionDueFilter, string][]
+            ).map(([value, label]) => (
+              <button
+                key={String(value)}
+                type="button"
+                onClick={() =>
+                  router.push(inspectionDue === value ? '/vehicles' : `/vehicles?due=${value}`)
+                }
+                className={`rounded-md px-3 py-1.5 text-xs @4xl:py-1 font-medium transition-colors ${
+                  inspectionDue === value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          {hasInspectionData && !isArchived && (
-            <div className="hidden gap-1 rounded-lg border p-1 shrink-0 sm:flex">
-              {(
-                [
-                  ['overdue', t('inspectionOverdue')],
-                  [30, t('inspectionDue30')],
-                  [90, t('inspectionDue90')],
-                ] as [InspectionDueFilter, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={String(value)}
-                  type="button"
-                  onClick={() =>
-                    router.push(inspectionDue === value ? '/vehicles' : `/vehicles?due=${value}`)
-                  }
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    inspectionDue === value
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-          {inspectionDue && !isArchived && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="hidden sm:inline-flex"
-              onClick={() =>
-                router.push(
-                  `/vehicles/inspection-reminders?due=${inspectionDue === 'overdue' ? 30 : inspectionDue}`
-                )
-              }
-            >
-              <Send className="mr-1.5 h-3.5 w-3.5" />
-              {t('remindCustomers')}
-            </Button>
-          )}
-          <div className="relative flex-1 min-w-0 sm:max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder={t('searchPlaceholder')}
-              aria-label={t('searchPlaceholder')}
-              defaultValue={search}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="h-9 pl-9"
-              {...tableNav.searchInputProps}
-            />
-          </div>
-          {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+        )}
+        {inspectionDue && !isArchived && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="order-3 hidden sm:inline-flex @4xl:order-none"
+            onClick={() =>
+              router.push(
+                `/vehicles/inspection-reminders?due=${inspectionDue === 'overdue' ? 30 : inspectionDue}`
+              )
+            }
+          >
+            <Send className="mr-1.5 h-3.5 w-3.5" />
+            {t('remindCustomers')}
+          </Button>
+        )}
+        <div className="relative order-1 min-w-0 flex-[1_1_9rem] @4xl:order-none @4xl:max-w-sm">
+          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
+            defaultValue={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            className="h-9 pl-9"
+            {...tableNav.searchInputProps}
+          />
+        </div>
+        {isPending && (
+          <Loader2 className="order-1 h-4 w-4 animate-spin text-muted-foreground @4xl:order-none" />
+        )}
+        <span className="order-1 hidden @md:inline-flex @4xl:order-none">
           <InfiniteListCount shown={vehicles.length} total={list.total} />
+        </span>
+        <div className="order-3 ml-auto flex shrink-0 items-center rounded-md border @4xl:order-none">
+          <Button
+            variant={view === 'table' ? 'secondary' : 'ghost'}
+            size="icon"
+            className="h-9 w-9 rounded-r-none md:h-8 md:w-8"
+            onClick={() => toggleView('table')}
+            aria-label={t('viewTable')}
+            title={t('viewTable')}
+            aria-pressed={view === 'table'}
+          >
+            <List className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={view === 'grid' ? 'secondary' : 'ghost'}
+            size="icon"
+            className="h-9 w-9 rounded-l-none border-l md:h-8 md:w-8 lg:rounded-none lg:border-x"
+            onClick={() => toggleView('grid')}
+            aria-label={t('viewGrid')}
+            title={t('viewGrid')}
+            aria-pressed={view === 'grid'}
+          >
+            <LayoutGrid className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={view === 'grid6' ? 'secondary' : 'ghost'}
+            size="icon"
+            className="hidden h-9 w-9 rounded-l-none md:h-8 md:w-8 lg:inline-flex"
+            onClick={() => toggleView('grid6')}
+            aria-label={t('viewLargeGrid')}
+            title={t('viewLargeGrid')}
+            aria-pressed={view === 'grid6'}
+          >
+            <Grid3X3 className="h-4 w-4" />
+          </Button>
         </div>
-        <div className="flex items-center justify-between gap-2 shrink-0 flex-1 sm:flex-none">
-          <div className="flex items-center rounded-md border">
+        {!isArchived && (
+          <>
             <Button
-              variant={view === 'table' ? 'secondary' : 'ghost'}
-              size="icon"
-              className="h-9 w-9 rounded-r-none md:h-8 md:w-8"
-              onClick={() => toggleView('table')}
-              aria-label={t('viewTable')}
+              size="sm"
+              variant="outline"
+              onClick={() => setShowImport(true)}
+              className="order-3 h-9 shrink-0 md:h-8 @4xl:order-none"
             >
-              <List className="h-4 w-4" />
+              <Upload className="mr-1 h-3.5 w-3.5" />
+              {t('importVehicles')}
             </Button>
             <Button
-              variant={view === 'grid' ? 'secondary' : 'ghost'}
-              size="icon"
-              className="h-9 w-9 rounded-l-none border-l md:h-8 md:w-8 lg:rounded-none lg:border-x"
-              onClick={() => toggleView('grid')}
-              aria-label={t('viewGrid')}
+              size="sm"
+              onClick={() => setShowForm(true)}
+              className="order-2 h-9 shrink-0 md:h-8 @4xl:order-none"
             >
-              <LayoutGrid className="h-4 w-4" />
+              <Plus className="mr-1 h-3.5 w-3.5" />
+              {t('addVehicle')}
             </Button>
-            <Button
-              variant={view === 'grid6' ? 'secondary' : 'ghost'}
-              size="icon"
-              className="hidden h-9 w-9 rounded-l-none md:h-8 md:w-8 lg:inline-flex"
-              onClick={() => toggleView('grid6')}
-              aria-label={t('viewLargeGrid')}
-            >
-              <Grid3X3 className="h-4 w-4" />
-            </Button>
-          </div>
-          {!isArchived && (
-            <div className="ml-auto flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowImport(true)}
-                aria-label={t('importVehicles')}
-                title={t('importVehicles')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Upload className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('importVehicles')}</span>
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => setShowForm(true)}
-                aria-label={t('addVehicle')}
-                title={t('addVehicle')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('addVehicle')}</span>
-              </Button>
-            </div>
-          )}
-        </div>
+          </>
+        )}
       </div>
 
       {vehicles.length === 0 ? (
         emptyState
       ) : view === 'table' ? (
         <>
-          {/* Card list (phones + small tablets) - only this scrolls */}
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+          {/* Card list (phones and tablets) - only this scrolls */}
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto @2xl:hidden">
             {vehicles.map((v) => (
               <div key={v.id} className="flex items-start gap-2 rounded-lg border bg-card p-3">
                 <button
@@ -573,9 +579,9 @@ export function VehiclesClient({
             <InfiniteListFooter state={list} />
           </div>
 
-          {/* Table (md and up) - only the rows scroll */}
+          {/* Table, once there is room for it - only the rows scroll */}
           <div
-            className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+            className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border @2xl:flex"
             {...tableNav.containerProps}
           >
             <TableContextMenuHint />
@@ -646,7 +652,9 @@ export function VehiclesClient({
                         className="cursor-pointer"
                         {...interactiveRow(() => router.push(`/vehicles/${v.id}`))}
                       >
-                        <TableCell className="font-mono text-sm">{v.licensePlate || '-'}</TableCell>
+                        <TableCell className="truncate font-mono text-sm">
+                          {v.licensePlate || '-'}
+                        </TableCell>
                         <TableCell className="truncate">
                           <span className="font-medium">{vehicleName(v)}</span>
                           {v.fleetNumber && (
@@ -833,7 +841,7 @@ export function VehiclesClient({
                         unoptimized
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/70 via-black/35 to-transparent" />
                       <div
                         className={`absolute inset-x-0 bottom-0 ${view === 'grid6' ? 'p-2' : 'p-4'}`}
                       >
@@ -858,8 +866,9 @@ export function VehiclesClient({
                           </p>
                         )}
                       </div>
-                      {/* Action menu - desktop only */}
-                      <div className="absolute right-2 top-2 hidden sm:block opacity-0 transition-opacity group-hover:opacity-100">
+                      {/* The menu shows on hover with a mouse and always on a
+                          touch screen, which has no hover to show it. */}
+                      <div className="absolute right-2 top-2 transition-opacity focus-within:opacity-100 group-hover:opacity-100 pointer-fine:opacity-0 has-data-[state=open]:opacity-100">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild onClick={(e) => e.preventDefault()}>
                             <Button
@@ -923,27 +932,25 @@ export function VehiclesClient({
                       </div>
                     </div>
                     <CardContent
-                      className={`flex items-center justify-between ${view === 'grid6' ? 'px-2 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}
+                      className={`flex items-center justify-between gap-3 ${view === 'grid6' ? 'px-2 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}
                     >
-                      <div className="flex items-center gap-1.5 text-foreground">
+                      <div className="flex shrink-0 items-center gap-1.5 text-foreground">
                         <Gauge className={view === 'grid6' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
                         <span className="font-medium">
                           {new Intl.NumberFormat('en-US').format(v.mileage)}
                         </span>
                       </div>
                       <div
-                        className={`flex items-center ${view === 'grid6' ? 'gap-2' : 'gap-3'} text-foreground`}
+                        className={`flex min-w-0 items-center ${view === 'grid6' ? 'gap-2' : 'gap-3'} text-foreground`}
                       >
                         {v.customer && (
                           <span
-                            className={
-                              view === 'grid6' ? 'text-[10px] hidden xl:inline' : 'text-xs'
-                            }
+                            className={`truncate ${view === 'grid6' ? 'hidden text-[10px] xl:inline' : 'text-xs'}`}
                           >
                             {v.customer.name}
                           </span>
                         )}
-                        <div className="flex items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-1">
                           <Wrench className={view === 'grid6' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
                           <span>{v._count.serviceRecords}</span>
                         </div>

@@ -29,7 +29,7 @@ export function QuoteLineCounts({
         aria-label={t('label')}
         title={excluded ? t('leftOutHint') : t('countsHint')}
       />
-      <label htmlFor={id} className="inline-block text-xs text-muted-foreground @2xl:hidden">
+      <label htmlFor={id} className="inline-block text-xs text-muted-foreground @3xl:hidden">
         {t('heading')}
       </label>
     </>

@@ -15,6 +15,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { StatusBadge } from '@/components/status-badge'
+import { CopyValue } from '@/components/copy-value'
 import type { StatusKind } from '@/lib/status-colors'
 import { effectiveInvoiceDate } from '@/lib/invoice-utils'
 import { Button } from '@/components/ui/button'
@@ -237,6 +238,7 @@ export function CustomerDetailClient({
   const format = useFormatter()
   const tVehicles = useTranslations('vehicles.list')
   const tForm = useTranslations('customers.form')
+  const tCommon = useTranslations('common')
   const referenceEnabled = useCustomerReferenceEnabled()
   const serviceLabel = useServiceLabels()
   const tQuoteStatus = useTranslations('quotes.statusLabels')
@@ -354,22 +356,53 @@ export function CustomerDetailClient({
     <div className="space-y-6">
       {/* Back + Header */}
       <div>
-        <Link
-          href="/customers"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t('backToCustomers')}
-        </Link>
+        {/* The actions share the line with the way back, so the name below has
+            the whole width: on a phone a button beside it broke long names in
+            the middle of a word. */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href="/customers"
+            className="inline-flex h-9 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t('backToCustomers')}
+          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            {aiEnabled && (
+              <AskAiSheet
+                subject={{ type: 'customer', id: customer.id }}
+                title={customer.name}
+                className="h-9 md:h-8"
+              />
+            )}
+            {telegramBotUsername && (
+              <TelegramQrCode
+                botUsername={telegramBotUsername}
+                customerId={customer.id}
+                customerName={customer.name}
+                customerEmail={customer.email}
+              />
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowEditForm(true)}
+              className="h-9 md:h-8"
+            >
+              <Pencil className="mr-1 h-3.5 w-3.5" />
+              {t('editCustomer')}
+            </Button>
+          </div>
+        </div>
 
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+          <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 sm:flex">
             <Users className="h-7 w-7 text-primary" />
           </div>
           {/* min-w-0, so a long name or address wraps inside the header
               instead of widening the page past the screen. */}
           <div className="min-w-0 flex-1">
-            <h1 className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold [overflow-wrap:anywhere]">
+            <h1 className="flex flex-wrap items-baseline gap-x-2 text-xl font-bold [overflow-wrap:anywhere] sm:text-2xl">
               <span className="min-w-0">{customer.name}</span>
               {customer.customerNumber && (
                 <span className="font-mono text-sm font-normal text-muted-foreground">
@@ -386,30 +419,36 @@ export function CustomerDetailClient({
                   </div>
                 )}
                 {customer.email && (
-                  <button
-                    type="button"
-                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    onClick={() => {
-                      navigator.clipboard.writeText(customer.email!)
-                      toast.success(t('emailCopied'))
-                    }}
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span>{customer.email}</span>
-                  </button>
+                  <div className="flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
+                    <Mail className="h-3.5 w-3.5 shrink-0" />
+                    <a
+                      href={`mailto:${customer.email}`}
+                      className="min-w-0 [overflow-wrap:anywhere] hover:text-foreground hover:underline"
+                    >
+                      {customer.email}
+                    </a>
+                    <CopyValue
+                      value={customer.email}
+                      label={tCommon('form.email')}
+                      className="-my-1"
+                    />
+                  </div>
                 )}
                 {customer.phone && (
-                  <button
-                    type="button"
-                    className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    onClick={() => {
-                      navigator.clipboard.writeText(customer.phone!)
-                      toast.success(t('phoneCopied'))
-                    }}
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    <span>{customer.phone}</span>
-                  </button>
+                  <div className="flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
+                    <Phone className="h-3.5 w-3.5 shrink-0" />
+                    <a
+                      href={`tel:${customer.phone}`}
+                      className="min-w-0 [overflow-wrap:anywhere] hover:text-foreground hover:underline"
+                    >
+                      {customer.phone}
+                    </a>
+                    <CopyValue
+                      value={customer.phone}
+                      label={tCommon('form.phone')}
+                      className="-my-1"
+                    />
+                  </div>
                 )}
                 {customer.address && (
                   <div className="flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
@@ -468,34 +507,6 @@ export function CustomerDetailClient({
             )}
             <RecordCustomFields fields={customer.customFields} className="mt-2" />
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {aiEnabled && (
-              <AskAiSheet
-                subject={{ type: 'customer', id: customer.id }}
-                title={customer.name}
-                className="h-9 md:h-8"
-              />
-            )}
-            {telegramBotUsername && (
-              <TelegramQrCode
-                botUsername={telegramBotUsername}
-                customerId={customer.id}
-                customerName={customer.name}
-                customerEmail={customer.email}
-              />
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowEditForm(true)}
-              aria-label={t('editCustomer')}
-              title={t('editCustomer')}
-              className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-            >
-              <Pencil className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-              <span className="hidden md:inline">{t('editCustomer')}</span>
-            </Button>
-          </div>
         </div>
       </div>
 
@@ -507,7 +518,7 @@ export function CustomerDetailClient({
             type="button"
             onClick={() => setActiveTab('vehicles')}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+              'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
               activeTab === 'vehicles'
                 ? 'border-primary text-primary'
                 : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -521,7 +532,7 @@ export function CustomerDetailClient({
               type="button"
               onClick={() => setActiveTab('invoices')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
                 activeTab === 'invoices'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -536,7 +547,7 @@ export function CustomerDetailClient({
               type="button"
               onClick={() => setActiveTab('quotes')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
                 activeTab === 'quotes'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -551,7 +562,7 @@ export function CustomerDetailClient({
               type="button"
               onClick={() => setActiveTab('sms')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
                 activeTab === 'sms'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -566,7 +577,7 @@ export function CustomerDetailClient({
               type="button"
               onClick={() => setActiveTab('whatsapp')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
                 activeTab === 'whatsapp'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -581,7 +592,7 @@ export function CustomerDetailClient({
               type="button"
               onClick={() => setActiveTab('telegram')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
                 activeTab === 'telegram'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -596,7 +607,7 @@ export function CustomerDetailClient({
               type="button"
               onClick={() => setActiveTab('requests')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors sm:px-4 max-sm:[&>svg]:hidden',
                 activeTab === 'requests'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -611,15 +622,9 @@ export function CustomerDetailClient({
         {activeTab === 'vehicles' && (
           <>
             <div className="mb-3 flex justify-end">
-              <Button
-                size="sm"
-                onClick={() => setShowVehicleForm(true)}
-                aria-label={tVehicles('addVehicle')}
-                title={tVehicles('addVehicle')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{tVehicles('addVehicle')}</span>
+              <Button size="sm" onClick={() => setShowVehicleForm(true)} className="h-9 md:h-8">
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                {tVehicles('addVehicle')}
               </Button>
             </div>
             <VehicleForm
@@ -637,9 +642,12 @@ export function CustomerDetailClient({
                 </CardContent>
               </Card>
             ) : (
-              <>
-                {/* Card list (phones + small tablets) */}
-                <div className="space-y-2 md:hidden">
+              // Cards until there is room for the columns. Measured on the page's
+              // own width, because the sidebar leaves an upright tablet about as
+              // much as a phone has.
+              <div className="@container">
+                {/* Card list (phones and tablets) */}
+                <div className="space-y-2 @2xl:hidden">
                   {customer.vehicles.map((v) => (
                     <button
                       key={v.id}
@@ -671,8 +679,8 @@ export function CustomerDetailClient({
                   ))}
                 </div>
 
-                {/* Table (md and up) */}
-                <div className="hidden rounded-lg border md:block" {...tableNav.containerProps}>
+                {/* Table, once there is room */}
+                <div className="hidden rounded-lg border @2xl:block" {...tableNav.containerProps}>
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -712,7 +720,7 @@ export function CustomerDetailClient({
                     </TableBody>
                   </Table>
                 </div>
-              </>
+              </div>
             )}
           </>
         )}
@@ -986,9 +994,11 @@ function DocumentList({
     vehicleLabel(v) || t('documentTable.noVehicle')
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <form onSubmit={handleSearchSubmit} className="relative w-full sm:max-w-sm">
+    // Sized off its own width, not the screen's: beside the sidebar an upright
+    // tablet leaves about as much room as a phone.
+    <div className="@container space-y-3">
+      <div className="flex flex-col gap-2 @lg:flex-row @lg:items-center">
+        <form onSubmit={handleSearchSubmit} className="relative w-full @lg:max-w-sm">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t('documentTable.searchPlaceholder')}
@@ -999,8 +1009,8 @@ function DocumentList({
             {...tableNav.searchInputProps}
           />
         </form>
-        {/* Phones have no column headers to click, so the sort lives here.
-            Above sm the headers take over and this would be a duplicate. */}
+        {/* The cards have no column headers to click, so the sort lives here.
+            Once the table shows, its headers take over. */}
         <Select
           value={`${sortBy}:${sortOrder}`}
           onValueChange={(v) => {
@@ -1011,7 +1021,7 @@ function DocumentList({
             })
           }}
         >
-          <SelectTrigger className="h-9 w-full sm:hidden">
+          <SelectTrigger className="h-9 w-full @lg:w-auto @2xl:hidden">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -1039,8 +1049,8 @@ function DocumentList({
         </Card>
       ) : (
         <>
-          {/* Card list (phones + small tablets) */}
-          <div className="space-y-2 md:hidden">
+          {/* Card list (phones and tablets) */}
+          <div className="space-y-2 @2xl:hidden">
             {visibleRows.map((row) => (
               <button
                 key={row.id}
@@ -1068,8 +1078,8 @@ function DocumentList({
             ))}
           </div>
 
-          {/* Table (md and up) */}
-          <div className="hidden rounded-lg border md:block" {...tableNav.containerProps}>
+          {/* Table, once there is room */}
+          <div className="hidden rounded-lg border @2xl:block" {...tableNav.containerProps}>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -1079,7 +1089,7 @@ function DocumentList({
                   <TableHead>
                     <SortableHead column="title" label={t('documentTable.title')} />
                   </TableHead>
-                  <TableHead className="hidden lg:table-cell">
+                  <TableHead className="hidden @4xl:table-cell">
                     <SortableHead column="vehicle" label={t('documentTable.vehicle')} />
                   </TableHead>
                   <TableHead className="w-[110px]">
@@ -1106,7 +1116,7 @@ function DocumentList({
                     <TableCell className="max-w-0">
                       <div className="truncate font-medium">{row.title}</div>
                     </TableCell>
-                    <TableCell className="hidden text-sm lg:table-cell">
+                    <TableCell className="hidden text-sm @4xl:table-cell">
                       {displayVehicle(row.vehicle)}
                     </TableCell>
                     <TableCell>
