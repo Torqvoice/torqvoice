@@ -418,11 +418,14 @@ export function quoteDocumentData(
   // Totals from the lines the customer kept; excluded ones do not count.
   const subtotal = figures.laborTotal + figures.partsTotal
   const discount = discountAmountFor(subtotal, data.discountType, data.discountValue)
-  const { taxAmount, totalAmount } = calculateTotals({
+  const { taxAmount, totalAmount, components } = calculateTotals({
     subtotal,
     discountAmount: discount,
     taxRate,
     taxInclusive,
+    // Each tax of a split is charged and rounded on its own, so the total is
+    // the one saved on the quote and the sum of the lines above it.
+    components: parseTaxComponents(data.taxComponents),
     taxableSubtotal: figures.taxableSubtotal,
   })
 
@@ -461,7 +464,7 @@ export function quoteDocumentData(
     ...taxLines({
       taxRate,
       taxAmount,
-      components: parseTaxComponents(data.taxComponents),
+      components,
       linesInclTax,
       labels,
       money,
