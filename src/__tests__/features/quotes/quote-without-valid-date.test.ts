@@ -12,7 +12,6 @@ import {
 import en from '../../../../messages/en/pdf.json'
 
 const quote: QuotePrintData = {
-  id: 'quote-1',
   quoteNumber: 'QT-1',
   title: 'Brakes',
   description: null,
