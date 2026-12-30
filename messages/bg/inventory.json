@@ -4,6 +4,7 @@
   "allCategories": "Всички категории",
   "applyMarkup": "Приложи надценка",
   "addPart": "Добави резервна част",
+  "lowStockFilter": "Ниска наличност",
   "table": {
     "partNumber": "Артикулен номер",
     "name": "Име",
