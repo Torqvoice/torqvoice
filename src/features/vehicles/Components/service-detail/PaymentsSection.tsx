@@ -20,7 +20,8 @@ import { useFormatCurrency } from '@/components/currency-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useDateSettings } from '@/components/date-settings-context'
 import { workshopTodayKey } from '@/lib/workshop-datetime'
-import { paymentStatusColors, paymentStatusLabels } from './types'
+import { useServiceLabels } from '../../Lib/useServiceLabels'
+import { paymentStatusColors } from './types'
 import type { Payment } from './types'
 import { useModernWorkOrder } from '@/components/work-order-layout-context'
 import { paymentBalanceDue } from '@/features/payments/Lib/balanceDue'
@@ -94,6 +95,7 @@ export function PaymentsSection({
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
+  const serviceLabel = useServiceLabels()
   const tc = useTranslations('common.buttons')
   const modern = useModernWorkOrder()
   const [showForm, setShowForm] = useState(false)
@@ -592,7 +594,7 @@ export function PaymentsSection({
               variant="outline"
               className={`text-xs ${paymentStatusColors[paymentStatus] || ''}`}
             >
-              {paymentStatusLabels[paymentStatus] || 'Unpaid'}
+              {serviceLabel.payment(paymentStatus)}
             </Badge>
           </div>
           <div className={cancelled ? 'hidden' : 'flex items-center gap-2'}>
