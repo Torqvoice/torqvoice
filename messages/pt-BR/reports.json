@@ -163,6 +163,7 @@
     "netProfit": "Lucro Líquido",
     "topPartsByUsage": "Peças Mais Usadas",
     "partsUsage": "Uso de Peças",
+    "cancelledNote": "As peças de serviços cancelados contam como usadas, mas não como receita nem custo.",
     "tableHeaders": {
       "partName": "Nome da Peça",
       "partNumber": "N.º Peça",
@@ -363,6 +364,7 @@
     "partsNetProfit": "Lucro Líquido Peças",
     "laborRevenue": "Mão de Obra",
     "netProfit": "Lucro Líquido",
+    "day": "Dia",
     "month": "Mês",
     "count": "Quantidade",
     "type": "Tipo",

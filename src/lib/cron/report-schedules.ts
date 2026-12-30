@@ -11,6 +11,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal } from '@/lib/tax'
 import { daysBetween } from '@/features/billing/Lib/billingReportModel'
+import { computeCustomers, computeRetention } from '@/features/reports/Lib/customerReports'
 import { computeRevenue, computeTax } from '@/features/reports/Lib/financialReports'
 import { workDateIn, workDateOf } from '@/features/reports/Lib/reportDates'
 import {
@@ -142,7 +143,8 @@ function formatDateRange(start: Date, end: Date, timeZone: string, dateFormat: s
 }
 
 // --------------- internal report fetchers ---------------
-// Revenue and tax are the reports screen's own (Lib/financialReports.ts).
+// Revenue and tax are the reports screen's own (Lib/financialReports.ts), and
+// so are customers and retention (Lib/customerReports.ts).
 // The rest replicate the logic from reportActions.ts but accept orgId directly.
 
 /**
@@ -171,44 +173,6 @@ async function fetchServices(orgId: string, start: Date, end: Date) {
     totalServices: records.length,
     byStatus: Object.entries(byStatus).map(([status, count]) => ({ status, count })),
     byType: Object.entries(byType).map(([type, count]) => ({ type, count })),
-  }
-}
-
-async function fetchCustomers(orgId: string, start: Date, end: Date) {
-  const jobs = {
-    where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
-    select: { totalAmount: true, cost: true },
-  }
-  const customers = await db.customer.findMany({
-    where: { organizationId: orgId },
-    select: {
-      id: true,
-      name: true,
-      company: true,
-      // The jobs on their vehicles that are not another customer's, and those
-      // they kept from a vehicle that has a new owner since.
-      vehicles: {
-        select: { serviceRecords: { ...jobs, where: { ...jobs.where, customerId: null } } },
-      },
-      serviceRecords: { ...jobs, where: { ...jobs.where, vehicleId: { not: null } } },
-    },
-  })
-  const ranked = customers
-    .map((c) => {
-      let totalSpent = 0,
-        serviceCount = 0
-      for (const sr of [...c.vehicles.flatMap((v) => v.serviceRecords), ...c.serviceRecords]) {
-        totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
-        serviceCount++
-      }
-      return { id: c.id, name: c.name, company: c.company, totalSpent, serviceCount }
-    })
-    .filter((c) => c.serviceCount > 0)
-    .sort((a, b) => b.totalSpent - a.totalSpent)
-  return {
-    totalCustomers: customers.length,
-    activeCustomers: ranked.length,
-    topCustomers: ranked.slice(0, 20),
   }
 }
 
@@ -273,14 +237,26 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
       taxable: true,
       unitCost: true,
       serviceRecord: {
-        select: { taxRate: true, taxInclusive: true, subtotal: true, discountAmount: true },
+        select: {
+          status: true,
+          taxRate: true,
+          taxInclusive: true,
+          subtotal: true,
+          discountAmount: true,
+        },
       },
     },
   })
-  const partWithNet = parts.map((p) => ({
-    ...p,
-    netTotal: earnedLineTotal(p.total, p.serviceRecord, p.taxable),
-  }))
+  // Used, but never paid for: the same as the report on screen.
+  const partWithNet = parts.map((p) => {
+    const cancelled = p.serviceRecord.status === 'cancelled'
+    return {
+      ...p,
+      cancelled,
+      netTotal: cancelled ? 0 : earnedLineTotal(p.total, p.serviceRecord, p.taxable),
+      cost: cancelled ? 0 : p.unitCost * p.quantity,
+    }
+  })
   const byPart: Record<
     string,
     {
@@ -306,21 +282,21 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
     byPart[key].usageCount += 1
     byPart[key].totalQuantity += p.quantity
     byPart[key].totalRevenue += p.netTotal
-    byPart[key].totalCost += p.unitCost * p.quantity
+    byPart[key].totalCost += p.cost
     if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
   }
   const result = Object.values(byPart)
     .map((d) => ({ ...d, netProfit: d.totalRevenue - d.totalCost }))
     .sort((a, b) => b.usageCount - a.usageCount)
-    .slice(0, 20)
   const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
-  const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+  const totalPartsCost = partWithNet.reduce((s, p) => s + p.cost, 0)
   return {
     parts: result,
     totalPartsRevenue,
     totalPartsCost,
     totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
     totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+    includesCancelled: partWithNet.some((p) => p.cancelled),
   }
 }
 
@@ -376,75 +352,6 @@ async function fetchJobAnalytics(orgId: string, start: Date, end: Date, timeZone
     monthlyTrend: Object.entries(monthly)
       .map(([month, d]) => ({ month, ...d }))
       .sort((a, b) => a.month.localeCompare(b.month)),
-  }
-}
-
-async function fetchRetention(orgId: string, start: Date, end: Date) {
-  const jobs = {
-    where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
-    select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-  }
-  const customers = await db.customer.findMany({
-    where: { organizationId: orgId },
-    select: {
-      id: true,
-      name: true,
-      company: true,
-      // The jobs on their vehicles that are not another customer's, and those
-      // they kept from a vehicle that has a new owner since.
-      vehicles: {
-        select: { serviceRecords: { ...jobs, where: { ...jobs.where, customerId: null } } },
-      },
-      serviceRecords: { ...jobs, where: { ...jobs.where, vehicleId: { not: null } } },
-    },
-  })
-  let returning = 0,
-    newC = 0
-  const allGaps: number[] = []
-  const top: {
-    id: string
-    name: string
-    company: string | null
-    visitCount: number
-    totalSpent: number
-    avgTimeBetweenVisits: number | null
-  }[] = []
-  for (const c of customers) {
-    const visits: { date: Date; amount: number }[] = []
-    for (const sr of [...c.vehicles.flatMap((v) => v.serviceRecords), ...c.serviceRecords])
-      visits.push({
-        date: workDateOf(sr),
-        amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
-      })
-    if (visits.length === 0) continue
-    visits.sort((a, b) => a.date.getTime() - b.date.getTime())
-    if (visits.length > 1) {
-      returning++
-      const gaps: number[] = []
-      for (let i = 1; i < visits.length; i++)
-        gaps.push((visits[i].date.getTime() - visits[i - 1].date.getTime()) / 86400000)
-      const avg = gaps.reduce((s, g) => s + g, 0) / gaps.length
-      allGaps.push(avg)
-      top.push({
-        id: c.id,
-        name: c.name,
-        company: c.company,
-        visitCount: visits.length,
-        totalSpent: visits.reduce((s, v) => s + v.amount, 0),
-        avgTimeBetweenVisits: Math.round(avg),
-      })
-    } else {
-      newC++
-    }
-  }
-  top.sort((a, b) => b.visitCount - a.visitCount)
-  return {
-    returningCustomers: returning,
-    newCustomers: newC,
-    totalActive: returning + newC,
-    avgTimeBetweenVisits:
-      allGaps.length > 0 ? Math.round(allGaps.reduce((s, v) => s + v, 0) / allGaps.length) : null,
-    topReturning: top.slice(0, 20),
   }
 }
 
@@ -629,13 +536,17 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
       : null,
     sections.includes('pastDue') ? fetchPastDue(schedule.organizationId, timeZone) : null,
     sections.includes('services') ? fetchServices(schedule.organizationId, start, end) : null,
-    sections.includes('customers') ? fetchCustomers(schedule.organizationId, start, end) : null,
+    sections.includes('customers')
+      ? computeCustomers(schedule.organizationId, { gte: start, lt: end })
+      : null,
     sections.includes('technicians') ? fetchTechnicians(schedule.organizationId, start, end) : null,
     sections.includes('parts') ? fetchParts(schedule.organizationId, start, end) : null,
     sections.includes('jobAnalytics')
       ? fetchJobAnalytics(schedule.organizationId, start, end, timeZone)
       : null,
-    sections.includes('retention') ? fetchRetention(schedule.organizationId, start, end) : null,
+    sections.includes('retention')
+      ? computeRetention(schedule.organizationId, { gte: start, lt: end })
+      : null,
     sections.includes('inventory') ? fetchInventory(schedule.organizationId) : null,
   ])
 

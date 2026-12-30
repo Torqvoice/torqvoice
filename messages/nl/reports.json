@@ -163,6 +163,7 @@
     "netProfit": "Nettowinst",
     "topPartsByUsage": "Meest Gebruikte Onderdelen",
     "partsUsage": "Onderdelengebruik",
+    "cancelledNote": "Onderdelen van geannuleerde opdrachten tellen als gebruikt, maar niet als omzet of kosten.",
     "tableHeaders": {
       "partName": "Onderdeelnaam",
       "partNumber": "Onderdeelnr.",
@@ -363,6 +364,7 @@
     "partsNetProfit": "Nettowinst Onderdelen",
     "laborRevenue": "Arbeid",
     "netProfit": "Nettowinst",
+    "day": "Dag",
     "month": "Maand",
     "count": "Aantal",
     "type": "Type",

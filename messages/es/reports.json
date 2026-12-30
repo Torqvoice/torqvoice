@@ -163,6 +163,7 @@
     "netProfit": "Beneficio Neto",
     "topPartsByUsage": "Piezas Más Utilizadas",
     "partsUsage": "Uso de Piezas",
+    "cancelledNote": "Las piezas de trabajos cancelados cuentan como usadas, pero no como ingresos ni costo.",
     "tableHeaders": {
       "partName": "Nombre de Pieza",
       "partNumber": "N.º Pieza",
@@ -363,6 +364,7 @@
     "partsNetProfit": "Beneficio Neto Repuestos",
     "laborRevenue": "Mano de Obra",
     "netProfit": "Beneficio Neto",
+    "day": "Día",
     "month": "Mes",
     "count": "Cantidad",
     "type": "Tipo",

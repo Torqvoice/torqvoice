@@ -163,6 +163,7 @@
     "netProfit": "Zysk Netto",
     "topPartsByUsage": "Najczęściej Używane Części",
     "partsUsage": "Użycie Części",
+    "cancelledNote": "Części z anulowanych zleceń liczą się jako zużyte, ale nie jako przychód ani koszt.",
     "tableHeaders": {
       "partName": "Nazwa Części",
       "partNumber": "Nr Części",
@@ -363,6 +364,7 @@
     "partsNetProfit": "Zysk Netto z Części",
     "laborRevenue": "Robocizna",
     "netProfit": "Zysk Netto",
+    "day": "Dzień",
     "month": "Miesiąc",
     "count": "Ilość",
     "type": "Typ",

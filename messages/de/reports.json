@@ -163,6 +163,7 @@
     "netProfit": "Nettogewinn",
     "topPartsByUsage": "Top-Teile nach Verwendung",
     "partsUsage": "Teileverwendung",
+    "cancelledNote": "Teile aus stornierten Aufträgen zählen als verbraucht, aber nicht als Umsatz oder Kosten.",
     "tableHeaders": {
       "partName": "Teilename",
       "partNumber": "Teilenr.",
@@ -363,6 +364,7 @@
     "partsNetProfit": "Teile-Nettogewinn",
     "laborRevenue": "Arbeit",
     "netProfit": "Nettogewinn",
+    "day": "Tag",
     "month": "Monat",
     "count": "Anzahl",
     "type": "Typ",

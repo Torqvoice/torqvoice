@@ -138,6 +138,8 @@ export interface PartsUsageReport {
   totalPartsCost: number
   totalPartsNetProfit: number
   totalPartsUsed: number
+  /** Some were used on cancelled jobs: counted as used, not as money. */
+  includesCancelled?: boolean
 }
 
 export interface DayOfWeekDistribution {

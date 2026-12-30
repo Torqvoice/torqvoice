@@ -163,6 +163,7 @@
     "netProfit": "Netto fortjeneste",
     "topPartsByUsage": "Mest Brukte Deler",
     "partsUsage": "Deleforbruk",
+    "cancelledNote": "Deler på kansellerte jobber teller som brukt, men ikke som inntekt eller kostnad.",
     "tableHeaders": {
       "partName": "Delenavn",
       "partNumber": "Delenr.",
@@ -363,6 +364,7 @@
     "partsNetProfit": "Netto fortjeneste deler",
     "laborRevenue": "Arbeid",
     "netProfit": "Netto fortjeneste",
+    "day": "Dag",
     "month": "Måned",
     "count": "Antall",
     "type": "Type",
