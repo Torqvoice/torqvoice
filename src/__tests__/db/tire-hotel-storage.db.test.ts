@@ -276,4 +276,49 @@ describe('a stocked tire', () => {
       stocked
     )
   })
+
+  it('without a sell price is offered and sold at its cost, not for nothing', async () => {
+    const unpriced = await db.inventoryPart.create({
+      data: { name: 'Budget 205/55R16', quantity: 8, unitCost: 700, sellPrice: 0, ...session },
+    })
+    const cheaper = await db.inventoryPart.create({
+      data: { name: 'Value 205/55R16', quantity: 8, unitCost: 400, sellPrice: 600, ...session },
+    })
+    const set = await storeSet(await makeShelf('E2', 8))
+
+    const draft = await jobs.getJobDraftForSet(set)
+    const offered = draft.data?.matches.filter((m) => [unpriced.id, cheaper.id].includes(m.id))
+    // The cheapest first is the one picked for you, so 0 must not win.
+    expect(offered?.map((m) => [m.name, m.sellPrice])).toEqual([
+      ['Value 205/55R16', 600],
+      ['Budget 205/55R16', 700],
+    ])
+    const found = await jobs.searchTireStock({ tireSetId: set, query: 'budget' })
+    expect(found.data).toMatchObject([{ id: unpriced.id, sellPrice: 700 }])
+
+    const quote = await jobs.createQuoteFromTireSet({
+      tireSetId: set,
+      inventoryPartId: unpriced.id,
+    })
+    expect(await db.quotePart.findMany({ where: { quoteId: quote.data?.id } })).toMatchObject([
+      { unitPrice: 700, total: 2800 },
+    ])
+  })
+
+  it('is priced from cost plus markup in a workshop that prices its stock that way', async () => {
+    await db.appSetting.createMany({
+      data: [
+        setting('parts.defaultMarkupPercent', '50'),
+        setting('parts.markupAppliesToInventory', 'true'),
+      ],
+    })
+    const tire = await db.inventoryPart.create({
+      data: { name: 'Marked 205/55R16', quantity: 8, unitCost: 1000, sellPrice: 1200, ...session },
+    })
+    const set = await storeSet(await makeShelf('E3', 8))
+    const quote = await jobs.createQuoteFromTireSet({ tireSetId: set, inventoryPartId: tire.id })
+    expect(await db.quotePart.findMany({ where: { quoteId: quote.data?.id } })).toMatchObject([
+      { unitPrice: 1500, markupPercent: 50 },
+    ])
+  })
 })
