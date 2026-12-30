@@ -26,6 +26,7 @@ vi.mock('@/features/payments/Actions/paymentActions', () => ({
 }))
 vi.mock('@/features/sms/Actions/smsActions', () => ({ getSmsTemplates: async () => null }))
 
+import { useGlassModal } from '@/components/glass-modal'
 import { useServiceActions } from '@/features/vehicles/Components/service-page/useServiceActions'
 
 type Options = Parameters<typeof useServiceActions>[0]
@@ -100,5 +101,35 @@ describe('the message offered after marking an invoice as paid', () => {
       })
     })
     expect(hook.result.current.paymentNotifyMessage).toMatch(/^Payment of 100,00\sEUR received/)
+  })
+})
+
+describe('marking as paid with edits not saved yet', () => {
+  // With invoices locked once paid, a line typed just before "Mark as Paid"
+  // could not be saved any more and was lost.
+  it('saves them before the invoice is marked', async () => {
+    const { form, hook } = renderActions(250)
+    let dirty = true
+    form.isDirty = () => dirty
+    form.saveNow.mockImplementation(async () => {
+      expect(toggleManuallyPaid).not.toHaveBeenCalled()
+      dirty = false
+    })
+    await act(() => hook.result.current.handleTogglePaid())
+
+    expect(form.saveNow).toHaveBeenCalled()
+    expect(toggleManuallyPaid).toHaveBeenCalledWith('job1')
+  })
+
+  it('leaves the invoice unpaid when they cannot be saved, and says so', async () => {
+    const { form, hook } = renderActions(250)
+    form.isDirty = () => true
+    await act(() => hook.result.current.handleTogglePaid())
+
+    expect(toggleManuallyPaid).not.toHaveBeenCalled()
+    expect(useGlassModal.getState().message).toBe(
+      'The work order has changes that could not be saved. Save it first, then try again.'
+    )
+    expect(hook.result.current.paymentLoading).toBe(false)
   })
 })

@@ -543,12 +543,28 @@ export function useServiceActions({
     return false
   }
 
+  /**
+   * Marks the invoice paid by hand, or takes the mark off. Unsaved edits go
+   * first: a paid invoice can be locked, and a line typed in the last few
+   * seconds could no longer be saved.
+   */
   const handleTogglePaid = async () => {
     // What the customer still owed, read before the mark makes it nothing.
     const owed = formState.balanceDue
     setPaymentLoading(true)
-    const result = await toggleManuallyPaid(record.id).catch(() => null)
-    setPaymentLoading(false)
+    let result: Awaited<ReturnType<typeof toggleManuallyPaid>> | null = null
+    try {
+      if (formState.isDirty()) await formState.saveNow()
+      if (formState.isDirty()) {
+        modal.open('error', tc('errors.error'), t('payments.unsaved'))
+        return
+      }
+      result = await toggleManuallyPaid(record.id)
+    } catch {
+      result = null
+    } finally {
+      setPaymentLoading(false)
+    }
     if (result?.success) {
       formState.setLocalManuallyPaid(!!result.data?.manuallyPaid)
       toast.success(
