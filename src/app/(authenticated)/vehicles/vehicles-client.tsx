@@ -76,6 +76,8 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
 import { useServiceType } from '@/components/service-type-context'
 import { ListEmpty } from '@/components/list-empty'
 import { vehicleName } from '@/lib/vehicle-name'
@@ -116,14 +118,6 @@ interface VehicleBatch {
 type InspectionDueFilter = 'overdue' | 30 | 90
 
 const VIEW_COOKIE = 'torqvoice-vehicles-view'
-
-/** How urgent a periodic inspection date is, for the badge colour. */
-function inspectionTone(dueAt: Date | string): 'overdue' | 'soon' | 'later' {
-  const days = (new Date(dueAt).getTime() - Date.now()) / 86_400_000
-  if (days < 0) return 'overdue'
-  if (days < 30) return 'soon'
-  return 'later'
-}
 
 const INSPECTION_TONE_CLASS: Record<ReturnType<typeof inspectionTone>, string> = {
   overdue: 'border-destructive/40 bg-destructive/10 text-destructive',
@@ -167,6 +161,7 @@ export function VehiclesClient({
   const tc = useTranslations('common.buttons')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
+  const { timezone } = useDateSettings()
   const [showForm, setShowForm] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [createCustomerId, setCreateCustomerId] = useState<string | undefined>(undefined)
@@ -318,9 +313,15 @@ export function VehiclesClient({
   }
 
   const emptyState =
-    search || isArchived ? (
+    search || isArchived || inspectionDue ? (
       <div className="flex h-32 shrink-0 items-center justify-center rounded-lg border text-muted-foreground">
-        {search ? t('emptySearch') : t('emptyArchived')}
+        {search
+          ? t('emptySearch')
+          : isArchived
+            ? t('emptyArchived')
+            : inspectionDue === 'overdue'
+              ? t('emptyInspectionOverdue')
+              : t('emptyInspectionDue')}
       </div>
     ) : (
       <ListEmpty
@@ -516,7 +517,7 @@ export function VehiclesClient({
                     </span>
                     {v.inspectionStatus?.dueAt && (
                       <span
-                        className={`rounded border px-1.5 py-0.5 ${INSPECTION_TONE_CLASS[inspectionTone(v.inspectionStatus.dueAt)]}`}
+                        className={`rounded border px-1.5 py-0.5 ${INSPECTION_TONE_CLASS[inspectionTone(v.inspectionStatus.dueAt, timezone)]}`}
                       >
                         {t('inspectionDue', { date: formatDate(v.inspectionStatus.dueAt) })}
                       </span>
@@ -659,7 +660,7 @@ export function VehiclesClient({
                           )}
                           {v.inspectionStatus?.dueAt && (
                             <span
-                              className={`ml-2 rounded border px-1.5 py-0.5 font-sans text-xs ${INSPECTION_TONE_CLASS[inspectionTone(v.inspectionStatus.dueAt)]}`}
+                              className={`ml-2 rounded border px-1.5 py-0.5 font-sans text-xs ${INSPECTION_TONE_CLASS[inspectionTone(v.inspectionStatus.dueAt, timezone)]}`}
                             >
                               {t('inspectionDue', { date: formatDate(v.inspectionStatus.dueAt) })}
                             </span>

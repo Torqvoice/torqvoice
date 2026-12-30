@@ -8,6 +8,8 @@
     "emptySearch": "Aucun véhicule ne correspond à votre recherche.",
     "emptyArchived": "Aucun véhicule archivé.",
     "empty": "Aucun véhicule pour le moment.",
+    "emptyInspectionOverdue": "Aucun véhicule n'a de contrôle en retard.",
+    "emptyInspectionDue": "Aucun contrôle à faire sur cette période.",
     "table": {
       "plate": "Plaque",
       "vehicle": "Véhicule",
