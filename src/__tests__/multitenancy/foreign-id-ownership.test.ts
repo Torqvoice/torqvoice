@@ -180,7 +180,10 @@ describe('quotes', () => {
 
 describe('scheduled messages', () => {
   it('updateScheduledMessage refuses foreign ids and writes own ones', async () => {
-    vi.mocked(db.scheduledMessage.findFirst).mockResolvedValue({ id: 'msg-1' } as never)
+    vi.mocked(db.scheduledMessage.findFirst).mockResolvedValue({
+      id: 'msg-1',
+      channel: 'in_app',
+    } as never)
     foreignCustomer()
 
     const refused = await updateScheduledMessage({ id: 'msg-1', customerId: FOREIGN })

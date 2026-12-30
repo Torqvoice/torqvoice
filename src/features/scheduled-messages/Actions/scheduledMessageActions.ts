@@ -252,7 +252,7 @@ export async function updateScheduledMessage(input: unknown) {
       if (data.channel || data.recipient !== undefined || data.customerId !== undefined) {
         await assertReachable(organizationId, {
           channel: data.channel ?? existing.channel,
-          recipient: data.recipient ?? existing.recipient,
+          recipient: data.recipient === undefined ? existing.recipient : data.recipient,
           customerId: data.customerId === undefined ? existing.customerId : data.customerId,
         })
       }
