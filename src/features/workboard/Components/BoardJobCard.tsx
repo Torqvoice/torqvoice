@@ -3,7 +3,8 @@
 import { interactiveRow } from '@/lib/interactive-row'
 import { useDraggable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
-import { Clock, GripVertical, Users, Wrench, ClipboardCheck } from 'lucide-react'
+import Link from 'next/link'
+import { ChevronRight, Clock, GripVertical, Users, Wrench, ClipboardCheck } from 'lucide-react'
 import type { WorkBoardJob } from '../Actions/boardActions'
 import { getJobDateRange, getDurationMinutes } from '../utils/datetime'
 import { formatDuration } from './DurationSlider'
@@ -96,35 +97,37 @@ export function BoardJobCard({ job, onClick }: { job: WorkBoardJob; onClick?: ()
   )
 }
 
+type UnassignedJob =
+  | {
+      id: string
+      title: string
+      status: string
+      vehicle: {
+        id: string
+        make: string
+        model: string
+        year: number
+        licensePlate: string | null
+      } | null
+    }
+  | {
+      id: string
+      status: string
+      vehicle: {
+        id: string
+        make: string
+        model: string
+        year: number
+        licensePlate: string | null
+      }
+      template: { name: string }
+    }
+
 export function UnassignedJobCard({
   job,
   type,
 }: {
-  job:
-    | {
-        id: string
-        title: string
-        status: string
-        vehicle: {
-          id: string
-          make: string
-          model: string
-          year: number
-          licensePlate: string | null
-        } | null
-      }
-    | {
-        id: string
-        status: string
-        vehicle: {
-          id: string
-          make: string
-          model: string
-          year: number
-          licensePlate: string | null
-        }
-        template: { name: string }
-      }
+  job: UnassignedJob
   type: 'serviceRecord' | 'inspection'
 }) {
   const dragId = type === 'serviceRecord' ? `unassigned-sr-${job.id}` : `unassigned-insp-${job.id}`
@@ -142,35 +145,77 @@ export function UnassignedJobCard({
       }
     : undefined
 
-  const isServiceRecord = type === 'serviceRecord'
-  const title = isServiceRecord
-    ? (job as { title: string }).title
-    : (job as { template: { name: string } }).template.name
-
   return (
     <div
       ref={setNodeRef}
       style={style}
       {...listeners}
       {...attributes}
-      className="flex cursor-grab items-start gap-1 rounded-md border bg-card p-1.5 text-xs shadow-sm touch-none active:cursor-grabbing"
+      // A finger moving up or down scrolls the list; sideways, towards the
+      // board, it picks the job up.
+      className="flex cursor-grab touch-pan-y items-start gap-1 rounded-md border bg-card p-1.5 text-xs shadow-sm active:cursor-grabbing"
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1">
-          {isServiceRecord ? (
-            <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
-          ) : (
-            <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
-          )}
-          <span className="truncate font-medium">{title}</span>
-        </div>
-        {job.vehicle && (
-          <p className="truncate text-muted-foreground">
-            {vehicleName(job.vehicle)}
-            {job.vehicle.licensePlate ? ` · ${job.vehicle.licensePlate}` : ''}
-          </p>
+      <UnassignedJobBody job={job} type={type} />
+    </div>
+  )
+}
+
+/**
+ * The same card in the phone's drawer, where there is no board to drag it to:
+ * tapping it opens the job.
+ */
+export function UnassignedJobLink({
+  job,
+  type,
+}: {
+  job: UnassignedJob
+  type: 'serviceRecord' | 'inspection'
+}) {
+  const href =
+    type === 'inspection'
+      ? `/inspections/${job.id}`
+      : job.vehicle
+        ? `/vehicles/${job.vehicle.id}/service/${job.id}`
+        : `/sales/${job.id}`
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm shadow-sm active:bg-muted/50"
+    >
+      <UnassignedJobBody job={job} type={type} />
+      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+    </Link>
+  )
+}
+
+function UnassignedJobBody({
+  job,
+  type,
+}: {
+  job: UnassignedJob
+  type: 'serviceRecord' | 'inspection'
+}) {
+  const isServiceRecord = type === 'serviceRecord'
+  const title = isServiceRecord
+    ? (job as { title: string }).title
+    : (job as { template: { name: string } }).template.name
+
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="flex items-center gap-1">
+        {isServiceRecord ? (
+          <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
+        ) : (
+          <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
         )}
+        <span className="truncate font-medium">{title}</span>
       </div>
+      {job.vehicle && (
+        <p className="truncate text-muted-foreground">
+          {vehicleName(job.vehicle)}
+          {job.vehicle.licensePlate ? ` · ${job.vehicle.licensePlate}` : ''}
+        </p>
+      )}
     </div>
   )
 }

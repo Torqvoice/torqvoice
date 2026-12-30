@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useDroppable } from '@dnd-kit/core'
 import { useWorkBoardStore } from '../store/workboardStore'
-import { UnassignedJobCard } from './BoardJobCard'
+import { UnassignedJobCard, UnassignedJobLink } from './BoardJobCard'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
@@ -89,8 +89,8 @@ export function UnassignedJobsPanel() {
  * The same list, for the drawer that replaces the sidebar on a phone.
  *
  * Not a drop target: while the drawer is open it covers the board, so there is
- * nowhere to drop onto. It is for seeing and searching what is waiting; the
- * dragging happens on a screen wide enough to show both at once.
+ * nowhere to drop onto. It is for seeing, searching and opening what is
+ * waiting; the dragging happens on a screen wide enough to show both at once.
  */
 export function UnassignedJobsList() {
   const serviceRecords = useWorkBoardStore((s) => s.unassignedServiceRecords)
@@ -119,8 +119,8 @@ export function UnassignedJobsList() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative px-4 pb-3">
-        <Search className="absolute left-6 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative mx-4 mb-3">
+        <Search className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder={t('searchPlaceholder')}
           value={search}
@@ -131,10 +131,10 @@ export function UnassignedJobsList() {
       <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
         <div className="flex flex-col gap-1 px-4 pb-4">
           {filteredSR.map((sr) => (
-            <UnassignedJobCard key={sr.id} job={sr} type="serviceRecord" />
+            <UnassignedJobLink key={sr.id} job={sr} type="serviceRecord" />
           ))}
           {filteredInsp.map((insp) => (
-            <UnassignedJobCard key={insp.id} job={insp} type="inspection" />
+            <UnassignedJobLink key={insp.id} job={insp} type="inspection" />
           ))}
           {totalCount === 0 && (
             <p className="py-8 text-center text-xs text-muted-foreground">{t('empty')}</p>
