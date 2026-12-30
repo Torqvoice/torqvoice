@@ -13,6 +13,7 @@ import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions
 import { onNewNotification } from '@/features/notifications/store/notificationStore'
 import { setActiveConversation } from '@/features/messaging/activeConversation'
 import { toast } from 'sonner'
+import { useFormatWhen } from '@/features/messaging/Lib/useFormatWhen'
 import { MessageText } from '@/features/messaging/Components/MessageText'
 
 interface Message {
@@ -54,6 +55,7 @@ export function SmsConversation({
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [newMessage, setNewMessage] = useState('')
   const [mounted, setMounted] = useState(false)
+  const formatWhen = useFormatWhen()
   const confirm = useConfirm()
 
   useEffect(() => {
@@ -223,12 +225,7 @@ export function SmsConversation({
 
         {messages.map((msg) => {
           const isOutbound = msg.direction === 'outbound'
-          const time = mounted
-            ? new Date(msg.createdAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })
-            : ''
+          const time = mounted ? formatWhen(msg.createdAt) : ''
           return (
             <div
               key={msg.id}
