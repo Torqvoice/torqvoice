@@ -131,7 +131,9 @@ export function EventPeekProvider({
       setExternal(event)
       return
     }
-    const side = anchor.getBoundingClientRect().width > 320 ? 'bottom' : 'right'
+    // On a phone there is no room beside anything: it opened off the screen.
+    const side =
+      anchor.getBoundingClientRect().width > 320 || window.innerWidth < 640 ? 'bottom' : 'right'
     setPeek((current) =>
       current && current.event === event && current.anchor === anchor
         ? null
