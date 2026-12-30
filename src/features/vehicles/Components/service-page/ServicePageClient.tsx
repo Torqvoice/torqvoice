@@ -1019,7 +1019,7 @@ export function ServicePageClient({
                     statusReports: statusReportsSection,
                   }}
                   onPreviewInvoice={previewInvoice}
-                  onSendToCustomer={shareInvoice}
+                  onSendToCustomer={onShowEmail}
                   title={title}
                   aiTranscription={aiTranscription}
                   dictationMode={dictationMode}

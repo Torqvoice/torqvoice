@@ -1,6 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
+import { organizationTranslator } from '@/i18n/organization-translator'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createDraftRecord } from '../Lib/createDraftRecord'
@@ -64,6 +65,8 @@ export async function createDraftCounterSale(customerId: string) {
         select: { id: true, taxExempt: true },
       })
       if (!customer) throw new Error('Customer not found')
+      // The title is printed on the invoice, so it is in the workshop's language.
+      const t = await organizationTranslator(organizationId, 'workOrders')
 
       return createDraftRecord(
         { organizationId, userId },
@@ -71,7 +74,7 @@ export async function createDraftCounterSale(customerId: string) {
           vehicleId: null,
           customerId: customer.id,
           customerExempt: customer.taxExempt,
-          title: 'Parts Sale',
+          title: t('vehiclePicker.saleTitle'),
         }
       )
     },

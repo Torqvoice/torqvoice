@@ -44,6 +44,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { getCurrencySymbol } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { typedVehicleOf } from '../Lib/typedVehicle'
 import { ConvertTargetChoice } from './ConvertTargetChoice'
 import { ConvertTypedQuoteDialog } from './ConvertTypedQuoteDialog'
@@ -551,39 +552,47 @@ export function QuotePageClient({
             )}
 
             {/* Tab Content */}
-            {state.activeTab === 'details' && (
-              <form
-                id="quote-form"
-                ref={state.formRef}
-                onSubmit={state.handleSubmit}
-                className="flex min-h-0 flex-1 flex-col overflow-hidden"
-              >
-                {isLarge ? (
-                  <ResizablePanelGroup orientation="horizontal" className="flex-1 overflow-hidden">
-                    <ResizablePanel defaultSize={75} minSize={40}>
-                      <div className="h-full overflow-y-auto overscroll-contain p-4 pr-2">
-                        <div className="space-y-3 pb-40">{leftColumn}</div>
-                      </div>
-                    </ResizablePanel>
-                    <ResizableHandle withHandle />
-                    {/* Never narrower than its totals and dates need: a quarter of
-                        a laptop screen cut "1 234,50" in two. */}
-                    <ResizablePanel defaultSize={25} minSize="20rem">
-                      <div className="h-full overflow-y-auto overscroll-contain p-4 pl-2">
-                        <div className="space-y-3 pb-40">{rightColumn}</div>
-                      </div>
-                    </ResizablePanel>
-                  </ResizablePanelGroup>
-                ) : (
-                  <div className="flex-1 overflow-y-auto overscroll-contain p-4">
-                    <div className="space-y-3 pb-40">
-                      {leftColumn}
-                      {rightColumn}
+            {/* Kept in place, only out of sight, while another tab is shown: the
+                form is what a save reads, and taking it down lost the edits
+                made just before and left Save, Send and PDF doing nothing.
+                noValidate, and the rules checked in handleSubmit instead: the
+                browser refused 1.25 hours for not being a tenth, and stopped
+                the autosave without a word. */}
+            <form
+              id="quote-form"
+              ref={state.formRef}
+              onSubmit={state.handleSubmit}
+              noValidate
+              className={cn(
+                'flex min-h-0 flex-1 flex-col overflow-hidden',
+                state.activeTab !== 'details' && 'hidden'
+              )}
+            >
+              {isLarge ? (
+                <ResizablePanelGroup orientation="horizontal" className="flex-1 overflow-hidden">
+                  <ResizablePanel defaultSize={75} minSize={40}>
+                    <div className="h-full overflow-y-auto overscroll-contain p-4 pr-2">
+                      <div className="space-y-3 pb-40">{leftColumn}</div>
                     </div>
+                  </ResizablePanel>
+                  <ResizableHandle withHandle />
+                  {/* Never narrower than its totals and dates need: a quarter of
+                      a laptop screen cut "1 234,50" in two. */}
+                  <ResizablePanel defaultSize={25} minSize="20rem">
+                    <div className="h-full overflow-y-auto overscroll-contain p-4 pl-2">
+                      <div className="space-y-3 pb-40">{rightColumn}</div>
+                    </div>
+                  </ResizablePanel>
+                </ResizablePanelGroup>
+              ) : (
+                <div className="flex-1 overflow-y-auto overscroll-contain p-4">
+                  <div className="space-y-3 pb-40">
+                    {leftColumn}
+                    {rightColumn}
                   </div>
-                )}
-              </form>
-            )}
+                </div>
+              )}
+            </form>
 
             {state.activeTab === 'images' && (
               <div className="flex-1 overflow-y-auto overscroll-contain p-4">

@@ -31,6 +31,7 @@
     "unsavedChanges": "Modifications non enregistrées",
     "saveFirst": "Veuillez d'abord enregistrer vos modifications",
     "failedSave": "Échec de l'enregistrement du devis",
+    "titleMissing": "Le devis doit avoir un titre avant d'être enregistré.",
     "failedDelete": "Échec de la suppression",
     "failedPdf": "Échec de la génération du PDF",
     "selectVehicle": "Veuillez sélectionner un véhicule",

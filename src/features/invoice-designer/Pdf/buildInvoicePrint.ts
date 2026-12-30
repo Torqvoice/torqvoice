@@ -316,7 +316,8 @@ export function invoiceDocumentData(
     })),
     ...data.partItems.map((p, i) => ({
       n: String(data.laborItems.length + i + 1),
-      qty: nums.quantity(p.quantity, p.unit),
+      // The list has a column of its own for the unit.
+      qty: nums.count(p.quantity),
       unit: p.unit || '',
       desc: p.name,
       sub: p.partNumber || undefined,

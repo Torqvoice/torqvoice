@@ -31,6 +31,7 @@
     "unsavedChanges": "Modifiche non salvate",
     "saveFirst": "Salva prima le modifiche",
     "failedSave": "Salvataggio del preventivo non riuscito",
+    "titleMissing": "Il preventivo deve avere un titolo prima di poter essere salvato.",
     "failedDelete": "Eliminazione non riuscita",
     "failedPdf": "Generazione PDF non riuscita",
     "selectVehicle": "Seleziona un veicolo",

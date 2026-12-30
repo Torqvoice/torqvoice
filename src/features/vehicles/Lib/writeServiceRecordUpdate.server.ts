@@ -22,7 +22,8 @@ import {
   jobReadingDate,
   lockJobReading,
 } from '@/features/vehicles/Lib/vehicleReading'
-import { slotOnCompletion } from '@/features/work-order-statuses/Lib/stages'
+import { stopJobClocks } from '@/features/time-tracking/Lib/timeEntries'
+import { endsClocks, slotOnCompletion } from '@/features/work-order-statuses/Lib/stages'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import type { UpdateServiceInput } from '../Schema/serviceSchema'
 
@@ -503,6 +504,11 @@ export async function writeServiceRecordUpdate(
 
   // Notify workboard if status changed
   if (record.status !== existing.status) {
+    // Finished, or parked for parts: every clock still running on the job
+    // stops, as when a technician says so on the phone.
+    if (endsClocks(record.status)) {
+      await stopJobClocks({ organizationId, serviceRecordId: id })
+    }
     notificationBus.emit('workboard', {
       type: 'job_status_changed',
       organizationId,

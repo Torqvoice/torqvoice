@@ -31,6 +31,7 @@
     "unsavedChanges": "Niet-opgeslagen wijzigingen",
     "saveFirst": "Sla eerst uw wijzigingen op",
     "failedSave": "Offerte opslaan mislukt",
+    "titleMissing": "De offerte heeft een titel nodig voordat deze kan worden opgeslagen.",
     "failedDelete": "Verwijderen mislukt",
     "failedPdf": "PDF genereren mislukt",
     "selectVehicle": "Selecteer een voertuig",
