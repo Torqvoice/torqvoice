@@ -1,4 +1,5 @@
 import type { TxClient } from '@/lib/db'
+import { markupFromCostAndPrice } from '@/features/inventory/Lib/partPricing'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { loadTaxApplies } from '@/features/settings/Lib/loadTaxApplies'
 
@@ -56,6 +57,9 @@ export async function addTireLineToRecord(
       unitPrice: line.unitPrice,
       unitCost: line.unitCost,
       costTaxPercent: line.costTaxPercent,
+      // Stored beside the cost, as for any part line, or the job shows tires
+      // sold well over cost as sold at 0%.
+      markupPercent: markupFromCostAndPrice(line.unitCost, line.unitPrice),
       total: Math.round(line.unitPrice * line.quantity * 100) / 100,
       inventoryPartId: line.inventoryPartId,
       // Tires are a part, taxed as the workshop taxes parts.

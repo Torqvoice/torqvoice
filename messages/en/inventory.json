@@ -55,7 +55,7 @@
     "cancel": "Cancel",
     "apply": "Apply",
     "overrideExisting": "Override existing sell prices",
-    "overrideExistingHint": "All parts will be updated, including those with an existing sell price.",
+    "overrideExistingHint": "All parts will be updated, including those with an existing sell price. Parts without a cost keep the price they have.",
     "skipExistingHint": "Only parts without a sell price will be updated.",
     "newPartsNote": "New parts fill in {sellPrice} at this markup when you enter the {unitCost}.",
     "settingsNote": "{setting} under {settings} > {workshop} is a separate setting, added when parts go on a job."
@@ -68,6 +68,7 @@
   },
   "scanBarcode": "Scan",
   "barcodeScan": {
+    "lookupFailed": "Could not look up the part. Check the connection and try again.",
     "title": "Scanned Part",
     "notFound": "No part found for barcode \"{barcode}\"",
     "createNew": "Create New Part",

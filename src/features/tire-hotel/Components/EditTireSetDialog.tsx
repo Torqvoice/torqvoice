@@ -29,12 +29,8 @@ import { Loader2 } from 'lucide-react'
 import { OwnerVehicleFields, type VehicleOption } from './OwnerVehicleFields'
 import { TreadEntry, type TreadRow } from './TreadEntry'
 import { updateTireSet } from '../Actions/tireSetActions'
-import {
-  TIRE_ROAD_POSITIONS,
-  TIRE_SEASONS,
-  mmToThirtySeconds,
-  thirtySecondsToMm,
-} from '../Lib/tireConstants'
+import { TIRE_ROAD_POSITIONS, TIRE_SEASONS, mmToThirtySeconds } from '../Lib/tireConstants'
+import { measurementsFromRows } from '../Lib/treadRows'
 
 export type EditableTireSet = {
   id: string
@@ -161,20 +157,7 @@ export function EditTireSetDialog({
       hasTpms,
       quantity: Math.max(1, Number(quantity) || 1),
       notes,
-      measurements: treads
-        .filter((row) => row.tread.trim() !== '' || row.condition !== 'good')
-        .map((row) => {
-          const entered = Number(row.tread)
-          return {
-            position: row.position,
-            treadDepthMm: Number.isFinite(entered)
-              ? imperial
-                ? Number(thirtySecondsToMm(entered).toFixed(2))
-                : entered
-              : null,
-            condition: row.condition,
-          }
-        }),
+      measurements: measurementsFromRows(treads, imperial),
     })
     setSaving(false)
 
