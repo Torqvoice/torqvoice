@@ -1014,7 +1014,7 @@ export function VehicleForm({
                           type="button"
                           onClick={clearImage}
                           aria-label={t('removePhoto')}
-                          className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                          className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-fine:h-7 pointer-fine:w-7 pointer-fine:opacity-0"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
