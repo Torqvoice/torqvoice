@@ -161,3 +161,19 @@ describe('moving a booked job into its technician’s leave', () => {
     expect(result.data).toMatchObject({ overbooked: false, technicianAway: 'Jake Wilson' })
   })
 })
+
+describe('moving a booked job in a workshop without bays', () => {
+  it('names the technician it goes to when its own is taken then', async () => {
+    bookingResources.mockResolvedValue([{ technicianId: 'jake' }, { technicianId: 'sara' }])
+    db.serviceRecord.findFirst.mockResolvedValue(jakesJob({ workBayId: null }))
+
+    const result = await updateBooking(booking({ id: 'job-1', token: undefined }))
+
+    expect(result.success).toBe(true)
+    // The work order list, the dashboard and the search read the name beside the id.
+    expect(db.serviceRecord.update.mock.calls[0][0].data).toMatchObject({
+      technicianId: 'sara',
+      techName: 'Sara Lind',
+    })
+  })
+})
