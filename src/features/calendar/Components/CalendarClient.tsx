@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
 import { BOOKING_SAVED_EVENT } from '@/components/booking-launcher'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useWorkshopDayRollover } from '@/features/workboard/hooks/useWorkshopDayRollover'
 import { ReminderFormDialog } from '@/features/vehicles/Components/ReminderFormDialog'
 import { NewQuoteDialog } from '@/features/quotes/Components/NewQuoteDialog'
 import { ScheduleMessageDialog } from '@/features/scheduled-messages/Components/ScheduleMessageDialog'
@@ -117,7 +118,7 @@ export default function CalendarClient({
   initialRange,
   initialView,
   initialDate,
-  todayStr,
+  todayStr: serverToday,
   currencyCode,
   messageChannels,
   timeOff = null,
@@ -129,7 +130,8 @@ export default function CalendarClient({
   const format = useDayFormatter()
   const pathname = usePathname()
   const isMobile = useIsMobile()
-  const { weekStartDay } = useDateSettings()
+  const { weekStartDay, timezone } = useDateSettings()
+  const [todayStr, setTodayStr] = useState(serverToday)
   const {
     preferences,
     update: updatePreferences,
@@ -200,6 +202,20 @@ export default function CalendarClient({
   const refresh = useCallback(() => {
     load(loadedRange ?? fetchRangeFor(view, date, weekStartDay))
   }, [load, loadedRange, view, date, weekStartDay])
+
+  // A calendar left open overnight moves on with the workshop's day: today is
+  // marked where it now is, somebody who was looking at today still is, and
+  // what became late in the night is read again.
+  const showNewDay = useCallback(
+    (day: string) => {
+      const next = parseDateKey(day)
+      if (next) setDate((shown) => (toLocalDateStr(shown) === todayStr ? next : shown))
+      setTodayStr(day)
+      refresh()
+    },
+    [todayStr, refresh]
+  )
+  useWorkshopDayRollover(timezone, showNewDay)
 
   // A booking made from the header while the calendar is open: the events
   // here are the calendar's own, so they are read again.

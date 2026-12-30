@@ -6,6 +6,7 @@ import { Bell, CalendarPlus, FileText, Send, Wrench } from 'lucide-react'
 import { useDayFormatter } from './useDayFormatter'
 import { useDateSettings } from '@/components/date-settings-context'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { boardNow } from '@/features/workboard/utils/board-time'
 import { formatClock } from '@/features/workboard/utils/clock'
 import { cn } from '@/lib/utils'
 import {
@@ -73,7 +74,7 @@ export function TimeGridView({
 }: TimeGridViewProps) {
   const t = useTranslations('calendar')
   const format = useDayFormatter()
-  const { timeFormat } = useDateSettings()
+  const { timeFormat, timezone } = useDateSettings()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [slot, setSlot] = useState<Slot | null>(null)
   // Radix measures a virtual anchor through getBoundingClientRect, so the
@@ -103,8 +104,10 @@ export function TimeGridView({
     // minute can sit a whole pixel off, and the tick lands on the minute
     // boundary so the line never lags the wall clock by most of a minute.
     const tick = () => {
+      // The workshop's clock, as every time on the grid is: somebody planning
+      // from another country would otherwise see the line hours off.
       const n = new Date()
-      setNowMins(n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60)
+      setNowMins(boardNow(timezone, n).minutes + n.getSeconds() / 60)
     }
     tick()
     let interval: number | undefined
@@ -119,7 +122,7 @@ export function TimeGridView({
       window.clearTimeout(timeout)
       if (interval !== undefined) window.clearInterval(interval)
     }
-  }, [])
+  }, [timezone])
 
   // Land the reader on the working day, or an hour before the first thing
   // scheduled if that is earlier. Only on mount: a re-scroll on every
@@ -507,6 +510,7 @@ function DayColumn({
           // Centred on the minute: the wrapper is as tall as its dot, so
           // without the shift the line itself drew six minutes late.
           <div
+            data-testid="timegrid-now"
             className="pointer-events-none absolute inset-x-0 z-[60] flex -translate-y-1/2 items-center"
             style={{ top: (nowMins / 60) * HOUR_PX }}
           >
