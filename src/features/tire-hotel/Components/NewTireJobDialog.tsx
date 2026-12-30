@@ -93,7 +93,9 @@ export function NewTireJobDialog({
   const [destination, setDestination] = useState<string>(hasVehicle ? 'new' : 'invoice')
   // Storage is billed here, on the same document as the work, rather than on
   // a schedule of its own. One place to charge a customer, not two.
-  const [includeStorage, setIncludeStorage] = useState(true)
+  // A shop that has set no price does not charge for it, so the line starts
+  // unticked instead of printing as 0.00.
+  const [includeStorage, setIncludeStorage] = useState(defaultStoragePrice > 0)
   const [includeFiles, setIncludeFiles] = useState(true)
   const [storageAmount, setStorageAmount] = useState('')
   const [storageFrom, setStorageFrom] = useState('')
@@ -132,7 +134,7 @@ export function NewTireJobDialog({
       setBrowsing(false)
       setOpenJobs([])
       setDestination(hasVehicle ? 'new' : 'invoice')
-      setIncludeStorage(true)
+      setIncludeStorage(defaultStoragePrice > 0)
       setIncludeFiles(true)
       setIncludeTires(true)
       setIncludePrep([])
