@@ -95,6 +95,8 @@
     "failedUpdate": "Nepavyko atnaujinti",
     "deleted": "Periodinė sąskaita ištrinta",
     "failedDelete": "Nepavyko ištrinti",
+    "deleteDescription": "Pagal „{title}“ sąskaitos daugiau nebus kuriamos. Jau sukurtos sąskaitos išliks.",
+    "deleteTitle": "Ištrinti periodinę sąskaitą?",
     "processed": "Apdorota {count} sąskaita(-ų)",
     "failedProcess": "Nepavyko apdoroti",
     "pause": "Pristabdyti",

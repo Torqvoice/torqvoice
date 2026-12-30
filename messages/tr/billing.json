@@ -95,6 +95,8 @@
     "failedUpdate": "Güncelleme başarısız",
     "deleted": "Tekrarlayan fatura silindi",
     "failedDelete": "Silme başarısız",
+    "deleteDescription": "\"{title}\" için artık fatura oluşturulmayacak. Önceden oluşturulan faturalar korunur.",
+    "deleteTitle": "Tekrarlayan fatura silinsin mi?",
     "processed": "{count} fatura işlendi",
     "failedProcess": "İşleme başarısız",
     "pause": "Duraklat",

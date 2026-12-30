@@ -95,6 +95,8 @@
     "failedUpdate": "Error al actualizar",
     "deleted": "Factura recurrente eliminada",
     "failedDelete": "Error al eliminar",
+    "deleteDescription": "No se crearán más facturas a partir de \"{title}\". Las facturas ya creadas se conservan.",
+    "deleteTitle": "¿Eliminar la factura recurrente?",
     "processed": "{count} factura(s) procesada(s)",
     "failedProcess": "Error al procesar",
     "pause": "Pausar",

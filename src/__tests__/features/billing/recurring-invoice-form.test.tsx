@@ -1,5 +1,6 @@
 /**
- * The form for a new recurring invoice: what it starts with and what it sends.
+ * The recurring invoices page: what the form for a new one starts with and
+ * sends, and what a click on Delete does.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +9,8 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+const confirm = vi.hoisted(() => vi.fn())
+vi.mock('@/components/confirm-dialog', () => ({ useConfirm: () => confirm }))
 vi.mock('@/features/billing/Actions/recurringInvoiceActions', () => ({
   createRecurringInvoice: vi.fn(),
   toggleRecurringInvoice: vi.fn(),
@@ -41,7 +44,10 @@ vi.mock('@/components/ui/searchable-select', () => ({
 }))
 
 import { toast } from 'sonner'
-import { createRecurringInvoice } from '@/features/billing/Actions/recurringInvoiceActions'
+import {
+  createRecurringInvoice,
+  deleteRecurringInvoice,
+} from '@/features/billing/Actions/recurringInvoiceActions'
 import RecurringInvoicesClient from '@/features/billing/Components/RecurringInvoicesClient'
 
 const VEHICLES = [
@@ -171,4 +177,58 @@ it('refuses an end date before the start date, which would never bill anything',
   fireEvent.click(form.getByRole('button', { name: 'Create' }))
   expect(toast.error).toHaveBeenCalledWith('The end date is before the start date.')
   expect(createRecurringInvoice).not.toHaveBeenCalled()
+})
+
+describe('deleting a recurring invoice', () => {
+  const list = () =>
+    render(
+      <RecurringInvoicesClient
+        currencyCode="USD"
+        vehicles={VEHICLES}
+        invoices={[
+          {
+            id: 'ri-1',
+            title: 'Winter storage',
+            description: null,
+            frequency: 'monthly',
+            nextRunDate: new Date('2026-12-01'),
+            endDate: null,
+            isActive: true,
+            lastRunAt: null,
+            runCount: 3,
+            type: 'maintenance',
+            cost: 500,
+            taxRate: 0,
+            taxInclusive: false,
+            invoiceNotes: null,
+            vehicleId: 'veh-1',
+            vehicle: VEHICLES[0],
+            templateParts: [],
+            templateLabor: [],
+          },
+        ]}
+      />
+    )
+
+  it('asks first, and keeps it when the answer is no', async () => {
+    confirm.mockResolvedValue(false)
+    list()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0])
+
+    await waitFor(() =>
+      expect(confirm).toHaveBeenCalledWith(
+        expect.objectContaining({ description: expect.stringContaining('Winter storage') })
+      )
+    )
+    expect(deleteRecurringInvoice).not.toHaveBeenCalled()
+  })
+
+  it('deletes it when the answer is yes', async () => {
+    confirm.mockResolvedValue(true)
+    vi.mocked(deleteRecurringInvoice).mockResolvedValue({ success: true } as never)
+    list()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' })[0])
+
+    await waitFor(() => expect(deleteRecurringInvoice).toHaveBeenCalledWith('ri-1'))
+  })
 })

@@ -48,6 +48,7 @@ import {
 import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { TableCellLink } from '@/components/table-cell-link'
 import { Car, Loader2, Plus, Pause, Play, Trash2, User, Zap, X } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-dialog'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
 import { LINE_TOTAL_MAX, QUANTITY_MAX, READING_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
@@ -170,6 +171,7 @@ export default function RecurringInvoicesClient({
 }: RecurringInvoicesClientProps) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
+  const confirm = useConfirm()
   const t = useTranslations('billing')
   const tCustomer = useTranslations('customers.detail')
   const tService = useTranslations('service')
@@ -303,7 +305,15 @@ export default function RecurringInvoicesClient({
     })
   }
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async ({ id, title }: { id: string; title: string }) => {
+    const ok = await confirm({
+      title: t('recurring.deleteTitle'),
+      description: t('recurring.deleteDescription', { title }),
+      confirmLabel: t('recurring.delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     startTransition(async () => {
       const result = await deleteRecurringInvoice(id).catch(() => null)
       if (result?.success) {
@@ -446,7 +456,7 @@ export default function RecurringInvoicesClient({
                         size="icon"
                         variant="ghost"
                         className="h-9 w-9 text-destructive"
-                        onClick={() => handleDelete(inv.id)}
+                        onClick={() => handleDelete(inv)}
                         disabled={isPending}
                         aria-label={t('recurring.delete')}
                       >
@@ -536,7 +546,7 @@ export default function RecurringInvoicesClient({
                                   size="icon"
                                   variant="ghost"
                                   className="h-7 w-7 text-destructive"
-                                  onClick={() => handleDelete(inv.id)}
+                                  onClick={() => handleDelete(inv)}
                                   disabled={isPending}
                                   aria-label={t('recurring.delete')}
                                 >
@@ -575,7 +585,7 @@ export default function RecurringInvoicesClient({
                           </ContextMenuItem>
                           <ContextMenuItem
                             variant="destructive"
-                            onClick={() => handleDelete(inv.id)}
+                            onClick={() => handleDelete(inv)}
                             disabled={isPending}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />

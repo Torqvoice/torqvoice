@@ -95,6 +95,8 @@
     "failedUpdate": "Falha ao atualizar",
     "deleted": "Fatura recorrente excluída",
     "failedDelete": "Falha ao excluir",
+    "deleteDescription": "Nenhuma nova fatura será criada a partir de \"{title}\". As faturas já criadas são mantidas.",
+    "deleteTitle": "Excluir a fatura recorrente?",
     "processed": "{count} fatura(s) processada(s)",
     "failedProcess": "Falha ao processar",
     "pause": "Pausar",

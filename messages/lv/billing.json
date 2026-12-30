@@ -95,6 +95,8 @@
     "failedUpdate": "Neizdevās atjaunot",
     "deleted": "Atkārtotais rēķins dzēsts",
     "failedDelete": "Neizdevās dzēst",
+    "deleteDescription": "No “{title}” vairs netiks veidoti rēķini. Jau izveidotie rēķini tiek saglabāti.",
+    "deleteTitle": "Vai dzēst atkārtoto rēķinu?",
     "processed": "Apstrādāti rēķini: {count}",
     "failedProcess": "Neizdevās apstrādāt",
     "pause": "Apturēt",

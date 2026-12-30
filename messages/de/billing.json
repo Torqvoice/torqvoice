@@ -95,6 +95,8 @@
     "failedUpdate": "Aktualisierung fehlgeschlagen",
     "deleted": "Wiederkehrende Rechnung gelöscht",
     "failedDelete": "Löschen fehlgeschlagen",
+    "deleteDescription": "Aus „{title}“ werden keine weiteren Rechnungen erstellt. Bereits erstellte Rechnungen bleiben erhalten.",
+    "deleteTitle": "Wiederkehrende Rechnung löschen?",
     "processed": "{count} Rechnung(en) verarbeitet",
     "failedProcess": "Verarbeitung fehlgeschlagen",
     "pause": "Pausieren",

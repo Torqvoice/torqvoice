@@ -95,6 +95,8 @@
     "failedUpdate": "Failed to update",
     "deleted": "Recurring invoice deleted",
     "failedDelete": "Failed to delete",
+    "deleteDescription": "No more invoices will be made from \"{title}\". Invoices already made are kept.",
+    "deleteTitle": "Delete recurring invoice?",
     "processed": "Processed {count} invoice(s)",
     "failedProcess": "Failed to process",
     "pause": "Pause",

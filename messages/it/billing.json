@@ -95,6 +95,8 @@
     "failedUpdate": "Aggiornamento fallito",
     "deleted": "Fattura ricorrente eliminata",
     "failedDelete": "Eliminazione fallita",
+    "deleteDescription": "Non verranno più create fatture da \"{title}\". Le fatture già create restano.",
+    "deleteTitle": "Eliminare la fattura ricorrente?",
     "processed": "{count} fattura/e elaborata/e",
     "failedProcess": "Elaborazione fallita",
     "pause": "Pausa",

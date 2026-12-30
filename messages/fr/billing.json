@@ -95,6 +95,8 @@
     "failedUpdate": "Échec de la mise à jour",
     "deleted": "Facture récurrente supprimée",
     "failedDelete": "Échec de la suppression",
+    "deleteDescription": "Plus aucune facture ne sera créée à partir de « {title} ». Les factures déjà créées sont conservées.",
+    "deleteTitle": "Supprimer la facture récurrente ?",
     "processed": "{count} facture(s) traitée(s)",
     "failedProcess": "Échec du traitement",
     "pause": "Mettre en pause",

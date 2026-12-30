@@ -95,6 +95,8 @@
     "failedUpdate": "Bijwerken mislukt",
     "deleted": "Terugkerende factuur verwijderd",
     "failedDelete": "Verwijderen mislukt",
+    "deleteDescription": "Er worden geen facturen meer gemaakt op basis van \"{title}\". Facturen die al zijn gemaakt, blijven bewaard.",
+    "deleteTitle": "Terugkerende factuur verwijderen?",
     "processed": "{count} factuur/facturen verwerkt",
     "failedProcess": "Verwerking mislukt",
     "pause": "Pauzeren",

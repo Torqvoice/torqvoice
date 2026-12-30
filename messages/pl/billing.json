@@ -95,6 +95,8 @@
     "failedUpdate": "Nie udało się zaktualizować",
     "deleted": "Faktura cykliczna usunięta",
     "failedDelete": "Nie udało się usunąć",
+    "deleteDescription": "Na podstawie „{title}” nie będą już tworzone faktury. Faktury już utworzone pozostaną.",
+    "deleteTitle": "Usunąć fakturę cykliczną?",
     "processed": "Przetworzono {count} faktur(ę/y)",
     "failedProcess": "Nie udało się przetworzyć",
     "pause": "Wstrzymaj",
