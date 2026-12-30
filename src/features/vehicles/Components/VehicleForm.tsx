@@ -23,6 +23,7 @@ import { toast } from 'sonner'
 import { useFieldErrors } from '@/components/field-errors'
 import { useGlassModal } from '@/components/glass-modal'
 import { useDateSettings } from '@/components/date-settings-context'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { inspectionDueInput } from '../Lib/inspectionDueInput'
 import { VEHICLE_YEAR_MIN, vehicleYearMax } from '../Lib/vehicleYear'
 import type { RegistryLookup } from '../Lib/registryLookup'
@@ -852,6 +853,22 @@ export function VehicleForm({
     }
   }
 
+  // The text fields keep their own values, so typing in them is what counts;
+  // the rest, and the mileage changed in the header, is compared.
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    within: formRef,
+    values: () => [
+      selectedCustomerId,
+      fuelType,
+      transmission,
+      mileageDraft,
+      imageFile?.name,
+      Boolean(vehicle?.imageUrl) && !preview,
+    ],
+  })
+
   // A label for a stored value: the words for the ones this form offers, the
   // value itself for anything a registry or an import wrote.
   const optionLabel = (value: string) => {
@@ -906,9 +923,10 @@ export function VehicleForm({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={guard.onOpenChange}>
         <DialogContent
           className="max-h-[90vh] sm:max-w-5xl"
+          onInteractOutside={guard.onInteractOutside}
           // Escape in the mileage being changed puts the reading back; it must
           // not throw the whole form away with it.
           onEscapeKeyDown={(e) => {
@@ -1206,7 +1224,13 @@ export function VehicleForm({
                 </div>
 
                 <div className="border-t pt-3 sm:col-span-2 lg:col-span-1 lg:self-center lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
-                  <ScanDocumentButton onScanned={applyScan} stacked />
+                  <ScanDocumentButton
+                    onScanned={(data) => {
+                      guard.markEdited()
+                      applyScan(data)
+                    }}
+                    stacked
+                  />
                 </div>
 
                 {/* Keeper read off the papers who matches no customer yet */}
@@ -1286,9 +1310,10 @@ export function VehicleForm({
                           by="plate"
                           text={t('lookupShort')}
                           getValue={() => fieldValue('licensePlate')}
-                          onFound={(data, asked) =>
+                          onFound={(data, asked) => {
+                            guard.markEdited()
                             applyLookup(data, { by: 'plate', value: asked })
-                          }
+                          }}
                           vehicleId={vehicle?.id}
                         />
                       )}
@@ -1350,7 +1375,10 @@ export function VehicleForm({
                           by="vin"
                           text={t('decodeShort')}
                           getValue={() => fieldValue('vin')}
-                          onFound={(data, asked) => applyLookup(data, { by: 'vin', value: asked })}
+                          onFound={(data, asked) => {
+                            guard.markEdited()
+                            applyLookup(data, { by: 'vin', value: asked })
+                          }}
                           vehicleId={vehicle?.id}
                         />
                       )}
@@ -1639,7 +1667,7 @@ export function VehicleForm({
                   {isMarine ? t('deleteVehicleMarine') : t('deleteVehicle')}
                 </Button>
               )}
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
                 {tc('cancel')}
               </Button>
               <Button data-save-shortcut type="submit" disabled={loading || ownerLookupPending}>
