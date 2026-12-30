@@ -249,6 +249,48 @@ describe('import plan', () => {
     expect(plan.rows[2].createsVehicle).toBe(true)
   })
 
+  it('keeps vehicles apart whose plates differ only in letters of another alphabet, or say N/A', () => {
+    const rows = [
+      ['Lada', 'Niva', '2018', 'А 123 ВС'],
+      ['Opel', 'Astra', '2012', 'Х 123 КМ'],
+      ['Opel', 'Astra', '2012', 'х123км'],
+      ['Fendt', '942 Vario', '2021', 'N/A'],
+      ['Komatsu', 'PC490', '2020', 'N/A'],
+    ]
+    const plan = planImport(
+      rows,
+      {
+        '0': 'vehicle.make',
+        '1': 'vehicle.model',
+        '2': 'vehicle.year',
+        '3': 'vehicle.licensePlate',
+      },
+      options('vehicles'),
+      {
+        ...nothing,
+        vehicles: [
+          {
+            id: 'v9',
+            make: 'John Deere',
+            model: '8R',
+            year: 2019,
+            vin: null,
+            licensePlate: 'N/A',
+            customerId: null,
+          },
+        ],
+      }
+    )
+    expect(plan.rows.map((row) => row.action)).toEqual([
+      'create',
+      'create',
+      'skip',
+      'create',
+      'create',
+    ])
+    expect(plan.summary.vehiclesToCreate).toBe(4)
+  })
+
   describe('customers in one file that share a phone or an email', () => {
     const mapping = { '0': 'customer.name', '1': 'customer.phone', '2': 'customer.email' }
     const couple = [
