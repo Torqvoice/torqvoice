@@ -161,6 +161,10 @@ test.describe('a reminder due at a time of day', () => {
       await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 30_000 })
     await page.getByRole('menuitem', { name: 'Delete' }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Delete this reminder?' })
+      .getByRole('button', { name: /^Delete/ })
+      .click()
     await expect(page.getByText('Reminder deleted')).toBeVisible({ timeout: 30_000 })
   })
 })

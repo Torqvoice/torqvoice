@@ -338,6 +338,12 @@
     "andMore": "ve {count} tane daha",
     "typeToConfirm": "Onaylamak için <b>{text}</b> yazın"
   },
+  "leaveForm": {
+    "title": "Kaydetmeden çıkılsın mı?",
+    "body": "Yazdıklarınız kaybolacak.",
+    "leave": "Çık",
+    "stay": "Düzenlemeye devam et"
+  },
   "fieldErrors": {
     "required": "Bu alanı doldurun.",
     "email": "ad@ornek.com gibi bir e-posta adresi girin.",

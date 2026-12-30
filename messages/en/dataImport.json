@@ -1,6 +1,7 @@
 {
   "title": "Import {entity}",
   "cancel": "Cancel",
+  "leaveBody": "Nothing has been imported yet. You will have to choose the file and columns again.",
   "done": "Done",
   "entities": {
     "customers": "customers",

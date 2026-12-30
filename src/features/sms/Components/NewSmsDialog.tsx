@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { handleGated } from '@/components/upgrade-gate'
 import { DocsLink } from '@/components/docs-link'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { smsSegmentCount } from '@/lib/sms-segments'
 import { searchSmsRecipients, sendSmsToCustomer } from '../Actions/smsActions'
 import { SharedNumberNotice } from './SharedNumberNotice'
@@ -89,12 +90,19 @@ export function NewSmsDialog({
     setSending(false)
   }
 
+  // The message is what would be lost; who it is for is picked again in a click.
+  const guard = useDialogGuard({ open, onOpenChange, values: () => body })
+
   const chars = body.length
   const segments = smsSegmentCount(body)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="sm:max-w-md"
+        aria-describedby={undefined}
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
           <DocsLink href="/docs/integrations/sms" variant="hint" className="self-start" />
@@ -201,7 +209,7 @@ export function NewSmsDialog({
             </div>
 
             <div className="flex flex-wrap justify-end gap-2 pt-1">
-              <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="ghost" onClick={() => guard.onOpenChange(false)}>
                 {tc('cancel')}
               </Button>
               {onSchedule && (

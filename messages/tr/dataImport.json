@@ -1,6 +1,7 @@
 {
   "title": "{entity} içe aktar",
   "cancel": "İptal",
+  "leaveBody": "Henüz hiçbir şey içe aktarılmadı. Dosyayı ve sütunları yeniden seçmeniz gerekecek.",
   "done": "Bitti",
   "entities": {
     "customers": "müşterileri",
