@@ -239,7 +239,13 @@
     "underline": "Sublinhado",
     "strikethrough": "Tachado",
     "bulletList": "Lista com marcadores",
-    "numberedList": "Lista numerada"
+    "numberedList": "Lista numerada",
+    "link": "Link",
+    "heading": "Título",
+    "subheading": "Subtítulo",
+    "quote": "Citação",
+    "undo": "Desfazer",
+    "redo": "Refazer"
   },
   "appUpdated": {
     "title": "Uma nova versão está disponível",

@@ -199,6 +199,8 @@
     "qtyOrHours": "Unité / Heures",
     "hourlyTag": "H",
     "serviceTag": "SERV",
+    "byTheHour": "À l'heure",
+    "fixedPrice": "Prix fixe",
     "hourlyHint": "À l'heure : facturé selon les heures travaillées (heures × taux/h). Cliquez pour changer.",
     "serviceHint": "Forfait : facturé au prix fixe par unité. Cliquez pour changer.",
     "deleteRow": "Supprimer la ligne",
@@ -596,6 +598,7 @@
     "lead": "Responsable",
     "alsoOnJob": "Aussi sur ce travail",
     "helperAdd": "Ajouter {name} à ce travail",
+    "helperHint": "Appuyez sur + pour ajouter d'autres personnes au travail.",
     "helperRemove": "Retirer {name} de ce travail",
     "failedHelper": "Échec de la mise à jour des intervenants",
     "clashPeople": "{count, plural, one {{names} est occupé} other {{names} sont occupés}}"
@@ -700,6 +703,7 @@
       "liveFellBack": "Écriture par tranches de quelques secondes au lieu de mot à mot."
     },
     "stepEmpty": "Pas encore rédigé",
+    "writeFirst": "Décrivez d'abord le problème, puis ajoutez des photos et des observations.",
     "removeTitle": "Retirer ce point ?",
     "removeBody": "Son symptôme, sa cause, sa correction et son contrôle sont retirés avec lui à l'enregistrement de l'ordre de travail.",
     "removeAttached": "Ses observations et médias restent sur le travail, sans être rattachés à un point.",

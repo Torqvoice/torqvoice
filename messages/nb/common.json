@@ -239,7 +239,13 @@
     "underline": "Understreket",
     "strikethrough": "Gjennomstreket",
     "bulletList": "Punktliste",
-    "numberedList": "Nummerert liste"
+    "numberedList": "Nummerert liste",
+    "link": "Lenke",
+    "heading": "Overskrift",
+    "subheading": "Underoverskrift",
+    "quote": "Sitat",
+    "undo": "Angre",
+    "redo": "Gjør om"
   },
   "appUpdated": {
     "title": "En ny versjon er tilgjengelig",

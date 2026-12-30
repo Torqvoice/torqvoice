@@ -199,6 +199,8 @@
     "qtyOrHours": "Unidade / Horas",
     "hourlyTag": "H",
     "serviceTag": "SERV",
+    "byTheHour": "À hora",
+    "fixedPrice": "Preço fixo",
     "hourlyHint": "À hora: calculado pelas horas trabalhadas (horas × taxa/h). Clique para alterar.",
     "serviceHint": "Serviço: cobrado como valor fixo por unidade. Clique para alterar.",
     "deleteRow": "Eliminar linha",
@@ -596,6 +598,7 @@
     "lead": "Responsável",
     "alsoOnJob": "Também neste trabalho",
     "helperAdd": "Adicionar {name} a este trabalho",
+    "helperHint": "Prima + para colocar mais pessoas no serviço.",
     "helperRemove": "Retirar {name} deste trabalho",
     "failedHelper": "Não foi possível atualizar quem está no trabalho",
     "clashPeople": "{count, plural, one {{names} está ocupado} other {{names} estão ocupados}}"
@@ -700,6 +703,7 @@
       "liveFellBack": "A escrever em blocos de alguns segundos em vez de palavra a palavra."
     },
     "stepEmpty": "Ainda por preencher",
+    "writeFirst": "Descreva primeiro o problema e depois adicione fotografias e observações.",
     "removeTitle": "Remover esta queixa?",
     "removeBody": "A condição, a causa, a correção e a confirmação são removidas com ela quando guardar a ordem de serviço.",
     "removeAttached": "As observações e os ficheiros multimédia ficam no trabalho, mas deixam de estar associados a uma queixa.",

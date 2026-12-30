@@ -239,7 +239,13 @@
     "underline": "Podkreślenie",
     "strikethrough": "Przekreślenie",
     "bulletList": "Lista punktowana",
-    "numberedList": "Lista numerowana"
+    "numberedList": "Lista numerowana",
+    "link": "Link",
+    "heading": "Nagłówek",
+    "subheading": "Podtytuł",
+    "quote": "Cytat",
+    "undo": "Cofnij",
+    "redo": "Ponów"
   },
   "appUpdated": {
     "title": "Dostępna jest nowa wersja",

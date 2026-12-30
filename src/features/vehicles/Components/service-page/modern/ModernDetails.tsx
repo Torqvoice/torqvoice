@@ -34,7 +34,8 @@ import { toast } from 'sonner'
 import { revealRequiredMeters } from '@/features/meters/Lib/requiredMetersReveal'
 import { PaymentsSection } from '../../service-detail/PaymentsSection'
 import { ServiceFindingsSection } from '../../service-detail/ServiceFindingsSection'
-import { paymentStatusColors, paymentStatusLabels } from '../../service-detail/types'
+import { paymentStatusColors } from '../../service-detail/types'
+import { useServiceLabels } from '../../../Lib/useServiceLabels'
 import { ConcernsSection as ConcernsSectionBase } from '../../service-edit/ConcernsSection'
 import { InvoiceDetailsSection as InvoiceDetailsSectionBase } from '../../service-edit/InvoiceDetailsSection'
 import { LaborEditor as LaborEditorBase } from '../../service-edit/LaborEditor'
@@ -182,6 +183,7 @@ export function ModernDetails(props: ModernDetailsProps) {
     notificationHistory = NO_NOTIFICATIONS,
   } = props
   const t = useTranslations('service')
+  const serviceLabel = useServiceLabels()
   const { timezone } = useDateSettings()
   const tClock = useTranslations('timeTracking.job')
   // What the labor guide matches a fluid against, priced the way a pick from stock is here.
@@ -612,7 +614,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                       className={`text-xs ${paymentStatusColors[formState.paymentStatus] || ''}`}
                       data-testid="payment-status"
                     >
-                      {paymentStatusLabels[formState.paymentStatus] || t('header.unpaid')}
+                      {serviceLabel.payment(formState.paymentStatus)}
                     </Badge>
                   }
                   contentClassName="p-0"

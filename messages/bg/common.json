@@ -232,7 +232,13 @@
     "underline": "Подчертан",
     "strikethrough": "Зачертан",
     "bulletList": "Списък с водещи символи",
-    "numberedList": "Номериран списък"
+    "numberedList": "Номериран списък",
+    "link": "Връзка",
+    "heading": "Заглавие",
+    "subheading": "Подзаглавие",
+    "quote": "Цитат",
+    "undo": "Отмени",
+    "redo": "Повтори"
   },
   "appUpdated": {
     "title": "Налична е нова версия",

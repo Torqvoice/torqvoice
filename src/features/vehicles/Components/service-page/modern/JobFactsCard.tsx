@@ -267,7 +267,7 @@ export function JobFactsCard({
             {customer && (
               <Link
                 href={`/customers/${customer.id}`}
-                className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-2"
               >
                 {t('modern.openCustomer')}
               </Link>
@@ -282,7 +282,7 @@ export function JobFactsCard({
                 <div className="min-w-0">
                   <Link
                     href={`/customers/${customer.id}`}
-                    className={cn(nameLink, 'block truncate text-sm font-semibold leading-tight')}
+                    className={cn(nameLink, 'line-clamp-2 text-sm font-semibold leading-tight')}
                   >
                     {customer.name}
                   </Link>
@@ -297,7 +297,10 @@ export function JobFactsCard({
                   <dd className="truncate text-sm">
                     {customer.phone ? (
                       <span className="flex min-w-0 items-center gap-0.5">
-                        <a href={`tel:${customer.phone}`} className="truncate hover:underline">
+                        <a
+                          href={`tel:${customer.phone}`}
+                          className="truncate hover:underline pointer-coarse:py-1.5"
+                        >
                           {customer.phone}
                         </a>
                         <CopyValue value={customer.phone} label={t('modern.phone')} />
@@ -312,7 +315,10 @@ export function JobFactsCard({
                   <dd className="truncate text-sm">
                     {customer.email ? (
                       <span className="flex min-w-0 items-center gap-0.5">
-                        <a href={`mailto:${customer.email}`} className="truncate hover:underline">
+                        <a
+                          href={`mailto:${customer.email}`}
+                          className="truncate hover:underline pointer-coarse:py-1.5"
+                        >
                           {customer.email}
                         </a>
                         <CopyValue value={customer.email} label={t('modern.email')} />
@@ -365,7 +371,7 @@ export function JobFactsCard({
               {selectedVehicleId && (
                 <Link
                   href={`/vehicles/${selectedVehicleId}`}
-                  className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-2"
                 >
                   {t('modern.serviceHistory')}
                 </Link>
@@ -375,7 +381,7 @@ export function JobFactsCard({
                   type="button"
                   disabled={locked}
                   onClick={() => setChangingVehicle(true)}
-                  className="cursor-pointer text-xs font-medium text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50"
+                  className="cursor-pointer text-xs font-medium text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50 pointer-coarse:py-2"
                 >
                   {t('modern.changeVehicle')}
                 </button>
@@ -394,7 +400,7 @@ export function JobFactsCard({
               <div className="min-w-0">
                 <Link
                   href={`/vehicles/${vehicle.id}`}
-                  className={cn(nameLink, 'block truncate text-sm font-semibold leading-tight')}
+                  className={cn(nameLink, 'line-clamp-2 text-sm font-semibold leading-tight')}
                 >
                   {vehicleNameOf(vehicle)}
                 </Link>
@@ -543,7 +549,7 @@ export function JobFactsCard({
           onClick={toggleInfo}
           aria-expanded={infoOpen}
           aria-controls="customer-details vehicle-details"
-          className="flex w-full cursor-pointer items-center justify-center gap-1 border-t border-card-edge py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+          className="flex w-full cursor-pointer items-center justify-center gap-1 border-t border-card-edge py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground pointer-coarse:py-2.5"
         >
           {infoOpen ? tInfo('less') : tInfo('more')}
           <ChevronDown

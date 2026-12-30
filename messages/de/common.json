@@ -239,7 +239,13 @@
     "underline": "Unterstrichen",
     "strikethrough": "Durchgestrichen",
     "bulletList": "Aufzählung",
-    "numberedList": "Nummerierte Liste"
+    "numberedList": "Nummerierte Liste",
+    "link": "Link",
+    "heading": "Überschrift",
+    "subheading": "Unterüberschrift",
+    "quote": "Zitat",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen"
   },
   "appUpdated": {
     "title": "Eine neue Version ist verfügbar",

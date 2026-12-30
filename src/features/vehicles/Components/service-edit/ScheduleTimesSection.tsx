@@ -708,7 +708,7 @@ export function ScheduleTimesSection({
       }
     >
       {modern ? (
-        <div className="space-y-2">
+        <div className="@container space-y-2">
           {/* The cards are everybody on the board, there to choose from. With
               nobody chosen the section says so, or a list of names under
               "Assigned technician" reads as if they all had the job. */}
@@ -717,7 +717,14 @@ export function ScheduleTimesSection({
               {t('notAssigned')}
             </p>
           )}
-          <div role="radiogroup" aria-label={t('technician')} className="space-y-1.5">
+          {selectedTechId && technicians.length > 1 && (
+            <p className="text-xs text-muted-foreground">{t('helperHint')}</p>
+          )}
+          <div
+            role="radiogroup"
+            aria-label={t('technician')}
+            className="grid gap-1.5 @2xl:grid-cols-2"
+          >
             {technicians.map((tech) => {
               const selected = tech.id === selectedTechId
               const helping = !selected && helperIds.includes(tech.id)
@@ -854,7 +861,7 @@ export function ScheduleTimesSection({
                       }
                       onClick={() => void toggleHelper(tech.id)}
                       className={cn(
-                        'flex w-8 shrink-0 cursor-pointer items-center justify-center rounded-r-lg border-l transition-colors',
+                        'flex w-8 pointer-coarse:w-11 shrink-0 cursor-pointer items-center justify-center rounded-r-lg border-l transition-colors',
                         helping
                           ? 'border-primary/30 text-primary hover:bg-primary/10'
                           : 'border-card-edge text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -874,7 +881,12 @@ export function ScheduleTimesSection({
             <div className="flex items-center gap-1">
               <Popover open={techOpen} onOpenChange={setTechOpen} modal={true}>
                 <PopoverTrigger asChild>
-                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs pointer-coarse:h-9"
+                  >
                     <UserPlus className="mr-1 h-3.5 w-3.5" />
                     {technicians.length === 0 ? t('selectTechnician') : t('someoneElse')}
                   </Button>
@@ -884,7 +896,7 @@ export function ScheduleTimesSection({
               <Link
                 href="/settings/workshop"
                 target="_blank"
-                className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground pointer-coarse:h-9 transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Settings className="h-3.5 w-3.5" />
                 {t('setDefaults')}
@@ -1044,7 +1056,7 @@ export function ScheduleTimesSection({
                 type="button"
                 onClick={() => handlePreset(h)}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                  'min-w-9 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors pointer-coarse:h-9 pointer-coarse:min-w-11',
                   currentHours === h
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border bg-background text-foreground hover:bg-muted'

@@ -8,8 +8,10 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ViewerRightsProvider } from '@/components/viewer-rights-context'
 import { WorkOrderLayoutProvider } from '@/components/work-order-layout-context'
 import { PaymentsSection } from '@/features/vehicles/Components/service-detail/PaymentsSection'
+import { type Person, PEOPLE } from '../../helpers/roles'
 
 const onDeletePayment = vi.fn()
 const onTogglePaid = vi.fn()
@@ -155,7 +157,11 @@ describe('somebody who may only look at a job', () => {
   const markPaid = () => screen.queryByRole('button', { name: /mark (as )?paid/i })
 
   it('reads the payments and has nothing to press', () => {
-    render(<Section modern payments={part} canRecord={false} canMarkPaid={false} />)
+    render(
+      <ViewerRightsProvider granted={[{ action: 'read', subject: 'services' }]}>
+        <Section modern payments={part} canRecord={false} canMarkPaid={false} />
+      </ViewerRightsProvider>
+    )
     expect(screen.getAllByText(/100/).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
@@ -171,5 +177,40 @@ describe('somebody who may only look at a job', () => {
   it('somebody who may change the job has both', () => {
     render(<Section modern payments={part} />)
     expect(markPaid()).not.toBeNull()
+  })
+})
+
+describe('taking a payment away', () => {
+  const granted = (person: Person) => {
+    const { role, customRole } = PEOPLE[person]
+    return role === 'member' ? [...(customRole?.permissions ?? [])] : undefined
+  }
+  const deleteButton = () => screen.queryByRole('button', { name: 'Delete' })
+
+  // The desk records payments, and deletePayment refused it: the button was a
+  // question and then a no.
+  it.each<[Person, boolean]>([
+    ['owner', true],
+    ['admin', true],
+    ['custom full access', true],
+    ['standard desk', false],
+    ['standard technician', false],
+  ])('is offered to %s: %s', (person, offered) => {
+    render(
+      <ViewerRightsProvider granted={granted(person)}>
+        <Section modern payments={part} />
+      </ViewerRightsProvider>
+    )
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+    expect(deleteButton() !== null).toBe(offered)
+  })
+
+  it('is offered to a role that has the billing right to delete', () => {
+    render(
+      <ViewerRightsProvider granted={[{ action: 'delete', subject: 'billing' }]}>
+        <Section modern payments={part} canRecord={false} canMarkPaid={false} />
+      </ViewerRightsProvider>
+    )
+    expect(deleteButton()).not.toBeNull()
   })
 })

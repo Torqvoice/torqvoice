@@ -9,8 +9,16 @@ import { memo, useRef, useCallback, useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { AlertTriangle, Eye, Layers, Plus, ScanLine, Trash2, Wrench } from 'lucide-react'
-import { IconActionButton } from '@/components/icon-action-button'
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  Eye,
+  Layers,
+  Plus,
+  ScanLine,
+  Trash2,
+  Wrench,
+} from 'lucide-react'
 import { FieldRow } from '@/components/line-item-field'
 import { cn } from '@/lib/utils'
 import { LineDragHandle } from '@/components/line-drag-handle'
@@ -29,6 +37,7 @@ import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors
 import { useFormatCurrency, useCurrencySettings } from '@/components/currency-settings-context'
 import { useTranslations } from 'next-intl'
 import type { ServiceLaborInput } from '@/features/vehicles/Schema/serviceSchema'
+import { AddLineBelow, LineToolbar, LineToolbarButton } from './LineToolbar'
 import { makeEmptyLabor, makeEmptyService } from './form-types'
 import type { FluidPartLine } from '@/features/integrations/Lib/fluid-stock'
 import type { LaborGuideStock } from '../labor-guide/FluidPartButton'
@@ -143,13 +152,13 @@ const SortableLaborRow = memo(function SortableLaborRow({
         // Stacked card while the editor is narrow, one table row once its
         // container is wide enough to hold every column at a usable size
         'grid grid-cols-[auto_1fr] gap-2 rounded-lg border p-2',
-        '@2xl:grid-cols-[auto_2fr_1fr_1fr_1fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
+        '@2xl:grid-cols-[auto_3fr_1fr_1fr_1fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
         isDragging && dragEnabled && 'z-10 opacity-75'
       )}
     >
       <LineDragHandle {...(dragEnabled ? { ...attributes, ...listeners } : {})} />
       <div className="flex min-w-0 flex-col gap-2 @2xl:contents">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 @2xl:flex-nowrap">
           <Textarea
             placeholder={t('descriptionPlaceholder')}
             value={labor.description}
@@ -157,7 +166,7 @@ const SortableLaborRow = memo(function SortableLaborRow({
             rows={1}
             aria-invalid={descriptionMissing}
             className={cn(
-              'min-h-9 flex-1 resize-none',
+              'min-h-9 min-w-0 basis-full resize-none @2xl:flex-1 @2xl:basis-0',
               descriptionMissing && 'border-destructive focus-visible:ring-destructive'
             )}
           />
@@ -166,7 +175,7 @@ const SortableLaborRow = memo(function SortableLaborRow({
           ) : (
             <button
               type="button"
-              className={`shrink-0 rounded-md border px-2 text-[10px] font-medium transition-all ${
+              className={`flex h-9 shrink-0 items-center gap-1 self-start rounded-md border px-2 text-[11px] font-medium transition-all ${
                 isService
                   ? 'border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 hover:border-blue-500/50'
                   : 'border-muted text-muted-foreground hover:bg-muted hover:text-foreground hover:border-foreground/20'
@@ -176,7 +185,8 @@ const SortableLaborRow = memo(function SortableLaborRow({
               // describe the other mode, so hovering SVC read "Hourly".
               title={isService ? t('serviceHint') : t('hourlyHint')}
             >
-              {isService ? t('serviceTag') : t('hourlyTag')}
+              <ArrowLeftRight className="size-3" aria-hidden="true" />
+              {isService ? t('fixedPrice') : t('byTheHour')}
             </button>
           )}
           <LineTaxToggle
@@ -341,12 +351,6 @@ export function LaborEditor({
     [setLaborItems, defaultLaborRate]
   )
 
-  const addServiceAtEnd = useCallback(() => {
-    const key = `labor-${keyCounterRef.current++}`
-    keysRef.current = [...keysRef.current, key]
-    setLaborItems((prev) => [...prev, makeEmptyService()])
-  }, [setLaborItems])
-
   // A line that has not chosen follows the workshop's rule for its kind, so
   // the flip starts from what the line is taken as now.
   const { applies: taxApplies } = useLineTax()
@@ -370,9 +374,11 @@ export function LaborEditor({
   )
 
   const actions = (
-    <div className="flex flex-wrap gap-1.5">
+    <LineToolbar>
+      <LineToolbarButton label={t('addLabor')} icon={Plus} onClick={addLaborAtStart} />
+      <LineToolbarButton label={t('addService')} icon={Wrench} onClick={addServiceAtStart} />
       {hasPresets && onOpenPresets && (
-        <IconActionButton label={t('fromPresets')} icon={Layers} onClick={onOpenPresets} />
+        <LineToolbarButton label={t('fromPresets')} icon={Layers} onClick={onOpenPresets} />
       )}
       {vehicleId && (
         <LaborGuideButton
@@ -381,28 +387,21 @@ export function LaborEditor({
           onAdd={addGuideJob}
           onAddPart={onAddGuidePart}
           stock={guideStock}
+          labelled
         />
       )}
-      <IconActionButton label={t('addLabor')} icon={Plus} onClick={addLaborAtStart} />
-      <IconActionButton label={t('addService')} icon={Wrench} onClick={addServiceAtStart} />
       {onAddFinding && openObservationsCount > 0 && onShowExistingObservations ? (
         <DropdownMenu>
-          {/* Plain button with a native tooltip: a Radix dropdown trigger
-              cannot wrap a Tooltip root, only the button inside it */}
           <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              className="relative"
-              aria-label={t('addFinding')}
-              title={t('addFinding')}
-            >
-              <AlertTriangle className="size-4" />
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-medium text-white">
-                {openObservationsCount}
-              </span>
-            </Button>
+            <LineToolbarButton
+              label={t('addFinding')}
+              icon={AlertTriangle}
+              badge={
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-medium text-white">
+                  {openObservationsCount}
+                </span>
+              }
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem
@@ -426,23 +425,24 @@ export function LaborEditor({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : onAddFinding ? (
-        <IconActionButton label={t('addFinding')} icon={AlertTriangle} onClick={onAddFinding} />
+        <LineToolbarButton label={t('addFinding')} icon={AlertTriangle} onClick={onAddFinding} />
       ) : null}
       {faultCodes?.connected && (
-        <IconActionButton
+        <LineToolbarButton
           label={tFault('button')}
           icon={ScanLine}
           onClick={() => faultCodes.openEntry()}
         />
       )}
-    </div>
+    </LineToolbar>
   )
 
   const body = (
     <>
+      {actions}
       {laborItems.length > 0 && (
         <>
-          <div className="hidden grid-cols-[auto_2fr_1fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">
+          <div className="hidden grid-cols-[auto_3fr_1fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">
             <span className="w-6" />
             <span>{t('description')}</span>
             <span>{t('qtyOrHours')}</span>
@@ -489,13 +489,7 @@ export function LaborEditor({
               />
             ))
           )}
-          <button
-            type="button"
-            className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-            onClick={addLaborAtEnd}
-          >
-            <Plus className="h-4 w-4" />
-          </button>
+          <AddLineBelow label={t('addLabor')} onClick={addLaborAtEnd} />
           {laborItems.some((l) => !l.description.trim() && laborRowHasContent(l)) && (
             <p className="text-xs text-destructive">{t('descriptionMissingHint')}</p>
           )}
@@ -506,27 +500,6 @@ export function LaborEditor({
           </div>
         </>
       )}
-
-      {laborItems.length === 0 && (
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-            onClick={addLaborAtEnd}
-          >
-            <Plus className="mr-1 h-4 w-4" />
-            <span className="text-sm">{t('addLabor')}</span>
-          </button>
-          <button
-            type="button"
-            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-            onClick={addServiceAtEnd}
-          >
-            <Wrench className="mr-1 h-4 w-4" />
-            <span className="text-sm">{t('addService')}</span>
-          </button>
-        </div>
-      )}
     </>
   )
 
@@ -536,7 +509,6 @@ export function LaborEditor({
         icon={Wrench}
         title={t('title')}
         badge={laborItems.length || undefined}
-        action={actions}
         className="@container"
         contentClassName="space-y-2 px-3"
       >
@@ -550,10 +522,7 @@ export function LaborEditor({
     // resizable columns, so this editor can be narrower on a wide screen than
     // it is on a phone.
     <div className="@container space-y-2 rounded-lg border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{t('title')}</h3>
-        {actions}
-      </div>
+      <h3 className="text-sm font-semibold">{t('title')}</h3>
       {body}
     </div>
   )

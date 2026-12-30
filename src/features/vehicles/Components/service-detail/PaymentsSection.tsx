@@ -17,10 +17,12 @@ import {
 import { Check, CircleCheck, CreditCard, Loader2, Plus, Trash2, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFormatCurrency } from '@/components/currency-settings-context'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useDateSettings } from '@/components/date-settings-context'
 import { workshopTodayKey } from '@/lib/workshop-datetime'
-import { paymentStatusColors, paymentStatusLabels } from './types'
+import { useServiceLabels } from '../../Lib/useServiceLabels'
+import { paymentStatusColors } from './types'
 import type { Payment } from './types'
 import { useModernWorkOrder } from '@/components/work-order-layout-context'
 import { paymentBalanceDue } from '@/features/payments/Lib/balanceDue'
@@ -72,7 +74,7 @@ interface PaymentsSectionProps {
     method: string
     note?: string
   }) => Promise<boolean>
-  /** False for somebody who may read the payments and not add or remove one. */
+  /** False for somebody who may read the payments and not add one. */
   canRecord?: boolean
   /** False for somebody who may not change the job: marking it paid is a change to it. */
   canMarkPaid?: boolean
@@ -100,6 +102,10 @@ export function PaymentsSection({
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
+  // Taking a payment away is a billing right of its own; recording one is not.
+  const { may } = useViewerRights()
+  const canDelete = may('delete', 'billing')
+  const serviceLabel = useServiceLabels()
   const tc = useTranslations('common.buttons')
   const modern = useModernWorkOrder()
   const [showForm, setShowForm] = useState(false)
@@ -519,7 +525,7 @@ export function PaymentsSection({
                   <span className="font-mono font-medium tabular-nums">
                     {formatCurrency(payment.amount, currencyCode)}
                   </span>
-                  {!cancelled && canRecord && (
+                  {!cancelled && canDelete && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -598,7 +604,7 @@ export function PaymentsSection({
               variant="outline"
               className={`text-xs ${paymentStatusColors[paymentStatus] || ''}`}
             >
-              {paymentStatusLabels[paymentStatus] || 'Unpaid'}
+              {serviceLabel.payment(paymentStatus)}
             </Badge>
           </div>
           <div className={cancelled ? 'hidden' : 'flex items-center gap-2'}>

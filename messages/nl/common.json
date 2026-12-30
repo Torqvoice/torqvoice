@@ -239,7 +239,13 @@
     "underline": "Onderstrepen",
     "strikethrough": "Doorhalen",
     "bulletList": "Lijst met opsommingstekens",
-    "numberedList": "Genummerde lijst"
+    "numberedList": "Genummerde lijst",
+    "link": "Link",
+    "heading": "Kop",
+    "subheading": "Tussenkop",
+    "quote": "Citaat",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw"
   },
   "appUpdated": {
     "title": "Er is een nieuwe versie beschikbaar",

@@ -7,6 +7,7 @@ import { Film, ImagePlus, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { addServiceAttachment } from '@/features/vehicles/Actions/addServiceAttachment'
 import { compressImage } from '@/lib/compress-image'
+import { concernAction } from './concern-action'
 import { PhotoHandoffButton } from '../service-page/PhotoHandoffButton'
 
 export interface ConcernMediaFile {
@@ -124,17 +125,18 @@ export function ConcernMedia({
         title={concernId ? undefined : t('saveFirst')}
         onClick={() => inputRef.current?.click()}
         data-testid="concern-add-media"
-        className="flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50 disabled:hover:text-muted-foreground"
+        className={concernAction}
       >
         {uploading ? (
-          <Loader2 className="h-3 w-3 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <ImagePlus className="h-3 w-3" />
+          <ImagePlus className="h-3.5 w-3.5" />
         )}
         {uploading ? t('mediaUploading') : t('addMedia')}
       </button>
       <PhotoHandoffButton
         variant="link"
+        className={concernAction}
         serviceRecordId={serviceRecordId}
         concernId={concernId}
         concernLabel={concernLabel}

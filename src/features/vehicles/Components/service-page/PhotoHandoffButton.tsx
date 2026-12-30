@@ -230,7 +230,10 @@ export function PhotoHandoffButton({
         title={disabled ? disabledReason : undefined}
         onClick={() => setOpen(true)}
         data-testid="photo-handoff-open"
-        className="flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50 disabled:hover:text-muted-foreground"
+        className={cn(
+          'flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50 disabled:hover:text-muted-foreground',
+          className
+        )}
       >
         <Smartphone className="h-3 w-3" aria-hidden="true" />
         {t(purpose === 'dropoff' ? 'dropoff.button' : 'button')}

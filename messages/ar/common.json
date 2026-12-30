@@ -239,7 +239,13 @@
     "underline": "تسطير",
     "strikethrough": "شطب",
     "bulletList": "قائمة نقطية",
-    "numberedList": "قائمة مرقمة"
+    "numberedList": "قائمة مرقمة",
+    "link": "رابط",
+    "heading": "عنوان",
+    "subheading": "عنوان فرعي",
+    "quote": "نص مقتبس",
+    "undo": "تراجع",
+    "redo": "إعادة"
   },
   "appUpdated": {
     "title": "يتوفر إصدار جديد",

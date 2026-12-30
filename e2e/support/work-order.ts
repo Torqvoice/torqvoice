@@ -105,15 +105,13 @@ export async function addPart(page: Page, part: PartInput): Promise<void> {
   // satisfied by the rows already there and type over the last of them.
   const before = await rows.count()
   await expect(async () => {
-    // An empty list offers the button twice, in the toolbar and as the dashed
-    // row beneath it; once there are rows, only the toolbar one is named.
-    await page.getByRole('button', { name: 'Add Part' }).last().click()
+    // Above the list and, once there are rows, under it as well.
+    await page.getByRole('button', { name: 'Add Part' }).first().click()
     await expect(rows).toHaveCount(before + 1, { timeout: 2_000 })
   }).toPass({ timeout: 30_000 })
 
-  // The toolbar button puts the new row at the top of the list, which is
-  // where the workshop looks after clicking it; the dashed one appends, and
-  // on an empty list either way leaves the row it made as the only one.
+  // The button above the list puts the new row at the top, right under
+  // itself; the dashed one below appends.
   const name = rows.first()
   await name.fill(part.name)
 
@@ -140,7 +138,7 @@ export async function addLabor(page: Page, labor: LaborInput): Promise<void> {
   const rows = laborRows(page)
   const before = await rows.count()
   await expect(async () => {
-    await page.getByRole('button', { name: 'Add Labor' }).last().click()
+    await page.getByRole('button', { name: 'Add Labor' }).first().click()
     await expect(rows).toHaveCount(before + 1, { timeout: 2_000 })
   }).toPass({ timeout: 30_000 })
 
