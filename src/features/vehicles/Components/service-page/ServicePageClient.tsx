@@ -1,5 +1,6 @@
 'use client'
 
+import { canReachCustomer } from '@/features/messaging/Lib/canReachCustomer'
 import { ShopFeeProvider } from '@/features/settings/Components/ShopFeeContext'
 import { LineTaxProvider } from '@/features/settings/Components/LineTaxContext'
 import {
@@ -429,7 +430,7 @@ export function ServicePageClient({
   // in the dialog to be read and changed before anything is sent.
   const handleNotifyForStatus = useCallback(
     async (option: WorkOrderStatusOption) => {
-      if (!customer) return
+      if (!customer || !canReachCustomer(customer)) return
       const tplResult = await getSmsTemplates()
       const tplData = tplResult.success && tplResult.data ? tplResult.data : null
       const vehicle = record.vehicle ? `${vehicleName(record.vehicle)}` : record.title
