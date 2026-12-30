@@ -244,3 +244,36 @@ describe('saving a quote', () => {
     expect(saved().laborItems).toHaveLength(1)
   })
 })
+
+describe('looking at the images in the middle of an edit', () => {
+  it('saves what was typed on Details', async () => {
+    openQuote()
+    fireEvent.change(screen.getByLabelText('Title *'), { target: { value: 'ZZ Brakes and discs' } })
+    fireEvent.change(hours(), { target: { value: '2' } })
+    await press('Images')
+    expect(screen.getByText('The images')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(6000))
+    expect(saved()).toMatchObject({ title: 'ZZ Brakes and discs', laborItems: [{ total: 200 }] })
+
+    await press('Details')
+    expect(screen.getByLabelText('Title *')).toHaveValue('ZZ Brakes and discs')
+  })
+
+  it('still sends the quote from there', async () => {
+    openQuote()
+    fireEvent.change(hours(), { target: { value: '2' } })
+    await press('Images')
+    await press('Send')
+    expect(saved()).toMatchObject({ laborItems: [{ total: 200 }] })
+    expect(screen.getByText('Send dialog')).toBeInTheDocument()
+  })
+
+  it('goes back to the field a save is waiting for', async () => {
+    openQuote()
+    fireEvent.change(screen.getByLabelText('Title *'), { target: { value: '' } })
+    await press('Images')
+    await press('Save')
+    expect(screen.queryByText('The images')).toBeNull()
+    expect(screen.getByLabelText('Title *')).toHaveFocus()
+  })
+})

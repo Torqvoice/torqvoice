@@ -582,6 +582,14 @@ export function useQuoteFormState({
       lastSaveErrorRef.current = message
       if (!leavingRef.current) show()
     }
+    // A save asked for from the Images or Documents tab is taken to the field
+    // at fault, which is on Details.
+    const showField = (selector?: string) => {
+      setActiveTab('details')
+      const focus = () => selector && form.querySelector<HTMLElement>(selector)?.focus()
+      if (activeTab === 'details') focus()
+      else requestAnimationFrame(focus)
+    }
 
     // Validate and save custom fields before saving; a locked quote saves nothing.
     if (!locked && customFieldsSaveRef.current) {
@@ -604,6 +612,7 @@ export function useQuoteFormState({
               { fields: (outcome.fields ?? []).join(', ') }
             )
           failed(message, () => toast.error(message))
+          if (!autosave) showField()
           return
         }
       } catch (err) {
@@ -622,7 +631,7 @@ export function useQuoteFormState({
       isSavingRef.current = false
       const message = t('page.titleMissing')
       failed(message, () => toast.error(message))
-      if (!autosave) form.querySelector<HTMLElement>('[name="title"]')?.focus()
+      if (!autosave) showField('[name="title"]')
       return
     }
 
@@ -640,13 +649,7 @@ export function useQuoteFormState({
       })
       failed(message, () => toast.error(message))
       const unnamed = lineProblem === 'partName' || lineProblem === 'laborDescription'
-      if (!autosave) {
-        form
-          .querySelector<HTMLElement>(
-            unnamed ? 'textarea[aria-invalid="true"]' : LINE_ERROR_SELECTOR
-          )
-          ?.focus()
-      }
+      if (!autosave) showField(unnamed ? 'textarea[aria-invalid="true"]' : LINE_ERROR_SELECTOR)
       return
     }
 
@@ -717,6 +720,7 @@ export function useQuoteFormState({
         lastSaveErrorRef.current = message
         if (!autosave) {
           typed.showErrors(vehicleLeftOut)
+          showField()
           failed(message, () => toast.error(message))
         }
         router.refresh()
