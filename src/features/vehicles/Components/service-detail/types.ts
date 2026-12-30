@@ -21,12 +21,6 @@ export const paymentStatusColors: Record<string, string> = {
   unpaid: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
 }
 
-export const paymentStatusLabels: Record<string, string> = {
-  paid: 'Paid',
-  partial: 'Partial',
-  unpaid: 'Unpaid',
-}
-
 export interface ServiceDetail {
   id: string
   /** Set when the job came out of the tire hotel, so the job sheet can say

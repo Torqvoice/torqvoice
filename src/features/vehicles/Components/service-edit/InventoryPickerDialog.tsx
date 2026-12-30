@@ -117,12 +117,16 @@ export function InventoryPickerDialog({
             {t('fitsVehicleFirst', { vehicle: vehicleName })}
           </p>
         )}
-        <div ref={listRef} onScroll={handleScroll} className="max-h-75 overflow-y-auto space-y-1">
+        <div
+          ref={listRef}
+          onScroll={handleScroll}
+          className="max-h-[60svh] overflow-y-auto space-y-1 sm:max-h-75"
+        >
           {visible.map((ip) => (
             <button
               key={ip.id}
               type="button"
-              className="w-full text-left rounded-md px-2.5 py-1.5 hover:bg-accent transition-colors flex items-center justify-between gap-4"
+              className="w-full text-left rounded-md px-2.5 py-2 hover:bg-accent transition-colors flex items-center justify-between gap-4 sm:py-1.5"
               onClick={() => {
                 const { unitPrice: price, markupPercent } = priceOf(ip)
                 onSelectPart({
@@ -150,8 +154,12 @@ export function InventoryPickerDialog({
               }}
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-sm truncate">{ip.name}</span>
+                {/* On a phone the name has the first line to itself; beside its
+                    number and category there was nothing left of it. */}
+                <div className="flex flex-wrap items-center gap-x-2 sm:flex-nowrap">
+                  <span className="basis-full text-sm font-medium sm:basis-auto sm:truncate">
+                    {ip.name}
+                  </span>
                   {ip.partNumber && (
                     <span className="text-xs font-mono text-muted-foreground shrink-0">
                       {ip.partNumber}
@@ -177,7 +185,7 @@ export function InventoryPickerDialog({
                   />
                 )}
               </div>
-              <div className="flex items-center gap-3 shrink-0 text-xs text-muted-foreground">
+              <div className="flex shrink-0 flex-col items-end gap-x-3 gap-y-0.5 text-xs text-muted-foreground sm:flex-row sm:items-center">
                 <span className="font-medium text-foreground">
                   {formatCurrency(priceOf(ip).unitPrice, currencyCode)}
                 </span>

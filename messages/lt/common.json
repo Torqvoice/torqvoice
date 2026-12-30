@@ -235,7 +235,13 @@
     "underline": "Pabrauktas",
     "strikethrough": "Perbrauktas",
     "bulletList": "Sąrašas su ženkleliais",
-    "numberedList": "Numeruotas sąrašas"
+    "numberedList": "Numeruotas sąrašas",
+    "link": "Nuoroda",
+    "heading": "Antraštė",
+    "subheading": "Paantraštė",
+    "quote": "Citata",
+    "undo": "Atšaukti",
+    "redo": "Grąžinti"
   },
   "appUpdated": {
     "title": "Yra nauja versija",

@@ -235,7 +235,13 @@
     "underline": "Sublinhado",
     "strikethrough": "Rasurado",
     "bulletList": "Lista com marcas",
-    "numberedList": "Lista numerada"
+    "numberedList": "Lista numerada",
+    "link": "Ligação",
+    "heading": "Título",
+    "subheading": "Subtítulo",
+    "quote": "Citação",
+    "undo": "Anular",
+    "redo": "Refazer"
   },
   "appUpdated": {
     "title": "Está disponível uma nova versão",

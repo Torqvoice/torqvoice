@@ -293,7 +293,7 @@ test.describe('on a work order', () => {
 
     await addPartFromInventory(page, PART, 1)
 
-    await page.getByRole('button', { name: 'Add Part' }).last().click()
+    await page.getByRole('button', { name: 'Add Part' }).first().click()
     await expect(rows).toHaveCount(2)
     await pickSuggestion(page, rows.first())
 

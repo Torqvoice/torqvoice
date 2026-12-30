@@ -18,6 +18,7 @@ import { useLiveTranscription } from '@/hooks/use-live-transcription'
 import { useRealtimeTranscription } from '@/hooks/use-realtime-transcription'
 import { localeNames, locales } from '@/i18n/config'
 import { cn } from '@/lib/utils'
+import { concernAction } from './concern-action'
 
 const LANGUAGE_KEY = 'torqvoice:dictationLanguage'
 const ENGINE_KEY = 'torqvoice:dictationEngine'
@@ -262,7 +263,7 @@ export function DictateButton({
     // button that grew a word when pressed pushed the row about; so the state
     // is said by the icon and its colour, and in words only to a screen reader
     // and the tooltip.
-    <span className="flex h-5 shrink-0 items-center gap-0.5 normal-case tracking-normal">
+    <span className="flex shrink-0 items-center gap-0.5 normal-case tracking-normal">
       <button
         type="button"
         data-testid="dictate-condition"
@@ -272,10 +273,10 @@ export function DictateButton({
         title={status}
         onClick={toggle}
         className={cn(
-          'flex h-5 w-5 cursor-pointer items-center justify-center rounded transition-colors disabled:cursor-default',
+          concernAction,
           active
-            ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            ? 'border-red-500/40 bg-red-500/15 text-red-600 hover:text-red-600 dark:text-red-400'
+            : undefined
         )}
       >
         {transcribing ? (
@@ -286,8 +287,9 @@ export function DictateButton({
             <span className="relative inline-flex h-2 w-2 rounded-sm bg-red-500" />
           </span>
         ) : (
-          <Mic className="h-3 w-3" aria-hidden="true" />
+          <Mic className="h-3.5 w-3.5" aria-hidden="true" />
         )}
+        {t('start')}
       </button>
       <span className="sr-only" aria-live="polite">
         {transcribing ? t('transcribing') : active ? t('listening') : ''}
@@ -304,7 +306,7 @@ export function DictateButton({
             aria-label={t('language')}
             title={t('language')}
             disabled={active || transcribing}
-            className="flex h-5 w-9 cursor-pointer items-center justify-center rounded text-[10px] font-semibold uppercase tabular-nums text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60"
+            className="flex h-9 w-8 cursor-pointer items-center justify-center rounded text-[11px] font-semibold uppercase tabular-nums text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60"
           >
             {shown === AUTO ? t('auto') : shown.split('-')[0]}
           </button>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -62,6 +63,7 @@ export function RichTextEditor({
   gutter = 'card',
   ariaLabel,
 }: RichTextEditorProps) {
+  const t = useTranslations('common.richText')
   const flush = variant === 'flush'
   const linkHint = useLinkHint(editable)
   const lastContentRef = useRef(content)
@@ -159,7 +161,9 @@ export function RichTextEditor({
       {editable && (
         <div
           className={cn(
-            'flex shrink-0 flex-wrap items-center gap-0.5 border-b py-1',
+            // No gap across: with one, the last button dropped to a line of its
+            // own on a phone and beside another card on a laptop.
+            'flex shrink-0 flex-wrap items-center gap-x-0 gap-y-0.5 border-b py-1',
             // Lined up with the card's title; the first button's own inset
             // makes up the rest of the margin.
             flush
@@ -170,25 +174,25 @@ export function RichTextEditor({
           <ToolbarButton
             active={editor.isActive('bold')}
             onClick={() => editor.chain().focus().toggleBold().run()}
-            title="Bold"
+            title={t('bold')}
           >
             <Bold className="h-3.5 w-3.5" />
           </ToolbarButton>
           <ToolbarButton
             active={editor.isActive('italic')}
             onClick={() => editor.chain().focus().toggleItalic().run()}
-            title="Italic"
+            title={t('italic')}
           >
             <Italic className="h-3.5 w-3.5" />
           </ToolbarButton>
           <ToolbarButton
             active={editor.isActive('underline')}
             onClick={() => editor.chain().focus().toggleUnderline().run()}
-            title="Underline"
+            title={t('underline')}
           >
             <UnderlineIcon className="h-3.5 w-3.5" />
           </ToolbarButton>
-          <ToolbarButton active={editor.isActive('link')} onClick={handleSetLink} title="Link">
+          <ToolbarButton active={editor.isActive('link')} onClick={handleSetLink} title={t('link')}>
             <LinkIcon className="h-3.5 w-3.5" />
           </ToolbarButton>
 
@@ -197,14 +201,14 @@ export function RichTextEditor({
           <ToolbarButton
             active={editor.isActive('heading', { level: 2 })}
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-            title="Heading"
+            title={t('heading')}
           >
             <Heading2 className="h-3.5 w-3.5" />
           </ToolbarButton>
           <ToolbarButton
             active={editor.isActive('heading', { level: 3 })}
             onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-            title="Subheading"
+            title={t('subheading')}
           >
             <Heading3 className="h-3.5 w-3.5" />
           </ToolbarButton>
@@ -214,21 +218,21 @@ export function RichTextEditor({
           <ToolbarButton
             active={editor.isActive('bulletList')}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
-            title="Bullet List"
+            title={t('bulletList')}
           >
             <List className="h-3.5 w-3.5" />
           </ToolbarButton>
           <ToolbarButton
             active={editor.isActive('orderedList')}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            title="Numbered List"
+            title={t('numberedList')}
           >
             <ListOrdered className="h-3.5 w-3.5" />
           </ToolbarButton>
           <ToolbarButton
             active={editor.isActive('blockquote')}
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            title="Quote"
+            title={t('quote')}
           >
             <Quote className="h-3.5 w-3.5" />
           </ToolbarButton>
@@ -238,14 +242,14 @@ export function RichTextEditor({
           <ToolbarButton
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            title="Undo"
+            title={t('undo')}
           >
             <Undo className="h-3.5 w-3.5" />
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            title="Redo"
+            title={t('redo')}
           >
             <Redo className="h-3.5 w-3.5" />
           </ToolbarButton>

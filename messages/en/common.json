@@ -235,7 +235,13 @@
     "underline": "Underline",
     "strikethrough": "Strikethrough",
     "bulletList": "Bullet list",
-    "numberedList": "Numbered list"
+    "numberedList": "Numbered list",
+    "link": "Link",
+    "heading": "Heading",
+    "subheading": "Subheading",
+    "quote": "Quoted text",
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "appUpdated": {
     "title": "A new version is available",

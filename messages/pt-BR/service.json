@@ -199,6 +199,8 @@
     "qtyOrHours": "Unidade / Horas",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Por hora",
+    "fixedPrice": "Preço fixo",
     "hourlyHint": "Por hora: calculado pelas horas trabalhadas (horas × taxa/h). Clique para alterar.",
     "serviceHint": "Serviço: cobrado como valor fixo por unidade. Clique para alterar.",
     "deleteRow": "Excluir linha",
@@ -595,6 +597,7 @@
     "lead": "Responsável",
     "alsoOnJob": "Também neste serviço",
     "helperAdd": "Adicionar {name} a este serviço",
+    "helperHint": "Toque em + para colocar mais pessoas no serviço.",
     "helperRemove": "Tirar {name} deste serviço",
     "failedHelper": "Falha ao atualizar quem está no serviço",
     "clashPeople": "{count, plural, one {{names} está ocupado} other {{names} estão ocupados}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Escrevendo em blocos de alguns segundos em vez de palavra por palavra."
     },
     "stepEmpty": "Ainda não preenchido",
+    "writeFirst": "Descreva primeiro o problema, depois adicione fotos e observações.",
     "removeTitle": "Remover este relato?",
     "removeBody": "A condição, a causa, a correção e a confirmação dele são removidas junto quando você salvar a ordem de serviço.",
     "removeAttached": "As observações e mídias dele continuam no serviço, mas deixam de ficar vinculadas a um relato.",

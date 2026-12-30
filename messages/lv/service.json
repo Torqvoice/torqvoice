@@ -199,6 +199,8 @@
     "subtotal": "Darba starpsumma: {amount}",
     "hourlyTag": "H",
     "serviceTag": "PAK",
+    "byTheHour": "Pēc stundām",
+    "fixedPrice": "Fiksēta cena",
     "hourlyHint": "Pēc stundām: cena pēc nostrādātajām stundām (stundas × likme/h). Noklikšķiniet, lai mainītu.",
     "serviceHint": "Pakalpojums: fiksēta maksa par vienību. Noklikšķiniet, lai mainītu.",
     "deleteRow": "Dzēst rindu",
@@ -595,6 +597,7 @@
     "lead": "Vadošais",
     "alsoOnJob": "Arī šim darbam",
     "helperAdd": "Pievienot {name} šim darbam",
+    "helperHint": "Nospiediet +, lai darbam pievienotu vēl cilvēkus.",
     "helperRemove": "Noņemt {name} no šī darba",
     "failedHelper": "Neizdevās atjaunināt, kas ir iesaistīts darbā",
     "clashPeople": "{count, plural, one {{names} ir aizņemts} other {{names} ir aizņemti}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Raksta pa soļiem, ik pa dažām sekundēm, nevis vārdu pa vārdam."
     },
     "stepEmpty": "Vēl nav uzrakstīts",
+    "writeFirst": "Vispirms aprakstiet problēmu, tad pievienojiet fotoattēlus un novērojumus.",
     "removeTitle": "Noņemt šo problēmu?",
     "removeBody": "Tās stāvoklis, cēlonis, labojums un apstiprinājums tiek noņemti kopā ar to, kad saglabājat darba pasūtījumu.",
     "removeAttached": "Tās novērojumi un multivide paliek darbā, bet vairs nav saistīti ar nevienu problēmu.",

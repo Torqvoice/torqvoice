@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Layers, Package, Percent, Plus, ReceiptText, ScanBarcode, Trash2 } from 'lucide-react'
-import { IconActionButton } from '@/components/icon-action-button'
 import { FieldRow } from '@/components/line-item-field'
 import { cn } from '@/lib/utils'
 import { LineDragHandle } from '@/components/line-drag-handle'
@@ -17,6 +16,7 @@ import type { ServicePartInput } from '@/features/vehicles/Schema/serviceSchema'
 import { partRowHasContent } from '@/features/vehicles/Lib/validateServiceForm'
 import { partLineIssues } from '@/lib/input-limits'
 import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors'
+import { AddLineBelow, LineToolbar, LineToolbarButton } from './LineToolbar'
 import { emptyPart } from './form-types'
 import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
 import { LineTaxToggle } from '@/features/settings/Components/LineTaxToggle'
@@ -169,7 +169,9 @@ const SortablePartRow = memo(function SortablePartRow({
         // Stacked card while the editor is narrow, one table row once its
         // container is wide enough to hold every column at a usable size
         'grid grid-cols-[auto_1fr] gap-2 rounded-lg border p-2',
-        '@2xl:grid-cols-[auto_1fr_2fr_0.6fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
+        '@2xl:grid-cols-[auto_1.2fr_2fr_0.6fr_0.8fr_0.8fr_0.9fr_1fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
+        // Nine columns: the figures need the room more than the boxes' padding does.
+        '@2xl:[&_input]:pl-2 @4xl:[&_input]:pl-3',
         isDragging && dragEnabled && 'z-10 opacity-75'
       )}
     >
@@ -191,7 +193,7 @@ const SortablePartRow = memo(function SortablePartRow({
               aria-label={t('category')}
               value={part.category ?? ''}
               onChange={(e) => updatePart(index, 'category', e.target.value)}
-              className="h-7 text-xs"
+              className="h-7 pr-1 text-xs"
             />
           </div>
         </FieldRow>
@@ -316,7 +318,7 @@ const SortablePartRow = memo(function SortablePartRow({
                 but kept inside its cell rather than across the next one. */}
             <div
               className={cn(
-                'flex h-9 min-w-0 items-center rounded-md bg-muted/50 px-3 text-sm font-medium',
+                'flex h-9 min-w-0 items-center rounded-md bg-muted/50 px-3 text-sm font-medium @2xl:px-1.5 @4xl:px-3',
                 issues.total && 'text-destructive ring-1 ring-destructive'
               )}
               title={formatCurrency(part.total, currencyCode)}
@@ -543,9 +545,19 @@ export function PartsEditor({
   }, [setPartItems, defaultMarkupPercent, markupTiers, lacksMarkup])
 
   const actions = (
-    <div className="flex gap-1.5">
+    <LineToolbar>
+      <LineToolbarButton label={t('addPart')} icon={Plus} onClick={addPartAtStart} />
+      {hasInventory && (
+        <LineToolbarButton label={t('fromInventory')} icon={Package} onClick={onOpenInventory} />
+      )}
+      {onScanBarcode && (
+        <LineToolbarButton label={t('scanBarcode')} icon={ScanBarcode} onClick={onScanBarcode} />
+      )}
+      {onScanInvoice && (
+        <LineToolbarButton label={tInvoice('button')} icon={ReceiptText} onClick={onScanInvoice} />
+      )}
       {(usesMatrix || defaultMarkupPercent > 0) && partItems.some(lacksMarkup) && (
-        <IconActionButton
+        <LineToolbarButton
           label={
             usesMatrix
               ? t('applyMarkupMatrix')
@@ -560,21 +572,12 @@ export function PartsEditor({
           onClick={applyMarkupToAll}
         />
       )}
-      {hasInventory && (
-        <IconActionButton label={t('fromInventory')} icon={Package} onClick={onOpenInventory} />
-      )}
-      {onScanBarcode && (
-        <IconActionButton label={t('scanBarcode')} icon={ScanBarcode} onClick={onScanBarcode} />
-      )}
-      {onScanInvoice && (
-        <IconActionButton label={tInvoice('button')} icon={ReceiptText} onClick={onScanInvoice} />
-      )}
-      <IconActionButton label={t('addPart')} icon={Plus} onClick={addPartAtStart} />
-    </div>
+    </LineToolbar>
   )
 
   const body = (
     <>
+      {actions}
       {partItems.length > 0 && (
         <>
           <datalist id={categoryListId}>
@@ -582,7 +585,7 @@ export function PartsEditor({
               <option key={category} value={category} />
             ))}
           </datalist>
-          <div className="hidden grid-cols-[auto_1fr_2fr_0.6fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">
+          <div className="hidden grid-cols-[auto_1.2fr_2fr_0.6fr_0.8fr_0.8fr_0.9fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">
             <span className="w-6" />
             <span>{t('partNumber')}</span>
             <span>{t('name')}</span>
@@ -646,13 +649,7 @@ export function PartsEditor({
               />
             ))
           )}
-          <button
-            type="button"
-            className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-            onClick={addPartAtEnd}
-          >
-            <Plus className="h-4 w-4" />
-          </button>
+          <AddLineBelow label={t('addPart')} onClick={addPartAtEnd} />
           {partItems.some((p) => !p.name.trim() && partRowHasContent(p)) && (
             <p className="text-xs text-destructive">{t('nameMissingHint')}</p>
           )}
@@ -663,17 +660,6 @@ export function PartsEditor({
           </div>
         </>
       )}
-
-      {partItems.length === 0 && (
-        <button
-          type="button"
-          className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-          onClick={addPartAtEnd}
-        >
-          <Plus className="mr-1 h-4 w-4" />
-          <span className="text-sm">{t('addPart')}</span>
-        </button>
-      )}
     </>
   )
 
@@ -683,7 +669,6 @@ export function PartsEditor({
         icon={Package}
         title={t('title')}
         badge={partItems.length || undefined}
-        action={actions}
         // The name suggestions drop below their row, past the card's edge on
         // the last one; the sheen keeps the corners the card no longer clips.
         className="@container overflow-visible before:rounded-lg after:rounded-lg"
@@ -699,10 +684,7 @@ export function PartsEditor({
     // be narrower on a wide screen than it is on a phone. It sizes itself off
     // its own container rather than the viewport.
     <div className="@container space-y-2 rounded-lg border p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{t('title')}</h3>
-        {actions}
-      </div>
+      <h3 className="text-sm font-semibold">{t('title')}</h3>
       {body}
     </div>
   )

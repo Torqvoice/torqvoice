@@ -199,6 +199,8 @@
     "subtotal": "Labor Subtotal: {amount}",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "By the hour",
+    "fixedPrice": "Fixed price",
     "hourlyHint": "Hourly: priced by hours worked (hours × rate/hr). Click to switch.",
     "serviceHint": "Service: priced as a flat fee per unit. Click to switch.",
     "deleteRow": "Delete row",
@@ -595,6 +597,7 @@
     "lead": "Lead",
     "alsoOnJob": "Also on this job",
     "helperAdd": "Add {name} to this job",
+    "helperHint": "Press + to put more people on the job.",
     "helperRemove": "Take {name} off this job",
     "failedHelper": "Failed to update who is on the job",
     "clashPeople": "{count, plural, one {{names} is busy} other {{names} are busy}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Writing in steps of a few seconds instead of word by word."
     },
     "stepEmpty": "Not written yet",
+    "writeFirst": "Write what is wrong first, then add photos and observations.",
     "removeTitle": "Remove this concern?",
     "removeBody": "Its condition, cause, correction and confirmation are removed with it when you save the work order.",
     "removeAttached": "Its observations and media stay on the job, no longer filed under a concern.",

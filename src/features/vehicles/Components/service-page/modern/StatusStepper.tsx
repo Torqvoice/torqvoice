@@ -81,9 +81,9 @@ export function StatusStepper({
     <nav
       aria-label={t('modern.statusLabel')}
       data-testid="status-stepper"
-      // Its own container: whether the other stages are named depends on the
-      // room the stepper has, not on the width of the page around it.
-      className="@container flex items-center px-1"
+      // Its own container: whether the names stand beside the markers or under
+      // them depends on the room the stepper has, not on the page around it.
+      className="@container flex items-start px-1"
     >
       {STAGES.map((stage, i) => {
         const isCurrent = i === current
@@ -116,14 +116,14 @@ export function StatusStepper({
             >
               {isDone ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}
             </span>
-            {/* On a narrow screen only the current stage is named; the
-                markers still say how many there are and where the job is. */}
+            {/* Every stage is named on every screen: a bare "2" says nothing
+                about what pressing it does. */}
             <span
               className={cn(
-                'min-w-0 truncate py-px text-[13px] leading-none',
+                'max-w-full min-w-0 truncate py-px text-xs leading-none @2xl:text-[13px]',
                 isCurrent
                   ? 'font-semibold text-foreground'
-                  : 'hidden text-muted-foreground group-hover/step:text-foreground group-disabled/step:group-hover/step:text-muted-foreground @2xl:inline'
+                  : 'text-muted-foreground group-hover/step:text-foreground group-disabled/step:group-hover/step:text-muted-foreground'
               )}
             >
               {label}
@@ -132,7 +132,7 @@ export function StatusStepper({
               <span
                 data-testid="status-sub"
                 className={cn(
-                  'min-w-0 truncate rounded-full border px-2 py-0.5 text-[12px] font-medium leading-none',
+                  'max-w-full min-w-0 truncate rounded-full border px-2 py-0.5 text-[12px] font-medium leading-none',
                   statusColorClasses(sub.color).chip
                 )}
               >
@@ -142,14 +142,14 @@ export function StatusStepper({
           </>
         )
         return (
-          <div key={stage} className={cn('flex min-w-0 items-center', !isLast && 'flex-1')}>
+          <div key={stage} className={cn('flex min-w-0 items-start', !isLast && 'flex-1')}>
             {inert ? (
               <div
                 role="group"
                 aria-current="step"
                 aria-label={name}
                 title={name}
-                className="flex min-w-0 items-center gap-2 py-1 pr-1"
+                className="flex min-w-0 flex-col items-center gap-1.5 py-1 @2xl:flex-row @2xl:gap-2 @2xl:pr-1"
               >
                 {inside}
               </div>
@@ -176,7 +176,7 @@ export function StatusStepper({
                 }}
                 // Allowed to shrink, so a long label (or a longer language) is
                 // cut with an ellipsis instead of running into the next stage.
-                className="group/step flex min-w-0 cursor-pointer items-center gap-2 rounded-md py-1 pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                className="group/step flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-md py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default @2xl:flex-row @2xl:gap-2 @2xl:pr-1"
               >
                 {inside}
               </button>
@@ -211,7 +211,8 @@ export function StatusStepper({
               <span
                 aria-hidden="true"
                 className={cn(
-                  'mx-2 h-0.5 min-w-4 flex-1 rounded-full transition-colors',
+                  // Level with the markers, whose names hang under them when narrow.
+                  'mx-1 mt-[13px] h-0.5 min-w-2 flex-1 rounded-full transition-colors @2xl:mx-2 @2xl:min-w-4',
                   isDone ? 'bg-primary/60' : 'bg-border'
                 )}
               />
@@ -269,9 +270,9 @@ export function StageMenu({
           // is the one that carries its name.
           aria-label={moreLabel}
           title={moreLabel}
-          className="flex h-6 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
         >
-          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-52" onCloseAutoFocus={onCloseAutoFocus}>
