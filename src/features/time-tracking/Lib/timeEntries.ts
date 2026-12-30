@@ -318,10 +318,32 @@ export async function stopEntry(args: {
  * their own clock in the same second is not stopped twice.
  */
 export async function stopJobClocks(args: { organizationId: string; serviceRecordId: string }) {
-  const { organizationId, serviceRecordId } = args
+  return stopRunning(args.organizationId, { serviceRecordId: args.serviceRecordId })
+}
+
+/**
+ * Stop the clock of somebody taken off the technicians.
+ *
+ * Their app is signed out and the browser no longer offers them a clock, so
+ * nobody is left who would stop it, and it would count hours for a person who
+ * no longer works here.
+ */
+export async function stopTechnicianClocks(args: { organizationId: string; technicianId: string }) {
+  try {
+    await stopRunning(args.organizationId, { technicianId: args.technicianId })
+  } catch (error) {
+    // Signing their phone out comes next, and must happen whatever this does.
+    console.error('[time-tracking] could not stop the clock of a removed technician', error)
+  }
+}
+
+async function stopRunning(
+  organizationId: string,
+  whose: { serviceRecordId: string } | { technicianId: string }
+) {
   const running = await db.timeEntry.findMany({
-    where: { organizationId, serviceRecordId, endedAt: null },
-    select: { id: true, startedAt: true, technicianId: true },
+    where: { organizationId, ...whose, endedAt: null },
+    select: { id: true, startedAt: true, technicianId: true, serviceRecordId: true },
   })
 
   const now = new Date()
@@ -338,7 +360,7 @@ export async function stopJobClocks(args: { organizationId: string; serviceRecor
       type: 'clock_stopped',
       organizationId,
       technicianId: entry.technicianId,
-      serviceRecordId,
+      serviceRecordId: entry.serviceRecordId,
       entryId: entry.id,
     })
   }

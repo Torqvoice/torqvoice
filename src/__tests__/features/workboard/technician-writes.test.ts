@@ -26,6 +26,7 @@ const s = vi.hoisted(() => ({
   technicians: [] as Record<string, unknown>[],
   jobs: [] as Record<string, unknown>[],
   members: [] as { userId: string; organizationId: string }[],
+  clocks: [] as Record<string, unknown>[],
 }))
 
 vi.mock('@/lib/db', () => {
@@ -63,6 +64,12 @@ vi.mock('@/lib/db', () => {
         updateMany: vi.fn(updateMany(() => s.technicians)),
       },
       serviceRecord: { updateMany: vi.fn(updateMany(() => s.jobs)) },
+      timeEntry: {
+        findMany: vi.fn(async ({ where }: { where: Record<string, unknown> }) =>
+          s.clocks.filter((clock) => matches(clock, where))
+        ),
+        updateMany: vi.fn(updateMany(() => s.clocks)),
+      },
       organizationMember: {
         findFirst: vi.fn(
           async ({ where }: { where: Record<string, unknown> }) =>
@@ -97,6 +104,7 @@ beforeEach(() => {
     { id: 'sam', name: 'Sam', userId: 'sam', organizationId: 'org-a', isActive: true },
     { id: 'theirs', name: 'Robin', userId: null, organizationId: 'org-b', isActive: true },
   ]
+  s.clocks = []
   s.jobs = [
     { id: 'job-a', technicianId: 'sam', techName: 'Sam', organizationId: 'org-a' },
     { id: 'job-b', technicianId: 'theirs', techName: 'Robin', organizationId: 'org-b' },
@@ -157,5 +165,24 @@ describe('removing a technician', () => {
   it('ends every session of somebody else', async () => {
     await deleteTechnician('sam')
     expect(deleteSession).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops the clock they left running, with the time they worked', async () => {
+    const running = (id: string, technicianId: string) => ({
+      id,
+      technicianId,
+      organizationId: 'org-a',
+      startedAt: new Date(Date.now() - 90 * 60_000),
+      endedAt: null,
+      durationMinutes: null,
+    })
+    s.clocks = [running('sams', 'sam'), running('kims', 'own')]
+
+    await deleteTechnician('sam')
+
+    const sams = s.clocks.find((clock) => clock.id === 'sams')
+    expect(sams?.endedAt).toBeInstanceOf(Date)
+    expect(sams?.durationMinutes).toBe(90)
+    expect(s.clocks.find((clock) => clock.id === 'kims')?.endedAt).toBeNull()
   })
 })
