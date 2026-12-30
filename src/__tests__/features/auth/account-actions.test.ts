@@ -125,6 +125,23 @@ describe('requestEmailChange', () => {
     })
   })
 
+  it('is refused to a role without the right to change settings', async () => {
+    setupAuth()
+    mockGetCachedMembership.mockResolvedValue({
+      organizationId: 'org-1',
+      role: 'member',
+      roleId: 'desk',
+      customRole: {
+        isAdmin: false,
+        permissions: [{ action: 'update', subject: 'services' }],
+      },
+    } as any)
+    const result = await requestEmailChange({ email: 'new@example.com' })
+    expect(result).toMatchObject({ success: false, forbidden: true })
+    expect(mockUpsert).not.toHaveBeenCalled()
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
   it('returns validation error for invalid email', async () => {
     setupAuth()
     const result = await requestEmailChange({ email: 'bad-email' })
