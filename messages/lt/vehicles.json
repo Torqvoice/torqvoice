@@ -9,6 +9,8 @@
     "foundInArchived": "Rasta tarp archyvuotų transporto priemonių: {count}",
     "emptyArchived": "Archyvuotų transporto priemonių nėra.",
     "empty": "Transporto priemonių dar nėra.",
+    "emptyInspectionOverdue": "Nėra transporto priemonių su pradelsta apžiūra.",
+    "emptyInspectionDue": "Šiuo laikotarpiu apžiūrų atlikti nereikia.",
     "table": {
       "plate": "Valst. Nr.",
       "vehicle": "Transporto priemonė",

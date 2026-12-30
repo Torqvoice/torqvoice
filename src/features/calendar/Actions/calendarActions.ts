@@ -1,5 +1,6 @@
 'use server'
 
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import {
   TYPED_VEHICLE_SELECT,
   typedVehicleAsSaved,
@@ -460,7 +461,11 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
             date: zonedDayKey(r.dueDate!, timeZone),
             time: r.hasDueTime ? toTimeStr(r.dueDate!, timeZone) : null,
             type: 'reminder' as const,
-            status: r.isCompleted ? 'completed' : r.dueDate! < now ? 'overdue' : 'upcoming',
+            status: r.isCompleted
+              ? 'completed'
+              : reminderUrgency({ ...r, dueMileage: null }, null, timeZone, now) === 'overdue'
+                ? 'overdue'
+                : 'upcoming',
             vehicleId: r.vehicleId,
             vehicleLabel: vehicleLabel(r.vehicle),
             customerName: (r.customer ?? r.vehicle?.customer)?.name ?? null,

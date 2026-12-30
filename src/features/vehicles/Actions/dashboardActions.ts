@@ -1,6 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
+import { mileageReachedReminderIds } from '../Lib/mileageReminders.server'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -118,26 +119,38 @@ export async function getDashboardStats() {
 export async function getUpcomingReminders() {
   return withAuth(
     async ({ organizationId }) => {
-      return db.reminder.findMany({
-        where: {
-          isCompleted: false,
-          organizationId,
-        },
-        include: {
-          vehicle: {
-            select: {
-              id: true,
-              make: true,
-              model: true,
-              year: true,
-              licensePlate: true,
-            },
+      const include = {
+        vehicle: {
+          select: {
+            id: true,
+            make: true,
+            model: true,
+            year: true,
+            licensePlate: true,
+            mileage: true,
           },
-          customer: { select: { id: true, name: true } },
         },
-        orderBy: { dueDate: 'asc' },
-        take: 10,
-      })
+        customer: { select: { id: true, name: true } },
+      } as const
+      const reachedIds = await mileageReachedReminderIds({ organizationId, take: 10 })
+      const [byDate, reached] = await Promise.all([
+        db.reminder.findMany({
+          where: { isCompleted: false, organizationId },
+          include,
+          orderBy: { dueDate: 'asc' },
+          take: 10,
+        }),
+        reachedIds.length
+          ? db.reminder.findMany({ where: { id: { in: reachedIds }, organizationId }, include })
+          : [],
+      ])
+      // One whose mileage is reached is due now, but it often has no date and
+      // would sort last: it goes in after those whose date has passed.
+      const now = new Date()
+      const isReached = new Set(reached.map((r) => r.id))
+      const rest = byDate.filter((r) => !isReached.has(r.id))
+      const passed = rest.filter((r) => r.dueDate && r.dueDate < now)
+      return [...passed, ...reached, ...rest.slice(passed.length)].slice(0, 10)
     },
     {
       requiredPermissions: [

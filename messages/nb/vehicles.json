@@ -9,6 +9,8 @@
     "foundInArchived": "Funnet blant arkiverte kjøretøy: {count}",
     "emptyArchived": "Ingen arkiverte kjøretøy.",
     "empty": "Ingen kjøretøy ennå.",
+    "emptyInspectionOverdue": "Ingen kjøretøy har forfalt EU-kontroll.",
+    "emptyInspectionDue": "Ingen EU-kontroller forfaller i denne perioden.",
     "table": {
       "plate": "Skilt",
       "vehicle": "Kjøretøy",

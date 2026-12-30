@@ -9,6 +9,8 @@
     "foundInArchived": "Arşivlenmiş araçlarda bulundu: {count}",
     "emptyArchived": "Arşivlenmiş araç yok.",
     "empty": "Henüz araç yok.",
+    "emptyInspectionOverdue": "Muayenesi gecikmiş araç yok.",
+    "emptyInspectionDue": "Bu dönemde muayenesi gelen araç yok.",
     "table": {
       "plate": "Plaka",
       "vehicle": "Araç",
