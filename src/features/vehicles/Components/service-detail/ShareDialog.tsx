@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,6 +34,8 @@ export function ShareDialog({
   const t = useTranslations('service.share')
   const tc = useTranslations('common')
   const [publicToken, setPublicToken] = useState<string | null>(initialToken)
+  // Sending the document makes its link too, while this dialog is closed.
+  useEffect(() => setPublicToken(initialToken), [initialToken])
   const [generatingLink, setGeneratingLink] = useState(false)
   const [revoking, setRevoking] = useState(false)
   const [copied, setCopied] = useState(false)
