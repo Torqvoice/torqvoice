@@ -64,6 +64,7 @@ export function VehiclePickerDialog({
 }: VehiclePickerDialogProps) {
   const go = useGuardedPush()
   const t = useTranslations('workOrders.vehiclePicker')
+  const tBooking = useTranslations('calendar.appointment')
   const tc = useTranslations('common.buttons')
   const fieldErrorText = useFieldErrorText()
   const isMarine = useServiceType() === 'marine'
@@ -333,7 +334,9 @@ export function VehiclePickerDialog({
                       <CustomerCombobox
                         value={selectedCustomerId}
                         placeholder={t('selectCustomer')}
-                        noneLabel={t('none')}
+                        // A sale has no car to say whose it is, so it always has a customer.
+                        allowNone={false}
+                        emptyLabel={tBooking('noCustomers')}
                         initialCustomer={selectedCustomer}
                         onChange={(_id, customer) => setSelectedCustomer(customer)}
                       />
