@@ -16,10 +16,7 @@
     "payWithVendor": "Maksāt ar <vendor></vendor>",
     "errorInvalidAmount": "Lūdzu, ievadiet derīgu summu.",
     "errorExceedsBalance": "Summa nevar pārsniegt {amount}.",
-    "errorVerifyFailed": "Maksājumu nevarēja pārbaudīt. Tas, iespējams, vēl tiek apstrādāts.",
-    "errorVerifyRequest": "Neizdevās pārbaudīt maksājuma statusu.",
-    "errorCheckoutFailed": "Neizdevās sākt norēķinu.",
-    "errorPaymentFailed": "Neizdevās uzsākt maksājumu. Lūdzu, mēģiniet vēlreiz.",
+    "errorCheckoutFailed": "Neizdevās sākt maksājumu. Nekas nav iekasēts. Mēģiniet vēlreiz vai sazinieties ar darbnīcu.",
     "billTo": "Maksātājs",
     "taxId": "Nodokļu nr.",
     "vehicle": "Transportlīdzeklis",
@@ -76,7 +73,13 @@
     "tel": "Tālr.: {phone}",
     "customFields": "Papildu informācija",
     "cancelledTitle": "Šis rēķins ir anulēts",
-    "cancelledBody": "Par to nav jāmaksā. Ja jums ir jautājumi, sazinieties ar darbnīcu."
+    "cancelledBody": "Par to nav jāmaksā. Ja jums ir jautājumi, sazinieties ar darbnīcu.",
+    "errorInvoiceChanged": "Šis rēķins ir mainījies, kopš to atvērāt. Tagad tas izskatās šādi.",
+    "paidTitle": "Šis rēķins ir apmaksāts",
+    "unconfirmedTitle": "Mēs vēl neredzam jūsu maksājumu",
+    "unconfirmedBody": "Ja samaksājāt, uzgaidiet minūti un nospiediet Pārbaudīt vēlreiz, lai nesamaksātu divreiz. Ja nepabeidzāt, varat samaksāt zemāk.",
+    "checkAgain": "Pārbaudīt vēlreiz",
+    "pdfFailed": "Neizdevās izveidot PDF. Mēģiniet vēlreiz."
   },
   "quote": {
     "title": "Piedāvājums",

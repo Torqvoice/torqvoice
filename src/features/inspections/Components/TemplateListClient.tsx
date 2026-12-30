@@ -230,6 +230,8 @@ export function TemplateListClient({
   const [showImport, setShowImport] = useState(false)
   const [exportTarget, setExportTarget] = useState<{ id: string; name: string } | null>(null)
   const [editingTemplate, setEditingTemplate] = useState<TemplateFormData | undefined>()
+  // Counts the new checklists started, so each one opens empty.
+  const [newCount, setNewCount] = useState(0)
   const confirm = useConfirm()
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null)
   const [isInstalling, startInstalling] = useTransition()
@@ -319,6 +321,7 @@ export function TemplateListClient({
   }
 
   const handleCreate = () => {
+    setNewCount((count) => count + 1)
     setEditingTemplate(undefined)
     setShowForm(true)
   }
@@ -430,7 +433,7 @@ export function TemplateListClient({
           actions through onOpenChange, so a form that resets there never sees
           the parent opening it and would show whatever it mounted with. */}
       <TemplateForm
-        key={editingTemplate?.id ?? 'new'}
+        key={editingTemplate?.id ?? `new-${newCount}`}
         open={showForm}
         onOpenChange={(open) => {
           setShowForm(open)

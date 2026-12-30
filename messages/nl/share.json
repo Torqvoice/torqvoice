@@ -16,10 +16,7 @@
     "payWithVendor": "Betalen met <vendor></vendor>",
     "errorInvalidAmount": "Voer een geldig bedrag in.",
     "errorExceedsBalance": "Bedrag mag niet hoger zijn dan {amount}.",
-    "errorVerifyFailed": "Betaling kon niet worden geverifieerd. De verwerking kan nog gaande zijn.",
-    "errorVerifyRequest": "Verificatie van betalingsstatus mislukt.",
-    "errorCheckoutFailed": "Afrekenen kon niet worden gestart.",
-    "errorPaymentFailed": "Betaling kon niet worden geïnitieerd. Probeer het opnieuw.",
+    "errorCheckoutFailed": "De betaling kon niet worden gestart. Er is niets afgeschreven. Probeer het opnieuw of neem contact op met de werkplaats.",
     "billTo": "Factuuradres",
     "taxId": "Btw-nr.",
     "vehicle": "Voertuig",
@@ -76,7 +73,13 @@
     "tel": "Tel: {phone}",
     "customFields": "Aanvullende informatie",
     "cancelledTitle": "Deze factuur is geannuleerd",
-    "cancelledBody": "Hierop hoeft niets betaald te worden. Neem contact op met de werkplaats als je vragen hebt."
+    "cancelledBody": "Hierop hoeft niets betaald te worden. Neem contact op met de werkplaats als je vragen hebt.",
+    "errorInvoiceChanged": "Deze factuur is gewijzigd sinds je hem opende. Zo ziet hij er nu uit.",
+    "paidTitle": "Deze factuur is betaald",
+    "unconfirmedTitle": "We zien je betaling nog niet",
+    "unconfirmedBody": "Heb je betaald? Wacht een minuut en druk op Opnieuw controleren, zodat je niet twee keer betaalt. Heb je het niet afgerond, dan kun je hieronder betalen.",
+    "checkAgain": "Opnieuw controleren",
+    "pdfFailed": "De pdf kon niet worden gemaakt. Probeer het opnieuw."
   },
   "quote": {
     "title": "Offerte",

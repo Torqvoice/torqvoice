@@ -31,6 +31,7 @@
     "unsavedChanges": "Neišsaugoti pakeitimai",
     "saveFirst": "Pirmiausia išsaugokite pakeitimus",
     "failedSave": "Nepavyko išsaugoti pasiūlymo",
+    "titleMissing": "Pasiūlymui reikia pavadinimo, kad jį būtų galima išsaugoti.",
     "failedDelete": "Nepavyko ištrinti",
     "failedPdf": "Nepavyko sugeneruoti PDF",
     "selectVehicle": "Pasirinkite transporto priemonę",

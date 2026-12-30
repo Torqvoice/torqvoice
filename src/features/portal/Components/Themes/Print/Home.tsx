@@ -1,13 +1,14 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import type {
-  PortalHomeData,
-  PortalHomeFormat,
-  PortalHomeInvoice,
-  PortalHomeJob,
-  PortalHomeQuote,
-  PortalHomeTireSet,
+import {
+  noVisitBooked,
+  type PortalHomeData,
+  type PortalHomeFormat,
+  type PortalHomeInvoice,
+  type PortalHomeJob,
+  type PortalHomeQuote,
+  type PortalHomeTireSet,
 } from '../../../Lib/homeTypes'
 import { PortalAcceptQuoteButton } from '../../Home/PortalAcceptQuoteButton'
 import { PortalRequestText } from '../../Home/PortalRequestText'
@@ -66,7 +67,7 @@ export async function Home({ orgParam, data, format, chat }: PortalHomeProps) {
   const waiting = data.toAnswer.length + data.toPayCount
   // With no car in, the next visit is the lead and is not told twice; with
   // nothing at all the lead already offers a visit.
-  const visitColumn = Boolean(job)
+  const visitColumn = Boolean(job) && (data.nextVisit !== null || noVisitBooked(data))
   const { workshop } = data
 
   return (
@@ -520,7 +521,9 @@ function Where({ workshop, label }: { workshop: PortalHomeData['workshop']; labe
   if (!workshop.address) return null
   return (
     <p className="p-muted mt-1 flex flex-wrap items-center justify-between gap-x-4 text-[13px]">
-      <span className="min-w-0">{workshop.address}</span>
+      <span className="min-w-0">
+        <bdi>{workshop.address}</bdi>
+      </span>
       {workshop.directionsUrl && (
         <a
           href={workshop.directionsUrl}

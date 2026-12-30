@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Denne installasjonen har allerede verkstedet sitt",
-    "description": "Torqvoice kjører ett verksted her, og det er satt opp. For å jobbe i det, be eieren invitere {email} fra Innstillinger, deretter Team.",
+    "description": "Torqvoice kjører ett verksted her, og det er satt opp. Er du invitert til det, åpner du lenken i e-posten med invitasjonen. Hvis ikke, be eieren invitere {email} fra Innstillinger, deretter Team.",
     "signOut": "Logg ut"
   },
   "setup": {

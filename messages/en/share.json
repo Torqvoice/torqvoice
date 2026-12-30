@@ -16,10 +16,7 @@
     "payWithVendor": "Pay with <vendor></vendor>",
     "errorInvalidAmount": "Please enter a valid amount.",
     "errorExceedsBalance": "Amount cannot exceed {amount}.",
-    "errorVerifyFailed": "Payment could not be verified. It may still be processing.",
-    "errorVerifyRequest": "Failed to verify payment status.",
-    "errorCheckoutFailed": "Failed to start checkout.",
-    "errorPaymentFailed": "Failed to initiate payment. Please try again.",
+    "errorCheckoutFailed": "We could not start the payment. Nothing was charged. Try again, or contact the workshop.",
     "billTo": "Bill To",
     "taxId": "Tax ID",
     "vehicle": "Vehicle",
@@ -76,7 +73,13 @@
     "tel": "Tel: {phone}",
     "customFields": "Additional information",
     "cancelledTitle": "This invoice has been cancelled",
-    "cancelledBody": "Nothing is owed on it. Contact the workshop if you have any questions."
+    "cancelledBody": "Nothing is owed on it. Contact the workshop if you have any questions.",
+    "errorInvoiceChanged": "This invoice has changed since you opened it. This is how it looks now.",
+    "paidTitle": "This invoice is paid",
+    "unconfirmedTitle": "We can't see your payment yet",
+    "unconfirmedBody": "If you paid, wait a minute and press Check again, so you don't pay twice. If you didn't finish, you can pay below.",
+    "checkAgain": "Check again",
+    "pdfFailed": "We could not make the PDF. Try again."
   },
   "quote": {
     "title": "Quote",

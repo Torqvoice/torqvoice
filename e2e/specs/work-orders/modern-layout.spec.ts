@@ -96,7 +96,21 @@ test.describe('the work order page', () => {
     await expect(bar.getByTestId('money-balance')).toContainText('300')
     await expect(bar.getByRole('button', { name: 'Take payment' })).toBeVisible()
     await expect(bar.getByRole('button', { name: /Preview/ })).toBeVisible()
-    await expect(bar.getByRole('button', { name: /Send/ })).toBeVisible()
+    // Sending is sending: the dialog with the customer's address in it, not
+    // the one that makes a public link.
+    await bar.getByRole('button', { name: 'Send to customer' }).click()
+    await expect(page.getByRole('dialog', { name: 'Send invoice' })).toBeVisible()
+  })
+
+  test('shows the whole amounts in the money bar on a small laptop', async ({ page }) => {
+    // Beside the buttons there was no room for them, and $300.00 read "$30…".
+    await page.setViewportSize({ width: 1100, height: 800 })
+    await page.goto(jobUrl)
+    await settle(page)
+    for (const figure of ['money-total', 'money-paid', 'money-balance']) {
+      const cut = await page.getByTestId(figure).evaluate((el) => el.scrollWidth > el.clientWidth)
+      expect(cut, `${figure} is cut short`).toBe(false)
+    }
   })
 
   test('saves what is on screen', async ({ page }) => {
@@ -145,7 +159,10 @@ test.describe('the work order page', () => {
     await expect(page.getByTestId('money-bar')).toBeHidden()
     // What it leaves behind is the running total, in the flow under the parts,
     // so adding a line on a small screen still shows what it did to the bill.
-    await expect(page.getByTestId('money-line')).toBeVisible()
+    const line = page.getByTestId('money-line')
+    await expect(line).toBeVisible()
+    await expect(line.getByRole('button', { name: 'Take payment' })).toBeVisible()
+    await expect(line.getByRole('button', { name: 'Send to customer' })).toBeVisible()
     // The header's second line is which job this is; when it was opened is
     // left for a wider screen.
     await expect(page.getByTestId('service-opened')).toBeHidden()

@@ -12,7 +12,9 @@ import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
 import { SENT_TO_CUSTOMER } from '@/features/portal/Lib/quoteVisibility'
 import { loadPortalWorkshop } from '@/features/portal/Lib/workshop.server'
 import { db } from '@/lib/db'
+import { INVOICE_DISPLAY_TOTAL_COLUMNS, withDisplayTotal } from '@/lib/invoice-display-total'
 import { resolvePortalOrg } from '@/lib/portal-slug'
+import { openInvoiceLinkIds } from '@/lib/share-link.server'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 
 const vehicle = { select: { id: true, make: true, model: true, licensePlate: true } } as const
@@ -117,7 +119,7 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
           id: true,
           title: true,
           invoiceNumber: true,
-          totalAmount: true,
+          ...INVOICE_DISPLAY_TOTAL_COLUMNS,
           manuallyPaid: true,
           serviceDate: true,
           invoiceDate: true,
@@ -242,6 +244,15 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
 
     if (!customer) throw new Error('Customer not found')
 
+    // Paying is offered through the shared link, and only while it opens.
+    const payable =
+      providers.length > 0
+        ? await openInvoiceLinkIds(
+            organizationId,
+            invoices.filter((invoice) => invoice.publicToken).map((invoice) => invoice.id)
+          )
+        : new Set<string>()
+
     const { marine, ...workshopInfo } = workshop
     return buildPortalHome({
       orgParam,
@@ -252,7 +263,10 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
       workshop: workshopInfo,
       onlinePayment: providers.length > 0,
       jobs,
-      invoices,
+      invoices: invoices.map((invoice) => ({
+        ...withDisplayTotal(invoice),
+        publicToken: payable.has(invoice.id) ? invoice.publicToken : null,
+      })),
       quotes: quotes.map((quote) => ({
         ...quote,
         vehicle: quote.vehicle ?? typedVehicleAsSaved(quote),

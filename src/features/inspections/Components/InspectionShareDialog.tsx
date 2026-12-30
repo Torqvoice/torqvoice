@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { ShareExpiryLine } from '@/features/share-links/Components/ShareExpiryControl'
 import { useRouter } from 'next/navigation'
 import {
@@ -41,6 +41,8 @@ export function InspectionShareDialog({
   const [isPending, startTransition] = useTransition()
   const [copied, setCopied] = useState(false)
   const [token, setToken] = useState(publicToken)
+  // Sending the document makes its link too, while this dialog is closed.
+  useEffect(() => setToken(publicToken), [publicToken])
 
   const shareUrl = token
     ? `${typeof window !== 'undefined' ? window.location.origin : ''}/share/inspection/${organizationId}/${token}`

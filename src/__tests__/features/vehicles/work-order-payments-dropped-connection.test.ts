@@ -60,7 +60,7 @@ function renderActions() {
       record: {
         id: 'job1',
         invoiceNumber: 'INV-1001',
-        customer: { name: 'Ada Berg' },
+        customer: { name: 'Ada Berg', phone: '+47 900 00 000' },
         vehicle: null,
       } as unknown as Options['record'],
       vehicleId: 'v1',

@@ -55,6 +55,9 @@
 
 /* ── Light: warm cream + amber/gold primary ── */
 :root {
+  /* What the browser draws itself (the clock and calendar buttons in time and
+     date fields, scrollbars) follows the theme, or it is dark on dark. */
+  color-scheme: light;
   --radius: 0.625rem;
   --background: oklch(0.98 0.008 85);
   --foreground: oklch(0.18 0.02 75);
@@ -92,6 +95,7 @@
 
 /* ── Dark: deep charcoal + vibrant amber/gold ── */
 .dark {
+  color-scheme: dark;
   --background: oklch(0.12 0.01 70);
   --foreground: oklch(0.93 0.01 85);
   --card: oklch(0.16 0.012 70);

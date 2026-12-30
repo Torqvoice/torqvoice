@@ -59,4 +59,17 @@ describe('the checkout of a shared invoice', () => {
     const response = await pay(210.2, [90.09])
     expect((await response.json()).error).toContain('is not enabled')
   })
+
+  it('marks what changed since the page was opened, so the page reads itself again', async () => {
+    // Paid meanwhile, partly paid meanwhile, and the vendor switched off.
+    for (const [amount, payments] of [
+      [300.29, [300.29]],
+      [300.29, [100]],
+      [200.29, [100]],
+    ] as [number, number[]][]) {
+      const response = await pay(amount, payments)
+      expect(response.status).toBe(400)
+      expect((await response.json()).code).toBe('changed')
+    }
+  })
 })

@@ -279,7 +279,7 @@ export function PhotoHandoffClient({
                         data-slot={slot}
                         data-state={state ?? 'todo'}
                         className={cn(
-                          'flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-4 text-left text-base font-medium transition-colors active:bg-muted',
+                          'flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-4 text-start text-base font-medium transition-colors active:bg-muted',
                           done ? 'border-emerald-600/40 bg-emerald-600/10' : 'bg-background',
                           slot === 'other' && 'border-dashed'
                         )}

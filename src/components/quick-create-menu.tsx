@@ -84,11 +84,14 @@ export function QuickCreateMenu() {
         <DropdownMenuTrigger asChild>
           <Button size="sm" disabled={loading}>
             {loading ? (
-              <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Plus className="mr-1 h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5" />
             )}
-            {t('quickCreate.title')}
+            {/* On a phone a running clock needs the width the word takes. */}
+            <span className="max-sm:group-has-data-[slot=running-clock]/header-actions:sr-only">
+              {t('quickCreate.title')}
+            </span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">

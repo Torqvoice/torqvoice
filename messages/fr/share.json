@@ -16,10 +16,7 @@
     "payWithVendor": "Payer avec <vendor></vendor>",
     "errorInvalidAmount": "Veuillez saisir un montant valide.",
     "errorExceedsBalance": "Le montant ne peut pas dépasser {amount}.",
-    "errorVerifyFailed": "Le paiement n'a pas pu être vérifié. Il est peut-être encore en cours de traitement.",
-    "errorVerifyRequest": "Échec de la vérification du statut du paiement.",
-    "errorCheckoutFailed": "Échec du démarrage du paiement.",
-    "errorPaymentFailed": "Échec de l'initiation du paiement. Veuillez réessayer.",
+    "errorCheckoutFailed": "Le paiement n’a pas pu démarrer. Rien n’a été débité. Réessayez ou contactez l’atelier.",
     "billTo": "Facturer à",
     "taxId": "N° TVA",
     "vehicle": "Véhicule",
@@ -76,7 +73,13 @@
     "tel": "Tél. : {phone}",
     "customFields": "Informations complémentaires",
     "cancelledTitle": "Cette facture a été annulée",
-    "cancelledBody": "Aucun montant n’est dû. Contactez l’atelier pour toute question."
+    "cancelledBody": "Aucun montant n’est dû. Contactez l’atelier pour toute question.",
+    "errorInvoiceChanged": "Cette facture a changé depuis que vous l’avez ouverte. Voici où elle en est.",
+    "paidTitle": "Cette facture est payée",
+    "unconfirmedTitle": "Votre paiement n’apparaît pas encore",
+    "unconfirmedBody": "Si vous avez payé, attendez une minute et appuyez sur Vérifier à nouveau, pour ne pas payer deux fois. Si vous n’avez pas terminé, vous pouvez payer ci-dessous.",
+    "checkAgain": "Vérifier à nouveau",
+    "pdfFailed": "Le PDF n’a pas pu être créé. Réessayez."
   },
   "quote": {
     "title": "Devis",

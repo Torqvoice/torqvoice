@@ -152,7 +152,7 @@ export async function SignIn({
               </h2>
               {workshop.address && (
                 <p className="p-display mt-3 whitespace-pre-line text-xl leading-7 tracking-[-0.01em] lg:text-[22px]">
-                  {workshop.address}
+                  <bdi>{workshop.address}</bdi>
                 </p>
               )}
               {((workshop.address && workshop.directionsUrl) ||
@@ -171,7 +171,7 @@ export async function SignIn({
                       className="whitespace-nowrap"
                     >
                       <Phone className="h-[18px] w-[18px] shrink-0" aria-hidden />
-                      {workshop.phone}
+                      <span dir="ltr">{workshop.phone}</span>
                     </PortalLinkButton>
                   )}
                 </div>
