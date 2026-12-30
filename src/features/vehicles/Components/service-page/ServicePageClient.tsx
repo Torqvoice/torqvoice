@@ -54,8 +54,11 @@ import { CalendarIcon, AlertTriangle, Loader2 } from 'lucide-react'
 import { deleteFinding } from '@/features/vehicles/Actions/findingActions'
 import { updateServiceRecord } from '@/features/vehicles/Actions/serviceActions'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
-import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
-import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import {
+  interpolateSmsTemplate,
+  SMS_TEMPLATE_DEFAULTS,
+  STATUS_SMS_TEMPLATE_KEYS,
+} from '@/lib/sms-templates'
 import { LaborPresetPickerDialog } from '@/features/labor-presets/Components/LaborPresetPickerDialog'
 import type { LaborPresetOption } from './service-page-types'
 import { StatusReportList } from '@/features/status-reports/Components/StatusReportList'
@@ -114,6 +117,9 @@ export type { ServicePageClientProps, BoardTechnicianOption } from './service-pa
 const INVOICE_SCAN_AVAILABLE = { available: true, reason: null, canEditSettings: false } as const
 
 const ModernHero = memo(ModernHeroBase)
+
+/** A calendar day (YYYY-MM-DD) as a count of days, to tell how far apart two are. */
+const dayNumber = (dayKey: string) => Date.parse(`${dayKey}T00:00:00Z`) / 86_400_000
 
 export function ServicePageClient({
   record,
@@ -282,14 +288,8 @@ export function ServicePageClient({
   const toISODate = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
-  const areDatesExpired = useMemo(() => {
-    const invoiceDateStr = initialData.invoiceDate
-    const dueDateStr = initialData.invoiceDueDate
-    const todayStr = workshopTodayKey(timezone)
-    const invoiceExpired = invoiceDateStr ? invoiceDateStr < todayStr : false
-    const dueExpired = dueDateStr ? dueDateStr < todayStr : false
-    return invoiceExpired || dueExpired
-  }, [initialData.invoiceDate, initialData.invoiceDueDate, timezone])
+  // Only the due date: an invoice dated yesterday is an ordinary invoice.
+  const dueDatePassed = Boolean(initialData.invoiceDueDate && initialData.invoiceDueDate < todayKey)
 
   const formState = useServiceFormState({
     vehicleId,
@@ -318,8 +318,9 @@ export function ServicePageClient({
   useLiveRecord('serviceRecord', record.id)
 
   const checkDates = useCallback(async () => {
-    if (!areDatesExpired || formState.paymentStatus === 'paid') return true
-    // Show current (expired) dates so user sees what's wrong
+    // Nor on a locked invoice, whose dates cannot be changed.
+    if (!dueDatePassed || pageLocked || formState.paymentStatus === 'paid') return true
+    // The dates as they stand, so the person sees what is wrong.
     setPendingInvoiceDate(
       initialData.invoiceDate ? new Date(initialData.invoiceDate + 'T00:00:00') : today
     )
@@ -331,14 +332,58 @@ export function ServicePageClient({
       dateCheckResolveRef.current = resolve
     })
   }, [
-    areDatesExpired,
+    dueDatePassed,
+    pageLocked,
     formState.paymentStatus,
     initialData.invoiceDate,
     initialData.invoiceDueDate,
   ])
 
+  /** Saves the new dates and goes on. Refused, the question stays open with the reason. */
+  const saveInvoiceDates = async (invoiceDate: string, invoiceDueDate: string) => {
+    if (updatingDates) return
+    setUpdatingDates(true)
+    // A request that never reaches the server throws instead of answering.
+    const result = await updateServiceRecord({
+      id: record.id,
+      invoiceDate,
+      invoiceDueDate,
+    }).catch(() => null)
+    setUpdatingDates(false)
+    if (!result?.success) {
+      toast.error(result?.error || t('page.failedUpdate'))
+      return
+    }
+    setShowDateCheck(false)
+    setCustomizingDates(false)
+    dateCheckResolveRef.current?.(true)
+    dateCheckResolveRef.current = null
+    router.refresh()
+  }
+
+  /**
+   * Dated today, and due by the workshop's payment terms. Without terms the
+   * customer gets as many days as the invoice gave them before.
+   */
+  const moveDatesToToday = () => {
+    const now = workshopTodayKey(timezone)
+    const { invoiceDate, invoiceDueDate } = initialData
+    const days =
+      defaultDueDays > 0
+        ? defaultDueDays
+        : invoiceDate && invoiceDueDate
+          ? Math.max(0, dayNumber(invoiceDueDate) - dayNumber(invoiceDate))
+          : 0
+    return saveInvoiceDates(now, addDaysToDayKey(now, days))
+  }
+
   const handleBarcodeScan = useCallback(
     async (barcode: string) => {
+      // A locked page saves nothing, so the part would be gone at the next visit.
+      if (pageLocked) {
+        toast.error(t('parts.scanLocked'))
+        return
+      }
       const result = await lookupPartByBarcode(barcode)
       if (result.success && result.data) {
         const part = result.data
@@ -376,7 +421,7 @@ export function ServicePageClient({
         toast.error(t('parts.partNotFound', { barcode }))
       }
     },
-    [formState, t, defaultMarkupPercent, markupAppliesToInventory, markupTiers]
+    [formState, t, defaultMarkupPercent, markupAppliesToInventory, markupTiers, pageLocked]
   )
 
   useHardwareScanner({ onScan: handleBarcodeScan })
@@ -394,11 +439,6 @@ export function ServicePageClient({
   }
 
   // Notify customer
-  const statusTemplateKeys: Record<string, string> = {
-    'in-progress': SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
-    'waiting-parts': SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
-    completed: SETTING_KEYS.SMS_TEMPLATE_STATUS_READY,
-  }
   const [showPdfPreview, setShowPdfPreview] = useState(false)
   const [showWorkOrderPreview, setShowWorkOrderPreview] = useState(false)
   const [showNotifyDialog, setShowNotifyDialog] = useState(false)
@@ -407,11 +447,13 @@ export function ServicePageClient({
 
   const handleNotifyCustomer = useCallback(async () => {
     if (!customer) return
-    const templateKey =
-      statusTemplateKeys[formState.status] || SETTING_KEYS.SMS_TEMPLATE_STATUS_READY
+    // A status without a text of its own opens an empty box.
+    const templateKey = STATUS_SMS_TEMPLATE_KEYS[formState.status]
     const tplResult = await getSmsTemplates()
     const tplData = tplResult.success && tplResult.data ? tplResult.data : null
-    const tpl = tplData?.templates[templateKey] || SMS_TEMPLATE_DEFAULTS[templateKey] || ''
+    const tpl = templateKey
+      ? tplData?.templates[templateKey] || SMS_TEMPLATE_DEFAULTS[templateKey] || ''
+      : ''
     const vehicle = record.vehicle ? `${vehicleName(record.vehicle)}` : record.title
     const message = interpolateSmsTemplate(tpl, {
       customer_name: customer.name,
@@ -422,7 +464,7 @@ export function ServicePageClient({
     setNotifyMessage(message)
     setNotifySubject(tplData?.notify.statusSubject ?? t('invoice.statusEmailSubject'))
     setShowNotifyDialog(true)
-  }, [formState.status, customer, record.vehicle, record.title, t]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [formState.status, customer, record.vehicle, record.title, t])
 
   // One of the workshop's own statuses asked for the customer to be told. The
   // message is the status's own, or a plain one naming it; either way it opens
@@ -1167,7 +1209,7 @@ export function ServicePageClient({
               </>
             )}
 
-            {/* Expired dates check dialog */}
+            {/* Asked before an invoice goes out after its due date. */}
             <Dialog
               open={showDateCheck}
               onOpenChange={(open) => {
@@ -1190,33 +1232,7 @@ export function ServicePageClient({
 
                 {!customizingDates ? (
                   <div className="flex flex-col gap-2 pt-2">
-                    <Button
-                      disabled={updatingDates}
-                      onClick={async () => {
-                        if (updatingDates) return
-                        const nowKey = workshopTodayKey(timezone)
-                        const now = dayKeyToLocalDate(nowKey)
-                        const due = dayKeyToLocalDate(
-                          addDaysToDayKey(nowKey, defaultDueDays > 0 ? defaultDueDays : 14)
-                        )
-                        setPendingInvoiceDate(now)
-                        setPendingDueDate(due)
-                        setUpdatingDates(true)
-                        try {
-                          await updateServiceRecord({
-                            id: record.id,
-                            invoiceDate: toISODate(now),
-                            invoiceDueDate: toISODate(due),
-                          })
-                          setShowDateCheck(false)
-                          dateCheckResolveRef.current?.(true)
-                          dateCheckResolveRef.current = null
-                          router.refresh()
-                        } finally {
-                          setUpdatingDates(false)
-                        }
-                      }}
-                    >
+                    <Button disabled={updatingDates} onClick={() => void moveDatesToToday()}>
                       {updatingDates && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       {t('page.datesExpiredUseToday')}
                     </Button>
@@ -1291,24 +1307,12 @@ export function ServicePageClient({
                     <div className="flex flex-col gap-2 pt-2">
                       <Button
                         disabled={updatingDates}
-                        onClick={async () => {
-                          if (updatingDates) return
-                          setUpdatingDates(true)
-                          try {
-                            await updateServiceRecord({
-                              id: record.id,
-                              invoiceDate: toISODate(pendingInvoiceDate),
-                              invoiceDueDate: toISODate(pendingDueDate),
-                            })
-                            setShowDateCheck(false)
-                            setCustomizingDates(false)
-                            dateCheckResolveRef.current?.(true)
-                            dateCheckResolveRef.current = null
-                            router.refresh()
-                          } finally {
-                            setUpdatingDates(false)
-                          }
-                        }}
+                        onClick={() =>
+                          void saveInvoiceDates(
+                            toISODate(pendingInvoiceDate),
+                            toISODate(pendingDueDate)
+                          )
+                        }
                       >
                         {updatingDates && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {t('page.datesExpiredUpdate')}

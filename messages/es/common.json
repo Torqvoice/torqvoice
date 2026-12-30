@@ -275,7 +275,10 @@
   },
   "shareLink": {
     "generateFailed": "No se pudo crear el enlace. Inténtalo de nuevo.",
-    "revokeFailed": "No se pudo confirmar que el enlace se revocó. Puede que siga funcionando para cualquiera que lo tenga.",
+    "revokeFailed": "No se pudo confirmar que el enlace se desactivó. Puede que siga funcionando para cualquiera que lo tenga.",
+    "turnOff": "Desactivar enlace",
+    "turnOffTitle": "¿Desactivar este enlace?",
+    "turnOffDescription": "El cliente ya no podrá abrir el enlace que enviaste. Si vuelves a compartirlo, necesitará el enlace nuevo.",
     "channelNotConnected": "Conecta {channel} en Integraciones para enviar por esta vía.",
     "openIntegrations": "Abrir Integraciones",
     "channelNotInPlan": "{channel} no está incluido en tu plan.",

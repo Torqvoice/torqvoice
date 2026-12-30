@@ -275,7 +275,10 @@
   },
   "shareLink": {
     "generateFailed": "Nepavyko sukurti nuorodos. Bandykite dar kartą.",
-    "revokeFailed": "Nepavyko patvirtinti, kad nuoroda atšaukta. Ji vis dar gali veikti visiems, kurie ją turi.",
+    "revokeFailed": "Nepavyko patvirtinti, kad nuoroda išjungta. Ji vis dar gali veikti visiems, kurie ją turi.",
+    "turnOff": "Išjungti nuorodą",
+    "turnOffTitle": "Išjungti šią nuorodą?",
+    "turnOffDescription": "Klientas nebegalės atidaryti jūsų išsiųstos nuorodos. Jei bendrinsite dar kartą, jam reikės naujos nuorodos.",
     "channelNotConnected": "Prijunkite {channel} skiltyje Integracijos, kad galėtumėte siųsti šiuo būdu.",
     "openIntegrations": "Atidaryti Integracijas",
     "channelNotInPlan": "{channel} neįtrauktas į jūsų planą.",
