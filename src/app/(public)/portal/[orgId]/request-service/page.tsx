@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import {
   getPortalClosedDays,
   getPortalOpeningHours,
@@ -25,6 +25,7 @@ import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
 import { splitRequestText } from '@/features/portal/Lib/requestText'
 import { portalRequestBadge, portalStatusLabel } from '@/features/portal/Lib/statusLabels'
 import { loadPortalWorkshop } from '@/features/portal/Lib/workshop.server'
+import { isolateLtr } from '@/i18n/config'
 import { db } from '@/lib/db'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { zonedDayKey } from '@/lib/timezone'
@@ -56,10 +57,11 @@ export default async function PortalRequestServicePage({
   // No such workshop: the shell says so.
   if (!org) return <PortalShell orgId={orgId}>{null}</PortalShell>
 
-  const [t, tStatus, tNav] = await Promise.all([
+  const [t, tStatus, tNav, locale] = await Promise.all([
     getTranslations('portal.book'),
     getTranslations('portal.status'),
     getTranslations('portal.nav'),
+    getLocale(),
   ])
   const [
     vehiclesResult,
@@ -255,7 +257,7 @@ export default async function PortalRequestServicePage({
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {workshop.phoneHref && workshop.phone && (
                   <PortalLinkButton href={workshop.phoneHref} className="flex-[1_1_auto]">
-                    {t('talkCall', { phone: workshop.phone })}
+                    {t('talkCall', { phone: isolateLtr(workshop.phone, locale) })}
                   </PortalLinkButton>
                 )}
                 {look.messagesEnabled && (

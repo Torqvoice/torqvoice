@@ -242,7 +242,7 @@ test.describe('paying part of it by card', () => {
     // The customer reloads the page Stripe sent them back to.
     await page.goto(`${invoiceUrl}?session_id=${session?.id}`)
     await settle(page)
-    await expect(page.getByText(/Payment received!|could not be verified/)).toBeVisible({
+    await expect(page.getByText(/Payment received!|see your payment yet/)).toBeVisible({
       timeout: 30_000,
     })
 

@@ -1127,7 +1127,9 @@ export async function generatePublicLink(serviceRecordId: string) {
       // now, before the stamp below locks it.
       await issueInvoice(serviceRecordId, organizationId, 'sent')
 
-      const token = randomUUID()
+      // A link the customer already has stays the one that works. A page
+      // opened before it was emailed or texted still offers to make one.
+      const token = record.publicToken ?? randomUUID()
       await db.serviceRecord.update({
         where: { id: serviceRecordId },
         data: {

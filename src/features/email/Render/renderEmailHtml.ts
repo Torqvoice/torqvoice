@@ -4,11 +4,13 @@ import {
   EMAIL_FONTS,
   EMAIL_LOGO_MAX_WIDTH,
   EMAIL_LOGO_MIN_WIDTH,
+  type BlockAlign,
   type EmailTheme,
   emailSpacing,
 } from '../Lib/emailTemplate'
+import { isRtlLocale } from '@/i18n/config'
 import { safeHref } from '../Lib/links'
-import { escapeHtml } from './escape'
+import { escapeHtml, linkAddresses } from './escape'
 import { richToHtml } from './richTextHtml'
 
 export { escapeHtml }
@@ -46,7 +48,7 @@ function color(value: string | undefined, fallback: string): string {
 }
 
 /** The theme with every value known to be safe inside an attribute. */
-function safeTheme(theme: EmailTheme) {
+function safeTheme(theme: EmailTheme, rtl: boolean) {
   const d = DEFAULT_EMAIL_THEME
   const radius = Number.isFinite(theme.buttonRadius)
     ? Math.min(32, Math.max(0, Math.round(theme.buttonRadius)))
@@ -61,10 +63,21 @@ function safeTheme(theme: EmailTheme) {
     radius,
     topBar: theme.topBar !== false,
     spacing: emailSpacing(theme),
+    /**
+     * Where a line begins and ends. Written out as left and right because
+     * Outlook knows no other words, and swapped for Arabic.
+     */
+    start: rtl ? ('right' as const) : ('left' as const),
+    end: rtl ? ('left' as const) : ('right' as const),
   }
 }
 
 type SafeTheme = ReturnType<typeof safeTheme>
+
+/** Left is where a block starts unless the workshop moved it, so it follows the language. */
+function sideOf(align: BlockAlign | undefined, t: SafeTheme): BlockAlign {
+  return align === 'center' || align === 'right' ? align : t.start
+}
 
 /** Line breaks the workshop typed, as breaks rather than as spaces. */
 function paragraphHtml(text: string): string {
@@ -81,7 +94,7 @@ function wordsHtml(
   t: SafeTheme,
   look: { color: string; fontSize: number; lineHeight: number }
 ): string {
-  if (!words.rich) return paragraphHtml(words.text)
+  if (!words.rich) return linkAddresses(paragraphHtml(words.text), t.primary)
   return richToHtml(words.rich, {
     font: t.font,
     linkColor: t.primary,
@@ -117,7 +130,7 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
       const rule = block.rule ? `border-bottom:1px solid ${RULE};` : ''
       return (
         row(
-          `<td align="${block.align}" style="padding:0 0 20px 0;text-align:${block.align};${rule}">${logo}</td>`
+          `<td align="${sideOf(block.align, t)}" style="padding:0 0 20px 0;text-align:${sideOf(block.align, t)};${rule}">${logo}</td>`
         ) + `<tr><td style="height:24px;line-height:24px;font-size:0;">&nbsp;</td></tr>`
       )
     }
@@ -135,7 +148,7 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
     case 'callout':
       return row(
         `<td style="padding:2px 0 20px 0;">` +
-          `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${t.background}" style="background:${t.background};border-left:4px solid ${t.primary};border-radius:6px;">` +
+          `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${t.background}" style="background:${t.background};border-${t.start}:4px solid ${t.primary};border-radius:6px;">` +
           `<tr><td style="${base}font-size:15px;line-height:${t.spacing.body};color:${t.text};padding:16px 18px;">${wordsHtml(block, t, { color: t.text, fontSize: 15, lineHeight: t.spacing.body })}</td></tr>` +
           `</table></td>`
       )
@@ -144,7 +157,7 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
       const href = safeHref(block.href)
       if (!href) return ''
       // A table around the anchor, because Outlook ignores padding on one.
-      const side = block.align === 'center' ? 'center' : block.align === 'right' ? 'right' : 'left'
+      const side = sideOf(block.align, t)
       return row(
         `<td align="${side}" style="padding:6px 0 24px 0;text-align:${side};">` +
           `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="${side}" style="display:inline-table;"><tr>` +
@@ -169,8 +182,8 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
           const weight = money ? 700 : 600
           return (
             `<tr>` +
-            `<td style="${base}font-size:13px;color:${t.muted};padding:10px 16px 10px 0;white-space:nowrap;${rule}">${escapeHtml(line.label)}</td>` +
-            `<td align="right" style="${base}font-size:${valueSize}px;font-weight:${weight};color:${valueColor};padding:10px 0;text-align:right;${rule}">${escapeHtml(line.value)}</td>` +
+            `<td style="${base}font-size:13px;color:${t.muted};padding:10px ${t.start === 'left' ? '16px 10px 0' : '0 10px 16px'};white-space:nowrap;${rule}">${escapeHtml(line.label)}</td>` +
+            `<td align="${t.end}" style="${base}font-size:${valueSize}px;font-weight:${weight};color:${valueColor};padding:10px 0;text-align:${t.end};${rule}">${escapeHtml(line.value)}</td>` +
             `</tr>`
           )
         })
@@ -195,7 +208,7 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
         ? `<a href="${escapeHtml(href)}" style="text-decoration:none;">${img}</a>`
         : img
       return row(
-        `<td align="${block.align}" style="padding:0 0 20px 0;text-align:${block.align};">${inner}</td>`
+        `<td align="${sideOf(block.align, t)}" style="padding:0 0 20px 0;text-align:${sideOf(block.align, t)};">${inner}</td>`
       )
     }
 
@@ -210,7 +223,7 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
       )
 
     case 'contact_footer':
-      return row(contactFooterCell(block.lines, t, 'left', '8px 0 0 0'))
+      return row(contactFooterCell(block.lines, t, t.start, '8px 0 0 0'))
 
     default:
       return ''
@@ -224,7 +237,7 @@ function blockHtml(block: SpecBlock, t: SafeTheme, marked: boolean): string {
 function contactFooterCell(
   lines: string[],
   t: SafeTheme,
-  align: 'left' | 'center',
+  align: BlockAlign,
   padding: string
 ): string {
   const [name, ...rest] = lines
@@ -272,11 +285,17 @@ export interface RenderHtmlOptions {
    * preview to highlight and to answer clicks. Off for anything that is sent.
    */
   marked?: boolean
+  /** The language the mail is written in, which also says which way it reads. */
+  locale?: string
 }
 
 export function renderEmailHtml(spec: EmailSpec, options: RenderHtmlOptions = {}): string {
   const marked = options.marked === true
-  const t = safeTheme(spec.theme)
+  const rtl = isRtlLocale(options.locale)
+  const t = safeTheme(spec.theme, rtl)
+  // On the tables as well: Gmail drops what the html and body tags carry.
+  const dir = rtl ? ' dir="rtl"' : ''
+  const lang = options.locale ? ` lang="${escapeHtml(options.locale)}"` : ''
 
   // The contact lines go under the card when they close the mail, which is
   // where a signature belongs; placed anywhere else they stay a block among
@@ -302,12 +321,12 @@ export function renderEmailHtml(spec: EmailSpec, options: RenderHtmlOptions = {}
     : ''
 
   return (
-    `<!doctype html><html><head><meta charset="utf-8" />` +
+    `<!doctype html><html${lang}${dir}><head><meta charset="utf-8" />` +
     `<meta name="viewport" content="width=device-width,initial-scale=1" />` +
     `<title>${escapeHtml(spec.subject)}</title>${marked ? PREVIEW_STYLE : ''}</head>` +
     `<body style="margin:0;padding:0;background:${t.background};">` +
     preheaderHtml(spec.preheader) +
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${t.background}" style="background:${t.background};">` +
+    `<table role="presentation"${dir} cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${t.background}" style="background:${t.background};">` +
     `<tr><td align="center" style="padding:32px 16px 40px 16px;">` +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${WIDTH}" style="width:100%;max-width:${WIDTH}px;">` +
     // The bar: the workshop's colour, five pixels of it, along the top of

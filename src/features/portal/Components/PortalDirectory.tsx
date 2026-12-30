@@ -80,7 +80,7 @@ export function PortalDirectory({ workshops }: { workshops: PortalDirectoryEntry
                         <h2 className="truncate text-base font-semibold">{workshop.name}</h2>
                         {workshop.address && (
                           <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                            {workshop.address}
+                            <bdi>{workshop.address}</bdi>
                           </p>
                         )}
                         <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
