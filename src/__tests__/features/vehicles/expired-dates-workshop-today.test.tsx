@@ -209,6 +209,7 @@ function renderPage({
   invoiceDate,
   invoiceDueDate,
   defaultDueDays = 14,
+  locked = false,
 }: {
   zone: string
   now: string
@@ -216,6 +217,7 @@ function renderPage({
   invoiceDueDate: string
   /** The workshop's payment terms; 0 when it has none. */
   defaultDueDays?: number
+  locked?: boolean
 }) {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(now))
@@ -230,7 +232,7 @@ function renderPage({
     },
     vehicleId: 'v1',
     organizationId: 'org1',
-    lockState: { locked: false, unlockedAt: null },
+    lockState: { locked, unlockedAt: null },
     canUnlock: false,
     canTakePayment: true,
     currencyCode: 'NZD',
@@ -290,6 +292,21 @@ describe('the due date question in Auckland at 05:00 on 25 November (16:00 UTC o
     await download()
     expect(screen.queryByText(TITLE)).toBeNull()
     expect(handleDownloadPDF).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('the due date question on a locked invoice', () => {
+  it('is not asked, since its dates cannot be changed', async () => {
+    renderPage({
+      zone: 'Pacific/Auckland',
+      now: '2026-11-24T16:00:00Z',
+      invoiceDate: '2026-11-10',
+      invoiceDueDate: '2026-11-24',
+      locked: true,
+    })
+    await download()
+    expect(screen.queryByText(TITLE)).toBeNull()
+    expect(handleDownloadPDF).toHaveBeenCalled()
   })
 })
 
