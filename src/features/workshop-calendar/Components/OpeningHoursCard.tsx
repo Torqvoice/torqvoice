@@ -59,7 +59,9 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
       description={t('description')}
       contentClassName="space-y-4"
     >
-      <div className="divide-y rounded-md border">
+      {/* Measured by the card: beside two menus it is far narrower than the
+          window, and the closing times were pushed past its edge. */}
+      <div className="@container divide-y rounded-md border">
         {ORDER.map((weekday) => {
           const day = days[weekday]
           const name = weekdayName(weekday, locale)
@@ -67,7 +69,7 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
           return (
             <div
               key={weekday}
-              className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:grid-cols-[10rem_auto_1fr]"
+              className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-3 py-2 @[36rem]:grid-cols-[10rem_auto_1fr]"
               data-testid={`opening-hours-${weekday}`}
             >
               <span className="text-sm font-medium capitalize">{name}</span>
@@ -81,14 +83,14 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
                 <span className="w-16">{day.open ? t('open') : t('closed')}</span>
               </label>
               {day.open && (
-                <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                <div className="col-span-2 flex items-center gap-2 @[36rem]:col-span-1">
                   <Input
                     type="time"
                     value={day.start}
                     disabled={!canEdit}
                     aria-label={`${name}: ${t('opens')}`}
                     aria-invalid={bad}
-                    className="w-32"
+                    className="min-w-0 flex-1 px-2 sm:w-32 sm:flex-none sm:px-3"
                     onChange={(e) => set(weekday, { start: e.target.value })}
                   />
                   <span className="text-muted-foreground">-</span>
@@ -98,7 +100,7 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
                     disabled={!canEdit}
                     aria-label={`${name}: ${t('closes')}`}
                     aria-invalid={bad}
-                    className="w-32"
+                    className="min-w-0 flex-1 px-2 sm:w-32 sm:flex-none sm:px-3"
                     onChange={(e) => set(weekday, { end: e.target.value })}
                   />
                 </div>

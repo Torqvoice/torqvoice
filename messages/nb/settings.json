@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Ny"
+    "new": "Ny",
+    "all": "Alle innstillinger"
   },
   "notSaved": {
     "title": "Endringene ble ikke lagret",
@@ -2478,6 +2479,8 @@
     "deleteDesign": "Slett dette designet",
     "continueCurrent": "Fortsett med oppsettet mitt",
     "backToSettings": "Tilbake til innstillinger",
+    "needsRoomTitle": "Dette trenger en større skjerm",
+    "needsRoomBody": "Snu nettbrettet på siden, eller åpne denne siden på en datamaskin. Ingenting du har laget, går tapt.",
     "useInvoiceDesign": "Bruk fakturadesignet",
     "copiedToQuote": "Fakturadesignet er kopiert til tilbudet",
     "rulers": "Linjaler",

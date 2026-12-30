@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nowość"
+    "new": "Nowość",
+    "all": "Wszystkie ustawienia"
   },
   "notSaved": {
     "title": "Zmiany nie zostały zapisane",
@@ -2478,6 +2479,8 @@
     "deleteDesign": "Usuń ten projekt",
     "continueCurrent": "Kontynuuj z moim obecnym układem",
     "backToSettings": "Wróć do ustawień",
+    "needsRoomTitle": "Tu potrzebny jest większy ekran",
+    "needsRoomBody": "Obróć tablet poziomo albo otwórz tę stronę na komputerze. Nic z tego, co zostało zrobione, nie zginie.",
     "useInvoiceDesign": "Użyj projektu faktury",
     "copiedToQuote": "Projekt faktury skopiowano do oferty",
     "rulers": "Linijki",

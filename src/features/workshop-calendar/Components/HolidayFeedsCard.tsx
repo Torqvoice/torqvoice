@@ -137,9 +137,9 @@ export function HolidayFeedsCard({
       contentClassName="space-y-4"
     >
       {canEdit && (
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-2">
           <form
-            className="flex flex-1 gap-2"
+            className="flex min-w-0 flex-[1_1_20rem] flex-wrap gap-2"
             onSubmit={(e) => {
               e.preventDefault()
               if (url.trim()) add({ url: url.trim() })
@@ -150,6 +150,7 @@ export function HolidayFeedsCard({
               onChange={(e) => setUrl(e.target.value)}
               placeholder={t('linkPlaceholder')}
               aria-label={t('linkPlaceholder')}
+              className="min-w-0 flex-[1_1_12rem]"
               inputMode="url"
             />
             <Button type="submit" variant="outline" disabled={!url.trim() || busy === 'add'}>

@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Yeni"
+    "new": "Yeni",
+    "all": "Tüm ayarlar"
   },
   "notSaved": {
     "title": "Değişiklikleriniz kaydedilmedi",
@@ -2478,6 +2479,8 @@
     "deleteDesign": "Bu tasarımı sil",
     "continueCurrent": "Mevcut düzenimle devam et",
     "backToSettings": "Ayarlara dön",
+    "needsRoomTitle": "Bunun için daha büyük bir ekran gerekiyor",
+    "needsRoomBody": "Tableti yan çevirin veya bu sayfayı bir bilgisayarda açın. Yaptığınız hiçbir şey kaybolmaz.",
     "useInvoiceDesign": "Fatura tasarımını kullan",
     "copiedToQuote": "Fatura tasarımı teklife kopyalandı",
     "rulers": "Cetveller",

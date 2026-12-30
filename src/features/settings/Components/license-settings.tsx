@@ -341,7 +341,7 @@ export function LicenseSettings({
             })}
           </p>
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             id="license-key"
             placeholder={t('license.enterLicenseKey')}
@@ -414,7 +414,7 @@ export function LicenseSettings({
               <dt className="text-xs text-muted-foreground">{t('license.offlineWorkshop')}</dt>
               <dd className="break-words">{workshopName}</dd>
             </div>
-            <div className="min-w-0 space-y-0.5">
+            <div className="min-w-0 space-y-0.5 hyphens-auto">
               <dt className="text-xs text-muted-foreground">{t('license.offlineOrgNumber')}</dt>
               {hasRegistrationNumber ? (
                 <dd className="break-all font-mono text-xs">{registrationNumber}</dd>
@@ -423,7 +423,7 @@ export function LicenseSettings({
                   <span className="block text-amber-600">{t('license.notSet')}</span>
                   <Link
                     href={ORG_NUMBER_HREF}
-                    className="block text-xs font-medium underline underline-offset-2"
+                    className="block text-xs font-medium break-words underline underline-offset-2"
                   >
                     {t('license.openCompanySettings')}
                   </Link>

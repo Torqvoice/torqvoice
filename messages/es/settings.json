@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nuevo"
+    "new": "Nuevo",
+    "all": "Toda la configuración"
   },
   "notSaved": {
     "title": "Los cambios no se han guardado",
@@ -2478,6 +2479,8 @@
     "deleteDesign": "Eliminar este diseño",
     "continueCurrent": "Continuar con mi diseño actual",
     "backToSettings": "Volver a ajustes",
+    "needsRoomTitle": "Esto necesita una pantalla más grande",
+    "needsRoomBody": "Gire la tableta en horizontal o abra esta página en un ordenador. No se pierde nada de lo que ha hecho.",
     "useInvoiceDesign": "Usar el diseño de la factura",
     "copiedToQuote": "Diseño de la factura copiado al presupuesto",
     "rulers": "Reglas",

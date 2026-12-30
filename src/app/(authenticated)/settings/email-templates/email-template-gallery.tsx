@@ -166,7 +166,7 @@ function KindRow({
       <h3 className="text-sm font-medium">{t(`kinds.${kind}.name`)}</h3>
       <p className="mb-3 text-xs text-muted-foreground">{t(`kinds.${kind}.description`)}</p>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
         <TemplateCard
           href={`/email-designer?kind=${kind}&preset=1`}
           template={preset}
@@ -181,7 +181,7 @@ function KindRow({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="mt-2 h-7 text-xs"
+                className="mt-2 h-auto min-h-8 whitespace-normal py-1 text-xs"
                 disabled={working('preset')}
                 onClick={() => void apply(null, t('builtIn'))}
               >
@@ -214,7 +214,7 @@ function KindRow({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="mt-2 h-7 text-xs"
+                    className="mt-2 h-auto min-h-8 whitespace-normal py-1 text-xs"
                     disabled={pending}
                     onClick={() => void apply(template.id, template.name)}
                   >
@@ -291,7 +291,7 @@ function TemplateCard({
         className="block"
       >
         <EmailThumbnail template={template} sample={sample} className="border border-border" />
-        <p className="mt-2 truncate text-xs font-medium">{name}</p>
+        <p className="mt-2 break-words text-xs font-medium">{name}</p>
         <p className="truncate text-[11px] leading-tight text-muted-foreground">{meta}</p>
       </Link>
       {action}
