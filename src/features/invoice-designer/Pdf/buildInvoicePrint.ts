@@ -144,6 +144,28 @@ function resolveLayout(input: InvoicePrintInput): InvoiceLayoutConfig {
   return withUnassignedCustomFields({ ...layout, sections }, input.data.customFields)
 }
 
+/** The day the invoice is due, worded as the sheet prints it. Null when it has no due day. */
+export function printedDueDate({
+  data,
+  invoiceSettings,
+  locale,
+}: Pick<InvoicePrintInput, 'data' | 'invoiceSettings' | 'locale'>): string | null {
+  const dueDays = invoiceSettings?.dueDays || 0
+  const invoiced = data.invoiceDate ?? data.startDateTime ?? data.serviceDate
+  const due = data.invoiceDueDate
+    ? new Date(data.invoiceDueDate)
+    : dueDays > 0
+      ? new Date(new Date(invoiced).getTime() + dueDays * 86400000)
+      : null
+  if (!due) return null
+  return formatDateForPdf(
+    due,
+    invoiceSettings?.dateFormat || DEFAULT_DATE_FORMAT,
+    invoiceSettings?.timezone || undefined,
+    locale
+  )
+}
+
 /**
  * What an invoice says, worded and formatted for a layout to place. Apart
  * from the look: the template is never asked, so the designer draws the same
@@ -203,14 +225,7 @@ export function invoiceDocumentData(
   const tz = invoiceSettings?.timezone || undefined
   const effectiveInvoiceDate = data.invoiceDate ?? data.startDateTime ?? data.serviceDate
   const serviceDate = formatDateForPdf(effectiveInvoiceDate, df, tz, input.locale)
-  const dueDateRaw = data.invoiceDueDate
-    ? new Date(data.invoiceDueDate)
-    : (invoiceSettings?.dueDays || 0) > 0
-      ? new Date(
-          new Date(effectiveInvoiceDate).getTime() + (invoiceSettings?.dueDays || 0) * 86400000
-        )
-      : null
-  const dueDate = dueDateRaw ? formatDateForPdf(dueDateRaw, df, tz, input.locale) : null
+  const dueDate = printedDueDate(input)
 
   const balanceDue = balanceAfterPayments(displayTotal, paymentSummary?.totalPaid ?? 0)
   const isPaidInFull = paymentSummary ? balanceDue <= 0 : false
@@ -316,7 +331,8 @@ export function invoiceDocumentData(
     })),
     ...data.partItems.map((p, i) => ({
       n: String(data.laborItems.length + i + 1),
-      qty: nums.quantity(p.quantity, p.unit),
+      // The list has a column of its own for the unit.
+      qty: nums.count(p.quantity),
       unit: p.unit || '',
       desc: p.name,
       sub: p.partNumber || undefined,
@@ -405,8 +421,8 @@ export function invoiceDocumentData(
       label:
         data.discountType === 'percentage'
           ? labels.discountPercent
-            ? fillTemplate(labels.discountPercent, { percent: String(data.discountValue) })
-            : `Discount (${data.discountValue}%)`
+            ? fillTemplate(labels.discountPercent, { percent: nums.count(data.discountValue ?? 0) })
+            : `Discount (${nums.count(data.discountValue ?? 0)}%)`
           : L('discount', 'Discount'),
       value: money(-displayDiscount),
       kind: 'discount',
@@ -421,6 +437,7 @@ export function invoiceDocumentData(
       linesInclTax,
       labels,
       money,
+      percent: nums.count,
       taxableAmount: figures.taxableAmount(data.subtotal, data.discountAmount ?? 0),
     })
   )
@@ -443,7 +460,10 @@ export function invoiceDocumentData(
     })
     for (const payment of paymentSummary.payments) {
       const refund = isRefund(payment.amount)
-      const when = `${payment.date} (${methodName(payment.method)})`
+      const date = payment.paidAt
+        ? formatDateForPdf(payment.paidAt, df, tz, input.locale)
+        : payment.date
+      const when = `${date} (${methodName(payment.method)})`
       totals.push({
         label: refund ? `${L('refund', 'Refund')} ${when}` : when,
         value: money(payment.amount),

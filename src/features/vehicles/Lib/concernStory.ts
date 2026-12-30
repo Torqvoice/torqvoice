@@ -21,7 +21,7 @@ export interface ConcernConfirmationStamp {
 }
 
 /** Emptied text is no text: a cleared box must not leave a row of spaces. */
-function cleaned(value: string | null | undefined): string | null {
+export function cleaned(value: string | null | undefined): string | null {
   const trimmed = value?.trim()
   return trimmed ? trimmed : null
 }
@@ -92,7 +92,8 @@ export interface ConcernRowLike extends ConcernStoryInput {
  * to learn it: a row sent back without one is taken for a new concern, the
  * saved one is deleted as "removed", and every finding that pointed at it is
  * cut loose. With nothing unsaved the server's list simply replaces the
- * editor's. With edits in flight the rows are left as typed, and each row
+ * editor's, but for a space or a line break left at the end of a text, which
+ * the save trims: somebody pausing between two words is still typing. With edits in flight the rows are left as typed, and each row
  * still missing an id takes it (and its confirmation stamp) from the saved
  * row that says the same thing.
  */
@@ -101,7 +102,10 @@ export function reconcileConcernRows<T extends ConcernRowLike>(
   server: T[],
   dirty: boolean
 ): T[] {
-  if (!dirty) return server
+  if (!dirty) {
+    const rows = server.map((saved) => asTyped(saved, current))
+    return rows.some((row, i) => row !== server[i]) ? rows : server
+  }
   const taken = new Set(current.map((row) => row.id).filter(Boolean))
   return current.map((row) => {
     if (row.id) {
@@ -122,4 +126,18 @@ export function reconcileConcernRows<T extends ConcernRowLike>(
       confirmedByName: match.confirmedByName,
     }
   })
+}
+
+/** The saved row, with the words the editor has for it where they differ only in the space around them. */
+function asTyped<T extends ConcernRowLike>(saved: T, current: T[]): T {
+  const row =
+    current.find((c) => c.id && c.id === saved.id) ??
+    current.find((c) => !c.id && cleaned(c.description) === saved.description)
+  if (!row) return saved
+  const kept: Partial<ConcernRowLike> = {}
+  for (const field of ['description', 'cause', 'correction', 'confirmation'] as const) {
+    const typed = row[field]
+    if (typed && typed !== saved[field] && cleaned(typed) === saved[field]) kept[field] = typed
+  }
+  return Object.keys(kept).length > 0 ? { ...saved, ...kept } : saved
 }

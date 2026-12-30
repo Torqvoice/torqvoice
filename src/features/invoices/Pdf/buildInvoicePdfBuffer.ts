@@ -25,6 +25,7 @@ import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
 import { InvoicePDF } from '@/features/vehicles/Components/InvoicePDF'
 import { getFeatures } from '@/lib/features'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
@@ -82,7 +83,7 @@ export async function renderInvoicePdf(
     workshop: assembly.workshop,
     invoiceSettings: assembly.invoiceSettings,
     paymentSummary: assembly.paymentSummary,
-    logoDataUri: assembly.logoDataUri,
+    logoDataUri: await printableLogo(assembly.logoDataUri),
     signer: assembly.signer,
     template: assembly.template,
     torqvoiceLogoDataUri,

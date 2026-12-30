@@ -416,6 +416,7 @@
     "deleted": "Zahlung gelöscht",
     "failedRecord": "Zahlung konnte nicht aufgezeichnet werden",
     "failedStatus": "Zahlungsstatus konnte nicht aktualisiert werden",
+    "unsaved": "Der Auftrag hat Änderungen, die nicht gespeichert werden konnten. Speichern Sie ihn zuerst und versuchen Sie es dann erneut.",
     "failedDelete": "Zahlung konnte nicht gelöscht werden",
     "deleteTitle": "Zahlung löschen",
     "deleteDescription": "Dies entfernt diesen Zahlungseintrag.",

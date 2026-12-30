@@ -123,7 +123,7 @@ export function useTypedVehicleState<V extends { customerId: string | null }>({
   /** A saved vehicle set aside while one is typed, that the new customer does not own. */
   const customerChanged = (customerId: string) => {
     const aside = lastSaved.current?.vehicle
-    if (!customerId || !aside || aside.customerId === customerId) return
+    if (!customerId || !aside?.customerId || aside.customerId === customerId) return
     lastSaved.current = null
     if (!vehicle) setCleared(true)
   }

@@ -44,7 +44,7 @@ export default async function AiAssistantPage() {
 
   if (!aiEnabled) {
     return (
-      <div className="flex h-svh flex-col overflow-hidden">
+      <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
         <PageHeader />
         <div className="flex h-[50vh] items-center justify-center">
           <p className="text-muted-foreground">{t('notEnabled')}</p>
@@ -54,7 +54,7 @@ export default async function AiAssistantPage() {
   }
 
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
       <PageHeader />
       <AiChatPage />
     </div>

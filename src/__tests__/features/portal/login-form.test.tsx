@@ -84,6 +84,28 @@ describe('asking for a sign-in link by email', () => {
   })
 })
 
+describe('when no email arrives', () => {
+  it('shows the address it was sent to, says what to check, and lets a slip be corrected', async () => {
+    fetchMock.mockReturnValue(reply(200, { success: true }))
+    render(<PortalLoginForm orgId="shop" smsEnabled={false} defaultCountryCode={null} />)
+
+    askForLink('kari@exmaple.com')
+
+    const status = await screen.findByRole('status')
+    expect(status).toHaveTextContent('If kari@exmaple.com is the address the workshop has for you')
+    expect(status).toHaveTextContent('Look in your spam folder')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try a different email' }))
+    expect(screen.getByLabelText('Your email address')).toHaveValue('kari@exmaple.com')
+  })
+
+  it('offers the language before signing in', () => {
+    render(<PortalLoginForm orgId="shop" smsEnabled={false} defaultCountryCode={null} />)
+    expect(screen.getByRole('option', { name: 'Deutsch' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Language')).toHaveValue('en')
+  })
+})
+
 describe('signing in with a code by text message', () => {
   function openSms() {
     render(<PortalLoginForm orgId="shop" smsEnabled defaultCountryCode="+47" />)
@@ -143,5 +165,21 @@ describe('signing in with a code by text message', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid or expired code')
     expect(screen.queryByText(/\(server\)/)).not.toBeInTheDocument()
     expect(push).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['+46 70 123 45 67', '+46701234567'],
+    ['0046 70 123 45 67', '0046701234567'],
+    ['412 34 567', '+4741234567'],
+  ])('sends %s as %s', async (typed, sent) => {
+    fetchMock.mockImplementation(() => reply(200, { success: true }))
+    openSms()
+
+    fireEvent.change(screen.getByLabelText('Your mobile number'), { target: { value: typed } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }))
+
+    await screen.findByLabelText('6-digit code')
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ phone: sent })
+    expect(screen.getByText(/Check that the number above is right/)).toBeInTheDocument()
   })
 })

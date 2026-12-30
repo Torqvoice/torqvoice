@@ -144,7 +144,7 @@ export function Chrome({
                 className="flex min-h-11 items-center gap-2 rounded-lg hover:text-[color:var(--p-ink)]"
               >
                 <Phone className="h-4 w-4 shrink-0" aria-hidden />
-                {workshop.phone}
+                <span dir="ltr">{workshop.phone}</span>
               </a>
             )}
             {workshop.address && workshop.directionsUrl && (
@@ -156,7 +156,9 @@ export function Chrome({
                 className="flex min-h-11 items-center gap-2 rounded-lg hover:text-[color:var(--p-ink)]"
               >
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                <span>{workshop.address}</span>
+                <span>
+                  <bdi>{workshop.address}</bdi>
+                </span>
               </a>
             )}
           </div>
@@ -211,7 +213,11 @@ export function Chrome({
                       />
                     </span>
                   )}
-                  <span className="max-w-full text-center">{item.label}</span>
+                  <span
+                    className={`max-w-full text-center ${item.longWord ? 'text-[10px] tracking-tight' : ''}`}
+                  >
+                    {item.label}
+                  </span>
                 </Link>
               </li>
             )

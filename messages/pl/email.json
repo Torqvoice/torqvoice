@@ -49,6 +49,13 @@
       "outro": "Zaproszenie jest ważne do {invite_expires}. Jeśli się go nie spodziewasz, możesz zignorować tę wiadomość."
     }
   },
+  "teamAdded": {
+    "subject": "Masz teraz dostęp do {workshop_name}",
+    "heading": "Masz teraz dostęp do {workshop_name}",
+    "intro": "Dodano Cię do {workshop_name} w Torqvoice jako {role}.\n\nMasz już konto, więc po prostu zaloguj się tak jak zwykle.",
+    "button": "Zaloguj się",
+    "outro": "Jeśli się tego nie spodziewasz, możesz zignorować tę wiadomość."
+  },
   "attachmentNote": "Kopia PDF jest załączona do tej wiadomości.",
   "summary": {
     "reference": "Numer",

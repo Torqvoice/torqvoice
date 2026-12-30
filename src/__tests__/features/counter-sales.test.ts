@@ -8,6 +8,8 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+// The real translator: the sale's title comes from the workshop's messages.
+vi.unmock('next-intl')
 vi.mock('@/lib/cached-session', () => ({
   getCachedSession: vi.fn(),
   getCachedMembership: vi.fn(),
@@ -323,5 +325,24 @@ describe('createDraftCounterSale — cross-org isolation', () => {
         }),
       })
     )
+  })
+  // The title is printed on the invoice the customer takes home.
+  it.each([
+    ['nb', 'Delesalg'],
+    ['de', 'Teileverkauf'],
+    ['en', 'Parts Sale'],
+  ])('names the sale in the language of the workshop (%s)', async (locale, title) => {
+    setupOrgAOwner()
+    setupCreateEnvironment()
+    vi.mocked(db.appSetting.findMany).mockResolvedValue([
+      { key: 'workshop.locale', value: locale },
+    ] as any)
+    vi.mocked(db.customer.findFirst).mockResolvedValue({ id: 'cust-a', taxExempt: false } as any)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: any) => fn(db)) as any)
+    vi.mocked(db.serviceRecord.create).mockResolvedValue({ id: 'sr-draft' } as any)
+
+    await createDraftCounterSale('cust-a')
+
+    expect(vi.mocked(db.serviceRecord.create).mock.calls[0][0].data.title).toBe(title)
   })
 })

@@ -29,11 +29,17 @@ const s = vi.hoisted(() => ({
 }))
 
 vi.mock('@/lib/db', () => {
-  const matches = (row: Record<string, unknown>, where: Record<string, unknown> = {}) =>
-    Object.entries(where).every(([key, value]) =>
-      value && typeof value === 'object' && 'not' in value
-        ? row[key] !== (value as { not: unknown }).not
-        : row[key] === value
+  const holds = (value: unknown, wanted: unknown): boolean => {
+    if (!wanted || typeof wanted !== 'object') return value === wanted
+    if ('not' in wanted) return value !== wanted.not
+    if ('notIn' in wanted) return !(wanted.notIn as unknown[]).includes(value)
+    return false
+  }
+  const matches = (row: Record<string, unknown>, where: Record<string, unknown> = {}): boolean =>
+    Object.entries(where).every(([key, wanted]) =>
+      key === 'OR'
+        ? (wanted as Record<string, unknown>[]).some((either) => matches(row, either))
+        : holds(row[key], wanted)
     )
   const updateMany =
     (rows: () => Record<string, unknown>[]) =>
@@ -62,7 +68,13 @@ vi.mock('@/lib/db', () => {
         update: vi.fn(async () => ({})),
         updateMany: vi.fn(updateMany(() => s.technicians)),
       },
-      serviceRecord: { updateMany: vi.fn(updateMany(() => s.jobs)) },
+      serviceRecord: {
+        updateMany: vi.fn(updateMany(() => s.jobs)),
+        count: vi.fn(
+          async ({ where }: { where: Record<string, unknown> }) =>
+            s.jobs.filter((job) => matches(job, where)).length
+        ),
+      },
       organizationMember: {
         findFirst: vi.fn(
           async ({ where }: { where: Record<string, unknown> }) =>
@@ -85,6 +97,8 @@ vi.mock('@/lib/db', () => {
 })
 
 import {
+  assignTechToUnassignedWorkOrders,
+  countUnassignedWorkOrders,
   createTechnician,
   deleteTechnician,
   updateTechnician,
@@ -157,5 +171,39 @@ describe('removing a technician', () => {
   it('ends every session of somebody else', async () => {
     await deleteTechnician('sam')
     expect(deleteSession).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('putting a new default technician on the jobs that have nobody', () => {
+  const job = (id: string, more: object) => ({
+    id,
+    technicianId: null,
+    techName: null,
+    status: 'pending',
+    organizationId: 'org-a',
+    ...more,
+  })
+
+  it('takes the open ones only, and leaves a name typed by hand', async () => {
+    s.jobs = [
+      job('open', {}),
+      job('emptied', { status: 'waiting-parts', techName: '' }),
+      job('finished', { status: 'completed' }),
+      job('called-off', { status: 'cancelled' }),
+      job('typed', { techName: 'Uncle Bob' }),
+      job('taken', { technicianId: 'own', techName: 'Kim' }),
+      job('elsewhere', { organizationId: 'org-b' }),
+    ]
+
+    expect(await countUnassignedWorkOrders()).toMatchObject({ success: true, data: { count: 2 } })
+    expect(await assignTechToUnassignedWorkOrders('sam')).toMatchObject({
+      success: true,
+      data: { updated: 2 },
+    })
+    expect(s.jobs.filter((j) => j.technicianId === 'sam').map((j) => j.id)).toEqual([
+      'open',
+      'emptied',
+    ])
+    expect(s.jobs.find((j) => j.id === 'typed')?.techName).toBe('Uncle Bob')
   })
 })
