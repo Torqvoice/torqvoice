@@ -90,8 +90,8 @@ function ToolbarButton({
       title={label}
       disabled={disabled || loading}
       className={cn(
-        'relative h-12 min-w-0 flex-auto shrink flex-col gap-1 px-1 text-[11px] leading-none has-[>svg]:px-1',
-        '@2xl:h-8 @2xl:flex-none @2xl:flex-row @2xl:gap-1.5 @2xl:text-[13px] @2xl:has-[>svg]:px-2.5',
+        'relative h-12 min-w-0 flex-auto shrink flex-col gap-1 px-0.5 text-[10.5px] leading-none tracking-tight has-[>svg]:px-0.5',
+        '@2xl:h-8 @2xl:flex-none @2xl:flex-row @2xl:gap-1.5 @2xl:text-[13px] @2xl:tracking-normal @2xl:has-[>svg]:px-2.5',
         className
       )}
       {...props}
@@ -163,7 +163,10 @@ export function ServiceHeaderActions({
             icon={Save}
             loading={saving}
             variant={hasUnsavedChanges ? 'default' : 'outline'}
-            className={cn('flex-none px-2 has-[>svg]:px-2', hasUnsavedChanges && 'animate-pulse')}
+            className={cn(
+              'flex-none px-1.5 has-[>svg]:px-1.5',
+              hasUnsavedChanges && 'animate-pulse'
+            )}
             badge={
               hasUnsavedChanges ? (
                 <span
@@ -194,7 +197,7 @@ export function ServiceHeaderActions({
           {t('joinCall')}
         </Button>
       )}
-      <ButtonGroup className="min-w-0 flex-auto @2xl:flex-none">
+      <ButtonGroup className="min-w-0 flex-1 @2xl:flex-none">
         <ToolbarButton
           label={tPreview('preview')}
           shortLabel={tShort('previewShort')}
