@@ -998,10 +998,6 @@
     "previewDue": "Vencimiento: {date}",
     "previewAdditionalInfo": "Información adicional",
     "previewThankYou": "Gracias por su confianza",
-    "saveInvoiceTemplate": "Guardar plantilla de factura",
-    "saveQuotationTemplate": "Guardar plantilla de cotización",
-    "invoiceTemplateSaved": "Configuración de plantilla de factura guardada",
-    "quotationTemplateSaved": "Configuración de plantilla de cotización guardada",
     "failedSave": "Error al guardar la configuración",
     "smsTemplates": "Plantillas de mensajes SMS",
     "smsTemplatesDescription": "Personalice los mensajes de texto enviados a los clientes. Use variables como <code>'{companyName}'</code> para insertar valores dinámicos.",
@@ -1049,7 +1045,6 @@
       "rose": "Rosa",
       "indigo": "Índigo"
     },
-    "goToLayout": "Diseño y secciones",
     "openDesigner": "Abrir el diseñador",
     "designerIntro": "Elige un punto de partida y abre el diseñador para cambiar lo que quieras.",
     "designerHint": "Los colores, las fuentes, los espacios y todas las secciones están en el diseñador.",

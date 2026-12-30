@@ -998,10 +998,6 @@
     "previewDue": "Termin: {date}",
     "previewAdditionalInfo": "Dodatkowe informacje",
     "previewThankYou": "Dziękujemy za zaufanie",
-    "saveInvoiceTemplate": "Zapisz szablon faktury",
-    "saveQuotationTemplate": "Zapisz szablon wyceny",
-    "invoiceTemplateSaved": "Ustawienia szablonu faktury zapisane",
-    "quotationTemplateSaved": "Ustawienia szablonu wyceny zapisane",
     "failedSave": "Nie udało się zapisać ustawień",
     "smsTemplates": "Szablony wiadomości SMS",
     "smsTemplatesDescription": "Dostosuj wiadomości tekstowe wysyłane do klientów. Użyj zmiennych jak <code>'{companyName}'</code> aby wstawić dynamiczne wartości.",
@@ -1049,7 +1045,6 @@
       "rose": "Różowy",
       "indigo": "Indygo"
     },
-    "goToLayout": "Układ i sekcje",
     "openDesigner": "Otwórz kreator",
     "designerIntro": "Wybierz punkt wyjścia, a potem otwórz kreator, aby zmienić wszystko.",
     "designerHint": "Kolory, czcionki, odstępy i wszystkie sekcje są w kreatorze.",

@@ -998,10 +998,6 @@
     "previewDue": "تاريخ الاستحقاق: {date}",
     "previewAdditionalInfo": "معلومات إضافية",
     "previewThankYou": "شكراً لتعاملكم معنا",
-    "saveInvoiceTemplate": "حفظ قالب الفاتورة",
-    "saveQuotationTemplate": "حفظ قالب عرض السعر",
-    "invoiceTemplateSaved": "تم حفظ إعدادات قالب الفاتورة",
-    "quotationTemplateSaved": "تم حفظ إعدادات قالب عرض السعر",
     "failedSave": "تعذّر حفظ الإعدادات",
     "smsTemplates": "قوالب رسائل SMS",
     "smsTemplatesDescription": "خصص الرسائل النصية المرسلة إلى العملاء. استخدم متغيرات مثل <code>'{companyName}'</code> لإدراج قيم ديناميكية.",
@@ -1049,7 +1045,6 @@
       "rose": "وردي",
       "indigo": "نيلي"
     },
-    "goToLayout": "التخطيط والأقسام",
     "openDesigner": "فتح مصمم القوالب",
     "designerIntro": "اختر نقطة بداية، ثم افتح المصمم لتغيير أي شيء.",
     "designerHint": "الألوان والخطوط والمسافات وكل قسم تُعدَّل في المصمم.",

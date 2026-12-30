@@ -38,18 +38,6 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { type InvoiceLayoutConfig } from '@/features/settings/Schema/invoiceLayoutSchema'
 
-interface TemplateValues {
-  primaryColor: string
-  backgroundColor: string
-  textColor: string
-  companyTextColor: string
-  frameBorderColor: string
-  frameShadow: string
-  fontFamily: string
-  headerStyle: string
-  logoSize: number
-}
-
 type TabType =
   | 'invoice'
   | 'quotation'
@@ -552,8 +540,6 @@ interface InspectionTemplate {
 }
 
 export function TemplateSettings({
-  initialInvoiceValues,
-  initialQuoteValues,
   inspectionTemplates = [],
   checklistLanguage = null,
   smsEnabled = false,
@@ -567,8 +553,6 @@ export function TemplateSettings({
   activeDesigns = { invoice: '', quote: '', certificate: '', work_order: '' },
   markTypes = [],
 }: {
-  initialInvoiceValues: TemplateValues
-  initialQuoteValues: TemplateValues
   inspectionTemplates?: InspectionTemplate[]
   /** The language the built-in checklists are written in, when any are installed. */
   checklistLanguage?: string | null
@@ -613,47 +597,20 @@ export function TemplateSettings({
       : []),
   ]
   const [saving, setSaving] = useState(false)
-  const [invoiceValues, setInvoiceValues] = useState(initialInvoiceValues)
-  const [quoteValues, setQuoteValues] = useState(initialQuoteValues)
   const [smsValues, setSmsValues] = useState<Record<string, string>>(initialSmsTemplates)
 
-  const handleSave = async () => {
+  // Only the messages are edited here. An invoice or a quote gets its look
+  // from the designs above, and a Save of its own wrote back the look this
+  // page was opened with, undoing the design just chosen.
+  const handleSaveSms = async () => {
     setSaving(true)
     try {
-      if (tab === 'invoice') {
-        await Promise.all([
-          setSetting(SETTING_KEYS.INVOICE_PRIMARY_COLOR, invoiceValues.primaryColor),
-          setSetting(SETTING_KEYS.INVOICE_BACKGROUND_COLOR, invoiceValues.backgroundColor),
-          setSetting(SETTING_KEYS.INVOICE_TEXT_COLOR, invoiceValues.textColor),
-          setSetting(SETTING_KEYS.INVOICE_COMPANY_TEXT_COLOR, invoiceValues.companyTextColor),
-          setSetting(SETTING_KEYS.INVOICE_FRAME_BORDER_COLOR, invoiceValues.frameBorderColor),
-          setSetting(SETTING_KEYS.INVOICE_FRAME_SHADOW, invoiceValues.frameShadow),
-          setSetting(SETTING_KEYS.INVOICE_FONT_FAMILY, invoiceValues.fontFamily),
-          setSetting(SETTING_KEYS.INVOICE_HEADER_STYLE, invoiceValues.headerStyle),
-          setSetting(SETTING_KEYS.INVOICE_LOGO_SIZE, String(invoiceValues.logoSize)),
-        ])
-        toast.success(t('templates.invoiceTemplateSaved'))
-      } else if (tab === 'quotation') {
-        await Promise.all([
-          setSetting(SETTING_KEYS.QUOTE_PRIMARY_COLOR, quoteValues.primaryColor),
-          setSetting(SETTING_KEYS.QUOTE_BACKGROUND_COLOR, quoteValues.backgroundColor),
-          setSetting(SETTING_KEYS.QUOTE_TEXT_COLOR, quoteValues.textColor),
-          setSetting(SETTING_KEYS.QUOTE_COMPANY_TEXT_COLOR, quoteValues.companyTextColor),
-          setSetting(SETTING_KEYS.QUOTE_FRAME_BORDER_COLOR, quoteValues.frameBorderColor),
-          setSetting(SETTING_KEYS.QUOTE_FRAME_SHADOW, quoteValues.frameShadow),
-          setSetting(SETTING_KEYS.QUOTE_FONT_FAMILY, quoteValues.fontFamily),
-          setSetting(SETTING_KEYS.QUOTE_HEADER_STYLE, quoteValues.headerStyle),
-          setSetting(SETTING_KEYS.QUOTE_LOGO_SIZE, String(quoteValues.logoSize)),
-        ])
-        toast.success(t('templates.quotationTemplateSaved'))
-      } else if (tab === 'sms') {
-        await Promise.all(
-          Object.entries(smsValues).map(([key, value]) =>
-            setSetting(key as Parameters<typeof setSetting>[0], value)
-          )
+      await Promise.all(
+        Object.entries(smsValues).map(([key, value]) =>
+          setSetting(key as Parameters<typeof setSetting>[0], value)
         )
-        toast.success(t('templates.smsTemplateSaved'))
-      }
+      )
+      toast.success(t('templates.smsTemplateSaved'))
     } catch {
       toast.error(t('templates.failedSave'))
     }
@@ -752,16 +709,6 @@ export function TemplateSettings({
                       ? t('templates.smsDescription')
                       : t('templates.invoiceDescription')}
           </p>
-          {/* Colors live here and arrangement lives there, which is easy to
-              get lost in. Each page says where the other half is. */}
-          {(tab === 'invoice' || tab === 'quotation') && (
-            <Link
-              href="/settings/invoice?tab=layout"
-              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-            >
-              {t('templates.goToLayout')}
-            </Link>
-          )}
         </div>
       </div>
 
@@ -796,7 +743,7 @@ export function TemplateSettings({
           </ReadOnlyWrapper>
           <SaveButton>
             <div className="flex justify-end">
-              <Button data-save-shortcut onClick={handleSave} disabled={saving}>
+              <Button data-save-shortcut onClick={handleSaveSms} disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('templates.saveSmsTemplates')}
               </Button>
@@ -830,19 +777,6 @@ export function TemplateSettings({
               />
             )}
           </ReadOnlyWrapper>
-
-          <SaveButton>
-            <div className="flex justify-end">
-              <Button data-save-shortcut onClick={handleSave} disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t(
-                  tab === 'invoice'
-                    ? 'templates.saveInvoiceTemplate'
-                    : 'templates.saveQuotationTemplate'
-                )}
-              </Button>
-            </div>
-          </SaveButton>
         </>
       )}
     </div>

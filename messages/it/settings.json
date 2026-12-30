@@ -998,10 +998,6 @@
     "previewDue": "Scadenza: {date}",
     "previewAdditionalInfo": "Informazioni aggiuntive",
     "previewThankYou": "Grazie per la vostra fiducia",
-    "saveInvoiceTemplate": "Salva modello fattura",
-    "saveQuotationTemplate": "Salva modello preventivo",
-    "invoiceTemplateSaved": "Impostazioni modello fattura salvate",
-    "quotationTemplateSaved": "Impostazioni modello preventivo salvate",
     "failedSave": "Salvataggio impostazioni non riuscito",
     "smsTemplates": "Modelli messaggi SMS",
     "smsTemplatesDescription": "Personalizza i messaggi di testo inviati ai clienti. Usa variabili come <code>'{companyName}'</code> per inserire valori dinamici.",
@@ -1049,7 +1045,6 @@
       "rose": "Rosa",
       "indigo": "Indaco"
     },
-    "goToLayout": "Disposizione e sezioni",
     "openDesigner": "Apri il designer",
     "designerIntro": "Scegli un punto di partenza, poi apri il designer per cambiare tutto.",
     "designerHint": "Colori, caratteri, spaziature e tutte le sezioni sono nel designer.",

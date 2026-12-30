@@ -998,10 +998,6 @@
     "previewDue": "Fällig: {date}",
     "previewAdditionalInfo": "Zusätzliche Informationen",
     "previewThankYou": "Vielen Dank für Ihren Auftrag",
-    "saveInvoiceTemplate": "Rechnungsvorlage speichern",
-    "saveQuotationTemplate": "Angebotsvorlage speichern",
-    "invoiceTemplateSaved": "Rechnungsvorlageneinstellungen gespeichert",
-    "quotationTemplateSaved": "Angebotsvorlageneinstellungen gespeichert",
     "failedSave": "Einstellungen konnten nicht gespeichert werden",
     "smsTemplates": "SMS-Nachrichtenvorlagen",
     "smsTemplatesDescription": "Passen Sie die Textnachrichten an Kunden an. Verwenden Sie Variablen wie <code>'{companyName}'</code>, um dynamische Werte einzufügen.",
@@ -1049,7 +1045,6 @@
       "rose": "Rosé",
       "indigo": "Indigo"
     },
-    "goToLayout": "Layout und Abschnitte",
     "openDesigner": "Vorlagen-Designer öffnen",
     "designerIntro": "Wählen Sie einen Ausgangspunkt und öffnen Sie den Designer, um alles zu ändern.",
     "designerHint": "Farben, Schriften, Abstände und alle Abschnitte liegen im Designer.",

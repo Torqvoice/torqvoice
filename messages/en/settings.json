@@ -998,10 +998,6 @@
     "previewDue": "Due: {date}",
     "previewAdditionalInfo": "Additional Information",
     "previewThankYou": "Thank you for your business",
-    "saveInvoiceTemplate": "Save Invoice Template",
-    "saveQuotationTemplate": "Save Quotation Template",
-    "invoiceTemplateSaved": "Invoice template settings saved",
-    "quotationTemplateSaved": "Quotation template settings saved",
     "failedSave": "Failed to save settings",
     "smsTemplates": "SMS Message Templates",
     "smsTemplatesDescription": "Customize the text messages sent to customers. Use variables like <code>'{companyName}'</code> to insert dynamic values.",
@@ -1049,7 +1045,6 @@
       "rose": "Rose",
       "indigo": "Indigo"
     },
-    "goToLayout": "Layout and sections",
     "openDesigner": "Open Template Designer",
     "designerIntro": "Pick a starting point, then open the designer to change anything.",
     "designerHint": "Colors, fonts, spacing and every section live in the designer.",

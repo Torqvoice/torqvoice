@@ -998,10 +998,6 @@
     "previewDue": "Forfaller: {date}",
     "previewAdditionalInfo": "Tilleggsinformasjon",
     "previewThankYou": "Takk for at du valgte oss",
-    "saveInvoiceTemplate": "Lagre fakturamal",
-    "saveQuotationTemplate": "Lagre tilbudsmal",
-    "invoiceTemplateSaved": "Fakturamalinnstillinger lagret",
-    "quotationTemplateSaved": "Tilbudsmalinnstillinger lagret",
     "failedSave": "Kunne ikke lagre innstillinger",
     "smsTemplates": "SMS-meldingsmaler",
     "smsTemplatesDescription": "Tilpass tekstmeldingene som sendes til kunder. Bruk variabler som <code>'{companyName}'</code> for å sette inn dynamiske verdier.",
@@ -1049,7 +1045,6 @@
       "rose": "Rosa",
       "indigo": "Indigo"
     },
-    "goToLayout": "Oppsett og seksjoner",
     "openDesigner": "Åpne designeren",
     "designerIntro": "Velg et utgangspunkt, og åpne designeren for å endre alt.",
     "designerHint": "Farger, skrifter, avstander og alle seksjoner ligger i designeren.",
