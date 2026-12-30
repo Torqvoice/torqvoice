@@ -1,5 +1,6 @@
 import { CronJob } from 'cron'
 import { createTranslator } from 'next-intl'
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
 import { getOrgFromAddress, sendOrgMail } from '@/lib/email'
@@ -19,6 +20,8 @@ import { createTickSummary } from './tick-summary'
 import { vehicleName } from '@/lib/vehicle-name'
 
 const log = createLogger('appointment-notifications')
+
+const PAGE_SIZE = 1000
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
 
@@ -66,65 +69,79 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
   const horizon = new Date(now.getTime() + (MAX_NOTICE_MINUTES + 24 * 60) * 60_000)
   // Started, but not longer ago than one set for the start may still go out.
   const from = new Date(now.getTime() - AT_START_GRACE_MS)
-  const rows = await db.appointmentNotification.findMany({
-    where: {
-      ...(frozen.length ? { organizationId: { notIn: frozen } } : {}),
-      OR: [
-        { appointment: { startAt: { gt: from, lte: horizon } } },
-        {
-          serviceRecord: { status: 'scheduled', startDateTime: { gt: from, lte: horizon } },
-        },
-      ],
-    },
-    select: {
-      id: true,
-      channel: true,
-      amount: true,
-      unit: true,
-      atTime: true,
-      sentForStart: true,
-      updatedAt: true,
-      organizationId: true,
-      user: {
-        select: { email: true, organizationMembers: { select: { organizationId: true } } },
+  const where = {
+    ...(frozen.length ? { organizationId: { notIn: frozen } } : {}),
+    OR: [
+      { appointment: { startAt: { gt: from, lte: horizon } } },
+      {
+        serviceRecord: { status: 'scheduled', startDateTime: { gt: from, lte: horizon } },
       },
-      appointment: {
-        select: {
-          id: true,
-          title: true,
-          startAt: true,
-          customerId: true,
-          vehicleId: true,
-          customer: { select: { name: true } },
-          vehicle: {
-            select: { year: true, make: true, model: true, licensePlate: true },
+    ],
+  } satisfies Prisma.AppointmentNotificationWhereInput
+  const page = (after: string | undefined) =>
+    db.appointmentNotification.findMany({
+      // Not a Prisma cursor: that reads nothing once its row is deleted.
+      where: { ...where, ...(after ? { id: { gt: after } } : {}) },
+      select: {
+        id: true,
+        channel: true,
+        amount: true,
+        unit: true,
+        atTime: true,
+        sentForStart: true,
+        updatedAt: true,
+        organizationId: true,
+        user: {
+          select: { email: true, organizationMembers: { select: { organizationId: true } } },
+        },
+        appointment: {
+          select: {
+            id: true,
+            title: true,
+            startAt: true,
+            customerId: true,
+            vehicleId: true,
+            customer: { select: { name: true } },
+            vehicle: {
+              select: { year: true, make: true, model: true, licensePlate: true },
+            },
           },
         },
-      },
-      serviceRecord: {
-        select: {
-          id: true,
-          title: true,
-          startDateTime: true,
-          invoiceNumber: true,
-          customerId: true,
-          vehicleId: true,
-          customer: { select: { name: true } },
-          vehicle: {
-            select: {
-              year: true,
-              make: true,
-              model: true,
-              licensePlate: true,
-              customerId: true,
-              customer: { select: { name: true } },
+        serviceRecord: {
+          select: {
+            id: true,
+            title: true,
+            startDateTime: true,
+            invoiceNumber: true,
+            customerId: true,
+            vehicleId: true,
+            customer: { select: { name: true } },
+            vehicle: {
+              select: {
+                year: true,
+                make: true,
+                model: true,
+                licensePlate: true,
+                customerId: true,
+                customer: { select: { name: true } },
+              },
             },
           },
         },
       },
-    },
-    take: 2000,
-  })
+      orderBy: { id: 'asc' },
+      take: PAGE_SIZE,
+    })
+  // All of them, page by page: a fixed number would leave the rest unsent on a
+  // server with many workshops, with nothing to say so.
+  async function* upcoming() {
+    let rows = await page(undefined)
+    while (rows.length > 0) {
+      yield* rows
+      if (rows.length < PAGE_SIZE) return
+      rows = await page(rows[rows.length - 1].id)
+    }
+  }
 
   const workshops = new Map<string, Workshop>()
   const workshopOf = async (organizationId: string): Promise<Workshop> => {
@@ -151,7 +168,7 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
   }
 
   let sent = 0
-  for (const row of rows) {
+  for await (const row of upcoming()) {
     if (isRestoring(row.organizationId)) continue
     const a = row.appointment
     const job = row.serviceRecord
