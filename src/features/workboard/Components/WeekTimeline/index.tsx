@@ -25,17 +25,15 @@ import {
   laneIdForJob,
 } from '../../utils/lanes'
 import {
-  MINUTES_IN_DAY,
   bookedMinutesOnDay,
   dayLoad,
   computeTimeWindow,
   hourMarks,
   isUnscheduled,
-  resolveJobOnDay,
 } from '../../utils/layout'
 import { DayLoadBar, DayLoadSpoken } from '../DayLoad'
 import { LaneHeaderTooltip } from '../LaneHeaderTooltip'
-import { UnscheduledStrip } from './UnscheduledStrip'
+import { OffGridJobs } from './OffGridJobs'
 import { WeekLaneColumn } from './WeekLaneColumn'
 import {
   DEFAULT_JOB_MINUTES,
@@ -151,7 +149,6 @@ export function WeekTimeline({
   const dayEndMins = timeToMinutes(workDayEnd)
 
   const scheduled = useMemo(() => jobs.filter((job) => !isUnscheduled(job)), [jobs])
-  const unscheduled = useMemo(() => jobs.filter(isUnscheduled), [jobs])
 
   const timeWindow = useMemo(
     () => computeTimeWindow(scheduled, days, dayStartMins, dayEndMins),
@@ -268,15 +265,6 @@ export function WeekTimeline({
   const todayStr = now?.dayKey ?? ''
   const nowMinutes = now?.minutes ?? null
 
-  // Work booked on a day the board is not showing would otherwise vanish
-  // without a word, which is worse than showing the day.
-  const hiddenCount = useMemo(() => {
-    if (!hiddenDays?.length) return 0
-    return scheduled.filter((job) =>
-      hiddenDays.some((day) => resolveJobOnDay(job, day, { startMins: 0, endMins: MINUTES_IN_DAY }))
-    ).length
-  }, [scheduled, hiddenDays])
-
   const slotMinutes = zoom >= FINE_SLOT_FROM_ZOOM ? 15 : 30
   const pan = useDragToPan(scrollRef)
 
@@ -352,17 +340,12 @@ export function WeekTimeline({
     // weighed against the app's top bar (z-10), and once the page scrolled the
     // board under it the gutter and the fades painted over its title.
     <div className="isolate flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-      <UnscheduledStrip jobs={unscheduled} onOpenJob={onOpenJob} />
-
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          onClick={onShowHiddenDays}
-          className="self-start rounded-md border border-dashed px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
-        >
-          {t('hiddenDays', { count: hiddenCount })}
-        </button>
-      )}
+      <OffGridJobs
+        jobs={jobs}
+        hiddenDays={hiddenDays}
+        onOpenJob={onOpenJob}
+        onShowHiddenDays={onShowHiddenDays}
+      />
 
       <div className="relative min-h-0 flex-1">
         {pan.overflow.left && (

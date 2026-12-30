@@ -32,6 +32,7 @@ import { UnassignedJobsList, UnassignedJobsPanel } from './UnassignedJobsPanel'
 import { TechnicianDialog } from './TechnicianDialog'
 import { WorkBayDialog } from './WorkBayDialog'
 import { JobDetailPopover } from './JobDetailPopover'
+import { OffGridJobs } from './WeekTimeline/OffGridJobs'
 import { WeekTimeline, type WeekScheduleChange } from './WeekTimeline'
 import { WeekCardGrid } from './WeekCardGrid'
 import type { WeekDropTarget } from './WeekTimeline/useWeekDrag'
@@ -968,18 +969,26 @@ export function WorkBoardClient({
               </Button>
             </div>
           ) : preferences.layout === 'cards' ? (
-            <WeekCardGrid
-              days={days}
-              lanes={visibleLanes}
-              jobsByLane={jobsByLane}
-              todayStr={todayStr}
-              timeFormat={timeFormat}
-              lookup={owners}
-              onOpenJob={handleCardClick}
-              onLaneClick={handleLaneClick}
-              closedByDay={boardCalendar.closedByDay}
-              awayByLaneDay={boardCalendar.awayByLaneDay}
-            />
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+              <OffGridJobs
+                jobs={boardJobs}
+                hiddenDays={hiddenDays}
+                onOpenJob={handleCardClick}
+                onShowHiddenDays={() => updatePreferences({ showWeekends: true })}
+              />
+              <WeekCardGrid
+                days={days}
+                lanes={visibleLanes}
+                jobsByLane={jobsByLane}
+                todayStr={todayStr}
+                timeFormat={timeFormat}
+                lookup={owners}
+                onOpenJob={handleCardClick}
+                onLaneClick={handleLaneClick}
+                closedByDay={boardCalendar.closedByDay}
+                awayByLaneDay={boardCalendar.awayByLaneDay}
+              />
+            </div>
           ) : (
             <WeekTimeline
               days={days}

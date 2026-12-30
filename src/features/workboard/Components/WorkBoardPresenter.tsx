@@ -15,6 +15,7 @@ import { getTechnicians } from '../Actions/technicianActions'
 import { getWorkBays } from '../Actions/workBayActions'
 import { PresenterKanbanView } from './PresenterKanbanView'
 import { WeekTimeline } from './WeekTimeline'
+import { OffGridJobs } from './WeekTimeline/OffGridJobs'
 import { WeekCardGrid } from './WeekCardGrid'
 import { type BoardLayout, isBoardLayout } from '../hooks/useBoardPreferences'
 import { type ClockFormat } from '../utils/clock'
@@ -472,18 +473,21 @@ export function WorkBoardPresenter({
               a wall display is read while walking past it. */}
           <DndContext>
             {layout === 'cards' ? (
-              <WeekCardGrid
-                days={days}
-                lanes={lanes}
-                jobsByLane={jobsByLane}
-                todayStr={boardNow(timezone).dayKey}
-                timeFormat={timeFormat}
-                lookup={owners}
-                readOnly
-                onOpenJob={noop}
-                closedByDay={boardCalendar.closedByDay}
-                awayByLaneDay={boardCalendar.awayByLaneDay}
-              />
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+                <OffGridJobs jobs={boardJobs} onOpenJob={noop} />
+                <WeekCardGrid
+                  days={days}
+                  lanes={lanes}
+                  jobsByLane={jobsByLane}
+                  todayStr={boardNow(timezone).dayKey}
+                  timeFormat={timeFormat}
+                  lookup={owners}
+                  readOnly
+                  onOpenJob={noop}
+                  closedByDay={boardCalendar.closedByDay}
+                  awayByLaneDay={boardCalendar.awayByLaneDay}
+                />
+              </div>
             ) : (
               <WeekTimeline
                 days={days}
