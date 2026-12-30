@@ -75,6 +75,16 @@
     "deleted": "Bericht verwijderd",
     "deleteError": "Kan het bericht niet verwijderen",
     "deleteTitle": "Dit bericht verwijderen?",
-    "deleteDescription": "Het geplande bericht wordt definitief verwijderd. Wat al verzonden is blijft in het gesprek staan."
+    "deleteDescription": "Het geplande bericht wordt definitief verwijderd. Wat al verzonden is blijft in het gesprek staan.",
+    "editAgain": "Bewerken en opnieuw plannen"
+  },
+  "errors": {
+    "noEmail": "{name} heeft geen e-mailadres. Voeg er een toe aan de klant of typ waar dit heen gaat.",
+    "noPhone": "{name} heeft geen telefoonnummer. Voeg er een toe aan de klant of typ waar dit heen gaat.",
+    "noTelegram": "{name} is niet gekoppeld op Telegram. Verstuur het op een andere manier."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Een gepland bericht is niet verstuurd} other {# geplande berichten zijn niet verstuurd}}",
+    "failedHint": "Open Berichten om te zien waarom en opnieuw te versturen."
   }
 }

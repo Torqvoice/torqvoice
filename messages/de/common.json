@@ -271,7 +271,9 @@
     "emailSent": "E-Mail gesendet",
     "failedEmail": "E-Mail konnte nicht gesendet werden",
     "smsSent": "SMS gesendet",
-    "failedSms": "SMS konnte nicht gesendet werden"
+    "failedSms": "SMS konnte nicht gesendet werden",
+    "needsEmail": "Geben Sie eine E-Mail-Adresse ein oder entfernen Sie das Häkchen bei E-Mail.",
+    "needsNumber": "Geben Sie eine Telefonnummer ein oder entfernen Sie das Häkchen bei {channel}."
   },
   "shareLink": {
     "generateFailed": "Link konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",

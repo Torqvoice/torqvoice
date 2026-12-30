@@ -147,6 +147,7 @@ export async function getConversation(customerId: string, cursor?: string, limit
           direction: true,
           body: true,
           status: true,
+          errorMessage: true,
           createdAt: true,
           fromNumber: true,
           toNumber: true,

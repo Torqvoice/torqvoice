@@ -192,7 +192,16 @@ export function SendDocumentDialog({
   // word while the other channels go: nothing is sent until it has one or is
   // unticked, and the field is marked.
   const einvoiceIncomplete = einvoiceReady && einvoice.on && einvoice.reference.trim() === ''
-  const canSend = !einvoiceIncomplete && (wantsEmail || wantsSms || wantsWhatsapp || wantsEInvoice)
+  // The same goes for a ticked channel with nobody to send to.
+  const emailIncomplete = emailReady && emailOn && email.trim() === ''
+  const smsIncomplete = smsReady && smsOn && smsTo.trim() === ''
+  const whatsappIncomplete = whatsappReady && whatsappOn && whatsappTo.trim() === ''
+  const canSend =
+    !einvoiceIncomplete &&
+    !emailIncomplete &&
+    !smsIncomplete &&
+    !whatsappIncomplete &&
+    (wantsEmail || wantsSms || wantsWhatsapp || wantsEInvoice)
 
   const handleCopy = () => {
     if (!shareUrl) return
@@ -365,6 +374,7 @@ export function SendDocumentDialog({
                 inputType={emailOn ? 'email' : 'text'}
                 inputLabel={t('emailAddress')}
                 placeholder={t('emailPlaceholder')}
+                missing={emailIncomplete ? t('needsEmail') : null}
               >
                 <div className="flex items-center gap-2 pl-6">
                   <Checkbox
@@ -402,6 +412,7 @@ export function SendDocumentDialog({
                 inputType="tel"
                 inputLabel={t('smsNumber')}
                 placeholder={t('phonePlaceholder')}
+                missing={smsIncomplete ? t('needsNumber', { channel: t('sms') }) : null}
               />
               <ChannelRow
                 id="send-whatsapp"
@@ -416,6 +427,7 @@ export function SendDocumentDialog({
                 inputType="tel"
                 inputLabel={t('whatsappNumber')}
                 placeholder={t('phonePlaceholder')}
+                missing={whatsappIncomplete ? t('needsNumber', { channel: ts('whatsapp') }) : null}
                 blockedReason={whatsappBlocked ? ts('whatsappWindowClosed') : null}
               />
             </div>
@@ -491,6 +503,8 @@ interface ChannelRowProps {
   placeholder: string
   /** Why this recipient cannot be reached on a channel that otherwise works. */
   blockedReason?: string | null
+  /** Said when the channel is ticked and the box is empty: nothing is sent until one of them changes. */
+  missing?: string | null
   children?: ReactNode
 }
 
@@ -515,6 +529,7 @@ function ChannelRow({
   inputLabel,
   placeholder,
   blockedReason,
+  missing,
   children,
 }: ChannelRowProps) {
   const t = useTranslations('common.shareLink')
@@ -560,9 +575,16 @@ function ChannelRow({
           id={`${id}-to`}
           aria-label={inputLabel}
           disabled={!ready}
+          aria-invalid={missing ? true : undefined}
+          aria-describedby={missing ? `${id}-missing` : undefined}
           className="h-8 min-w-0 flex-1"
         />
       </div>
+      {missing && (
+        <p id={`${id}-missing`} role="alert" className="pl-6 text-xs text-destructive">
+          {missing}
+        </p>
+      )}
       {ready && blockedReason && (
         <p id={hintId} className="pl-6 text-xs text-muted-foreground">
           {blockedReason}

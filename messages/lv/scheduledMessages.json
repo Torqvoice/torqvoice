@@ -75,6 +75,16 @@
     "deleted": "Ziņojums dzēsts",
     "deleteError": "Ziņojumu nevarēja dzēst",
     "deleteTitle": "Dzēst šo ziņojumu?",
-    "deleteDescription": "Ieplānotais ziņojums tiks neatgriezeniski noņemts. Jau nosūtītais paliek sarunā."
+    "deleteDescription": "Ieplānotais ziņojums tiks neatgriezeniski noņemts. Jau nosūtītais paliek sarunā.",
+    "editAgain": "Rediģēt un ieplānot vēlreiz"
+  },
+  "errors": {
+    "noEmail": "{name}: nav e-pasta adreses. Pievienojiet to klientam vai ierakstiet, kur sūtīt.",
+    "noPhone": "{name}: nav tālruņa numura. Pievienojiet to klientam vai ierakstiet, kur sūtīt.",
+    "noTelegram": "{name}: nav savienojuma Telegram. Nosūtiet citā veidā."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, =1 {Ieplānotā ziņa netika nosūtīta} zero {# ieplānotu ziņu netika nosūtītas} one {# ieplānotā ziņa netika nosūtīta} other {# ieplānotās ziņas netika nosūtītas}}",
+    "failedHint": "Atveriet Ziņas, lai redzētu iemeslu un nosūtītu vēlreiz."
   }
 }

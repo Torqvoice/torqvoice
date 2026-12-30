@@ -271,7 +271,9 @@
     "emailSent": "E-posta gönderildi",
     "failedEmail": "E-posta gönderilemedi",
     "smsSent": "SMS gönderildi",
-    "failedSms": "SMS gönderilemedi"
+    "failedSms": "SMS gönderilemedi",
+    "needsEmail": "Bir e-posta adresi yazın veya E-posta işaretini kaldırın.",
+    "needsNumber": "Bir telefon numarası yazın veya {channel} işaretini kaldırın."
   },
   "shareLink": {
     "generateFailed": "Bağlantı oluşturulamadı. Tekrar deneyin.",

@@ -75,6 +75,16 @@
     "deleted": "Wiadomość usunięta",
     "deleteError": "Nie udało się usunąć wiadomości",
     "deleteTitle": "Usunąć tę wiadomość?",
-    "deleteDescription": "Zaplanowana wiadomość zostanie trwale usunięta. To, co już wysłano, zostaje w rozmowie."
+    "deleteDescription": "Zaplanowana wiadomość zostanie trwale usunięta. To, co już wysłano, zostaje w rozmowie.",
+    "editAgain": "Edytuj i zaplanuj ponownie"
+  },
+  "errors": {
+    "noEmail": "{name}: brak adresu email. Dodaj go u klienta albo wpisz odbiorcę.",
+    "noPhone": "{name}: brak numeru telefonu. Dodaj go u klienta albo wpisz odbiorcę.",
+    "noTelegram": "{name}: brak połączenia w Telegramie. Wyślij wiadomość inną drogą."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, =1 {Zaplanowana wiadomość nie została wysłana} one {# zaplanowana wiadomość nie została wysłana} few {# zaplanowane wiadomości nie zostały wysłane} many {# zaplanowanych wiadomości nie zostało wysłanych} other {# zaplanowanej wiadomości nie wysłano}}",
+    "failedHint": "Otwórz Wiadomości, aby zobaczyć powód i wysłać ponownie."
   }
 }

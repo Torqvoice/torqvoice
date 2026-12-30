@@ -75,6 +75,16 @@
     "deleted": "Messaggio eliminato",
     "deleteError": "Impossibile eliminare il messaggio",
     "deleteTitle": "Eliminare questo messaggio?",
-    "deleteDescription": "Il messaggio pianificato viene rimosso definitivamente. Quanto già inviato resta nella conversazione."
+    "deleteDescription": "Il messaggio pianificato viene rimosso definitivamente. Quanto già inviato resta nella conversazione.",
+    "editAgain": "Modifica e ripianifica"
+  },
+  "errors": {
+    "noEmail": "{name} non ha un indirizzo email. Aggiungilo al cliente o scrivi la destinazione.",
+    "noPhone": "{name} non ha un numero di telefono. Aggiungilo al cliente o scrivi la destinazione.",
+    "noTelegram": "{name} non è collegato su Telegram. Invia il messaggio in un altro modo."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Un messaggio pianificato non è stato inviato} other {# messaggi pianificati non sono stati inviati}}",
+    "failedHint": "Apri Messaggi per vedere il motivo e inviare di nuovo."
   }
 }

@@ -76,6 +76,34 @@ function assertNotPast(sendAt: Date) {
   }
 }
 
+/**
+ * Refuses a message with nowhere to go: a customer without an address for the
+ * channel, and none typed. It would only fail when its time comes.
+ */
+async function assertHasAddress(
+  message: { channel: string; recipient?: string | null },
+  customer: {
+    name: string
+    email: string | null
+    phone: string | null
+    telegramChatId: string | null
+  } | null
+) {
+  if (!customer || message.recipient?.trim()) return
+  const t = await getTranslations('scheduledMessages.errors')
+  const { name } = customer
+  if (message.channel === 'email' && !customer.email?.trim())
+    throw new Error(t('noEmail', { name }))
+  if ((message.channel === 'sms' || message.channel === 'whatsapp') && !customer.phone?.trim()) {
+    throw new Error(t('noPhone', { name }))
+  }
+  if (message.channel === 'telegram' && !customer.telegramChatId) {
+    throw new Error(t('noTelegram', { name }))
+  }
+}
+
+const addressSelect = { name: true, email: true, phone: true, telegramChatId: true } as const
+
 export async function getScheduledMessages(params?: { status?: string }) {
   return withAuth(
     async ({ organizationId }) => {
@@ -144,9 +172,10 @@ export async function createScheduledMessage(input: unknown) {
       if (data.customerId) {
         const customer = await db.customer.findFirst({
           where: { id: data.customerId, organizationId },
-          select: { id: true },
+          select: addressSelect,
         })
         if (!customer) throw new Error('Customer not found')
+        await assertHasAddress(data, customer)
       }
       if (data.vehicleId) {
         const vehicle = await db.vehicle.findFirst({
@@ -202,7 +231,7 @@ export async function updateScheduledMessage(input: unknown) {
 
       const existing = await db.scheduledMessage.findFirst({
         where: { id: data.id, organizationId },
-        select: { id: true },
+        select: { id: true, channel: true, recipient: true, customerId: true },
       })
       if (!existing) throw new Error('Scheduled message not found')
       // Same check as on create: the ids written must be ours.
@@ -210,6 +239,20 @@ export async function updateScheduledMessage(input: unknown) {
       await assertOwnedVehicle(data.vehicleId, organizationId)
       const timeZone = await workshopTimeZone(organizationId)
       if (data.sendAt) assertNotPast(parseWorkshopDateTime(data.sendAt, timeZone))
+      // As it will be once saved: what is sent replaces what it had.
+      const customerId = data.customerId === undefined ? existing.customerId : data.customerId
+      if (customerId) {
+        await assertHasAddress(
+          {
+            channel: data.channel ?? existing.channel,
+            recipient: data.recipient === undefined ? existing.recipient : data.recipient,
+          },
+          await db.customer.findFirst({
+            where: { id: customerId, organizationId },
+            select: addressSelect,
+          })
+        )
+      }
 
       const message = await db.scheduledMessage.update({
         where: { id: data.id },

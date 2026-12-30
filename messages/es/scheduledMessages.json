@@ -75,6 +75,16 @@
     "deleted": "Mensaje eliminado",
     "deleteError": "No se pudo eliminar el mensaje",
     "deleteTitle": "¿Eliminar este mensaje?",
-    "deleteDescription": "El mensaje programado se elimina definitivamente. Lo ya enviado permanece en la conversación."
+    "deleteDescription": "El mensaje programado se elimina definitivamente. Lo ya enviado permanece en la conversación.",
+    "editAgain": "Editar y volver a programar"
+  },
+  "errors": {
+    "noEmail": "{name} no tiene correo electrónico. Añádelo al cliente o escribe adónde enviarlo.",
+    "noPhone": "{name} no tiene número de teléfono. Añádelo al cliente o escribe adónde enviarlo.",
+    "noTelegram": "{name} no está conectado en Telegram. Envíalo por otra vía."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Un mensaje programado no se envió} other {# mensajes programados no se enviaron}}",
+    "failedHint": "Abre Mensajes para ver el motivo y volver a enviar."
   }
 }

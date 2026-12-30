@@ -75,6 +75,16 @@
     "deleted": "Mensagem excluída",
     "deleteError": "Não foi possível excluir a mensagem",
     "deleteTitle": "Excluir esta mensagem?",
-    "deleteDescription": "A mensagem agendada é removida definitivamente. O que já foi enviado permanece na conversa."
+    "deleteDescription": "A mensagem agendada é removida definitivamente. O que já foi enviado permanece na conversa.",
+    "editAgain": "Editar e agendar de novo"
+  },
+  "errors": {
+    "noEmail": "{name} não tem endereço de email. Adicione um ao cliente ou digite o destino.",
+    "noPhone": "{name} não tem número de telefone. Adicione um ao cliente ou digite o destino.",
+    "noTelegram": "{name} não está conectado no Telegram. Envie de outra forma."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Uma mensagem agendada não foi enviada} other {# mensagens agendadas não foram enviadas}}",
+    "failedHint": "Abra Mensagens para ver o motivo e enviar de novo."
   }
 }

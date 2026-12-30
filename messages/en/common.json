@@ -271,7 +271,9 @@
     "emailSent": "Email sent",
     "failedEmail": "Failed to send email",
     "smsSent": "SMS sent",
-    "failedSms": "Failed to send SMS"
+    "failedSms": "Failed to send SMS",
+    "needsEmail": "Type an email address, or untick Email.",
+    "needsNumber": "Type a phone number, or untick {channel}."
   },
   "shareLink": {
     "generateFailed": "Couldn't create the link. Try again.",

@@ -75,6 +75,16 @@
     "deleted": "Mesaj silindi",
     "deleteError": "Mesaj silinemedi",
     "deleteTitle": "Bu mesaj silinsin mi?",
-    "deleteDescription": "Planlanmış mesaj kalıcı olarak kaldırılır. Zaten gönderilenler sohbette kalır."
+    "deleteDescription": "Planlanmış mesaj kalıcı olarak kaldırılır. Zaten gönderilenler sohbette kalır.",
+    "editAgain": "Düzenle ve yeniden planla"
+  },
+  "errors": {
+    "noEmail": "{name} için e-posta adresi yok. Müşteriye bir adres ekleyin veya alıcıyı yazın.",
+    "noPhone": "{name} için telefon numarası yok. Müşteriye bir numara ekleyin veya alıcıyı yazın.",
+    "noTelegram": "{name} Telegram'da bağlı değil. Başka bir yolla gönderin."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Planlanmış bir mesaj gönderilmedi} other {Planlanmış # mesaj gönderilmedi}}",
+    "failedHint": "Nedenini görmek ve yeniden göndermek için Mesajlar'ı açın."
   }
 }

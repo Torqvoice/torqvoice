@@ -75,6 +75,16 @@
     "deleted": "Nachricht gelöscht",
     "deleteError": "Nachricht konnte nicht gelöscht werden",
     "deleteTitle": "Diese Nachricht löschen?",
-    "deleteDescription": "Die geplante Nachricht wird endgültig entfernt. Bereits Gesendetes bleibt in der Unterhaltung."
+    "deleteDescription": "Die geplante Nachricht wird endgültig entfernt. Bereits Gesendetes bleibt in der Unterhaltung.",
+    "editAgain": "Bearbeiten und neu planen"
+  },
+  "errors": {
+    "noEmail": "{name} hat keine E-Mail-Adresse. Tragen Sie eine beim Kunden ein oder geben Sie das Ziel an.",
+    "noPhone": "{name} hat keine Telefonnummer. Tragen Sie eine beim Kunden ein oder geben Sie das Ziel an.",
+    "noTelegram": "{name} ist nicht über Telegram verbunden. Senden Sie die Nachricht auf anderem Weg."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Eine geplante Nachricht wurde nicht gesendet} other {# geplante Nachrichten wurden nicht gesendet}}",
+    "failedHint": "Öffnen Sie die Nachrichten, um den Grund zu sehen und erneut zu senden."
   }
 }

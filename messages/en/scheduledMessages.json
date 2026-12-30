@@ -75,6 +75,16 @@
     "deleted": "Message deleted",
     "deleteError": "Could not delete the message",
     "deleteTitle": "Delete this message?",
-    "deleteDescription": "The scheduled message is removed for good. Anything already sent stays in the conversation."
+    "deleteDescription": "The scheduled message is removed for good. Anything already sent stays in the conversation.",
+    "editAgain": "Edit and schedule again"
+  },
+  "errors": {
+    "noEmail": "{name} has no email address. Add one to the customer, or type where to send it.",
+    "noPhone": "{name} has no phone number. Add one to the customer, or type where to send it.",
+    "noTelegram": "{name} is not connected on Telegram. Send it another way."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {A scheduled message was not sent} other {# scheduled messages were not sent}}",
+    "failedHint": "Open Messages to see why and send again."
   }
 }

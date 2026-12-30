@@ -1,5 +1,8 @@
 import { CronJob } from 'cron'
+import { createTranslator } from 'next-intl'
 import { db } from '@/lib/db'
+import { notify } from '@/lib/notify'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import {
   claimScheduledMessage,
   sendClaimed,
@@ -17,6 +20,45 @@ const log = createLogger('scheduled-messages')
 
 /** Nothing older than this is sent on a late start; it is marked failed instead. */
 const MAX_LATENESS_MS = 24 * 60 * 60 * 1000
+
+type Failure = { id: string; to: string | null; about: string }
+
+/**
+ * Says in the bell that messages did not go out, once for each run: a mail
+ * server that is down fails a whole reminder campaign, and that is one thing
+ * to tell the workshop. In its own language, with the way to the failed ones.
+ *
+ * Only what failed in this run gets here. A message that goes out once is
+ * then marked failed and not tried again, so it is never said twice, and the
+ * ones that failed earlier stay on the list without a word.
+ */
+async function tellAboutFailures(organizationId: string, failures: Failure[]) {
+  try {
+    const locale = await resolveDocumentLocale(organizationId)
+    const messages = (await import(`../../../messages/${locale}/scheduledMessages.json`)).default
+    const t = createTranslator({
+      locale,
+      messages: { scheduledMessages: messages },
+      namespace: 'scheduledMessages.notify',
+    } as Parameters<typeof createTranslator>[0]) as unknown as (
+      key: string,
+      values?: Record<string, string | number>
+    ) => string
+    const [first] = failures
+    const what = failures.length === 1 ? [first.to, first.about].filter(Boolean).join(': ') : null
+    await notify({
+      organizationId,
+      type: 'scheduled_message.failed',
+      title: t('failedTitle', { count: failures.length }),
+      message: [what, t('failedHint')].filter(Boolean).join('. '),
+      entityType: 'ScheduledMessage',
+      entityId: first.id,
+      entityUrl: '/messages?tab=scheduled&show=failed',
+    })
+  } catch (error) {
+    log.error('Could not tell the workshop about failed messages', { organizationId, err: error })
+  }
+}
 
 /**
  * Send everything whose time has come.
@@ -49,12 +91,23 @@ export async function processDueMessages(now = new Date()): Promise<number> {
       frequency: true,
       endDate: true,
       runCount: true,
+      customer: { select: { name: true } },
     },
     orderBy: { sendAt: 'asc' },
     take: 200,
   })
 
   let sent = 0
+  const failures = new Map<string, Failure[]>()
+  const failed = (message: (typeof due)[number]) => {
+    const here = failures.get(message.organizationId) ?? []
+    here.push({
+      id: message.id,
+      to: message.customer?.name || message.recipient,
+      about: message.subject?.trim() || message.body.slice(0, 80),
+    })
+    failures.set(message.organizationId, here)
+  }
   // One settings read per workshop, however many of its messages are due
   const zones = new Map<string, string>()
 
@@ -86,6 +139,8 @@ export async function processDueMessages(now = new Date()): Promise<number> {
         organizationId: message.organizationId,
         messageId: message.id,
       })
+      // A repeating one catches up a slot a minute, which is not worth a word.
+      if (!following) failed(message)
       continue
     }
 
@@ -113,8 +168,11 @@ export async function processDueMessages(now = new Date()): Promise<number> {
         messageId: message.id,
         error: errorMessage,
       })
+      failed(message)
     }
   }
+
+  for (const [organizationId, here] of failures) await tellAboutFailures(organizationId, here)
 
   return sent
 }

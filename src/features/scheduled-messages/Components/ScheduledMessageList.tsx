@@ -36,7 +36,7 @@ import {
 import { CHANNEL_ICONS, ScheduleMessageDialog } from './ScheduleMessageDialog'
 import type { MessageChannel } from '../Schema/scheduledMessageSchema'
 
-type StatusFilter = 'upcoming' | 'sent' | 'failed' | 'cancelled' | 'all'
+export type StatusFilter = 'upcoming' | 'sent' | 'failed' | 'cancelled' | 'all'
 
 const STATUS_FILTERS: StatusFilter[] = ['upcoming', 'sent', 'failed', 'cancelled', 'all']
 
@@ -57,19 +57,22 @@ interface ScheduledMessageListProps {
   messages: ScheduledMessageListItem[]
   availableChannels: MessageChannel[]
   onChanged: () => void
+  /** The ones to open on; the upcoming ones when left out. */
+  initialFilter?: StatusFilter
 }
 
 export function ScheduledMessageList({
   messages,
   availableChannels,
   onChanged,
+  initialFilter = 'upcoming',
 }: ScheduledMessageListProps) {
   const t = useTranslations('scheduledMessages.list')
   const td = useTranslations('scheduledMessages.dialog')
   const tc = useTranslations('common.buttons')
   const { formatDate, formatTime } = useFormatDate()
 
-  const [filter, setFilter] = useState<StatusFilter>('upcoming')
+  const [filter, setFilter] = useState<StatusFilter>(initialFilter)
   const [editing, setEditing] = useState<ScheduledMessageListItem | undefined>()
   const [showDialog, setShowDialog] = useState(false)
   const confirm = useConfirm()
@@ -152,7 +155,10 @@ export function ScheduledMessageList({
           >
             {t(`filters.${key}`)}
             {counts[key] > 0 && (
-              <Badge variant="secondary" className="ml-1.5 h-5 min-w-5 px-1 text-xs">
+              <Badge
+                variant={key === 'failed' ? 'destructive' : 'secondary'}
+                className="ml-1.5 h-5 min-w-5 px-1 text-xs"
+              >
                 {counts[key]}
               </Badge>
             )}
@@ -174,6 +180,7 @@ export function ScheduledMessageList({
               const isBusy = busyId === message.id
               const isOpen = message.status === 'scheduled'
               const canSend = isOpen || message.status === 'failed'
+              const canEditAgain = message.status === 'failed' || message.status === 'cancelled'
               return (
                 <li key={message.id} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/40">
                   <div
@@ -219,9 +226,13 @@ export function ScheduledMessageList({
                       <span className="truncate">
                         {message.customer?.name || message.recipient || t('noRecipient')}
                       </span>
-                      {message.runCount > 0 && (
-                        <span>{t('sentCount', { count: message.runCount })}</span>
-                      )}
+                      {/* A try that failed is counted too, so it is only said
+                          of a repeating message that is going well. */}
+                      {message.runCount > 0 &&
+                        message.frequency !== 'once' &&
+                        !message.errorMessage && (
+                          <span>{t('sentCount', { count: message.runCount })}</span>
+                        )}
                     </div>
 
                     {message.errorMessage && (
@@ -249,7 +260,7 @@ export function ScheduledMessageList({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      {isOpen && (
+                      {(isOpen || canEditAgain) && (
                         <DropdownMenuItem
                           onClick={() => {
                             setEditing(message)
@@ -257,7 +268,7 @@ export function ScheduledMessageList({
                           }}
                         >
                           <Pencil className="mr-2 h-4 w-4" />
-                          {tc('edit')}
+                          {canEditAgain ? t('editAgain') : tc('edit')}
                         </DropdownMenuItem>
                       )}
                       {canSend && (
@@ -272,7 +283,7 @@ export function ScheduledMessageList({
                           {t('cancel')}
                         </DropdownMenuItem>
                       )}
-                      {canSend && <DropdownMenuSeparator />}
+                      {(canSend || canEditAgain) && <DropdownMenuSeparator />}
                       <DropdownMenuItem
                         className="text-destructive"
                         onClick={() => handleDelete(message)}

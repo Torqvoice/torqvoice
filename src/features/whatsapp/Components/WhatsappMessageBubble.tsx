@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { AlertCircle, FileText, Trash2 } from 'lucide-react'
 import { MessageText } from '@/features/messaging/Components/MessageText'
+import { useFormatWhen } from '@/features/messaging/Lib/useFormatWhen'
 
 export interface WhatsappMessageView {
   id: string
@@ -36,12 +37,11 @@ export function WhatsappMessageBubble({
   onDelete?: (message: WhatsappMessageView) => void
 }) {
   const t = useTranslations('whatsapp.messages')
+  const formatWhen = useFormatWhen()
   const isOutbound = message.direction === 'outbound'
   const failed = message.status === 'failed'
 
-  const time = mounted
-    ? new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : ''
+  const time = mounted ? formatWhen(message.createdAt) : ''
 
   const mediaSrc = isOutbound ? message.mediaUrl : `/api/protected/whatsapp/media/${message.id}`
 

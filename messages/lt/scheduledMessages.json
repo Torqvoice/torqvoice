@@ -75,6 +75,16 @@
     "deleted": "Žinutė ištrinta",
     "deleteError": "Nepavyko ištrinti žinutės",
     "deleteTitle": "Ištrinti šią žinutę?",
-    "deleteDescription": "Suplanuota žinutė pašalinama visam laikui. Kas jau išsiųsta, lieka pokalbyje."
+    "deleteDescription": "Suplanuota žinutė pašalinama visam laikui. Kas jau išsiųsta, lieka pokalbyje.",
+    "editAgain": "Redaguoti ir suplanuoti iš naujo"
+  },
+  "errors": {
+    "noEmail": "{name}: nėra el. pašto adreso. Pridėkite jį klientui arba įrašykite gavėją.",
+    "noPhone": "{name}: nėra telefono numerio. Pridėkite jį klientui arba įrašykite gavėją.",
+    "noTelegram": "{name}: neprijungta prie „Telegram“. Siųskite kitu būdu."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, =1 {Suplanuota žinutė neišsiųsta} one {# suplanuota žinutė neišsiųsta} few {# suplanuotos žinutės neišsiųstos} many {# suplanuotos žinutės neišsiųsta} other {# suplanuotų žinučių neišsiųsta}}",
+    "failedHint": "Atidarykite Žinutes, kad pamatytumėte priežastį ir išsiųstumėte dar kartą."
   }
 }

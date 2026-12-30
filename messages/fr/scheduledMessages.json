@@ -75,6 +75,16 @@
     "deleted": "Message supprimé",
     "deleteError": "Impossible de supprimer le message",
     "deleteTitle": "Supprimer ce message ?",
-    "deleteDescription": "Le message programmé est supprimé définitivement. Ce qui a déjà été envoyé reste dans la conversation."
+    "deleteDescription": "Le message programmé est supprimé définitivement. Ce qui a déjà été envoyé reste dans la conversation.",
+    "editAgain": "Modifier et reprogrammer"
+  },
+  "errors": {
+    "noEmail": "{name} n'a pas d'adresse email. Ajoutez-en une au client ou saisissez la destination.",
+    "noPhone": "{name} n'a pas de numéro de téléphone. Ajoutez-en un au client ou saisissez la destination.",
+    "noTelegram": "{name} n'est pas connecté sur Telegram. Envoyez le message autrement."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {Un message programmé n'a pas été envoyé} other {# messages programmés n'ont pas été envoyés}}",
+    "failedHint": "Ouvrez Messages pour voir pourquoi et renvoyer."
   }
 }

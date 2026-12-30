@@ -75,6 +75,16 @@
     "deleted": "Melding slettet",
     "deleteError": "Kunne ikke slette meldingen",
     "deleteTitle": "Slette denne meldingen?",
-    "deleteDescription": "Den planlagte meldingen fjernes for godt. Det som allerede er sendt blir liggende i samtalen."
+    "deleteDescription": "Den planlagte meldingen fjernes for godt. Det som allerede er sendt blir liggende i samtalen.",
+    "editAgain": "Rediger og planlegg på nytt"
+  },
+  "errors": {
+    "noEmail": "{name} har ikke e-postadresse. Legg den til på kunden, eller skriv hvor meldingen skal.",
+    "noPhone": "{name} har ikke telefonnummer. Legg det til på kunden, eller skriv hvor meldingen skal.",
+    "noTelegram": "{name} er ikke tilkoblet på Telegram. Send den på en annen måte."
+  },
+  "notify": {
+    "failedTitle": "{count, plural, one {En planlagt melding ble ikke sendt} other {# planlagte meldinger ble ikke sendt}}",
+    "failedHint": "Åpne Meldinger for å se hvorfor og sende på nytt."
   }
 }

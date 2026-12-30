@@ -5,7 +5,7 @@ import {
   type CampaignListItem,
 } from '@/features/inspection-reminders/Components/CampaignList'
 
-import { useCallback, useState, useTransition } from 'react'
+import { useCallback, useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -31,12 +31,14 @@ import { type InboxFocus, UnifiedInbox } from './UnifiedInbox'
  */
 type Tab = 'inbox' | 'scheduled' | 'campaigns'
 
+const NO_MESSAGES: ScheduledMessageListItem[] = []
+
 export function MessagesPageClient({
   threads,
   initialCursor = null,
   channels,
   emailState,
-  initialScheduled = [],
+  initialScheduled = NO_MESSAGES,
   campaigns = [],
   availableChannels = [],
   focus = null,
@@ -63,6 +65,9 @@ export function MessagesPageClient({
   const [, startRefresh] = useTransition()
 
   const [scheduled, setScheduled] = useState(initialScheduled)
+  // Read again when a link brings the person here from the bell, while the
+  // page was already open.
+  useEffect(() => setScheduled(initialScheduled), [initialScheduled])
   const [showScheduleDialog, setShowScheduleDialog] = useState(false)
 
   const tabParam = searchParams.get('tab')
@@ -75,6 +80,7 @@ export function MessagesPageClient({
       const params = new URLSearchParams(searchParams.toString())
       if (next === 'inbox') params.delete('tab')
       else params.set('tab', next)
+      params.delete('show')
       const query = params.toString()
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
     },
@@ -87,6 +93,9 @@ export function MessagesPageClient({
   }, [])
 
   const upcomingCount = scheduled.filter((message) => message.status === 'scheduled').length
+  const failedCount = scheduled.filter((message) => message.status === 'failed').length
+  // Where the bell sends somebody when a message was not sent.
+  const showFailed = searchParams.get('show') === 'failed'
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -114,6 +123,16 @@ export function MessagesPageClient({
                 {upcomingCount}
               </Badge>
             )}
+            {failedCount > 0 && (
+              <Badge
+                variant="destructive"
+                className="ml-1.5 h-5 min-w-5 px-1 text-xs"
+                title={ts('filters.failed')}
+              >
+                {failedCount}
+                <span className="sr-only">{ts('filters.failed')}</span>
+              </Badge>
+            )}
           </Button>
           <Button
             size="sm"
@@ -138,6 +157,8 @@ export function MessagesPageClient({
         ) : tab === 'scheduled' ? (
           <div className="min-w-0 flex-1">
             <ScheduledMessageList
+              key={showFailed ? 'failed' : 'upcoming'}
+              initialFilter={showFailed ? 'failed' : 'upcoming'}
               messages={scheduled}
               availableChannels={availableChannels}
               onChanged={refreshScheduled}

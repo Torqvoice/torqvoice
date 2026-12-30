@@ -271,7 +271,9 @@
     "emailSent": "E-pasts nosūtīts",
     "failedEmail": "Neizdevās nosūtīt e-pastu",
     "smsSent": "SMS nosūtīts",
-    "failedSms": "Neizdevās nosūtīt SMS"
+    "failedSms": "Neizdevās nosūtīt SMS",
+    "needsEmail": "Ierakstiet e-pasta adresi vai noņemiet ķeksīti pie E-pasts.",
+    "needsNumber": "Ierakstiet tālruņa numuru vai noņemiet ķeksīti pie {channel}."
   },
   "shareLink": {
     "generateFailed": "Nevarēja izveidot saiti. Mēģiniet vēlreiz.",
