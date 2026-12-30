@@ -430,7 +430,9 @@ export function InspectionCertificateCard({
             if (!result.success || !result.data) return
             setRoster(result.data)
             const added = result.data.find((technician) => !known.has(technician.id))
-            if (added) setTechnicianId(added.id)
+            if (!added) return
+            setTechnicianId(added.id)
+            commit({ technicianId: added.id })
           })
         }}
       />

@@ -3,7 +3,7 @@
  * with a next test date two years ahead that nobody had chosen and nothing had
  * saved, and an inspector added from the card was shown there and nowhere else.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }))
@@ -74,5 +74,13 @@ describe('the next test date', () => {
     renderCard(true)
     expect(screen.getByLabelText('Next test due')).toBeDisabled()
     expect(screen.getByLabelText('Next test due')).toHaveValue('')
+  })
+})
+
+describe('an inspector added from the card', () => {
+  it('is saved as the inspector', async () => {
+    renderCard()
+    fireEvent.click(screen.getByRole('button', { name: 'Person added' }))
+    await waitFor(() => expect(patches()).toEqual([{ technicianId: 'new' }]))
   })
 })
