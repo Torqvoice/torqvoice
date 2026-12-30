@@ -163,6 +163,7 @@
     "netProfit": "Bénéfice Net",
     "topPartsByUsage": "Pièces les Plus Utilisées",
     "partsUsage": "Utilisation des Pièces",
+    "cancelledNote": "Les pièces des travaux annulés comptent comme utilisées, mais pas dans les revenus ni les coûts.",
     "tableHeaders": {
       "partName": "Nom de Pièce",
       "partNumber": "N° Pièce",

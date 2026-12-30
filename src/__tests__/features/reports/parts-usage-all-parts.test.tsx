@@ -80,3 +80,36 @@ it('shows the rest of the parts on the next page', async () => {
   expect(screen.getByText('Part 23')).toBeInTheDocument()
   expect(screen.getByText('21–23 / 23')).toBeInTheDocument()
 })
+
+it('counts parts of a cancelled job as used, not as money, and says so', async () => {
+  const line = (status: string) => ({
+    name: 'Brake pads',
+    partNumber: null,
+    quantity: 2,
+    total: 100,
+    taxable: true,
+    unitCost: 30,
+    serviceRecord: { status, taxRate: 0, taxInclusive: false, subtotal: 100, discountAmount: 0 },
+  })
+  vi.mocked(db.servicePart.findMany).mockResolvedValue([
+    line('completed'),
+    line('cancelled'),
+  ] as any)
+
+  const { data } = await getPartsUsageReport({ startDate: '2026-12-01', endDate: '2026-12-31' })
+  expect(data).toMatchObject({
+    totalPartsUsed: 4,
+    totalPartsRevenue: 100,
+    totalPartsCost: 60,
+    totalPartsNetProfit: 40,
+  })
+
+  await act(async () => {
+    render(
+      <DateSettingsProvider dateFormat="dd/MM/yyyy" timeFormat="24h" timezone="UTC">
+        <ReportsClient currencyCode="GBP" primaryColor="#d97706" organizationName="Test" />
+      </DateSettingsProvider>
+    )
+  })
+  expect(await screen.findByText(/^Parts on cancelled jobs count as used/)).toBeInTheDocument()
+})

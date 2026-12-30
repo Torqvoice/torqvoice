@@ -163,6 +163,7 @@
     "netProfit": "Tīrā peļņa",
     "topPartsByUsage": "Visbiežāk izmantotās detaļas",
     "partsUsage": "Detaļu izlietojums",
+    "cancelledNote": "Atcelto darbu detaļas tiek skaitītas kā izlietotas, bet ne kā ieņēmumi vai izmaksas.",
     "tableHeaders": {
       "partName": "Detaļas nosaukums",
       "partNumber": "Detaļas Nr.",

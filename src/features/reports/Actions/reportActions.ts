@@ -39,7 +39,8 @@ interface ReportRange {
  * The jobs a report counts. A cancelled job keeps its invoice number but was
  * never charged, so the reports of money and work billed leave it out; the
  * time and parts reports pass `keepCancelled`, since the hours were clocked
- * and the parts taken from stock whatever became of the invoice.
+ * and the parts taken from stock whatever became of the invoice. Those parts
+ * count as used only, not as money.
  */
 function statusScope(completedOnly?: boolean, { keepCancelled = false } = {}) {
   if (completedOnly) return { status: 'completed' }
@@ -342,18 +343,30 @@ export async function getPartsUsageReport(params: ReportRange) {
           taxable: true,
           unitCost: true,
           serviceRecord: {
-            select: { taxRate: true, taxInclusive: true, subtotal: true, discountAmount: true },
+            select: {
+              status: true,
+              taxRate: true,
+              taxInclusive: true,
+              subtotal: true,
+              discountAmount: true,
+            },
           },
         },
       })
 
       // Use net (pre-tax) line totals, less each line's share of the job's
       // discount, so revenue/profit math is consistent across inclusive- and
-      // exclusive-tax records and agrees with the revenue report.
-      const partWithNet = parts.map((p) => ({
-        ...p,
-        netTotal: earnedLineTotal(p.total, p.serviceRecord, p.taxable),
-      }))
+      // exclusive-tax records and agrees with the revenue report. A part on a
+      // cancelled job left the shelf, so it counts as used, but nobody paid.
+      const partWithNet = parts.map((p) => {
+        const cancelled = p.serviceRecord.status === 'cancelled'
+        return {
+          ...p,
+          cancelled,
+          netTotal: cancelled ? 0 : earnedLineTotal(p.total, p.serviceRecord, p.taxable),
+          cost: cancelled ? 0 : p.unitCost * p.quantity,
+        }
+      })
 
       const byPart: Record<
         string,
@@ -379,7 +392,7 @@ export async function getPartsUsageReport(params: ReportRange) {
         byPart[key].usageCount += 1
         byPart[key].totalQuantity += p.quantity
         byPart[key].totalRevenue += p.netTotal
-        byPart[key].totalCost += p.unitCost * p.quantity
+        byPart[key].totalCost += p.cost
         if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
       }
 
@@ -402,7 +415,7 @@ export async function getPartsUsageReport(params: ReportRange) {
         .sort((a, b) => b.usageCount - a.usageCount)
 
       const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
-      const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+      const totalPartsCost = partWithNet.reduce((s, p) => s + p.cost, 0)
 
       return {
         parts: result,
@@ -410,6 +423,7 @@ export async function getPartsUsageReport(params: ReportRange) {
         totalPartsCost,
         totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
         totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+        includesCancelled: partWithNet.some((p) => p.cancelled),
       }
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }

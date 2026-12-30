@@ -237,14 +237,26 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
       taxable: true,
       unitCost: true,
       serviceRecord: {
-        select: { taxRate: true, taxInclusive: true, subtotal: true, discountAmount: true },
+        select: {
+          status: true,
+          taxRate: true,
+          taxInclusive: true,
+          subtotal: true,
+          discountAmount: true,
+        },
       },
     },
   })
-  const partWithNet = parts.map((p) => ({
-    ...p,
-    netTotal: earnedLineTotal(p.total, p.serviceRecord, p.taxable),
-  }))
+  // Used, but never paid for: the same as the report on screen.
+  const partWithNet = parts.map((p) => {
+    const cancelled = p.serviceRecord.status === 'cancelled'
+    return {
+      ...p,
+      cancelled,
+      netTotal: cancelled ? 0 : earnedLineTotal(p.total, p.serviceRecord, p.taxable),
+      cost: cancelled ? 0 : p.unitCost * p.quantity,
+    }
+  })
   const byPart: Record<
     string,
     {
@@ -270,20 +282,21 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
     byPart[key].usageCount += 1
     byPart[key].totalQuantity += p.quantity
     byPart[key].totalRevenue += p.netTotal
-    byPart[key].totalCost += p.unitCost * p.quantity
+    byPart[key].totalCost += p.cost
     if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
   }
   const result = Object.values(byPart)
     .map((d) => ({ ...d, netProfit: d.totalRevenue - d.totalCost }))
     .sort((a, b) => b.usageCount - a.usageCount)
   const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
-  const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+  const totalPartsCost = partWithNet.reduce((s, p) => s + p.cost, 0)
   return {
     parts: result,
     totalPartsRevenue,
     totalPartsCost,
     totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
     totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+    includesCancelled: partWithNet.some((p) => p.cancelled),
   }
 }
 

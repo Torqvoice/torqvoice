@@ -163,6 +163,7 @@
     "netProfit": "Profitto Netto",
     "topPartsByUsage": "Ricambi Più Utilizzati",
     "partsUsage": "Utilizzo Ricambi",
+    "cancelledNote": "I ricambi dei lavori annullati contano come usati, ma non come ricavi o costi.",
     "tableHeaders": {
       "partName": "Nome Ricambio",
       "partNumber": "N. Ricambio",

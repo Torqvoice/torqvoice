@@ -163,6 +163,7 @@
     "netProfit": "Net Kâr",
     "topPartsByUsage": "Kullanıma Göre En Çok Parçalar",
     "partsUsage": "Parça Kullanımı",
+    "cancelledNote": "İptal edilen işlerdeki parçalar kullanılmış sayılır, ancak gelir veya maliyete eklenmez.",
     "tableHeaders": {
       "partName": "Parça Adı",
       "partNumber": "Parça No",

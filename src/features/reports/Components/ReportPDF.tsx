@@ -776,6 +776,12 @@ export function ReportPDF({
               },
             ]}
           />
+          {partsData.includesCancelled && (
+            <Text style={{ fontSize: 7, color: gray, marginBottom: 14 }}>
+              {l.cancelledPartsNote ||
+                'Parts on cancelled jobs count as used, but not as revenue or cost.'}
+            </Text>
+          )}
 
           <View style={s.section}>
             <TableBlock

@@ -738,6 +738,7 @@ export default function ReportsClient({
         totalPartsCost: t('pdf.totalPartsCost'),
         totalPartsNetProfit: t('pdf.totalPartsNetProfit'),
         totalPartsUsed: t('pdf.totalPartsUsed'),
+        cancelledPartsNote: t('parts.cancelledNote'),
         serviceType: t('pdf.serviceType'),
         avgValue: t('pdf.avgValue'),
         avgJobValue: t('pdf.avgJobValue'),
@@ -2316,6 +2317,9 @@ export default function ReportsClient({
                 </CardContent>
               </Card>
             </div>
+            {partsData.includesCancelled && (
+              <p className="text-xs text-muted-foreground">{t('parts.cancelledNote')}</p>
+            )}
             {partsData.parts.length > 0 && (
               <AppCard title={t('parts.topPartsByUsage')}>
                 <PartsDonut data={partsData.parts} />
