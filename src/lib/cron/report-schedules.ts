@@ -276,7 +276,6 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
   const result = Object.values(byPart)
     .map((d) => ({ ...d, netProfit: d.totalRevenue - d.totalCost }))
     .sort((a, b) => b.usageCount - a.usageCount)
-    .slice(0, 20)
   const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
   const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
   return {

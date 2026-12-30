@@ -400,7 +400,6 @@ export async function getPartsUsageReport(params: ReportRange) {
           netProfit: data.totalRevenue - data.totalCost,
         }))
         .sort((a, b) => b.usageCount - a.usageCount)
-        .slice(0, 20)
 
       const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
       const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)

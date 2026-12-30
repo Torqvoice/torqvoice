@@ -153,6 +153,8 @@ interface ReportsClientProps {
   initialCompletedOnly?: boolean
 }
 
+const PARTS_PAGE_SIZE = 20
+
 const VALID_TABS: ReportTab[] = [
   'financial',
   'services',
@@ -251,6 +253,7 @@ export default function ReportsClient({
   const [vehicleData, setVehicleData] = useState<VehicleReportData | null>(null)
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('')
   const [historyPage, setHistoryPage] = useState(0)
+  const [partsPage, setPartsPage] = useState(0)
 
   const fmtCurrency = useCallback(
     (value: number) => formatCurrency(value, currencyCode),
@@ -278,6 +281,7 @@ export default function ReportsClient({
     setTechnicianData(null)
     setTechnicianTimeData(null)
     setPartsData(null)
+    setPartsPage(0)
     setJobAnalyticsData(null)
     setRetentionData(null)
     setVehicleData(null)
@@ -823,6 +827,17 @@ export default function ReportsClient({
     }
     return !!dataMap[activeTab]
   })()
+
+  // Every part used, a page at a time. A refresh may bring fewer of them.
+  const partsShownPage = Math.min(
+    partsPage,
+    Math.max(0, Math.ceil((partsData?.parts.length ?? 0) / PARTS_PAGE_SIZE) - 1)
+  )
+  const partsShown =
+    partsData?.parts.slice(
+      partsShownPage * PARTS_PAGE_SIZE,
+      (partsShownPage + 1) * PARTS_PAGE_SIZE
+    ) ?? []
 
   const showDateRange =
     activeTab !== 'inventory' &&
@@ -2264,7 +2279,17 @@ export default function ReportsClient({
               </AppCard>
             )}
             {partsData.parts.length > 0 && (
-              <AppCard title={t('parts.partsUsage')}>
+              <AppCard
+                title={t('parts.partsUsage')}
+                action={
+                  <Pager
+                    page={partsShownPage}
+                    pageSize={PARTS_PAGE_SIZE}
+                    total={partsData.parts.length}
+                    onPage={setPartsPage}
+                  />
+                }
+              >
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -2286,7 +2311,7 @@ export default function ReportsClient({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {partsData.parts.map((row) => (
+                    {partsShown.map((row) => (
                       <TableRow key={row.name}>
                         <TableCell className="text-sm font-medium">{row.name}</TableCell>
                         <TableCell className="text-sm">{row.partNumber ?? '-'}</TableCell>
@@ -2707,35 +2732,12 @@ export default function ReportsClient({
                           <CardTitle className="text-sm font-medium">
                             {t('vehicles.serviceHistory')}
                           </CardTitle>
-                          {totalPages > 1 && (
-                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                              <span>
-                                {page * pageSize + 1}–
-                                {Math.min((page + 1) * pageSize, vehicleData.serviceHistory.length)}{' '}
-                                / {vehicleData.serviceHistory.length}
-                              </span>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                disabled={page === 0}
-                                onClick={() => setHistoryPage(page - 1)}
-                                aria-label={t('pagination.previousPage')}
-                              >
-                                <ChevronLeft className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                disabled={page >= totalPages - 1}
-                                onClick={() => setHistoryPage(page + 1)}
-                                aria-label={t('pagination.nextPage')}
-                              >
-                                <ChevronRight className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          )}
+                          <Pager
+                            page={page}
+                            pageSize={pageSize}
+                            total={vehicleData.serviceHistory.length}
+                            onPage={setHistoryPage}
+                          />
                         </div>
                       </CardHeader>
                       <CardContent>
@@ -2800,6 +2802,50 @@ export default function ReportsClient({
         {!loading && !vehicleData && selectedVehicleId && <EmptyState message={t('empty')} />}
       </TabsContent>
     </Tabs>
+  )
+}
+
+/** "1–20 / 57" with a button either way, for a table longer than one page. */
+function Pager({
+  page,
+  pageSize,
+  total,
+  onPage,
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onPage: (page: number) => void
+}) {
+  const t = useTranslations('reports.pagination')
+  if (total <= pageSize) return null
+  const last = Math.ceil(total / pageSize) - 1
+  return (
+    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+      <span>
+        {page * pageSize + 1}–{Math.min((page + 1) * pageSize, total)} / {total}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6"
+        disabled={page === 0}
+        onClick={() => onPage(page - 1)}
+        aria-label={t('previousPage')}
+      >
+        <ChevronLeft className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6"
+        disabled={page >= last}
+        onClick={() => onPage(page + 1)}
+        aria-label={t('nextPage')}
+      >
+        <ChevronRight className="h-3.5 w-3.5" />
+      </Button>
+    </div>
   )
 }
 
