@@ -55,7 +55,7 @@
     "cancel": "Cancelar",
     "apply": "Aplicar",
     "overrideExisting": "Sobrescribir precios de venta existentes",
-    "overrideExistingHint": "Se actualizarán todas las piezas, incluidas las que ya tienen precio de venta.",
+    "overrideExistingHint": "Se actualizarán todas las piezas, incluidas las que ya tienen precio de venta. Las piezas sin coste conservan el precio que tienen.",
     "skipExistingHint": "Solo se actualizarán las piezas sin precio de venta.",
     "newPartsNote": "En las piezas nuevas, {sellPrice} se rellena con este margen al introducir {unitCost}.",
     "settingsNote": "{setting} en {settings} > {workshop} es un ajuste distinto, que se aplica cuando las piezas se añaden a un trabajo."

@@ -186,3 +186,14 @@ describe('a part counted in parts of a unit', () => {
     ])
   })
 })
+
+describe('Apply Markup over existing prices', () => {
+  it('leaves a part without a cost at the price it has', async () => {
+    const fee = await makePart({ name: 'Environmental fee', unitCost: 0, sellPrice: 50 })
+    const filter = await makePart({ unitCost: 40, sellPrice: 99 })
+    const result = await actions.applyMarkupToAll({ multiplier: 1.5, overrideExisting: true })
+    expect(result.success).toBe(true)
+    expect((await read(fee.id)).sellPrice).toBe(50)
+    expect((await read(filter.id)).sellPrice).toBe(60)
+  })
+})

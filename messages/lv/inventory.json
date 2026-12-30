@@ -55,7 +55,7 @@
     "cancel": "Atcelt",
     "apply": "Piemērot",
     "overrideExisting": "Aizstāt esošās pārdošanas cenas",
-    "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena.",
+    "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena. Detaļas bez izmaksām saglabā pašreizējo cenu.",
     "skipExistingHint": "Tiks atjauninātas tikai detaļas bez pārdošanas cenas.",
     "newPartsNote": "Jaunām detaļām, ievadot {unitCost}, {sellPrice} tiek aizpildīta ar šo uzcenojumu.",
     "settingsNote": "{setting} atrodas sadaļā {settings} > {workshop} un ir atsevišķs iestatījums, kas tiek pievienots, kad detaļas tiek pievienotas darbam."

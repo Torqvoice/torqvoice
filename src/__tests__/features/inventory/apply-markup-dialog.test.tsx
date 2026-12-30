@@ -114,7 +114,9 @@ describe('ApplyMarkupDialog', () => {
 
     await user.click(screen.getByRole('switch'))
     expect(
-      screen.getByText('All parts will be updated, including those with an existing sell price.')
+      screen.getByText(
+        'All parts will be updated, including those with an existing sell price. Parts without a cost keep the price they have.'
+      )
     ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Apply' }))

@@ -55,7 +55,7 @@
     "cancel": "Anuluj",
     "apply": "Zastosuj",
     "overrideExisting": "Nadpisz istniejące ceny sprzedaży",
-    "overrideExistingHint": "Wszystkie części zostaną zaktualizowane, w tym te z istniejącą ceną sprzedaży.",
+    "overrideExistingHint": "Wszystkie części zostaną zaktualizowane, w tym te z istniejącą ceną sprzedaży. Części bez kosztu zachowują swoją obecną cenę.",
     "skipExistingHint": "Zaktualizowane zostaną tylko części bez ceny sprzedaży.",
     "newPartsNote": "W nowych częściach pole „{sellPrice}” wypełnia się z tą marżą po wpisaniu pola „{unitCost}”.",
     "settingsNote": "„{setting}” w {settings} > {workshop} to osobne ustawienie, stosowane, gdy części trafiają do zlecenia."

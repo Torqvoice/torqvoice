@@ -55,7 +55,7 @@
     "cancel": "Annulla",
     "apply": "Applica",
     "overrideExisting": "Sovrascrivi prezzi di vendita esistenti",
-    "overrideExistingHint": "Tutti i ricambi verranno aggiornati, inclusi quelli con un prezzo di vendita esistente.",
+    "overrideExistingHint": "Tutti i ricambi verranno aggiornati, inclusi quelli con un prezzo di vendita esistente. I ricambi senza costo mantengono il prezzo che hanno.",
     "skipExistingHint": "Verranno aggiornati solo i ricambi senza prezzo di vendita.",
     "newPartsNote": "Per i nuovi ricambi, {sellPrice} viene compilato con questo ricarico quando inserisci {unitCost}.",
     "settingsNote": "{setting} in {settings} > {workshop} è un'impostazione separata, applicata quando i ricambi vengono aggiunti a un lavoro."
