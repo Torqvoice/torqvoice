@@ -53,6 +53,7 @@
     "search": "Zoek op kenteken, klant, merk of stelling",
     "checkIn": "Banden innemen",
     "empty": "Nog geen bandensets. Neem een set in om te beginnen.",
+    "noMatch": "Geen bandensets gevonden.",
     "unassigned": "Niet toegewezen",
     "reference": "Ref",
     "vehicle": "Voertuig",

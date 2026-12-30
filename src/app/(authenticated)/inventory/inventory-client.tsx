@@ -360,41 +360,44 @@ export function InventoryClient({
     setIsBulkDeleting(false)
   }
 
-  // An empty Low view is ambiguous on its own: it means either "nothing is
-  // running out" (good) or "nothing is being watched" (needs setup). Say which,
-  // and link to the fix. Shared by the card list and the table.
-  const emptyMessage = lowStockOnly ? (
-    hasAnyReorderPoint ? (
-      t('empty.noLowStock')
+  // A search or filter with no hits says so, whatever else is on: with "Low"
+  // on as well, other parts may still be low. An empty Low view is ambiguous
+  // on its own: it means either "nothing is running out" (good) or "nothing is
+  // being watched" (needs setup). Say which, and link to the fix. Shared by the
+  // card list and the table.
+  const emptyMessage =
+    search || category || tag ? (
+      t('empty.noMatch')
+    ) : lowStockOnly ? (
+      hasAnyReorderPoint ? (
+        t('empty.noLowStock')
+      ) : (
+        <div className="space-y-2">
+          <p>{t('empty.noReorderPoints')}</p>
+          <Link
+            href="/settings/alerts"
+            className="inline-flex items-center gap-1 text-primary hover:underline"
+          >
+            {t('empty.configureReorderPoints')}
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
+      )
     ) : (
-      <div className="space-y-2">
-        <p>{t('empty.noReorderPoints')}</p>
-        <Link
-          href="/settings/alerts"
-          className="inline-flex items-center gap-1 text-primary hover:underline"
-        >
-          {t('empty.configureReorderPoints')}
-          <ExternalLink className="h-3 w-3" />
-        </Link>
-      </div>
+      <ListEmpty
+        bare
+        icon={Package}
+        title={t('empty.noParts')}
+        action={
+          canAdd && (
+            <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
+              <Plus className="mr-1 h-4 w-4" />
+              {t('addPart')}
+            </Button>
+          )
+        }
+      />
     )
-  ) : search || category || tag ? (
-    t('empty.noMatch')
-  ) : (
-    <ListEmpty
-      bare
-      icon={Package}
-      title={t('empty.noParts')}
-      action={
-        canAdd && (
-          <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
-            <Plus className="mr-1 h-4 w-4" />
-            {t('addPart')}
-          </Button>
-        )
-      }
-    />
-  )
 
   // The filter is offered once any part has a tag, and kept while one is
   // applied even if no part carries it any more, so it can be cleared.

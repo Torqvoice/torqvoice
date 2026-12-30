@@ -56,6 +56,7 @@ import {
   ClipboardList,
   Columns3,
   Disc3,
+  Eye,
   FileText,
   History,
   Globe,
@@ -262,6 +263,12 @@ export function AppSidebar({
       subject: 'inspections',
       count: counts?.inspections,
       countKey: 'sidebar.badges.inspections',
+    },
+    {
+      titleKey: 'sidebar.observations' as const,
+      url: '/observations',
+      icon: Eye,
+      subject: 'vehicles',
     },
     // Only once the code service is connected: without it the page can only say so.
     ...(faultCodesEnabled

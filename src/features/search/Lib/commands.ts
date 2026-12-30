@@ -5,6 +5,7 @@ import {
   Car,
   ClipboardCheck,
   ClipboardList,
+  Eye,
   ScanLine,
   Columns3,
   Disc3,
@@ -108,6 +109,14 @@ export const PAGE_COMMANDS: PageCommand[] = [
     subject: 'inspections',
     keywords: ['checklists', 'vehicle check', 'health check', 'mot'],
     icon: ClipboardCheck,
+  },
+  {
+    id: 'page:observations',
+    href: '/observations',
+    titleKey: 'observations',
+    subject: 'vehicles',
+    keywords: ['findings', 'defects', 'advisories', 'found on the car'],
+    icon: Eye,
   },
   {
     id: 'page:calendar',

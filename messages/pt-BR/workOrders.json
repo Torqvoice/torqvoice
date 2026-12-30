@@ -7,6 +7,10 @@
     "newWorkOrder": "Nova Ordem de Serviço",
     "selectVehicle": "Selecionar Veículo",
     "empty": "Nenhuma ordem de serviço encontrada.",
+    "emptyUnder": "Nada em \"{tab}\".",
+    "emptySearchUnder": "Nada corresponde à sua busca em \"{tab}\".",
+    "showAll": "Mostrar todas as ordens de serviço",
+    "searchAll": "Buscar em todas as ordens de serviço",
     "statusUpdated": "Status atualizado",
     "statusTabs": {
       "all": "Todas",

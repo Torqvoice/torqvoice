@@ -10,6 +10,7 @@ import {
   CalendarClock,
   Car,
   ClipboardCheck,
+  ClipboardList,
   CornerDownLeft,
   Disc3,
   FileText,
@@ -34,6 +35,8 @@ import {
 import { formatQuantity } from '@/lib/format-quantity'
 import { cn } from '@/lib/utils'
 import { globalSearch, getRecentCustomers } from '@/features/search/Actions/searchActions'
+import { SERVICES_SHOWN } from '@/features/search/Lib/limits'
+import { quoteStatusLabel } from '@/features/quotes/Lib/quoteStatus'
 import { typedVehicleLabel, typedVehicleOf } from '@/features/quotes/Lib/typedVehicle'
 import { formatTypeKey } from '@/features/vehicles/Lib/typeKey'
 import { useTypeKeyEnabled } from '@/components/type-key-context'
@@ -41,6 +44,7 @@ import { openPlateLookup, usePlateLookupAccess } from '@/components/plate-lookup
 import { requestSpotlight } from '@/features/settings/Components/SettingsSpotlight'
 import { CRUMB, useSettingsSearchItems } from '@/features/search/Lib/settingsItems'
 import {
+  canAccessSubject,
   type CommandContext,
   visibleActionCommands,
   visiblePageCommands,
@@ -100,7 +104,9 @@ interface SearchResult {
     invoiceNumber: string | null
     /** The customer's reference / PO; only sent for a workshop that uses the field. */
     customerReference?: string | null
-    vehicle: Vehicle | null
+    /** Set for a counter sale; a vehicle's job is its owner's. */
+    customer?: { name: string } | null
+    vehicle: (Vehicle & { customer?: { name: string } | null }) | null
   }[]
   parts: {
     id: string
@@ -396,6 +402,9 @@ export function SearchCommand({
   const tIntegrations = useTranslations('integrations')
   const tTire = useTranslations('tireHotel')
   const tPlate = useTranslations('vehicles.plateLookup')
+  const tStock = useTranslations('inventory.suggestions')
+  const tQuoteStatus = useTranslations('quotes.statusLabels')
+  const tInspection = useTranslations('inspections.list')
   const tShortcuts = useTranslations('settings.shortcuts')
   const { openHelp: openShortcutsHelp } = useShortcuts()
   const tFault = useTranslations('faultCodes.search')
@@ -1109,6 +1118,7 @@ export function SearchCommand({
               const subtitle = [
                 s.vehicle ? vehicleLine(s.vehicle) : null,
                 s.vehicle?.licensePlate,
+                (s.customer ?? s.vehicle?.customer)?.name,
                 // What a search by PO number matched, said on the row it found.
                 s.customerReference,
               ]
@@ -1126,6 +1136,17 @@ export function SearchCommand({
                 />
               )
             })}
+            {results.services.length >= SERVICES_SHOWN && canAccessSubject(ctx, 'work_orders') && (
+              <Row
+                value="services:all"
+                onSelect={() => {
+                  close()
+                  go(`/work-orders?status=all&search=${encodeURIComponent(query.trim())}`)
+                }}
+                icon={ClipboardList}
+                title={t('seeAllWorkOrders')}
+              />
+            )}
           </CommandGroup>
         )}
         {hasQuery && results.appointments && results.appointments.length > 0 && (
@@ -1169,7 +1190,7 @@ export function SearchCommand({
                   icon={FileText}
                   title={q.title}
                   subtitle={[
-                    q.status,
+                    quoteStatusLabel(q.status, tQuoteStatus),
                     // What a search by vehicle matched, when it is only on the quote.
                     quoteOnly && typedVehicleLabel(quoteOnly),
                     q.customerReference,
@@ -1188,13 +1209,19 @@ export function SearchCommand({
               <Row
                 key={p.id}
                 value={`part:${p.id}`}
-                onSelect={() => pickRecord('/inventory', p.name, p.partNumber ?? undefined)}
+                onSelect={() =>
+                  pickRecord(
+                    `/inventory?search=${encodeURIComponent(p.partNumber || p.name)}`,
+                    p.name,
+                    p.partNumber ?? undefined
+                  )
+                }
                 icon={Package}
                 title={p.name}
                 subtitle={
                   p.trackStock === false
                     ? undefined
-                    : `${formatQuantity(p.quantity, p.unit)} in stock`
+                    : tStock('inStock', { quantity: formatQuantity(p.quantity, p.unit) })
                 }
                 trailing={p.partNumber}
               />
@@ -1268,7 +1295,11 @@ export function SearchCommand({
                 }
                 icon={ClipboardCheck}
                 title={insp.template.name}
-                subtitle={`${vehicleLine(insp.vehicle)} · ${insp.status}`}
+                subtitle={`${vehicleLine(insp.vehicle)} · ${
+                  insp.status === 'in_progress'
+                    ? tInspection('statusInProgress')
+                    : tInspection('statusCompleted')
+                }`}
                 trailing={insp.vehicle.licensePlate}
               />
             ))}

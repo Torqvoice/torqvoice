@@ -3,6 +3,7 @@
 import { assertInvoiceHasRequiredReference } from '@/features/customer-reference/Lib/invoiceGuard.server'
 import { assertRequiredMetersRead } from '@/features/meters/Lib/requiredMeters.server'
 import { db } from '@/lib/db'
+import { customersByPhone, idMatch } from '@/lib/plate-phone-search.server'
 import { withAuth } from '@/lib/with-auth'
 import { getPlatformSmsAllowance, normalizeOrgPhone } from '@/lib/sms'
 import { requireFeature } from '@/lib/features'
@@ -102,6 +103,7 @@ export async function searchSmsRecipients(search?: string, limit = 30) {
                 OR: [
                   { name: { contains: term, mode: 'insensitive' as const } },
                   { phone: { contains: term, mode: 'insensitive' as const } },
+                  ...idMatch((await customersByPhone(organizationId, term)).whole),
                   { company: { contains: term, mode: 'insensitive' as const } },
                 ],
               }
