@@ -4,6 +4,7 @@
   "allCategories": "Tutte le categorie",
   "applyMarkup": "Applica ricarico",
   "addPart": "Aggiungi ricambio",
+  "lowStockFilter": "Scorte basse",
   "table": {
     "partNumber": "N. ricambio",
     "name": "Nome",

@@ -4,6 +4,7 @@
   "allCategories": "Alle Kategorien",
   "applyMarkup": "Aufschlag anwenden",
   "addPart": "Teil hinzufügen",
+  "lowStockFilter": "Geringer Bestand",
   "table": {
     "partNumber": "Teilenr.",
     "name": "Name",

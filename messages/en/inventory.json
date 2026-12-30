@@ -4,6 +4,7 @@
   "allCategories": "All Categories",
   "applyMarkup": "Apply Markup",
   "addPart": "Add Part",
+  "lowStockFilter": "Low stock",
   "table": {
     "partNumber": "Part #",
     "name": "Name",

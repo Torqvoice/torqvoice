@@ -4,6 +4,7 @@
   "allCategories": "Todas as categorias",
   "applyMarkup": "Aplicar margem",
   "addPart": "Adicionar peça",
+  "lowStockFilter": "Stock baixo",
   "table": {
     "partNumber": "Ref. peça",
     "name": "Nome",
