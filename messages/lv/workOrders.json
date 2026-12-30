@@ -7,6 +7,10 @@
     "newWorkOrder": "Jauns darba pasūtījums",
     "selectVehicle": "Izvēlieties transportlīdzekli",
     "empty": "Darba pasūtījumi nav atrasti.",
+    "emptyUnder": "Sadaļā „{tab}“ nekā nav.",
+    "emptySearchUnder": "Sadaļā „{tab}“ nekas neatbilst meklēšanai.",
+    "showAll": "Rādīt visus darba pasūtījumus",
+    "searchAll": "Meklēt visos darba pasūtījumos",
     "statusUpdated": "Statuss atjaunināts",
     "statusTabs": {
       "all": "Visi",

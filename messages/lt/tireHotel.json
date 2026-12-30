@@ -53,6 +53,7 @@
     "search": "Ieškoti pagal numerį, klientą, markę ar lentyną",
     "checkIn": "Priimti padangas",
     "empty": "Padangų komplektų dar nėra. Priimkite komplektą, kad pradėtumėte.",
+    "noMatch": "Atitinkančių padangų komplektų nėra.",
     "unassigned": "Nepriskirta",
     "reference": "Nr.",
     "vehicle": "Transporto priemonė",

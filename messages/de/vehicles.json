@@ -6,6 +6,7 @@
     "addVehicle": "Fahrzeug hinzufügen",
     "importVehicles": "Importieren",
     "emptySearch": "Keine Fahrzeuge entsprechen Ihrer Suche.",
+    "foundInArchived": "Bei den archivierten Fahrzeugen gefunden: {count}",
     "emptyArchived": "Keine archivierten Fahrzeuge.",
     "empty": "Noch keine Fahrzeuge.",
     "table": {

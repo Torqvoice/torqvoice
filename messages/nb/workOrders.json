@@ -7,6 +7,10 @@
     "newWorkOrder": "Ny arbeidsordre",
     "selectVehicle": "Velg kjøretøy",
     "empty": "Ingen arbeidsordrer funnet.",
+    "emptyUnder": "Ingenting under «{tab}».",
+    "emptySearchUnder": "Ingen treff på søket ditt under «{tab}».",
+    "showAll": "Vis alle arbeidsordrer",
+    "searchAll": "Søk i alle arbeidsordrer",
     "statusUpdated": "Status oppdatert",
     "statusTabs": {
       "all": "Alle",

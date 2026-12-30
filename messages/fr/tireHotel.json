@@ -53,6 +53,7 @@
     "search": "Rechercher par plaque, client, marque ou étagère",
     "checkIn": "Réceptionner des pneus",
     "empty": "Aucun jeu de pneus pour l'instant. Réceptionnez un jeu pour commencer.",
+    "noMatch": "Aucun jeu de pneus ne correspond.",
     "unassigned": "Non attribué",
     "reference": "Réf",
     "vehicle": "Véhicule",

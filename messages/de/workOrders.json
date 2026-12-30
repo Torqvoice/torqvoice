@@ -7,6 +7,10 @@
     "newWorkOrder": "Neuer Arbeitsauftrag",
     "selectVehicle": "Fahrzeug auswählen",
     "empty": "Keine Arbeitsaufträge gefunden.",
+    "emptyUnder": "Nichts unter „{tab}“.",
+    "emptySearchUnder": "Unter „{tab}“ passt nichts zu Ihrer Suche.",
+    "showAll": "Alle Arbeitsaufträge anzeigen",
+    "searchAll": "Alle Arbeitsaufträge durchsuchen",
     "statusUpdated": "Status aktualisiert",
     "statusTabs": {
       "all": "Alle",

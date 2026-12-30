@@ -20,7 +20,7 @@
   "empty": {
     "noMatch": "Keine Teile entsprechen Ihrer Suche.",
     "noParts": "Noch keine Teile im Lager.",
-    "noLowStock": "Derzeit liegt nichts unter dem Meldebestand.",
+    "noLowStock": "Kein Teil hat seine Mindestmenge erreicht oder unterschritten.",
     "noReorderPoints": "Es sind keine Meldebestände gesetzt, daher kann kein Teil als knapp gelten.",
     "configureReorderPoints": "Standard-Meldebestand festlegen"
   },
