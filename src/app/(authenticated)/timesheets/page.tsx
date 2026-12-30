@@ -40,17 +40,21 @@ export default async function TimesheetsPage({
   }
 
   const params = await searchParams
-  const initial = await getTimesheet({
-    from: params.from,
-    to: params.to,
-    technicianId: params.tech || null,
-  })
+  const range = { from: params.from, to: params.to }
+  let technicianId = params.tech || null
+  let initial = await getTimesheet({ ...range, technicianId })
+  // Somebody who has left is not among the choices, so the sheet is everybody's.
+  if (technicianId && !initial.data?.technicians.some((tech) => tech.id === technicianId)) {
+    technicianId = null
+    initial = await getTimesheet(range)
+  }
 
   return (
     <>
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <TimesheetsClient
+          initialTechnicianId={technicianId}
           initial={initial.success && initial.data ? initial.data : null}
           initialError={initial.success ? null : (initial.error ?? null)}
         />
