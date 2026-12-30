@@ -1340,7 +1340,7 @@
     "saveWorkshop": "Zapisz ustawienia warsztatu",
     "saved": "Ustawienia warsztatu zapisane",
     "assignDialogTitle": "Przypisać do istniejących zleceń?",
-    "assignDialogDescription": "Czy chcesz przypisać {name} do wszystkich zleceń, które nie mają przypisanego technika?",
+    "assignDialogDescription": "Przypisać {name} do {count, plural, one {# otwartego zlecenia} few {# otwartych zleceń} many {# otwartych zleceń} other {# otwartego zlecenia}} bez technika? Zakończone zlecenia się nie zmienią.",
     "assignDialogConfirm": "Tak, przypisz",
     "assignDialogSkip": "Nie, pomiń",
     "assignedUnassigned": "{count, plural, =0 {Nie znaleziono nieprzypisanych zleceń} one {Przypisano 1 zlecenie} other {Przypisano # zleceń}}",

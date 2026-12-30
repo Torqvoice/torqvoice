@@ -1340,7 +1340,7 @@
     "saveWorkshop": "Enregistrer les paramètres de l'atelier",
     "saved": "Paramètres de l'atelier enregistrés",
     "assignDialogTitle": "Assigner aux ordres de travail existants ?",
-    "assignDialogDescription": "Voulez-vous assigner {name} à tous les ordres de travail qui n'ont pas de technicien ?",
+    "assignDialogDescription": "Assigner {name} {count, plural, one {au seul ordre de travail ouvert} other {aux # ordres de travail ouverts}} sans technicien ? Les ordres de travail terminés ne changent pas.",
     "assignDialogConfirm": "Oui, assigner",
     "assignDialogSkip": "Non, ignorer",
     "assignedUnassigned": "{count, plural, =0 {Aucun ordre non assigné trouvé} one {1 ordre assigné} other {# ordres assignés}}",
