@@ -101,7 +101,9 @@ export function ConcernsSection({
       {rows.map((concern, index) => {
         const answered = concern.id ? (answeredCounts[concern.id] ?? 0) : 0
         return (
-          <div key={concern.id ?? `new-${index}`} className="flex items-start gap-2">
+          // By place in the list: the id a save gives a new concern must not
+          // replace the box somebody is typing in.
+          <div key={index} className="flex items-start gap-2">
             <div className="min-w-0 flex-1 space-y-1">
               {/* A textarea that grows: what a customer says is often a sentence
                   or two, and a one-line input showed the first half of it. */}
