@@ -82,6 +82,12 @@ export type Node =
       id?: string
       text: string
       style?: TextStyle
+      /**
+       * Set when a word is wider than the box the text prints in, which is a
+       * long email address more often than not: the room there is, in points.
+       * The word then wraps inside itself instead of running out of the box.
+       */
+      breakWordsAt?: number
       anchor?: Anchor
     }
   /** A fragment from the rich-text editor: notes are written in it. */

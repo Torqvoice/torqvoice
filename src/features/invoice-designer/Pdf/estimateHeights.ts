@@ -59,7 +59,7 @@ export function nodeHeight(node: Node, width: number, inherited: Inherited): num
     case 'text': {
       if (!node.text) return 0
       const style = merge(inherited, node.style)
-      return textHeight(node.text, width, style, inherited.fontSize)
+      return textHeight(node.text, width, style, inherited.fontSize, !!node.breakWordsAt)
     }
 
     case 'richtext': {

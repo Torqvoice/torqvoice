@@ -398,7 +398,9 @@ export function panel(
   data: DocumentData,
   fields: string[],
   /** Inks set by the block itself: the Vehicle block over a faded photo. */
-  inks?: { muted?: string; label?: string }
+  inks?: { muted?: string; label?: string },
+  /** The width the block prints at, so a word too long for it can wrap. */
+  width?: number
 ): Node | null {
   const look = { ...lookOf(section, theme), ...inks }
   const size = look.fontSize ?? theme.fontSize
@@ -421,6 +423,13 @@ export function panel(
   // The vehicle's lines across one row, the way a strip under the addresses
   // names the car, its plate and its VIN at a glance.
   const oneLine = section.id === 'vehicle' && section.variant === ONE_LINE_VARIANT
+
+  const room = width === undefined ? Infinity : width - 2 * (look.padding ?? 10)
+  const breakWordsAt = (text: string, style: TextStyle) => {
+    const printed = { ...style, fontFamily: style.fontFamily ?? theme.fontFamily }
+    const tooWide = text.split(/\s+/).some((word) => widthOf(word, printed, size) > room)
+    return tooWide ? { breakWordsAt: room } : {}
+  }
 
   return {
     kind: 'stack',
@@ -476,16 +485,18 @@ export function panel(
             const lead =
               explicitBold(section, line.id) ??
               (autoEmphasis(section) && i === 0 && !isCustomFieldId(line.id))
+            const style: TextStyle = {
+              color: lead ? look.text : look.muted,
+              bold: lead,
+              fontSize: lead ? size : scale(size, 0.92),
+              fontFamily: look.fontFamily,
+            }
             return {
               kind: 'text',
               id: `${section.id}.${line.id}`,
               text: line.value,
-              style: {
-                color: lead ? look.text : look.muted,
-                bold: lead,
-                fontSize: lead ? size : scale(size, 0.92),
-                fontFamily: look.fontFamily,
-              },
+              style,
+              ...breakWordsAt(line.value, style),
             }
           })),
     ],
@@ -2549,7 +2560,7 @@ function blockFor(
     case 'customer':
     case 'service':
     case 'general':
-      return panel(section, theme, data, sectionFields(section, documentType))
+      return panel(section, theme, data, sectionFields(section, documentType), undefined, width)
     case 'document_title':
       return documentTitle(section, theme, data, width)
     case 'items_table':
@@ -2578,7 +2589,7 @@ function blockFor(
       return footer(section, theme, data)
     // The work order's own sections.
     case 'job_details':
-      return panel(section, theme, data, sectionFields(section))
+      return panel(section, theme, data, sectionFields(section), undefined, width)
     case 'job_qr':
       return jobQrBlock(section, theme, data)
     case 'concerns':

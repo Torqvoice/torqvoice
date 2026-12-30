@@ -182,6 +182,16 @@ export function RenderNodePdf({ node, base }: { node: Node; base: TextStyle }): 
 
     case 'text':
       if (!node.text) return null
+      if (node.breakWordsAt) {
+        const room = node.breakWordsAt
+        return (
+          <BreakableText
+            text={node.text}
+            style={textStylePdf(node.style, base)}
+            isLong={(word) => widthOf(word, { ...base, ...node.style }, base.fontSize ?? 9) > room}
+          />
+        )
+      }
       return <Text style={textStylePdf(node.style, base)}>{node.text}</Text>
 
     case 'richtext':

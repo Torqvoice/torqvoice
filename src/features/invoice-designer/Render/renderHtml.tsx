@@ -178,7 +178,13 @@ function NodeBody({ node }: { node: Node }): ReactNode {
 
     case 'text':
       return (
-        <div {...id} style={textCss(node.style)}>
+        <div
+          {...id}
+          style={{
+            ...textCss(node.style),
+            ...(node.breakWordsAt ? { overflowWrap: 'anywhere' as const } : {}),
+          }}
+        >
           {node.text}
         </div>
       )
