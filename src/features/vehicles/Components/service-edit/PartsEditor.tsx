@@ -563,7 +563,7 @@ export function PartsEditor({
               ? t('applyMarkupMatrix')
               : t('applyMarkup', { percent: defaultMarkupPercent })
           }
-          tooltip={
+          title={
             usesMatrix
               ? t('applyMarkupMatrixHint')
               : t('applyMarkupHint', { percent: defaultMarkupPercent })
