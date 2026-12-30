@@ -766,7 +766,10 @@ export function InspectionPageClient({
             </section>
           )}
 
+          {/* Drawn afresh when it is completed or reopened, so what could no
+              longer be saved is not left standing as if it had been. */}
           <InspectionCertificateCard
+            key={inspection.status}
             inspection={inspection}
             technicians={technicians}
             workshopAddress={workshopAddress}
