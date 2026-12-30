@@ -144,6 +144,28 @@ function resolveLayout(input: InvoicePrintInput): InvoiceLayoutConfig {
   return withUnassignedCustomFields({ ...layout, sections }, input.data.customFields)
 }
 
+/** The day the invoice is due, worded as the sheet prints it. Null when it has no due day. */
+export function printedDueDate({
+  data,
+  invoiceSettings,
+  locale,
+}: Pick<InvoicePrintInput, 'data' | 'invoiceSettings' | 'locale'>): string | null {
+  const dueDays = invoiceSettings?.dueDays || 0
+  const invoiced = data.invoiceDate ?? data.startDateTime ?? data.serviceDate
+  const due = data.invoiceDueDate
+    ? new Date(data.invoiceDueDate)
+    : dueDays > 0
+      ? new Date(new Date(invoiced).getTime() + dueDays * 86400000)
+      : null
+  if (!due) return null
+  return formatDateForPdf(
+    due,
+    invoiceSettings?.dateFormat || DEFAULT_DATE_FORMAT,
+    invoiceSettings?.timezone || undefined,
+    locale
+  )
+}
+
 /**
  * What an invoice says, worded and formatted for a layout to place. Apart
  * from the look: the template is never asked, so the designer draws the same
@@ -203,14 +225,7 @@ export function invoiceDocumentData(
   const tz = invoiceSettings?.timezone || undefined
   const effectiveInvoiceDate = data.invoiceDate ?? data.startDateTime ?? data.serviceDate
   const serviceDate = formatDateForPdf(effectiveInvoiceDate, df, tz, input.locale)
-  const dueDateRaw = data.invoiceDueDate
-    ? new Date(data.invoiceDueDate)
-    : (invoiceSettings?.dueDays || 0) > 0
-      ? new Date(
-          new Date(effectiveInvoiceDate).getTime() + (invoiceSettings?.dueDays || 0) * 86400000
-        )
-      : null
-  const dueDate = dueDateRaw ? formatDateForPdf(dueDateRaw, df, tz, input.locale) : null
+  const dueDate = printedDueDate(input)
 
   const balanceDue = balanceAfterPayments(displayTotal, paymentSummary?.totalPaid ?? 0)
   const isPaidInFull = paymentSummary ? balanceDue <= 0 : false
