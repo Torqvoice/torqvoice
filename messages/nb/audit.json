@@ -316,6 +316,8 @@
     "service_delete": "Slettet jobb {ref}",
     "service_status": "Endret jobbstatus til {status, select, pending {venter} scheduled {planlagt} in_progress {under arbeid} waiting_parts {venter på deler} ready {klar} completed {fullført} cancelled {avbrutt} other {{status}}}",
     "service_update": "Oppdaterte jobb {ref}",
+    "service_markPaid": "Merket jobb {ref} som betalt",
+    "service_markUnpaid": "Merket jobb {ref} som ubetalt",
     "settings_applyTaxRate": "La {rate} % mva på {records, plural, one {# jobb} other {# jobber}} og {quotes, plural, one {# tilbud} other {# tilbud}}",
     "settings_convertToExclusive": "Gjorde om {records, plural, one {# jobb} other {# jobber}} og {quotes, plural, one {# tilbud} other {# tilbud}} til priser uten mva",
     "settings_convertToInclusive": "Gjorde om {records, plural, one {# jobb} other {# jobber}} og {quotes, plural, one {# tilbud} other {# tilbud}} til priser med mva",

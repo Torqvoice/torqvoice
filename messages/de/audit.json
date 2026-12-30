@@ -316,6 +316,8 @@
     "service_delete": "Auftrag {ref} gelöscht",
     "service_status": "Auftragsstatus geändert auf {status, select, pending {offen} scheduled {geplant} in_progress {in Arbeit} waiting_parts {wartet auf Teile} ready {fertig} completed {abgeschlossen} cancelled {storniert} other {{status}}}",
     "service_update": "Auftrag {ref} aktualisiert",
+    "service_markPaid": "Auftrag {ref} als bezahlt markiert",
+    "service_markUnpaid": "Auftrag {ref} als unbezahlt markiert",
     "settings_applyTaxRate": "{rate} % Steuer auf {records, plural, one {# Auftrag} other {# Aufträge}} und {quotes, plural, one {# Angebot} other {# Angebote}} angewendet",
     "settings_convertToExclusive": "{records, plural, one {# Auftrag} other {# Aufträge}} und {quotes, plural, one {# Angebot} other {# Angebote}} auf Nettopreise umgestellt",
     "settings_convertToInclusive": "{records, plural, one {# Auftrag} other {# Aufträge}} und {quotes, plural, one {# Angebot} other {# Angebote}} auf Bruttopreise umgestellt",

@@ -316,6 +316,8 @@
     "service_delete": "Изтрит сервизен запис {ref}",
     "service_status": "Променен статус на сервизния запис на {status, select, pending {изчакващ} scheduled {планиран} in_progress {в процес} waiting_parts {изчакване на резервни части} ready {готов} completed {завършен} cancelled {отменен} other {{status}}}",
     "service_update": "Обновен сервизен запис {ref}",
+    "service_markPaid": "Сервизен запис {ref} е маркиран като платен",
+    "service_markUnpaid": "Сервизен запис {ref} е маркиран като неплатен",
     "settings_applyTaxRate": "Приложен данък {rate}% към {records, plural, one {# сервизен запис} other {# сервизни записа}} и {quotes, plural, one {# оферта} other {# оферти}}",
     "settings_convertToExclusive": "Преобразувани {records, plural, one {# сервизен запис} other {# сервизни записа}} и {quotes, plural, one {# оферта} other {# оферти}} към цени без включен данък",
     "settings_convertToInclusive": "Преобразувани {records, plural, one {# сервизен запис} other {# сервизни записа}} и {quotes, plural, one {# оферта} other {# оферти}} към цени с включен данък",

@@ -316,6 +316,8 @@
     "service_delete": "Deleted service record {ref}",
     "service_status": "Changed service record status to {status, select, pending {pending} scheduled {scheduled} in_progress {in progress} waiting_parts {waiting for parts} ready {ready} completed {completed} cancelled {cancelled} other {{status}}}",
     "service_update": "Updated service record {ref}",
+    "service_markPaid": "Marked service {ref} as paid",
+    "service_markUnpaid": "Marked service {ref} as unpaid",
     "settings_applyTaxRate": "Applied {rate}% tax to {records, plural, one {# service record} other {# service records}} and {quotes, plural, one {# quote} other {# quotes}}",
     "settings_convertToExclusive": "Converted {records, plural, one {# service record} other {# service records}} and {quotes, plural, one {# quote} other {# quotes}} to tax-exclusive prices",
     "settings_convertToInclusive": "Converted {records, plural, one {# service record} other {# service records}} and {quotes, plural, one {# quote} other {# quotes}} to tax-inclusive prices",

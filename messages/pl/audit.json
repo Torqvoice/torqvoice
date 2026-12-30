@@ -316,6 +316,8 @@
     "service_delete": "Usunięto zlecenie {ref}",
     "service_status": "Zmieniono status zlecenia na {status, select, pending {oczekujące} scheduled {zaplanowane} in_progress {w realizacji} waiting_parts {czeka na części} ready {gotowe} completed {zakończone} cancelled {anulowane} other {{status}}}",
     "service_update": "Zaktualizowano zlecenie {ref}",
+    "service_markPaid": "Oznaczono zlecenie {ref} jako opłacone",
+    "service_markUnpaid": "Oznaczono zlecenie {ref} jako nieopłacone",
     "settings_applyTaxRate": "Zastosowano {rate}% podatku do {records, plural, one {# zlecenia} few {# zleceń} many {# zleceń} other {# zlecenia}} i {quotes, plural, one {# wyceny} few {# wycen} many {# wycen} other {# wyceny}}",
     "settings_convertToExclusive": "Przeliczono {records, plural, one {# zlecenie} few {# zlecenia} many {# zleceń} other {# zlecenia}} i {quotes, plural, one {# wycenę} few {# wyceny} many {# wycen} other {# wyceny}} na ceny netto",
     "settings_convertToInclusive": "Przeliczono {records, plural, one {# zlecenie} few {# zlecenia} many {# zleceń} other {# zlecenia}} i {quotes, plural, one {# wycenę} few {# wyceny} many {# wycen} other {# wyceny}} na ceny brutto",

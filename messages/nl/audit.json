@@ -316,6 +316,8 @@
     "service_delete": "Opdracht {ref} verwijderd",
     "service_status": "Opdrachtstatus gewijzigd naar {status, select, pending {open} scheduled {ingepland} in_progress {in behandeling} waiting_parts {wacht op onderdelen} ready {klaar} completed {afgerond} cancelled {geannuleerd} other {{status}}}",
     "service_update": "Opdracht {ref} bijgewerkt",
+    "service_markPaid": "Opdracht {ref} gemarkeerd als betaald",
+    "service_markUnpaid": "Opdracht {ref} gemarkeerd als onbetaald",
     "settings_applyTaxRate": "{rate}% btw toegepast op {records, plural, one {# opdracht} other {# opdrachten}} en {quotes, plural, one {# offerte} other {# offertes}}",
     "settings_convertToExclusive": "{records, plural, one {# opdracht} other {# opdrachten}} en {quotes, plural, one {# offerte} other {# offertes}} omgezet naar prijzen exclusief btw",
     "settings_convertToInclusive": "{records, plural, one {# opdracht} other {# opdrachten}} en {quotes, plural, one {# offerte} other {# offertes}} omgezet naar prijzen inclusief btw",

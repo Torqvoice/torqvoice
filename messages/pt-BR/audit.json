@@ -316,6 +316,8 @@
     "service_delete": "Serviço {ref} excluído",
     "service_status": "Status do serviço alterado para {status, select, pending {pendente} scheduled {agendado} in_progress {em andamento} waiting_parts {aguardando peças} ready {pronto} completed {concluído} cancelled {cancelado} other {{status}}}",
     "service_update": "Serviço {ref} atualizado",
+    "service_markPaid": "Serviço {ref} marcado como pago",
+    "service_markUnpaid": "Serviço {ref} marcado como não pago",
     "settings_applyTaxRate": "Imposto de {rate}% aplicado a {records, plural, one {# serviço} other {# serviços}} e {quotes, plural, one {# orçamento} other {# orçamentos}}",
     "settings_convertToExclusive": "{records, plural, one {# serviço convertido} other {# serviços convertidos}} e {quotes, plural, one {# orçamento convertido} other {# orçamentos convertidos}} para preços sem imposto",
     "settings_convertToInclusive": "{records, plural, one {# serviço convertido} other {# serviços convertidos}} e {quotes, plural, one {# orçamento convertido} other {# orçamentos convertidos}} para preços com imposto",

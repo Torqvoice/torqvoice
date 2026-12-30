@@ -316,6 +316,8 @@
     "service_delete": "{ref} iş kaydı silindi",
     "service_status": "İş kaydının durumu {status, select, pending {beklemede} scheduled {planlandı} in_progress {devam ediyor} waiting_parts {parça bekliyor} ready {hazır} completed {tamamlandı} cancelled {iptal edildi} other {{status}}} olarak değiştirildi",
     "service_update": "{ref} iş kaydı güncellendi",
+    "service_markPaid": "{ref} iş kaydı ödendi olarak işaretlendi",
+    "service_markUnpaid": "{ref} iş kaydı ödenmedi olarak işaretlendi",
     "settings_applyTaxRate": "{records, plural, one {# iş kaydına} other {# iş kaydına}} ve {quotes, plural, one {# teklife} other {# teklife}} %{rate} vergi uygulandı",
     "settings_convertToExclusive": "{records, plural, one {# iş kaydı} other {# iş kaydı}} ve {quotes, plural, one {# teklif} other {# teklif}} vergi hariç fiyatlara dönüştürüldü",
     "settings_convertToInclusive": "{records, plural, one {# iş kaydı} other {# iş kaydı}} ve {quotes, plural, one {# teklif} other {# teklif}} vergi dahil fiyatlara dönüştürüldü",

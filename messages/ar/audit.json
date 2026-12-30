@@ -316,6 +316,8 @@
     "service_delete": "تم حذف سجل الخدمة {ref}",
     "service_status": "تم تغيير حالة سجل الخدمة إلى {status, select, pending {قيد الانتظار} scheduled {مجدول} in_progress {قيد التنفيذ} waiting_parts {بانتظار قطع الغيار} ready {جاهز} completed {مكتمل} cancelled {ملغى} other {{status}}}",
     "service_update": "تم تحديث سجل الخدمة {ref}",
+    "service_markPaid": "تم وضع علامة مدفوعة على الخدمة {ref}",
+    "service_markUnpaid": "تم وضع علامة غير مدفوعة على الخدمة {ref}",
     "settings_applyTaxRate": "تم تطبيق ضريبة بنسبة {rate}% على {records, plural, one {# سجل خدمة} other {# سجلات خدمة}} و{quotes, plural, one {# عرض سعر} other {# عروض أسعار}}",
     "settings_convertToExclusive": "تم تحويل {records, plural, one {# سجل خدمة} other {# سجلات خدمة}} و{quotes, plural, one {# عرض سعر} other {# عروض أسعار}} إلى أسعار غير شاملة للضريبة",
     "settings_convertToInclusive": "تم تحويل {records, plural, one {# سجل خدمة} other {# سجلات خدمة}} و{quotes, plural, one {# عرض سعر} other {# عروض أسعار}} إلى أسعار شاملة للضريبة",
