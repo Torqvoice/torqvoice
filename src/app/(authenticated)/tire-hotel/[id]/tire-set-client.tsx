@@ -298,7 +298,7 @@ export function TireSetClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-wrap gap-2 *:h-9 *:flex-auto sm:w-auto sm:*:flex-none">
           {/* Nothing to stick a label on once the set is in a skip. */}
           {!isDisposed && (
             <Button variant="outline" size="sm" onClick={() => setShowLabels(true)}>
@@ -353,7 +353,7 @@ export function TireSetClient({
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {/* Prep work leads: the tire department opens this page to find out
               what is left to do, and everything else is reference. */}
@@ -673,7 +673,7 @@ function MeasurementHistory({
                 <span className="text-xs text-muted-foreground">{rows[0].measuredBy.name}</span>
               )}
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 xl:grid-cols-2">
               {rows.map((m) => {
                 const pressure = formatPressure(m.pressureBar)
                 const worn = round.worn[m.position]

@@ -147,7 +147,9 @@ export function MessageCustomerDialog({
             <DialogDescription>
               {context?.customer
                 ? t('messaging.description', { name: context.customer.name })
-                : t('messaging.noCustomer')}
+                : loading
+                  ? t('job.loadingSet')
+                  : t('messaging.noCustomer')}
             </DialogDescription>
           </DialogHeader>
 

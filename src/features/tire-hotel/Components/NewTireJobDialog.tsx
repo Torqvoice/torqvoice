@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -314,11 +315,11 @@ export function NewTireJobDialog({
         </DialogHeader>
 
         {loading ? (
-          <div className="flex items-center justify-center py-10">
+          <DialogBody className="flex items-center justify-center py-10">
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-          </div>
+          </DialogBody>
         ) : (
-          <div className="grid min-w-0 gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
+          <DialogBody className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
             {/* Everything that goes on the bill, in one list. */}
             <div className="min-w-0 space-y-3">
               <div className="min-w-0 space-y-1.5">
@@ -466,7 +467,7 @@ export function NewTireJobDialog({
                       onChange={(e) => setPrice(e.target.value)}
                       className="h-8 w-24 text-sm tabular-nums"
                     />
-                    <span className="min-w-0 flex-1 truncate text-right text-sm font-medium tabular-nums">
+                    <span className="ml-auto shrink-0 text-right text-sm font-medium tabular-nums">
                       {formatCurrency(total, currencyCode)}
                     </span>
                   </div>
@@ -636,7 +637,7 @@ export function NewTireJobDialog({
                 </span>
               </div>
             </div>
-          </div>
+          </DialogBody>
         )}
 
         <DialogFooter>
@@ -694,9 +695,7 @@ function TargetOption({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{title}</span>
-        {subtitle && (
-          <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
-        )}
+        {subtitle && <span className="line-clamp-2 text-xs text-muted-foreground">{subtitle}</span>}
       </span>
       {trailing}
       {selected && <Check className="h-4 w-4 shrink-0 text-primary" />}
