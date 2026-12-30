@@ -443,7 +443,10 @@ export function invoiceDocumentData(
     })
     for (const payment of paymentSummary.payments) {
       const refund = isRefund(payment.amount)
-      const when = `${payment.date} (${methodName(payment.method)})`
+      const date = payment.paidAt
+        ? formatDateForPdf(payment.paidAt, df, tz, input.locale)
+        : payment.date
+      const when = `${date} (${methodName(payment.method)})`
       totals.push({
         label: refund ? `${L('refund', 'Refund')} ${when}` : when,
         value: money(payment.amount),
