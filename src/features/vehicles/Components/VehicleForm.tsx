@@ -217,8 +217,12 @@ export function VehicleForm({
     (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
     null
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(initialCustomer)
-  const [fuelType, setFuelType] = useState(vehicle?.fuelType ?? 'gasoline')
-  const defaultTransmission = vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic')
+  // Neither is guessed for a car: a gasoline automatic nobody chose was saved
+  // on every diesel whose fuel was overlooked, and on any vehicle without one
+  // the next time something else about it was changed.
+  const defaultFuelType = vehicle?.fuelType ?? ''
+  const defaultTransmission = vehicle?.transmission ?? (isMarine && !vehicle ? 'outboard' : '')
+  const [fuelType, setFuelType] = useState(defaultFuelType)
   const [transmission, setTransmission] = useState(defaultTransmission)
   /** What the registry said about the plate, kept under the field until the dialog closes. */
   const [lookupNote, setLookupNote] = useState<VehicleLookup | null>(null)
@@ -350,8 +354,8 @@ export function VehicleForm({
     setPreview(vehicle?.imageUrl ?? null)
     setImageFile(null)
     resetDrafts()
-    setFuelType(vehicle?.fuelType ?? 'gasoline')
-    setTransmission(vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic'))
+    setFuelType(defaultFuelType)
+    setTransmission(defaultTransmission)
     setLookupNote(null)
     setScannedOwner(null)
     setOwnerMatches([])
@@ -452,9 +456,8 @@ export function VehicleForm({
     setIfEmpty('tsn', data.tsn)
     readDrafts()
 
-    // A select has no empty state, so only fill it while it still holds the
-    // value the form opened with.
-    if (data.fuelType && fuelType === (vehicle?.fuelType ?? 'gasoline')) {
+    // Only while it still holds the value the form opened with.
+    if (data.fuelType && fuelType === defaultFuelType) {
       setFuelType(data.fuelType)
     }
 
@@ -600,7 +603,7 @@ export function VehicleForm({
       // Closed without saving: opened again, it shows what is saved, not
       // what was picked last time.
       resetDrafts()
-      setFuelType(vehicle?.fuelType ?? 'gasoline')
+      setFuelType(defaultFuelType)
       setTransmission(defaultTransmission)
       setLookupNote(null)
       setImageFile(null)
@@ -1818,7 +1821,9 @@ function Segmented({
   const groupRef = useRef<HTMLDivElement>(null)
   const move = (step: number) => {
     const at = options.findIndex((o) => o.value === value)
-    const next = options[(at + step + options.length) % options.length]
+    // With nothing chosen yet, back goes to the last one and on to the first.
+    const from = at < 0 && step < 0 ? 0 : at
+    const next = options[(from + step + options.length) % options.length]
     onChange(next.value)
     // Focus follows the choice, so the next arrow press moves on from it.
     requestAnimationFrame(() =>
