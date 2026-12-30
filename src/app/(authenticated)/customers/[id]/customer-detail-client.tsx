@@ -15,6 +15,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { StatusBadge } from '@/components/status-badge'
+import { CopyValue } from '@/components/copy-value'
 import type { StatusKind } from '@/lib/status-colors'
 import { effectiveInvoiceDate } from '@/lib/invoice-utils'
 import { Button } from '@/components/ui/button'
@@ -237,6 +238,7 @@ export function CustomerDetailClient({
   const format = useFormatter()
   const tVehicles = useTranslations('vehicles.list')
   const tForm = useTranslations('customers.form')
+  const tCommon = useTranslations('common')
   const referenceEnabled = useCustomerReferenceEnabled()
   const serviceLabel = useServiceLabels()
   const tQuoteStatus = useTranslations('quotes.statusLabels')
@@ -417,30 +419,36 @@ export function CustomerDetailClient({
                   </div>
                 )}
                 {customer.email && (
-                  <button
-                    type="button"
-                    className="flex min-w-0 max-w-full items-center gap-1.5 text-left text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    onClick={() => {
-                      navigator.clipboard.writeText(customer.email!)
-                      toast.success(t('emailCopied'))
-                    }}
-                  >
+                  <div className="flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
                     <Mail className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{customer.email}</span>
-                  </button>
+                    <a
+                      href={`mailto:${customer.email}`}
+                      className="min-w-0 [overflow-wrap:anywhere] hover:text-foreground hover:underline"
+                    >
+                      {customer.email}
+                    </a>
+                    <CopyValue
+                      value={customer.email}
+                      label={tCommon('form.email')}
+                      className="-my-1"
+                    />
+                  </div>
                 )}
                 {customer.phone && (
-                  <button
-                    type="button"
-                    className="flex min-w-0 max-w-full items-center gap-1.5 text-left text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    onClick={() => {
-                      navigator.clipboard.writeText(customer.phone!)
-                      toast.success(t('phoneCopied'))
-                    }}
-                  >
+                  <div className="flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
                     <Phone className="h-3.5 w-3.5 shrink-0" />
-                    <span>{customer.phone}</span>
-                  </button>
+                    <a
+                      href={`tel:${customer.phone}`}
+                      className="min-w-0 [overflow-wrap:anywhere] hover:text-foreground hover:underline"
+                    >
+                      {customer.phone}
+                    </a>
+                    <CopyValue
+                      value={customer.phone}
+                      label={tCommon('form.phone')}
+                      className="-my-1"
+                    />
+                  </div>
                 )}
                 {customer.address && (
                   <div className="flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground">
