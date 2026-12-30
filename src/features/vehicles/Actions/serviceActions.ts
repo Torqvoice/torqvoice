@@ -38,6 +38,7 @@ import {
   CancelledInvoiceError,
   issuedInvoiceDeleteRefusal,
 } from '@/features/invoices/Lib/cancelInvoice'
+import { auditDetails } from '@/lib/audit'
 import { withAuth } from '@/lib/with-auth'
 import { parseSentFields, sentId } from '@/lib/parse-sent-fields'
 import { createServiceSchema, updateServiceSchema } from '../Schema/serviceSchema'
@@ -978,12 +979,28 @@ export async function toggleManuallyPaid(recordId: string) {
       } else {
         revalidatePath(`/sales/${recordId}`)
       }
-      return { success: true, manuallyPaid: !record.manuallyPaid }
+      return {
+        success: true,
+        manuallyPaid: !record.manuallyPaid,
+        jobRef: record.invoiceNumber || record.title || recordId,
+      }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
       ],
+      // The bookkeeping connectors listen for this event too. Issuing an
+      // invoice announces it on its own, but one already sent is not issued
+      // again when it is marked as paid, and stayed unpaid in the books.
+      audit: ({ result }) => ({
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: recordId,
+        details: auditDetails(result.manuallyPaid ? 'service_markPaid' : 'service_markUnpaid', {
+          ref: result.jobRef,
+        }),
+        metadata: { serviceRecordId: recordId, manuallyPaid: result.manuallyPaid },
+      }),
     }
   )
 }
@@ -1037,7 +1054,7 @@ export async function deleteServiceRecord(recordId: string) {
       revalidatePath('/services')
       // Deleting the record restocked its linked parts.
       await onInventoryChanged(organizationId)
-      return { recordId }
+      return { recordId, ref: record.invoiceNumber || record.title }
     },
     {
       requiredPermissions: [
@@ -1047,7 +1064,7 @@ export async function deleteServiceRecord(recordId: string) {
         action: 'service.delete',
         entity: 'ServiceRecord',
         entityId: result.recordId,
-        details: { key: 'service_delete', params: { ref: result.recordId } },
+        details: { key: 'service_delete', params: { ref: result.ref } },
         metadata: { serviceRecordId: result.recordId },
       }),
     }

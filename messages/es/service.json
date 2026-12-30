@@ -419,6 +419,7 @@
     "deleted": "Pago eliminado",
     "failedRecord": "Error al registrar pago",
     "failedStatus": "Error al actualizar estado del pago",
+    "unsaved": "La orden de trabajo tiene cambios que no se pudieron guardar. Guárdala primero y luego inténtalo de nuevo.",
     "failedDelete": "Error al eliminar pago",
     "deleteTitle": "Eliminar Pago",
     "deleteDescription": "Esto eliminará este registro de pago.",

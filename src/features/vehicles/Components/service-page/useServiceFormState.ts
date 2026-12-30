@@ -695,6 +695,11 @@ export function useServiceFormState({
       : { parts: taxableParts, labor: taxableLabor, subtotal: taxableSubtotal, taxableAmount }
 
   const [localManuallyPaid, setLocalManuallyPaid] = useState(record.manuallyPaid)
+  // Marked at another desk while this page was open: without following it, the
+  // page went on saying the invoice was unpaid, with the whole amount due.
+  useEffect(() => {
+    setLocalManuallyPaid(record.manuallyPaid)
+  }, [record.manuallyPaid])
   const displayTotal = totalAmount > 0 ? totalAmount : record.cost
   const paidFromPayments = roundMoney(record.payments?.reduce((sum, p) => sum + p.amount, 0) || 0)
   const totalPaid = localManuallyPaid ? displayTotal : paidFromPayments

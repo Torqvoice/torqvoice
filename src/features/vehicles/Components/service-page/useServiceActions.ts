@@ -16,7 +16,7 @@ import { acceptLessPayment } from '@/features/payments/Actions/acceptLessPayment
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
-import { formatCurrency } from '@/lib/format'
+import { useFormatCurrency } from '@/components/currency-settings-context'
 import { findServiceFormProblem } from '@/features/vehicles/Lib/validateServiceForm'
 import { LINE_TOTAL_MAX, QUANTITY_MAX, READING_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
 import { useServiceType } from '@/components/service-type-context'
@@ -50,6 +50,7 @@ export function useServiceActions({
   const tv = useTranslations('vehicles.form')
   const readingKind = useServiceType() === 'marine' ? 'hours' : 'distance'
   const { number: formatNumber } = useFormatter()
+  const formatCurrency = useFormatCurrency()
   const fieldErrorText = useFieldErrorText()
 
   /**
@@ -542,18 +543,37 @@ export function useServiceActions({
     return false
   }
 
+  /**
+   * Marks the invoice paid by hand, or takes the mark off. Unsaved edits go
+   * first: a paid invoice can be locked, and a line typed in the last few
+   * seconds could no longer be saved.
+   */
   const handleTogglePaid = async () => {
+    // What the customer still owed, read before the mark makes it nothing.
+    const owed = formState.balanceDue
     setPaymentLoading(true)
-    const result = await toggleManuallyPaid(record.id).catch(() => null)
-    setPaymentLoading(false)
+    let result: Awaited<ReturnType<typeof toggleManuallyPaid>> | null = null
+    try {
+      if (formState.isDirty()) await formState.saveNow()
+      if (formState.isDirty()) {
+        modal.open('error', tc('errors.error'), t('payments.unsaved'))
+        return
+      }
+      result = await toggleManuallyPaid(record.id)
+    } catch {
+      result = null
+    } finally {
+      setPaymentLoading(false)
+    }
     if (result?.success) {
       formState.setLocalManuallyPaid(!!result.data?.manuallyPaid)
       toast.success(
         result.data?.manuallyPaid ? t('payments.markedPaid') : t('payments.markedUnpaid')
       )
       router.refresh()
-      if (result.data?.manuallyPaid && (record.customer ?? record.vehicle?.customer)) {
-        await buildPaymentNotifyMessage('')
+      // Nothing left to pay means their payments were already thanked for.
+      if (result.data?.manuallyPaid && owed > 0 && (record.customer ?? record.vehicle?.customer)) {
+        await buildPaymentNotifyMessage(formatCurrency(owed, currencyCode))
       }
     } else {
       modal.open('error', tc('errors.error'), result?.error || t('payments.failedStatus'))
