@@ -214,9 +214,9 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
       [SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED]: enabled ? 'true' : 'false',
       [SETTING_KEYS.LOW_STOCK_ALERTS_IN_APP]: inApp ? 'true' : 'false',
       [SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL]: email ? 'true' : 'false',
-      [SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS]: String(
-        Math.max(0, Number(interval) || 24)
-      ),
+      // 0 is a choice, no limit; only an emptied field falls back to a day.
+      [SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS]:
+        interval.trim() === '' ? '24' : String(Math.max(0, Number(interval) || 0)),
       [SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD]: String(
         Math.max(0, Number(defaultThreshold) || 0)
       ),
