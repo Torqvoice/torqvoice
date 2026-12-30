@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { useDayFormatter } from './useDayFormatter'
 import { cn } from '@/lib/utils'
-import { isoWeekNumber, isWeekend, toLocalDateStr } from '../Lib/calendar-range'
+import { addDays, isoWeekNumber, isWeekend, toLocalDateStr } from '../Lib/calendar-range'
 import { CalendarDayCell } from './CalendarDayCell'
 import type { DayActions } from './DayContextMenu'
 import type { CalendarEvent } from '../Actions/calendarActions'
@@ -103,7 +103,9 @@ export function MonthView({
                 'flex items-start justify-center border-b border-r border-border/70 bg-muted/20 pt-2 text-[11px] tabular-nums text-muted-foreground'
               )}
             >
-              {isoWeekNumber(weekStart)}
+              {/* Counted from the middle of the row, as on the work board: a row that
+                  starts on a Sunday starts in the week before. */}
+              {isoWeekNumber(addDays(weekStart, 3))}
             </div>,
             cell,
           ]
