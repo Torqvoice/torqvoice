@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "This installation already has its workshop",
-    "description": "Torqvoice here runs one workshop, and it has been set up. To work in it, ask its owner to invite {email} from Settings, then Team.",
+    "description": "Torqvoice here runs one workshop, and it has been set up. If you were invited to it, open the link in the invitation email. If not, ask its owner to invite {email} from Settings, then Team.",
     "signOut": "Sign out"
   },
   "setup": {

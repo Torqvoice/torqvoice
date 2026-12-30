@@ -416,6 +416,7 @@
     "deleted": "Payment deleted",
     "failedRecord": "Failed to record payment",
     "failedStatus": "Failed to update payment status",
+    "unsaved": "The work order has changes that could not be saved. Save it first, then try again.",
     "failedDelete": "Failed to delete payment",
     "deleteTitle": "Delete Payment",
     "deleteDescription": "This will remove this payment record.",

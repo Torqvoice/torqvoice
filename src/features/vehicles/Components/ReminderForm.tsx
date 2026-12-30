@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useGlassModal } from '@/components/glass-modal'
 import { toast } from 'sonner'
 import { createReminder, updateReminder } from '../Actions/reminderActions'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { clearableInput } from '@/lib/clearable'
@@ -53,6 +54,11 @@ export function ReminderForm({ vehicleId, open, onOpenChange, reminder }: Remind
   const [notifyEmail, setNotifyEmail] = useState(false)
 
   const isEdit = !!reminder
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    values: () => [title, description, dueDate, dueTime, dueMileage, notifyInApp, notifyEmail],
+  })
 
   useEffect(() => {
     if (open && reminder) {
@@ -117,8 +123,12 @@ export function ReminderForm({ vehicleId, open, onOpenChange, reminder }: Remind
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="sm:max-w-md"
+        aria-describedby={undefined}
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? t('editTitle') : t('addTitle')}</DialogTitle>
         </DialogHeader>
@@ -194,7 +204,7 @@ export function ReminderForm({ vehicleId, open, onOpenChange, reminder }: Remind
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
               {tc('cancel')}
             </Button>
             <Button data-save-shortcut type="submit" disabled={loading}>

@@ -53,17 +53,25 @@ function SidebarToggle() {
   )
 }
 
+/**
+ * The way into the search, on every screen size. A phone has room for the
+ * magnifying glass only; from a tablet up the word is there, and the keys once
+ * a keyboard is likely.
+ */
 function SearchTrigger() {
   const t = useTranslations('navigation')
   return (
     <button
       type="button"
-      className="hidden h-8 w-56 cursor-pointer items-center gap-2 rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted sm:flex"
+      className="flex size-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border bg-muted/50 text-sm text-muted-foreground transition-colors hover:bg-muted sm:h-8 sm:w-36 sm:justify-start sm:px-3 lg:w-44 xl:w-56"
       onClick={openSearch}
+      aria-label={t('search')}
     >
-      <Search className="h-3.5 w-3.5" />
-      <span className="flex-1 text-left">{t('search')}</span>
-      <ShortcutKeys id="general.search" />
+      <Search className="size-4 shrink-0 sm:size-3.5" />
+      <span className="hidden min-w-0 flex-1 truncate text-left sm:inline">{t('search')}</span>
+      <span className="hidden xl:inline-flex">
+        <ShortcutKeys id="general.search" />
+      </span>
     </button>
   )
 }
@@ -81,7 +89,7 @@ function PlateTrigger() {
   return (
     <button
       type="button"
-      className="group flex h-8 cursor-pointer items-center gap-2 rounded-md border bg-muted/50 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      className="group flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md border bg-muted/50 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       onClick={() => openPlateLookup()}
       aria-label={t('open')}
       title={shortcut ? `${t('open')} (${shortcut.text})` : t('open')}
@@ -379,19 +387,27 @@ export function PageHeader({
     <>
       <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 bg-background px-4">
         <SidebarToggle />
-        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-        <Breadcrumb aria-label={ta('breadcrumb')}>
-          <BreadcrumbList>
+        <Separator
+          orientation="vertical"
+          className="mr-2 hidden data-[orientation=vertical]:h-4 sm:block"
+        />
+        {/* The one part of the bar that may give way: it shortens, on one
+            line, and never pushes the buttons beside it off the screen. */}
+        <Breadcrumb aria-label={ta('breadcrumb')} className="min-w-0 flex-1">
+          <BreadcrumbList className="flex-nowrap">
             {segments.map((segment, i) => {
               const isLast = i === segments.length - 1
               if (isLast) {
                 return (
-                  <BreadcrumbItem key={i}>
+                  <BreadcrumbItem key={i} className="min-w-0">
                     {/* A trail of one is not a trail. Pages that sit at the
                         top level get their crumb styled as the page title. */}
                     {ownsHeading ? (
                       <BreadcrumbPage
-                        className={segments.length === 1 ? 'text-base font-semibold' : undefined}
+                        className={cn(
+                          'truncate',
+                          segments.length === 1 && 'text-base font-semibold'
+                        )}
                       >
                         {label(segment)}
                       </BreadcrumbPage>
@@ -400,7 +416,7 @@ export function PageHeader({
                         data-slot="breadcrumb-page"
                         aria-current="page"
                         className={cn(
-                          'text-foreground font-normal',
+                          'truncate text-foreground font-normal',
                           segments.length === 1 && 'text-base font-semibold'
                         )}
                       >
@@ -412,27 +428,27 @@ export function PageHeader({
               }
               return (
                 <Fragment key={i}>
-                  <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbItem className="hidden shrink-0 lg:block">
                     {segment.href ? (
                       <BreadcrumbLink href={segment.href}>{label(segment)}</BreadcrumbLink>
                     ) : (
                       <BreadcrumbPage>{label(segment)}</BreadcrumbPage>
                     )}
                   </BreadcrumbItem>
-                  <BreadcrumbSeparator className="hidden md:block" />
+                  <BreadcrumbSeparator className="hidden shrink-0 lg:block" />
                 </Fragment>
               )
             })}
           </BreadcrumbList>
         </Breadcrumb>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="group/header-actions ml-auto flex shrink-0 items-center gap-2">
           {docsHref && <DocsLink href={docsHref} variant="header" className="hidden sm:flex" />}
           <RunningClockPill />
           <PlateTrigger />
           <SearchTrigger />
           <QuickCreateMenu />
           {showWhiteLabelCta && (
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+            <Button asChild variant="outline" size="sm" className="hidden xl:inline-flex">
               <Link href="/settings/license">
                 <Zap className="mr-2 h-3 w-3" />
                 {tn('purchaseWhiteLabel')}

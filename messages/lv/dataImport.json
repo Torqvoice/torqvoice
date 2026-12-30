@@ -1,6 +1,7 @@
 {
   "title": "Importēt {entity}",
   "cancel": "Atcelt",
+  "leaveBody": "Vēl nekas nav importēts. Fails un kolonnas būs jāizvēlas no jauna.",
   "done": "Gatavs",
   "entities": {
     "customers": "klientus",

@@ -12,7 +12,7 @@ import { fillSettled, settle } from '../../support/hydration'
 /**
  * Leave and closed days, from where they are entered to the work board.
  *
- * A technician set on leave from the board's own Leave button shows as away
+ * A technician set on leave from the board's own Time off button shows as away
  * in their lane, leave set from the calendar shows there and can be removed
  * from its card, and a closed day added under Settings → Opening hours and
  * holidays is named in the board's day header. Both are what a service
@@ -53,7 +53,7 @@ test('a technician set on leave from the board shows as away in their lane', asy
   await settle(page)
 
   await expect(async () => {
-    await page.getByRole('button', { name: 'Leave', exact: true }).click()
+    await page.getByRole('button', { name: 'Time off', exact: true }).click()
     await expect(page.getByRole('dialog', { name: 'Leave and out of office' })).toBeVisible()
   }).toPass()
   await page.getByRole('button', { name: 'Set on leave or out of office' }).click()

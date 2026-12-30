@@ -22,6 +22,8 @@ import { PDFDocument } from 'pdf-lib'
 import React from 'react'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { QuotePDF } from '@/features/quotes/Components/QuotePDF'
+import { canAppendPdf } from '@/lib/pdf-attachment'
+import { printableLogo, printablePhoto } from '@/lib/pdf-image.server'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { assembleQuotePrint, quoteNumberOf } from './assembleQuotePrint'
 import { uniqueFiles } from '@/lib/unique-files'
@@ -74,12 +76,19 @@ export async function buildQuotePdfBuffer(
     try {
       const bytes = await readFile(resolveUploadPath(att.fileUrl))
       if (att.fileType.startsWith('image/')) {
-        imageAttachments.push({
-          fileName: att.fileName,
-          dataUri: `data:${att.fileType};base64,${bytes.toString('base64')}`,
-          description: att.description || undefined,
-        })
-      } else if (att.fileType === 'application/pdf') {
+        // One photo the renderer cannot read must not cost the whole quote:
+        // it is redrawn when it can be, and otherwise listed by name.
+        const dataUri = await printablePhoto(bytes, att.fileType)
+        if (dataUri) {
+          imageAttachments.push({
+            fileName: att.fileName,
+            dataUri,
+            description: att.description || undefined,
+          })
+        } else {
+          otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
+        }
+      } else if (att.fileType === 'application/pdf' && (await canAppendPdf(bytes))) {
         pdfAttachments.push({ fileName: att.fileName, buffer: bytes })
       } else {
         otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
@@ -91,7 +100,7 @@ export async function buildQuotePdfBuffer(
 
   const element = React.createElement(QuotePDF, {
     ...assembly.input,
-    logoDataUri: await logoDataUriFor(settingsMap),
+    logoDataUri: await printableLogo(await logoDataUriFor(settingsMap)),
     imageAttachments,
     otherAttachments,
     pdfAttachmentNames: pdfAttachments.map((att) => att.fileName),

@@ -1,6 +1,7 @@
 {
   "title": "Importuoti {entity}",
   "cancel": "Atšaukti",
+  "leaveBody": "Dar nieko neimportuota. Failą ir stulpelius reikės pasirinkti iš naujo.",
   "done": "Baigta",
   "entities": {
     "customers": "klientus",

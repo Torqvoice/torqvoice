@@ -11,9 +11,6 @@ import type { TimeWindow } from '../../utils/layout'
  * first paint with nothing measured at all.
  */
 
-/** Minutes a job gets when it lands on the week with no duration of its own. */
-export const DEFAULT_JOB_MINUTES = 60
-
 /** Columns are addressed by the day and lane they belong to. */
 export function columnKey(date: string, laneId: string): string {
   return `${date}::${laneId}`

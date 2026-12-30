@@ -2,7 +2,7 @@ import { resolveCurrencyCode } from '@/lib/currencies'
 import { getRecurringInvoices } from '@/features/billing/Actions/recurringInvoiceActions'
 import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { readTaxApplies, TAX_APPLIES_SETTING_KEYS } from '@/features/settings/Lib/workshopTax'
+import { loadWorkshopTaxSettings } from '@/features/settings/Lib/workshopTaxOffer'
 import { PageHeader } from '@/components/page-header'
 import { ListPage } from '@/components/list-page'
 import RecurringInvoicesClient from '@/features/billing/Components/RecurringInvoicesClient'
@@ -22,9 +22,10 @@ export default async function RecurringInvoicesPage() {
   const membership = await getCachedMembership(session.user.id)
   if (!membership?.organizationId) redirect('/onboarding')
 
-  const [result, settingsResult, vehicles] = await Promise.all([
+  const [result, settingsResult, workshopTax, vehicles] = await Promise.all([
     getRecurringInvoices(),
-    getDisplaySettings([SETTING_KEYS.CURRENCY_CODE, ...TAX_APPLIES_SETTING_KEYS]),
+    getDisplaySettings([SETTING_KEYS.CURRENCY_CODE]),
+    loadWorkshopTaxSettings(membership.organizationId),
     db.vehicle.findMany({
       where: { organizationId: membership.organizationId, isArchived: false },
       select: {
@@ -32,7 +33,7 @@ export default async function RecurringInvoicesPage() {
         make: true,
         model: true,
         year: true,
-        customer: { select: { id: true, name: true } },
+        customer: { select: { id: true, name: true, taxExempt: true } },
       },
       orderBy: [{ make: 'asc' }, { model: 'asc' }],
     }),
@@ -50,7 +51,9 @@ export default async function RecurringInvoicesPage() {
           invoices={invoices}
           vehicles={vehicles}
           currencyCode={currencyCode}
-          taxApplies={readTaxApplies(settings)}
+          taxApplies={workshopTax.applies}
+          defaultTaxRate={workshopTax.rate}
+          taxInclusive={workshopTax.inclusive}
         />
       </ListPage>
     </>

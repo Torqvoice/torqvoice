@@ -137,6 +137,9 @@ export function WorkBoardToolbar({
   const t = useTranslations('workBoard.toolbar')
   const tc = useTranslations('workshopCalendar')
   const locale = useLocale()
+  // The hidden list also holds lanes of the other grouping (technicians while
+  // the board shows bays), which are not among the ones counted here.
+  const shownCount = lanes.filter((lane) => !hiddenLaneIds.includes(lane.id)).length
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -177,7 +180,7 @@ export function WorkBoardToolbar({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         {/* Every one of these applies to a day as much as to a week now that
             both are the same board, so the row stays put when the period
             changes. Weekends is the exception and is greyed rather than
@@ -218,14 +221,14 @@ export function WorkBoardToolbar({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              variant={hiddenLaneIds.length > 0 ? 'secondary' : 'outline'}
+              variant={shownCount < lanes.length ? 'secondary' : 'outline'}
               size="sm"
               disabled={lanes.length <= 1}
             >
               <ListFilter className="mr-1.5 h-3.5 w-3.5" />
               {t('lanes')}
               <span className="ml-1.5 tabular-nums text-muted-foreground">
-                {lanes.length - hiddenLaneIds.length}/{lanes.length}
+                {shownCount}/{lanes.length}
               </span>
             </Button>
           </DropdownMenuTrigger>

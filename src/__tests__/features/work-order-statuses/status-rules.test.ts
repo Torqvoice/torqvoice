@@ -14,7 +14,9 @@ const serviceRecord = { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn()
 const workOrderStatus = { findFirst: vi.fn() }
 // No meter of the workshop's is required: completing asks nothing more.
 const meterType = { findFirst: vi.fn(async () => null) }
-vi.mock('@/lib/db', () => ({ db: { serviceRecord, workOrderStatus, meterType } }))
+// Nobody clocked on, unless a test says otherwise.
+const timeEntry = { findMany: vi.fn(), updateMany: vi.fn() }
+vi.mock('@/lib/db', () => ({ db: { serviceRecord, workOrderStatus, meterType, timeEntry } }))
 vi.mock('@/lib/with-auth', () => ({
   withAuth: async (fn: (ctx: { organizationId: string; userId: string }) => Promise<unknown>) => {
     try {
@@ -44,6 +46,8 @@ beforeEach(() => {
   serviceRecord.update.mockResolvedValue({})
   serviceRecord.updateMany.mockResolvedValue({ count: 1 })
   workOrderStatus.findFirst.mockResolvedValue(READY)
+  timeEntry.findMany.mockResolvedValue([])
+  timeEntry.updateMany.mockResolvedValue({ count: 1 })
 })
 
 describe('stages', () => {
@@ -127,5 +131,46 @@ describe('updateServiceStatus', () => {
 
     expect(result.success).toBe(false)
     expect(serviceRecord.updateMany).not.toHaveBeenCalled()
+  })
+})
+
+/**
+ * A job marked completed at the desk left the technician's clock running on
+ * it, through the night if nobody noticed. The phone has always stopped it.
+ */
+describe('the clocks on a job moved from the desk', () => {
+  beforeEach(() => {
+    serviceRecord.findFirst.mockResolvedValue({
+      id: 'rec-1',
+      title: 'Job',
+      vehicleId: 'veh-1',
+      status: 'in-progress',
+    })
+    timeEntry.findMany.mockResolvedValue([
+      { id: 'entry-1', technicianId: 'tech-1', startedAt: new Date(Date.now() - 90 * 60_000) },
+      { id: 'entry-2', technicianId: 'tech-2', startedAt: new Date(Date.now() - 30 * 60_000) },
+    ])
+  })
+
+  it.each(['completed', 'waiting-parts'])('stop, everybody on it, when it is %s', async (next) => {
+    await updateServiceStatus('rec-1', next)
+
+    expect(timeEntry.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: 'org-1', serviceRecordId: 'rec-1', endedAt: null },
+      })
+    )
+    expect(timeEntry.updateMany.mock.calls.map(([call]) => [call.where.id, call.data])).toEqual([
+      ['entry-1', { endedAt: expect.any(Date), durationMinutes: 90 }],
+      ['entry-2', { endedAt: expect.any(Date), durationMinutes: 30 }],
+    ])
+  })
+
+  it('run on when it only moves back to the list, or when the move is refused', async () => {
+    await updateServiceStatus('rec-1', 'pending')
+    serviceRecord.updateMany.mockResolvedValue({ count: 0 })
+    await updateServiceStatus('rec-1', 'completed')
+
+    expect(timeEntry.updateMany).not.toHaveBeenCalled()
   })
 })

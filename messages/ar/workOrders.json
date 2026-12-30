@@ -62,7 +62,7 @@
     "noPlate": "بدون لوحة",
     "noPlateMarine": "بدون رقم تسجيل",
     "customer": "العميل",
-    "selectCustomer": "اختر عميلاً (اختياري)",
+    "selectCustomer": "اختر عميلاً",
     "createNewCustomer": "إنشاء عميل جديد",
     "newCustomer": "عميل جديد",
     "customerName": "الاسم *",
@@ -77,6 +77,7 @@
     "partsSaleDescription": "أنشئ فاتورة بدون مركبة، لمبيعات قطع الغيار المباشرة.",
     "partsSaleDescriptionMarine": "أنشئ فاتورة بدون قارب، لمبيعات قطع الغيار المباشرة.",
     "createSale": "إنشاء عملية بيع",
+    "saleTitle": "بيع قطع غيار",
     "none": "لا شيء"
   },
   "notify": {

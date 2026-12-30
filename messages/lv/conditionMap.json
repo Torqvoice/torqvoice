@@ -16,7 +16,7 @@
   "edit": "Rediģēt atzīmi",
   "remove": "Noņemt atzīmi",
   "removeTitle": "Noņemt šo atzīmi?",
-  "removeBody": "Atzīme {n} uz {area} un tās piezīme tiks noņemta.",
+  "removeBody": "Atzīme {n} uz {area} tiks noņemta kopā ar piezīmi un fotoattēliem.",
   "kind": "Tips",
   "severity": "Smagums",
   "note": "Piezīme",

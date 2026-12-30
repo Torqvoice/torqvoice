@@ -98,7 +98,7 @@ test.describe('a member with every permission and no admin standing', () => {
     const invitation = await waitForMail(MANAGER)
     await page.goto(linkIn(invitation, /\/auth\/sign-up\?invite=/))
     await page.locator('#name').fill('E2E Settings Manager')
-    await page.locator('#email').fill(MANAGER)
+    await expect(page.locator('#email')).toHaveValue(MANAGER)
     await page.locator('#password').fill(PASSWORD)
     await page.locator('#terms').click()
     await page.getByRole('button', { name: /create account/i }).click()

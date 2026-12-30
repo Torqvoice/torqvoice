@@ -5,7 +5,16 @@
  * workshop's, without asking the registry (which may charge) a second time.
  */
 
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render as renderBare,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const noop = () => undefined
@@ -75,6 +84,10 @@ import { BOOKING_EVENT, BookingAccessProvider } from '@/components/booking-launc
 import { PlateLookupProvider, openPlateLookup } from '@/components/plate-lookup-context'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { PlateLookupCommand } from '@/features/vehicles/Components/PlateLookupCommand'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const karisCar = {
   id: 'veh-1',

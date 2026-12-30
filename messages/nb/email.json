@@ -49,6 +49,13 @@
       "outro": "Invitasjonen gjelder til {invite_expires}. Hvis du ikke ventet den, kan du se bort fra denne e-posten."
     }
   },
+  "teamAdded": {
+    "subject": "Du har nå tilgang til {workshop_name}",
+    "heading": "Du har nå tilgang til {workshop_name}",
+    "intro": "Du er lagt til i {workshop_name} på Torqvoice som {role}.\n\nDu har allerede en konto, så det er bare å logge inn som vanlig.",
+    "button": "Logg inn",
+    "outro": "Hvis du ikke ventet dette, kan du se bort fra denne e-posten."
+  },
   "attachmentNote": "En PDF-kopi er vedlagt denne e-posten.",
   "summary": {
     "reference": "Referanse",

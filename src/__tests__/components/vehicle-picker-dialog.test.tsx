@@ -11,10 +11,16 @@
  */
 
 import { beforeEach, describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { ServiceTypeProvider } from '@/components/service-type-context'
 import { PlateLookupProvider } from '@/components/plate-lookup-context'
 import { TooltipProvider } from '@/components/ui/tooltip'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 // Radix measures and captures pointers; jsdom does neither.
 const noop = () => undefined
@@ -240,6 +246,16 @@ describe('VehiclePickerDialog, automotive', () => {
     expect(screen.getByRole('button', { name: 'Parts-Only Sale' })).toBeInTheDocument()
   })
 
+  it('asks for a customer on a parts sale, and does not offer going without one', async () => {
+    renderPicker('automotive')
+    fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
+    expect(screen.getByRole('combobox')).toHaveTextContent(/Select a customer/)
+    expect(screen.getByRole('button', { name: 'Create Sale' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('combobox'))
+    expect(await screen.findByRole('option', { name: /Ann Berg/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'None' })).not.toBeInTheDocument()
+  })
+
   it('keeps the customer chosen for a parts sale after going back and forth', async () => {
     renderPicker('automotive')
     fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
@@ -251,6 +267,14 @@ describe('VehiclePickerDialog, automotive', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
     expect(screen.getByRole('combobox')).toHaveTextContent('Ann Berg')
     expect(screen.getByRole('button', { name: 'Create Sale' })).toBeEnabled()
+  })
+
+  it('does not call the customer of a parts sale optional: there is no sale without one', () => {
+    renderPicker('automotive')
+    fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
+
+    expect(screen.getByRole('button', { name: 'Create Sale' })).toBeDisabled()
+    expect(screen.getByRole('combobox')).toHaveTextContent(/^Select a customer$/)
   })
 })
 

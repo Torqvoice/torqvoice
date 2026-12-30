@@ -43,7 +43,7 @@ export function PortalPageHead({
             href={back.href}
             className="p-muted -ml-1 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-sm font-medium hover:underline"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+            <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden />
             {back.label}
           </Link>
         )}
