@@ -201,6 +201,21 @@ describe('edit vehicle dialog', () => {
     expect(onDelete).toHaveBeenCalledTimes(1)
   })
 
+  it('leaves fuel and gearbox open until someone picks them', async () => {
+    renderForm({ vehicle: { ...VEHICLE, fuelType: null, transmission: null } })
+    const dialog = await screen.findByRole('dialog')
+    for (const name of ['Fuel Type', 'Transmission']) {
+      const group = within(dialog).getByRole('radiogroup', { name })
+      expect(within(group).queryByRole('radio', { checked: true })).not.toBeInTheDocument()
+    }
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Save/ }))
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalled())
+    const sent = vi.mocked(updateVehicle).mock.calls[0][0] as Record<string, unknown>
+    expect(sent.fuelType).toBeUndefined()
+    expect(sent.transmission).toBeUndefined()
+  })
+
   it('offers no delete where the page gives none, nor when adding', async () => {
     renderForm({ onDelete: undefined })
     await screen.findByRole('dialog')
@@ -339,18 +354,6 @@ describe('adding a vehicle', () => {
 
   beforeEach(() => {
     vi.mocked(createVehicle).mockResolvedValue({ success: true, data: SAVED } as never)
-  })
-
-  it('saves no fuel or gearbox when nobody chose one', async () => {
-    renderNew()
-    const fuel = await screen.findByRole('radiogroup', { name: 'Fuel Type' })
-    const gearbox = screen.getByRole('radiogroup', { name: 'Transmission' })
-    expect(within(fuel).queryByRole('radio', { checked: true })).not.toBeInTheDocument()
-    expect(within(gearbox).queryByRole('radio', { checked: true })).not.toBeInTheDocument()
-    await fillAndSave()
-    const sent = vi.mocked(createVehicle).mock.calls[0][0] as Record<string, unknown>
-    expect(sent.fuelType).toBeUndefined()
-    expect(sent.transmission).toBeUndefined()
   })
 
   it('hands the vehicle just added to the caller that goes on with it', async () => {

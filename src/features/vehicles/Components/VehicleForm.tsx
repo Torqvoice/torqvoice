@@ -222,12 +222,13 @@ export function VehicleForm({
     (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
     null
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(initialCustomer)
-  // Empty until somebody picks one: a fuel or gearbox nobody chose is not
-  // shown as chosen, nor saved.
-  const savedFuelType = vehicle?.fuelType ?? ''
-  const savedTransmission = vehicle?.transmission ?? ''
-  const [fuelType, setFuelType] = useState(savedFuelType)
-  const [transmission, setTransmission] = useState(savedTransmission)
+  // Neither is guessed for a car: a gasoline automatic nobody chose was saved
+  // on every diesel whose fuel was overlooked, and on any vehicle without one
+  // the next time something else about it was changed.
+  const defaultFuelType = vehicle?.fuelType ?? ''
+  const defaultTransmission = vehicle?.transmission ?? (isMarine && !vehicle ? 'outboard' : '')
+  const [fuelType, setFuelType] = useState(defaultFuelType)
+  const [transmission, setTransmission] = useState(defaultTransmission)
   /** What the registry said about the plate, kept under the field until the dialog closes. */
   const [lookupNote, setLookupNote] = useState<VehicleLookup | null>(null)
   // The registry lookup made on this form, sent with the save so the answer
@@ -362,8 +363,8 @@ export function VehicleForm({
     setPreview(vehicle?.imageUrl ?? null)
     setImageFile(null)
     resetDrafts()
-    setFuelType(savedFuelType)
-    setTransmission(savedTransmission)
+    setFuelType(defaultFuelType)
+    setTransmission(defaultTransmission)
     setLookupNote(null)
     // resetOwner and resetDrafts read the same vehicle fields listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -372,6 +373,7 @@ export function VehicleForm({
     vehicle?.customerId,
     vehicle?.fuelType,
     vehicle?.transmission,
+    isMarine,
     defaultCustomerId,
     defaultCustomer?.id,
     vehicle?.customer?.id,
@@ -459,8 +461,8 @@ export function VehicleForm({
     setIfEmpty('tsn', data.tsn)
     readDrafts()
 
-    // Only while it still holds what the form opened with: one picked here stays.
-    if (data.fuelType && fuelType === savedFuelType) {
+    // Only while it still holds the value the form opened with.
+    if (data.fuelType && fuelType === defaultFuelType) {
       setFuelType(data.fuelType)
     }
 
@@ -529,7 +531,7 @@ export function VehicleForm({
       value: asked.value,
       result: data,
     }
-    if (data.transmission && transmission === savedTransmission) {
+    if (data.transmission && transmission === defaultTransmission) {
       setTransmission(data.transmission)
     }
     setLookupNote(data)
@@ -607,8 +609,8 @@ export function VehicleForm({
       // filed under the customer of the one before.
       resetOwner()
       resetDrafts()
-      setFuelType(savedFuelType)
-      setTransmission(savedTransmission)
+      setFuelType(defaultFuelType)
+      setTransmission(defaultTransmission)
       setLookupNote(null)
       setImageFile(null)
       setPreview(vehicle?.imageUrl ?? null)
@@ -1845,7 +1847,9 @@ function Segmented({
   const groupRef = useRef<HTMLDivElement>(null)
   const move = (step: number) => {
     const at = options.findIndex((o) => o.value === value)
-    const next = options[(at + step + options.length) % options.length]
+    // With nothing chosen yet, back goes to the last one and on to the first.
+    const from = at < 0 && step < 0 ? 0 : at
+    const next = options[(from + step + options.length) % options.length]
     onChange(next.value)
     // Focus follows the choice, so the next arrow press moves on from it.
     requestAnimationFrame(() =>
