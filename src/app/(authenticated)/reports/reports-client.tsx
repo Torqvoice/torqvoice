@@ -262,9 +262,37 @@ export default function ReportsClient({
   const technicianFetchKey = (sub: TechnicianSubTab): FetchableReport =>
     sub === 'clocked-time' ? 'clocked-time' : 'technicians'
 
+  // The newest request for each report. An older one that answers late is
+  // dropped, so a slow report for last year never lands under this month.
+  const latestRequest = useRef<Partial<Record<FetchableReport, number>>>({})
+  const requestCount = useRef(0)
+  const inFlight = useRef(0)
+
+  /** Every report counted over the period goes when the period does; its tab reads it again. */
+  const clearPeriodReports = () => {
+    latestRequest.current = {}
+    setRevenueData(null)
+    setTaxData(null)
+    setServiceData(null)
+    setCustomerData(null)
+    setTechnicianData(null)
+    setTechnicianTimeData(null)
+    setPartsData(null)
+    setJobAnalyticsData(null)
+    setRetentionData(null)
+    setVehicleData(null)
+  }
+
   const fetchReport = useCallback(
     async (type: FetchableReport, overrideDateRange?: DateRange, overrideVehicleId?: string) => {
       const range = overrideDateRange ?? dateRange
+      const request = ++requestCount.current
+      latestRequest.current[type] = request
+      const keep = <T,>(result: { success: boolean; data?: T }, set: (data: T) => void) => {
+        if (latestRequest.current[type] !== request) return
+        if (result.success && result.data) set(result.data)
+      }
+      inFlight.current += 1
       setLoading(true)
       try {
         const dateParams = {
@@ -274,72 +302,61 @@ export default function ReportsClient({
         }
         switch (type) {
           case 'revenue': {
-            const result = await getRevenueReport(dateParams)
-            if (result.success && result.data) setRevenueData(result.data)
+            keep(await getRevenueReport(dateParams), setRevenueData)
             break
           }
           case 'past-due-invoices': {
-            const result = await getPastDueInvoicesReport()
-            if (result.success && result.data) setPastDueData(result.data)
+            keep(await getPastDueInvoicesReport(), setPastDueData)
             break
           }
           case 'tax': {
-            const result = await getTaxReport(dateParams)
-            if (result.success && result.data) setTaxData(result.data)
+            keep(await getTaxReport(dateParams), setTaxData)
             break
           }
           case 'services': {
-            const result = await getServiceReport(dateParams)
-            if (result.success && result.data) setServiceData(result.data)
+            keep(await getServiceReport(dateParams), setServiceData)
             break
           }
           case 'customers': {
-            const result = await getCustomerReport(dateParams)
-            if (result.success && result.data) setCustomerData(result.data)
+            keep(await getCustomerReport(dateParams), setCustomerData)
             break
           }
           case 'inventory': {
-            const result = await getInventoryReport()
-            if (result.success && result.data) setInventoryData(result.data)
+            keep(await getInventoryReport(), setInventoryData)
             break
           }
           case 'technicians': {
-            const result = await getTechnicianReport(dateParams)
-            if (result.success && result.data) setTechnicianData(result.data)
+            keep(await getTechnicianReport(dateParams), setTechnicianData)
             break
           }
           case 'clocked-time': {
-            const result = await getTechnicianTimeReport(dateParams)
-            if (result.success && result.data) setTechnicianTimeData(result.data)
+            keep(await getTechnicianTimeReport(dateParams), setTechnicianTimeData)
             break
           }
           case 'parts': {
-            const result = await getPartsUsageReport(dateParams)
-            if (result.success && result.data) setPartsData(result.data)
+            keep(await getPartsUsageReport(dateParams), setPartsData)
             break
           }
           case 'job-analytics': {
-            const result = await getJobAnalyticsReport(dateParams)
-            if (result.success && result.data) setJobAnalyticsData(result.data)
+            keep(await getJobAnalyticsReport(dateParams), setJobAnalyticsData)
             break
           }
           case 'retention': {
-            const result = await getCustomerRetentionReport(dateParams)
-            if (result.success && result.data) setRetentionData(result.data)
+            keep(await getCustomerRetentionReport(dateParams), setRetentionData)
             break
           }
           case 'vehicles': {
             const vid = overrideVehicleId ?? selectedVehicleId
             if (!vid) break
-            const result = await getVehicleReport({ ...dateParams, vehicleId: vid })
-            if (result.success && result.data) setVehicleData(result.data)
+            keep(await getVehicleReport({ ...dateParams, vehicleId: vid }), setVehicleData)
             break
           }
         }
       } catch (error) {
         console.error('Failed to fetch report:', error)
       } finally {
-        setLoading(false)
+        inFlight.current -= 1
+        setLoading(inFlight.current > 0)
       }
     },
     [dateRange, selectedVehicleId]
@@ -361,6 +378,7 @@ export default function ReportsClient({
     completedOnlyRef.current = next
     setCompletedOnly(next)
     rememberCompletedOnly('reports', next)
+    clearPeriodReports()
     if (activeTab === 'financial') fetchReport(financialSubTab)
     else if (activeTab === 'technicians') fetchReport(technicianFetchKey(technicianSubTab))
     else fetchReport(activeTab)
@@ -1033,6 +1051,7 @@ export default function ReportsClient({
                           onClick={() => {
                             const range = { from: p.from, to: p.to }
                             setDateRange(range)
+                            clearPeriodReports()
                             setDatePickerOpen(false)
                             if (activeTab === 'financial') {
                               fetchReport(financialSubTab, range)
@@ -1055,6 +1074,7 @@ export default function ReportsClient({
                     disabled={!pendingDateRange.from || !pendingDateRange.to}
                     onClick={() => {
                       setDateRange(pendingDateRange)
+                      clearPeriodReports()
                       setDatePickerOpen(false)
                       if (activeTab === 'financial') {
                         fetchReport(financialSubTab, pendingDateRange)
@@ -2492,6 +2512,7 @@ export default function ReportsClient({
             value={selectedVehicleId}
             onChange={(id) => {
               setSelectedVehicleId(id)
+              delete latestRequest.current.vehicles
               setVehicleData(null)
               setHistoryPage(0)
               if (id) {
