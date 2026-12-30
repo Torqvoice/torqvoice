@@ -49,6 +49,13 @@
       "outro": "Deze uitnodiging is geldig tot {invite_expires}. Als u deze niet verwachtte, kunt u deze e-mail negeren."
     }
   },
+  "teamAdded": {
+    "subject": "U hebt nu toegang tot {workshop_name}",
+    "heading": "U hebt nu toegang tot {workshop_name}",
+    "intro": "U bent als {role} toegevoegd aan {workshop_name} op Torqvoice.\n\nU hebt al een account, dus log gewoon in zoals altijd.",
+    "button": "Inloggen",
+    "outro": "Als u dit niet verwachtte, kunt u deze e-mail negeren."
+  },
   "attachmentNote": "Een PDF-kopie is als bijlage bij deze e-mail gevoegd.",
   "summary": {
     "reference": "Referentie",

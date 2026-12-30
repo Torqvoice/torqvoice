@@ -21,6 +21,7 @@ vi.mock('@/components/upgrade-gate', () => ({ handleGated: vi.fn(() => false) })
 const { CustomerPortalSettings } = await import(
   '@/features/portal/Components/CustomerPortalSettings'
 )
+const { toast } = await import('sonner')
 const { saveCustomerPortalSettings } = await import(
   '@/features/portal/Actions/saveCustomerPortalSettings'
 )
@@ -206,5 +207,51 @@ describe('the customer portal settings', () => {
 
     renderSettings({ typedHours: 'Mon-Fri 8-16' })
     expect(screen.getByText('Mon-Fri 8-16')).toBeVisible()
+  })
+})
+
+describe('sharing the portal and knowing what it shows', () => {
+  it('does not ask to share a link that does not work yet', () => {
+    renderSettings({ initial: { ...untouched, enabled: false } })
+    expect(screen.getByText(/this link does not work yet/)).toBeVisible()
+    expect(screen.queryByText(/Share this link/)).not.toBeInTheDocument()
+  })
+
+  it('asks to share it once the portal is on', () => {
+    renderSettings()
+    expect(screen.getByText(/Share this link/)).toBeVisible()
+    expect(screen.queryByText(/this link does not work yet/)).not.toBeInTheDocument()
+  })
+
+  it('copies the link on an install without https, where there is no clipboard', async () => {
+    vi.stubGlobal('navigator', { ...navigator, clipboard: undefined })
+    const exec = vi.fn(() => true)
+    Object.defineProperty(document, 'execCommand', { value: exec, configurable: true })
+    try {
+      renderSettings()
+      fireEvent.click(screen.getByRole('button', { name: 'Copy the link' }))
+      await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Link copied'))
+      expect(exec).toHaveBeenCalledWith('copy')
+    } finally {
+      vi.unstubAllGlobals()
+      Reflect.deleteProperty(document, 'execCommand')
+    }
+  })
+
+  it('warns when no email is set up, with the way to set it up', () => {
+    renderSettings({ mailSetUp: false })
+    expect(screen.getByText(/asks for a sign-in link gets nothing/)).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Set up email' })).toHaveAttribute(
+      'href',
+      '/settings/integrations'
+    )
+  })
+
+  it('says what a customer sees and never sees', () => {
+    renderSettings()
+    const sees = screen.getByText('A customer sees').parentElement as HTMLElement
+    const never = screen.getByText('A customer never sees').parentElement as HTMLElement
+    expect(within(sees).getByText('Quotes you have sent them')).toBeVisible()
+    expect(within(never).getByText('Quotes you have not sent')).toBeVisible()
   })
 })

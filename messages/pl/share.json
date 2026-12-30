@@ -16,10 +16,7 @@
     "payWithVendor": "Zapłać przez <vendor></vendor>",
     "errorInvalidAmount": "Proszę wprowadzić prawidłową kwotę.",
     "errorExceedsBalance": "Kwota nie może przekraczać {amount}.",
-    "errorVerifyFailed": "Nie można zweryfikować płatności. Może być jeszcze przetwarzana.",
-    "errorVerifyRequest": "Nie udało się zweryfikować statusu płatności.",
-    "errorCheckoutFailed": "Nie udało się uruchomić płatności.",
-    "errorPaymentFailed": "Nie udało się zainicjować płatności. Spróbuj ponownie.",
+    "errorCheckoutFailed": "Nie udało się rozpocząć płatności. Nic nie zostało pobrane. Spróbuj ponownie lub skontaktuj się z warsztatem.",
     "billTo": "Odbiorca",
     "taxId": "NIP",
     "vehicle": "Pojazd",
@@ -76,7 +73,13 @@
     "tel": "Tel: {phone}",
     "customFields": "Informacje dodatkowe",
     "cancelledTitle": "Ta faktura została anulowana",
-    "cancelledBody": "Nic nie jest do zapłaty. W razie pytań skontaktuj się z warsztatem."
+    "cancelledBody": "Nic nie jest do zapłaty. W razie pytań skontaktuj się z warsztatem.",
+    "errorInvoiceChanged": "Ta faktura zmieniła się od czasu jej otwarcia. Tak wygląda teraz.",
+    "paidTitle": "Ta faktura jest zapłacona",
+    "unconfirmedTitle": "Nie widzimy jeszcze Twojej płatności",
+    "unconfirmedBody": "Jeśli płatność została wykonana, odczekaj minutę i naciśnij Sprawdź ponownie, aby nie zapłacić dwa razy. Jeśli nie została dokończona, możesz zapłacić poniżej.",
+    "checkAgain": "Sprawdź ponownie",
+    "pdfFailed": "Nie udało się utworzyć pliku PDF. Spróbuj ponownie."
   },
   "quote": {
     "title": "Wycena",

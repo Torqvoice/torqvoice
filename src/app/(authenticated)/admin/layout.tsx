@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const t = await getTranslations('admin')
 
   return (
-    <div className="flex h-svh flex-col">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col md:h-svh">
       <PageHeader />
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 pt-0">
         <div className="shrink-0">

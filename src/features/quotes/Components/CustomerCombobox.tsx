@@ -31,6 +31,8 @@ interface CustomerComboboxProps {
   /** What the search box says; the placeholder when left out */
   searchPlaceholder?: string
   noneLabel?: string
+  /** Off where a customer is required, so "none" is not offered. */
+  allowNone?: boolean
   /** What the list says when nothing matches */
   emptyLabel?: string
   /**
@@ -53,6 +55,7 @@ export function CustomerCombobox({
   placeholder = 'Select customer...',
   searchPlaceholder,
   noneLabel = 'None',
+  allowNone = true,
   emptyLabel = 'No customers found.',
   footer,
   disabled = false,
@@ -180,16 +183,18 @@ export function CustomerCombobox({
             )}
             <CommandEmpty>{emptyLabel}</CommandEmpty>
             <CommandGroup>
-              <CommandItem
-                onSelect={() => {
-                  onChange('', null)
-                  setSelected(null)
-                  setOpen(false)
-                }}
-              >
-                <Check className={cn('mr-2 h-4 w-4', !value ? 'opacity-100' : 'opacity-0')} />
-                {noneLabel}
-              </CommandItem>
+              {allowNone && (
+                <CommandItem
+                  onSelect={() => {
+                    onChange('', null)
+                    setSelected(null)
+                    setOpen(false)
+                  }}
+                >
+                  <Check className={cn('mr-2 h-4 w-4', !value ? 'opacity-100' : 'opacity-0')} />
+                  {noneLabel}
+                </CommandItem>
+              )}
               {options.map((c) => (
                 <CommandItem
                   key={c.id}

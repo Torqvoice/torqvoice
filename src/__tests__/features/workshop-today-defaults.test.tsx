@@ -5,7 +5,9 @@
  * London; the workshop is in Auckland, at 05:00 on 25 November while London
  * and UTC are still at 16:00 on the 24th.
  */
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { DateSettingsProvider } from '@/components/date-settings-context'
 
@@ -27,6 +29,10 @@ vi.mock('@/hooks/use-native-camera', () => ({ useNativeCamera: () => false }))
 
 import { ScheduleMessageDialog } from '@/features/scheduled-messages/Components/ScheduleMessageDialog'
 import { CreateStatusReportDialog } from '@/features/status-reports/Components/CreateStatusReportDialog'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const originalTz = process.env.TZ
 beforeAll(() => {

@@ -5,7 +5,9 @@
  * is refused under the field. The placeholders name what goes in a field
  * rather than an American example.
  */
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({
@@ -38,6 +40,10 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { createCustomer, updateCustomer } from '@/features/customers/Actions/customerActions'
 import { findCustomerDuplicates } from '@/features/customers/Actions/findCustomerDuplicates'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const NONE = { email: [], phone: [], name: [] }
 const KARI = { id: 'cust-kari', name: 'ZZ Kari Testvik', company: 'ZZ Testvik AS' }

@@ -16,10 +16,7 @@
     "payWithVendor": "Pagar com <vendor></vendor>",
     "errorInvalidAmount": "Introduza um valor válido.",
     "errorExceedsBalance": "O valor não pode ser superior a {amount}.",
-    "errorVerifyFailed": "Não foi possível confirmar o pagamento. Pode ainda estar a ser processado.",
-    "errorVerifyRequest": "Não foi possível verificar o estado do pagamento.",
-    "errorCheckoutFailed": "Não foi possível iniciar o pagamento.",
-    "errorPaymentFailed": "Não foi possível iniciar o pagamento. Tente novamente.",
+    "errorCheckoutFailed": "Não foi possível iniciar o pagamento. Nada foi cobrado. Tente novamente ou contacte a oficina.",
     "billTo": "Faturar a",
     "taxId": "NIF",
     "vehicle": "Viatura",
@@ -76,7 +73,13 @@
     "tel": "Tel.: {phone}",
     "customFields": "Informações adicionais",
     "cancelledTitle": "Esta fatura foi anulada",
-    "cancelledBody": "Nada é devido. Contacte a oficina se tiver dúvidas."
+    "cancelledBody": "Nada é devido. Contacte a oficina se tiver dúvidas.",
+    "errorInvoiceChanged": "Esta fatura mudou desde que a abriu. É assim que está agora.",
+    "paidTitle": "Esta fatura está paga",
+    "unconfirmedTitle": "Ainda não vemos o seu pagamento",
+    "unconfirmedBody": "Se pagou, espere um minuto e prima Verificar de novo, para não pagar duas vezes. Se não terminou, pode pagar abaixo.",
+    "checkAgain": "Verificar de novo",
+    "pdfFailed": "Não foi possível criar o PDF. Tente novamente."
   },
   "quote": {
     "title": "Orçamento",

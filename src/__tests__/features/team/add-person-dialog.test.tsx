@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -32,6 +32,7 @@ vi.mock('@/features/team/hooks/useTechnicianConnected', () => ({
 }))
 
 import { AddPersonDialog } from '@/features/team/Components/AddPersonDialog'
+import { INVITATION_ERRORS } from '@/features/team/Lib/invitationErrors'
 
 const OFFICE = 'Someone in the office'
 
@@ -181,6 +182,62 @@ describe('AddPersonDialog, invite address', () => {
         expect.objectContaining({ email: 'kari@gmail.com' })
       )
     )
+  })
+})
+
+describe('AddPersonDialog, after Invite', () => {
+  beforeEach(() => {
+    getMemberSeats.mockReset()
+    getMemberSeats.mockResolvedValue({ success: true, data: { used: 1, limit: 5, full: false } })
+    inviteMember.mockReset()
+    handleGated.mockReturnValue(false)
+  })
+  afterEach(() => {
+    handleGated.mockReturnValue(true)
+  })
+
+  async function invite() {
+    renderDialog()
+    await waitFor(() => expect(getMemberSeats).toHaveBeenCalled())
+    fireEvent.click(officeChoice())
+    fireEvent.change(screen.getByLabelText('Invite by Email'), {
+      target: { value: 'kari@gmail.com' },
+    })
+    chooseRole('Desk')
+    fireEvent.click(screen.getByRole('button', { name: 'Invite' }))
+  }
+
+  it('says what is true whether or not they had an account', async () => {
+    inviteMember.mockResolvedValue({ success: true, data: { invited: true } })
+    await invite()
+    expect(await screen.findByText('kari@gmail.com is added')).toBeInTheDocument()
+    expect(screen.getByText(/They get an email that tells them how to get in/)).toBeInTheDocument()
+  })
+
+  it('says to tell them when the mail could not go out', async () => {
+    inviteMember.mockResolvedValue({ success: true, data: { invited: true, mailNotSent: true } })
+    await invite()
+    expect(await screen.findByText(/the email to them could not be sent/)).toBeInTheDocument()
+    expect(screen.queryByText(/They get an email/)).toBeNull()
+  })
+
+  it('leads to the email settings when email was never set up', async () => {
+    inviteMember.mockResolvedValue({ success: false, error: INVITATION_ERRORS.emailNotSetUp })
+    await invite()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email is not set up yet')
+    expect(screen.getByRole('link', { name: 'Set up email' })).toHaveAttribute(
+      'href',
+      '/settings/integrations?category=messaging'
+    )
+  })
+
+  it('offers no settings when it was the address', async () => {
+    inviteMember.mockResolvedValue({ success: false, error: INVITATION_ERRORS.emailFailed })
+    await invite()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The email could not be sent. Check the address and try again.'
+    )
+    expect(screen.queryByRole('link', { name: 'Set up email' })).toBeNull()
   })
 })
 

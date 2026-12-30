@@ -1,6 +1,6 @@
 /**
- * Removing a mark from the condition map takes it off the drawing at once.
- * When the removal does not go through, the mark comes back and the card says
+ * Removing a mark from the condition map asks first, then takes it off the
+ * drawing at once. When the removal does not go through, the mark comes back and the card says
  * so. A request that never reached the server used to throw inside the card's
  * transition, which replaced the whole page with the error page.
  */
@@ -73,6 +73,13 @@ const renderCard = () =>
   )
 
 const legend = () => within(screen.getByRole('region', { name: 'Marks' }))
+const removeMark = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Remove mark' }))
+  const asked = screen.getByRole('alertdialog', { name: 'Remove this mark?' })
+  await act(async () => {
+    fireEvent.click(within(asked).getByRole('button', { name: /^Remove mark/ }))
+  })
+}
 const openMark = () => fireEvent.click(legend().getByRole('button', { name: /^Mark 1: Dent/ }))
 
 describe('removing from the condition map', () => {
@@ -87,13 +94,27 @@ describe('removing from the condition map', () => {
     renderCard()
 
     openMark()
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Remove mark' }))
-    })
+    await removeMark()
 
     expect(removeConditionMark).toHaveBeenCalledWith('m1')
     expect(legend().queryByRole('button', { name: /^Mark 1: Dent/ })).not.toBeInTheDocument()
     expect(toastError).not.toHaveBeenCalled()
+  })
+
+  it('removes nothing until the question is answered', async () => {
+    renderCard()
+
+    openMark()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove mark' }))
+    const asked = screen.getByRole('alertdialog', { name: 'Remove this mark?' })
+    expect(asked).toHaveTextContent('with its note and photos')
+    await act(async () => {
+      fireEvent.click(within(asked).getByRole('button', { name: /^Cancel/ }))
+    })
+
+    expect(removeConditionMark).not.toHaveBeenCalled()
+    // Still open on the mark, so nothing is lost by a wrong tap.
+    expect(screen.getByRole('button', { name: 'Remove mark' })).toBeInTheDocument()
   })
 
   it('brings the mark back and says so when the request never reaches the server', async () => {
@@ -101,9 +122,7 @@ describe('removing from the condition map', () => {
     renderCard()
 
     openMark()
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Remove mark' }))
-    })
+    await removeMark()
 
     expect(legend().getByRole('button', { name: /^Mark 1: Dent/ })).toBeInTheDocument()
     expect(toastError).toHaveBeenCalledWith('Could not save the mark')

@@ -16,6 +16,7 @@ import { FRAMED } from '@/features/vehicles/Components/invoice-pdf/frame'
 import type { Block, DocumentSpec, Node, Placement, TextStyle } from './documentSpec'
 import { DEFAULT_LINE_HEIGHT, widthOf } from '../Pdf/measure'
 import { BLOCK_GAP } from '../Render/layoutEngine'
+import { fitColumns } from './fitColumns'
 import type { CertificateData } from './certificateData'
 import type { ConditionMapPrint } from '@/features/condition-map/Lib/print'
 import {
@@ -397,7 +398,9 @@ export function panel(
   data: DocumentData,
   fields: string[],
   /** Inks set by the block itself: the Vehicle block over a faded photo. */
-  inks?: { muted?: string; label?: string }
+  inks?: { muted?: string; label?: string },
+  /** The width the block prints at, so a word too long for it can wrap. */
+  width?: number
 ): Node | null {
   const look = { ...lookOf(section, theme), ...inks }
   const size = look.fontSize ?? theme.fontSize
@@ -420,6 +423,13 @@ export function panel(
   // The vehicle's lines across one row, the way a strip under the addresses
   // names the car, its plate and its VIN at a glance.
   const oneLine = section.id === 'vehicle' && section.variant === ONE_LINE_VARIANT
+
+  const room = width === undefined ? Infinity : width - 2 * (look.padding ?? 10)
+  const breakWordsAt = (text: string, style: TextStyle) => {
+    const printed = { ...style, fontFamily: style.fontFamily ?? theme.fontFamily }
+    const tooWide = text.split(/\s+/).some((word) => widthOf(word, printed, size) > room)
+    return tooWide ? { breakWordsAt: room } : {}
+  }
 
   return {
     kind: 'stack',
@@ -475,16 +485,18 @@ export function panel(
             const lead =
               explicitBold(section, line.id) ??
               (autoEmphasis(section) && i === 0 && !isCustomFieldId(line.id))
+            const style: TextStyle = {
+              color: lead ? look.text : look.muted,
+              bold: lead,
+              fontSize: lead ? size : scale(size, 0.92),
+              fontFamily: look.fontFamily,
+            }
             return {
               kind: 'text',
               id: `${section.id}.${line.id}`,
               text: line.value,
-              style: {
-                color: lead ? look.text : look.muted,
-                bold: lead,
-                fontSize: lead ? size : scale(size, 0.92),
-                fontFamily: look.fontFamily,
-              },
+              style,
+              ...breakWordsAt(line.value, style),
             }
           })),
     ],
@@ -1062,10 +1074,16 @@ function sloganBlock(
   }
 }
 
+/** Room kept between the title and the strip beside it, in points. */
+const TITLE_GAP = 14
+/** How much smaller a long title may print to stay beside the strip. */
+const TITLE_MIN_SCALE = 0.7
+
 function documentTitle(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   const look = lookOf(section, theme)
   const size = look.fontSize ?? theme.fontSize
@@ -1103,65 +1121,83 @@ function documentTitle(
   // block would still take its room and its rule on the sheet.
   if (!showTitle && !cells.length) return null
 
-  return {
+  // No cells left means no strip beside the title: an empty framed box is
+  // a box the workshop switched the contents out of.
+  const strip: Node | null = cells.length
+    ? {
+        kind: 'row',
+        id: 'document_title.meta',
+        style: {
+          borderColor: look.border || look.text,
+          borderWidth: 1,
+          background: look.fill,
+        },
+        children: cells.map(([cellLabel, value]) => ({
+          node: {
+            kind: 'stack',
+            gap: 0,
+            style: { padding: 5 },
+            children: [
+              {
+                kind: 'text',
+                text: cellLabel,
+                style: { color: look.muted, fontSize: scale(size, 0.62), align: 'center' },
+              },
+              {
+                kind: 'text',
+                text: value,
+                style: {
+                  bold: true,
+                  fontSize: scale(size, 0.95),
+                  align: 'center',
+                  color: look.text,
+                },
+              },
+            ],
+          } as Node,
+        })),
+      }
+    : null
+
+  const title = (fontSize: number): Node => ({
+    kind: 'text',
+    id: 'document_title.title',
+    text: data.meta.title,
+    style: { fontSize, bold: true, color: look.text },
+  })
+  const row = (children: Node[]): Node => ({
     kind: 'row',
     id: section.id,
     justify: 'between',
     align: 'end',
+    children: children.map((node) => ({ node })),
+  })
+
+  const full = scale(size, 2.4)
+  if (!showTitle || !strip)
+    return row([...(showTitle ? [title(full)] : []), ...(strip ? [strip] : [])])
+
+  // A title in two languages, or one that says the invoice is cancelled, is
+  // too wide to stand beside the strip and printed over the invoice number.
+  // It prints smaller, or above the strip when that is not enough.
+  const fontFamily = look.fontFamily ?? theme.fontFamily
+  const titleWidth = widthOf(data.meta.title, { fontFamily, bold: true, fontSize: full }, size)
+  const stripWidth = cells.reduce((sum, [cellLabel, value]) => {
+    const caption = widthOf(cellLabel, { fontFamily, fontSize: scale(size, 0.62) }, size)
+    const text = widthOf(value, { fontFamily, bold: true, fontSize: scale(size, 0.95) }, size)
+    return sum + Math.max(caption, text) + 10
+  }, 2)
+  if (titleWidth + stripWidth <= width) return row([title(full), strip])
+
+  const fit = (width - stripWidth - TITLE_GAP) / titleWidth
+  if (fit >= TITLE_MIN_SCALE) return row([title(scale(full, fit)), strip])
+  return {
+    kind: 'stack',
+    id: section.id,
+    gap: 6,
     children: [
-      ...(showTitle
-        ? [
-            {
-              node: {
-                kind: 'text' as const,
-                id: 'document_title.title',
-                text: data.meta.title,
-                style: { fontSize: scale(size, 2.4), bold: true, color: look.text },
-              },
-            },
-          ]
-        : []),
-      // No cells left means no strip beside the title: an empty framed box is
-      // a box the workshop switched the contents out of.
-      ...(cells.length
-        ? [
-            {
-              node: {
-                kind: 'row' as const,
-                id: 'document_title.meta',
-                style: {
-                  borderColor: look.border || look.text,
-                  borderWidth: 1,
-                  background: look.fill,
-                },
-                children: cells.map(([cellLabel, value]) => ({
-                  node: {
-                    kind: 'stack',
-                    gap: 0,
-                    style: { padding: 5 },
-                    children: [
-                      {
-                        kind: 'text',
-                        text: cellLabel,
-                        style: { color: look.muted, fontSize: scale(size, 0.62), align: 'center' },
-                      },
-                      {
-                        kind: 'text',
-                        text: value,
-                        style: {
-                          bold: true,
-                          fontSize: scale(size, 0.95),
-                          align: 'center',
-                          color: look.text,
-                        },
-                      },
-                    ],
-                  } as Node,
-                })),
-              },
-            },
-          ]
-        : []),
+      title(Math.min(full, scale(full, width / titleWidth))),
+      { kind: 'row', justify: 'end', children: [{ node: strip }] },
     ],
   }
 }
@@ -1207,11 +1243,21 @@ function groupedRows<L extends { group?: string }>(
   return { rows, grouped: true }
 }
 
+/** What fitColumns measures a list of lines with: its width and the type its cells print in. */
+function lineTableText(look: ReturnType<typeof lookOf>, theme: DocumentTheme, width: number) {
+  return {
+    width,
+    text: { fontFamily: look.fontFamily ?? theme.fontFamily },
+    fontSize: look.fontSize ?? theme.fontSize,
+  }
+}
+
 /** The one numbered list of everything on the job. */
 function itemsTable(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   if (!data.items.length) return null
   const look = lookOf(section, theme)
@@ -1249,14 +1295,24 @@ function itemsTable(
       borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
     },
     headerStyle: tableHead(look, theme, size),
-    columns: [
-      { key: 'n', label: label(data, 'pos', '#'), width: 22 },
-      { key: 'qty', label: label(data, 'qty', 'Qty'), width: 48, align: 'right' },
-      { key: 'unit', label: label(data, 'unitOfMeasure', 'Unit'), width: 42 },
-      { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
-      { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
-      { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
-    ],
+    columns: fitColumns(
+      [
+        { key: 'n', label: label(data, 'pos', '#'), width: 22 },
+        // Set right against a column set left: without room between them the
+        // two print as one word, "1.5hrs".
+        { key: 'qty', label: label(data, 'qty', 'Qty'), width: 48, align: 'right', gap: 6 },
+        { key: 'unit', label: label(data, 'unitOfMeasure', 'Unit'), width: 42 },
+        { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
+        { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
+        { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
+      ],
+      items.rows,
+      {
+        ...lineTableText(look, theme, width),
+        grow: [{ key: 'total' }, { key: 'price' }, { key: 'qty' }, { key: 'unit', max: 80 }],
+        emphasisKey: GROUP_SUBTOTAL_KEY,
+      }
+    ),
     subKey: 'sub',
     strikeKey: 'struck',
     ...(items.grouped ? { groupKey: GROUP_TITLE_KEY, emphasisKey: GROUP_SUBTOTAL_KEY } : {}),
@@ -1300,7 +1356,8 @@ function titledTable(
 function partsTable(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   if (!data.parts.length) return null
   const look = lookOf(section, theme)
@@ -1333,15 +1390,28 @@ function partsTable(
       borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
     },
     headerStyle: tableHead(look, theme, size),
-    columns: [
-      ...(section.partNumbers === false
-        ? []
-        : [{ key: 'ref', label: label(data, 'partNumber', 'Part #'), width: 76 }]),
-      { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
-      { key: 'qty', label: label(data, 'qty', 'Qty'), width: 50, align: 'right' },
-      { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
-      { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
-    ],
+    columns: fitColumns(
+      [
+        ...(section.partNumbers === false
+          ? []
+          : [{ key: 'ref', label: label(data, 'partNumber', 'Part #'), width: 76 }]),
+        { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
+        { key: 'qty', label: label(data, 'qty', 'Qty'), width: 50, align: 'right' },
+        { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
+        { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
+      ],
+      parts.rows,
+      {
+        ...lineTableText(look, theme, width),
+        grow: [
+          { key: 'total' },
+          { key: 'price' },
+          { key: 'qty' },
+          { key: 'ref', max: 130, words: true },
+        ],
+        emphasisKey: GROUP_SUBTOTAL_KEY,
+      }
+    ),
     strikeKey: 'struck',
     ...(parts.grouped ? { groupKey: GROUP_TITLE_KEY, emphasisKey: GROUP_SUBTOTAL_KEY } : {}),
     rows: parts.rows,
@@ -1351,11 +1421,19 @@ function partsTable(
 function laborTable(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   if (!data.labor.length) return null
   const look = lookOf(section, theme)
   const size = look.fontSize ?? theme.fontSize
+  const rows = data.labor.map((l) => ({
+    desc: l.desc,
+    qty: l.qty,
+    rate: l.rate,
+    total: l.total,
+    struck: l.excluded ? '1' : '',
+  }))
   return titledTable(section, theme, label(data, 'labor', 'Labor'), undefined, {
     kind: 'table',
     rowPadding: theme.rowPadding,
@@ -1370,20 +1448,21 @@ function laborTable(
       borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
     },
     headerStyle: tableHead(look, theme, size),
-    columns: [
-      { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
-      { key: 'qty', label: label(data, 'qtyOrHours', 'Qty / Hours'), width: 70, align: 'right' },
-      { key: 'rate', label: label(data, 'rate', 'Rate'), width: 80, align: 'right' },
-      { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
-    ],
+    columns: fitColumns(
+      [
+        { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
+        { key: 'qty', label: label(data, 'qtyOrHours', 'Qty / Hours'), width: 70, align: 'right' },
+        { key: 'rate', label: label(data, 'rate', 'Rate'), width: 80, align: 'right' },
+        { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
+      ],
+      rows,
+      {
+        ...lineTableText(look, theme, width),
+        grow: [{ key: 'total' }, { key: 'rate' }, { key: 'qty' }],
+      }
+    ),
     strikeKey: 'struck',
-    rows: data.labor.map((l) => ({
-      desc: l.desc,
-      qty: l.qty,
-      rate: l.rate,
-      total: l.total,
-      struck: l.excluded ? '1' : '',
-    })),
+    rows,
   })
 }
 
@@ -2481,15 +2560,15 @@ function blockFor(
     case 'customer':
     case 'service':
     case 'general':
-      return panel(section, theme, data, sectionFields(section, documentType))
+      return panel(section, theme, data, sectionFields(section, documentType), undefined, width)
     case 'document_title':
-      return documentTitle(section, theme, data)
+      return documentTitle(section, theme, data, width)
     case 'items_table':
-      return itemsTable(section, theme, data)
+      return itemsTable(section, theme, data, width)
     case 'parts_table':
-      return partsTable(section, theme, data)
+      return partsTable(section, theme, data, width)
     case 'labor_table':
-      return laborTable(section, theme, data)
+      return laborTable(section, theme, data, width)
     case 'findings':
       return findingsBlock(section, theme, data)
     case 'equipment':
@@ -2510,7 +2589,7 @@ function blockFor(
       return footer(section, theme, data)
     // The work order's own sections.
     case 'job_details':
-      return panel(section, theme, data, sectionFields(section))
+      return panel(section, theme, data, sectionFields(section), undefined, width)
     case 'job_qr':
       return jobQrBlock(section, theme, data)
     case 'concerns':

@@ -14,6 +14,7 @@ import {
 import { messagingProvider } from '@/integrations/messaging/catalog'
 import { db } from './db'
 import { formatMailAddress, parseMailAddress } from './email-address'
+import { EmailNotConfiguredError } from './email-not-configured'
 import { SYSTEM_SETTING_KEYS } from '@/features/admin/Schema/systemSettingsSchema'
 import { ORG_EMAIL_KEYS } from '@/features/email/Schema/emailSettingsSchema'
 
@@ -197,7 +198,9 @@ function buildSmtpConfig(
   const requireTls = requireTlsSetting === 'true'
 
   if (!host) {
-    throw new Error('SMTP is not configured. Configure SMTP in your email settings.')
+    throw new EmailNotConfiguredError(
+      'SMTP is not configured. Configure SMTP in your email settings.'
+    )
   }
 
   return { host, port, user, pass, secure, rejectUnauthorized, requireTls }
@@ -288,7 +291,7 @@ async function sendViaResendWithSettings(
 ) {
   const apiKey = settings.get(apiKeyField)
   if (!apiKey) {
-    throw new Error('Resend is not configured. Add your Resend API key.')
+    throw new EmailNotConfiguredError('Resend is not configured. Add your Resend API key.')
   }
 
   const resend = new Resend(apiKey)
@@ -324,7 +327,7 @@ async function sendViaPostmarkWithSettings(
 ) {
   const apiKey = settings.get(apiKeyField)
   if (!apiKey) {
-    throw new Error('Postmark is not configured. Add your Server Token.')
+    throw new EmailNotConfiguredError('Postmark is not configured. Add your Server Token.')
   }
 
   const client = new PostmarkClient(apiKey)
@@ -377,7 +380,7 @@ async function sendViaMailgunWithSettings(
   const region = settings.get(keys.region) || 'us'
 
   if (!apiKey || !domain) {
-    throw new Error('Mailgun is not configured. Add your API key and domain.')
+    throw new EmailNotConfiguredError('Mailgun is not configured. Add your API key and domain.')
   }
 
   const mailgun = new Mailgun(FormData)
@@ -430,7 +433,7 @@ async function sendViaSendGridWithSettings(
 ) {
   const apiKey = settings.get(apiKeyField)
   if (!apiKey) {
-    throw new Error('SendGrid is not configured. Add your API key.')
+    throw new EmailNotConfiguredError('SendGrid is not configured. Add your API key.')
   }
 
   sgMail.setApiKey(apiKey)
@@ -475,7 +478,7 @@ async function sendViaSesWithSettings(
   const region = settings.get(keys.region) || 'us-east-1'
 
   if (!accessKeyId || !secretAccessKey) {
-    throw new Error('Amazon SES is not configured. Add your credentials.')
+    throw new EmailNotConfiguredError('Amazon SES is not configured. Add your credentials.')
   }
 
   const transporter = nodemailer.createTransport({ streamTransport: true })
@@ -643,6 +646,19 @@ export async function usesPlatformMail(organizationId: string): Promise<boolean>
 }
 
 /**
+ * Whether mail for this workshop has anywhere to go out at all. A self-hosted
+ * install starts without a mail server, and a mail sent then fails where only
+ * the log sees it. Says nothing about whether the settings are right.
+ */
+export async function orgMailIsSetUp(organizationId: string): Promise<boolean> {
+  if (await getOrgEmailProvider(organizationId)) return true
+  if (await legacyProviderNamed(organizationId, 'email')) return false
+  if ((await getEmailProvider()) !== 'smtp') return true
+  const settings = await getSystemSettings([SYSTEM_SETTING_KEYS.SMTP_HOST])
+  return Boolean(settings.get(SYSTEM_SETTING_KEYS.SMTP_HOST) || process.env.SMTP_HOST)
+}
+
+/**
  * The platform's sending address under another name: the workshop's own,
  * on a mail sent for it. The address stays the platform's, since that is
  * the domain the mail is signed for; only the name a customer sees changes.
@@ -728,7 +744,9 @@ export async function sendOrgMail(organizationId: string, options: SendMailOptio
     // the platform's account that its customers would not recognise.
     const named = await legacyProviderNamed(organizationId, 'email')
     if (named) {
-      throw new Error(`Email provider ${named} is not fully configured. Check its integration.`)
+      throw new EmailNotConfiguredError(
+        `Email provider ${named} is not fully configured. Check its integration.`
+      )
     }
     // Fall back to global platform email
     await sendMail(options)

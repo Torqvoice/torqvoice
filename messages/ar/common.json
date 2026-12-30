@@ -338,6 +338,12 @@
     "andMore": "و{count} آخرون",
     "typeToConfirm": "اكتب <b>{text}</b> للتأكيد"
   },
+  "leaveForm": {
+    "title": "المغادرة دون حفظ؟",
+    "body": "سيضيع ما كتبته.",
+    "leave": "مغادرة",
+    "stay": "متابعة التعديل"
+  },
   "fieldErrors": {
     "required": "يرجى ملء هذا الحقل.",
     "email": "أدخل عنوان بريد إلكتروني مثل name@example.com.",

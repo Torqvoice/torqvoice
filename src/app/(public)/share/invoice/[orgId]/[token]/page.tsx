@@ -3,7 +3,10 @@ import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { notFound } from 'next/navigation'
 import { InvoiceView } from './invoice-view'
 import { getFeatures } from '@/lib/features'
-import { buildInvoicePrintSpec } from '@/features/invoice-designer/Pdf/buildInvoicePrint'
+import {
+  buildInvoicePrintSpec,
+  printedDueDate,
+} from '@/features/invoice-designer/Pdf/buildInvoicePrint'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { visitConditionMapIn } from '@/features/condition-map/Lib/loadMarks.server'
 import { linkedCertificateInspectionId } from '@/features/inspections/Lib/linkedCertificate.server'
@@ -184,6 +187,11 @@ export default async function PublicInvoicePage({
       orgId={orgId}
       token={token}
       enabledProviders={enabledProviders}
+      dueDate={printedDueDate({
+        data: assembly.data,
+        invoiceSettings: assembly.invoiceSettings,
+        locale,
+      })}
       invoiceSettings={invoiceSettings}
       logoUrl={assembly.logoDataUri || ''}
       showLogo={showLogo}

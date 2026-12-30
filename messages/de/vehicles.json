@@ -207,6 +207,7 @@
     "due": "Fällig am {date}",
     "dueAt": "Fällig bei {mileage} {unit}",
     "editTitle": "Erinnerung bearbeiten",
+    "deleteTitle": "Diese Erinnerung löschen?",
     "addTitle": "Erinnerung hinzufügen",
     "titleLabel": "Titel *",
     "titlePlaceholder": "z.B. Ölwechsel",
@@ -273,6 +274,7 @@
     "pin": "Anheften",
     "unpin": "Lösen",
     "delete": "Löschen",
+    "deleteTitle": "Diese Notiz löschen?",
     "showing": "Zeige {start}-{end} von {total}",
     "perPage": "pro Seite",
     "page": "Seite {page} von {totalPages}",
@@ -334,6 +336,7 @@
     "observationsNotRemoved": "Der Arbeitsauftrag wurde erstellt, aber die Beobachtungen konnten nicht vom Fahrzeug entfernt werden.",
     "workOrderFailed": "Arbeitsauftrag konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
     "delete": "Löschen",
+    "deleteTitle": "Diese Beobachtung löschen?",
     "findingCreated": "Beobachtung hinzugefügt",
     "findingUpdated": "Beobachtung aktualisiert",
     "findingResolved": "Beobachtung erledigt",
@@ -588,11 +591,16 @@
     "defaults": {
       "smsBody": "Hallo {customerName}, die Hauptuntersuchung für Ihren {vehicle} ({plate}) ist am {dueDate} fällig. Termin buchen: {bookingLink} oder rufen Sie uns an: {phone}. {workshopName}",
       "emailSubject": "HU fällig am {dueDate} für {vehicle}",
-      "emailBody": "Hallo {customerName},\n\ndie Hauptuntersuchung für Ihren {vehicle} ({plate}) ist am {dueDate} fällig.\n\nBuchen Sie hier einen passenden Termin: {bookingLink}\n\nOder rufen Sie uns an: {phone}.\n\nMit freundlichen Grüßen\n{workshopName}"
+      "emailBody": "Hallo {customerName},\n\ndie Hauptuntersuchung für Ihren {vehicle} ({plate}) ist am {dueDate} fällig.\n\nBuchen Sie hier einen passenden Termin: {bookingLink}\n\nOder rufen Sie uns an: {phone}.\n\nMit freundlichen Grüßen\n{workshopName}",
+      "smsBodyNoPhone": "Hallo {customerName}, die Hauptuntersuchung für Ihren {vehicle} ({plate}) ist am {dueDate} fällig. Termin buchen: {bookingLink}. {workshopName}"
     },
     "refresh": "Liste aktualisieren",
     "timeZoneRequired": "Die Zeitzone der Werkstatt steht auf automatisch, Buchungszeiten würden also dem Browser folgen, der zuletzt gespeichert hat (derzeit {zone}). Erinnerungen können erst gesendet werden, wenn eine Zone gewählt ist.",
-    "timeZoneRequiredLink": "Unter Lokalisierung wählen"
+    "timeZoneRequiredLink": "Unter Lokalisierung wählen",
+    "firstBookable": "Der erste Termin, den ein Kunde jetzt wählen kann, ist {when}.",
+    "nothingBookable": "Kunden, die den Link öffnen, können nichts buchen: In den nächsten {weeks} Wochen ist kein Termin frei. Prüfen Sie, ob ein Arbeitsplatz oder ein Mechaniker angelegt ist, Ihre Öffnungszeiten und wie viel Sie für Laufkundschaft freihalten.",
+    "bookingSettingsLink": "Buchungseinstellungen öffnen",
+    "phoneMissing": "Es gibt keine Telefonnummer für {phone}, in der Nachricht bleibt dort eine Lücke. Tragen Sie eine Nummer ein oder nehmen Sie {phone} aus dem Text."
   },
   "plateLookup": {
     "open": "Kennzeichenabfrage",

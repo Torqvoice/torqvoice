@@ -16,10 +16,7 @@
     "payWithVendor": "Mokėti su <vendor></vendor>",
     "errorInvalidAmount": "Įveskite teisingą sumą.",
     "errorExceedsBalance": "Suma negali viršyti {amount}.",
-    "errorVerifyFailed": "Mokėjimo nepavyko patikrinti. Jis vis dar gali būti apdorojamas.",
-    "errorVerifyRequest": "Nepavyko patikrinti mokėjimo būsenos.",
-    "errorCheckoutFailed": "Nepavyko pradėti mokėjimo.",
-    "errorPaymentFailed": "Nepavyko inicijuoti mokėjimo. Bandykite dar kartą.",
+    "errorCheckoutFailed": "Nepavyko pradėti mokėjimo. Pinigai nenuskaityti. Bandykite dar kartą arba susisiekite su servisu.",
     "billTo": "Gavėjas",
     "taxId": "PVM kodas",
     "vehicle": "Transporto priemonė",
@@ -76,7 +73,13 @@
     "tel": "Tel.: {phone}",
     "customFields": "Papildoma informacija",
     "cancelledTitle": "Ši sąskaita atšaukta",
-    "cancelledBody": "Pagal ją nieko nemokėti. Jei turite klausimų, susisiekite su servisu."
+    "cancelledBody": "Pagal ją nieko nemokėti. Jei turite klausimų, susisiekite su servisu.",
+    "errorInvoiceChanged": "Ši sąskaita pasikeitė nuo tada, kai ją atidarėte. Dabar ji atrodo taip.",
+    "paidTitle": "Ši sąskaita apmokėta",
+    "unconfirmedTitle": "Jūsų mokėjimo dar nematome",
+    "unconfirmedBody": "Jei sumokėjote, palaukite minutę ir paspauskite „Tikrinti dar kartą“, kad nesumokėtumėte du kartus. Jei mokėjimo neužbaigėte, galite sumokėti žemiau.",
+    "checkAgain": "Tikrinti dar kartą",
+    "pdfFailed": "Nepavyko sukurti PDF. Bandykite dar kartą."
   },
   "quote": {
     "title": "Pasiūlymas",
