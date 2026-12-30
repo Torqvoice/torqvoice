@@ -158,7 +158,7 @@ export async function SignIn({
                 <p
                   className={`${SERIF} mt-3 whitespace-pre-line border-t pt-3 text-[22px] leading-[1.25]`}
                 >
-                  {workshop.address}
+                  <bdi>{workshop.address}</bdi>
                 </p>
                 {workshop.directionsUrl && (
                   <a
@@ -183,7 +183,7 @@ export async function SignIn({
                   {workshop.phone && (
                     <>
                       <p className={`${SERIF} whitespace-nowrap text-[22px] leading-[1.25]`}>
-                        {workshop.phone}
+                        <span dir="ltr">{workshop.phone}</span>
                       </p>
                       <p className="p-muted text-[15px] leading-[22px]">{workshop.openLine}</p>
                     </>
