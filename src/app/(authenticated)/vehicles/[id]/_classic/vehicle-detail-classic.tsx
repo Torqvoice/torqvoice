@@ -17,6 +17,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
 import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -715,12 +716,11 @@ export function VehicleDetailClassic({
                 <Badge
                   variant="outline"
                   className={`text-xs px-1.5 py-0 ${
-                    new Date(vehicle.inspectionStatus.dueAt).getTime() < Date.now()
-                      ? 'border-destructive/40 text-destructive'
-                      : new Date(vehicle.inspectionStatus.dueAt).getTime() - Date.now() <
-                          30 * 86_400_000
-                        ? 'border-amber-500/40 text-amber-700 dark:text-amber-400'
-                        : ''
+                    {
+                      overdue: 'border-destructive/40 text-destructive',
+                      soon: 'border-amber-500/40 text-amber-700 dark:text-amber-400',
+                      later: '',
+                    }[inspectionTone(vehicle.inspectionStatus.dueAt, timezone)]
                   }`}
                   title={
                     vehicle.inspectionStatus.checkedAt

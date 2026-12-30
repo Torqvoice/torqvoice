@@ -24,6 +24,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
 import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -251,11 +252,10 @@ function findingTone(severity: string): LampTone {
 }
 
 /** Overdue is red, inside thirty days amber, further out a plain grey. */
-function inspectionTone(dueAt: Date): LampTone {
-  const left = new Date(dueAt).getTime() - Date.now()
-  if (left < 0) return 'red'
-  if (left < 30 * 86_400_000) return 'amber'
-  return 'slate'
+const INSPECTION_LAMP: Record<ReturnType<typeof inspectionTone>, LampTone> = {
+  overdue: 'red',
+  soon: 'amber',
+  later: 'slate',
 }
 
 /** A note's text without its markup, for a short preview. */
@@ -1331,7 +1331,9 @@ export function VehicleDetailClient({
                       }
                     >
                       <StatusLamp
-                        tone={inspectionTone(vehicle.inspectionStatus.dueAt)}
+                        tone={
+                          INSPECTION_LAMP[inspectionTone(vehicle.inspectionStatus.dueAt, timezone)]
+                        }
                         className="text-[13px] font-normal text-foreground"
                       >
                         <span className="tabular-nums">

@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
 import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { AppCard } from '@/components/app-card'
 import type { InspectionsDueSummary } from '@/features/vehicles/Actions/inspectionStatusActions'
@@ -2270,8 +2271,9 @@ export function DashboardClient({
                   <div className="divide-y">
                     {inspectionsDue.items.map((item) => {
                       const due = new Date(item.dueAt)
-                      const isOverdue = due.getTime() < Date.now()
-                      const isSoon = !isOverdue && due.getTime() - Date.now() < 30 * 86_400_000
+                      const tone = inspectionTone(due, timezone)
+                      const isOverdue = tone === 'overdue'
+                      const isSoon = tone === 'soon'
                       return (
                         <div
                           key={item.vehicleId}

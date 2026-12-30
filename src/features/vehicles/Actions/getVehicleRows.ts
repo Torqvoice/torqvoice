@@ -14,7 +14,9 @@ import { db } from '@/lib/db'
 import { type Cursor, cursorSchema, keysetAfter, keysetCursor, keysetOrderBy } from '@/lib/keyset'
 import { inIdOrder } from '@/lib/keyset-count'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { startOfZonedDay } from '@/lib/timezone'
 import { withAuth } from '@/lib/with-auth'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 
 const inputSchema = z.object({
   search: z.string().max(200).optional(),
@@ -38,7 +40,11 @@ export async function getVehicleRows(input: z.input<typeof inputSchema>) {
       // One reading of the settings and the clock for the Prisma where and,
       // on the service-count sort, its SQL twin.
       const options = await vehicleSearchOptions(organizationId, params)
-      const now = new Date()
+      // The inspection filter counts from the start of the workshop's day: a car
+      // due today is not overdue until tomorrow (inspectionTone).
+      const now = params.inspectionDue
+        ? startOfZonedDay(new Date(), await workshopTimeZone(organizationId))
+        : new Date()
       const where = vehicleListWhereWith(organizationId, params, options, now)
       const sort = vehicleListSort(params)
       const first = !params.cursor
