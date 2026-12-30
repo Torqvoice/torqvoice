@@ -7,6 +7,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal, netLineTotal } from '@/lib/tax'
 import { daysBetween } from '@/features/billing/Lib/billingReportModel'
+import { computeCustomers, computeRetention } from '../Lib/customerReports'
 import { computeRevenue, computeTax } from '../Lib/financialReports'
 import { workDateIn, workDateOf } from '../Lib/reportDates'
 import { startOfZonedDay, zonedDate, zonedDayKey, zonedParts } from '@/lib/timezone'
@@ -114,47 +115,11 @@ export async function getCustomerReport(params: ReportRange) {
   return withAuth(
     async ({ organizationId }) => {
       const { start, end } = await reportWindow(organizationId, params)
-
-      const customers = await db.customer.findMany({
-        where: { organizationId },
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          vehicles: {
-            select: {
-              serviceRecords: {
-                where: {
-                  AND: [workDateIn({ gte: start, lt: end })],
-                  ...statusScope(params.completedOnly),
-                },
-                select: { totalAmount: true, cost: true },
-              },
-            },
-          },
-        },
-      })
-
-      const ranked = customers
-        .map((c) => {
-          let totalSpent = 0
-          let serviceCount = 0
-          for (const v of c.vehicles) {
-            for (const sr of v.serviceRecords) {
-              totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
-              serviceCount++
-            }
-          }
-          return { id: c.id, name: c.name, company: c.company, totalSpent, serviceCount }
-        })
-        .filter((c) => c.serviceCount > 0)
-        .sort((a, b) => b.totalSpent - a.totalSpent)
-
-      return {
-        totalCustomers: customers.length,
-        activeCustomers: ranked.length,
-        topCustomers: ranked.slice(0, 20),
-      }
+      return computeCustomers(
+        organizationId,
+        { gte: start, lt: end },
+        { completedOnly: params.completedOnly }
+      )
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -543,94 +508,11 @@ export async function getCustomerRetentionReport(params: ReportRange) {
   return withAuth(
     async ({ organizationId }) => {
       const { start, end } = await reportWindow(organizationId, params)
-
-      const customers = await db.customer.findMany({
-        where: { organizationId },
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          vehicles: {
-            select: {
-              serviceRecords: {
-                where: {
-                  AND: [workDateIn({ gte: start, lt: end })],
-                  ...statusScope(params.completedOnly),
-                },
-                select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-                orderBy: [
-                  { startDateTime: { sort: 'asc', nulls: 'last' } },
-                  { serviceDate: 'asc' },
-                ],
-              },
-            },
-          },
-        },
-      })
-
-      let returningCustomers = 0
-      let newCustomers = 0
-      const allTimeBetween: number[] = []
-      const topReturning: {
-        id: string
-        name: string
-        company: string | null
-        visitCount: number
-        totalSpent: number
-        avgTimeBetweenVisits: number | null
-      }[] = []
-
-      for (const c of customers) {
-        const visits: { date: Date; amount: number }[] = []
-        for (const v of c.vehicles) {
-          for (const sr of v.serviceRecords) {
-            visits.push({
-              date: workDateOf(sr),
-              amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
-            })
-          }
-        }
-
-        if (visits.length === 0) continue
-
-        visits.sort((a, b) => a.date.getTime() - b.date.getTime())
-
-        if (visits.length > 1) {
-          returningCustomers += 1
-          const gaps: number[] = []
-          for (let i = 1; i < visits.length; i++) {
-            const diffDays =
-              (visits[i].date.getTime() - visits[i - 1].date.getTime()) / (1000 * 60 * 60 * 24)
-            gaps.push(diffDays)
-          }
-          const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length
-          allTimeBetween.push(avgGap)
-
-          topReturning.push({
-            id: c.id,
-            name: c.name,
-            company: c.company,
-            visitCount: visits.length,
-            totalSpent: visits.reduce((s, v) => s + v.amount, 0),
-            avgTimeBetweenVisits: Math.round(avgGap),
-          })
-        } else {
-          newCustomers += 1
-        }
-      }
-
-      topReturning.sort((a, b) => b.visitCount - a.visitCount)
-
-      return {
-        returningCustomers,
-        newCustomers,
-        totalActive: returningCustomers + newCustomers,
-        avgTimeBetweenVisits:
-          allTimeBetween.length > 0
-            ? Math.round(allTimeBetween.reduce((s, v) => s + v, 0) / allTimeBetween.length)
-            : null,
-        topReturning: topReturning.slice(0, 20),
-      }
+      return computeRetention(
+        organizationId,
+        { gte: start, lt: end },
+        { completedOnly: params.completedOnly }
+      )
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )

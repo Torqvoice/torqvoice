@@ -287,12 +287,8 @@ describe('cancelled jobs', () => {
       })
     )
     const jobs = vi.mocked(db.serviceRecord.findMany).mock.calls.map(([q]) => q?.where)
-    const nested = vi
-      .mocked(db.customer.findMany)
-      .mock.calls.map(([q]) => (q as Any).select.vehicles.select.serviceRecords.where)
-    expect(jobs).toHaveLength(3)
-    expect(nested).toHaveLength(2)
-    for (const where of [...jobs, ...nested]) {
+    expect(jobs).toHaveLength(5)
+    for (const where of jobs) {
       expect(where).toMatchObject({ status: { not: 'cancelled' } })
     }
   })
