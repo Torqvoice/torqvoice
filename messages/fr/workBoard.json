@@ -51,6 +51,7 @@
     "failedRemove": "Impossible de supprimer l'assignation",
     "createNewWorkorder": "Créer un nouvel ordre de travail",
     "noBays": "Aucun poste de travail. Ajoutez-en un pour planifier la semaine par poste.",
+    "allLanesHidden": "Toutes les colonnes sont masquées.",
     "addFirstBay": "Ajouter un poste",
     "lanes": {
       "noBay": "Sans poste",

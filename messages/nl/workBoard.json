@@ -51,6 +51,7 @@
     "failedRemove": "Toewijzing verwijderen mislukt",
     "createNewWorkorder": "Nieuwe werkorder aanmaken",
     "noBays": "Nog geen werkplekken. Voeg er een toe om de week per werkplek te plannen.",
+    "allLanesHidden": "Alle kolommen zijn verborgen.",
     "addFirstBay": "Werkplek toevoegen",
     "lanes": {
       "noBay": "Zonder werkplek",

@@ -35,6 +35,7 @@ vi.mock('@/lib/db', () => ({
     technicianLoginCode: { deleteMany: vi.fn() },
     technicianSetupCode: { deleteMany: vi.fn() },
     pushDevice: { updateMany: vi.fn() },
+    timeEntry: { findMany: vi.fn(async () => []), updateMany: vi.fn() },
     session: { findMany: vi.fn() },
     $transaction: vi.fn(),
   },

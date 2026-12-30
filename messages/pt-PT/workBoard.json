@@ -51,6 +51,7 @@
     "failedRemove": "Não foi possível remover a atribuição",
     "createNewWorkorder": "Criar nova ordem de serviço",
     "noBays": "Ainda não há postos de trabalho. Adicione um para planear a semana posto a posto.",
+    "allLanesHidden": "Todas as colunas estão ocultas.",
     "addFirstBay": "Adicionar posto de trabalho",
     "lanes": {
       "noBay": "Sem posto",

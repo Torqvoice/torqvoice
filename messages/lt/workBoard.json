@@ -51,6 +51,7 @@
     "failedRemove": "Nepavyko pašalinti priskyrimo",
     "createNewWorkorder": "Sukurti naują darbo užsakymą",
     "noBays": "Darbo vietų dar nėra. Pridėkite bent vieną, kad planuotumėte savaitę pagal darbo vietas.",
+    "allLanesHidden": "Visi stulpeliai paslėpti.",
     "addFirstBay": "Pridėti darbo vietą",
     "lanes": {
       "noBay": "Be darbo vietos",

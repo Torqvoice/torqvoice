@@ -51,6 +51,7 @@
     "failedRemove": "Error al eliminar asignación",
     "createNewWorkorder": "Crear nueva orden de trabajo",
     "noBays": "Aún no hay puestos de trabajo. Añade uno para planificar la semana por puesto.",
+    "allLanesHidden": "Todas las columnas están ocultas.",
     "addFirstBay": "Añadir puesto",
     "lanes": {
       "noBay": "Sin puesto",

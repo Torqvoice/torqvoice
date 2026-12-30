@@ -51,6 +51,7 @@
     "failedRemove": "Neizdevās noņemt uzdevumu",
     "createNewWorkorder": "Izveidot jaunu darba pasūtījumu",
     "noBays": "Darba posteņu vēl nav. Pievienojiet vienu, lai plānotu nedēju pa posteņiem.",
+    "allLanesHidden": "Visas kolonnas ir paslēptas.",
     "addFirstBay": "Pievienot darba posteni",
     "lanes": {
       "noBay": "Nav posteņa",
