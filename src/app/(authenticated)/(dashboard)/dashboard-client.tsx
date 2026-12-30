@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { AppCard } from '@/components/app-card'
 import type { InspectionsDueSummary } from '@/features/vehicles/Actions/inspectionStatusActions'
 import { CardEmpty } from '@/components/card-empty'
@@ -156,6 +157,7 @@ interface ReminderItem {
     model: string
     year: number
     licensePlate: string | null
+    mileage?: number
   } | null
 }
 
@@ -973,12 +975,9 @@ export function DashboardClient({
                 ) : (
                   <div className="divide-y">
                     {upcomingReminders.map((r) => {
-                      const now = new Date()
-                      const sevenDaysFromNow = new Date(now)
-                      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7)
-                      const isOverdue = r.dueDate && new Date(r.dueDate) < now
-                      const isDueSoon =
-                        r.dueDate && !isOverdue && new Date(r.dueDate) <= sevenDaysFromNow
+                      const urgency = reminderUrgency(r, r.vehicle?.mileage)
+                      const isOverdue = urgency === 'overdue'
+                      const isDueSoon = urgency === 'due-soon'
 
                       return (
                         <div

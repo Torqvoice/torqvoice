@@ -16,6 +16,7 @@ import { useState, useTransition, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -377,20 +378,8 @@ export function VehicleDetailClassic({
     })
   }
 
-  const now = new Date()
-  const sevenDaysFromNow = new Date(now)
-  sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7)
-
-  const getUrgency = (r: VehicleDetail['reminders'][number]) => {
-    if (r.isCompleted) return 'completed'
-    if (r.dueDate && new Date(r.dueDate) < now) return 'overdue'
-    if (r.dueDate && new Date(r.dueDate) <= sevenDaysFromNow) return 'due-soon'
-    return 'normal'
-  }
-
-  const overdueCount = vehicle.reminders.filter(
-    (r) => !r.isCompleted && r.dueDate && new Date(r.dueDate) < now
-  ).length
+  const getUrgency = (r: VehicleDetail['reminders'][number]) => reminderUrgency(r, vehicle.mileage)
+  const overdueCount = vehicle.reminders.filter((r) => getUrgency(r) === 'overdue').length
 
   const filteredReminders = vehicle.reminders.filter((r) => {
     if (reminderFilter === 'active') return !r.isCompleted

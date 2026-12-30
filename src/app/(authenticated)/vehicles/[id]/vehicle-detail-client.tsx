@@ -23,6 +23,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup, ButtonGroupSeparator } from '@/components/ui/button-group'
@@ -603,20 +604,8 @@ export function VehicleDetailClient({
     })
   }
 
-  const now = new Date()
-  const sevenDaysFromNow = new Date(now)
-  sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7)
-
-  const getUrgency = (r: VehicleDetail['reminders'][number]) => {
-    if (r.isCompleted) return 'completed'
-    if (r.dueDate && new Date(r.dueDate) < now) return 'overdue'
-    if (r.dueDate && new Date(r.dueDate) <= sevenDaysFromNow) return 'due-soon'
-    return 'normal'
-  }
-
-  const overdueCount = vehicle.reminders.filter(
-    (r) => !r.isCompleted && r.dueDate && new Date(r.dueDate) < now
-  ).length
+  const getUrgency = (r: VehicleDetail['reminders'][number]) => reminderUrgency(r, vehicle.mileage)
+  const overdueCount = vehicle.reminders.filter((r) => getUrgency(r) === 'overdue').length
 
   const filteredReminders = vehicle.reminders.filter((r) => {
     if (reminderFilter === 'active') return !r.isCompleted
@@ -686,7 +675,11 @@ export function VehicleDetailClient({
     vehicle.serviceRecords.reduce((sum, s) => sum + (s.totalAmount > 0 ? s.totalAmount : s.cost), 0)
 
   const openFindings = findingBatch.rows.filter((f) => f.status === 'open')
-  const activeReminders = vehicle.reminders.filter((r) => !r.isCompleted)
+  // Three of these fit at the top of the page, so the overdue ones go first: one
+  // that is due by mileage has no date and would otherwise come last.
+  const activeReminders = vehicle.reminders
+    .filter((r) => !r.isCompleted)
+    .sort((a, b) => Number(getUrgency(b) === 'overdue') - Number(getUrgency(a) === 'overdue'))
   // An appointment with no job behind it is a booking too: "Next booking"
   // shows it when it comes before the next booked work order.
   const firstAppointment = appointments.find((a) => a.upcoming)

@@ -1,0 +1,88 @@
+/**
+ * What the reminders page says is overdue. A reminder is set for a day, for a
+ * mileage, or both, and whichever comes first makes it due. One set for a
+ * mileage used to sit there without a word however far the car had driven.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+
+// The workshop is in Auckland, far from the server's UTC.
+vi.mock('@/components/date-settings-context', () => ({
+  useDateSettings: () => ({ timezone: 'Pacific/Auckland', dateFormat: 'MM/dd/yyyy' }),
+}))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }))
+vi.mock('@/features/vehicles/Actions/reminderActions', () => ({
+  toggleReminder: vi.fn(),
+  deleteReminder: vi.fn(),
+}))
+vi.mock('@/features/vehicles/Components/ReminderFormDialog', () => ({
+  ReminderFormDialog: () => null,
+}))
+vi.mock('@/features/vehicles/Components/ReminderImportDialog', () => ({
+  ReminderImportDialog: () => null,
+}))
+
+import { RemindersPageClient } from '@/features/vehicles/Components/RemindersPageClient'
+
+type Reminder = Parameters<typeof RemindersPageClient>[0]['reminders'][number]
+
+const reminder = (over: Partial<Reminder>, mileage = 45_000): Reminder => ({
+  id: 'r1',
+  title: 'Oil change',
+  description: null,
+  dueDate: null,
+  hasDueTime: false,
+  dueMileage: null,
+  isCompleted: false,
+  notifyInApp: true,
+  notifyEmail: false,
+  createdAt: new Date('2026-01-01'),
+  customer: null,
+  vehicle: { id: 'v1', make: 'Volvo', model: 'V70', year: 2012, licensePlate: 'EK12345', mileage },
+  ...over,
+})
+
+function show(r: Reminder) {
+  render(<RemindersPageClient reminders={[r]} unitSystem="metric" />)
+  return {
+    overdue: screen.queryAllByText('Overdue').length > 0,
+    counted: screen.queryByText('1 overdue') !== null,
+    dueSoon: screen.queryByText('Due Soon') !== null,
+  }
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('a reminder with a mileage', () => {
+  it('is overdue once the car has driven that far', () => {
+    expect(show(reminder({ dueMileage: 40_000 }))).toMatchObject({ overdue: true, counted: true })
+  })
+
+  it('is not before that', () => {
+    expect(show(reminder({ dueMileage: 60_000 }))).toMatchObject({ overdue: false, counted: false })
+  })
+
+  it('is overdue by mileage while its date is still far off', () => {
+    vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
+    const both = reminder({ dueMileage: 40_000, dueDate: new Date('2027-05-01T00:00:00Z') })
+    expect(show(both)).toMatchObject({ overdue: true })
+  })
+
+  it('is left alone when completed', () => {
+    render(
+      <RemindersPageClient
+        reminders={[
+          reminder({ dueMileage: 40_000, isCompleted: true }),
+          reminder({ id: 'r2', title: 'Tyres' }),
+        ]}
+        unitSystem="metric"
+      />
+    )
+    expect(screen.queryByText('Overdue')).toBeNull()
+  })
+})
