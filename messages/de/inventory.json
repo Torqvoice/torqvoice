@@ -55,7 +55,7 @@
     "cancel": "Abbrechen",
     "apply": "Anwenden",
     "overrideExisting": "Bestehende Verkaufspreise überschreiben",
-    "overrideExistingHint": "Alle Teile werden aktualisiert, auch solche mit einem bestehenden Verkaufspreis.",
+    "overrideExistingHint": "Alle Teile werden aktualisiert, auch solche mit einem bestehenden Verkaufspreis. Teile ohne Einkaufspreis behalten ihren Preis.",
     "skipExistingHint": "Nur Teile ohne Verkaufspreis werden aktualisiert.",
     "newPartsNote": "Bei neuen Teilen wird {sellPrice} mit diesem Aufschlag ausgefüllt, sobald {unitCost} eingegeben wird.",
     "settingsNote": "{setting} unter {settings} > {workshop} ist eine separate Einstellung. Sie gilt, wenn Teile in einen Auftrag kommen."
@@ -77,7 +77,8 @@
     "addedStock": "{amount} zum Bestand hinzugefügt",
     "customAmount": "Menge...",
     "scanParts": "Teile scannen",
-    "notTracked": "Für dieses Teil wird kein Bestand geführt"
+    "notTracked": "Für dieses Teil wird kein Bestand geführt",
+    "lookupFailed": "Das Teil konnte nicht abgerufen werden. Verbindung prüfen und erneut versuchen."
   },
   "form": {
     "editPart": "Teil bearbeiten",

@@ -55,7 +55,7 @@
     "cancel": "Atcelt",
     "apply": "Piemērot",
     "overrideExisting": "Aizstāt esošās pārdošanas cenas",
-    "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena.",
+    "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena. Detaļas bez izmaksām saglabā pašreizējo cenu.",
     "skipExistingHint": "Tiks atjauninātas tikai detaļas bez pārdošanas cenas.",
     "newPartsNote": "Jaunām detaļām, ievadot {unitCost}, {sellPrice} tiek aizpildīta ar šo uzcenojumu.",
     "settingsNote": "{setting} atrodas sadaļā {settings} > {workshop} un ir atsevišķs iestatījums, kas tiek pievienots, kad detaļas tiek pievienotas darbam."
@@ -77,7 +77,8 @@
     "addedStock": "Noliktavai pievienots: {amount}",
     "customAmount": "Skaits...",
     "scanParts": "Skenēt detaļas",
-    "notTracked": "Šai detaļai krājumi netiek uzskaitīti"
+    "notTracked": "Šai detaļai krājumi netiek uzskaitīti",
+    "lookupFailed": "Neizdevās sameklēt detaļu. Pārbaudiet savienojumu un mēģiniet vēlreiz."
   },
   "form": {
     "editPart": "Rediģēt detaļu",

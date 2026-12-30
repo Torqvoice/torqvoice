@@ -55,7 +55,7 @@
     "cancel": "Avbryt",
     "apply": "Bruk",
     "overrideExisting": "Overskriv eksisterende salgspriser",
-    "overrideExistingHint": "Alle deler vil bli oppdatert, inkludert de med eksisterende salgspris.",
+    "overrideExistingHint": "Alle deler vil bli oppdatert, inkludert de med eksisterende salgspris. Deler uten kostpris beholder prisen de har.",
     "skipExistingHint": "Kun deler uten salgspris vil bli oppdatert.",
     "newPartsNote": "Nye deler får {sellPrice} fylt ut med dette påslaget når du skriver inn {unitCost}.",
     "settingsNote": "{setting} under {settings} > {workshop} er en egen innstilling, som brukes når deler legges på en arbeidsordre."
@@ -77,7 +77,8 @@
     "addedStock": "{amount} lagt til på lager",
     "customAmount": "Antall...",
     "scanParts": "Skann deler",
-    "notTracked": "Lager føres ikke for denne delen"
+    "notTracked": "Lager føres ikke for denne delen",
+    "lookupFailed": "Fikk ikke hentet delen. Sjekk nettet og prøv igjen."
   },
   "form": {
     "editPart": "Rediger del",

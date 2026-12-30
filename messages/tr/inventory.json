@@ -55,7 +55,7 @@
     "cancel": "İptal",
     "apply": "Uygula",
     "overrideExisting": "Mevcut satış fiyatlarını geçersiz kıl",
-    "overrideExistingHint": "Mevcut satış fiyatı olanlar dahil tüm parçalar güncellenecek.",
+    "overrideExistingHint": "Mevcut satış fiyatı olanlar dahil tüm parçalar güncellenecek. Maliyeti olmayan parçalar mevcut fiyatını korur.",
     "skipExistingHint": "Yalnızca satış fiyatı olmayan parçalar güncellenecek.",
     "newPartsNote": "Yeni parçalarda {unitCost} girildiğinde {sellPrice} bu kâr marjıyla doldurulur.",
     "settingsNote": "{settings} > {workshop} altındaki {setting} ayrı bir ayardır ve parçalar bir işe eklendiğinde uygulanır."
@@ -77,7 +77,8 @@
     "addedStock": "Stoka {amount} eklendi",
     "customAmount": "Adet...",
     "scanParts": "Parça tara",
-    "notTracked": "Bu parçanın stoğu takip edilmiyor"
+    "notTracked": "Bu parçanın stoğu takip edilmiyor",
+    "lookupFailed": "Parça aranamadı. Bağlantıyı kontrol edip tekrar deneyin."
   },
   "form": {
     "editPart": "Parçayı düzenle",

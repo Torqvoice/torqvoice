@@ -55,7 +55,7 @@
     "cancel": "Cancelar",
     "apply": "Aplicar",
     "overrideExisting": "Substituir os preços de venda existentes",
-    "overrideExistingHint": "Todas as peças serão atualizadas, incluindo as que já têm preço de venda.",
+    "overrideExistingHint": "Todas as peças serão atualizadas, incluindo as que já têm preço de venda. As peças sem custo mantêm o preço que têm.",
     "skipExistingHint": "Só serão atualizadas as peças sem preço de venda.",
     "newPartsNote": "Nas peças novas, {sellPrice} é preenchido com esta margem quando introduz {unitCost}.",
     "settingsNote": "{setting} em {settings} > {workshop} é uma definição separada, aplicada quando as peças são adicionadas a uma ordem de reparação."
@@ -77,7 +77,8 @@
     "addedStock": "{amount} adicionado(s) ao stock",
     "customAmount": "Qtd...",
     "scanParts": "Ler peças",
-    "notTracked": "O stock desta peça não é controlado"
+    "notTracked": "O stock desta peça não é controlado",
+    "lookupFailed": "Não foi possível procurar a peça. Verifique a ligação e tente novamente."
   },
   "form": {
     "editPart": "Editar peça",

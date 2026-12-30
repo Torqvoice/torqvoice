@@ -55,7 +55,7 @@
     "cancel": "Atšaukti",
     "apply": "Taikyti",
     "overrideExisting": "Perrašyti esamas pardavimo kainas",
-    "overrideExistingHint": "Visos dalys bus atnaujintos, įskaitant tas, kurios jau turi pardavimo kainą.",
+    "overrideExistingHint": "Visos dalys bus atnaujintos, įskaitant tas, kurios jau turi pardavimo kainą. Dalys be savikainos išlaiko dabartinę kainą.",
     "skipExistingHint": "Bus atnaujintos tik dalys be pardavimo kainos.",
     "newPartsNote": "Naujoms dalims laukas „{sellPrice}“ užpildomas su šiuo antkainiu, kai įvedate lauką „{unitCost}“.",
     "settingsNote": "„{setting}“ skiltyje {settings} > {workshop} yra atskiras nustatymas, taikomas, kai dalys pridedamos prie darbo."
@@ -77,7 +77,8 @@
     "addedStock": "Pridėta {amount} prie atsargų",
     "customAmount": "Kiekis...",
     "scanParts": "Nuskaityti dalis",
-    "notTracked": "Šios dalies atsargos nesekamos"
+    "notTracked": "Šios dalies atsargos nesekamos",
+    "lookupFailed": "Nepavyko surasti dalies. Patikrinkite ryšį ir bandykite dar kartą."
   },
   "form": {
     "editPart": "Redaguoti dalį",
