@@ -44,6 +44,7 @@ describe('a refusal for somebody who reads Norwegian', () => {
     expect(await withAuth(async () => 'ok')).toEqual({
       success: false,
       error: nb.errors.signedOut,
+      signedOut: true,
     })
   })
 })
