@@ -286,6 +286,8 @@
     "emailSubject": "Em breve: {title}, {when}",
     "emailFooter": "Você configurou esta notificação no calendário da oficina no Torqvoice.",
     "customerSubject": "Seu horário em {workshop}",
-    "customerBody": "Olá, {name}! Passando para lembrar do seu horário em {workshop}: {when}. Até lá!"
+    "customerBody": "Olá, {name}! Passando para lembrar do seu horário em {workshop}: {when}. Até lá!",
+    "customerFailedTitle": "O cliente não recebeu o lembrete: {title}",
+    "failedTitle": "Lembrete não enviado: {title}"
   }
 }

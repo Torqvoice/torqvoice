@@ -76,5 +76,15 @@
     "off": "Les messages du portail client sont désactivés : cette conversation peut être lue, mais pas recevoir de réponse.",
     "offSettings": "Paramètres du portail client",
     "deleteDescription": "Supprime toute la conversation avec {name}, pour cette personne aussi : elle disparaît de son portail."
+  },
+  "received": {
+    "photo": "(Le client a envoyé une photo qui ne peut pas être affichée ici)",
+    "video": "(Le client a envoyé une vidéo qui ne peut pas être affichée ici)",
+    "voice": "(Le client a envoyé un message vocal qui ne peut pas être écouté ici)",
+    "file": "(Le client a envoyé un fichier qui ne peut pas être ouvert ici)",
+    "namedFile": "(Le client a envoyé un fichier qui ne peut pas être ouvert ici : {name})",
+    "location": "Position : {place}",
+    "contact": "Contact : {contact}",
+    "other": "(Le client a envoyé un contenu qui ne peut pas être affiché ici)"
   }
 }

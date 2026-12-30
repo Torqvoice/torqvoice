@@ -286,6 +286,8 @@
     "emailSubject": "Snart: {title}, {when}",
     "emailFooter": "Du satte opp dette varselet i verkstedkalenderen i Torqvoice.",
     "customerSubject": "Timen din hos {workshop}",
-    "customerBody": "Hei {name}! Vi minner om timen din hos {workshop} {when}. Vel møtt!"
+    "customerBody": "Hei {name}! Vi minner om timen din hos {workshop} {when}. Vel møtt!",
+    "customerFailedTitle": "Kunden fikk ikke påminnelsen: {title}",
+    "failedTitle": "Påminnelsen ble ikke sendt: {title}"
   }
 }

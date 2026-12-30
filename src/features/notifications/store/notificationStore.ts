@@ -89,3 +89,18 @@ export const useNotificationStore = create<NotificationState>((set) => ({
   setConnected: (isConnected) => set({ isConnected }),
   setPanelOpen: (isPanelOpen) => set({ isPanelOpen }),
 }))
+
+/**
+ * Runs `onNew` with each notification that arrives from here on.
+ *
+ * The list is cut at fifty, so in a workshop that has been running for a while
+ * it stops growing: what is new is told by the notification at the top, never
+ * by how many there are.
+ */
+export function onNewNotification(onNew: (notification: Notification) => void) {
+  return useNotificationStore.subscribe((state, previous) => {
+    const latest = state.notifications[0]
+    if (!latest || previous.notifications.some((n) => n.id === latest.id)) return
+    onNew(latest)
+  })
+}

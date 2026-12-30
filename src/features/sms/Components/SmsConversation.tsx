@@ -10,9 +10,10 @@ import { SmsTemplateMenu } from './SmsTemplateMenu'
 import { Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions/smsActions'
-import { useNotificationStore } from '@/features/notifications/store/notificationStore'
+import { onNewNotification } from '@/features/notifications/store/notificationStore'
 import { setActiveConversation } from '@/features/messaging/activeConversation'
 import { toast } from 'sonner'
+import { useFormatWhen } from '@/features/messaging/Lib/useFormatWhen'
 import { MessageText } from '@/features/messaging/Components/MessageText'
 
 interface Message {
@@ -54,6 +55,7 @@ export function SmsConversation({
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [newMessage, setNewMessage] = useState('')
   const [mounted, setMounted] = useState(false)
+  const formatWhen = useFormatWhen()
   const confirm = useConfirm()
 
   useEffect(() => {
@@ -102,28 +104,14 @@ export function SmsConversation({
   }, [customerId])
 
   useEffect(() => {
-    // Track the last notification count so we only react to new ones
-    let lastCount = useNotificationStore.getState().notifications.length
-
-    const unsub = useNotificationStore.subscribe((state) => {
-      const { notifications } = state
-      if (notifications.length <= lastCount) {
-        lastCount = notifications.length
-        return
-      }
-      lastCount = notifications.length
-
-      // Check if the newest notification is an inbound SMS for this customer
-      const latest = notifications[0]
+    return onNewNotification((latest) => {
       if (
-        latest?.type === 'sms_inbound' &&
+        latest.type === 'sms_inbound' &&
         latest.entityUrl === `/messages?customerId=${customerId}`
       ) {
-        refreshConversation()
+        void refreshConversation()
       }
     })
-
-    return unsub
   }, [customerId, refreshConversation])
 
   const handleSend = () => {
@@ -237,12 +225,7 @@ export function SmsConversation({
 
         {messages.map((msg) => {
           const isOutbound = msg.direction === 'outbound'
-          const time = mounted
-            ? new Date(msg.createdAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })
-            : ''
+          const time = mounted ? formatWhen(msg.createdAt) : ''
           return (
             <div
               key={msg.id}

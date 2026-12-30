@@ -286,6 +286,8 @@
     "emailSubject": "قريباً: {title}، {when}",
     "emailFooter": "لقد ضبطت هذا التنبيه في تقويم الورشة في Torqvoice.",
     "customerSubject": "موعدك في {workshop}",
-    "customerBody": "مرحباً {name}، هذا تذكير بموعدك في {workshop} يوم {when}. نراك هناك."
+    "customerBody": "مرحباً {name}، هذا تذكير بموعدك في {workshop} يوم {when}. نراك هناك.",
+    "customerFailedTitle": "لم يصل التذكير إلى العميل: {title}",
+    "failedTitle": "لم يُرسل التذكير: {title}"
   }
 }

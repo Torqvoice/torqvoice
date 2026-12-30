@@ -286,6 +286,8 @@
     "emailSubject": "Artėja: {title}, {when}",
     "emailFooter": "Šį pranešimą nustatėte dirbtuvių kalendoriuje Torqvoice sistemoje.",
     "customerSubject": "Jūsų vizitas: {workshop}",
-    "customerBody": "Sveiki, {name}! Primename apie jūsų vizitą: {workshop}, {when}. Lauksime jūsų!"
+    "customerBody": "Sveiki, {name}! Primename apie jūsų vizitą: {workshop}, {when}. Lauksime jūsų!",
+    "customerFailedTitle": "Klientas negavo priminimo: {title}",
+    "failedTitle": "Priminimas neišsiųstas: {title}"
   }
 }
