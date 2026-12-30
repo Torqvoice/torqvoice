@@ -1,6 +1,6 @@
 import type { Block, BoxStyle, DocumentSpec, Node, TextStyle } from '../Spec/documentSpec'
 import { BLOCK_GAP, marginOf } from '../Render/layoutEngine'
-import { DEFAULT_LINE_HEIGHT, lineCount, longByLength, textHeight } from './measure'
+import { DEFAULT_LINE_HEIGHT, lineCount, longByLength, textHeight, widthOf } from './measure'
 
 /**
  * How tall each block will print, computed from the spec alone.
@@ -133,11 +133,19 @@ export function nodeHeight(node: Node, width: number, inherited: Inherited): num
       // off the room the text has, not off the table.
       const roomOf = (column: (typeof node.columns)[number]) =>
         (column.width === 'flex' ? flexWidth : column.width) -
-        (column === lastColumn ? 0 : (node.columnGap ?? 0))
+        (column === lastColumn ? 0 : (node.columnGap ?? 0)) -
+        (column.gap ?? 0)
       // A fixed column breaks a word wider than itself, a shared one a word
       // longer than LONG_WORD characters, as the PDF does.
       const breaks = (column: (typeof node.columns)[number]) =>
-        node.breakLongWords ? (column.width === 'flex' ? longByLength : true) : false
+        column.breakWordsAt
+          ? (word: string) =>
+              widthOf(word, cellStyle, inherited.fontSize) > (column.breakWordsAt ?? 0)
+          : node.breakLongWords
+            ? column.width === 'flex'
+              ? longByLength
+              : true
+            : false
 
       // A heading wraps in its column with breakLongWords; without, it is one line.
       let headerLines = 1

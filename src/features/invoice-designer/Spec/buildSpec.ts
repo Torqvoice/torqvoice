@@ -16,6 +16,7 @@ import { FRAMED } from '@/features/vehicles/Components/invoice-pdf/frame'
 import type { Block, DocumentSpec, Node, Placement, TextStyle } from './documentSpec'
 import { DEFAULT_LINE_HEIGHT, widthOf } from '../Pdf/measure'
 import { BLOCK_GAP } from '../Render/layoutEngine'
+import { fitColumns } from './fitColumns'
 import type { CertificateData } from './certificateData'
 import type { ConditionMapPrint } from '@/features/condition-map/Lib/print'
 import {
@@ -1207,11 +1208,21 @@ function groupedRows<L extends { group?: string }>(
   return { rows, grouped: true }
 }
 
+/** What fitColumns measures a list of lines with: its width and the type its cells print in. */
+function lineTableText(look: ReturnType<typeof lookOf>, theme: DocumentTheme, width: number) {
+  return {
+    width,
+    text: { fontFamily: look.fontFamily ?? theme.fontFamily },
+    fontSize: look.fontSize ?? theme.fontSize,
+  }
+}
+
 /** The one numbered list of everything on the job. */
 function itemsTable(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   if (!data.items.length) return null
   const look = lookOf(section, theme)
@@ -1249,14 +1260,24 @@ function itemsTable(
       borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
     },
     headerStyle: tableHead(look, theme, size),
-    columns: [
-      { key: 'n', label: label(data, 'pos', '#'), width: 22 },
-      { key: 'qty', label: label(data, 'qty', 'Qty'), width: 48, align: 'right' },
-      { key: 'unit', label: label(data, 'unitOfMeasure', 'Unit'), width: 42 },
-      { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
-      { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
-      { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
-    ],
+    columns: fitColumns(
+      [
+        { key: 'n', label: label(data, 'pos', '#'), width: 22 },
+        // Set right against a column set left: without room between them the
+        // two print as one word, "1.5hrs".
+        { key: 'qty', label: label(data, 'qty', 'Qty'), width: 48, align: 'right', gap: 6 },
+        { key: 'unit', label: label(data, 'unitOfMeasure', 'Unit'), width: 42 },
+        { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
+        { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
+        { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
+      ],
+      items.rows,
+      {
+        ...lineTableText(look, theme, width),
+        grow: [{ key: 'total' }, { key: 'price' }, { key: 'qty' }, { key: 'unit', max: 80 }],
+        emphasisKey: GROUP_SUBTOTAL_KEY,
+      }
+    ),
     subKey: 'sub',
     strikeKey: 'struck',
     ...(items.grouped ? { groupKey: GROUP_TITLE_KEY, emphasisKey: GROUP_SUBTOTAL_KEY } : {}),
@@ -1300,7 +1321,8 @@ function titledTable(
 function partsTable(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   if (!data.parts.length) return null
   const look = lookOf(section, theme)
@@ -1333,15 +1355,28 @@ function partsTable(
       borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
     },
     headerStyle: tableHead(look, theme, size),
-    columns: [
-      ...(section.partNumbers === false
-        ? []
-        : [{ key: 'ref', label: label(data, 'partNumber', 'Part #'), width: 76 }]),
-      { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
-      { key: 'qty', label: label(data, 'qty', 'Qty'), width: 50, align: 'right' },
-      { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
-      { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
-    ],
+    columns: fitColumns(
+      [
+        ...(section.partNumbers === false
+          ? []
+          : [{ key: 'ref', label: label(data, 'partNumber', 'Part #'), width: 76 }]),
+        { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
+        { key: 'qty', label: label(data, 'qty', 'Qty'), width: 50, align: 'right' },
+        { key: 'price', label: label(data, 'unitPrice', 'Unit price'), width: 74, align: 'right' },
+        { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
+      ],
+      parts.rows,
+      {
+        ...lineTableText(look, theme, width),
+        grow: [
+          { key: 'total' },
+          { key: 'price' },
+          { key: 'qty' },
+          { key: 'ref', max: 130, words: true },
+        ],
+        emphasisKey: GROUP_SUBTOTAL_KEY,
+      }
+    ),
     strikeKey: 'struck',
     ...(parts.grouped ? { groupKey: GROUP_TITLE_KEY, emphasisKey: GROUP_SUBTOTAL_KEY } : {}),
     rows: parts.rows,
@@ -1351,11 +1386,19 @@ function partsTable(
 function laborTable(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   if (!data.labor.length) return null
   const look = lookOf(section, theme)
   const size = look.fontSize ?? theme.fontSize
+  const rows = data.labor.map((l) => ({
+    desc: l.desc,
+    qty: l.qty,
+    rate: l.rate,
+    total: l.total,
+    struck: l.excluded ? '1' : '',
+  }))
   return titledTable(section, theme, label(data, 'labor', 'Labor'), undefined, {
     kind: 'table',
     rowPadding: theme.rowPadding,
@@ -1370,20 +1413,21 @@ function laborTable(
       borderWidth: look.outerBorder ? (look.ruleWidth ?? 0.75) : 0,
     },
     headerStyle: tableHead(look, theme, size),
-    columns: [
-      { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
-      { key: 'qty', label: label(data, 'qtyOrHours', 'Qty / Hours'), width: 70, align: 'right' },
-      { key: 'rate', label: label(data, 'rate', 'Rate'), width: 80, align: 'right' },
-      { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
-    ],
+    columns: fitColumns(
+      [
+        { key: 'desc', label: label(data, 'description', 'Description'), width: 'flex' },
+        { key: 'qty', label: label(data, 'qtyOrHours', 'Qty / Hours'), width: 70, align: 'right' },
+        { key: 'rate', label: label(data, 'rate', 'Rate'), width: 80, align: 'right' },
+        { key: 'total', label: label(data, 'total', 'Total'), width: 74, align: 'right' },
+      ],
+      rows,
+      {
+        ...lineTableText(look, theme, width),
+        grow: [{ key: 'total' }, { key: 'rate' }, { key: 'qty' }],
+      }
+    ),
     strikeKey: 'struck',
-    rows: data.labor.map((l) => ({
-      desc: l.desc,
-      qty: l.qty,
-      rate: l.rate,
-      total: l.total,
-      struck: l.excluded ? '1' : '',
-    })),
+    rows,
   })
 }
 
@@ -2485,11 +2529,11 @@ function blockFor(
     case 'document_title':
       return documentTitle(section, theme, data)
     case 'items_table':
-      return itemsTable(section, theme, data)
+      return itemsTable(section, theme, data, width)
     case 'parts_table':
-      return partsTable(section, theme, data)
+      return partsTable(section, theme, data, width)
     case 'labor_table':
-      return laborTable(section, theme, data)
+      return laborTable(section, theme, data, width)
     case 'findings':
       return findingsBlock(section, theme, data)
     case 'equipment':

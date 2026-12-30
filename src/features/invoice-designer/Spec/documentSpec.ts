@@ -98,7 +98,20 @@ export type Node =
   | {
       kind: 'table'
       id?: string
-      columns: { key: string; label: string; width: number | 'flex'; align?: 'left' | 'right' }[]
+      columns: {
+        key: string
+        label: string
+        width: number | 'flex'
+        align?: 'left' | 'right'
+        /** Room kept clear at the column's right edge, in points. */
+        gap?: number
+        /**
+         * Set when a word in the column is wider than the column: the room
+         * its text has, in points. A word wider than this wraps inside itself
+         * instead of printing across the next column. See fitColumns.
+         */
+        breakWordsAt?: number
+      }[]
       rows: Record<string, string>[]
       /** A second line under a cell, for a part number under its description. */
       subKey?: string

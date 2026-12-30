@@ -297,6 +297,7 @@ export function RenderNodePdf({ node, base }: { node: Node; base: TextStyle }): 
         // The gap is padding inside every cell but the last, so the columns
         // keep their widths and the text keeps clear of its neighbour.
         ...(node.columnGap && index < last ? { paddingRight: node.columnGap } : {}),
+        ...(node.columns[index].gap ? { paddingRight: node.columns[index].gap } : {}),
       })
       const headerText = textStylePdf(node.headerStyle, base)
       // Whether a word is wider than the column it is in: measured for a
@@ -304,7 +305,9 @@ export function RenderNodePdf({ node, base }: { node: Node; base: TextStyle }): 
       const longIn =
         (index: number, style: TextStyle | undefined): IsLong =>
         (word) => {
-          const width = node.columns[index].width
+          const { width, breakWordsAt } = node.columns[index]
+          if (breakWordsAt)
+            return widthOf(word, { ...base, ...style }, base.fontSize ?? 9) > breakWordsAt
           if (width === 'flex') return longByLength(word)
           const room = width - (node.columnGap && index < last ? node.columnGap : 0)
           return widthOf(word, { ...base, ...style }, base.fontSize ?? 9) > room
@@ -409,7 +412,7 @@ export function RenderNodePdf({ node, base }: { node: Node; base: TextStyle }): 
                       const value = row[column.key]
                       return (
                         <View key={column.key} style={cell(column.width, index)}>
-                          {node.breakLongWords ? (
+                          {node.breakLongWords || column.breakWordsAt ? (
                             <BreakableText
                               text={value}
                               style={textStyle}
