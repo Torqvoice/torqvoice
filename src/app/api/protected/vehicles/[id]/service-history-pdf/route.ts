@@ -10,6 +10,7 @@ import React from 'react'
 import { readFile } from 'fs/promises'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { getFeatures } from '@/lib/features'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import {
   isMarineWorkshop,
@@ -175,7 +176,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         email: settingsMap['workshop.email'] || '',
       },
       invoiceSettings,
-      logoDataUri,
+      logoDataUri: await printableLogo(logoDataUri),
       template: templateConfig,
       torqvoiceLogoDataUri,
       labels,

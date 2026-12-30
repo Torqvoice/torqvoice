@@ -4,6 +4,7 @@ import { renderToBuffer } from '@react-pdf/renderer'
 import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
 import { getFeatures } from '@/lib/features'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { WorkOrderPDF } from '@/features/vehicles/Components/invoice-pdf/WorkOrderPDF'
@@ -49,7 +50,7 @@ export async function buildWorkOrderPdfBuffer(
     job: { ...job, statusLabel, conditionMapLabels },
     workshop: assembly.workshop,
     invoiceSettings: assembly.invoiceSettings,
-    logoDataUri: assembly.logoDataUri,
+    logoDataUri: await printableLogo(assembly.logoDataUri),
     signer: assembly.signer,
     template: assembly.template,
     torqvoiceLogoDataUri,

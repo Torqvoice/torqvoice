@@ -8,7 +8,7 @@ import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { markInvoiceIssued } from '@/features/onboarding/Lib/markInvoiceIssued'
 import { assembleInvoicePrint, invoiceNumberOf } from '@/features/invoices/Lib/assembleInvoicePrint'
 import { renderInvoicePdf } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
-import { isPrintableImage } from '@/features/invoices/Lib/printableImage'
+import { printablePhoto } from '@/lib/pdf-image.server'
 import { contentDisposition } from '@/lib/content-disposition'
 import { uniqueFiles } from '@/lib/unique-files'
 
@@ -62,13 +62,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           const buffer = await readFile(filePath)
           // A file the renderer cannot decode throws inside its own stream,
           // where this try cannot reach it: the request then never answers at
-          // all. Checked first, and listed rather than drawn if it fails.
-          if (!isPrintableImage(buffer, att.fileType)) {
+          // all. Checked first, redrawn when the file is another kind of picture,
+          // and listed rather than drawn if it cannot be read.
+          const dataUri = await printablePhoto(buffer, att.fileType)
+          if (!dataUri) {
             otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
           } else {
             imageAttachments.push({
               fileName: att.fileName,
-              dataUri: `data:${att.fileType};base64,${buffer.toString('base64')}`,
+              dataUri,
               description: att.description || undefined,
             })
           }
