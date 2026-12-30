@@ -42,7 +42,10 @@
     "updated": "Message programmé mis à jour",
     "saveError": "Impossible d'enregistrer le message",
     "inPast": "Cette heure est déjà passée. Choisissez un moment à venir.",
-    "whatsappNeedsTemplate": "Ce message partira bien après la fermeture de la fenêtre de 24 heures et aucun modèle texte WhatsApp n'est configuré : il échouerait à l'envoi. Configurez-en un dans Paramètres > Fournisseurs > WhatsApp."
+    "whatsappNeedsTemplate": "Ce message partira bien après la fermeture de la fenêtre de 24 heures et aucun modèle texte WhatsApp n'est configuré : il échouerait à l'envoi. Configurez-en un dans Paramètres > Fournisseurs > WhatsApp.",
+    "noEmail": "{name} n’a pas d’adresse e-mail. Ajoutez-la à la fiche client ou saisissez où envoyer le message.",
+    "noPhone": "{name} n’a pas de numéro de téléphone. Ajoutez-le à la fiche client ou saisissez où envoyer le message.",
+    "noTelegram": "{name} n’est pas relié à Telegram. Choisissez un autre moyen d’envoi."
   },
   "list": {
     "scheduleMessage": "Programmer un message",

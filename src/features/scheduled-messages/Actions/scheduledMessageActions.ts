@@ -76,6 +76,32 @@ function assertNotPast(sendAt: Date) {
   }
 }
 
+/**
+ * A message to a customer needs somewhere to go. Without this it is accepted,
+ * and fails on the day it was meant to be read.
+ */
+async function assertReachable(
+  organizationId: string,
+  message: { channel: string; recipient?: string | null; customerId?: string | null }
+) {
+  if (message.channel === 'in_app' || message.recipient?.trim() || !message.customerId) return
+  const customer = await db.customer.findFirst({
+    where: { id: message.customerId, organizationId },
+    select: { name: true, email: true, phone: true, telegramChatId: true },
+  })
+  if (!customer) throw new Error('Customer not found')
+
+  const [address, missing] =
+    message.channel === 'email'
+      ? [customer.email, 'noEmail']
+      : message.channel === 'telegram'
+        ? [customer.telegramChatId, 'noTelegram']
+        : [customer.phone, 'noPhone']
+  if (address?.trim()) return
+  const t = await getTranslations('scheduledMessages.dialog')
+  throw new Error(t(missing, { name: customer.name }))
+}
+
 export async function getScheduledMessages(params?: { status?: string }) {
   return withAuth(
     async ({ organizationId }) => {
@@ -155,6 +181,7 @@ export async function createScheduledMessage(input: unknown) {
         })
         if (!vehicle) throw new Error('Vehicle not found')
       }
+      await assertReachable(organizationId, data)
 
       const message = await db.scheduledMessage.create({
         data: {
@@ -202,12 +229,19 @@ export async function updateScheduledMessage(input: unknown) {
 
       const existing = await db.scheduledMessage.findFirst({
         where: { id: data.id, organizationId },
-        select: { id: true },
+        select: { id: true, channel: true, recipient: true, customerId: true },
       })
       if (!existing) throw new Error('Scheduled message not found')
       // Same check as on create: the ids written must be ours.
       await assertOwnedCustomer(data.customerId, organizationId)
       await assertOwnedVehicle(data.vehicleId, organizationId)
+      if (data.channel || data.recipient !== undefined || data.customerId !== undefined) {
+        await assertReachable(organizationId, {
+          channel: data.channel ?? existing.channel,
+          recipient: data.recipient ?? existing.recipient,
+          customerId: data.customerId === undefined ? existing.customerId : data.customerId,
+        })
+      }
       const timeZone = await workshopTimeZone(organizationId)
       if (data.sendAt) assertNotPast(parseWorkshopDateTime(data.sendAt, timeZone))
 

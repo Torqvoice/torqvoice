@@ -42,7 +42,10 @@
     "updated": "Zaplanowana wiadomość zaktualizowana",
     "saveError": "Nie udało się zapisać wiadomości",
     "inPast": "Ta godzina już minęła. Wybierz termin w przyszłości.",
-    "whatsappNeedsTemplate": "Wiadomość wyjdzie długo po zamknięciu 24-godzinnego okna, a szablon tekstowy WhatsApp nie jest skonfigurowany, więc wysyłka by się nie powiodła. Skonfiguruj go w Ustawienia > Dostawcy > WhatsApp."
+    "whatsappNeedsTemplate": "Wiadomość wyjdzie długo po zamknięciu 24-godzinnego okna, a szablon tekstowy WhatsApp nie jest skonfigurowany, więc wysyłka by się nie powiodła. Skonfiguruj go w Ustawienia > Dostawcy > WhatsApp.",
+    "noEmail": "{name} nie ma adresu e-mail. Dodaj go u klienta albo wpisz, dokąd wysłać wiadomość.",
+    "noPhone": "{name} nie ma numeru telefonu. Dodaj go u klienta albo wpisz, dokąd wysłać wiadomość.",
+    "noTelegram": "{name} nie jest połączony z Telegramem. Wybierz inny sposób wysyłki."
   },
   "list": {
     "scheduleMessage": "Zaplanuj wiadomość",

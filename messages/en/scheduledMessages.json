@@ -42,7 +42,10 @@
     "updated": "Scheduled message updated",
     "saveError": "Could not save the message",
     "inPast": "That time has already passed. Pick a time in the future.",
-    "whatsappNeedsTemplate": "This will be sent long after the customer's 24 hour window closes, and no WhatsApp text template is set up, so it would fail at send time. Set one up in Settings > Providers > WhatsApp."
+    "whatsappNeedsTemplate": "This will be sent long after the customer's 24 hour window closes, and no WhatsApp text template is set up, so it would fail at send time. Set one up in Settings > Providers > WhatsApp.",
+    "noEmail": "{name} has no email address. Add one to the customer, or type where to send it.",
+    "noPhone": "{name} has no phone number. Add one to the customer, or type where to send it.",
+    "noTelegram": "{name} is not connected to Telegram. Pick another way to send it."
   },
   "list": {
     "scheduleMessage": "Schedule message",
