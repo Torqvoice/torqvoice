@@ -190,6 +190,8 @@ export function InventoryPartForm({
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [categorySearch, setCategorySearch] = useState('')
   const [tags, setTags] = useState<string[]>(part?.tags ?? [])
+  // Without the decimal noise a count stored before stock was rounded can carry.
+  const loadedQuantity = Math.round((part?.quantity ?? 0) * 1000) / 1000
   const sellPriceManualRef = useRef(false)
   const [gallery, setGallery] = useState<
     {
@@ -970,9 +972,9 @@ export function InventoryPartForm({
                         id="quantity"
                         name="quantity"
                         type="number"
-                        min={Math.min(0, part?.quantity ?? 0)}
+                        min={Math.min(0, loadedQuantity)}
                         step="any"
-                        defaultValue={part ? (part.trackStock === false ? 0 : part.quantity) : 1}
+                        defaultValue={part ? (part.trackStock === false ? 0 : loadedQuantity) : 1}
                       />
                     </div>
                   )}
