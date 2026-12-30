@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "New"
+    "new": "New",
+    "all": "All settings"
   },
   "notSaved": {
     "title": "Your changes were not saved",
@@ -453,7 +454,6 @@
     "resendInvitation": "Send the invitation again",
     "invitationResent": "Invitation sent again to {email}",
     "failedResendInvitation": "Could not send the invitation again",
-    "sendAgain": "Send again",
     "inviteErrors": {
       "alreadyInvited": "This person already has an invitation. You can send it again from Pending Invitations on the Team page.",
       "emailNotSetUp": "Email is not set up yet, so the invitation could not be sent.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Delete this design",
     "continueCurrent": "Continue with my current layout",
     "backToSettings": "Back to settings",
+    "needsRoomTitle": "This needs a bigger screen",
+    "needsRoomBody": "Turn your tablet on its side, or open this page on a computer. Nothing you have made is lost.",
     "useInvoiceDesign": "Use invoice design",
     "copiedToQuote": "Invoice design copied to the quote",
     "rulers": "Rulers",

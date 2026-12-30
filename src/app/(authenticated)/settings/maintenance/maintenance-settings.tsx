@@ -59,7 +59,7 @@ export function MaintenanceSettings({ settings }: { settings: Record<string, str
         >
           <p className="text-sm text-muted-foreground">{t('maintenance.description')}</p>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5">
               <Label htmlFor="maintenance-enabled">{t('maintenance.enablePredicted')}</Label>
               <p className="text-xs text-muted-foreground">

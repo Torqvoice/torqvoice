@@ -244,14 +244,14 @@ export function WorkOrderStatusSettings({
                 const inStage = statuses.filter((s) => s.stage === stage)
                 return (
                   <section key={stage} className="p-5" data-testid={`status-stage-${stage}`}>
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-0 flex-[1_1_14rem] items-center gap-2.5">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary bg-primary text-[11px] font-semibold text-primary-foreground">
                           {stageIndex + 1}
                         </span>
                         <div className="min-w-0">
-                          <h3 className="truncate text-sm font-semibold">{stageLabel(stage)}</h3>
-                          <p className="truncate text-xs text-muted-foreground">
+                          <h3 className="text-sm font-semibold">{stageLabel(stage)}</h3>
+                          <p className="text-xs text-muted-foreground">
                             {t(`stageHints.${stage}`)}
                           </p>
                         </div>
@@ -280,7 +280,7 @@ export function WorkOrderStatusSettings({
                               statusColorClasses('amber').dot
                             )}
                           />
-                          <span className="min-w-0 flex-1 truncate text-sm">
+                          <span className="min-w-0 flex-1 break-words text-sm">
                             {tService(
                               `basicInfo.statusOptions.${statusMessageKeys['waiting-parts']}`
                             )}
@@ -302,7 +302,7 @@ export function WorkOrderStatusSettings({
                               statusColorClasses(status.color).dot
                             )}
                           />
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                          <span className="min-w-0 flex-1 break-words text-sm font-medium">
                             {status.name}
                           </span>
                           {status.notifyCustomer && (

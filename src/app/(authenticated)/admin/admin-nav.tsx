@@ -38,7 +38,7 @@ export function AdminNav() {
   const t = useTranslations('admin')
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav className="grid grid-cols-2 gap-1 @xl:grid-cols-4 @[45rem]:flex @[45rem]:flex-col">
       {adminNav.map((item) => {
         const isActive =
           item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href)
@@ -56,7 +56,7 @@ export function AdminNav() {
             <item.icon className="h-4 w-4 shrink-0" />
             <div className="min-w-0">
               <p className={cn('truncate', isActive && 'font-medium')}>{t(item.titleKey)}</p>
-              <p className="hidden truncate text-xs text-muted-foreground lg:block">
+              <p className="hidden truncate text-xs text-muted-foreground @4xl:block">
                 {t(item.descriptionKey)}
               </p>
             </div>

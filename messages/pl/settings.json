@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nowość"
+    "new": "Nowość",
+    "all": "Wszystkie ustawienia"
   },
   "notSaved": {
     "title": "Zmiany nie zostały zapisane",
@@ -453,7 +454,6 @@
     "resendInvitation": "Wyślij zaproszenie ponownie",
     "invitationResent": "Zaproszenie wysłano ponownie do {email}",
     "failedResendInvitation": "Nie udało się ponownie wysłać zaproszenia",
-    "sendAgain": "Wyślij ponownie",
     "inviteErrors": {
       "alreadyInvited": "Ta osoba ma już zaproszenie. Możesz wysłać je ponownie w sekcji Oczekujące zaproszenia na stronie Zespół.",
       "emailNotSetUp": "E-mail nie jest jeszcze skonfigurowany, więc nie udało się wysłać zaproszenia.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Usuń ten projekt",
     "continueCurrent": "Kontynuuj z moim obecnym układem",
     "backToSettings": "Wróć do ustawień",
+    "needsRoomTitle": "Tu potrzebny jest większy ekran",
+    "needsRoomBody": "Obróć tablet poziomo albo otwórz tę stronę na komputerze. Nic z tego, co zostało zrobione, nie zginie.",
     "useInvoiceDesign": "Użyj projektu faktury",
     "copiedToQuote": "Projekt faktury skopiowano do oferty",
     "rulers": "Linijki",

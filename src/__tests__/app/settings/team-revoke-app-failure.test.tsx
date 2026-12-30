@@ -125,4 +125,12 @@ describe('signing a mechanic out of the app', () => {
     expect(setMemberTechnician).not.toHaveBeenCalled()
     expect(toast.success).not.toHaveBeenCalled()
   })
+
+  it('says why the app cannot be given, on the page and not in a tooltip', () => {
+    renderPage()
+
+    const give = screen.getByRole('button', { name: 'Give them the app' })
+    expect(give).toBeDisabled()
+    expect(give).toHaveAccessibleDescription(/Their role cannot work on jobs/)
+  })
 })

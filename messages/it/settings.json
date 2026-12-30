@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nuovo"
+    "new": "Nuovo",
+    "all": "Tutte le impostazioni"
   },
   "notSaved": {
     "title": "Le modifiche non sono state salvate",
@@ -453,7 +454,6 @@
     "resendInvitation": "Invia di nuovo l'invito",
     "invitationResent": "Invito inviato di nuovo a {email}",
     "failedResendInvitation": "Nuovo invio dell'invito non riuscito",
-    "sendAgain": "Invia di nuovo",
     "inviteErrors": {
       "alreadyInvited": "Questa persona ha già un invito. Puoi inviarlo di nuovo da Inviti in sospeso nella pagina Team.",
       "emailNotSetUp": "L'email non è ancora configurata, quindi non è stato possibile inviare l'invito.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Elimina questo design",
     "continueCurrent": "Continua con il mio layout attuale",
     "backToSettings": "Torna alle impostazioni",
+    "needsRoomTitle": "Serve uno schermo più grande",
+    "needsRoomBody": "Gira il tablet in orizzontale o apri questa pagina su un computer. Nulla di ciò che hai fatto va perso.",
     "useInvoiceDesign": "Usa il design della fattura",
     "copiedToQuote": "Design della fattura copiato nel preventivo",
     "rulers": "Righelli",

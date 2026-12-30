@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Novo"
+    "new": "Novo",
+    "all": "Todas as definições"
   },
   "notSaved": {
     "title": "As suas alterações não foram guardadas",
@@ -453,7 +454,6 @@
     "resendInvitation": "Enviar o convite novamente",
     "invitationResent": "Convite enviado novamente para {email}",
     "failedResendInvitation": "Não foi possível enviar o convite novamente",
-    "sendAgain": "Enviar novamente",
     "inviteErrors": {
       "alreadyInvited": "Esta pessoa já tem um convite. Pode enviá-lo novamente em Convites pendentes, na página Equipa.",
       "emailNotSetUp": "O e-mail ainda não está configurado, por isso não foi possível enviar o convite.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Eliminar este design",
     "continueCurrent": "Continuar com o meu layout atual",
     "backToSettings": "Voltar às definições",
+    "needsRoomTitle": "Isto precisa de um ecrã maior",
+    "needsRoomBody": "Rode o tablet para a horizontal ou abra esta página num computador. Nada do que fez se perde.",
     "useInvoiceDesign": "Usar o design da fatura",
     "copiedToQuote": "Design da fatura copiado para o orçamento",
     "rulers": "Réguas",

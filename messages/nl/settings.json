@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nieuw"
+    "new": "Nieuw",
+    "all": "Alle instellingen"
   },
   "notSaved": {
     "title": "Uw wijzigingen zijn niet opgeslagen",
@@ -453,7 +454,6 @@
     "resendInvitation": "Uitnodiging opnieuw versturen",
     "invitationResent": "Uitnodiging opnieuw verstuurd naar {email}",
     "failedResendInvitation": "Uitnodiging opnieuw versturen mislukt",
-    "sendAgain": "Opnieuw versturen",
     "inviteErrors": {
       "alreadyInvited": "Deze persoon heeft al een uitnodiging. Je kunt die opnieuw versturen via Openstaande uitnodigingen op de pagina Team.",
       "emailNotSetUp": "E-mail is nog niet ingesteld, dus de uitnodiging kon niet worden verstuurd.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Dit ontwerp verwijderen",
     "continueCurrent": "Doorgaan met mijn huidige indeling",
     "backToSettings": "Terug naar instellingen",
+    "needsRoomTitle": "Hiervoor is een groter scherm nodig",
+    "needsRoomBody": "Draai je tablet een kwartslag of open deze pagina op een computer. Er gaat niets verloren van wat je hebt gemaakt.",
     "useInvoiceDesign": "Factuurontwerp gebruiken",
     "copiedToQuote": "Factuurontwerp naar de offerte gekopieerd",
     "rulers": "Linialen",

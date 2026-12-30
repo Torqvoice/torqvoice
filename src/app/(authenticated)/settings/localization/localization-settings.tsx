@@ -270,12 +270,13 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
 
         <div id="localization-force-customer-locale" className="flex items-center justify-between">
           <div className="pr-4">
-            <Label>{t('localization.forceCustomerLocale')}</Label>
+            <Label htmlFor="forceCustomerLocale">{t('localization.forceCustomerLocale')}</Label>
             <p className="text-xs text-muted-foreground">
               {t('localization.forceCustomerLocaleHint')}
             </p>
           </div>
           <Switch
+            id="forceCustomerLocale"
             checked={forceCustomerLocale}
             onCheckedChange={handleForceCustomerLocaleChange}
             disabled={!canEdit}
@@ -351,10 +352,11 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
         <ReadOnlyWrapper>
           <div className="space-y-6">
             <div id="localization-currency-code" className="space-y-2">
-              <Label>{t('currency.currencyLabel')}</Label>
+              <Label htmlFor="currencyCode">{t('currency.currencyLabel')}</Label>
               <Popover open={currencyOpen} onOpenChange={setCurrencyOpen}>
                 <PopoverTrigger asChild>
                   <Button
+                    id="currencyCode"
                     variant="outline"
                     role="combobox"
                     aria-expanded={currencyOpen}
@@ -398,12 +400,12 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
             </div>
 
             <div id="localization-currency-format" className="space-y-2">
-              <Label>{t('currency.formatTitle')}</Label>
+              <Label htmlFor="currencyFormat">{t('currency.formatTitle')}</Label>
               <Select
                 value={currencyFormat}
                 onValueChange={(v) => setCurrencyFormat(resolveCurrencyFormat(v))}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="currencyFormat" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

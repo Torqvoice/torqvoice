@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Jauns"
+    "new": "Jauns",
+    "all": "Visi iestatījumi"
   },
   "notSaved": {
     "title": "Jūsu izmaiņas netika saglabātas",
@@ -453,7 +454,6 @@
     "resendInvitation": "Nosūtīt uzaicinājumu vēlreiz",
     "invitationResent": "Uzaicinājums atkārtoti nosūtīts uz {email}",
     "failedResendInvitation": "Neizdevās atkārtoti nosūtīt uzaicinājumu",
-    "sendAgain": "Nosūtīt vēlreiz",
     "inviteErrors": {
       "alreadyInvited": "Šai personai jau ir uzaicinājums. To var nosūtīt vēlreiz lapas Komanda sadaļā Gaidošie uzaicinājumi.",
       "emailNotSetUp": "E-pasts vēl nav iestatīts, tāpēc uzaicinājumu nosūtīt neizdevās.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Dzēst šo dizainu",
     "continueCurrent": "Turpināt ar pašreizējo izkārtojumu",
     "backToSettings": "Atpakaļ uz iestatījumiem",
+    "needsRoomTitle": "Šeit vajag lielāku ekrānu",
+    "needsRoomBody": "Pagrieziet planšeti horizontāli vai atveriet šo lapu datorā. Nekas no izveidotā nepazūd.",
     "useInvoiceDesign": "Izmantot rēķina dizainu",
     "copiedToQuote": "Rēķina dizains nokopēts uz piedāvājumu",
     "rulers": "Lineāli",

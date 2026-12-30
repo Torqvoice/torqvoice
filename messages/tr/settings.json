@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Yeni"
+    "new": "Yeni",
+    "all": "Tüm ayarlar"
   },
   "notSaved": {
     "title": "Değişiklikleriniz kaydedilmedi",
@@ -453,7 +454,6 @@
     "resendInvitation": "Daveti yeniden gönder",
     "invitationResent": "Davet {email} adresine yeniden gönderildi",
     "failedResendInvitation": "Davet yeniden gönderilemedi",
-    "sendAgain": "Yeniden gönder",
     "inviteErrors": {
       "alreadyInvited": "Bu kişinin zaten bir daveti var. Ekip sayfasındaki Bekleyen Davetler bölümünden yeniden gönderebilirsiniz.",
       "emailNotSetUp": "E-posta henüz ayarlanmadı, bu yüzden davet gönderilemedi.",
@@ -2489,6 +2489,8 @@
     "deleteDesign": "Bu tasarımı sil",
     "continueCurrent": "Mevcut düzenimle devam et",
     "backToSettings": "Ayarlara dön",
+    "needsRoomTitle": "Bunun için daha büyük bir ekran gerekiyor",
+    "needsRoomBody": "Tableti yan çevirin veya bu sayfayı bir bilgisayarda açın. Yaptığınız hiçbir şey kaybolmaz.",
     "useInvoiceDesign": "Fatura tasarımını kullan",
     "copiedToQuote": "Fatura tasarımı teklife kopyalandı",
     "rulers": "Cetveller",

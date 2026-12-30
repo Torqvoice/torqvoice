@@ -11,7 +11,9 @@ import type { PlanFeatures } from '@/lib/features'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -153,7 +155,7 @@ function SettingsSearch({
           placeholder={t('placeholder')}
           data-testid="settings-search"
           className={cn(
-            'peer h-9 w-full rounded-lg border pr-8 pl-9 text-sm outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15 [&::-webkit-search-cancel-button]:hidden',
+            'peer h-9 w-full rounded-lg border pr-8 pl-9 text-base md:text-sm outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15 [&::-webkit-search-cancel-button]:hidden',
             inMenu
               ? 'border-transparent bg-muted focus:bg-background focus:ring-inset'
               : 'bg-background shadow-xs'
@@ -311,8 +313,12 @@ export function SettingsNav({
       </span>
     ) : null
 
+  // A page under one of these, such as one integration, counts as that page.
+  const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
   if (mobile) {
-    const activeItem = pages.find((item) => pathname === item.href)
+    const activeItem = pages.find((item) => isOn(item.href))
+    const ActiveIcon = activeItem && SETTINGS_PAGE_ICONS[activeItem.key]
 
     return (
       <div className="space-y-3">
@@ -322,19 +328,59 @@ export function SettingsNav({
           supportEnabled={supportEnabled}
           ownOnly={ownOnly}
         />
-        <Select value={activeItem?.href ?? pathname} onValueChange={(value) => router.push(value)}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder={t('title')} />
+        {/* The address itself, so that on a page under Integrations choosing
+            Integrations is still a change, and goes there. */}
+        <Select value={pathname} onValueChange={(value) => router.push(value)}>
+          {/* The page you are on, and in words that the rest are behind the press:
+              a bare "Company" with an arrow read as a field to fill in. */}
+          <SelectTrigger
+            className="h-11! w-full bg-card"
+            aria-label={
+              activeItem
+                ? `${t(`nav.items.${activeItem.key}.title`)}, ${t('nav.all')}`
+                : t('nav.all')
+            }
+          >
+            <SelectValue>
+              {ActiveIcon && <ActiveIcon className="text-primary" />}
+              <span className="truncate font-semibold">
+                {activeItem ? t(`nav.items.${activeItem.key}.title`) : t('title')}
+              </span>
+            </SelectValue>
+            <span className="ml-auto shrink-0 text-xs text-muted-foreground">{t('nav.all')}</span>
           </SelectTrigger>
-          <SelectContent>
-            {pages.map((item) => (
-              <SelectItem key={item.href} value={item.href}>
-                <span className="flex items-center gap-2">
-                  {t(`nav.items.${item.key}.title`)}
-                  {newPill(item)}
-                </span>
-              </SelectItem>
-            ))}
+          <SelectContent
+            position="popper"
+            className="max-h-[min(70svh,var(--radix-select-content-available-height))]"
+          >
+            {SETTINGS_CATEGORIES.map((category) => {
+              const visibleItems = pages.filter((p) => p.category === category)
+              if (visibleItems.length === 0) return null
+              return (
+                <SelectGroup key={category}>
+                  <SelectLabel className="pt-3 text-[11px] font-semibold uppercase tracking-wider">
+                    {t(`nav.categories.${category}`)}
+                  </SelectLabel>
+                  {visibleItems.map((item) => {
+                    const Icon = SETTINGS_PAGE_ICONS[item.key]
+                    return (
+                      <SelectItem key={item.href} value={item.href} className="min-h-10">
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          {t(`nav.items.${item.key}.title`)}
+                          {item.gate && features && !features[item.gate] && (
+                            <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600">
+                              {t('nav.pro')}
+                            </span>
+                          )}
+                          {newPill(item)}
+                        </span>
+                      </SelectItem>
+                    )
+                  })}
+                </SelectGroup>
+              )
+            })}
           </SelectContent>
         </Select>
       </div>
@@ -360,7 +406,7 @@ export function SettingsNav({
                 </p>
                 <div className="flex flex-col gap-0.5">
                   {visibleItems.map((item) => {
-                    const isActive = pathname === item.href
+                    const isActive = isOn(item.href)
                     const isLocked = !!(item.gate && features && !features[item.gate])
                     const Icon = SETTINGS_PAGE_ICONS[item.key]
                     return (

@@ -23,7 +23,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Command,
@@ -96,6 +103,7 @@ function RecipientPicker({
   onRemove: (id: string) => void
 }) {
   const t = useTranslations('settings.reportSchedule')
+  const tTeam = useTranslations('settings.team')
   const [open, setOpen] = useState(false)
 
   const available = members.filter((m) => !selected.includes(m.id))
@@ -150,11 +158,13 @@ function RecipientPicker({
               </div>
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-6 w-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                size="icon"
+                className="shrink-0 text-muted-foreground hover:text-destructive"
                 onClick={() => onRemove(member.id)}
+                aria-label={`${tTeam('removeButton')}: ${member.name}`}
+                title={tTeam('removeButton')}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </Button>
             </div>
           ))}
@@ -240,117 +250,116 @@ function ScheduleForm({
   }
 
   return (
-    <div className="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
-      {/* Name & Frequency */}
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="schedule-name">{t('name')}</Label>
-          <Input
-            id="schedule-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t('namePlaceholder')}
+    <>
+      <DialogBody className="space-y-6">
+        {/* Name & Frequency */}
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="schedule-name">{t('name')}</Label>
+            <Input
+              id="schedule-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t('namePlaceholder')}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="schedule-frequency">{t('frequency')}</Label>
+              <Select value={frequency} onValueChange={setFrequency}>
+                <SelectTrigger id="schedule-frequency" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="daily">{t('daily')}</SelectItem>
+                  <SelectItem value="weekly">{t('weekly')}</SelectItem>
+                  <SelectItem value="biweekly">{t('biweekly')}</SelectItem>
+                  <SelectItem value="monthly">{t('monthly')}</SelectItem>
+                  <SelectItem value="bimonthly">{t('bimonthly')}</SelectItem>
+                  <SelectItem value="quarterly">{t('quarterly')}</SelectItem>
+                  <SelectItem value="semiannually">{t('semiannually')}</SelectItem>
+                  <SelectItem value="yearly">{t('yearly')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="schedule-date-range">{t('dateRangeLabel')}</Label>
+              <Select value={dateRange} onValueChange={setDateRange}>
+                <SelectTrigger id="schedule-date-range" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DATE_RANGES.map((key) => (
+                    <SelectItem key={key} value={key}>
+                      {t(`dateRanges.${key}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="end-date">{t('endDate')}</Label>
+              <DateInput id="end-date" value={endDate} onChange={setEndDate} />
+            </div>
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Report sections */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>{t('sections')}</Label>
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() => setSections([...REPORT_SECTIONS])}
+              >
+                {t('selectAll')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() => setSections([])}
+              >
+                {t('clearAll')}
+              </Button>
+            </div>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {REPORT_SECTIONS.map((section) => (
+              <label
+                key={section}
+                className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-primary/50 has-[[data-state=checked]]:bg-primary/5"
+              >
+                <Checkbox
+                  checked={sections.includes(section)}
+                  onCheckedChange={() => toggleSection(section)}
+                />
+                {sectionLabels[section as ReportSection]}
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Recipients */}
+        <div className="space-y-3">
+          <Label>{t('recipients')}</Label>
+          <RecipientPicker
+            members={members}
+            selected={recipients}
+            onAdd={(id) => setRecipients((prev) => [...prev, id])}
+            onRemove={(id) => setRecipients((prev) => prev.filter((r) => r !== id))}
           />
         </div>
-        <div className="grid grid-cols-3 gap-4">
-          <div className="space-y-2">
-            <Label>{t('frequency')}</Label>
-            <Select value={frequency} onValueChange={setFrequency}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="daily">{t('daily')}</SelectItem>
-                <SelectItem value="weekly">{t('weekly')}</SelectItem>
-                <SelectItem value="biweekly">{t('biweekly')}</SelectItem>
-                <SelectItem value="monthly">{t('monthly')}</SelectItem>
-                <SelectItem value="bimonthly">{t('bimonthly')}</SelectItem>
-                <SelectItem value="quarterly">{t('quarterly')}</SelectItem>
-                <SelectItem value="semiannually">{t('semiannually')}</SelectItem>
-                <SelectItem value="yearly">{t('yearly')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label>{t('dateRangeLabel')}</Label>
-            <Select value={dateRange} onValueChange={setDateRange}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DATE_RANGES.map((key) => (
-                  <SelectItem key={key} value={key}>
-                    {t(`dateRanges.${key}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="end-date">{t('endDate')}</Label>
-            <DateInput id="end-date" value={endDate} onChange={setEndDate} />
-          </div>
-        </div>
-      </div>
+      </DialogBody>
 
-      <Separator />
-
-      {/* Report sections */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Label>{t('sections')}</Label>
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 text-xs"
-              onClick={() => setSections([...REPORT_SECTIONS])}
-            >
-              {t('selectAll')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 text-xs"
-              onClick={() => setSections([])}
-            >
-              {t('clearAll')}
-            </Button>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          {REPORT_SECTIONS.map((section) => (
-            <label
-              key={section}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-primary/50 has-[[data-state=checked]]:bg-primary/5"
-            >
-              <Checkbox
-                checked={sections.includes(section)}
-                onCheckedChange={() => toggleSection(section)}
-              />
-              {sectionLabels[section as ReportSection]}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <Separator />
-
-      {/* Recipients */}
-      <div className="space-y-3">
-        <Label>{t('recipients')}</Label>
-        <RecipientPicker
-          members={members}
-          selected={recipients}
-          onAdd={(id) => setRecipients((prev) => [...prev, id])}
-          onRemove={(id) => setRecipients((prev) => prev.filter((r) => r !== id))}
-        />
-      </div>
-
-      <Separator />
-
-      {/* Actions */}
-      <div className="flex justify-end gap-2">
+      <DialogFooter>
         <Button variant="outline" onClick={onClose} disabled={isPending}>
           {t('cancel')}
         </Button>
@@ -362,8 +371,8 @@ function ScheduleForm({
           {isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
           {schedule ? t('save') : t('create')}
         </Button>
-      </div>
-    </div>
+      </DialogFooter>
+    </>
   )
 }
 
@@ -519,11 +528,11 @@ function ScheduleCard({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button
             variant="outline"
             size="sm"
-            className="h-7 text-xs"
+            className="h-9 text-xs sm:h-8"
             onClick={onEdit}
             disabled={isPending}
           >
@@ -533,7 +542,7 @@ function ScheduleCard({
           <Button
             variant="outline"
             size="sm"
-            className="h-7 text-xs"
+            className="h-9 text-xs sm:h-8"
             onClick={handleSendNow}
             disabled={isPending || sending}
           >
@@ -547,7 +556,7 @@ function ScheduleCard({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-xs text-destructive hover:text-destructive"
+            className="h-9 text-xs sm:h-8 text-destructive hover:text-destructive"
             onClick={handleDelete}
             disabled={isPending || deleting}
           >
@@ -584,8 +593,8 @@ export function ReportScheduleSettings({ schedules, members }: Props) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <h2 className="text-lg font-semibold">{t('title')}</h2>
           <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>

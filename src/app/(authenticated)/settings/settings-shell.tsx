@@ -49,35 +49,43 @@ export async function SettingsShell({
         <PageHeader />
         <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 pt-0">
           <div className="shrink-0">
-            <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
-            {!ownOnly && <p className="mt-1 text-muted-foreground">{t('subtitle')}</p>}
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{t('title')}</h1>
+            {!ownOnly && (
+              <p className="mt-1 hidden text-muted-foreground sm:block">{t('subtitle')}</p>
+            )}
           </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-6 md:flex-row">
-            <aside className="hidden shrink-0 overflow-y-auto md:block md:w-56 lg:w-64">
-              <SettingsNav
-                features={features}
-                isCloud={cloudLinked}
-                supportEnabled={supportEnabled}
-                ownOnly={ownOnly}
-                newItems={newItems}
-              />
-            </aside>
-            <div className="min-w-0 flex-1 overflow-y-auto pb-8">
-              <div className="mb-4 md:hidden">
+          {/* Measured by the room there is, not by the window: an upright tablet
+              with the app's own menu open has half the window left, and a second
+              menu beside it squeezed every settings page into a strip. The menu
+              goes above the page there, as it does on a phone. */}
+          <div className="@container flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col gap-6 @[45rem]:flex-row">
+              <aside className="hidden shrink-0 overflow-y-auto @[45rem]:block @[45rem]:w-56 @4xl:w-64">
                 <SettingsNav
                   features={features}
                   isCloud={cloudLinked}
                   supportEnabled={supportEnabled}
                   ownOnly={ownOnly}
                   newItems={newItems}
-                  mobile
                 />
+              </aside>
+              <div className="-mx-1 min-w-0 flex-1 overflow-y-auto px-1 pb-8">
+                <div className="mb-4 @[45rem]:hidden">
+                  <SettingsNav
+                    features={features}
+                    isCloud={cloudLinked}
+                    supportEnabled={supportEnabled}
+                    ownOnly={ownOnly}
+                    newItems={newItems}
+                    mobile
+                  />
+                </div>
+                {/* The forms keep what they were first given. Keyed by workshop, so
+                    switching to another one while a page is open starts them
+                    over on its values: Save wrote the first workshop's name and
+                    bank details to the second. */}
+                <Fragment key={organizationId}>{children}</Fragment>
               </div>
-              {/* The forms keep what they were first given. Keyed by workshop, so
-                  switching to another one while a page is open starts them
-                  over on its values: Save wrote the first workshop's name and
-                  bank details to the second. */}
-              <Fragment key={organizationId}>{children}</Fragment>
             </div>
           </div>
         </div>
