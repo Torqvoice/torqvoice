@@ -28,7 +28,7 @@ vi.mock('@/features/telegram/Actions/telegramActions', () => ({
 }))
 vi.mock('@/features/whatsapp/Actions/whatsappActions', () => ({
   getWhatsappConversation: read.whatsapp,
-  getWhatsappConversationByPhone: vi.fn(),
+  getWhatsappConversationByPhone: read.whatsapp,
   getWhatsappWindowState: async () => ({
     success: true,
     data: { open: true, hasTemplate: true, hasMediaTemplate: true },
@@ -136,6 +136,18 @@ describe('a reply to an open conversation, with the bell full', () => {
     await screen.findByText('Nothing here yet.')
     read.whatsapp.mockResolvedValue({ success: true, data: [message] })
     await arrives('whatsapp_inbound', '/messages?tab=whatsapp&customerId=c1')
+    expect(await screen.findByText(REPLY)).toBeInTheDocument()
+  })
+  it('shows a WhatsApp message from a number that is no customer yet', async () => {
+    read.whatsapp.mockResolvedValue({ success: true, data: [] })
+    render(
+      <WhatsappConversation
+        thread={{ key: 'w', customerId: null, name: '+4790000000', phone: '+4790000000' }}
+      />
+    )
+    await screen.findByText('Nothing here yet.')
+    read.whatsapp.mockResolvedValue({ success: true, data: [message] })
+    await arrives('whatsapp_inbound', '/messages?tab=whatsapp&contact=%2B4790000000')
     expect(await screen.findByText(REPLY)).toBeInTheDocument()
   })
 })

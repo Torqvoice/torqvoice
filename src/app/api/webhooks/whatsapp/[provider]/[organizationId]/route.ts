@@ -1,5 +1,6 @@
 import { restoringResponse } from '@/lib/backup/freeze-response'
 import { isRestoring } from '@/lib/backup/freeze'
+import { whatsappThreadUrl } from '@/features/whatsapp/Lib/threadUrl'
 import { notify } from '@/lib/notify'
 import {
   applyWhatsappStatus,
@@ -82,9 +83,7 @@ export async function POST(request: Request, { params }: RouteParams) {
         message: `${customer?.name ?? message.senderName ?? message.from}: ${preview}`,
         entityType: 'whatsapp_message',
         entityId: stored.id,
-        entityUrl: customer
-          ? `/messages?tab=whatsapp&customerId=${customer.id}`
-          : '/messages?tab=whatsapp',
+        entityUrl: whatsappThreadUrl(customer?.id, stored.fromNumber),
       })
     }
   } catch (error) {
