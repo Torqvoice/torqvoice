@@ -1,4 +1,4 @@
-import { ClockAlert, Link2Off, Mail, Phone } from 'lucide-react'
+import { ClockAlert, Link2Off, type LucideIcon, Mail, Phone } from 'lucide-react'
 import { headers } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
@@ -62,7 +62,6 @@ export async function ShareLinkClosed({
   const workshop = org?.name?.trim()
 
   const expired = status === 'expired'
-  const Icon = expired ? ClockAlert : Link2Off
   const title = t(`${status}.title`)
   // Only an expired link says what it led to: the customer held it.
   const body = expired
@@ -73,6 +72,40 @@ export async function ShareLinkClosed({
       ? t('gone.body', { workshop })
       : t('gone.bodyNoName')
 
+  return (
+    <ClosedLinkCard
+      icon={expired ? ClockAlert : Link2Off}
+      title={title}
+      body={body}
+      phone={phone}
+      email={email}
+    />
+  )
+}
+
+/**
+ * The page for an address under /share that names no workshop at all: cut
+ * short in a message, or mistyped. There is nobody to name, and the app's own
+ * 404 sent the customer to a sign-in for workshops.
+ */
+export async function ShareAddressNotFound() {
+  const t = await getTranslations('share')
+  return <ClosedLinkCard icon={Link2Off} title={t('gone.title')} body={t('gone.bodyNoName')} />
+}
+
+function ClosedLinkCard({
+  icon: Icon,
+  title,
+  body,
+  phone,
+  email,
+}: {
+  icon: LucideIcon
+  title: string
+  body: string
+  phone?: string
+  email?: string
+}) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <div className="w-full max-w-sm rounded-xl border bg-background p-8 pb-6 text-center shadow-sm">

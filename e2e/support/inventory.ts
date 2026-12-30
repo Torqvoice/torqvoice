@@ -18,7 +18,7 @@ export async function addPartFromInventory(
 
   const dialog = page.getByRole('dialog', { name: 'Select Part from Inventory' })
   await expect(async () => {
-    await page.getByRole('button', { name: 'From Inventory', exact: true }).click()
+    await page.getByRole('button', { name: 'From Inventory', exact: true }).first().click()
     await expect(dialog).toBeVisible({ timeout: 2_000 })
   }).toPass({ timeout: 30_000 })
 

@@ -16,7 +16,9 @@ export async function generateQuotePublicLink(quoteId: string) {
       })
       if (!quote) throw new Error('Quote not found')
 
-      const token = randomUUID()
+      // A link the customer already has stays the one that works. A page
+      // opened before it was emailed or texted still offers to make one.
+      const token = quote.publicToken ?? randomUUID()
       await db.quote.update({
         where: { id: quoteId },
         data: { publicToken: token, sharedAt: new Date(), ...FRESH_SHARE_LINK },

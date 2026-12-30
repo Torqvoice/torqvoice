@@ -12,17 +12,9 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('lucide-react', () => ({
-  Camera: () => <span />,
-  ChevronLeft: () => <span />,
-  ChevronRight: () => <span />,
-  CreditCard: () => <span />,
-  Download: () => <span />,
-  FileText: () => <span />,
-  Film: () => <span />,
-  Loader2: () => <span />,
-  Paperclip: () => <span />,
-  X: () => <span />,
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
 }))
 
 import { InvoiceView } from '@/app/(public)/share/invoice/[orgId]/[token]/invoice-view'

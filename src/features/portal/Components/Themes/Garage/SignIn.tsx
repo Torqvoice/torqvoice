@@ -190,7 +190,7 @@ export async function SignIn({
               </h2>
               {workshop.address && (
                 <p className="whitespace-pre-line text-lg font-semibold leading-snug">
-                  {workshop.address}
+                  <bdi>{workshop.address}</bdi>
                 </p>
               )}
               <div className="mt-auto flex flex-wrap items-center gap-x-7 pt-2">
@@ -208,7 +208,7 @@ export async function SignIn({
                 {workshop.phone && workshop.phoneHref && (
                   <a href={workshop.phoneHref} className={ACTION}>
                     <Phone className="h-4 w-4 shrink-0" aria-hidden />
-                    {workshop.phone}
+                    <span dir="ltr">{workshop.phone}</span>
                   </a>
                 )}
                 {workshop.email && (

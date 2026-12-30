@@ -16,10 +16,7 @@
     "payWithVendor": "Bezahlen mit <vendor></vendor>",
     "errorInvalidAmount": "Bitte geben Sie einen gültigen Betrag ein.",
     "errorExceedsBalance": "Betrag darf {amount} nicht überschreiten.",
-    "errorVerifyFailed": "Zahlung konnte nicht verifiziert werden. Sie wird möglicherweise noch verarbeitet.",
-    "errorVerifyRequest": "Zahlungsstatus konnte nicht überprüft werden.",
-    "errorCheckoutFailed": "Checkout konnte nicht gestartet werden.",
-    "errorPaymentFailed": "Zahlung konnte nicht eingeleitet werden. Bitte versuchen Sie es erneut.",
+    "errorCheckoutFailed": "Die Zahlung konnte nicht gestartet werden. Es wurde nichts abgebucht. Versuchen Sie es erneut oder wenden Sie sich an die Werkstatt.",
     "billTo": "Rechnungsempfänger",
     "taxId": "USt-IdNr.",
     "vehicle": "Fahrzeug",
@@ -76,7 +73,13 @@
     "tel": "Tel: {phone}",
     "customFields": "Weitere Angaben",
     "cancelledTitle": "Diese Rechnung wurde storniert",
-    "cancelledBody": "Darauf ist nichts zu zahlen. Wenden Sie sich bei Fragen an die Werkstatt."
+    "cancelledBody": "Darauf ist nichts zu zahlen. Wenden Sie sich bei Fragen an die Werkstatt.",
+    "errorInvoiceChanged": "Diese Rechnung wurde geändert, seit Sie sie geöffnet haben. So sieht sie jetzt aus.",
+    "paidTitle": "Diese Rechnung ist bezahlt",
+    "unconfirmedTitle": "Ihre Zahlung ist bei uns noch nicht zu sehen",
+    "unconfirmedBody": "Wenn Sie bezahlt haben, warten Sie eine Minute und drücken Sie Erneut prüfen, damit Sie nicht doppelt zahlen. Wenn Sie die Zahlung nicht abgeschlossen haben, können Sie unten bezahlen.",
+    "checkAgain": "Erneut prüfen",
+    "pdfFailed": "Das PDF konnte nicht erstellt werden. Versuchen Sie es erneut."
   },
   "quote": {
     "title": "Angebot",
