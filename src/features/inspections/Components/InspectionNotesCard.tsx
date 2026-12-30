@@ -79,7 +79,7 @@ export function InspectionNotesCard({
         maxLength={5000}
         disabled={disabled}
         placeholder={t('notesPlaceholder')}
-        className="mt-2 resize-y text-sm"
+        className="mt-2 resize-y text-base md:text-sm"
         onChange={(e) => {
           const next = e.target.value
           setValue(next)

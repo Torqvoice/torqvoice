@@ -12,11 +12,13 @@ import { partTaxable } from '@/lib/taxable-lines'
 import { partLineIssues } from '@/lib/input-limits'
 import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors'
 import { cn } from '@/lib/utils'
+import { StackedField } from '@/components/stacked-field'
 import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
 import { InventoryPickerDialog } from '@/features/vehicles/Components/service-edit/InventoryPickerDialog'
 import type { InventoryPartOption } from '@/features/vehicles/Components/service-edit/form-types'
 import type { FitVehicle } from '@/features/inventory/Lib/partTags'
 import type { QuotePartInput } from './quote-page-types'
+import { ExcludeLineToggle } from './ExcludeLineToggle'
 import { SortableQuoteLines } from './SortableQuoteLines'
 import {
   PartNameSuggestions,
@@ -38,7 +40,13 @@ const QuotePartRow = memo(function QuotePartRow({
   onDelete,
   tPartNumber,
   tCategory,
+  tName,
   tNamePlaceholder,
+  tQty,
+  tUnitCost,
+  tMarkup,
+  tUnitPrice,
+  tTotal,
   tDeleteRow,
   tExcludeFromTotal,
   inventoryParts,
@@ -63,7 +71,13 @@ const QuotePartRow = memo(function QuotePartRow({
   inventoryParts: PartSuggestion[]
   onSelectSuggestion: (index: number, part: PartSuggestion) => void
   tPartNumber: string
+  tName: string
   tNamePlaceholder: string
+  tQty: string
+  tUnitCost: string
+  tMarkup: string
+  tUnitPrice: string
+  tTotal: string
   tDeleteRow: string
   tExcludeFromTotal: string
 }) {
@@ -86,31 +100,54 @@ const QuotePartRow = memo(function QuotePartRow({
   const errorId = (field: string) => `${rowId}-${field}-error`
   return (
     <div
-      className={`grid grid-cols-2 gap-2 sm:grid-cols-[1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] ${part.excluded ? 'line-through opacity-50' : ''}`}
+      // Two columns, or four on a tablet, with a name over every box while the editor is narrow, one
+      // table row once each column can show its figure. Told by the editor's own
+      // width: beside the sidebar and the totals a laptop has little more than a tablet.
+      className={cn(
+        'grid grid-cols-2 gap-2 @md:grid-cols-4 @3xl:grid-cols-[1.1fr_1.9fr_0.7fr_1fr_0.8fr_1fr_1fr_auto]',
+        part.excluded && 'line-through opacity-50'
+      )}
     >
-      <div className="flex flex-col gap-1">
-        <Input
-          placeholder={tPartNumber}
-          value={part.partNumber ?? ''}
-          onChange={(e) => onUpdate(index, 'partNumber', e.target.value)}
-        />
+      {/* One table cell, but two boxes of their own while stacked. */}
+      <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-col @3xl:gap-1">
+        <StackedField
+          label={tPartNumber}
+          labelClassName="@3xl:hidden"
+          className="order-2 @md:col-span-2 @3xl:order-none @3xl:col-span-1"
+        >
+          <Input
+            placeholder={tPartNumber}
+            aria-label={tPartNumber}
+            value={part.partNumber ?? ''}
+            onChange={(e) => onUpdate(index, 'partNumber', e.target.value)}
+            className="@3xl:px-2"
+          />
+        </StackedField>
         {/* The category decides which group the line prints under on a sheet
             that groups its parts. A stocked part brings its own; a typed line
             can be given one here. */}
-        <Input
-          list={categoryListId}
-          placeholder={tCategory}
-          aria-label={tCategory}
-          value={part.category ?? ''}
-          onChange={(e) => onUpdate(index, 'category', e.target.value)}
-          className="h-7 text-xs"
-        />
+        <StackedField
+          label={tCategory}
+          labelClassName="@3xl:hidden"
+          className="order-2 @md:col-span-2 @3xl:order-none @3xl:col-span-1"
+        >
+          <Input
+            list={categoryListId}
+            placeholder={tCategory}
+            aria-label={tCategory}
+            value={part.category ?? ''}
+            onChange={(e) => onUpdate(index, 'category', e.target.value)}
+            className="@3xl:h-7 @3xl:px-2 @3xl:text-xs"
+          />
+        </StackedField>
       </div>
-      <div className="relative">
+      {/* The name says what the line is, so it leads while the line is stacked. */}
+      <div className="relative order-1 col-span-full @3xl:order-none @3xl:col-span-1">
         {/* A textarea, as on the invoice: a part often needs a second line,
             and it grows with what is typed rather than starting tall. */}
         <Textarea
           placeholder={tNamePlaceholder}
+          aria-label={tName}
           value={part.name}
           onChange={(e) => onUpdate(index, 'name', e.target.value)}
           rows={1}
@@ -132,15 +169,16 @@ const QuotePartRow = memo(function QuotePartRow({
         />
       </div>
       {/* The unit rides along from the stocked part; shown, not edited. */}
-      <div className="flex min-w-0 flex-col gap-1">
+      <StackedField label={tQty} labelClassName="@3xl:hidden" className="order-3 @3xl:order-none">
         <div className="relative">
           <Input
             type="number"
             min="0"
             step="any"
+            aria-label={tQty}
             value={part.quantity}
             onChange={(e) => onUpdate(index, 'quantity', e.target.value)}
-            className={cn(part.unit && 'pr-9')}
+            className={cn('@3xl:px-2', part.unit && 'pr-9 @3xl:pr-8')}
             {...lineFieldInvalidProps(errorId('quantity'), issues.quantity)}
             // A line total past the limit has no box of its own to put the cursor in.
             data-line-total-error={issues.total ? '' : undefined}
@@ -152,8 +190,12 @@ const QuotePartRow = memo(function QuotePartRow({
           )}
         </div>
         <LineFieldError id={errorId('quantity')} error={issues.quantity} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      </StackedField>
+      <StackedField
+        label={tUnitCost}
+        labelClassName="@3xl:hidden"
+        className="order-3 @3xl:order-none"
+      >
         <PartCostInput
           unitCost={part.unitCost}
           costTaxPercent={part.costTaxPercent}
@@ -163,30 +205,48 @@ const QuotePartRow = memo(function QuotePartRow({
           invalidProps={lineFieldInvalidProps(errorId('unitCost'), issues.unitCost)}
         />
         <LineFieldError id={errorId('unitCost')} error={issues.unitCost} />
-      </div>
-      <Input
-        type="number"
-        min="0"
-        step="0.1"
-        value={part.markupPercent}
-        onChange={(e) => onUpdate(index, 'markupPercent', e.target.value)}
-      />
-      <div className="flex min-w-0 flex-col gap-1">
+      </StackedField>
+      <StackedField
+        label={tMarkup}
+        labelClassName="@3xl:hidden"
+        className="order-3 @3xl:order-none"
+      >
+        <Input
+          type="number"
+          min="0"
+          step="0.1"
+          aria-label={tMarkup}
+          value={part.markupPercent}
+          onChange={(e) => onUpdate(index, 'markupPercent', e.target.value)}
+          className="@3xl:px-2"
+        />
+      </StackedField>
+      <StackedField
+        label={tUnitPrice}
+        labelClassName="@3xl:hidden"
+        className="order-3 @3xl:order-none"
+      >
         <Input
           type="number"
           min="0"
           step="0.01"
+          aria-label={tUnitPrice}
           value={part.unitPrice}
           onChange={(e) => onUpdate(index, 'unitPrice', e.target.value)}
+          className="@3xl:px-2"
           {...lineFieldInvalidProps(errorId('unitPrice'), issues.unitPrice)}
         />
         <LineFieldError id={errorId('unitPrice')} error={issues.unitPrice} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      </StackedField>
+      <StackedField
+        label={tTotal}
+        labelClassName="@3xl:hidden"
+        className="order-4 @md:col-span-2 @3xl:order-none @3xl:col-span-1"
+      >
         {/* Kept inside its cell however long the figure, in full on hover. */}
         <div
           className={cn(
-            'flex h-9 min-w-0 items-center rounded-md bg-muted/50 px-3 text-sm font-medium',
+            'flex h-9 min-w-0 items-center rounded-md bg-muted/50 px-3 text-sm font-medium @3xl:px-2',
             issues.total && 'text-destructive ring-1 ring-destructive'
           )}
           title={formatCurrency(part.total, currencyCode)}
@@ -195,28 +255,26 @@ const QuotePartRow = memo(function QuotePartRow({
           <span className="truncate">{formatCurrency(part.total, currencyCode)}</span>
         </div>
         <LineFieldError id={errorId('total')} error={issues.total} />
-      </div>
-      <div className="flex items-center gap-1">
+      </StackedField>
+      <div className="order-4 flex items-end @md:col-span-2 @3xl:col-span-1 justify-end gap-1 @3xl:order-none @3xl:items-center">
         <LineTaxToggle
-          className="h-7 self-center"
+          className="h-9 self-end @3xl:h-7 @3xl:self-center"
           taxable={partTaxable(part, applies)}
           onToggle={() => onUpdate(index, 'taxable', !partTaxable(part, applies))}
         />
-        <input
-          type="checkbox"
+        <ExcludeLineToggle
           checked={part.excluded ?? false}
-          onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300"
-          title={tExcludeFromTotal}
-          aria-label={tExcludeFromTotal}
+          onChange={(excluded) => onUpdate(index, 'excluded', excluded)}
+          label={tExcludeFromTotal}
         />
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="h-9 w-9 text-muted-foreground hover:text-destructive"
+          className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
           onClick={() => onDelete(index)}
           aria-label={tDeleteRow}
+          title={tDeleteRow}
         >
           <Trash2 className="h-4 w-4" />
         </Button>
@@ -307,8 +365,8 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
   )
 
   return (
-    <div className="rounded-lg border p-3 space-y-2">
-      <div className="flex items-center justify-between">
+    <div className="@container rounded-lg border p-3 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t('parts.title')}</h3>
         <div className="flex items-center gap-2">
           {canPickFromStock && (
@@ -329,7 +387,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
             ))}
           </datalist>
           {/* Indented past the drag grip each line starts with. */}
-          <div className="hidden grid-cols-[1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] gap-2 pl-7 text-xs font-medium text-muted-foreground sm:grid">
+          <div className="hidden gap-2 pl-7 text-xs font-medium text-muted-foreground @3xl:grid-cols-[1.1fr_1.9fr_0.7fr_1fr_0.8fr_1fr_1fr_auto] @3xl:grid">
             <span>{t('parts.partNumber')}</span>
             <span>{t('parts.name')}</span>
             <span>{t('parts.qty')}</span>
@@ -337,7 +395,9 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
             <span>{t('parts.markupPercent')}</span>
             <span>{t('parts.unitPrice')}</span>
             <span>{t('parts.total')}</span>
-            <span />
+            {/* As wide as the tick box and the bin below, so the names sit over
+                their columns. */}
+            <span className="w-14" />
           </div>
           <SortableQuoteLines
             count={partItems.length}
@@ -357,7 +417,13 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
                 tPartNumber={t('parts.partNumber')}
                 tCategory={t('parts.category')}
                 categoryListId={categoryListId}
+                tName={t('parts.name')}
                 tNamePlaceholder={t('parts.namePlaceholder')}
+                tQty={t('parts.qty')}
+                tUnitCost={t('parts.unitCost')}
+                tMarkup={t('parts.markupPercent')}
+                tUnitPrice={t('parts.unitPrice')}
+                tTotal={t('parts.total')}
                 tDeleteRow={t('parts.deleteRow')}
                 tExcludeFromTotal={t('parts.excludeFromTotal')}
                 partsPricing={partsPricing}
@@ -369,7 +435,8 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
             className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
             onClick={onAdd}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="mr-1 h-4 w-4" />
+            <span className="text-sm">{t('parts.addPart')}</span>
           </button>
           {partItems.some(
             (p) =>
