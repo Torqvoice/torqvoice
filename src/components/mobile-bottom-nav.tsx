@@ -33,9 +33,11 @@ import {
   ShieldCheck,
   Ship,
   Sparkles,
+  UserRound,
   Users,
 } from 'lucide-react'
 import { useServiceType } from '@/components/service-type-context'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import {
   Drawer,
   DrawerContent,
@@ -109,6 +111,12 @@ export function MobileBottomNav({
   const canAccess = (subject: string) => !visibleSubjects || visibleSubjects.includes(subject)
   const allowed = (items: (NavItem | false | undefined)[]) =>
     items.filter((item): item is NavItem => !!item && canAccess(item.subject))
+
+  const { may } = useViewerRights()
+  const canAddPart = may('create', 'inventory')
+  const canChangePart = may('update', 'inventory')
+  // A scan adds a part or its stock, so it needs the right to one of them.
+  const canScan = canAccess('inventory') && (canAddPart || canChangePart)
 
   const visiblePrimaryItems = allowed([isMarine ? vesselsItem : vehiclesItem, ...primaryItems])
   const dashboardItem: NavItem = {
@@ -274,7 +282,7 @@ export function MobileBottomNav({
           </DrawerHeader>
           <div className="min-h-0 space-y-4 overflow-y-auto px-4 pb-4">
             {/* Quick action */}
-            {canAccess('inventory') && (
+            {canScan && (
               <button
                 type="button"
                 onClick={() => {
@@ -289,26 +297,38 @@ export function MobileBottomNav({
             )}
 
             {/* Workshop */}
-            <div>
-              <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
-                {t('workshop')}
-              </p>
-              <nav className="grid grid-cols-4 gap-2">{visibleWorkshopItems.map(drawerLink)}</nav>
-            </div>
+            {visibleWorkshopItems.length > 0 && (
+              <div>
+                <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
+                  {t('workshop')}
+                </p>
+                <nav className="grid grid-cols-4 gap-2">{visibleWorkshopItems.map(drawerLink)}</nav>
+              </div>
+            )}
 
             {/* Business */}
-            <div>
-              <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
-                {t('business')}
-              </p>
-              <nav className="grid grid-cols-4 gap-2">{visibleBusinessItems.map(drawerLink)}</nav>
-            </div>
+            {visibleBusinessItems.length > 0 && (
+              <div>
+                <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
+                  {t('business')}
+                </p>
+                <nav className="grid grid-cols-4 gap-2">{visibleBusinessItems.map(drawerLink)}</nav>
+              </div>
+            )}
 
             <Separator />
 
             {/* Settings & Admin */}
             <nav className="grid grid-cols-4 gap-2">
-              {drawerLink({ href: '/settings', icon: Settings, labelKey: 'settings' })}
+              {/* Without settings access there are still the person's own
+                  pages: name, password, appearance. */}
+              {canAccess('settings')
+                ? drawerLink({ href: '/settings', icon: Settings, labelKey: 'settings' })
+                : drawerLink({
+                    href: '/settings/account',
+                    icon: UserRound,
+                    labelKey: 'account',
+                  })}
               {/* A phone has no floating support button, and the settings
                   page that opens the form turns away a role without settings
                   access. This is the way in for everyone. */}
@@ -379,7 +399,7 @@ export function MobileBottomNav({
 
               <div
                 className={
-                  scannedPart.trackStock === false
+                  scannedPart.trackStock === false || !canChangePart
                     ? 'hidden'
                     : 'flex items-center justify-center gap-4 py-6'
                 }
@@ -418,64 +438,66 @@ export function MobileBottomNav({
             </div>
           )}
           <DrawerFooter>
-            {scannedPart ? (
-              <div className="flex gap-2">
-                <Button
-                  size="lg"
-                  className={scannedPart.trackStock === false ? 'hidden' : 'flex-1'}
-                  onClick={async () => {
-                    setAddingStock(true)
-                    const result = await adjustInventoryStock({
-                      id: scannedPart.id,
-                      adjustment: addQty,
-                    })
-                    setAddingStock(false)
-                    if (result.success) {
-                      toast.success(tScan('addedStock', { amount: addQty }))
+            {scannedPart
+              ? canChangePart && (
+                  <div className="flex gap-2">
+                    <Button
+                      size="lg"
+                      className={scannedPart.trackStock === false ? 'hidden' : 'flex-1'}
+                      onClick={async () => {
+                        setAddingStock(true)
+                        const result = await adjustInventoryStock({
+                          id: scannedPart.id,
+                          adjustment: addQty,
+                        })
+                        setAddingStock(false)
+                        if (result.success) {
+                          toast.success(tScan('addedStock', { amount: addQty }))
+                          setShowScanActions(false)
+                          router.refresh()
+                        } else {
+                          toast.error(result.error || tInventoryErrors('saveFailed'))
+                        }
+                      }}
+                      disabled={addingStock}
+                    >
+                      {addingStock ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Plus className="mr-2 h-4 w-4" />
+                      )}
+                      {tScan('addStock')} (+{addQty})
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className={scannedPart.trackStock === false ? 'flex-1' : undefined}
+                      onClick={async () => {
+                        const result = await getInventoryPart(scannedPart.id)
+                        if (result.success && result.data) {
+                          setEditPartData(result.data)
+                        }
+                        setShowScanActions(false)
+                        setShowPartForm(true)
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )
+              : canAddPart && (
+                  <Button
+                    size="lg"
+                    className="w-full"
+                    onClick={() => {
                       setShowScanActions(false)
-                      router.refresh()
-                    } else {
-                      toast.error(result.error || tInventoryErrors('saveFailed'))
-                    }
-                  }}
-                  disabled={addingStock}
-                >
-                  {addingStock ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
+                      setShowPartForm(true)
+                    }}
+                  >
                     <Plus className="mr-2 h-4 w-4" />
-                  )}
-                  {tScan('addStock')} (+{addQty})
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className={scannedPart.trackStock === false ? 'flex-1' : undefined}
-                  onClick={async () => {
-                    const result = await getInventoryPart(scannedPart.id)
-                    if (result.success && result.data) {
-                      setEditPartData(result.data)
-                    }
-                    setShowScanActions(false)
-                    setShowPartForm(true)
-                  }}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-              </div>
-            ) : (
-              <Button
-                size="lg"
-                className="w-full"
-                onClick={() => {
-                  setShowScanActions(false)
-                  setShowPartForm(true)
-                }}
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                {tScan('createNew')}
-              </Button>
-            )}
+                    {tScan('createNew')}
+                  </Button>
+                )}
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
