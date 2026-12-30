@@ -585,7 +585,12 @@ export async function createWorkOrderFromInspection(
       revalidatePath('/work-board')
       revalidatePath(`/inspections/${id}`)
       revalidatePath(`/vehicles/${inspection.vehicle.id}`)
-      return { id: record.id, vehicleId: inspection.vehicle.id, defectCount: defects.length }
+      return {
+        id: record.id,
+        invoiceNumber: record.invoiceNumber,
+        vehicleId: inspection.vehicle.id,
+        defectCount: defects.length,
+      }
     },
     {
       requiredPermissions: [
@@ -595,7 +600,10 @@ export async function createWorkOrderFromInspection(
         action: 'service.create',
         entity: 'ServiceRecord',
         entityId: result.id,
-        details: { key: 'service_createFromInspection', params: { ref: result.id } },
+        details: {
+          key: 'service_createFromInspection',
+          params: { ref: result.invoiceNumber || result.id },
+        },
         metadata: { serviceRecordId: result.id, vehicleId: result.vehicleId },
       }),
     }
