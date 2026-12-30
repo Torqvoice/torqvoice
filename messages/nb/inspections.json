@@ -108,6 +108,7 @@
     "completed": "Inspeksjonen er fullført",
     "reopened": "Inspeksjonen er gjenåpnet",
     "deleted": "Inspeksjonen er slettet",
+    "completedLocked": "Denne inspeksjonen er fullført. Gjenåpne den for å endre den.",
     "completeFailed": "Kunne ikke fullføre inspeksjonen",
     "reopenFailed": "Kunne ikke gjenåpne inspeksjonen",
     "deleteFailed": "Kunne ikke slette inspeksjonen",

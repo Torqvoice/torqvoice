@@ -108,6 +108,7 @@
     "completed": "Apskate pabeigta",
     "reopened": "Apskate atvērta atkārtoti",
     "deleted": "Apskate dzēsta",
+    "completedLocked": "Šī apskate ir pabeigta. Atveriet to atkārtoti, lai mainītu.",
     "completeFailed": "Neizdevās pabeigt apskati",
     "reopenFailed": "Neizdevās atvērt apskati atkārtoti",
     "deleteFailed": "Neizdevās dzēst apskati",

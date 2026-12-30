@@ -108,6 +108,7 @@
     "completed": "تم إكمال الفحص",
     "reopened": "تمت إعادة فتح الفحص",
     "deleted": "تم حذف الفحص",
+    "completedLocked": "اكتمل هذا الفحص. أعد فتحه لتعديله.",
     "completeFailed": "تعذر إكمال الفحص",
     "reopenFailed": "تعذرت إعادة فتح الفحص",
     "deleteFailed": "تعذر حذف الفحص",

@@ -108,6 +108,7 @@
     "completed": "Apžiūra užbaigta",
     "reopened": "Apžiūra atverta iš naujo",
     "deleted": "Apžiūra pašalinta",
+    "completedLocked": "Ši apžiūra užbaigta. Atidarykite ją iš naujo, kad galėtumėte keisti.",
     "completeFailed": "Nepavyko užbaigti apžiūros",
     "reopenFailed": "Nepavyko atverti apžiūros iš naujo",
     "deleteFailed": "Nepavyko pašalinti apžiūros",
