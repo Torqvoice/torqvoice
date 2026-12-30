@@ -72,6 +72,7 @@
     "frequencyLabel": "Frequenza",
     "startDate": "Data di inizio *",
     "endDate": "Data di fine",
+    "noEndDate": "Fino all'arresto",
     "serviceType": "Tipo di servizio",
     "baseCost": "Costo base",
     "taxRate": "Aliquota fiscale (%)",

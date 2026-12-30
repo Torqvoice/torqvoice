@@ -22,13 +22,13 @@ vi.mock('@/features/inspections/Components/NewInspectionDialog', () => ({
   NewInspectionDialog: () => null,
 }))
 
-const deleteFinding = vi.fn()
+const resolveFinding = vi.fn()
 const router = { push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/features/vehicles/Actions/findingActions', () => ({
-  deleteFinding: (id: string) => deleteFinding(id),
+  resolveFinding: (input: unknown) => resolveFinding(input),
 }))
 vi.mock('@/features/vehicles/Actions/serviceActions', () => ({
   updateServiceRecordTitle: vi.fn(),

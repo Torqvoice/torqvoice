@@ -36,7 +36,16 @@ import {
 import { getFindingRows } from '@/features/vehicles/Actions/getFindingRows'
 import type { Cursor } from '@/lib/keyset'
 import { cn } from '@/lib/utils'
-import { Loader2, MoreVertical, Pencil, Plus, Trash2, Wrench, ExternalLink } from 'lucide-react'
+import {
+  Loader2,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Trash2,
+  Undo2,
+  Wrench,
+  ExternalLink,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 export interface FindingRow {
@@ -71,6 +80,8 @@ interface FindingsTableProps {
   onAddFinding?: () => void
   onEditFinding: (finding: FindingRow) => void
   onDeleteFinding: (id: string) => void
+  /** Puts one that is on a work order back among the open ones. */
+  onReopenFinding: (id: string) => void
   /** The selected observations, out of every row loaded so far. */
   onCreateWorkOrder: (findings: FindingRow[]) => void
   isCreatingWorkOrder?: boolean
@@ -89,6 +100,7 @@ export function FindingsTable({
   onAddFinding,
   onEditFinding,
   onDeleteFinding,
+  onReopenFinding,
   onCreateWorkOrder,
   isCreatingWorkOrder = false,
 }: FindingsTableProps) {
@@ -104,8 +116,10 @@ export function FindingsTable({
   })
   const records = list.rows
   // Only rows still in the list count: one deleted since it was ticked is gone.
-  const chosen = records.filter((r) => selected.has(r.id))
-  const allChosen = records.length > 0 && chosen.length === records.length
+  // One already on a work order cannot go on another until it is open again.
+  const choosable = records.filter((r) => r.status !== 'resolved')
+  const chosen = choosable.filter((r) => selected.has(r.id))
+  const allChosen = choosable.length > 0 && chosen.length === choosable.length
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
@@ -118,7 +132,7 @@ export function FindingsTable({
 
   // The header box covers the rows loaded so far; ticks stay as more arrive.
   const toggleAll = () => {
-    setSelected(allChosen ? new Set() : new Set(records.map((r) => r.id)))
+    setSelected(allChosen ? new Set() : new Set(choosable.map((r) => r.id)))
   }
 
   return (
@@ -175,7 +189,8 @@ export function FindingsTable({
               <div className="flex items-start gap-3">
                 <Checkbox
                   className="mt-0.5"
-                  checked={selected.has(f.id)}
+                  checked={f.status !== 'resolved' && selected.has(f.id)}
+                  disabled={f.status === 'resolved'}
                   onCheckedChange={() => toggleSelect(f.id)}
                 />
                 <div className="min-w-0 flex-1">
@@ -206,6 +221,18 @@ export function FindingsTable({
                       {t('discoveredIn')}: {f.serviceRecord.title}
                     </Link>
                   )}
+                  {f.resolvedServiceRecord && (
+                    <Link
+                      href={`/vehicles/${vehicleId}/service/${f.resolvedServiceRecord.id}`}
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs text-blue-600 underline decoration-blue-600/30 dark:text-blue-400 dark:decoration-blue-400/30"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      {t('resolvedIn')}: {f.resolvedServiceRecord.title}
+                    </Link>
+                  )}
+                  {f.status === 'resolved' && !f.resolvedServiceRecord && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">{t('status.resolved')}</p>
+                  )}
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -223,6 +250,12 @@ export function FindingsTable({
                       <Pencil className="mr-2 h-4 w-4" />
                       {t('edit')}
                     </DropdownMenuItem>
+                    {f.status === 'resolved' && (
+                      <DropdownMenuItem onClick={() => onReopenFinding(f.id)}>
+                        <Undo2 className="mr-2 h-4 w-4" />
+                        {t('reopen')}
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       className="text-destructive"
                       onClick={() => onDeleteFinding(f.id)}
@@ -246,7 +279,7 @@ export function FindingsTable({
           <TableHeader sticky className={stickyHeaderClassName}>
             <TableRow>
               <TableHead className="w-10 px-2">
-                {records.length > 0 && (
+                {choosable.length > 0 && (
                   <Checkbox
                     checked={allChosen ? true : chosen.length > 0 ? 'indeterminate' : false}
                     onCheckedChange={toggleAll}
@@ -274,7 +307,8 @@ export function FindingsTable({
                     <TableRow>
                       <TableCell className="px-2">
                         <Checkbox
-                          checked={selected.has(f.id)}
+                          checked={f.status !== 'resolved' && selected.has(f.id)}
+                          disabled={f.status === 'resolved'}
                           onCheckedChange={() => toggleSelect(f.id)}
                         />
                       </TableCell>
@@ -310,6 +344,19 @@ export function FindingsTable({
                                 {t('discoveredIn')}: {f.serviceRecord.title}
                               </Link>
                             )}
+                            {f.resolvedServiceRecord && (
+                              <Link
+                                href={`/vehicles/${vehicleId}/service/${f.resolvedServiceRecord.id}`}
+                                className="inline-flex items-center gap-1 text-blue-600 underline decoration-blue-600/30 hover:decoration-blue-600 dark:text-blue-400 dark:decoration-blue-400/30 dark:hover:decoration-blue-400"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                {t('resolvedIn')}: {f.resolvedServiceRecord.title}
+                              </Link>
+                            )}
+                            {f.status === 'resolved' && !f.resolvedServiceRecord && (
+                              <span className="text-muted-foreground">{t('status.resolved')}</span>
+                            )}
                           </div>
                         </div>
                       </TableCell>
@@ -333,6 +380,12 @@ export function FindingsTable({
                               <Pencil className="mr-2 h-4 w-4" />
                               {t('edit')}
                             </DropdownMenuItem>
+                            {f.status === 'resolved' && (
+                              <DropdownMenuItem onClick={() => onReopenFinding(f.id)}>
+                                <Undo2 className="mr-2 h-4 w-4" />
+                                {t('reopen')}
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
                               className="text-destructive"
                               onClick={() => onDeleteFinding(f.id)}
@@ -350,6 +403,12 @@ export function FindingsTable({
                       <Pencil className="mr-2 h-4 w-4" />
                       {t('edit')}
                     </ContextMenuItem>
+                    {f.status === 'resolved' && (
+                      <ContextMenuItem onClick={() => onReopenFinding(f.id)}>
+                        <Undo2 className="mr-2 h-4 w-4" />
+                        {t('reopen')}
+                      </ContextMenuItem>
+                    )}
                     {f.serviceRecord && (
                       <ContextMenuItem
                         onClick={() =>

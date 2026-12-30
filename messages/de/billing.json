@@ -72,6 +72,7 @@
     "frequencyLabel": "Häufigkeit",
     "startDate": "Startdatum *",
     "endDate": "Enddatum",
+    "noEndDate": "Bis zum Stopp",
     "serviceType": "Servicetyp",
     "baseCost": "Grundkosten",
     "taxRate": "Steuersatz (%)",

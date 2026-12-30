@@ -1,10 +1,9 @@
 /**
  * "Add to Work Order" on a work order: open observations from earlier visits
- * become lines on this job and leave the vehicle's list. The deletes used to
- * go unread, so an observation the server kept was both a line here and still
- * open on the vehicle, under a toast that said all of them were added. The
- * lines still go on first, so an observation whose removal went through
- * unanswered is never lost; only a definite refusal takes its line back.
+ * become lines on this job, at the workshop's rate, and stay on the vehicle
+ * marked as being on this job. They used to be deleted there, so a customer
+ * who said no had the worn tyres forgotten. An observation the server refused
+ * to mark takes its line back.
  *
  * The page is large; everything around the observations is stood in for, and
  * the job's lines are drawn from the form state the page hands its details.
@@ -14,13 +13,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const deleteFinding = vi.fn()
+const resolveFinding = vi.fn()
 const router = { push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/features/vehicles/Actions/findingActions', () => ({
-  deleteFinding: (id: string) => deleteFinding(id),
+  resolveFinding: (input: { id: string; resolvedServiceRecordId: string }) => resolveFinding(input),
 }))
 vi.mock('@/features/vehicles/Actions/serviceActions', () => ({
   updateServiceRecordTitle: vi.fn(),
@@ -95,14 +94,16 @@ vi.mock('@/features/vehicles/Components/service-page/modern/ModernHero', () => (
   ModernHero: () => null,
 }))
 
-type Line = { description: string }
+type Line = { description: string; rate: number }
 
 /** The job's lines, as the details would list them. */
 vi.mock('@/features/vehicles/Components/service-page/modern/ModernDetails', () => ({
   ModernDetails: ({ formState }: { formState: { laborItems: Line[] } }) => (
     <ul aria-label="Labor">
       {formState.laborItems.map((line) => (
-        <li key={line.description}>{line.description}</li>
+        <li key={line.description} data-rate={line.rate}>
+          {line.description}
+        </li>
       ))}
     </ul>
   ),
@@ -219,6 +220,7 @@ function renderPage() {
     lockState: { locked: false, unlockedAt: null },
     canUnlock: false,
     currencyCode: 'NOK',
+    defaultLaborRate: 850,
     unitSystem: 'metric',
     initialData: { invoiceDate: null, invoiceDueDate: null },
     openObservations: [
@@ -242,29 +244,32 @@ const lines = () =>
 
 describe('adding open observations to a work order', () => {
   beforeEach(() => {
-    deleteFinding.mockReset()
+    resolveFinding.mockReset()
     router.refresh.mockClear()
     vi.mocked(toast.success).mockClear()
     vi.mocked(toast.error).mockClear()
   })
 
-  it('adds every observation the vehicle let go of', async () => {
-    deleteFinding.mockImplementation(async (id: string) => ({
+  it('adds every observation at the labor rate and marks it as being on this job', async () => {
+    resolveFinding.mockImplementation(async ({ id }: { id: string }) => ({
       success: true,
-      data: { findingId: id },
+      data: { id },
     }))
     renderPage()
 
     await addAll()
 
     expect(lines()).toEqual(['Front pads worn', 'Wiper blades torn'])
+    expect(screen.getByText('Front pads worn')).toHaveAttribute('data-rate', '850')
+    expect(resolveFinding).toHaveBeenCalledWith({ id: 'o1', resolvedServiceRecordId: 'job1' })
+    expect(resolveFinding).toHaveBeenCalledWith({ id: 'o2', resolvedServiceRecordId: 'job1' })
     expect(toast.success).toHaveBeenCalledWith('2 observations added to work order')
     expect(toast.error).not.toHaveBeenCalled()
   })
 
-  it('keeps a line whose removal was never answered, and says it may still be open', async () => {
-    deleteFinding.mockImplementation(async (id: string) => {
-      if (id === 'o1') return { success: true, data: { findingId: id } }
+  it('keeps a line that was never answered, and says it may still be open', async () => {
+    resolveFinding.mockImplementation(async ({ id }: { id: string }) => {
+      if (id === 'o1') return { success: true, data: { id } }
       throw new TypeError('Failed to fetch')
     })
     renderPage()
@@ -278,10 +283,10 @@ describe('adding open observations to a work order', () => {
     )
   })
 
-  it('takes back the line of an observation the server kept', async () => {
-    deleteFinding.mockImplementation(async (id: string) =>
+  it('takes back the line of an observation the server refused', async () => {
+    resolveFinding.mockImplementation(async ({ id }: { id: string }) =>
       id === 'o1'
-        ? { success: true, data: { findingId: id } }
+        ? { success: true, data: { id } }
         : { success: false, error: 'Insufficient permissions' }
     )
     renderPage()
@@ -297,7 +302,7 @@ describe('adding open observations to a work order', () => {
   })
 
   it('adds nothing and says why when the server refuses them all', async () => {
-    deleteFinding.mockResolvedValue({ success: false, error: 'Insufficient permissions' })
+    resolveFinding.mockResolvedValue({ success: false, error: 'Insufficient permissions' })
     renderPage()
 
     await addAll()

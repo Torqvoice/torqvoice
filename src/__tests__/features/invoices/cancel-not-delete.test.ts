@@ -68,6 +68,7 @@ vi.mock('@/lib/db', () => ({
     },
     vehicle: { findFirst: vi.fn(), findMany: vi.fn(async () => []), deleteMany: vi.fn() },
     servicePart: { findMany: vi.fn() },
+    vehicleFinding: { updateMany: vi.fn() },
     payment: { create: vi.fn(), findFirst: vi.fn(), delete: vi.fn(), aggregate: vi.fn() },
     $queryRaw: vi.fn(),
     eInvoice: { findFirst: vi.fn() },

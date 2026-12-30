@@ -55,6 +55,7 @@ export interface WorkOrderJobProps {
     faultModule?: string | null
     faultMeaning?: string | null
     faultMeaningSource?: string | null
+    resolvedServiceRecord?: { id: string; title: string } | null
   }[]
   onAddFinding?: () => void
   onEditFinding?: (finding: {

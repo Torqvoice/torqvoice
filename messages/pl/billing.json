@@ -72,6 +72,7 @@
     "frequencyLabel": "Częstotliwość",
     "startDate": "Data rozpoczęcia *",
     "endDate": "Data zakończenia",
+    "noEndDate": "Do zatrzymania",
     "serviceType": "Typ usługi",
     "baseCost": "Koszt bazowy",
     "taxRate": "Stawka podatku (%)",

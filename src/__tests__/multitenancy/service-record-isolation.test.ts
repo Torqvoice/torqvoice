@@ -39,6 +39,7 @@ vi.mock('@/lib/db', () => ({
     vehicle: { findFirst: vi.fn(), update: vi.fn() },
     serviceRecord: { findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn(), delete: vi.fn() },
     quote: { findMany: vi.fn().mockResolvedValue([]) },
+    vehicleFinding: { updateMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }))

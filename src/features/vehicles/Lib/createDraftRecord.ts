@@ -57,6 +57,8 @@ export async function createDraftRecord(
      * once its number is known (see workOrderTitle.ts).
      */
     title: string | null
+    /** The kind of work, when the caller knows it; maintenance otherwise. */
+    type?: 'repair'
     startDateTime?: Date
     endDateTime?: Date
     /**
@@ -283,7 +285,7 @@ export async function createDraftRecord(
         organizationId,
         createdById: userId,
         title,
-        type: 'maintenance',
+        type: opts.type ?? 'maintenance',
         status: 'pending',
         vehicleId: opts.vehicleId,
         customerId: opts.customerId,

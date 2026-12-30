@@ -1043,6 +1043,11 @@ export async function deleteServiceRecord(recordId: string) {
         })
         // Its meter readings stay in the history, at the date they count at now.
         await unlinkMeterReadingsOfDeletedJobs(tx, { organizationId, jobIds: [recordId] })
+        // The observations it was made from are waiting to be dealt with again.
+        await tx.vehicleFinding.updateMany({
+          where: { resolvedServiceRecordId: recordId },
+          data: { status: 'open' },
+        })
         await tx.serviceRecord.delete({ where: { id: recordId } })
         // Its custom field values hang on its id alone, so nothing cascades.
         await deleteCustomFieldValuesOf(tx, organizationId, 'service_record', [recordId])

@@ -147,10 +147,21 @@ it('keeps what it said when it was paid, and takes observations added since', as
     manuallyPaid: true,
   })
 
-  // One was reworded and one left the vehicle for a later work order.
+  // One was reworded and one was deleted from the vehicle.
   onJob = [finding('Worn pads, reworded', BEFORE), finding('Cracked belt', LATER)]
 
   expect(await printed(paid)).toEqual(['Cracked belt', 'Worn pads', 'Oil leak'])
+})
+
+it('keeps an observation that was put on another work order', async () => {
+  onJob = [finding('Worn pads', BEFORE)]
+  await printed(record())
+
+  // Open, or on a job other than this one.
+  expect(db.vehicleFinding.findMany.mock.lastCall?.[0].where).toMatchObject({
+    serviceRecordId: 'rec-1',
+    OR: [{ status: { not: 'resolved' } }, { resolvedServiceRecordId: { not: 'rec-1' } }],
+  })
 })
 
 it('takes nothing new once the invoice is locked or cancelled', async () => {

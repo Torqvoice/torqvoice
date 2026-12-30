@@ -47,8 +47,8 @@ import {
 import { toast } from 'sonner'
 import { deleteNote, toggleNotePin } from '@/features/vehicles/Actions/noteActions'
 import { toggleReminder, deleteReminder } from '@/features/vehicles/Actions/reminderActions'
-import { deleteFinding } from '@/features/vehicles/Actions/findingActions'
-import { createServiceRecord } from '@/features/vehicles/Actions/serviceActions'
+import { createWorkOrderFromFindings } from '@/features/vehicles/Actions/createWorkOrderFromFindings'
+import { deleteFinding, reopenFinding } from '@/features/vehicles/Actions/findingActions'
 import { unarchiveVehicle } from '@/features/vehicles/Actions/unarchiveVehicle'
 import { deleteVehicle } from '@/features/vehicles/Actions/deleteVehicle'
 import {
@@ -451,38 +451,27 @@ export function VehicleDetailClassic({
     }
   }
 
+  const handleReopenFinding = async (id: string) => {
+    const result = await reopenFinding(id).catch(() => null)
+    if (result?.success) {
+      toast.success(tf('findingReopened'))
+      router.refresh()
+    } else {
+      modal.open('error', tErr('error'), result?.error || tf('reopenError'))
+    }
+  }
+
   const [creatingWorkOrder, setCreatingWorkOrder] = useState(false)
   const handleCreateWorkOrderFromFindings = async (selectedFindings: FindingRow[]) => {
     setCreatingWorkOrder(true)
-    const findingIds = selectedFindings.map((f) => f.id)
-    const vehicleName = `${vehicleNameOf(vehicle)}`
     // An action that cannot reach the server throws instead of answering, so
     // it is caught and reported the way a refusal is.
-    const result = await createServiceRecord({
+    const result = await createWorkOrderFromFindings({
       vehicleId: vehicle.id,
-      title: `${vehicleName} - ${tf('sectionTitle')}`,
-      type: 'repair',
-      status: 'pending',
-      laborItems: selectedFindings.map((f) => ({
-        description: `${f.description}${f.notes ? ` - ${f.notes}` : ''}`,
-        hours: 0,
-        rate: 0,
-        total: 0,
-        pricingType: 'hourly' as const,
-      })),
-      subtotal: 0,
-      taxRate: 0,
-      taxAmount: 0,
-      totalAmount: 0,
+      findingIds: selectedFindings.map((f) => f.id),
     }).catch(() => null)
     if (result?.success && result.data) {
-      const newServiceId = result.data.id
-      // Delete the observations that were added to the work order. The work
-      // order is made either way; one the server kept is still open on the
-      // vehicle, and the person is told rather than left to find it twice.
-      const removed = await Promise.all(findingIds.map((id) => deleteFinding(id).catch(() => null)))
-      if (removed.some((r) => !r?.success)) toast.error(tf('observationsNotRemoved'))
-      router.push(`/vehicles/${vehicle.id}/service/${newServiceId}`)
+      router.push(`/vehicles/${vehicle.id}/service/${result.data.id}`)
     } else {
       modal.open('error', tErr('error'), result?.error || tf('workOrderFailed'))
       setCreatingWorkOrder(false)
@@ -1576,6 +1565,7 @@ export function VehicleDetailClassic({
               setShowFindingForm(true)
             }}
             onDeleteFinding={handleDeleteFinding}
+            onReopenFinding={handleReopenFinding}
             onCreateWorkOrder={handleCreateWorkOrderFromFindings}
             isCreatingWorkOrder={creatingWorkOrder}
           />

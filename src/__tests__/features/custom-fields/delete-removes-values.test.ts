@@ -121,6 +121,19 @@ beforeEach(() => {
 })
 
 describe('deleting a work order', () => {
+  it('opens the observations it was made from again', async () => {
+    rows.findFirst.serviceRecord = { id: 'sr-1', vehicleId: 'v-1', invoiceNumber: 'WO-1' }
+
+    await deleteServiceRecord('sr-1')
+
+    // While they still point at it: the database clears the link itself.
+    expect(index('vehicleFinding.updateMany')).toBeLessThan(index('serviceRecord.delete'))
+    expect(calls.list[index('vehicleFinding.updateMany')].args).toEqual({
+      where: { resolvedServiceRecordId: 'sr-1' },
+      data: { status: 'open' },
+    })
+  })
+
   it('removes its custom field values in the same transaction, after the record', async () => {
     rows.findFirst.serviceRecord = { id: 'sr-1', vehicleId: 'v-1', invoiceNumber: 'WO-1' }
 

@@ -502,12 +502,16 @@ export async function assembleInvoicePrint(
   )
 }
 
-/** The job's open observations as they print now, the newest first. */
+/**
+ * The observations found on the job as they print now, the newest first. One
+ * since put on another work order was still found on this one, and the
+ * customer has read it here, so it stays.
+ */
 async function openFindings(serviceRecordId: string, addedAfter?: Date) {
   const rows = await db.vehicleFinding.findMany({
     where: {
       serviceRecordId,
-      status: { not: 'resolved' },
+      OR: [{ status: { not: 'resolved' } }, { resolvedServiceRecordId: { not: serviceRecordId } }],
       ...(addedAfter ? { createdAt: { gt: addedAfter } } : {}),
     },
     select: {
@@ -532,9 +536,8 @@ async function openFindings(serviceRecordId: string, addedAfter?: Date) {
  * The observations a paid invoice prints: the ones kept with it, and above
  * them the ones written on the job since, for as long as it is not locked.
  *
- * The kept ones stay whatever becomes of them on the vehicle: adding an
- * observation to a later work order deletes it there, and that must not take
- * it off this invoice.
+ * The kept ones stay whatever becomes of them on the vehicle: deleting an
+ * observation there must not take it off this invoice.
  */
 async function issuedFindings(
   record: InvoiceRecordForPrint,
