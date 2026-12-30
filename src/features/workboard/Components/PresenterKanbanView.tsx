@@ -114,9 +114,11 @@ export function PresenterKanbanView({
     <div className="flex-1 overflow-auto">
       <div
         className="grid h-full"
+        // Nobody scrolls a wall screen: a row grows to hold all of its jobs,
+        // and several stand side by side, rather than hiding behind the first.
         style={{
-          gridTemplateColumns: `140px repeat(${STATUS_COLUMNS.length}, 1fr)`,
-          gridTemplateRows: `auto repeat(${rows.length}, 1fr)`,
+          gridTemplateColumns: `140px repeat(${STATUS_COLUMNS.length}, minmax(0, 1fr))`,
+          gridTemplateRows: `auto repeat(${rows.length}, minmax(min-content, 1fr))`,
         }}
       >
         <div className="border-b p-2" />
@@ -159,7 +161,7 @@ export function PresenterKanbanView({
                 return (
                   <div
                     key={`${row.id}-${col.key}`}
-                    className="space-y-1.5 overflow-y-auto border-b border-l p-1.5"
+                    className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] content-start gap-1.5 border-b border-l p-1.5"
                   >
                     {cellJobs.map((job) => {
                       const helping = row.id !== UNLANED && job.technicianId !== row.id
