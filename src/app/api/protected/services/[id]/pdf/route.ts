@@ -8,6 +8,7 @@ import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { markInvoiceIssued } from '@/features/onboarding/Lib/markInvoiceIssued'
 import { assembleInvoicePrint, invoiceNumberOf } from '@/features/invoices/Lib/assembleInvoicePrint'
 import { renderInvoicePdf } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
+import { canAppendPdf } from '@/lib/pdf-attachment'
 import { printablePhoto } from '@/lib/pdf-image.server'
 import { contentDisposition } from '@/lib/content-disposition'
 import { uniqueFiles } from '@/lib/unique-files'
@@ -81,7 +82,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         try {
           const filePath = resolveUploadPath(att.fileUrl)
           const buffer = await readFile(filePath)
-          pdfAttachments.push({ fileName: att.fileName, buffer })
+          if (await canAppendPdf(buffer)) {
+            pdfAttachments.push({ fileName: att.fileName, buffer })
+          } else {
+            otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
+          }
         } catch {
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
         }

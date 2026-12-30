@@ -22,6 +22,7 @@ import { PDFDocument } from 'pdf-lib'
 import React from 'react'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { QuotePDF } from '@/features/quotes/Components/QuotePDF'
+import { canAppendPdf } from '@/lib/pdf-attachment'
 import { printableLogo, printablePhoto } from '@/lib/pdf-image.server'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { assembleQuotePrint, quoteNumberOf } from './assembleQuotePrint'
@@ -87,7 +88,7 @@ export async function buildQuotePdfBuffer(
         } else {
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
         }
-      } else if (att.fileType === 'application/pdf') {
+      } else if (att.fileType === 'application/pdf' && (await canAppendPdf(bytes))) {
         pdfAttachments.push({ fileName: att.fileName, buffer: bytes })
       } else {
         otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
