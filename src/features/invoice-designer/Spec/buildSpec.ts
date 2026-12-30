@@ -1063,10 +1063,16 @@ function sloganBlock(
   }
 }
 
+/** Room kept between the title and the strip beside it, in points. */
+const TITLE_GAP = 14
+/** How much smaller a long title may print to stay beside the strip. */
+const TITLE_MIN_SCALE = 0.7
+
 function documentTitle(
   section: InvoiceSection,
   theme: DocumentTheme,
-  data: DocumentData
+  data: DocumentData,
+  width: number
 ): Node | null {
   const look = lookOf(section, theme)
   const size = look.fontSize ?? theme.fontSize
@@ -1104,65 +1110,83 @@ function documentTitle(
   // block would still take its room and its rule on the sheet.
   if (!showTitle && !cells.length) return null
 
-  return {
+  // No cells left means no strip beside the title: an empty framed box is
+  // a box the workshop switched the contents out of.
+  const strip: Node | null = cells.length
+    ? {
+        kind: 'row',
+        id: 'document_title.meta',
+        style: {
+          borderColor: look.border || look.text,
+          borderWidth: 1,
+          background: look.fill,
+        },
+        children: cells.map(([cellLabel, value]) => ({
+          node: {
+            kind: 'stack',
+            gap: 0,
+            style: { padding: 5 },
+            children: [
+              {
+                kind: 'text',
+                text: cellLabel,
+                style: { color: look.muted, fontSize: scale(size, 0.62), align: 'center' },
+              },
+              {
+                kind: 'text',
+                text: value,
+                style: {
+                  bold: true,
+                  fontSize: scale(size, 0.95),
+                  align: 'center',
+                  color: look.text,
+                },
+              },
+            ],
+          } as Node,
+        })),
+      }
+    : null
+
+  const title = (fontSize: number): Node => ({
+    kind: 'text',
+    id: 'document_title.title',
+    text: data.meta.title,
+    style: { fontSize, bold: true, color: look.text },
+  })
+  const row = (children: Node[]): Node => ({
     kind: 'row',
     id: section.id,
     justify: 'between',
     align: 'end',
+    children: children.map((node) => ({ node })),
+  })
+
+  const full = scale(size, 2.4)
+  if (!showTitle || !strip)
+    return row([...(showTitle ? [title(full)] : []), ...(strip ? [strip] : [])])
+
+  // A title in two languages, or one that says the invoice is cancelled, is
+  // too wide to stand beside the strip and printed over the invoice number.
+  // It prints smaller, or above the strip when that is not enough.
+  const fontFamily = look.fontFamily ?? theme.fontFamily
+  const titleWidth = widthOf(data.meta.title, { fontFamily, bold: true, fontSize: full }, size)
+  const stripWidth = cells.reduce((sum, [cellLabel, value]) => {
+    const caption = widthOf(cellLabel, { fontFamily, fontSize: scale(size, 0.62) }, size)
+    const text = widthOf(value, { fontFamily, bold: true, fontSize: scale(size, 0.95) }, size)
+    return sum + Math.max(caption, text) + 10
+  }, 2)
+  if (titleWidth + stripWidth <= width) return row([title(full), strip])
+
+  const fit = (width - stripWidth - TITLE_GAP) / titleWidth
+  if (fit >= TITLE_MIN_SCALE) return row([title(scale(full, fit)), strip])
+  return {
+    kind: 'stack',
+    id: section.id,
+    gap: 6,
     children: [
-      ...(showTitle
-        ? [
-            {
-              node: {
-                kind: 'text' as const,
-                id: 'document_title.title',
-                text: data.meta.title,
-                style: { fontSize: scale(size, 2.4), bold: true, color: look.text },
-              },
-            },
-          ]
-        : []),
-      // No cells left means no strip beside the title: an empty framed box is
-      // a box the workshop switched the contents out of.
-      ...(cells.length
-        ? [
-            {
-              node: {
-                kind: 'row' as const,
-                id: 'document_title.meta',
-                style: {
-                  borderColor: look.border || look.text,
-                  borderWidth: 1,
-                  background: look.fill,
-                },
-                children: cells.map(([cellLabel, value]) => ({
-                  node: {
-                    kind: 'stack',
-                    gap: 0,
-                    style: { padding: 5 },
-                    children: [
-                      {
-                        kind: 'text',
-                        text: cellLabel,
-                        style: { color: look.muted, fontSize: scale(size, 0.62), align: 'center' },
-                      },
-                      {
-                        kind: 'text',
-                        text: value,
-                        style: {
-                          bold: true,
-                          fontSize: scale(size, 0.95),
-                          align: 'center',
-                          color: look.text,
-                        },
-                      },
-                    ],
-                  } as Node,
-                })),
-              },
-            },
-          ]
-        : []),
+      title(Math.min(full, scale(full, width / titleWidth))),
+      { kind: 'row', justify: 'end', children: [{ node: strip }] },
     ],
   }
 }
@@ -2527,7 +2551,7 @@ function blockFor(
     case 'general':
       return panel(section, theme, data, sectionFields(section, documentType))
     case 'document_title':
-      return documentTitle(section, theme, data)
+      return documentTitle(section, theme, data, width)
     case 'items_table':
       return itemsTable(section, theme, data, width)
     case 'parts_table':
