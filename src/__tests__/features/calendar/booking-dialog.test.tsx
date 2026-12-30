@@ -271,6 +271,18 @@ beforeEach(() => {
 })
 
 describe('a new booking', () => {
+  it('keeps the length when the start is cleared and typed again', async () => {
+    await renderDialog()
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '10:00' } })
+    fireEvent.change(screen.getByLabelText('End'), { target: { value: '11:30' } })
+
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '14:00' } })
+
+    expect(screen.getByLabelText('End')).toHaveValue('15:30')
+    expect(screen.getByText('1 hour 30 minutes')).toBeInTheDocument()
+  })
+
   it('books an appointment with the time given and a notice in the app an hour before', async () => {
     const { onSaved, onOpenChange } = await renderDialog()
 

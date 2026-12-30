@@ -282,6 +282,8 @@ function BookingForm({
   )
   const [rows, setRows] = useState<NotificationRow[]>(() => (edit ? [] : [newRow()]))
   const [meeting, setMeeting] = useState<string | null>(null)
+  // How long the booking was when its times were last all filled in.
+  const length = useRef(DEFAULT_MINUTES)
   // The end date shows for a booking that runs into another day, or once asked for.
   const [multiDay, setMultiDay] = useState(false)
   // Set by a press of the button that could not save.
@@ -431,8 +433,12 @@ function BookingForm({
   }
 
   const moveStart = (next: { date: string; time: string }) => {
-    // The end keeps the length, as a calendar's does.
-    const keep = duration > 0 ? duration : DEFAULT_MINUTES
+    // The end keeps the length, as a calendar's does. A start emptied to type
+    // another says nothing about the length, so it is the one from before.
+    if (start.date && start.time && end.date && end.time) {
+      length.current = duration > 0 ? duration : DEFAULT_MINUTES
+    }
+    const keep = length.current
     setStart(next)
     if (next.date && next.time) setEnd(addMinutes(next.date, next.time, keep))
   }
