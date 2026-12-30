@@ -88,6 +88,7 @@
     "cancel": "Avbryt",
     "create": "Opprett",
     "requiredFields": "Tittel og kjøretøy er påkrevd",
+    "endBeforeStart": "Sluttdatoen er før startdatoen.",
     "created": "Gjentakende faktura opprettet",
     "failedCreate": "Kunne ikke opprette",
     "statusUpdated": "Status oppdatert",

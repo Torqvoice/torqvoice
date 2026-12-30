@@ -88,6 +88,7 @@
     "cancel": "Atšaukti",
     "create": "Sukurti",
     "requiredFields": "Pavadinimas ir transporto priemonė yra privalomi",
+    "endBeforeStart": "Pabaigos data yra ankstesnė už pradžios datą.",
     "created": "Periodinė sąskaita sukurta",
     "failedCreate": "Nepavyko sukurti",
     "statusUpdated": "Būsena atnaujinta",

@@ -88,6 +88,7 @@
     "cancel": "İptal",
     "create": "Oluştur",
     "requiredFields": "Başlık ve araç zorunludur",
+    "endBeforeStart": "Bitiş tarihi başlangıç tarihinden önce.",
     "created": "Tekrarlayan fatura oluşturuldu",
     "failedCreate": "Oluşturma başarısız",
     "statusUpdated": "Durum güncellendi",

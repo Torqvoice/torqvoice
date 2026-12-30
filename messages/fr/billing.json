@@ -88,6 +88,7 @@
     "cancel": "Annuler",
     "create": "Créer",
     "requiredFields": "Le titre et le véhicule sont obligatoires",
+    "endBeforeStart": "La date de fin est antérieure à la date de début.",
     "created": "Facture récurrente créée",
     "failedCreate": "Échec de la création",
     "statusUpdated": "Statut mis à jour",

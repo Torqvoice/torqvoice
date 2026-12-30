@@ -5,7 +5,7 @@ import { workshopTodayKey } from '@/lib/workshop-datetime'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -50,6 +50,12 @@ import { TableCellLink } from '@/components/table-cell-link'
 import { Car, Loader2, Plus, Pause, Play, Trash2, User, Zap, X } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { LINE_TOTAL_MAX, QUANTITY_MAX, READING_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
+import {
+  findServiceFormProblem,
+  laborRowHasContent,
+  partRowHasContent,
+} from '@/features/vehicles/Lib/validateServiceForm'
 import { recurringTotals } from '../Lib/recurringTotals'
 import {
   createRecurringInvoice,
@@ -137,17 +143,21 @@ const SERVICE_TYPES = [
   { value: 'upgrade', titleKey: 'recurring.serviceTypeUpgrade' },
 ] as const
 
+/**
+ * Figures are held as typed and read when the invoice is created: read on every
+ * key, a quantity of 0.5 was 1 at the "0" and came out as 1.5.
+ */
 interface PartRow {
   name: string
   partNumber: string
-  quantity: number
-  unitPrice: number
+  quantity: string | number
+  unitPrice: string | number
 }
 
 interface LaborRow {
   description: string
-  hours: number
-  rate: number
+  hours: string | number
+  rate: string | number
 }
 
 export default function RecurringInvoicesClient({
@@ -162,6 +172,8 @@ export default function RecurringInvoicesClient({
   const router = useRouter()
   const t = useTranslations('billing')
   const tCustomer = useTranslations('customers.detail')
+  const tService = useTranslations('service')
+  const { number: formatNumber } = useFormatter()
   const tTotals = useTranslations('service.totals')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
@@ -218,6 +230,24 @@ export default function RecurringInvoicesClient({
       toast.error(t('recurring.requiredFields'))
       return
     }
+    if (endDate && endDate < nextRunDate) {
+      toast.error(t('recurring.endBeforeStart'))
+      return
+    }
+    // The work order's own checks, in its own words: a line with a price and no
+    // name was left off the invoice without a word.
+    const problem = findServiceFormProblem({ title, partItems: parts, laborItems: labor })
+    if (problem) {
+      toast.error(
+        tService(`page.problems.${problem}`, {
+          quantity: formatNumber(QUANTITY_MAX),
+          price: formatNumber(UNIT_PRICE_MAX),
+          total: formatNumber(LINE_TOTAL_MAX),
+          reading: formatNumber(READING_MAX),
+        })
+      )
+      return
+    }
 
     startTransition(async () => {
       // An action that cannot reach the server throws instead of answering, so
@@ -238,15 +268,15 @@ export default function RecurringInvoicesClient({
           .map((p) => ({
             name: p.name,
             partNumber: p.partNumber || undefined,
-            quantity: p.quantity,
-            unitPrice: p.unitPrice,
+            quantity: Number(p.quantity) || 0,
+            unitPrice: Number(p.unitPrice) || 0,
           })),
         templateLabor: labor
           .filter((l) => l.description.trim())
           .map((l) => ({
             description: l.description,
-            hours: l.hours,
-            rate: l.rate,
+            hours: Number(l.hours) || 0,
+            rate: Number(l.rate) || 0,
           })),
       }).catch(() => null)
 
@@ -712,6 +742,7 @@ export default function RecurringInvoicesClient({
                       <Input
                         placeholder={t('recurring.partName')}
                         value={p.name}
+                        aria-invalid={partRowHasContent(p) && !p.name.trim()}
                         onChange={(e) => updatePart(i, 'name', e.target.value)}
                         className="text-sm h-8"
                       />
@@ -726,7 +757,7 @@ export default function RecurringInvoicesClient({
                         min="0"
                         step="any"
                         value={p.quantity}
-                        onChange={(e) => updatePart(i, 'quantity', parseFloat(e.target.value) || 1)}
+                        onChange={(e) => updatePart(i, 'quantity', e.target.value)}
                         className="text-sm h-8 w-16"
                       />
                       <Input
@@ -734,9 +765,7 @@ export default function RecurringInvoicesClient({
                         step="0.01"
                         min="0"
                         value={p.unitPrice}
-                        onChange={(e) =>
-                          updatePart(i, 'unitPrice', parseFloat(e.target.value) || 0)
-                        }
+                        onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
                         className="text-sm h-8 w-20"
                       />
                       <Button
@@ -773,6 +802,7 @@ export default function RecurringInvoicesClient({
                       <Input
                         placeholder={t('recurring.description')}
                         value={l.description}
+                        aria-invalid={laborRowHasContent(l) && !l.description.trim()}
                         onChange={(e) => updateLabor(i, 'description', e.target.value)}
                         className="text-sm h-8"
                       />
@@ -782,7 +812,7 @@ export default function RecurringInvoicesClient({
                         min="0"
                         placeholder={t('recurring.hours')}
                         value={l.hours}
-                        onChange={(e) => updateLabor(i, 'hours', parseFloat(e.target.value) || 0)}
+                        onChange={(e) => updateLabor(i, 'hours', e.target.value)}
                         className="text-sm h-8 w-20"
                       />
                       <Input
@@ -791,7 +821,7 @@ export default function RecurringInvoicesClient({
                         min="0"
                         placeholder={t('recurring.rate')}
                         value={l.rate}
-                        onChange={(e) => updateLabor(i, 'rate', parseFloat(e.target.value) || 0)}
+                        onChange={(e) => updateLabor(i, 'rate', e.target.value)}
                         className="text-sm h-8 w-20"
                       />
                       <Button

@@ -88,6 +88,7 @@
     "cancel": "إلغاء",
     "create": "إنشاء",
     "requiredFields": "العنوان والمركبة مطلوبان",
+    "endBeforeStart": "تاريخ النهاية قبل تاريخ البداية.",
     "created": "تم إنشاء الفاتورة المتكررة",
     "failedCreate": "تعذّر الإنشاء",
     "statusUpdated": "تم تحديث الحالة",

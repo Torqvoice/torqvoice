@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }))
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 vi.mock('@/features/billing/Actions/recurringInvoiceActions', () => ({
   createRecurringInvoice: vi.fn(),
   toggleRecurringInvoice: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock('@/components/ui/searchable-select', () => ({
   ),
 }))
 
+import { toast } from 'sonner'
 import { createRecurringInvoice } from '@/features/billing/Actions/recurringInvoiceActions'
 import RecurringInvoicesClient from '@/features/billing/Components/RecurringInvoicesClient'
 
@@ -77,6 +79,7 @@ const fill = (form: ReturnType<typeof openForm>, vehicleId = 'veh-1') => {
 const sent = () => vi.mocked(createRecurringInvoice).mock.calls[0][0]
 
 beforeEach(() => {
+  vi.mocked(toast.error).mockReset()
   vi.mocked(createRecurringInvoice).mockReset()
   vi.mocked(createRecurringInvoice).mockResolvedValue({ success: true } as never)
 })
@@ -114,4 +117,58 @@ describe('the tax on a new recurring invoice', () => {
     await waitFor(() => expect(createRecurringInvoice).toHaveBeenCalled())
     expect(sent()).toMatchObject({ taxRate: 0 })
   })
+})
+
+describe('the lines of a new recurring invoice', () => {
+  const type = (field: HTMLElement, ...values: string[]) => {
+    for (const value of values) fireEvent.change(field, { target: { value } })
+  }
+  /** The figures of the only line, in the order they stand on it. */
+  const figures = (form: ReturnType<typeof openForm>) => form.getAllByRole('spinbutton').slice(2)
+
+  it('takes a quantity of half a unit as it is typed', async () => {
+    const form = openForm()
+    fill(form)
+    fireEvent.click(form.getByRole('button', { name: 'Add Part' }))
+    type(form.getByPlaceholderText('Part name'), 'Coolant')
+    const [quantity, price] = figures(form)
+    type(quantity, '0')
+    expect(quantity).toHaveValue(0)
+    type(quantity, '0.5')
+    type(price, '20')
+
+    fireEvent.click(form.getByRole('button', { name: 'Create' }))
+    await waitFor(() => expect(createRecurringInvoice).toHaveBeenCalled())
+    expect(sent().templateParts).toEqual([
+      { name: 'Coolant', partNumber: undefined, quantity: 0.5, unitPrice: 20 },
+    ])
+  })
+
+  it('asks for a description instead of leaving the work off the invoice', () => {
+    const form = openForm()
+    fill(form)
+    fireEvent.click(form.getByRole('button', { name: 'Add Labor' }))
+    const [hours, rate] = figures(form)
+    type(hours, '2')
+    type(rate, '900')
+
+    expect(form.getByPlaceholderText('Description')).toHaveAttribute('aria-invalid', 'true')
+    fireEvent.click(form.getByRole('button', { name: 'Create' }))
+    expect(toast.error).toHaveBeenCalledWith(
+      'Every labor line with hours or a rate needs a description.'
+    )
+    expect(createRecurringInvoice).not.toHaveBeenCalled()
+  })
+})
+
+it('refuses an end date before the start date, which would never bill anything', () => {
+  const form = openForm()
+  fill(form)
+  const endDate = form.getByText('End Date').parentElement?.querySelector('input')
+  fireEvent.change(endDate as HTMLInputElement, { target: { value: '2020-01-01' } })
+  fireEvent.blur(endDate as HTMLInputElement)
+
+  fireEvent.click(form.getByRole('button', { name: 'Create' }))
+  expect(toast.error).toHaveBeenCalledWith('The end date is before the start date.')
+  expect(createRecurringInvoice).not.toHaveBeenCalled()
 })

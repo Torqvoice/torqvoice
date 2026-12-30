@@ -88,6 +88,7 @@
     "cancel": "Abbrechen",
     "create": "Erstellen",
     "requiredFields": "Titel und Fahrzeug sind erforderlich",
+    "endBeforeStart": "Das Enddatum liegt vor dem Startdatum.",
     "created": "Wiederkehrende Rechnung erstellt",
     "failedCreate": "Erstellen fehlgeschlagen",
     "statusUpdated": "Status aktualisiert",

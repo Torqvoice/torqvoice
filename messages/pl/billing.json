@@ -88,6 +88,7 @@
     "cancel": "Anuluj",
     "create": "Utwórz",
     "requiredFields": "Tytuł i pojazd są wymagane",
+    "endBeforeStart": "Data zakończenia jest wcześniejsza niż data rozpoczęcia.",
     "created": "Faktura cykliczna utworzona",
     "failedCreate": "Nie udało się utworzyć",
     "statusUpdated": "Status zaktualizowany",

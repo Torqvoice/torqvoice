@@ -88,6 +88,7 @@
     "cancel": "Cancelar",
     "create": "Criar",
     "requiredFields": "O título e a viatura são obrigatórios",
+    "endBeforeStart": "A data de fim é anterior à data de início.",
     "created": "Fatura recorrente criada",
     "failedCreate": "Não foi possível criar",
     "statusUpdated": "Estado atualizado",

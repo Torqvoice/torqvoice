@@ -88,6 +88,7 @@
     "cancel": "Annuleren",
     "create": "Aanmaken",
     "requiredFields": "Titel en voertuig zijn vereist",
+    "endBeforeStart": "De einddatum ligt voor de startdatum.",
     "created": "Terugkerende factuur aangemaakt",
     "failedCreate": "Aanmaken mislukt",
     "statusUpdated": "Status bijgewerkt",
