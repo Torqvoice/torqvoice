@@ -12,6 +12,18 @@ const vehicles = [
   { id: 'theirs', customerId: 'c2', organizationId: 'org1', isArchived: false },
 ]
 
+/** A job saved with its cost only, as an old or imported one is: the total is 0. */
+const priced = vi.hoisted(() => ({
+  totalAmount: 0,
+  cost: 500,
+  taxRate: 0,
+  taxInclusive: false,
+  discountType: null,
+  discountValue: 0,
+  partItems: [],
+  laborItems: [],
+}))
+
 const request = {
   id: 'req1',
   description: 'The brakes squeal',
@@ -49,9 +61,9 @@ vi.mock('@/lib/db', () => ({
               model: 'V60',
               soldReportedAt: null,
               serviceRecords: [
-                { id: 'billed', status: 'completed' },
-                { id: 'held', status: 'completed' },
-                { id: 'open', status: 'in-progress' },
+                { id: 'billed', status: 'completed', ...priced },
+                { id: 'held', status: 'completed', ...priced },
+                { id: 'open', status: 'in-progress', ...priced },
               ],
             }
           : null
@@ -80,6 +92,11 @@ vi.mock('@/features/vehicles/Lib/typeKeySetting', () => ({
   isTypeKeyEnabled: async () => false,
 }))
 
+// Which links can still be opened has its own test, with the share links.
+vi.mock('@/lib/share-link.server', () => ({
+  openInvoiceLinkIds: vi.fn(async () => new Set<string>()),
+}))
+
 import {
   getPortalInvoices,
   getPortalServiceRequests,
@@ -87,6 +104,7 @@ import {
 } from '@/features/portal/Actions/portalActions'
 import { heldFromCustomerIds } from '@/features/customer-reference/Lib/referenceSetting'
 import { db } from '@/lib/db'
+import { openInvoiceLinkIds } from '@/lib/share-link.server'
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -139,6 +157,34 @@ describe('one vehicle in the portal', () => {
 
   it("does not find another customer's vehicle", async () => {
     expect((await getPortalVehicleDetail('theirs')).success).toBe(false)
+  })
+})
+
+describe('what the portal says an invoice comes to', () => {
+  const row = (id: string) => ({ id, publicToken: `tok-${id}`, payments: [], ...priced })
+
+  it('names the same amount as the invoice when the saved total is 0', async () => {
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValueOnce([row('old')] as never)
+    const invoices = (await getPortalInvoices()).data
+    expect(invoices?.[0].totalAmount).toBe(500)
+    // Worked out here; what it was worked out from stays with the workshop.
+    expect(invoices?.[0]).not.toHaveProperty('cost')
+    expect(invoices?.[0]).not.toHaveProperty('partItems')
+
+    const vehicle = (await getPortalVehicleDetail('kept')).data
+    expect(vehicle?.serviceRecords[0].totalAmount).toBe(500)
+    expect(vehicle?.serviceRecords[0]).not.toHaveProperty('cost')
+  })
+
+  it('hands out the link to pay through only while it can be opened', async () => {
+    vi.mocked(openInvoiceLinkIds).mockResolvedValueOnce(new Set(['open']))
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValueOnce([
+      row('open'),
+      row('expired'),
+    ] as never)
+    const invoices = (await getPortalInvoices()).data
+    expect(openInvoiceLinkIds).toHaveBeenCalledWith('org1', ['open', 'expired'])
+    expect(invoices?.map((i) => i.publicToken)).toEqual(['tok-open', null])
   })
 })
 

@@ -13,7 +13,9 @@ import { loadWorkshopCalendar } from '@/features/workshop-calendar/Lib/loadCalen
 import { addDays, dayState } from '@/features/workshop-calendar/Lib/calendar'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { db } from '@/lib/db'
+import { INVOICE_DISPLAY_TOTAL_COLUMNS, withDisplayTotal } from '@/lib/invoice-display-total'
 import { normalizePlate } from '@/lib/license-plate'
+import { openInvoiceLinkIds } from '@/lib/share-link.server'
 import { readPortalOpeningHours } from '@/features/portal/Lib/openingHours.server'
 import { withPortalAuth } from '@/features/portal/Lib/portalAuth'
 import { SENT_TO_CUSTOMER } from '@/features/portal/Lib/quoteVisibility'
@@ -95,7 +97,7 @@ export async function getPortalVehicleDetail(vehicleId: string) {
             title: true,
             invoiceNumber: true,
             status: true,
-            totalAmount: true,
+            ...INVOICE_DISPLAY_TOTAL_COLUMNS,
             serviceDate: true,
             startDateTime: true,
             publicToken: true,
@@ -136,7 +138,7 @@ export async function getPortalVehicleDetail(vehicleId: string) {
     const withHeld = {
       ...vehicle,
       serviceRecords: vehicle.serviceRecords.map((record) => ({
-        ...record,
+        ...withDisplayTotal(record),
         invoiceHeld: held.has(record.id),
       })),
     }
@@ -211,7 +213,7 @@ export async function getPortalInvoices() {
         title: true,
         invoiceNumber: true,
         status: true,
-        totalAmount: true,
+        ...INVOICE_DISPLAY_TOTAL_COLUMNS,
         serviceDate: true,
         startDateTime: true,
         // The date printed on the invoice and the day it is due.
@@ -224,7 +226,15 @@ export async function getPortalInvoices() {
       },
       orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
     })
-    return invoices
+    // The token is there to pay through; one that no longer opens is not handed on.
+    const open = await openInvoiceLinkIds(
+      organizationId,
+      invoices.filter((invoice) => invoice.publicToken).map((invoice) => invoice.id)
+    )
+    return invoices.map((invoice) => ({
+      ...withDisplayTotal(invoice),
+      publicToken: open.has(invoice.id) ? invoice.publicToken : null,
+    }))
   })
 }
 
@@ -253,17 +263,19 @@ export async function getPortalInvoiceSheet(invoiceId: string) {
 
     const acceptLanguage = (await headers()).get('accept-language')
     const locale = await resolveCustomerLocale(organizationId, acceptLanguage)
-    const [labels, features, telegramQr, conditionMap, certificateInspection] = await Promise.all([
-      loadPrintLabels(locale, assembly.labelSettings),
-      getFeatures(organizationId),
-      telegramQrForPrint(
-        organizationId,
-        assembly.layoutConfig,
-        documentCustomerId(assembly.record)
-      ),
-      visitConditionMapIn(organizationId, assembly.conditionMap, locale),
-      linkedCertificateInspectionId(organizationId, assembly.record.inspectionId),
-    ])
+    const [labels, features, telegramQr, conditionMap, certificateInspection, openLinks] =
+      await Promise.all([
+        loadPrintLabels(locale, assembly.labelSettings),
+        getFeatures(organizationId),
+        telegramQrForPrint(
+          organizationId,
+          assembly.layoutConfig,
+          documentCustomerId(assembly.record)
+        ),
+        visitConditionMapIn(organizationId, assembly.conditionMap, locale),
+        linkedCertificateInspectionId(organizationId, assembly.record.inspectionId),
+        record.publicToken ? openInvoiceLinkIds(organizationId, [record.id]) : new Set<string>(),
+      ])
     const torqvoiceLogoDataUri = features.brandingRemoved
       ? undefined
       : await getTorqvoiceLogoDataUri()
@@ -289,7 +301,8 @@ export async function getPortalInvoiceSheet(invoiceId: string) {
       id: record.id,
       title: record.title,
       invoiceNumber: record.invoiceNumber,
-      publicToken: record.publicToken,
+      // Where the customer pays, and only while that link can still be opened.
+      publicToken: openLinks.has(record.id) ? record.publicToken : null,
       // The customer's own reference / PO for the job; null for a workshop
       // that has the field off, which the assembly has already seen to.
       customerReference: assembly.record.customerReference ?? null,

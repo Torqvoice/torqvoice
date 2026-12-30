@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-const serviceRecord = { findUnique: vi.fn() }
+const serviceRecord = { findUnique: vi.fn(), findMany: vi.fn() }
 const quote = { findFirst: vi.fn() }
 const inspection = { findUnique: vi.fn() }
 const appSetting = { findMany: vi.fn() }
@@ -16,7 +16,7 @@ vi.mock('@/lib/db', () => ({ db: { serviceRecord, quote, inspection, appSetting 
 const getCustomerSession = vi.fn()
 vi.mock('@/lib/customer-session', () => ({ getCustomerSession }))
 
-const { findSharedDocument } = await import('@/lib/share-link.server')
+const { findSharedDocument, openInvoiceLinkIds } = await import('@/lib/share-link.server')
 
 const DAY = 24 * 60 * 60 * 1000
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY)
@@ -158,5 +158,24 @@ describe('a customer signed in to the portal', () => {
     expect((await findSharedDocument('invoice', 'tok1', 'org1'))?.open).toBe(false)
     getCustomerSession.mockResolvedValue({ customerId: 'seller', organizationId: 'org1' })
     expect((await findSharedDocument('invoice', 'tok2', 'org1'))?.open).toBe(true)
+  })
+})
+
+describe('which invoices can still be paid through their link', () => {
+  it('leaves out the ones whose link is past its date', async () => {
+    settings({ 'shareLinks.invoiceExpiry': 'afterSharing', 'shareLinks.invoiceExpiryDays': '30' })
+    serviceRecord.findMany.mockResolvedValue([
+      sharedInvoice({ id: 'expired' }),
+      sharedInvoice({ id: 'fresh', sharedAt: daysAgo(5) }),
+      sharedInvoice({ id: 'kept-open', shareNeverExpires: true }),
+    ])
+    const open = await openInvoiceLinkIds('org1', ['expired', 'fresh', 'kept-open'])
+    expect([...open]).toEqual(['fresh', 'kept-open'])
+    expect(serviceRecord.findMany.mock.calls[0][0].where).toMatchObject({ organizationId: 'org1' })
+  })
+
+  it('asks the database nothing when there is no link to look at', async () => {
+    expect((await openInvoiceLinkIds('org1', [])).size).toBe(0)
+    expect(serviceRecord.findMany).not.toHaveBeenCalled()
   })
 })
