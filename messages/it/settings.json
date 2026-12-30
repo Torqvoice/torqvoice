@@ -2479,6 +2479,8 @@
     "deleteDesign": "Elimina questo design",
     "continueCurrent": "Continua con il mio layout attuale",
     "backToSettings": "Torna alle impostazioni",
+    "needsRoomTitle": "Serve uno schermo più grande",
+    "needsRoomBody": "Gira il tablet in orizzontale o apri questa pagina su un computer. Nulla di ciò che hai fatto va perso.",
     "useInvoiceDesign": "Usa il design della fattura",
     "copiedToQuote": "Design della fattura copiato nel preventivo",
     "rulers": "Righelli",
