@@ -615,6 +615,17 @@ export function useQuoteFormState({
       }
     }
 
+    // The form carries noValidate, as the work order's does, so a missing
+    // title is said here instead of by the browser.
+    const title = new FormData(form).get('title') as string
+    if (!locked && !title?.trim()) {
+      isSavingRef.current = false
+      const message = t('page.titleMissing')
+      failed(message, () => toast.error(message))
+      if (!autosave) form.querySelector<HTMLElement>('[name="title"]')?.focus()
+      return
+    }
+
     // A figure the server would refuse is said now, in the work order's words,
     // and the cursor put on the first marked field (see partLineIssues),
     // unless this is an autosave and the person is typing somewhere.
@@ -656,7 +667,7 @@ export function useQuoteFormState({
       const settled = (SETTLED_STATUSES as string[]).includes(quote.status)
       const saved = await updateQuote({
         id: quote.id,
-        title: formData.get('title') as string,
+        title,
         // Emptied fields go as '' (and a removed discount as 'none') so the
         // update action clears them; undefined would leave the old value.
         description,

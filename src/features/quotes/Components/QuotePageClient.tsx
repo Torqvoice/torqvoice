@@ -535,10 +535,14 @@ export function QuotePageClient({
 
             {/* Tab Content */}
             {state.activeTab === 'details' && (
+              // noValidate, and the rules checked in handleSubmit instead: the
+              // browser refused 1.25 hours for not being a tenth, and stopped
+              // the autosave without a word.
               <form
                 id="quote-form"
                 ref={state.formRef}
                 onSubmit={state.handleSubmit}
+                noValidate
                 className="flex min-h-0 flex-1 flex-col overflow-hidden"
               >
                 {isLarge ? (

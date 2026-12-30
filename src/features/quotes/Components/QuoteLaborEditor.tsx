@@ -96,7 +96,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
         <Input
           type="number"
           min="0"
-          step={isService || isFee ? '1' : '0.1'}
+          step={isService || isFee ? '1' : 'any'}
           placeholder={isService || isFee ? tQty : tHours}
           value={labor.hours}
           disabled={isFee}
