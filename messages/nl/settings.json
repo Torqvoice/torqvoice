@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nieuw"
+    "new": "Nieuw",
+    "all": "Alle instellingen"
   },
   "readOnly": {
     "banner": "U heeft alleen-lezen toegang tot de instellingen. Neem contact op met een beheerder om wijzigingen aan te brengen."
@@ -2481,6 +2482,8 @@
     "deleteDesign": "Dit ontwerp verwijderen",
     "continueCurrent": "Doorgaan met mijn huidige indeling",
     "backToSettings": "Terug naar instellingen",
+    "needsRoomTitle": "Hiervoor is een groter scherm nodig",
+    "needsRoomBody": "Draai je tablet een kwartslag of open deze pagina op een computer. Er gaat niets verloren van wat je hebt gemaakt.",
     "useInvoiceDesign": "Factuurontwerp gebruiken",
     "copiedToQuote": "Factuurontwerp naar de offerte gekopieerd",
     "rulers": "Linialen",

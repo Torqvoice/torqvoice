@@ -154,14 +154,14 @@ function ExpiryRulesCard({ rules }: { rules: ShareExpiryRules }) {
       description={t('rules.description')}
       contentClassName="space-y-5"
     >
-      <div className="divide-y">
+      <div className="@container divide-y">
         {SHARE_KINDS.map((kind) => {
           const row = draft[kind]
           const Icon = KIND_ICONS[kind]
           return (
             <div
               key={kind}
-              className="grid gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
+              className="grid gap-3 py-4 first:pt-0 last:pb-0 @[38rem]:grid-cols-[minmax(0,1fr)_auto] @[38rem]:items-start"
             >
               <div className="flex items-start gap-3">
                 <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -172,7 +172,7 @@ function ExpiryRulesCard({ rules }: { rules: ShareExpiryRules }) {
                   <p className="text-xs text-muted-foreground">{t(`rules.hint.${row.mode}`)}</p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 pl-7 sm:pl-0">
+              <div className="flex flex-wrap items-center gap-2 pl-7 @[38rem]:pl-0">
                 <Select
                   value={row.mode}
                   onValueChange={(mode) => update(kind, { mode: mode as ShareExpiryMode })}
@@ -180,7 +180,7 @@ function ExpiryRulesCard({ rules }: { rules: ShareExpiryRules }) {
                   <SelectTrigger
                     id={`share-expiry-${kind}`}
                     aria-labelledby={`share-expiry-${kind}-label`}
-                    className="w-[13.5rem]"
+                    className="w-[16rem] max-w-full"
                   >
                     <SelectValue />
                   </SelectTrigger>

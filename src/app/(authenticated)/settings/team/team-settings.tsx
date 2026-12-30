@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label'
 import { AppCard } from '@/components/app-card'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Select,
   SelectContent,
@@ -149,6 +148,7 @@ export function TeamSettings({
   const t = useTranslations('settings')
   const { formatDate } = useFormatDate()
   const tPerm = useTranslations('permissions')
+  const tCommon = useTranslations('common.buttons')
   const modal = useGlassModal()
   const confirm = useConfirm()
   const [loading, setLoading] = useState(false)
@@ -200,6 +200,13 @@ export function TeamSettings({
   const [roleName, setRoleName] = useState('')
   const [roleIsAdmin, setRoleIsAdmin] = useState(false)
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set())
+
+  const roleLabel = (role: string) =>
+    role === 'owner'
+      ? t('team.ownerLabel')
+      : role === 'admin'
+        ? t('team.adminLabel')
+        : t('team.noRole')
 
   const isOwner = currentRole === 'owner'
   const isAdmin = currentRole === 'owner' || currentRole === 'admin'
@@ -520,8 +527,9 @@ export function TeamSettings({
           <p className="text-sm text-muted-foreground">{t('team.createOrgDescription')}</p>
           <div className="flex items-end gap-3">
             <div className="flex-1 space-y-2">
-              <Label>{t('team.orgName')}</Label>
+              <Label htmlFor="org-name">{t('team.orgName')}</Label>
               <Input
+                id="org-name"
                 placeholder={t('team.orgNamePlaceholder')}
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
@@ -549,15 +557,15 @@ export function TeamSettings({
         id="team-members"
         icon={Users}
         title={
-          <>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {organization.name}{' '}
-            <Badge variant="outline" className="ml-2 text-xs">
+            <Badge variant="outline" className="text-xs">
               {' '}
               {organization.members.length !== 1
                 ? t('team.memberCountPlural', { count: organization.members.length })
                 : t('team.memberCount', { count: organization.members.length })}{' '}
             </Badge>
-          </>
+          </span>
         }
         contentClassName="space-y-4"
         action={
@@ -574,43 +582,91 @@ export function TeamSettings({
             <div
               key={member.id}
               data-testid="team-member"
-              className="flex items-center gap-3 rounded-lg border p-3"
+              className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-medium">
-                {member.user.name?.charAt(0)?.toUpperCase() || '?'}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-sm">{member.user.name}</p>
-                {/* The mobile for a mechanic set up at the counter, whose
+              {/* The person keeps a line of their own when the controls would
+                  leave no room for the name. */}
+              <div className="flex min-w-0 flex-[1_1_11rem] items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium">
+                  {member.user.name?.charAt(0)?.toUpperCase() || '?'}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-medium text-sm">{member.user.name}</p>
+                  {/* The mobile for a mechanic set up at the counter, whose
                     address is a placeholder nobody can act on, and the email
                     for everybody else. Whichever one identifies them. */}
-                <p className="truncate text-xs text-muted-foreground">{contactFor(member.user)}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {contactFor(member.user)}
+                  </p>
+                  {technicians.has(member.user.id) && (
+                    <Badge variant="outline" className="mt-1 text-xs">
+                      <Wrench className="mr-1 h-3 w-3" />
+                      {t('team.worksOnJobs')}
+                    </Badge>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                {technicians.has(member.user.id) && (
-                  <Badge variant="outline" className="text-xs">
-                    <Wrench className="mr-1 h-3 w-3" />
-                    {t('team.worksOnJobs')}
-                  </Badge>
-                )}
-                {/* The way back off. Setting somebody up and signing them out
-                    are both one click, and neither hides inside the other. */}
-                {isAdmin && technicians.has(member.user.id) && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        onClick={() => handleRevokeApp(member)}
-                        aria-label={t('team.revokeTechnicianTitle')}
-                      >
-                        <LogOut className="h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t('team.revokeTechnicianTitle')}</TooltipContent>
-                  </Tooltip>
-                )}
+              <div className="flex max-w-full flex-wrap items-center gap-2">
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  {isOwner && member.role !== 'owner' ? (
+                    <Select
+                      value={
+                        /**
+                         * Only ever a value the list actually offers.
+                         *
+                         * The list used to mix Better Auth's membership tiers
+                         * with this product's roles, so "Member" sat beside real
+                         * permission sets while granting nothing at all. Now it
+                         * offers Admin, every role the workshop has, and an
+                         * explicit "No role" for somebody who genuinely has
+                         * none, which is a state that has to be nameable
+                         * because it is the one that refuses every screen.
+                         */
+                        member.role === 'admin'
+                          ? 'admin'
+                          : roles.some((r) => r.id === member.roleId)
+                            ? (member.roleId as string)
+                            : 'none'
+                      }
+                      onValueChange={(v) => handleAssignRole(member.id, v)}
+                    >
+                      <SelectTrigger className="min-w-0 flex-1 sm:h-8! sm:w-40 sm:flex-none sm:text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {/* A real tier: it short-circuits every permission
+                          check, so it grants something on its own. */}
+                        <SelectItem value="admin">{t('team.admin')}</SelectItem>
+                        {roles.map((r) => (
+                          <SelectItem key={r.id} value={r.id}>
+                            {r.name}
+                          </SelectItem>
+                        ))}
+                        <SelectSeparator />
+                        <SelectItem value="none">{t('team.noRole')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Badge variant="outline" className={`text-xs ${roleColors[member.role] || ''}`}>
+                      {roleIcons[member.role]}
+                      <span className="ml-1">
+                        {member.customRoleName || roleLabel(member.role)}
+                      </span>
+                    </Badge>
+                  )}
+                  {isAdmin && member.role !== 'owner' && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                      onClick={() => handleRemove(member)}
+                      aria-label={t('team.removeMember')}
+                      title={t('team.removeMember')}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
                 {isAdmin && (
                   /* Shown for everybody, the owner included: a one-person
                      workshop is the desk and the bay, and the owner is the
@@ -621,83 +677,41 @@ export function TeamSettings({
                      Shown for everybody else too, because "can this person have the
                      app" is a question about their role, and hiding the
                      button left no way to find out the answer. Disabled with
-                     the reason rather than absent. */
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                          disabled={!canUseApp(member)}
-                          onClick={() => handleSetUpApp(member)}
-                          aria-label={t('team.giveApp')}
-                        >
-                          <Smartphone className="h-4 w-4" />
-                        </Button>
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {canUseApp(member) ? t('team.giveApp') : t('team.cannotUseApp')}
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-                {isOwner && member.role !== 'owner' ? (
-                  <Select
-                    value={
-                      /**
-                       * Only ever a value the list actually offers.
-                       *
-                       * The list used to mix Better Auth's membership tiers
-                       * with this product's roles, so "Member" sat beside real
-                       * permission sets while granting nothing at all. Now it
-                       * offers Admin, every role the workshop has, and an
-                       * explicit "No role" for somebody who genuinely has
-                       * none, which is a state that has to be nameable
-                       * because it is the one that refuses every screen.
-                       */
-                      member.role === 'admin'
-                        ? 'admin'
-                        : roles.some((r) => r.id === member.roleId)
-                          ? (member.roleId as string)
-                          : 'none'
-                    }
-                    onValueChange={(v) => handleAssignRole(member.id, v)}
-                  >
-                    <SelectTrigger className="h-8 w-40 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {/* A real tier: it short-circuits every permission
-                          check, so it grants something on its own. */}
-                      <SelectItem value="admin">{t('team.admin')}</SelectItem>
-                      {roles.map((r) => (
-                        <SelectItem key={r.id} value={r.id}>
-                          {r.name}
-                        </SelectItem>
-                      ))}
-                      <SelectSeparator />
-                      <SelectItem value="none">{t('team.noRole')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Badge variant="outline" className={`text-xs ${roleColors[member.role] || ''}`}>
-                    {roleIcons[member.role]}
-                    <span className="ml-1 capitalize">{member.customRoleName || member.role}</span>
-                  </Badge>
-                )}
-                {isAdmin && member.role !== 'owner' && (
+                     the reason under the row rather than absent. */
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                    onClick={() => handleRemove(member)}
-                    aria-label={t('team.removeMember')}
+                    variant="outline"
+                    size="sm"
+                    disabled={!canUseApp(member)}
+                    onClick={() => handleSetUpApp(member)}
+                    aria-describedby={canUseApp(member) ? undefined : `no-app-${member.id}`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Smartphone className="h-4 w-4" />
+                    {t('team.giveApp')}
+                  </Button>
+                )}
+                {/* The way back off. Setting somebody up and signing them out
+                    are both one click, and neither hides inside the other. */}
+                {isAdmin && technicians.has(member.user.id) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="hover:text-destructive"
+                    onClick={() => handleRevokeApp(member)}
+                    aria-label={t('team.revokeTechnicianTitle')}
+                    title={t('team.revokeTechnicianTitle')}
+                  >
+                    <LogOut className="h-4 w-4" />
+                    {t('team.revokeTechnicianConfirm')}
                   </Button>
                 )}
               </div>
+              {/* In words on the page: a tooltip on a greyed button is never
+                  seen on a phone. */}
+              {isAdmin && !canUseApp(member) && (
+                <p id={`no-app-${member.id}`} className="w-full text-xs text-muted-foreground">
+                  {t('team.cannotUseApp')}
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -710,20 +724,23 @@ export function TeamSettings({
             <p className="font-medium text-sm">{t('team.boardOnly')}</p>
             <p className="text-muted-foreground text-xs">{t('team.boardOnlyHint')}</p>
             {standaloneTechnicians.map((tech) => (
-              <div key={tech.id} className="flex items-center gap-3 rounded-lg border p-3">
-                <div
-                  className="h-9 w-9 shrink-0 rounded-full"
-                  style={{ backgroundColor: tech.color }}
-                  aria-hidden
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-sm">{tech.name}</p>
-                  <p className="truncate text-muted-foreground text-xs">
-                    {t('team.boardOnlyNoAccount')}
-                  </p>
+              <div
+                key={tech.id}
+                className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
+              >
+                <div className="flex min-w-0 flex-[1_1_11rem] items-center gap-3">
+                  <div
+                    className="h-9 w-9 shrink-0 rounded-full"
+                    style={{ backgroundColor: tech.color }}
+                    aria-hidden
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-medium text-sm">{tech.name}</p>
+                    <p className="text-muted-foreground text-xs">{t('team.boardOnlyNoAccount')}</p>
+                  </div>
                 </div>
                 {isAdmin && (
-                  <>
+                  <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -736,12 +753,13 @@ export function TeamSettings({
                       variant="ghost"
                       size="icon"
                       aria-label={t('team.removeButton')}
+                      title={t('team.removeButton')}
                       className="text-muted-foreground hover:text-destructive"
                       onClick={() => handleRemoveStandalone(tech)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                  </>
+                  </div>
                 )}
               </div>
             ))}
@@ -766,52 +784,53 @@ export function TeamSettings({
         >
           <div className="space-y-2">
             {pendingInvitations.map((invitation) => (
-              <div key={invitation.id} className="flex items-center gap-3 rounded-lg border p-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
+              <div
+                key={invitation.id}
+                className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
+              >
+                <div className="flex min-w-0 flex-[1_1_11rem] items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words font-medium text-sm">{invitation.email}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t('team.invitedAs', {
+                        role: invitation.customRole?.name || roleLabel(invitation.role),
+                      })}{' '}
+                      &middot;{' '}
+                      {t('team.expires', {
+                        date: formatDate(invitation.expiresAt),
+                      })}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-sm">{invitation.email}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('team.invitedAs', { role: invitation.customRole?.name || invitation.role })}{' '}
-                    &middot;{' '}
-                    {t('team.expires', {
-                      date: formatDate(invitation.expiresAt),
-                    })}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     variant="outline"
                     className="text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
                   >
                     {t('team.pending')}
                   </Badge>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                        disabled={resendingId === invitation.id}
-                        onClick={() => handleResendInvitation(invitation)}
-                        aria-label={t('team.resendInvitation')}
-                      >
-                        <RefreshCw
-                          className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
-                        />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t('team.resendInvitation')}</TooltipContent>
-                  </Tooltip>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={resendingId === invitation.id}
+                    onClick={() => handleResendInvitation(invitation)}
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
+                    />
+                    {t('team.resendInvitation')}
+                  </Button>
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    size="sm"
+                    className="text-muted-foreground hover:text-destructive"
                     onClick={() => handleCancelInvitation(invitation)}
-                    aria-label={t('team.cancelInvite')}
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4 w-4" />
+                    {t('team.cancelInvite')}
                   </Button>
                 </div>
               </div>
@@ -828,7 +847,7 @@ export function TeamSettings({
           title={t('team.customRoles')}
           action={
             !showRoleForm && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {/* Only while one of them is missing. A workshop that has both,
                     or has renamed them, is left alone. */}
                 {missingDefaultRoles && (
@@ -859,8 +878,9 @@ export function TeamSettings({
           {showRoleForm && (
             <div className="space-y-4 rounded-lg border p-4">
               <div className="space-y-2">
-                <Label>{t('team.roleName')}</Label>
+                <Label htmlFor="role-name">{t('team.roleName')}</Label>
                 <Input
+                  id="role-name"
                   placeholder={t('team.roleNamePlaceholder')}
                   value={roleName}
                   onChange={(e) => setRoleName(e.target.value)}
@@ -984,7 +1004,7 @@ export function TeamSettings({
                   {editingRole ? t('team.updateRole') : t('team.createRole')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={closeRoleForm}>
-                  Cancel
+                  {tCommon('cancel')}
                 </Button>
               </div>
             </div>
@@ -999,7 +1019,7 @@ export function TeamSettings({
               {roles.map((role) => (
                 <div
                   key={role.id}
-                  className="flex items-center justify-between rounded-lg border p-3"
+                  className="flex items-center justify-between gap-4 rounded-lg border p-3"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -1029,20 +1049,21 @@ export function TeamSettings({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
                       onClick={() => openRoleForm(role)}
                       aria-label={t('team.editRole')}
+                      title={t('team.editRole')}
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive"
                       onClick={() => handleDeleteRole(role)}
                       aria-label={t('team.deleteRole')}
+                      title={t('team.deleteRole')}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>

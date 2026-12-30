@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nouveau"
+    "new": "Nouveau",
+    "all": "Tous les paramètres"
   },
   "readOnly": {
     "banner": "Vous avez un accès en lecture seule aux paramètres. Contactez un administrateur pour effectuer des modifications."
@@ -2481,6 +2482,8 @@
     "deleteDesign": "Supprimer cette maquette",
     "continueCurrent": "Continuer avec ma mise en page actuelle",
     "backToSettings": "Retour aux paramètres",
+    "needsRoomTitle": "Il faut un écran plus grand",
+    "needsRoomBody": "Tournez la tablette à l'horizontale ou ouvrez cette page sur un ordinateur. Rien de ce que vous avez fait n'est perdu.",
     "useInvoiceDesign": "Reprendre la maquette de la facture",
     "copiedToQuote": "Maquette de la facture copiée vers le devis",
     "rulers": "Règles",

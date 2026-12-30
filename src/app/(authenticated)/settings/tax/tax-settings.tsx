@@ -208,10 +208,10 @@ export function TaxSettings({
           <div className="space-y-6">
             <div id="tax-enabled" className="flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <Label>{t('currency.enableTax')}</Label>
+                <Label htmlFor="taxEnabled">{t('currency.enableTax')}</Label>
                 <p className="text-xs text-muted-foreground">{t('currency.enableTaxHint')}</p>
               </div>
-              <Switch checked={taxEnabled} onCheckedChange={setTaxEnabled} />
+              <Switch id="taxEnabled" checked={taxEnabled} onCheckedChange={setTaxEnabled} />
             </div>
 
             {taxEnabled && !splitTax && (
@@ -252,7 +252,7 @@ export function TaxSettings({
                   placeholder={t('tax.labelPlaceholder')}
                   value={taxLabel}
                   onChange={(e) => setTaxLabel(e.target.value)}
-                  className="w-40"
+                  className="w-28 shrink-0 sm:w-40"
                 />
               </div>
             )}
