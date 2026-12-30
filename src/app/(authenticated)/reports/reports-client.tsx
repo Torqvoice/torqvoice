@@ -9,7 +9,7 @@ import { rememberCompletedOnly } from '@/lib/completed-only-preference'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
+import { RangeCalendar } from '@/components/range-calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
@@ -153,17 +153,19 @@ interface ReportsClientProps {
   initialCompletedOnly?: boolean
 }
 
-const VALID_TABS: ReportTab[] = [
-  'financial',
-  'services',
-  'customers',
-  'inventory',
-  'technicians',
-  'parts',
-  'job-analytics',
-  'retention',
-  'vehicles',
-]
+/** The reports, in the order they are offered. */
+const REPORT_TABS = [
+  { value: 'financial', labelKey: 'financial', icon: Landmark },
+  { value: 'services', labelKey: 'services', icon: BarChart3 },
+  { value: 'vehicles', labelKey: 'vehicles', icon: Car },
+  { value: 'customers', labelKey: 'customers', icon: Users },
+  { value: 'inventory', labelKey: 'inventory', icon: Package },
+  { value: 'technicians', labelKey: 'technicians', icon: Wrench },
+  { value: 'parts', labelKey: 'parts', icon: Cog },
+  { value: 'job-analytics', labelKey: 'jobAnalytics', icon: CalendarDays },
+  { value: 'retention', labelKey: 'retention', icon: UserCheck },
+] as const satisfies readonly { value: ReportTab; labelKey: string; icon: unknown }[]
+const VALID_TABS: ReportTab[] = REPORT_TABS.map((tab) => tab.value)
 const VALID_SUB_TABS: FinancialSubTab[] = ['revenue', 'past-due-invoices', 'tax']
 const VALID_TECH_SUB_TABS: TechnicianSubTab[] = ['overview', 'clocked-time']
 
@@ -841,47 +843,33 @@ export default function ReportsClient({
     <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
       {/* Tab bar */}
       <div className="space-y-3">
-        <TabsList className="h-auto max-w-full justify-start overflow-x-auto md:flex-wrap">
-          <TabsTrigger value="financial" className="gap-1.5">
-            <Landmark className="h-4 w-4" />
-            {t('tabs.financial')}
-          </TabsTrigger>
-          <TabsTrigger value="services" className="gap-1.5">
-            <BarChart3 className="h-4 w-4" />
-            {t('tabs.services')}
-          </TabsTrigger>
-          <TabsTrigger value="vehicles" className="gap-1.5">
-            <Car className="h-4 w-4" />
-            {t('tabs.vehicles')}
-          </TabsTrigger>
-          <TabsTrigger value="customers" className="gap-1.5">
-            <Users className="h-4 w-4" />
-            {t('tabs.customers')}
-          </TabsTrigger>
-          <TabsTrigger value="inventory" className="gap-1.5">
-            <Package className="h-4 w-4" />
-            {t('tabs.inventory')}
-          </TabsTrigger>
-          <TabsTrigger value="technicians" className="gap-1.5">
-            <Wrench className="h-4 w-4" />
-            {t('tabs.technicians')}
-          </TabsTrigger>
-          <TabsTrigger value="parts" className="gap-1.5">
-            <Cog className="h-4 w-4" />
-            {t('tabs.parts')}
-          </TabsTrigger>
-          <TabsTrigger value="job-analytics" className="gap-1.5">
-            <CalendarDays className="h-4 w-4" />
-            {t('tabs.jobAnalytics')}
-          </TabsTrigger>
-          <TabsTrigger value="retention" className="gap-1.5">
-            <UserCheck className="h-4 w-4" />
-            {t('tabs.retention')}
-          </TabsTrigger>
+        {/* Nine reports do not fit a phone, and a strip that slides sideways
+            hides that there are more of them: one list to pick from there, all
+            of them on as many lines as it takes from md up. */}
+        <Select value={activeTab} onValueChange={handleTabChange}>
+          <SelectTrigger className="h-10 w-full md:hidden" aria-label={t('title')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {REPORT_TABS.map(({ value, labelKey, icon: Icon }) => (
+              <SelectItem key={value} value={value}>
+                <Icon className="h-4 w-4" />
+                {t(`tabs.${labelKey}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <TabsList className="hidden max-w-full flex-wrap justify-start group-data-[orientation=horizontal]/tabs:h-auto md:inline-flex">
+          {REPORT_TABS.map(({ value, labelKey, icon: Icon }) => (
+            <TabsTrigger key={value} value={value} className="h-8 flex-none gap-1.5">
+              <Icon className="h-4 w-4" />
+              {t(`tabs.${labelKey}`)}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         {/* Date range and actions */}
-        <div className="flex items-center gap-2 flex-wrap justify-end">
+        <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {showDateRange && (
             <Button
               variant={completedOnly ? 'default' : 'outline'}
@@ -932,18 +920,16 @@ export default function ReportsClient({
                   )}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <div className="flex">
-                  <Calendar
-                    mode="range"
-                    defaultMonth={
-                      dateRange.to
-                        ? new Date(dateRange.to.getFullYear(), dateRange.to.getMonth() - 1)
-                        : dateRange.from
-                    }
+              <PopoverContent
+                className="max-h-(--radix-popover-content-available-height) w-auto overflow-y-auto p-0"
+                align="end"
+                collisionPadding={8}
+              >
+                <div className="flex flex-col-reverse sm:flex-row">
+                  <RangeCalendar
+                    endMonthShown={dateRange.to ?? dateRange.from}
                     selected={pendingDateRange}
                     onSelect={(range) => range && setPendingDateRange(range)}
-                    numberOfMonths={2}
                     // Month and year as dropdowns: reports often span a
                     // financial year, and stepping back to last July one
                     // arrow click at a time is what people rage-clicked.
@@ -951,7 +937,7 @@ export default function ReportsClient({
                     startMonth={new Date(2000, 0)}
                     endMonth={new Date(currentYear, workshopToday.getMonth())}
                   />
-                  <div className="border-l p-2 flex flex-col gap-0.5 min-w-[130px]">
+                  <div className="grid grid-cols-2 gap-0.5 border-b p-2 sm:flex sm:min-w-[130px] sm:flex-col sm:border-b-0 sm:border-l">
                     {(() => {
                       const now = workshopToday
                       const today = workshopToday
@@ -1029,7 +1015,7 @@ export default function ReportsClient({
                           key={p.label}
                           variant="ghost"
                           size="sm"
-                          className="justify-start text-xs h-7 px-2"
+                          className="h-9 justify-start px-2 text-xs sm:h-7"
                           onClick={() => {
                             const range = { from: p.from, to: p.to }
                             setDateRange(range)
@@ -1076,47 +1062,34 @@ export default function ReportsClient({
             variant="outline"
             onClick={handleRefresh}
             disabled={loading}
-            aria-label={t('actions.refresh')}
-            title={t('actions.refresh')}
-            className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 md:h-8"
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
             ) : (
-              <>
-                <RefreshCw className="h-4 w-4 md:hidden" />
-                <span className="hidden md:inline">{t('actions.refresh')}</span>
-              </>
+              <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
             )}
+            {t('actions.refresh')}
           </Button>
           {hasData && (
             <>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleExport}
-                aria-label={t('actions.csv')}
-                title={t('actions.csv')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Download className="h-4 w-4 md:mr-1.5 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('actions.csv')}</span>
+              <Button size="sm" variant="outline" onClick={handleExport} className="h-9 md:h-8">
+                <Download className="mr-1.5 h-3.5 w-3.5" />
+                {t('actions.csv')}
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={handlePdfExport}
                 disabled={pdfLoading}
-                aria-label={t('actions.pdf')}
-                title={t('actions.pdf')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                className="h-9 md:h-8"
               >
                 {pdfLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin md:mr-1.5 md:h-3.5 md:w-3.5" />
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <FileText className="h-4 w-4 md:mr-1.5 md:h-3.5 md:w-3.5" />
+                  <FileText className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                <span className="hidden md:inline">{t('actions.pdf')}</span>
+                {t('actions.pdf')}
               </Button>
             </>
           )}
@@ -1146,7 +1119,10 @@ export default function ReportsClient({
           onValueChange={handleFinancialSubTabChange}
           className="space-y-4"
         >
-          <TabsList variant="line">
+          <TabsList
+            variant="line"
+            className="max-w-full flex-wrap justify-start gap-y-2 group-data-[orientation=horizontal]/tabs:h-auto *:flex-none *:min-h-8"
+          >
             <TabsTrigger value="revenue" className="gap-1.5">
               <DollarSign className="h-4 w-4" />
               {t('tabs.revenue')}
@@ -1928,7 +1904,10 @@ export default function ReportsClient({
           onValueChange={handleTechnicianSubTabChange}
           className="space-y-4"
         >
-          <TabsList variant="line">
+          <TabsList
+            variant="line"
+            className="max-w-full flex-wrap justify-start gap-y-2 group-data-[orientation=horizontal]/tabs:h-auto *:flex-none *:min-h-8"
+          >
             <TabsTrigger value="overview" className="gap-1.5">
               <UserCheck className="h-4 w-4" />
               {t('tabs.techniciansOverview')}
