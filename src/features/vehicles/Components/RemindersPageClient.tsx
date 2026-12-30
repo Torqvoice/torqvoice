@@ -89,11 +89,15 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const [editingReminder, setEditingReminder] = useState<Reminder | undefined>()
   const [showImport, setShowImport] = useState(false)
 
-  const filtered = reminders.filter((r) => {
-    if (filter === 'active') return !r.isCompleted
-    if (filter === 'completed') return r.isCompleted
-    return true
-  })
+  // Overdue first: one that is due by mileage often has no date, and would
+  // otherwise stand last in the list.
+  const filtered = reminders
+    .filter((r) => {
+      if (filter === 'active') return !r.isCompleted
+      if (filter === 'completed') return r.isCompleted
+      return true
+    })
+    .sort((a, b) => Number(getUrgency(b) === 'overdue') - Number(getUrgency(a) === 'overdue'))
 
   const overdueCount = reminders.filter((r) => getUrgency(r) === 'overdue').length
 

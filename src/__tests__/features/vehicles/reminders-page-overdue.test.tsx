@@ -76,6 +76,21 @@ describe('a reminder with a mileage', () => {
     expect(show(both)).toMatchObject({ overdue: true })
   })
 
+  it('stands with the overdue ones, above a date still to come', () => {
+    vi.setSystemTime(new Date('2026-11-01T00:00:00Z'))
+    render(
+      <RemindersPageClient
+        reminders={[
+          reminder({ id: 'r2', title: 'Tyres', dueDate: new Date('2027-05-01T00:00:00Z') }),
+          reminder({ dueMileage: 40_000 }),
+        ]}
+        unitSystem="metric"
+      />
+    )
+    const titles = screen.getAllByText(/^(Tyres|Oil change)$/).map((el) => el.textContent)
+    expect(titles).toEqual(['Oil change', 'Tyres'])
+  })
+
   it('is left alone when completed', () => {
     render(
       <RemindersPageClient
