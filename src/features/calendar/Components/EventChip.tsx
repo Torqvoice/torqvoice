@@ -42,10 +42,12 @@ export function EventChip({
   const { openPeek, editBooking } = useEventPeek()
   const palette = eventPalette(event)
   const done = isEventDone(event)
-  const start = event.time ? formatClock(timeToMinutes(event.time), timeFormat) : null
+  const side = openEndedSide(event)
+  // Something still running from the day before did not start at midnight.
+  const start =
+    event.time && side !== 'until' ? formatClock(timeToMinutes(event.time), timeFormat) : null
   const end = event.endTime ? formatClock(timeToMinutes(event.endTime), timeFormat) : null
   const t = useTranslations('calendar.range')
-  const side = openEndedSide(event)
   const range =
     side === 'from'
       ? t('from', { time: start ?? '' })
@@ -74,7 +76,7 @@ export function EventChip({
   // The day underneath has a menu of its own; a right-click on the event
   // must open the event's, not both.
   const onContextMenu = (e: MouseEvent<HTMLButtonElement>) => e.stopPropagation()
-  const label = start ? `${start} ${event.title}` : event.title
+  const label = [start ?? range, event.title].filter(Boolean).join(' ')
 
   let button: ReactNode
 
@@ -142,24 +144,30 @@ export function EventChip({
           'border-background',
           done && 'opacity-70',
           compact && 'justify-center py-0',
+          // One running on from the day before starts at midnight, above what
+          // the grid opens on: its name follows, or it is a block of nothing.
+          // Clipped, because a hidden overflow would hold the name in place.
+          side === 'until' && 'overflow-clip',
           className
         )}
       >
-        <span className={cn('truncate font-semibold', done && 'line-through')}>
-          {compact && start ? `${start} ` : ''}
-          {event.title}
-        </span>
-        {!compact && (
-          <span className="truncate text-[11px] opacity-90">
-            {range}
-            {/* The title already names the car on a job; who it is for says more. */}
-            {event.customerName
-              ? ` · ${event.customerName}`
-              : event.vehicleLabel
-                ? ` · ${event.vehicleLabel}`
-                : ''}
+        <span className={cn('flex w-full min-w-0 flex-col', side === 'until' && 'sticky top-1')}>
+          <span className={cn('truncate font-semibold', done && 'line-through')}>
+            {compact && start ? `${start} ` : ''}
+            {event.title}
           </span>
-        )}
+          {!compact && (
+            <span className="truncate text-[11px] opacity-90">
+              {range}
+              {/* The title already names the car on a job; who it is for says more. */}
+              {event.customerName
+                ? ` · ${event.customerName}`
+                : event.vehicleLabel
+                  ? ` · ${event.vehicleLabel}`
+                  : ''}
+            </span>
+          )}
+        </span>
       </button>
     )
   } else {

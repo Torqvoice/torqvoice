@@ -20,6 +20,10 @@ import {
   addDays,
 } from '@/features/workshop-calendar/Lib/calendar'
 import { loadWorkshopCalendar } from '@/features/workshop-calendar/Lib/loadCalendar.server'
+import {
+  DEFAULT_TECHNICIAN_SETTING_KEYS,
+  resolveDefaultTechnician,
+} from '@/features/vehicles/Lib/defaultTechnician'
 import type { BookingNotification } from '../Schema/bookingSchema'
 import { appointmentConcerns, descriptionLines, withoutRepeats } from './appointment'
 
@@ -51,22 +55,29 @@ export function wallClock(date: string, time: string, timeZone: string): Date {
  * workshop's default technician among technicians, so the job lands where a
  * new job would. `full` when the shop has something to hold and all of it is
  * taken then; the booking stands without one and the office is told.
+ *
+ * `away` is who is on leave during any of it, for the technician a job in a
+ * shop with bays has beside its bay.
  */
 export async function resourceFor(
   organizationId: string,
   start: Date,
   durationMinutes: number,
   opts: { jobId?: string; current?: Resource } = {}
-): Promise<{ resource: Resource | null; full: boolean }> {
+): Promise<{ resource: Resource | null; full: boolean; away: string[] }> {
   const resources = await bookingResources(organizationId)
-  if (resources.length === 0) return { resource: null, full: false }
+  if (resources.length === 0) return { resource: null, full: false, away: [] }
   // From the day before the start to the day after the end, as loadBookingContext reads.
   const { bookings } = await loadBookingContext(organizationId, start, {
     days: Math.ceil(durationMinutes / (24 * 60)) + 1,
   })
   const others = opts.jobId ? bookings.filter((b) => b.id !== opts.jobId) : bookings
+  const end = new Date(start.getTime() + durationMinutes * 60_000)
+  const away = others.flatMap((b) =>
+    b.kind === 'absence' && b.technicianId && b.start < end && b.end > start ? [b.technicianId] : []
+  )
   const free = freeResources(start, durationMinutes, resources, others)
-  if (free.length === 0) return { resource: null, full: true }
+  if (free.length === 0) return { resource: null, full: true, away }
   const current = opts.current
   if (current?.workBayId || current?.technicianId) {
     const still = free.find(
@@ -74,7 +85,7 @@ export async function resourceFor(
         (current.workBayId && r.workBayId === current.workBayId) ||
         (current.technicianId && r.technicianId === current.technicianId)
     )
-    if (still) return { resource: still, full: false }
+    if (still) return { resource: still, full: false, away }
   }
   if (free[0].technicianId) {
     const preferred = await db.appSetting.findUnique({
@@ -82,9 +93,30 @@ export async function resourceFor(
       select: { value: true },
     })
     const theirs = free.find((r) => r.technicianId === preferred?.value)
-    if (theirs) return { resource: theirs, full: false }
+    if (theirs) return { resource: theirs, full: false, away }
   }
-  return { resource: free[0], full: false }
+  return { resource: free[0], full: false, away }
+}
+
+/**
+ * The workshop's default technician, when they are among those away: the job
+ * would go to them without anybody having chosen it. Null when they are in,
+ * or there is none.
+ */
+export async function defaultTechnicianAway(
+  organizationId: string,
+  away: string[]
+): Promise<{ id: string; name: string } | null> {
+  if (away.length === 0) return null
+  const settings = await db.appSetting.findMany({
+    where: { organizationId, key: { in: [...DEFAULT_TECHNICIAN_SETTING_KEYS] } },
+    select: { key: true, value: true },
+  })
+  const technician = await resolveDefaultTechnician(
+    organizationId,
+    Object.fromEntries(settings.map((s) => [s.key, s.value]))
+  )
+  return technician && away.includes(technician.id) ? technician : null
 }
 
 /**

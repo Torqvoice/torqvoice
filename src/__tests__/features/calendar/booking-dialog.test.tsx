@@ -287,6 +287,18 @@ beforeEach(() => {
 })
 
 describe('a new booking', () => {
+  it('keeps the length when the start is cleared and typed again', async () => {
+    await renderDialog()
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '10:00' } })
+    fireEvent.change(screen.getByLabelText('End'), { target: { value: '11:30' } })
+
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '14:00' } })
+
+    expect(screen.getByLabelText('End')).toHaveValue('15:30')
+    expect(screen.getByText('1 hour 30 minutes')).toBeInTheDocument()
+  })
+
   it('books an appointment with the time given and a notice in the app an hour before', async () => {
     const { onSaved, onOpenChange } = await renderDialog()
 
@@ -474,6 +486,32 @@ describe('a new booking', () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(toast.warning).toHaveBeenCalledWith(
       'Appointment booked, but no bay or technician is free at that time. Check the work board.',
+      undefined
+    )
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  it('says who is away when the technician it would go to is on leave', async () => {
+    createBooking.mockResolvedValue({
+      success: true,
+      data: {
+        kind: 'workOrder',
+        id: 'job-1',
+        ref: '2026-1044',
+        vehicleId: null,
+        overbooked: false,
+        technicianAway: 'Jake Wilson',
+      },
+    })
+    const { onSaved } = await renderDialog()
+    chooseKind('Work order')
+    fireEvent.change(titleField(), { target: { value: 'Brake job' } })
+    await chooseCustomer()
+    fireEvent.click(saveButton())
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Booked, but Jake Wilson is away at that time. Choose who does the job on the work order.',
       undefined
     )
     expect(toast.success).not.toHaveBeenCalled()

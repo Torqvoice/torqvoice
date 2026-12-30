@@ -321,6 +321,8 @@ function BookingForm({
   )
   const [rows, setRows] = useState<NotificationRow[]>(() => (edit ? [] : [newRow()]))
   const [meeting, setMeeting] = useState<string | null>(null)
+  // How long the booking was when its times were last all filled in.
+  const length = useRef(DEFAULT_MINUTES)
   // The end date shows for a booking that runs into another day, or once asked for.
   const [multiDay, setMultiDay] = useState(false)
   // Set by a press of the button that could not save.
@@ -507,8 +509,12 @@ function BookingForm({
   }
 
   const moveStart = (next: { date: string; time: string }) => {
-    // The end keeps the length, as a calendar's does.
-    const keep = duration > 0 ? duration : DEFAULT_MINUTES
+    // The end keeps the length, as a calendar's does. A start emptied to type
+    // another says nothing about the length, so it is the one from before.
+    if (start.date && start.time && end.date && end.time) {
+      length.current = duration > 0 ? duration : DEFAULT_MINUTES
+    }
+    const keep = length.current
     setStart(next)
     if (next.date && next.time) setEnd(addMinutes(next.date, next.time, keep))
   }
@@ -544,7 +550,9 @@ function BookingForm({
           atTime: isDayUnit(r.unit) ? r.atTime : null,
         })),
       }
-      const result: Awaited<ReturnType<typeof updateBooking>> = editing
+      const result:
+        | Awaited<ReturnType<typeof updateBooking>>
+        | Awaited<ReturnType<typeof createBookingOnce>> = editing
         ? await updateBooking(payload)
         : await createBookingOnce(payload)
       if (!result.success || !result.data) {
@@ -561,7 +569,7 @@ function BookingForm({
             },
           }
         : undefined
-      const { overbooked, closed } = result.data
+      const { overbooked, technicianAway, closed } = result.data
       if (closed) {
         toast.warning(
           closed.name ? t('bookedClosedNamed', { name: closed.name }) : t('bookedClosed'),
@@ -569,7 +577,9 @@ function BookingForm({
         )
       }
       if (overbooked) toast.warning(t('bookedNobodyFree'), seeIt)
-      if (!closed && !overbooked) toast.success(editing ? t('saved') : t('booked'), seeIt)
+      else if (technicianAway)
+        toast.warning(t('bookedTechnicianAway', { name: technicianAway }), seeIt)
+      else if (!closed) toast.success(editing ? t('saved') : t('booked'), seeIt)
       // The meeting is made once the job exists; a failure leaves the booking standing.
       if (meeting && result.data.kind === 'workOrder') {
         const made = await createServiceMeeting(result.data.id, meeting).catch(() => null)

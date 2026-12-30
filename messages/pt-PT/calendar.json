@@ -61,11 +61,6 @@
     "empty": "Nada agendado",
     "emptyHint": "Nenhuma ordem de serviço, lembrete, orçamento ou mensagem neste período."
   },
-  "loadFailed": {
-    "title": "Não foi possível carregar o calendário",
-    "hint": "Verifique a ligação e tente novamente.",
-    "tryAgain": "Tentar novamente"
-  },
   "allHidden": {
     "title": "Está tudo oculto aqui",
     "hint": "Este período não está vazio, mas o que contém está desativado.",
@@ -181,6 +176,7 @@
     "until": "Até às {time}"
   },
   "timeOffMissing": "Essa ausência foi alterada ou removida entretanto.",
+  "loadFailed": "Não foi possível carregar o calendário. Podem faltar marcações.",
   "appointment": {
     "title": "Fazer marcação",
     "description": "Descrição",
@@ -211,6 +207,7 @@
     "submit": "Fazer marcação",
     "booked": "Marcação feita",
     "bookedNobodyFree": "Marcação feita, mas não há posto de trabalho nem técnico livre a essa hora. Consulte o quadro de trabalho.",
+    "bookedTechnicianAway": "Marcação feita, mas {name} está ausente a essa hora. Escolha na ordem de serviço quem faz o trabalho.",
     "failed": "Não foi possível fazer a marcação",
     "editTitle": "Editar marcação",
     "convertTitle": "Converter em ordem de serviço",

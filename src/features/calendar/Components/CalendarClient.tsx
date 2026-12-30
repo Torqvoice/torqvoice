@@ -1,11 +1,11 @@
 'use client'
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { useDayFormatter } from './useDayFormatter'
-import { CalendarDays, CalendarOff, CloudOff, EyeOff, Plus } from 'lucide-react'
+import { CalendarDays, CalendarOff, EyeOff, Plus, TriangleAlert } from 'lucide-react'
 import { useDateSettings } from '@/components/date-settings-context'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
 import { BOOKING_SAVED_EVENT } from '@/components/booking-launcher'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useWorkshopDayRollover } from '@/features/workboard/hooks/useWorkshopDayRollover'
 import { ReminderFormDialog } from '@/features/vehicles/Components/ReminderFormDialog'
 import { NewQuoteDialog } from '@/features/quotes/Components/NewQuoteDialog'
 import { ScheduleMessageDialog } from '@/features/scheduled-messages/Components/ScheduleMessageDialog'
@@ -38,7 +39,7 @@ import {
   type CalendarView,
   type DateRange,
 } from '../Lib/calendar-range'
-import { compareEvents, isEventDone } from './calendar-utils'
+import { compareEvents, eventKey, isEventDone } from './calendar-utils'
 import { CalendarEventList } from './CalendarEventList'
 import { CalendarSidebar, typeFiltersFrom } from './CalendarSidebar'
 import { CalendarToolbar, type CreateKind } from './CalendarToolbar'
@@ -117,7 +118,7 @@ export default function CalendarClient({
   initialRange,
   initialView,
   initialDate,
-  todayStr,
+  todayStr: serverToday,
   currencyCode,
   messageChannels,
   timeOff = null,
@@ -126,10 +127,12 @@ export default function CalendarClient({
 }: CalendarClientProps) {
   const t = useTranslations('calendar')
   const tWorkOrders = useTranslations('workOrders.list')
+  const tError = useTranslations('common.errorPage')
   const format = useDayFormatter()
   const pathname = usePathname()
   const isMobile = useIsMobile()
-  const { weekStartDay } = useDateSettings()
+  const { weekStartDay, timezone } = useDateSettings()
+  const [todayStr, setTodayStr] = useState(serverToday)
   const {
     preferences,
     update: updatePreferences,
@@ -147,7 +150,9 @@ export default function CalendarClient({
     return start && end ? { start, end } : null
   })
   const [loading, setLoading] = useState(false)
-  const [loadFailed, setLoadFailed] = useState(false)
+  // What could not be read, until something is: days that may have bookings
+  // must never look like days without any.
+  const [failedRange, setFailedRange] = useState<DateRange | null>(null)
   // Remembered in the browser with the other viewing preferences, so a kind
   // unticked here stays unticked after a trip to the work board or a reload.
   const filters = useMemo(() => typeFiltersFrom(preferences.hiddenTypes), [preferences.hiddenTypes])
@@ -180,8 +185,7 @@ export default function CalendarClient({
   const load = useCallback(async (target: DateRange) => {
     const id = ++requestId.current
     setLoading(true)
-    setLoadFailed(false)
-    // An action that cannot reach the server throws instead of answering.
+    // No connection, or the server restarting: an answer like any other failure.
     const result = await getCalendarEvents({
       start: toLocalDateStr(target.start),
       end: toLocalDateStr(target.end),
@@ -191,11 +195,11 @@ export default function CalendarClient({
     if (result?.success && result.data) {
       setEvents(result.data)
       setLoadedRange(target)
+      setFailedRange(null)
     } else {
-      setLoadFailed(true)
+      setFailedRange(target)
     }
     setLoading(false)
-    return Boolean(result?.success)
   }, [])
 
   useEffect(() => {
@@ -203,13 +207,23 @@ export default function CalendarClient({
     load(fetchRangeFor(view, date, weekStartDay))
   }, [range, loadedRange, load, view, date, weekStartDay])
 
-  const refresh = useCallback(async () => {
-    const loaded = await load(loadedRange ?? fetchRangeFor(view, date, weekStartDay))
-    // What is on screen stays, but it is from before the change just made.
-    if (loaded === false && loadedRange) toast.error(t('loadFailed.title'))
-  }, [load, loadedRange, view, date, weekStartDay, t])
-  /** Reads the days on screen, for a view whose first try failed. */
-  const refreshView = () => load(fetchRangeFor(view, date, weekStartDay))
+  const refresh = useCallback(() => {
+    load(loadedRange ?? fetchRangeFor(view, date, weekStartDay))
+  }, [load, loadedRange, view, date, weekStartDay])
+
+  // A calendar left open overnight moves on with the workshop's day: today is
+  // marked where it now is, somebody who was looking at today still is, and
+  // what became late in the night is read again.
+  const showNewDay = useCallback(
+    (day: string) => {
+      const next = parseDateKey(day)
+      if (next) setDate((shown) => (toLocalDateStr(shown) === todayStr ? next : shown))
+      setTodayStr(day)
+      refresh()
+    },
+    [todayStr, refresh]
+  )
+  useWorkshopDayRollover(timezone, showNewDay)
 
   // A booking made from the header while the calendar is open: the events
   // here are the calendar's own, so they are read again.
@@ -257,8 +271,12 @@ export default function CalendarClient({
     }
     const startKey = toLocalDateStr(range.start)
     const endKey = toLocalDateStr(range.end)
+    // A booking over several days is an entry a day and still one booking.
+    const seen = new Set<string>()
     for (const e of events) {
-      if (e.date >= startKey && e.date <= endKey) c[e.type]++
+      if (e.date < startKey || e.date > endKey || seen.has(eventKey(e))) continue
+      seen.add(eventKey(e))
+      c[e.type]++
     }
     return c
   }, [events, range])
@@ -455,88 +473,54 @@ export default function CalendarClient({
     [date, weekStartDay]
   )
 
-  // The days on screen have not been read, so nothing may be said about them:
-  // an empty grid is not the same as an empty calendar.
-  const unread = !rangeCovers(loadedRange, range)
-  const nothingShown = (view === 'month' ? monthDays : days).every(
-    (d) => (eventsByDate.get(toLocalDateStr(d))?.length ?? 0) === 0
-  )
-  const noteCard = (
-    icon: ReactNode,
-    heading: string,
-    hint: string,
-    button: { label: string; icon?: ReactNode; onClick: () => void }
-  ) => (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-6">
-      <div
-        role="status"
-        className="glass pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-6 py-5 text-center shadow-xl"
-      >
-        {icon}
-        <p className="text-sm font-medium">{heading}</p>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-        <Button size="sm" className="mt-1" onClick={button.onClick}>
-          {button.icon}
-          {button.label}
-        </Button>
-      </div>
-    </div>
-  )
-  // One note over the view, for whichever of these is true. A fresh workshop
-  // opening the calendar saw a blank month grid and nothing else; the
-  // schedule view says "nothing scheduled" itself. The days underneath stay
-  // clickable.
-  const note = (() => {
-    if (unread) {
-      if (!loadFailed) return null
-      return noteCard(
-        <CloudOff className="h-8 w-8 text-muted-foreground/60" />,
-        t('loadFailed.title'),
-        t('loadFailed.hint'),
-        { label: t('loadFailed.tryAgain'), onClick: refreshView }
-      )
-    }
-    if (!nothingShown || (view !== 'month' && view !== 'schedule')) return null
-    if (total > 0) {
-      return noteCard(
-        <EyeOff className="h-8 w-8 text-muted-foreground/60" />,
-        t('allHidden.title'),
-        t('allHidden.hint'),
-        {
-          label: t('allHidden.showAll'),
-          onClick: () => updatePreferences({ hiddenTypes: [], showCompleted: true }),
-        }
-      )
-    }
-    if (view !== 'month') return null
-    return noteCard(
-      <CalendarOff className="h-8 w-8 text-muted-foreground/60" />,
-      t('schedule.empty'),
-      t('schedule.emptyHint'),
-      {
-        label: tWorkOrders('newWorkOrder'),
-        icon: <Plus className="mr-1 h-3.5 w-3.5" />,
-        onClick: () => handleCreate('workOrder'),
-      }
-    )
-  })()
+  // A fresh workshop opening the calendar saw a blank month grid and nothing
+  // else. The schedule view already says "nothing scheduled" and why; the
+  // month view floats the same note over its grid, with the one thing that
+  // would put something on it. The days underneath stay clickable.
+  const isLoaded = rangeCovers(loadedRange, range)
+  const monthIsEmpty =
+    view === 'month' &&
+    isLoaded &&
+    monthDays.every((d) => (eventsByDate.get(toLocalDateStr(d))?.length ?? 0) === 0)
+  // Entries that are only switched off in the list are said to be hidden: the
+  // choice is remembered, and a full day must not look free the next morning.
+  const scheduleIsEmpty =
+    view === 'schedule' &&
+    isLoaded &&
+    days.every((d) => (eventsByDate.get(toLocalDateStr(d))?.length ?? 0) === 0)
+  const onlyHidden = total > 0 && (monthIsEmpty || scheduleIsEmpty)
 
   const body = (() => {
     switch (view) {
       case 'month':
         return (
-          <MonthView
-            days={monthDays}
-            month={date.getMonth()}
-            eventsByDate={eventsByDate}
-            todayStr={todayStr}
-            selectedDateStr={dateStr}
-            showWeekends={preferences.showWeekends}
-            showWeekNumbers={preferences.showWeekNumbers}
-            actions={dayActions}
-            onSelectDate={selectDate}
-            onOpenDay={openDay}
-          />
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+            <MonthView
+              days={monthDays}
+              month={date.getMonth()}
+              eventsByDate={eventsByDate}
+              todayStr={todayStr}
+              selectedDateStr={dateStr}
+              showWeekends={preferences.showWeekends}
+              showWeekNumbers={preferences.showWeekNumbers}
+              actions={dayActions}
+              onSelectDate={selectDate}
+              onOpenDay={openDay}
+            />
+            {monthIsEmpty && !onlyHidden && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+                <div className="glass pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-6 py-5 text-center shadow-xl">
+                  <CalendarOff className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm font-medium">{t('schedule.empty')}</p>
+                  <p className="text-xs text-muted-foreground">{t('schedule.emptyHint')}</p>
+                  <Button size="sm" className="mt-1" onClick={() => handleCreate('workOrder')}>
+                    <Plus className="mr-1 h-3.5 w-3.5" />
+                    {tWorkOrders('newWorkOrder')}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         )
       case 'year':
         return (
@@ -551,7 +535,7 @@ export default function CalendarClient({
         )
       case 'schedule':
         // Its own "nothing scheduled" would stand under the note.
-        if (note || unread) return <div className="flex-1" />
+        if (!isLoaded || onlyHidden) return <div className="flex-1" />
         return (
           <ScheduleView
             days={days}
@@ -635,8 +619,35 @@ export default function CalendarClient({
             />
           )}
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+            {failedRange && rangeCovers(failedRange, range) && !loading && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-3 border-b bg-destructive/10 px-4 py-2 text-sm"
+              >
+                <TriangleAlert className="h-4 w-4 shrink-0 text-destructive" />
+                <span className="min-w-0 flex-1">{t('loadFailed')}</span>
+                <Button size="sm" variant="outline" onClick={() => load(failedRange)}>
+                  {tError('tryAgain')}
+                </Button>
+              </div>
+            )}
             {body}
-            {note}
+            {onlyHidden && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+                <div className="glass pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-6 py-5 text-center shadow-xl">
+                  <EyeOff className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm font-medium">{t('allHidden.title')}</p>
+                  <p className="text-xs text-muted-foreground">{t('allHidden.hint')}</p>
+                  <Button
+                    size="sm"
+                    className="mt-1"
+                    onClick={() => updatePreferences({ hiddenTypes: [], showCompleted: true })}
+                  >
+                    {t('allHidden.showAll')}
+                  </Button>
+                </div>
+              </div>
+            )}
             {linkedAppointment && (
               <LinkedAppointment
                 key={linkedAppointment.token}

@@ -1,7 +1,7 @@
 /**
- * An empty calendar says why it is empty. "Nothing scheduled" over days that
- * could not be loaded, or whose entries are only switched off in the list, had
- * the front desk promise a full day to a customer.
+ * An empty calendar says why it is empty. "Nothing scheduled" over days whose
+ * entries are only switched off in the list had the front desk promise a full
+ * day to a customer.
  */
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -63,24 +63,10 @@ vi.mock('@/features/calendar/Components/CalendarSidebar', async (importOriginal)
   CalendarSidebar: nothing,
 }))
 vi.mock('@/features/calendar/Components/CalendarToolbar', () => ({
-  CalendarToolbar: ({
-    loading,
-    onNext,
-    onCreate,
-  }: {
-    loading: boolean
-    onNext: () => void
-    onCreate: (kind: string) => void
-  }) => (
-    <>
-      <button type="button" onClick={onNext}>
-        Next
-      </button>
-      <button type="button" onClick={() => onCreate('quote')}>
-        New quote
-      </button>
-      {loading && <span>Loading</span>}
-    </>
+  CalendarToolbar: ({ onCreate }: { onCreate: (kind: string) => void }) => (
+    <button type="button" onClick={() => onCreate('quote')}>
+      New quote
+    </button>
   ),
 }))
 vi.mock('@/features/calendar/Components/MonthView', () => ({
@@ -125,46 +111,10 @@ async function show(props: Partial<Parameters<typeof CalendarClient>[0]> = {}) {
   })
 }
 
-const next = async () => {
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-  })
-}
-
 beforeEach(() => {
   vi.clearAllMocks()
   document.cookie = 'calendarPreferences=; path=/; max-age=0'
   window.localStorage.clear()
-})
-
-describe('a month that could not be loaded', () => {
-  it('says so instead of "Nothing scheduled", stops loading, and can be tried again', async () => {
-    getCalendarEvents.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-    await show()
-    await next()
-
-    expect(await screen.findByText('Could not load the calendar')).toBeInTheDocument()
-    expect(screen.queryByText('Nothing scheduled')).toBeNull()
-    expect(screen.queryByText('Loading')).toBeNull()
-
-    getCalendarEvents.mockResolvedValueOnce({
-      success: true,
-      data: [{ ...job, id: 'job-2', title: 'Oil service', date: '2026-12-15' }],
-    })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    })
-    expect(await screen.findByText('Oil service')).toBeInTheDocument()
-    expect(screen.queryByText('Could not load the calendar')).toBeNull()
-  })
-
-  it('says nothing about the month while it is still loading', async () => {
-    getCalendarEvents.mockReturnValueOnce(new Promise(() => undefined))
-    await show()
-    await next()
-    expect(screen.getByText('Loading')).toBeInTheDocument()
-    expect(screen.queryByText('Nothing scheduled')).toBeNull()
-  })
 })
 
 describe('a month with nothing shown', () => {

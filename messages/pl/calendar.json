@@ -61,11 +61,6 @@
     "empty": "Nic nie zaplanowano",
     "emptyHint": "Brak zleceń, przypomnień, wycen i wiadomości w tym okresie."
   },
-  "loadFailed": {
-    "title": "Nie udało się wczytać kalendarza",
-    "hint": "Sprawdź połączenie i spróbuj ponownie.",
-    "tryAgain": "Spróbuj ponownie"
-  },
   "allHidden": {
     "title": "Wszystko jest tu ukryte",
     "hint": "Ten okres nie jest pusty, ale jego zawartość jest wyłączona.",
@@ -181,6 +176,7 @@
     "until": "Do {time}"
   },
   "timeOffMissing": "Ta nieobecność została w międzyczasie zmieniona lub usunięta.",
+  "loadFailed": "Nie udało się wczytać kalendarza. Może brakować wizyt.",
   "appointment": {
     "title": "Umów wizytę",
     "description": "Opis",
@@ -211,6 +207,7 @@
     "submit": "Umów wizytę",
     "booked": "Wizyta umówiona",
     "bookedNobodyFree": "Wizyta umówiona, ale o tej godzinie nie ma wolnego stanowiska ani mechanika. Sprawdź tablicę zleceń.",
+    "bookedTechnicianAway": "Wizyta umówiona, ale {name} ma wtedy wolne. Wybierz w zleceniu, kto wykona pracę.",
     "failed": "Nie udało się umówić wizyty",
     "editTitle": "Edytuj rezerwację",
     "convertTitle": "Zamień w zlecenie",

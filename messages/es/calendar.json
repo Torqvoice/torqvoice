@@ -61,11 +61,6 @@
     "empty": "Nada programado",
     "emptyHint": "No hay órdenes de trabajo, recordatorios, presupuestos ni mensajes en este periodo."
   },
-  "loadFailed": {
-    "title": "No se pudo cargar el calendario",
-    "hint": "Comprueba la conexión e inténtalo de nuevo.",
-    "tryAgain": "Reintentar"
-  },
   "allHidden": {
     "title": "Aquí está todo oculto",
     "hint": "Este periodo no está vacío, pero lo que contiene está desactivado.",
@@ -181,6 +176,7 @@
     "until": "Hasta las {time}"
   },
   "timeOffMissing": "Esa ausencia se ha cambiado o eliminado mientras tanto.",
+  "loadFailed": "No se pudo cargar el calendario. Pueden faltar citas.",
   "appointment": {
     "title": "Reservar cita",
     "description": "Descripción",
@@ -211,6 +207,7 @@
     "submit": "Reservar cita",
     "booked": "Cita reservada",
     "bookedNobodyFree": "Cita reservada, pero a esa hora no hay ningún puesto ni técnico libre. Revisa el tablero de trabajo.",
+    "bookedTechnicianAway": "Cita reservada, pero {name} está ausente a esa hora. Elige en la orden de trabajo quién hará el trabajo.",
     "failed": "No se pudo reservar la cita",
     "editTitle": "Editar reserva",
     "convertTitle": "Convertir en orden de trabajo",
