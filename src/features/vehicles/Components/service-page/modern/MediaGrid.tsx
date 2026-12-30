@@ -337,7 +337,7 @@ export function MediaGrid({
   }
 
   const tileAction =
-    'flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-background/90 text-foreground shadow-sm transition-colors hover:bg-background disabled:cursor-default'
+    'flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-background/90 text-foreground shadow-sm transition-colors hover:bg-background disabled:cursor-default pointer-coarse:h-9 pointer-coarse:w-9'
 
   return (
     <div className="grid grid-cols-2 gap-3 p-5 pt-4 @xl:grid-cols-3 @3xl:grid-cols-4">
