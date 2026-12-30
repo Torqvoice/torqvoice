@@ -173,12 +173,12 @@ export function InspectionCertificateCard({
         technicianId: technicianId === NO_TECHNICIAN ? null : technicianId,
         testLocation: testLocation || null,
         nextTestDue: nextTestDue ? dueDateInstant(nextTestDue, timezone) : null,
-      })
-      if (result.success) {
+      }).catch(() => null)
+      if (result?.success) {
         toast.success(t('saved'))
         router.refresh()
       } else {
-        toast.error(result.error || t('saveFailed'))
+        toast.error(result?.error || t('saveFailed'))
       }
     })
   }

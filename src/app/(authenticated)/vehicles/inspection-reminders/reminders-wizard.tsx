@@ -141,9 +141,9 @@ export function RemindersWizard({
         channel: ch,
         subject: next.subject ?? (ch === channel ? subject : undefined),
         body: next.body ?? (ch === channel ? body : undefined),
-      })
-      if (!result.success || !result.data) {
-        toast.error(result.error ?? t('loadFailed'))
+      }).catch(() => null)
+      if (!result?.success || !result.data) {
+        toast.error(result?.error ?? t('loadFailed'))
         return
       }
       setPreview(result.data)
@@ -171,10 +171,10 @@ export function RemindersWizard({
       body,
       vehicleIds: selected.map((c) => c.vehicleId),
       confirmCount: selected.length,
-    })
+    }).catch(() => null)
     setSending(false)
-    if (!result.success || !result.data) {
-      toast.error(result.error ?? t('sendFailed'))
+    if (!result?.success || !result.data) {
+      toast.error(result?.error ?? t('sendFailed'))
       return
     }
     toast.success(t('created', { count: result.data.created }))
