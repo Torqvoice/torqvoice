@@ -36,7 +36,6 @@ export function DateInput({
   onChange: (value: string) => void
   className?: string
   placeholder?: string
-  /** Shows the date without letting it be typed over or picked anew. */
   disabled?: boolean
   'aria-invalid'?: boolean
   /** The id of the message that explains why the value is refused. */
@@ -96,7 +95,6 @@ export function DateInput({
       <Input
         id={id}
         value={text}
-        disabled={disabled}
         // The workshop's today, the same on the server (UTC) and in the browser.
         placeholder={placeholder ?? display(dayKeyToLocalDate(workshopTodayKey(timezone)))}
         onChange={(e) => handleTextChange(e.target.value)}
@@ -108,6 +106,7 @@ export function DateInput({
           }
         }}
         className={cn('pr-9', className)}
+        disabled={disabled}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
       />

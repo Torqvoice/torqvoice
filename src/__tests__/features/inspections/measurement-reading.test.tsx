@@ -83,16 +83,14 @@ describe('a reading typed into a check', () => {
 
     // Grading the check meanwhile does not wipe the reading either.
     await act(async () => void fireEvent.click(screen.getByRole('radio', { name: /^Not appl/ })))
-    expect(saves()).toEqual([
-      expect.objectContaining({ measuredValue: 5, condition: 'not_applicable' }),
-    ])
+    expect(saves()).toEqual([{ condition: 'not_applicable' }])
   })
 
   it('can still be emptied', async () => {
     renderRow({ measuredValue: 5, condition: 'pass' })
     type('')
     await leave()
-    expect(saves()).toEqual([expect.objectContaining({ measuredValue: null, condition: 'pass' })])
+    expect(saves()).toEqual([{ measuredValue: null }])
   })
 })
 
@@ -107,7 +105,7 @@ describe('the grade of a check with a reading', () => {
     renderRow({ measuredValue: 5, condition: 'dangerous', notes: 'Cut in the sidewall' })
     type('6')
     await leave()
-    expect(saves()).toEqual([expect.objectContaining({ measuredValue: 6, condition: 'dangerous' })])
+    expect(saves()).toEqual([{ measuredValue: 6 }])
   })
 
   it('gets worse when the reading calls for it', async () => {
@@ -121,7 +119,7 @@ describe('the grade of a check with a reading', () => {
     renderRow({ measuredValue: 1.2, condition: 'fail', notes: 'Cut in the sidewall' })
     type('6')
     await leave()
-    expect(saves()).toEqual([expect.objectContaining({ measuredValue: 6, condition: 'fail' })])
+    expect(saves()).toEqual([{ measuredValue: 6 }])
   })
 
   it('goes back to what the technician chose when a reading that made it worse is corrected', async () => {

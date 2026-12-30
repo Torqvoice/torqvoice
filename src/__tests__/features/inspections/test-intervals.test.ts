@@ -8,7 +8,7 @@ import {
 } from '@/features/inspections/Lib/testIntervals'
 
 describe('test intervals', () => {
-  it('adds whole years on the calendar', () => {
+  it('counts whole years from the day of the test', () => {
     expect(addInterval(new Date(2026, 7, 15), 24)).toBe('2028-08-15')
   })
 

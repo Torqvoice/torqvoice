@@ -5,9 +5,9 @@ import { fromZonedWallClock, toZonedWallClock, zonedDateInput } from '@/lib/time
  * Intervals to the next roadworthiness test.
  *
  * Two years is the Union baseline for M1 and N1 vehicles under Article 5 of
- * Directive 2014/45/EU. Several member states test annually and some apply a
- * first-test interval of four years, so none is filled in: each is one tap
- * away and the date itself stays editable.
+ * Directive 2014/45/EU, but several member states test annually and some apply a
+ * first-test interval of four years. So each sits one tap away, none is chosen
+ * for the workshop, and the date itself stays editable.
  *
  * Every helper takes the workshop's timezone. The card that uses them is
  * rendered on the server and again in the browser, and a test completed late
