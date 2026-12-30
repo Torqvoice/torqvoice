@@ -23,6 +23,7 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { getJobDateRange } from '../utils/datetime'
 import { vehicleName } from '@/lib/vehicle-name'
+import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
 
 export function JobDetailPopover({
   job,
@@ -37,6 +38,7 @@ export function JobDetailPopover({
 }) {
   const t = useTranslations('workBoard.jobDetail')
   const tJob = useTranslations('workBoard.job')
+  const serviceLabel = useServiceLabels()
   // The board's own clock: the workshop's, not the viewer's browser.
   const { timezone } = useDateSettings()
   const store = useWorkBoardStore()
@@ -145,9 +147,7 @@ export function JobDetailPopover({
           )}
 
           {liveJob.status && (
-            <Badge variant="secondary" className="capitalize">
-              {liveJob.status.replace(/_/g, ' ')}
-            </Badge>
+            <Badge variant="secondary">{serviceLabel.status(liveJob.status)}</Badge>
           )}
 
           {/* Who else is on the job. A work order with a technician only: an
@@ -173,7 +173,7 @@ export function JobDetailPopover({
                       aria-pressed={helping}
                       onClick={() => void toggleHelper(tech.id)}
                       className={cn(
-                        'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                        'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors pointer-coarse:min-h-9',
                         helping
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-background text-foreground hover:bg-muted'

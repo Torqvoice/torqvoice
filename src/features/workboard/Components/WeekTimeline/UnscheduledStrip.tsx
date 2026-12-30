@@ -65,7 +65,7 @@ function UnscheduledChip({
       data-pan-ignore
       onClick={() => onOpen(job)}
       className={cn(
-        'flex max-w-[220px] cursor-grab items-center gap-1 rounded border bg-card px-1.5 py-0.5 text-[11px] shadow-sm touch-none active:cursor-grabbing',
+        'flex max-w-[min(220px,100%)] cursor-grab items-center gap-1 rounded border bg-card px-1.5 py-0.5 text-[11px] shadow-sm touch-none active:cursor-grabbing',
         isDragging && 'opacity-50'
       )}
     >

@@ -9,6 +9,7 @@ import { getJobDateRange, getDurationMinutes } from '../utils/datetime'
 import { formatDuration } from './DurationSlider'
 import { PromiseOverdueMark } from './PromiseOverdueMark'
 import { vehicleName } from '@/lib/vehicle-name'
+import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
 
 /** How many people are on a job besides its technician, on the card itself. */
 export function TeamCount({ count }: { count: number }) {
@@ -24,6 +25,7 @@ export function TeamCount({ count }: { count: number }) {
 }
 
 export function BoardJobCard({ job, onClick }: { job: WorkBoardJob; onClick?: () => void }) {
+  const serviceLabel = useServiceLabels()
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: job.id,
     data: { job },
@@ -52,7 +54,7 @@ export function BoardJobCard({ job, onClick }: { job: WorkBoardJob; onClick?: ()
       <button
         {...listeners}
         {...attributes}
-        className="mt-0.5 shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+        className="mt-0.5 shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100 active:cursor-grabbing"
         onClick={(e) => e.stopPropagation()}
       >
         <GripVertical className="h-3 w-3" />
@@ -76,8 +78,8 @@ export function BoardJobCard({ job, onClick }: { job: WorkBoardJob; onClick?: ()
             whichever chip came last. */}
         <div className="flex flex-wrap items-center gap-1">
           {job.status && (
-            <span className="inline-block rounded bg-muted px-1 py-0.5 text-[10px] capitalize">
-              {job.status.replace(/_/g, ' ')}
+            <span className="inline-block rounded bg-muted px-1 py-0.5 text-[10px]">
+              {serviceLabel.status(job.status)}
             </span>
           )}
           {durationMins != null && durationMins > 0 && (
