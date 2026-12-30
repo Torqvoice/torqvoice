@@ -1,3 +1,4 @@
+import { everyPermission } from '@/lib/permissions'
 import { MEMBER_PERMISSIONS, TECHNICIAN_PERMISSIONS } from '@/features/team/Lib/technicianRole'
 
 /**
@@ -12,7 +13,8 @@ const member = (
 export const PEOPLE = {
   owner: { organizationId: 'org-1', role: 'owner', roleId: null, customRole: null },
   admin: { organizationId: 'org-1', role: 'admin', roleId: null, customRole: null },
-  'custom full access': member({ isAdmin: true, permissions: [] }),
+  // Saved without any, and read back with all of them (cached-session).
+  'custom full access': member({ isAdmin: true, permissions: everyPermission() }),
   'standard desk': member({ isAdmin: false, permissions: MEMBER_PERMISSIONS }),
   'standard technician': member({ isAdmin: false, permissions: TECHNICIAN_PERMISSIONS }),
   'view-only': member({

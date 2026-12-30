@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Fragment, Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/page-header'
 import { SettingsSpotlight } from '@/features/settings/Components/SettingsSpotlight'
@@ -73,7 +73,11 @@ export async function SettingsShell({
                   mobile
                 />
               </div>
-              {children}
+              {/* The forms keep what they were first given. Keyed by workshop, so
+                  switching to another one while a page is open starts them
+                  over on its values: Save wrote the first workshop's name and
+                  bank details to the second. */}
+              <Fragment key={organizationId}>{children}</Fragment>
             </div>
           </div>
         </div>

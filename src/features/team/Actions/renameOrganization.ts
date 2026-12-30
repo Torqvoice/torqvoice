@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { demoGuard } from '@/lib/demo'
 
 const renameOrgSchema = z.object({
-  name: z.string().min(2).max(100).trim(),
+  name: z.string().trim().min(2).max(100),
 })
 
 export async function renameOrganization(input: unknown) {

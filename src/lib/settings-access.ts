@@ -1,28 +1,27 @@
 import { getCachedMembership } from '@/lib/cached-session'
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { isWorkshopAdmin } from '@/lib/workshop-admin'
 
 /**
  * What this user may do with the workshop's settings, by the rule every
  * settings page follows: the layout around them, and pages elsewhere that
  * decide whether to offer a shortcut into settings at all.
  *
- * Owners, admins, super admins and a "Full access" role may do both. A member
- * with a custom role needs READ on settings to open the pages and UPDATE to
- * save. A member with no custom role is let through here and stopped before
- * it: the app layout shows them "No access yet" instead of any page.
+ * Owners, admins and super admins may do both. A member with a custom role
+ * needs READ on settings to open the pages and UPDATE to save. A member with
+ * no custom role is let through here and stopped before it: the app layout
+ * shows them "No access yet" instead of any page.
  */
 export async function settingsAccess(
   userId: string,
   role: string | null | undefined
 ): Promise<{ canRead: boolean; canEdit: boolean }> {
-  if (isWorkshopAdmin(role, null)) return { canRead: true, canEdit: true }
+  if (role === 'owner' || role === 'admin' || role === 'super_admin') {
+    return { canRead: true, canEdit: true }
+  }
   if (!userId) return { canRead: false, canEdit: false }
 
   const membership = await getCachedMembership(userId)
-  if (!membership?.roleId || isWorkshopAdmin(role, membership)) {
-    return { canRead: true, canEdit: true }
-  }
+  if (!membership?.roleId) return { canRead: true, canEdit: true }
 
   const permissions = membership.customRole?.permissions ?? []
   const may = (action: PermissionAction) =>

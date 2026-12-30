@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/page-header'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getCachedMembership } from '@/lib/cached-session'
-import { isWorkshopAdmin } from '@/lib/workshop-admin'
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getTimesheet } from '@/features/time-tracking/Actions/timesheetActions'
 import TimesheetsClient from './timesheets-client'
@@ -27,8 +26,10 @@ export default async function TimesheetsPage({
   if (data.status === 'unauthenticated') redirect('/auth/sign-in')
   if (data.status === 'no-organization') redirect('/onboarding')
 
-  const membership = await getCachedMembership(data.userId)
-  if (!isWorkshopAdmin(data.role, membership)) {
+  const isOwnerOrAdmin =
+    data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
+  if (!isOwnerOrAdmin) {
+    const membership = await getCachedMembership(data.userId)
     if (membership?.roleId) {
       const allowed = hasPermission(membership.customRole?.permissions ?? [], {
         action: PermissionAction.READ,

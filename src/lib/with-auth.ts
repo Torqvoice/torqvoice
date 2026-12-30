@@ -29,6 +29,8 @@ export type ActionResult<T = unknown> = {
    * its words; a screen that wants to act on a refusal checks this instead.
    */
   forbidden?: boolean
+  /** Set when nobody is signed in any more, for a screen that can say what to do next. */
+  signedOut?: boolean
   /**
    * Set when a vehicle's or a customer's save was stopped by the workshop's
    * own fields: which ones, so the form can mark each under the field.
@@ -116,7 +118,7 @@ export async function withAuth<T>(
     const session = await getCachedSession()
 
     if (!session?.user?.id) {
-      return { success: false, error: await refusalText('signedOut') }
+      return { success: false, error: await refusalText('signedOut'), signedOut: true }
     }
 
     // A session bound to one workshop acts as a member of it and nothing

@@ -150,3 +150,42 @@ describe('low-stock alerts — email failure isolation', () => {
     expect(result).toMatchObject({ alerted: 1, emailed: true })
   })
 })
+
+describe('hours between low stock emails', () => {
+  /** An email went out an hour ago; `hours` is what the workshop typed. */
+  function emailedAnHourAgo(hours: string) {
+    vi.mocked(db.appSetting.findMany).mockResolvedValue([
+      { key: SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED, value: 'true' },
+      { key: SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL, value: 'true' },
+      { key: SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS, value: hours },
+      {
+        key: SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT,
+        value: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+      },
+    ] as never)
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    oneNewlyLowPart()
+    vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as never)
+    vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Shop' } as never)
+    vi.mocked(db.organizationMember.findMany).mockResolvedValue([
+      { user: { email: 'owner@example.com', name: 'Owner' } },
+    ] as never)
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue({ userId: 'u1' } as never)
+    vi.mocked(db.appSetting.upsert).mockResolvedValue({} as never)
+    vi.mocked(getOrgFromAddress).mockResolvedValue('shop@example.com')
+    vi.mocked(sendOrgMail).mockResolvedValue(undefined as never)
+  })
+
+  it('0 means no limit, as the settings page says', async () => {
+    emailedAnHourAgo('0')
+    expect(await processOrgLowStock(ORG)).toMatchObject({ emailed: true })
+  })
+
+  it.each(['24', ''])('"%s" waits a day', async (hours) => {
+    emailedAnHourAgo(hours)
+    expect(await processOrgLowStock(ORG)).toMatchObject({ emailed: false })
+  })
+})

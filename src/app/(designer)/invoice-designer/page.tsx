@@ -8,9 +8,9 @@ import { defaultCertificateDesign } from '@/features/inspections/Lib/defaultCert
 
 import { db } from '@/lib/db'
 import { getCachedMembership } from '@/lib/cached-session'
-import { isWorkshopAdmin } from '@/lib/workshop-admin'
 import {
   type DesignerRecordType,
+  isWorkshopAdmin,
   mayReadDesignerRecord,
 } from '@/features/invoice-designer/Lib/designerAccess'
 import { loadDesignerRecord } from '@/features/invoice-designer/Lib/designerRecord.server'

@@ -1,5 +1,4 @@
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { isWorkshopAdmin } from '@/lib/workshop-admin'
 
 /**
  * Who may open the designer, in one place: the designer's own layout asks,
@@ -25,6 +24,10 @@ const READ_SUBJECT: Record<DesignerRecordType, PermissionSubject> = {
   certificate: PermissionSubject.INSPECTIONS,
 }
 
+function isOwnerOrAdmin(role: string): boolean {
+  return role === 'owner' || role === 'admin' || role === 'super_admin'
+}
+
 /**
  * Settings rights, because what the designer edits is the sheet every
  * customer of the workshop receives. `role` is the one the layout data
@@ -34,7 +37,7 @@ export function mayUseDesigner(
   role: string,
   membership: Pick<DesignerMembership, 'roleId' | 'customRole'> | null | undefined
 ): boolean {
-  if (isWorkshopAdmin(role, membership)) return true
+  if (isOwnerOrAdmin(role)) return true
   // A member with no custom role gets in, as on the settings pages; what they
   // may save there is withAuth's to say.
   if (!membership?.roleId) return true
@@ -54,9 +57,17 @@ export function mayReadDesignerRecord(
   membership: Pick<DesignerMembership, 'customRole'> | null | undefined,
   type: DesignerRecordType
 ): boolean {
-  if (isWorkshopAdmin(role, membership)) return true
+  if (isOwnerOrAdmin(role) || membership?.customRole?.isAdmin) return true
   return hasPermission(membership?.customRole?.permissions ?? [], {
     action: PermissionAction.READ,
     subject: READ_SUBJECT[type],
   })
+}
+
+/** The right withAuth calls isAdmin, which changing a locked invoice's look asks for. */
+export function isWorkshopAdmin(
+  role: string,
+  membership: Pick<DesignerMembership, 'customRole'> | null | undefined
+): boolean {
+  return isOwnerOrAdmin(role) || membership?.customRole?.isAdmin === true
 }

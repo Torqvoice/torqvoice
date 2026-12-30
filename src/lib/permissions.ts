@@ -187,6 +187,13 @@ export const permissionGroups: PermissionGroup[] = [
   },
 ]
 
+/** Every action on every subject, which is what full admin access means. */
+export function everyPermission(): PermissionInput[] {
+  return Object.values(PermissionSubject).flatMap((subject) =>
+    Object.values(PermissionAction).map((action) => ({ action, subject }))
+  )
+}
+
 export function hasPermission(
   userPermissions: { action: string; subject: string }[],
   required: PermissionInput

@@ -21,7 +21,6 @@ import { BroadcastLive } from '@/components/broadcast-live'
 import { CurrencySettingsProvider } from '@/components/currency-settings-context'
 import { getCachedMembership } from '@/lib/cached-session'
 import { type GrantedRights, mayWith, PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { isWorkshopAdmin } from '@/lib/workshop-admin'
 import { ViewerRightsProvider } from '@/components/viewer-rights-context'
 import { ConnectionWatcher } from '@/components/connection-watcher'
 import { OnlineTracker } from '@/components/online-tracker'
@@ -140,7 +139,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const isOwnerOrAdmin =
     data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
   const membership = isOwnerOrAdmin ? null : await getCachedMembership(data.userId)
-  const fullAccess = isWorkshopAdmin(data.role, membership)
+  const fullAccess = isOwnerOrAdmin || membership?.customRole?.isAdmin === true
   /**
    * The role's single permissions, or undefined for full access. A member with
    * no role at all has none, so nothing is offered: `withAuth` refuses every
