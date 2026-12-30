@@ -149,8 +149,9 @@ export async function processDueMessages(now = new Date()): Promise<number> {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       await db.scheduledMessage.updateMany({
-        where: { id: message.id },
-        data: { errorMessage },
+        where: { id: message.id, runCount: message.runCount + 1 },
+        // The claim counted it as a run, and the list shows runs as times sent.
+        data: { errorMessage, runCount: message.runCount },
       })
       notSent(!!following)
       log.error('Send failed', {

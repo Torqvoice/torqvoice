@@ -105,15 +105,29 @@ async function assertReachable(
 export async function getScheduledMessages(params?: { status?: string }) {
   return withAuth(
     async ({ organizationId }) => {
-      const messages = await db.scheduledMessage.findMany({
-        where: {
-          organizationId,
-          ...(params?.status ? { status: params.status } : {}),
-        },
-        select: listSelect,
-        orderBy: [{ status: 'asc' }, { sendAt: 'asc' }],
-        take: 500,
-      })
+      // What is coming up starts with the next one; what is done with the
+      // latest. Read apart, so a year of sent messages cannot push either the
+      // upcoming ones or the newest of the sent off the end.
+      const { status } = params ?? {}
+      const [upcoming, done] = await Promise.all([
+        status && status !== 'scheduled'
+          ? []
+          : db.scheduledMessage.findMany({
+              where: { organizationId, status: 'scheduled' },
+              select: listSelect,
+              orderBy: { sendAt: 'asc' },
+              take: 500,
+            }),
+        status === 'scheduled'
+          ? []
+          : db.scheduledMessage.findMany({
+              where: { organizationId, status: status ?? { not: 'scheduled' } },
+              select: listSelect,
+              orderBy: { sendAt: 'desc' },
+              take: 500,
+            }),
+      ])
+      const messages = [...upcoming, ...done]
       const now = new Date()
       return messages.map((m) => asShown(m, now)) as ScheduledMessageListItem[]
     },

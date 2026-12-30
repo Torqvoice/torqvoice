@@ -222,7 +222,7 @@ export function ScheduledMessageList({
                       <span className="truncate">
                         {message.customer?.name || message.recipient || t('noRecipient')}
                       </span>
-                      {message.runCount > 0 && (
+                      {message.runCount > 0 && message.sentAt && (
                         <span>{t('sentCount', { count: message.runCount })}</span>
                       )}
                     </div>
