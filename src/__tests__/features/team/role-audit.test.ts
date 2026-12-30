@@ -19,6 +19,8 @@ vi.mock('next/headers', () => ({
 vi.mock('@/features/email/Lib/sendTemplatedMail', () => ({
   sendTemplatedMail: vi.fn().mockResolvedValue({ subject: 'Team invitation' }),
 }))
+// The mail to somebody seated at once; how it reads is not this file's business.
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'en' }))
 vi.mock('@/features/webhooks/Lib/dispatcher', () => ({ dispatchWebhookEvent: vi.fn() }))
 vi.mock('@/features/integrations/Lib/events', () => ({ notifyIntegrations: vi.fn() }))
 vi.mock('@/features/team/Lib/memberSeats', () => ({
@@ -43,6 +45,7 @@ vi.mock('@/lib/db', () => ({
     },
     organizationMember: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
     role: { findFirst: vi.fn() },
+    $transaction: vi.fn(),
   },
 }))
 

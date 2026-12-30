@@ -133,7 +133,7 @@ test.describe('the built-in Member role', () => {
     const invitation = await waitForMail(MEMBER)
     await page.goto(linkIn(invitation, /\/auth\/sign-up\?invite=/))
     await page.locator('#name').fill('E2E Desk Colleague')
-    await page.locator('#email').fill(MEMBER)
+    await expect(page.locator('#email')).toHaveValue(MEMBER)
     await page.locator('#password').fill(PASSWORD)
     await page.locator('#terms').click()
     await page.getByRole('button', { name: /create account/i }).click()
