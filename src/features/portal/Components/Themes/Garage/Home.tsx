@@ -665,7 +665,7 @@ function QuoteCell({
         amount={format.money(quote.total)}
       />
       <div className="mt-auto pt-2">
-        <PortalAcceptQuoteButton quoteId={quote.id}>
+        <PortalAcceptQuoteButton quoteId={quote.id} total={quote.total}>
           <PortalLinkButton variant="outline" href={quote.url}>
             {t('readQuote')}
           </PortalLinkButton>

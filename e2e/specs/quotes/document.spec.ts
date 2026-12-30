@@ -159,7 +159,11 @@ test.describe('a quote as the customer receives it', () => {
     await customerPage.goto(shareUrl)
 
     await expect(async () => {
-      await customerPage.getByRole('button', { name: 'Accept Quote' }).click()
+      const yes = customerPage.getByRole('button', { name: 'Yes, accept' })
+      if (!(await yes.isVisible())) {
+        await customerPage.getByRole('button', { name: 'Accept Quote' }).click({ timeout: 3_000 })
+      }
+      await yes.click({ timeout: 3_000 })
       await expect(customerPage.getByText('Quote Accepted')).toBeVisible({ timeout: 3_000 })
     }).toPass({ timeout: 30_000 })
     await customer?.close()

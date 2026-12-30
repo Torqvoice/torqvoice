@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CustomerQuoteState } from '@/features/portal/Lib/quoteVisibility'
 
 /**
  * A quote opened in the portal shows its title, its total in the workshop's
@@ -19,10 +20,13 @@ const quote = {
   createdAt: '2026-11-30T23:30:00.000Z',
   validUntil: null as string | null,
   vehicle: { make: 'Volvo', model: 'V70', year: 2015 },
-  awaitsAnswer: true,
+  state: 'waiting' as CustomerQuoteState,
+  stillValid: true,
+  version: 'v1',
   spec: {},
 }
 
+const refresh = vi.hoisted(() => vi.fn())
 vi.mock('next-intl/server', async () => {
   const { useTranslations } = await import('next-intl')
   return { getTranslations: async (namespace: string) => useTranslations(namespace) }
@@ -35,7 +39,7 @@ vi.mock('@/features/portal/Actions/respondToPortalQuote', () => ({
 }))
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(),
-  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ refresh, push: vi.fn() }),
 }))
 vi.mock('@/features/portal/Components/PortalShell', () => ({
   PortalShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -84,7 +88,8 @@ describe('a quote in the customer portal', () => {
     await renderPage()
     expect(screen.getByRole('heading', { name: 'Brake overhaul' })).toBeInTheDocument()
     expect(screen.getByText('NZ$4200.00')).toBeInTheDocument()
-    expect(screen.getByText('Sent')).toBeInTheDocument()
+    // Not "Sent", which is what the workshop did.
+    expect(screen.getByText('Waiting for your answer')).toBeInTheDocument()
     expect(screen.getByText('01/12/2026')).toBeInTheDocument()
     expect(screen.getByTestId('sheet')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Back to quotes/ })).toHaveAttribute(
@@ -129,6 +134,7 @@ describe('a quote in the customer portal', () => {
     expect(respondToPortalQuote).toHaveBeenCalledWith({
       quoteId: 'q1',
       answer: 'accepted',
+      version: 'v1',
       message: undefined,
     })
     expect(await screen.findByText('You accepted this quote')).toBeInTheDocument()
@@ -149,6 +155,7 @@ describe('a quote in the customer portal', () => {
     expect(respondToPortalQuote).toHaveBeenCalledWith({
       quoteId: 'q1',
       answer: 'changes_requested',
+      version: 'v1',
       message: 'Skip the wipers',
     })
     expect(await screen.findByText('You asked for changes')).toBeInTheDocument()
@@ -168,24 +175,55 @@ describe('a quote in the customer portal', () => {
     expect(screen.getByRole('button', { name: 'Accept quote' })).toBeInTheDocument()
   })
 
-  it('shows no buttons on a sent quote whose last valid day has passed', async () => {
-    quote.awaitsAnswer = false
+  it('says so and shows the quote again when the workshop changed it meanwhile', async () => {
+    vi.mocked(respondToPortalQuote).mockResolvedValue({ success: true, data: { changed: true } })
+    const user = userEvent.setup()
     await renderPage()
-    expect(screen.queryByRole('button', { name: 'Accept quote' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ask for changes' })).not.toBeInTheDocument()
-    expect(screen.queryByText('The workshop is waiting for your answer')).not.toBeInTheDocument()
-    quote.awaitsAnswer = true
+    await user.click(screen.getByRole('button', { name: 'Accept quote' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, accept' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/has changed this quote/)
+    expect(screen.queryByText('You accepted this quote')).not.toBeInTheDocument()
+    expect(refresh).toHaveBeenCalled()
   })
 
-  it('asks nothing of the customer once the quote is accepted', async () => {
-    quote.status = 'accepted'
-    quote.awaitsAnswer = false
-    await renderPage()
-    expect(screen.getByText('Accepted')).toBeInTheDocument()
-    expect(screen.getByText('You accepted this quote')).toBeInTheDocument()
-    expect(screen.queryByText('The workshop is waiting for your answer')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Accept quote' })).not.toBeInTheDocument()
-    quote.status = 'sent'
-    quote.awaitsAnswer = true
+  describe('that takes no answer', () => {
+    const settled = { ...quote }
+    afterEach(() => {
+      Object.assign(quote, settled)
+    })
+
+    it.each([
+      ['expired', 'Expired', /was valid until 01\/12\/2026/],
+      ['rejected', 'Rejected', /This quote was turned down/],
+      ['converted', 'Now a job', /This quote is now a job at the workshop/],
+      ['accepted', 'Accepted', /You accepted this quote/],
+    ] as const)('says why when it is %s', async (state, badge, reason) => {
+      Object.assign(quote, {
+        state,
+        stillValid: state !== 'expired',
+        validUntil: '2026-11-30T23:30:00.000Z',
+      })
+      await renderPage()
+      expect(screen.getByText(badge)).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent(reason)
+      expect(screen.queryByText('The workshop is waiting for your answer')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Accept quote' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Ask for changes' })).not.toBeInTheDocument()
+    })
+
+    it('can still be accepted by a customer who asked for changes, while it is valid', async () => {
+      quote.state = 'changes_requested'
+      const { unmount } = await renderPage()
+      await userEvent.click(screen.getByRole('button', { name: 'Accept quote' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Yes, accept' }))
+      expect(await screen.findByText('You accepted this quote')).toBeInTheDocument()
+      unmount()
+
+      quote.stillValid = false
+      await renderPage()
+      expect(screen.getByText('You asked for changes')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Accept quote' })).not.toBeInTheDocument()
+    })
   })
 })

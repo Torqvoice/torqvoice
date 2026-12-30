@@ -173,7 +173,8 @@
     "validUntilDate": "Válido até {date}",
     "waitingTitle": "Aguardando sua resposta",
     "waitingNone": "Nenhum orçamento aguarda sua resposta.",
-    "waitingAnswer": "Ler e responder"
+    "waitingAnswer": "Ler e responder",
+    "nowJob": "Agora é um serviço"
   },
   "inspections": {
     "title": "Inspeções",
