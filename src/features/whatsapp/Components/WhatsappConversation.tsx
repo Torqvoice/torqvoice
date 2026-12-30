@@ -7,9 +7,10 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { setActiveConversation } from '@/features/messaging/activeConversation'
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
+import { useConfirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Clock, ImagePlus, Loader2, Send, X } from 'lucide-react'
+import { Clock, ImagePlus, Loader2, Send, Trash2, X } from 'lucide-react'
 import { compressImage } from '@/lib/compress-image'
 import {
   getWhatsappConversation,
@@ -48,6 +49,9 @@ export function WhatsappConversation({
   className?: string
 }) {
   const t = useTranslations('whatsapp.messages')
+  const tm = useTranslations('messages.conversation')
+  const tc = useTranslations('common.buttons')
+  const confirm = useConfirm()
   const router = useRouter()
   const [messages, setMessages] = useState<WhatsappMessageView[]>([])
   const [loading, setLoading] = useState(true)
@@ -227,7 +231,15 @@ export function WhatsappConversation({
     })
   }
 
-  const handleDelete = (message: WhatsappMessageView) => {
+  const handleDelete = async (message: WhatsappMessageView) => {
+    const ok = await confirm({
+      title: tm('deleteTitle'),
+      description: tm('deleteDescription'),
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     startSending(async () => {
       const result = await deleteWhatsappMessage(message.id).catch(() => null)
       if (result?.success) {

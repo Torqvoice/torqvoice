@@ -16,7 +16,7 @@
   "edit": "Modifica segno",
   "remove": "Rimuovi segno",
   "removeTitle": "Rimuovere questo segno?",
-  "removeBody": "Il segno {n} su {area} e la sua nota verranno rimossi.",
+  "removeBody": "Il segno {n} su {area} verrà rimosso, con la sua nota e le sue foto.",
   "kind": "Tipo",
   "severity": "Gravità",
   "note": "Nota",
