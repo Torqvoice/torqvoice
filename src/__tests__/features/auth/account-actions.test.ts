@@ -121,6 +121,7 @@ describe('requestEmailChange', () => {
     expect(result).toEqual({
       success: false,
       error: 'You have been signed out. Sign in again to go on.',
+      signedOut: true,
     })
   })
 

@@ -2,6 +2,7 @@
 
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
 import crypto from 'crypto'
 import { demoGuard } from '@/lib/demo'
@@ -140,8 +141,10 @@ export async function requestEmailChange(data: { email: string }) {
     {
       // The email is the account's, and whoever holds it can reset the
       // password: never from a session a workshop minted for a phone.
-      // Every role may do it: the address is the person's, not the workshop's.
       accountLevel: true,
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
+      ],
     }
   )
 }

@@ -75,6 +75,8 @@ export function AccountSettings({
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
   const { may } = useViewerRights()
+  // The rule of requestEmailChange, so nobody types an address it will refuse.
+  const canChangeEmail = may('update', 'settings')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
 
@@ -398,7 +400,14 @@ export function AccountSettings({
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('account.emailPlaceholder')}
               autoComplete="off"
+              disabled={!canChangeEmail}
+              aria-describedby={canChangeEmail ? undefined : 'profile-email-closed'}
             />
+            {!canChangeEmail && (
+              <p id="profile-email-closed" className="text-xs text-muted-foreground">
+                {tCommon('errors.forbidden')}
+              </p>
+            )}
             {emailVerificationRequired && (
               <div className="flex items-center gap-2">
                 {emailVerified ? (
