@@ -158,6 +158,7 @@ export function useWorkBoardWebSocket({ showsPool = true }: { showsPool?: boolea
               : j
           )
           store.setJobs(updatedJobs)
+          store.updateUnassignedTimes(serviceRecordId, startDateTime, endDateTime)
           break
         }
 
@@ -173,6 +174,7 @@ export function useWorkBoardWebSocket({ showsPool = true }: { showsPool?: boolea
               : j
           )
           store.setJobs(updatedJobs)
+          store.updateUnassignedTimes(inspectionId, startDateTime, endDateTime)
           break
         }
 

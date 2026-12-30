@@ -22,6 +22,8 @@ import {
   releasePortalUploads,
   uploadPortalFile,
 } from '../Lib/portalUploadClient'
+import { isSignedOut } from '../Lib/signedOut'
+import { PortalSignedOut } from './PortalSignedOut'
 import {
   PortalButton,
   PortalField,
@@ -44,6 +46,9 @@ export type BookVehicle = {
 
 /** Sentinel for "another car": never collides with a cuid. */
 const NEW_VEHICLE = '__new__'
+
+/** The form's problem when the session ran out: said with the way back in. */
+const SIGNED_OUT = 'signedOut'
 
 /** The oldest year a vehicle can be entered with; the server accepts the same. */
 const MIN_YEAR = 1900
@@ -234,6 +239,7 @@ export function ServiceRequestForm({
 
   const pickerRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
+  const sentRef = useRef<HTMLDivElement>(null)
   /** The uploads as they are now, for the moment the page goes away. */
   const uploadsRef = useRef<Upload[]>([])
   uploadsRef.current = uploads
@@ -271,6 +277,14 @@ export function ServiceRequestForm({
       for (const upload of uploadsRef.current) URL.revokeObjectURL(upload.preview)
     }
   }, [orgId])
+
+  // "Sent" takes the place of a long form whose button is at the end of it:
+  // without this the page stays down there, and nothing seems to happen.
+  useEffect(() => {
+    if (!sent) return
+    sentRef.current?.focus({ preventScroll: true })
+    sentRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [sent])
 
   const message = (field: Field) => {
     const error = errors[field]
@@ -397,6 +411,7 @@ export function ServiceRequestForm({
     )
     if (uploading) found.files = { key: 'filesStillUploading' }
     else if (uploads.some((u) => u.status === 'failed')) found.files = { key: 'filesFailed' }
+    if (uploads.some((u) => u.problem === 'fileSignedOut')) found.form = { key: SIGNED_OUT }
     setErrors(found)
     if (Object.keys(found).length > 0) {
       const first = (['vehicle', 'make', 'model', 'year', 'description', 'date'] as const).find(
@@ -448,7 +463,7 @@ export function ServiceRequestForm({
         // The server's reasons are English (a closed day is the one it words
         // in the customer's language, and the form catches those first), so
         // the customer gets a plain message of their own.
-        setErrors({ form: { key: 'submitError' } })
+        setErrors({ form: { key: isSignedOut(result) ? SIGNED_OUT : 'submitError' } })
       }
     })
   }
@@ -456,7 +471,12 @@ export function ServiceRequestForm({
   if (sent) {
     return (
       <PortalPanel className="sm:p-9">
-        <div role="status" className="flex flex-col items-start gap-3">
+        <div
+          ref={sentRef}
+          role="status"
+          tabIndex={-1}
+          className="flex flex-col items-start gap-3 outline-none"
+        >
           <span
             aria-hidden
             className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--p-accent)] text-[color:var(--p-on-accent)]"
@@ -918,7 +938,11 @@ export function ServiceRequestForm({
 
         {errors.form && (
           <PortalNotice tone="danger" role="alert">
-            {message('form')}
+            {errors.form.key === SIGNED_OUT ? (
+              <PortalSignedOut orgParam={orgId} />
+            ) : (
+              message('form')
+            )}
           </PortalNotice>
         )}
 

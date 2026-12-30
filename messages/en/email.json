@@ -49,6 +49,13 @@
       "outro": "This invitation is valid until {invite_expires}. If you were not expecting it, you can ignore this email."
     }
   },
+  "teamAdded": {
+    "subject": "You now have access to {workshop_name}",
+    "heading": "You now have access to {workshop_name}",
+    "intro": "You have been added to {workshop_name} on Torqvoice as {role}.\n\nYou already have an account, so just sign in the way you usually do.",
+    "button": "Sign in",
+    "outro": "If you were not expecting this, you can ignore this email."
+  },
   "attachmentNote": "A PDF copy is attached to this email.",
   "summary": {
     "reference": "Reference",

@@ -4,19 +4,13 @@ import { renderToBuffer } from '@react-pdf/renderer'
 import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
 import { getFeatures } from '@/lib/features'
+import { jobStatusName } from '@/lib/document-numbers'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { WorkOrderPDF } from '@/features/vehicles/Components/invoice-pdf/WorkOrderPDF'
 import { assembleWorkOrderPrint, workOrderNumberOf } from '../Lib/assembleWorkOrderPrint'
 import { conditionMapLabelsFor } from '@/features/condition-map/Lib/loadMarks.server'
-
-/** The stage names the sheet prints when the workshop has no name of its own for the status. */
-const STAGE_LABEL_KEYS: Record<string, string> = {
-  pending: 'statusPending',
-  'in-progress': 'statusInProgress',
-  'waiting-parts': 'statusWaitingParts',
-  completed: 'statusCompleted',
-}
 
 /**
  * The one place a work order becomes a PDF, for the preview and the
@@ -40,16 +34,14 @@ export async function buildWorkOrderPdfBuffer(
     : await getTorqvoiceLogoDataUri()
 
   const { job } = assembly
-  const stageKey = STAGE_LABEL_KEYS[job.status]
-  const statusLabel =
-    job.customStatusName || (stageKey ? labels[stageKey] || job.status : job.status)
+  const statusLabel = jobStatusName(job.status, job.customStatusName, labels)
 
   const element = React.createElement(WorkOrderPDF, {
     data: assembly.data,
     job: { ...job, statusLabel, conditionMapLabels },
     workshop: assembly.workshop,
     invoiceSettings: assembly.invoiceSettings,
-    logoDataUri: assembly.logoDataUri,
+    logoDataUri: await printableLogo(assembly.logoDataUri),
     signer: assembly.signer,
     template: assembly.template,
     torqvoiceLogoDataUri,

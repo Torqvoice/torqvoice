@@ -62,7 +62,7 @@
     "noPlate": "Plaka yok",
     "noPlateMarine": "Tescil numarası yok",
     "customer": "Müşteri",
-    "selectCustomer": "Müşteri seç (isteğe bağlı)",
+    "selectCustomer": "Müşteri seç",
     "createNewCustomer": "Yeni müşteri oluştur",
     "newCustomer": "Yeni Müşteri",
     "customerName": "Ad *",
@@ -77,6 +77,7 @@
     "partsSaleDescription": "Tezgahtan parça satışları için araçsız bir fatura oluşturun.",
     "partsSaleDescriptionMarine": "Tezgahtan parça satışları için teknesiz bir fatura oluşturun.",
     "createSale": "Satış oluştur",
+    "saleTitle": "Parça satışı",
     "none": "Yok"
   },
   "notify": {

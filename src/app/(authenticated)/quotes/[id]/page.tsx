@@ -57,7 +57,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
 
   if (!result.success || !result.data) {
     return (
-      <div className="flex h-svh flex-col overflow-hidden">
+      <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
         <PageHeader />
         <div className="flex h-[50vh] items-center justify-center">
           <p className="text-muted-foreground">{result.error || 'Quote not found'}</p>
@@ -87,7 +87,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
     ? await quoteEquipmentView(orgId, { id, vehicleId: result.data.vehicleId ?? null })
     : null
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
       <PageHeader />
       <QuotePageClient
         quote={{ ...result.data, equipment }}
@@ -100,7 +100,9 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
         maxDocuments={features?.maxDocumentsPerService}
         currencyCode={currencyCode}
         defaultTaxRate={defaultTaxRate}
-        taxEnabled={taxEnabled}
+        // A document that carries tax shows it even after the workshop stopped charging
+        // it: the tax is still in the total, and hidden it could not be seen or removed.
+        taxEnabled={taxEnabled || result.data.taxRate > 0}
         defaultLaborRate={defaultLaborRate}
         shopFee={readShopFee(settings)}
         lineTax={readLineTaxSettings(settings)}

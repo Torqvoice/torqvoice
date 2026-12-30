@@ -1,17 +1,16 @@
 'use client'
 
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Camera,
-  ChevronLeft,
-  ChevronRight,
+  CircleCheck,
   CreditCard,
   Download,
   FileText,
   Film,
   Loader2,
   Paperclip,
-  X,
   FileCheck2,
 } from 'lucide-react'
 import { formatCurrency, formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
@@ -27,6 +26,7 @@ import {
 } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { SpecSheet } from '@/features/invoice-designer/Render/SpecSheet'
 import { type PayVendor, VendorPayButton } from '@/features/payments/Components/VendorPayButton'
+import { MediaLightbox } from '@/features/inspections/Components/MediaLightbox'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
 
 /** The vendors in the order their buttons stand, with the sentence each one is read out as. */
@@ -150,6 +150,7 @@ export function InvoiceView({
   token,
   certificateUrl,
   enabledProviders = [],
+  dueDate,
   invoiceSettings,
   logoUrl,
   showLogo = true,
@@ -178,6 +179,8 @@ export function InvoiceView({
   /** Where the linked inspection's certificate downloads, when there is one to give. */
   certificateUrl?: string
   enabledProviders?: string[]
+  /** The day it is due, worded as on the sheet. */
+  dueDate?: string | null
   invoiceSettings?: InvoiceSettings
   logoUrl?: string
   showLogo?: boolean
@@ -199,14 +202,24 @@ export function InvoiceView({
   const t = useTranslations('share.invoice')
   const tc = useTranslations('share.common')
   const locale = useLocale()
+  const router = useRouter()
+  // While the page is read again its figures are the old ones, so what is
+  // left to pay is not offered from them.
+  const [refreshing, startRefresh] = useTransition()
+  const readAgain = useCallback(() => startRefresh(() => router.refresh()), [router])
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null)
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentLoading, setPaymentLoading] = useState<string | null>(null)
   const [paymentError, setPaymentError] = useState<string | null>(null)
   const [paymentSuccess, setPaymentSuccess] = useState<{ amount: number } | null>(null)
   const [verifying, setVerifying] = useState(false)
+  /** A payment the customer came back from that the vendor does not report as paid. */
+  const [unconfirmed, setUnconfirmed] = useState<{ provider: string; externalId: string } | null>(
+    null
+  )
   const [customAmount, setCustomAmount] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [downloadFailed, setDownloadFailed] = useState(false)
 
   // Track view on mount
   useEffect(() => {
@@ -280,61 +293,25 @@ export function InvoiceView({
 
   // Nothing is paid on a cancelled invoice.
   const showPaymentSection =
-    !record.cancelled && enabledProviders.length > 0 && balanceDue > 0 && !paymentSuccess
+    !record.cancelled && enabledProviders.length > 0 && balanceDue > 0 && !verifying && !refreshing
+  // On a phone the sheet is small print. What a customer looks for first is
+  // said above it in plain type: what is owed and by when, or that it is paid.
+  const showBalance = !record.cancelled && balanceDue > 0 && !verifying && !refreshing
+  const showPaid = !record.cancelled && displayTotal > 0 && balanceDue <= 0 && !paymentSuccess
 
   // Deduplicated image list for carousel
   const attachments = uniqueFiles(record.attachments ?? [])
   const imageAttachments = attachments.filter((a) => a.fileType.startsWith('image/'))
 
-  const openCarousel = (index: number) => setCarouselIndex(index)
-  const closeCarousel = () => setCarouselIndex(null)
-  const prevImage = useCallback(
-    () => setCarouselIndex((i) => (i !== null && i > 0 ? i - 1 : i)),
-    []
-  )
-  const nextImage = useCallback(
-    () => setCarouselIndex((i) => (i !== null && i < imageAttachments.length - 1 ? i + 1 : i)),
-    [imageAttachments.length]
-  )
-
-  // Keyboard navigation for carousel
-  useEffect(() => {
-    if (carouselIndex === null) return
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeCarousel()
-      else if (e.key === 'ArrowLeft') prevImage()
-      else if (e.key === 'ArrowRight') nextImage()
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [carouselIndex, prevImage, nextImage])
-
-  // Touch swipe for carousel
-  const touchStartX = useRef<number | null>(null)
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX
-  }
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return
-    const diff = e.changedTouches[0].clientX - touchStartX.current
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) prevImage()
-      else nextImage()
-    }
-    touchStartX.current = null
-  }
-
-  // Pre-fill payment amount with balance due
-  useEffect(() => {
-    if (balanceDue > 0 && !paymentAmount) {
-      setPaymentAmount(balanceDue.toFixed(2))
-    }
-  }, [balanceDue, paymentAmount])
+  // The whole balance unless the customer typed an amount of their own, so it
+  // follows the balance when the page is read again.
+  const amountToPay = customAmount ? paymentAmount : balanceDue.toFixed(2)
 
   // Verify payment on return from provider
   const verifyPayment = useCallback(
     async (provider: string, externalId: string) => {
       setVerifying(true)
+      setUnconfirmed(null)
       try {
         const res = await fetch(`/api/public/share/invoice/${orgId}/${token}/verify`, {
           method: 'POST',
@@ -344,16 +321,19 @@ export function InvoiceView({
         const data = await res.json()
         if (data.verified) {
           setPaymentSuccess({ amount: data.amount })
+          setCustomAmount(false)
+          // The sheet and the balance were drawn before the payment was booked.
+          readAgain()
         } else {
-          setPaymentError(t('errorVerifyFailed'))
+          setUnconfirmed({ provider, externalId })
         }
       } catch {
-        setPaymentError(t('errorVerifyRequest'))
+        setUnconfirmed({ provider, externalId })
       } finally {
         setVerifying(false)
       }
     },
-    [orgId, token]
+    [orgId, token, readAgain]
   )
 
   useEffect(() => {
@@ -384,8 +364,14 @@ export function InvoiceView({
 
   const handleDownloadPDF = async () => {
     setDownloading(true)
+    setDownloadFailed(false)
     try {
       const res = await fetch(`/api/public/share/invoice/${orgId}/${token}/pdf`)
+      // Closed since the page was opened: read again, it says so.
+      if (res.status === 404 || res.status === 410) {
+        readAgain()
+        return
+      }
       if (!res.ok) throw new Error('Failed')
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
@@ -395,14 +381,15 @@ export function InvoiceView({
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      // silent
+      setDownloadFailed(true)
+    } finally {
+      setDownloading(false)
     }
-    setDownloading(false)
   }
 
   const handlePayment = async (provider: string) => {
     setPaymentError(null)
-    const amount = Number.parseFloat(paymentAmount)
+    const amount = Number.parseFloat(amountToPay)
     if (Number.isNaN(amount) || amount < 0.01) {
       setPaymentError(t('errorInvalidAmount'))
       return
@@ -425,16 +412,21 @@ export function InvoiceView({
       })
       const data = await res.json()
       if (!res.ok) {
+        // The invoice moved on after this page was opened: paid, cancelled,
+        // closed, or a line added. Read again, the page shows it as it is now.
+        const changed = res.status === 404 || res.status === 410 || data.code === 'changed'
+        if (changed) {
+          setCustomAmount(false)
+          readAgain()
+        }
         // A vendor failure is the workshop's to read, on the integration's
         // activity log; the customer gets one line they can act on.
-        setPaymentError(
-          res.status >= 500 ? t('errorCheckoutFailed') : data.error || t('errorCheckoutFailed')
-        )
+        setPaymentError(t(changed ? 'errorInvoiceChanged' : 'errorCheckoutFailed'))
         return
       }
       window.location.href = data.redirectUrl
     } catch {
-      setPaymentError(t('errorPaymentFailed'))
+      setPaymentError(t('errorCheckoutFailed'))
     } finally {
       setPaymentLoading(null)
     }
@@ -472,6 +464,12 @@ export function InvoiceView({
         </div>
       </div>
 
+      {downloadFailed && (
+        <p role="alert" className="mb-6 text-sm text-red-600 print:hidden">
+          {t('pdfFailed')}
+        </p>
+      )}
+
       {/* The workshop cancelled this invoice: it stays readable, marked. */}
       {record.cancelled && (
         <div
@@ -486,7 +484,10 @@ export function InvoiceView({
 
       {/* Payment Success Banner */}
       {paymentSuccess && (
-        <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center shadow-sm dark:border-emerald-800 dark:bg-emerald-900/20">
+        <div
+          role="status"
+          className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center shadow-sm dark:border-emerald-800 dark:bg-emerald-900/20"
+        >
           <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/40">
             <svg
               className="h-5 w-5 text-emerald-600"
@@ -517,96 +518,155 @@ export function InvoiceView({
         </div>
       )}
 
-      {/* Pay Invoice Banner — top of page */}
-      {showPaymentSection && !verifying && (
-        <div className="mb-6 overflow-hidden rounded-xl border shadow-sm print:hidden">
-          <div className="bg-linear-to-r from-amber-500 to-amber-600 px-5 py-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white">
-                <CreditCard className="h-4 w-4" />
+      {/* Back from the vendor with no payment to show: paid and slow to be
+          reported, or never finished. Said apart from the pay buttons, so
+          nobody takes them for the next step and pays twice. */}
+      {unconfirmed && !verifying && balanceDue > 0 && (
+        <div
+          role="alert"
+          className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          <p className="font-semibold">{t('unconfirmedTitle')}</p>
+          <p className="mt-0.5">{t('unconfirmedBody')}</p>
+          <button
+            type="button"
+            onClick={() => verifyPayment(unconfirmed.provider, unconfirmed.externalId)}
+            className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-amber-400 bg-white px-4 font-medium dark:bg-transparent"
+          >
+            {t('checkAgain')}
+          </button>
+        </div>
+      )}
+
+      {/* The invoice moved on while the page stood open. */}
+      {paymentError && !showPaymentSection && !refreshing && (
+        <p role="alert" className="mb-3 text-sm text-red-600">
+          {paymentError}
+        </p>
+      )}
+
+      {showPaid && (
+        <div
+          role="status"
+          data-testid="invoice-paid"
+          className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300"
+        >
+          <CircleCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <p className="text-sm font-semibold">{t('paidTitle')}</p>
+        </div>
+      )}
+
+      {/* What is owed, and paying it when the workshop takes payment online. */}
+      {showBalance && (
+        <div
+          data-testid="invoice-balance"
+          className="mb-6 overflow-hidden rounded-xl border shadow-sm print:hidden"
+        >
+          <div className="bg-linear-to-r from-amber-500 to-amber-600 px-5 py-3 text-white">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="text-sm font-semibold">{t('balanceDue')}</span>
               </div>
-              <span className="text-lg font-bold text-white">
+              <span className="text-lg font-bold">
                 {formatCurrency(balanceDue, currencyCode, currencyFormat)}
               </span>
             </div>
+            {dueDate && (
+              <p className="mt-0.5 flex justify-between gap-3 text-sm">
+                <span>{t('dueDate')}</span>
+                <span className="font-semibold">{dueDate}</span>
+              </p>
+            )}
           </div>
-          <div className="bg-white p-5 dark:bg-gray-900">
-            {/* Amount selection */}
-            <div className="mb-4">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCustomAmount(false)
-                    setPaymentAmount(balanceDue.toFixed(2))
-                  }}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                    !customAmount
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
-                  }`}
-                >
-                  {t('fullAmount')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomAmount(true)}
-                  className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                    customAmount
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
-                  }`}
-                >
-                  {t('partialPayment')}
-                </button>
-              </div>
-              {customAmount && (
-                <div className="mt-3">
-                  <label
-                    htmlFor="payAmount"
-                    className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400"
+          {showPaymentSection && (
+            <div className="bg-white p-5 dark:bg-gray-900">
+              {/* Amount selection */}
+              <div className="mb-4">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={!customAmount}
+                    onClick={() => setCustomAmount(false)}
+                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                      !customAmount
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
+                    }`}
                   >
-                    {t('enterAmount')}
-                  </label>
-                  <input
-                    id="payAmount"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    max={balanceDue}
-                    value={paymentAmount}
-                    onChange={(e) => setPaymentAmount(e.target.value)}
-                    className="w-full max-w-50 rounded-lg border bg-white px-3 py-2 text-lg font-semibold tabular-nums focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none dark:bg-gray-800"
-                  />
+                    {t('fullAmount')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={customAmount}
+                    onClick={() => {
+                      if (!customAmount) setPaymentAmount(balanceDue.toFixed(2))
+                      setCustomAmount(true)
+                    }}
+                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                      customAmount
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
+                    }`}
+                  >
+                    {t('partialPayment')}
+                  </button>
                 </div>
-              )}
-            </div>
-
-            {paymentError && <p className="mb-3 text-sm text-red-600">{paymentError}</p>}
-
-            {/* Provider buttons, each drawn like the vendor's own checkout
-                button. Its name is what it shows, "Pay with PayPal 1,000.00". */}
-            <div className="flex flex-wrap gap-x-3 gap-y-4">
-              {PAY_VENDORS.filter((vendor) => enabledProviders.includes(vendor.id)).map(
-                (vendor) => {
-                  const amount = formatCurrency(Number.parseFloat(paymentAmount) || 0, currencyCode)
-                  return (
-                    <VendorPayButton
-                      key={vendor.id}
-                      vendor={vendor.id}
-                      caption={(mark) => t.rich('payWithVendor', { vendor: () => mark })}
-                      amount={amount}
-                      label={t(vendor.label, { amount })}
-                      loading={paymentLoading === vendor.id}
-                      disabled={paymentLoading !== null}
-                      onClick={() => handlePayment(vendor.id)}
+                {customAmount && (
+                  <div className="mt-3">
+                    <label
+                      htmlFor="payAmount"
+                      className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400"
+                    >
+                      {t('enterAmount')}
+                    </label>
+                    <input
+                      id="payAmount"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      max={balanceDue}
+                      value={paymentAmount}
+                      onChange={(e) => setPaymentAmount(e.target.value)}
+                      className="w-full max-w-50 rounded-lg border bg-white px-3 py-2 text-lg font-semibold tabular-nums focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none dark:bg-gray-800"
                     />
-                  )
-                }
+                  </div>
+                )}
+              </div>
+
+              {paymentError && (
+                <p role="alert" className="mb-3 text-sm text-red-600">
+                  {paymentError}
+                </p>
               )}
+
+              {/* Provider buttons, each drawn like the vendor's own checkout
+                button. Its name is what it shows, "Pay with PayPal 1,000.00". */}
+              <div className="flex flex-wrap gap-x-3 gap-y-4">
+                {PAY_VENDORS.filter((vendor) => enabledProviders.includes(vendor.id)).map(
+                  (vendor) => {
+                    const amount = formatCurrency(
+                      Number.parseFloat(amountToPay) || 0,
+                      currencyCode,
+                      currencyFormat
+                    )
+                    return (
+                      <VendorPayButton
+                        key={vendor.id}
+                        vendor={vendor.id}
+                        caption={(mark) => t.rich('payWithVendor', { vendor: () => mark })}
+                        amount={amount}
+                        label={t(vendor.label, { amount })}
+                        loading={paymentLoading === vendor.id}
+                        disabled={paymentLoading !== null}
+                        onClick={() => handlePayment(vendor.id)}
+                      />
+                    )
+                  }
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -628,7 +688,7 @@ export function InvoiceView({
                 <button
                   key={att.id}
                   type="button"
-                  onClick={() => openCarousel(idx)}
+                  onClick={() => setCarouselIndex(idx)}
                   className="group flex flex-col overflow-hidden rounded-lg border"
                 >
                   <img
@@ -682,7 +742,10 @@ export function InvoiceView({
         {/* Diagnostic Reports */}
         {record.attachments &&
           (() => {
-            const reports = attachments.filter((a) => !a.fileType.startsWith('image/'))
+            // Photos and videos have their own cards above.
+            const reports = attachments.filter(
+              (a) => !a.fileType.startsWith('image/') && !a.fileType.startsWith('video/')
+            )
             if (reports.length === 0) return null
             return (
               <div className="rounded-xl border bg-white p-5 shadow-sm dark:bg-gray-900">
@@ -756,79 +819,15 @@ export function InvoiceView({
       </div>
       {expiryNote}
 
-      {/* Image Carousel Modal */}
-      {carouselIndex !== null && imageAttachments[carouselIndex] && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Close button */}
-          <button
-            type="button"
-            onClick={closeCarousel}
-            className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 sm:top-4 sm:right-4"
-          >
-            <X className="h-5 w-5" />
-          </button>
-
-          {/* Counter */}
-          {imageAttachments.length > 1 && (
-            <div className="absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-sm font-medium text-white sm:top-4">
-              {carouselIndex + 1} / {imageAttachments.length}
-            </div>
-          )}
-
-          {/* Previous button */}
-          {carouselIndex > 0 && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                prevImage()
-              }}
-              className="absolute left-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 sm:left-4 sm:h-12 sm:w-12"
-            >
-              <ChevronLeft className="h-6 w-6" />
-            </button>
-          )}
-
-          {/* Next button */}
-          {carouselIndex < imageAttachments.length - 1 && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                nextImage()
-              }}
-              className="absolute right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 sm:right-4 sm:h-12 sm:w-12"
-            >
-              <ChevronRight className="h-6 w-6" />
-            </button>
-          )}
-
-          {/* Image */}
-          <div
-            className="flex max-h-[85vh] max-w-[90vw] flex-col items-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={imageAttachments[carouselIndex].fileUrl}
-              alt={
-                imageAttachments[carouselIndex].description ||
-                imageAttachments[carouselIndex].fileName
-              }
-              className="max-h-[80vh] max-w-full rounded-lg object-contain"
-              draggable={false}
-            />
-            {imageAttachments[carouselIndex].description && (
-              <p className="mt-2 max-w-md text-center text-sm text-white/80">
-                {imageAttachments[carouselIndex].description}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+      <MediaLightbox
+        images={imageAttachments.map((a) => ({
+          url: a.fileUrl,
+          caption: a.description || a.fileName,
+        }))}
+        index={carouselIndex}
+        onClose={() => setCarouselIndex(null)}
+        onNavigate={setCarouselIndex}
+      />
     </div>
   )
 }

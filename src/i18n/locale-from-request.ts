@@ -23,6 +23,20 @@ export function extractCustomerOrgParam(pathname: string | null | undefined): st
   return null
 }
 
+/**
+ * The workshop behind an online booking link, /b/[token]. The address names no
+ * workshop, so it is looked up; null for any other path or a link nobody was sent.
+ */
+export async function bookingLinkOrg(pathname: string | null | undefined): Promise<string | null> {
+  const token = pathname?.match(/^\/b\/([A-Za-z0-9_-]{16,64})(?:[/?]|$)/)?.[1]
+  if (!token) return null
+  const send = await db.inspectionReminderSend.findUnique({
+    where: { token },
+    select: { organizationId: true },
+  })
+  return send?.organizationId ?? null
+}
+
 export function getBestLocaleFromHeader(acceptLanguage: string | null): Locale | undefined {
   if (!acceptLanguage) return undefined
 

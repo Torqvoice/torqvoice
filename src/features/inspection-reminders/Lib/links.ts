@@ -5,6 +5,9 @@ const DAY_MS = 86_400_000
 /** How long after the deadline a link still books, so a late click converts. */
 export const GRACE_DAYS_AFTER_DUE = 7
 
+/** The token in the preview and the test message (/b/example), which books nothing. */
+export const EXAMPLE_TOKEN = 'example'
+
 export function newBookingToken(): string {
   return randomBytes(24).toString('base64url')
 }

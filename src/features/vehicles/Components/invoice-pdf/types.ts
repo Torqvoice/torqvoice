@@ -191,7 +191,14 @@ export interface InvoiceSettingsProps {
 
 export interface PaymentSummary {
   totalPaid: number
-  payments: { amount: number; date: string; method: string }[]
+  payments: {
+    amount: number
+    /** The day in the workshop's date format, with English month names. */
+    date: string
+    /** When it was paid, so the document can name the month in its own language. */
+    paidAt?: Date | string
+    method: string
+  }[]
 }
 
 export interface ImageAttachment {

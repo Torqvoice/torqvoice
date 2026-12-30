@@ -647,14 +647,27 @@ export function PartsEditor({
       )}
 
       {partItems.length === 0 && (
-        <button
-          type="button"
-          className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-          onClick={addPartAtEnd}
-        >
-          <Plus className="mr-1 h-4 w-4" />
-          <span className="text-sm">{t('addPart')}</span>
-        </button>
+        <div className="flex gap-2">
+          {/* Said in words here: on a phone the button above is only a box. */}
+          {hasInventory && (
+            <button
+              type="button"
+              className="flex flex-1 items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
+              onClick={onOpenInventory}
+            >
+              <Package className="mr-1 h-4 w-4" />
+              <span className="text-sm">{t('fromInventory')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
+            onClick={addPartAtEnd}
+          >
+            <Plus className="mr-1 h-4 w-4" />
+            <span className="text-sm">{t('addPart')}</span>
+          </button>
+        </div>
       )}
     </>
   )

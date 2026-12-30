@@ -105,8 +105,17 @@ describe('the quote editor before it saves', () => {
   })
 
   it('leaves out the rows a save leaves out', () => {
-    // A row with no name is not sent, so it does not stop the save.
-    expect(findQuoteLineProblem(parts({ name: '', quantity: 1_000_000_000 }), [])).toBeNull()
+    // An untouched row is not sent, so it does not stop the save.
+    expect(
+      findQuoteLineProblem(parts({ name: '', partNumber: '', quantity: 1, unitPrice: 0 }), [
+        { ...labor, description: '', hours: 0 },
+      ])
+    ).toBeNull()
+  })
+
+  it('stops at a priced line with no name, whose money the customer would not see', () => {
+    expect(findQuoteLineProblem(parts({ name: '' }), [])).toBe('partName')
+    expect(findQuoteLineProblem([], [{ ...labor, description: ' ' }])).toBe('laborDescription')
   })
 })
 

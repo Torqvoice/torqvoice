@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { db, languages } = vi.hoisted(() => ({
   languages: [] as string[],
   db: {
+    appSetting: { findUnique: vi.fn() },
     inspection: { findFirst: vi.fn() },
     inspectionQuoteRequest: { updateMany: vi.fn() },
   },
@@ -65,7 +66,7 @@ const inspectionWith = (quoteRequests: unknown[]) => ({
 
 const quoteWritten = () =>
   vi.mocked(createQuoteRecord).mock.calls[0][1] as {
-    laborItems: { description: string }[]
+    laborItems: { description: string; hours: number; rate: number }[]
     notes?: string
   }
 
@@ -86,6 +87,18 @@ describe('a quote raised from an inspection', () => {
       'Wipers',
     ])
     expect(quoteWritten().notes).toBeUndefined()
+  })
+
+  it('starts every line at the workshop’s labor rate, with the hours left to fill in', async () => {
+    db.inspection.findFirst.mockResolvedValue(inspectionWith([]))
+    db.appSetting.findUnique.mockResolvedValueOnce({ value: '950' })
+    await createQuoteFromInspection('insp-1')
+    expect(quoteWritten().laborItems.map((l) => [l.hours, l.rate])).toEqual([
+      [0, 950],
+      [0, 950],
+      [0, 950],
+      [0, 950],
+    ])
   })
 
   it('prices only what the customer ticked, and carries their message', async () => {

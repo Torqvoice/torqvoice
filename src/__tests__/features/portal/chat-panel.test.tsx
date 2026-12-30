@@ -459,6 +459,24 @@ describe('writing', () => {
     expect(thread().getByText('Is it ready?')).toBeInTheDocument()
   })
 
+  it('says the customer was signed out, with the way back in, and sends it again after', async () => {
+    const user = userEvent.setup()
+    panel()
+    server.refuse = 'Not authenticated'
+    await user.type(field(), 'Is it ready?{Enter}')
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('You have been signed out')
+    expect(within(alert).getByRole('link', { name: 'Sign in again' })).toHaveAttribute(
+      'target',
+      '_blank'
+    )
+
+    server.refuse = null
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    expect(server.sent).toHaveLength(2)
+  })
+
   it('lets a failed message be deleted', async () => {
     const user = userEvent.setup()
     panel()
