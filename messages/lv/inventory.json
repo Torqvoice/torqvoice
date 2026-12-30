@@ -4,6 +4,7 @@
   "allCategories": "Visas kategorijas",
   "applyMarkup": "Piemērot uzcenojumu",
   "addPart": "Pievienot detaļu",
+  "lowStockFilter": "Zems krājums",
   "table": {
     "partNumber": "Detaļas nr.",
     "name": "Nosaukums",

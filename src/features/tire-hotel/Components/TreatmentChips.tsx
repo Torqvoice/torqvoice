@@ -16,9 +16,12 @@ import { pendingTreatments, treatmentProgress, type TreatmentType } from '../Lib
  */
 export function TreatmentChips({
   treatments,
+  named = false,
   className,
 }: {
   treatments: { type: string; status: string }[]
+  /** Writes the outstanding work out, for the phone cards, where nothing can be hovered. */
+  named?: boolean
   className?: string
 }) {
   const t = useTranslations('tireHotel')
@@ -36,7 +39,15 @@ export function TreatmentChips({
         title={t('treatments.allComplete')}
       >
         <Check className="h-3.5 w-3.5" />
-        <span className="hidden lg:inline">{t('treatments.ready')}</span>
+        <span className={named ? undefined : 'hidden lg:inline'}>{t('treatments.ready')}</span>
+      </span>
+    )
+  }
+
+  if (named) {
+    return (
+      <span className={cn('text-xs text-amber-700 dark:text-amber-400', className)}>
+        {pending.map((p) => t(`treatments.types.${p.type}`)).join(', ')}
       </span>
     )
   }

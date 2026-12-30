@@ -4,6 +4,7 @@
   "allCategories": "Все категории",
   "applyMarkup": "Применить наценку",
   "addPart": "Добавить запчасть",
+  "lowStockFilter": "Мало на складе",
   "table": {
     "partNumber": "Арт. №",
     "name": "Название",
