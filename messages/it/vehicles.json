@@ -588,11 +588,16 @@
     "defaults": {
       "smsBody": "Ciao {customerName}, la revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}. Prenota qui: {bookingLink} o chiamaci al {phone}. {workshopName}",
       "emailSubject": "Revisione il {dueDate} per {vehicle}",
-      "emailBody": "Ciao {customerName},\n\nla revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}.\n\nPrenota qui l'orario che preferisci: {bookingLink}\n\nOppure chiamaci al {phone}.\n\nCordiali saluti,\n{workshopName}"
+      "emailBody": "Ciao {customerName},\n\nla revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}.\n\nPrenota qui l'orario che preferisci: {bookingLink}\n\nOppure chiamaci al {phone}.\n\nCordiali saluti,\n{workshopName}",
+      "smsBodyNoPhone": "Ciao {customerName}, la revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}. Prenota qui: {bookingLink}. {workshopName}"
     },
     "refresh": "Aggiorna elenco",
     "timeZoneRequired": "Il fuso orario dell'officina è su automatico, quindi gli orari di prenotazione seguirebbero l'ultimo browser che ha salvato le impostazioni (ora {zone}). Non si possono inviare promemoria finché non scegli un fuso.",
-    "timeZoneRequiredLink": "Scegli in Localizzazione"
+    "timeZoneRequiredLink": "Scegli in Localizzazione",
+    "firstBookable": "Il primo orario che un cliente può scegliere ora è {when}.",
+    "nothingBookable": "I clienti che aprono il link non possono prenotare: nessun orario è libero nelle prossime {weeks} settimane. Controlla di avere una postazione o un tecnico, gli orari di apertura e quanto tieni libero per chi arriva senza appuntamento.",
+    "bookingSettingsLink": "Apri le impostazioni di prenotazione",
+    "phoneMissing": "Non c'è un numero di telefono per {phone}, quindi nel messaggio resta un vuoto. Aggiungi un numero o togli {phone} dal testo."
   },
   "plateLookup": {
     "open": "Ricerca targa",

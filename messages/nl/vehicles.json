@@ -588,11 +588,16 @@
     "defaults": {
       "smsBody": "Hallo {customerName}, de periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}. Boek een tijd: {bookingLink} of bel ons op {phone}. {workshopName}",
       "emailSubject": "Keuring op {dueDate} voor {vehicle}",
-      "emailBody": "Hallo {customerName},\n\nDe periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}.\n\nBoek hier een tijd die u uitkomt: {bookingLink}\n\nOf bel ons op {phone}.\n\nMet vriendelijke groet,\n{workshopName}"
+      "emailBody": "Hallo {customerName},\n\nDe periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}.\n\nBoek hier een tijd die u uitkomt: {bookingLink}\n\nOf bel ons op {phone}.\n\nMet vriendelijke groet,\n{workshopName}",
+      "smsBodyNoPhone": "Hallo {customerName}, de periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}. Boek een tijd: {bookingLink}. {workshopName}"
     },
     "refresh": "Lijst vernieuwen",
     "timeZoneRequired": "De tijdzone van de werkplaats staat op automatisch, dus boekingstijden zouden de browser volgen die het laatst opsloeg (nu {zone}). Herinneringen kunnen pas worden verstuurd als een zone is gekozen.",
-    "timeZoneRequiredLink": "Kies hem onder Lokalisatie"
+    "timeZoneRequiredLink": "Kies hem onder Lokalisatie",
+    "firstBookable": "De eerste tijd die een klant nu kan kiezen is {when}.",
+    "nothingBookable": "Klanten die de link openen kunnen niet boeken: de komende {weeks} weken is er geen tijd vrij. Controleer of u een werkplek of een monteur hebt, uw openingstijden en hoeveel u vrijhoudt voor klanten zonder afspraak.",
+    "bookingSettingsLink": "Boekingsinstellingen openen",
+    "phoneMissing": "Er is geen telefoonnummer voor {phone}, dus het bericht laat daar een gat. Voeg een nummer toe of haal {phone} uit de tekst."
   },
   "plateLookup": {
     "open": "Kenteken opzoeken",
