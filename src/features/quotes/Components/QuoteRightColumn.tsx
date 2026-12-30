@@ -25,10 +25,10 @@ import { WarrantySection } from '@/features/vehicles/Components/service-page/War
 import type { QuoteFormState } from './useQuoteFormState'
 import type { QuoteRecord } from './quote-page-types'
 import { VehicleCombobox } from './VehicleCombobox'
-import { CustomerCombobox } from './CustomerCombobox'
 import { WAITING_STATUSES } from '../Lib/quoteStatus'
 import { useDateSettings } from '@/components/date-settings-context'
 import { zonedDateInput } from '@/lib/timezone'
+import { CustomerComboboxWithAdd } from './CustomerComboboxWithAdd'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useServiceType } from '@/components/service-type-context'
 import { quoteInspectionId, typedVehicleLabel, typedVehicleOf } from '../Lib/typedVehicle'
@@ -146,7 +146,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
         <div className="rounded-lg border p-3 space-y-3">
           <div className="space-y-1">
             <Label className="text-xs">{t('details.customer')}</Label>
-            <CustomerCombobox
+            <CustomerComboboxWithAdd
               value={state.customerId}
               initialCustomer={state.selectedCustomer}
               placeholder={t('details.selectCustomer')}
