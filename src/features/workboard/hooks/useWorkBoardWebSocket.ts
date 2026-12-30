@@ -1,12 +1,63 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useDateSettings } from '@/components/date-settings-context'
 import { useRealtime, useRealtimeState } from '@/features/realtime/RealtimeProvider'
+import { createRefreshGovernor } from '@/features/realtime/refresh-governor'
 import { useWorkBoardStore } from '../store/workboardStore'
-import type { WorkBoardJob } from '../Actions/boardActions'
+import { getBoardJobs, getUnassignedJobs, type WorkBoardJob } from '../Actions/boardActions'
+import { touchesWeek } from '../utils/board-time'
 
-export function useWorkBoardWebSocket() {
+type BoardState = ReturnType<typeof useWorkBoardStore.getState>
+
+/** The jobs of the week on screen, read again. */
+async function readJobs() {
+  const weekStart = useWorkBoardStore.getState().weekStart
+  const res = await getBoardJobs(weekStart)
+  const store = useWorkBoardStore.getState()
+  // Another week opened meanwhile was read by its own load.
+  if (res.success && res.data && store.weekStart === weekStart) {
+    store.setJobs(res.data as WorkBoardJob[])
+  }
+}
+
+/** The jobs nobody has yet, read again. */
+async function readPool() {
+  const res = await getUnassignedJobs()
+  if (!res.success || !res.data) return
+  useWorkBoardStore
+    .getState()
+    .setUnassigned(
+      res.data.serviceRecords as Parameters<BoardState['setUnassigned']>[0],
+      res.data.inspections as Parameters<BoardState['setUnassigned']>[1]
+    )
+}
+
+async function readTechnicians() {
+  const { getTechnicians } = await import('../Actions/technicianActions')
+  const res = await getTechnicians()
+  if (res.success && res.data) {
+    useWorkBoardStore
+      .getState()
+      .setTechnicians(res.data as Parameters<BoardState['setTechnicians']>[0])
+  }
+}
+
+async function readWorkBays() {
+  const { getWorkBays } = await import('../Actions/workBayActions')
+  const res = await getWorkBays()
+  if (res.success && res.data) useWorkBoardStore.getState().setWorkBays(res.data)
+}
+
+/**
+ * Keeps an open board the same as everybody else's.
+ *
+ * `showsPool` is false for the wall screen, which has no list of unassigned
+ * jobs to keep.
+ */
+export function useWorkBoardWebSocket({ showsPool = true }: { showsPool?: boolean } = {}) {
   const realtime = useRealtime()
+  const { timezone } = useDateSettings()
   const { status } = useRealtimeState()
 
   // The board's "live" light says what the link is actually doing, not that
@@ -22,7 +73,41 @@ export function useWorkBoardWebSocket() {
 
   useEffect(() => {
     if (!realtime) return
-    return realtime.onLegacy('workboard', (raw) => {
+
+    // Offline for a moment: the board keeps what it has, and the reconnection
+    // reads everything again.
+    const quietly = (reading: Promise<unknown>) => void reading.catch(() => undefined)
+    const jobs = createRefreshGovernor({ refresh: () => quietly(readJobs()) })
+    const pool = createRefreshGovernor({
+      refresh: () => {
+        if (showsPool) quietly(readPool())
+      },
+    })
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return
+      jobs.visible()
+      pool.visible()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+
+    /** A job as it now stands: on this board, on another week, or on none. */
+    const place = (job: WorkBoardJob) => {
+      const store = useWorkBoardStore.getState()
+      const onBoard = Boolean(job.technicianId || job.workBayId)
+      if (onBoard && touchesWeek(job, store.weekStart, timezone)) store.addJob(job)
+      else store.removeJob(job.id)
+      if (onBoard) store.removeFromUnassigned(job.id, job.type)
+      else pool.request()
+    }
+
+    const stopResync = realtime.onResync(() => {
+      jobs.request()
+      pool.request()
+      quietly(readTechnicians())
+      quietly(readWorkBays())
+    })
+
+    const stopEvents = realtime.onLegacy('workboard', (raw) => {
       const store = useWorkBoardStore.getState()
       // The board's own events, which still travel on the workshop channel
       // (see lib/realtime for the record rooms that will replace them).
@@ -31,22 +116,14 @@ export function useWorkBoardWebSocket() {
       if (!data?.type) return
       switch (data.type) {
         case 'job_assigned':
-          store.addJob(data.job as WorkBoardJob)
-          // Remove from unassigned lists based on job type and id
-          if (data.job.type === 'serviceRecord') {
-            store.removeFromUnassigned(data.job.id, 'serviceRecord')
-          } else if (data.job.type === 'inspection') {
-            store.removeFromUnassigned(data.job.id, 'inspection')
-          }
-          break
-
         case 'job_moved':
         case 'job_scheduled':
-          store.updateJob(data.job as WorkBoardJob)
+          place(data.job as WorkBoardJob)
           break
 
         case 'job_unassigned':
           store.removeJob(data.jobId)
+          pool.request()
           break
 
         case 'technician_created':
@@ -65,20 +142,16 @@ export function useWorkBoardWebSocket() {
         case 'technician_updated':
         case 'technician_removed':
           // Reload full technician list for updates/removals
-          import('../Actions/technicianActions')
-            .then(({ getTechnicians }) => getTechnicians())
-            .then((res) => {
-              if (res.success && res.data) {
-                store.setTechnicians(res.data as Parameters<typeof store.setTechnicians>[0])
-              }
-            })
-            .catch(() => {
-              // Offline for a moment: the board keeps the list it has
-            })
+          quietly(readTechnicians())
           break
 
         case 'service_times_updated': {
           const { serviceRecordId, startDateTime, endDateTime } = data
+          // Not one of ours: it may have been moved into the week on screen.
+          if (!store.jobs.some((j) => j.id === serviceRecordId)) {
+            jobs.request()
+            break
+          }
           const updatedJobs = store.jobs.map((j) =>
             j.type === 'serviceRecord' && j.id === serviceRecordId
               ? { ...j, startDateTime, endDateTime }
@@ -90,6 +163,10 @@ export function useWorkBoardWebSocket() {
 
         case 'inspection_times_updated': {
           const { inspectionId, startDateTime, endDateTime } = data
+          if (!store.jobs.some((j) => j.id === inspectionId)) {
+            jobs.request()
+            break
+          }
           const updatedJobs = store.jobs.map((j) =>
             j.type === 'inspection' && j.id === inspectionId
               ? { ...j, startDateTime, endDateTime }
@@ -100,8 +177,7 @@ export function useWorkBoardWebSocket() {
         }
 
         case 'job_status_changed': {
-          const { serviceRecordId, inspectionId, status, serviceRecord } = data
-          const activeStatuses = ['pending', 'in-progress', 'waiting-parts', 'scheduled']
+          const { serviceRecordId, inspectionId, status } = data
 
           // Update the status on matching jobs in-place
           const updated = store.jobs.map((j) => {
@@ -115,24 +191,21 @@ export function useWorkBoardWebSocket() {
           })
           store.setJobs(updated)
 
-          // Add/remove from unassigned pool for service records
-          if (serviceRecordId && serviceRecord) {
-            const isAssigned = store.jobs.some(
-              (j) => j.type === 'serviceRecord' && j.id === serviceRecordId
-            )
-            const isAlreadyUnassigned = store.unassignedServiceRecords.some(
-              (sr) => sr.id === serviceRecordId
-            )
-
-            if (activeStatuses.includes(status) && !isAssigned && !isAlreadyUnassigned) {
-              store.addToUnassigned(serviceRecord, 'serviceRecord')
-            } else if (!activeStatuses.includes(status)) {
-              store.removeFromUnassigned(serviceRecordId, 'serviceRecord')
-            }
-          }
+          // A job on the board stays there whatever its status. Any other is
+          // either nobody's or on a week that is not on screen, and only the
+          // server knows which, so the list is read rather than guessed at.
+          if (!store.jobs.some((j) => j.id === (serviceRecordId ?? inspectionId))) pool.request()
           break
         }
       }
     })
-  }, [realtime])
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      stopResync()
+      stopEvents()
+      jobs.dispose()
+      pool.dispose()
+    }
+  }, [realtime, timezone, showsPool])
 }

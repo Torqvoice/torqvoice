@@ -214,7 +214,7 @@ export function WorkBoardPresenter({
     store.setJobs(initialAssignments)
     store.setWeekStart(initialWeekStart) /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [])
-  useWorkBoardWebSocket()
+  useWorkBoardWebSocket({ showsPool: false })
 
   const weekStart = store.weekStart || initialWeekStart
   // Day is the same board given one day's worth of columns, exactly as on the
