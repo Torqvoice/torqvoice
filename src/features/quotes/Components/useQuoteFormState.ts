@@ -237,7 +237,8 @@ export function useQuoteFormState({
           model: quote.vehicle.model,
           year: quote.vehicle.year,
           licensePlate: quote.vehicle.licensePlate,
-          customerId: quote.customer?.id || null,
+          // The vehicle's own owner, who may be nobody yet.
+          customerId: quote.vehicle.customerId,
           customer: quote.customer ? { id: quote.customer.id, name: quote.customer.name } : null,
         }
       : null

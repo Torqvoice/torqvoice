@@ -90,7 +90,16 @@ vi.mock('@/features/labor-presets/Components/LaborPresetPickerDialog', () => ({
 vi.mock('@/features/vehicles/Components/labor-guide/LaborGuideButton', () => ({
   LaborGuideButton: () => null,
 }))
-vi.mock('@/features/quotes/Components/CustomerCombobox', () => ({ CustomerCombobox: () => null }))
+vi.mock('@/features/quotes/Components/CustomerCombobox', () => ({
+  CustomerCombobox: ({ onChange }: { onChange: (id: string, customer: unknown) => void }) => (
+    <button
+      type="button"
+      onClick={() => onChange('c-2', { id: 'c-2', name: 'ZZ Caller', company: null })}
+    >
+      ZZ Caller
+    </button>
+  ),
+}))
 // The list, cut down to a button per vehicle; it shows the one it was given.
 vi.mock('@/features/quotes/Components/VehicleCombobox', () => ({
   VehicleCombobox: ({
@@ -150,10 +159,10 @@ const quote = {
   publicToken: null,
 }
 
-const openQuote = () =>
+const openQuote = (over: Record<string, unknown> = {}) =>
   render(
     <QuotePageClient
-      quote={quote as never}
+      quote={{ ...quote, ...over } as never}
       organizationId="org"
       lockState={{ locked: false, reason: null, unlockedAt: null }}
       canUnlock
@@ -289,5 +298,21 @@ describe('converting a quote whose vehicle was changed on the page', () => {
     await act(() => vi.advanceTimersByTimeAsync(300))
     expect(saved()).toMatchObject({ vehicleId: 'v-2' })
     expect(mocks.convert).toHaveBeenCalledWith('quote-1', 'v-2')
+  })
+})
+
+describe('saying who the quote is for', () => {
+  it('keeps a vehicle that is nobody’s yet', async () => {
+    openQuote({ customer: null, vehicle: { ...vehicle('v-1', 'Polo'), customerId: null } })
+    await press('ZZ Caller')
+    await press('Save')
+    expect(saved()).toMatchObject({ customerId: 'c-2', vehicleId: 'v-1' })
+  })
+
+  it('takes off a vehicle that is another customer’s', async () => {
+    openQuote({ customer: null })
+    await press('ZZ Caller')
+    await press('Save')
+    expect(saved()).toMatchObject({ customerId: 'c-2', vehicleId: '' })
   })
 })
