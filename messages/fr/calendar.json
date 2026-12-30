@@ -201,6 +201,7 @@
     "submit": "Prendre rendez-vous",
     "booked": "Rendez-vous enregistré",
     "bookedNobodyFree": "Rendez-vous enregistré, mais aucun poste ni technicien n’est libre à cette heure. Consultez le tableau de travail.",
+    "bookedTechnicianAway": "Rendez-vous enregistré, mais {name} n’est pas là à cette heure. Choisissez sur l’ordre de travail qui fera le travail.",
     "failed": "Impossible d’enregistrer le rendez-vous",
     "editTitle": "Modifier la réservation",
     "convertTitle": "En faire un ordre de travail",

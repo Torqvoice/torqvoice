@@ -468,7 +468,9 @@ function BookingForm({
           atTime: isDayUnit(r.unit) ? r.atTime : null,
         })),
       }
-      const result: Awaited<ReturnType<typeof updateBooking>> = editing
+      const result:
+        | Awaited<ReturnType<typeof updateBooking>>
+        | Awaited<ReturnType<typeof createBookingOnce>> = editing
         ? await updateBooking(payload)
         : await createBookingOnce(payload)
       if (!result.success || !result.data) {
@@ -486,6 +488,8 @@ function BookingForm({
           }
         : undefined
       if (result.data.overbooked) toast.warning(t('bookedNobodyFree'), seeIt)
+      else if (result.data.technicianAway)
+        toast.warning(t('bookedTechnicianAway', { name: result.data.technicianAway }), seeIt)
       else toast.success(editing ? t('saved') : t('booked'), seeIt)
       // The meeting is made once the job exists; a failure leaves the booking standing.
       if (meeting && result.data.kind === 'workOrder') {

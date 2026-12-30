@@ -463,6 +463,32 @@ describe('a new booking', () => {
     expect(toast.success).not.toHaveBeenCalled()
   })
 
+  it('says who is away when the technician it would go to is on leave', async () => {
+    createBooking.mockResolvedValue({
+      success: true,
+      data: {
+        kind: 'workOrder',
+        id: 'job-1',
+        ref: '2026-1044',
+        vehicleId: null,
+        overbooked: false,
+        technicianAway: 'Jake Wilson',
+      },
+    })
+    const { onSaved } = await renderDialog()
+    chooseKind('Work order')
+    fireEvent.change(titleField(), { target: { value: 'Brake job' } })
+    await chooseCustomer()
+    fireEvent.click(saveButton())
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Booked, but Jake Wilson is away at that time. Choose who does the job on the work order.',
+      undefined
+    )
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
   it('books a work order with what it is about as conditions, and no description beside them', async () => {
     await renderDialog()
     fireEvent.change(titleField(), { target: { value: 'Brake job' } })

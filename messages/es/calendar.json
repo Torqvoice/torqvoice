@@ -201,6 +201,7 @@
     "submit": "Reservar cita",
     "booked": "Cita reservada",
     "bookedNobodyFree": "Cita reservada, pero a esa hora no hay ningún puesto ni técnico libre. Revisa el tablero de trabajo.",
+    "bookedTechnicianAway": "Cita reservada, pero {name} está ausente a esa hora. Elige en la orden de trabajo quién hará el trabajo.",
     "failed": "No se pudo reservar la cita",
     "editTitle": "Editar reserva",
     "convertTitle": "Convertir en orden de trabajo",

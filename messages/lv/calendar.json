@@ -201,6 +201,7 @@
     "submit": "Veikt pierakstu",
     "booked": "Pieraksts veikts",
     "bookedNobodyFree": "Pieraksts veikts, bet tajā laikā nav brīva bokss vai tehniķis. Pārbaudiet darba dēli.",
+    "bookedTechnicianAway": "Pieraksts veikts, bet {name} tajā laikā ir prombūtnē. Darba pasūtījumā izvēlieties, kurš veiks darbu.",
     "failed": "Pierakstu nevarēja veikt",
     "editTitle": "Rediģēt pierakstu",
     "convertTitle": "Padarīt par darba pasūtījumu",

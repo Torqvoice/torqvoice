@@ -201,6 +201,7 @@
     "submit": "Fazer marcação",
     "booked": "Marcação feita",
     "bookedNobodyFree": "Marcação feita, mas não há posto de trabalho nem técnico livre a essa hora. Consulte o quadro de trabalho.",
+    "bookedTechnicianAway": "Marcação feita, mas {name} está ausente a essa hora. Escolha na ordem de serviço quem faz o trabalho.",
     "failed": "Não foi possível fazer a marcação",
     "editTitle": "Editar marcação",
     "convertTitle": "Converter em ordem de serviço",

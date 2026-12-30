@@ -201,6 +201,7 @@
     "submit": "Užregistruoti vizitą",
     "booked": "Vizitas užregistruotas",
     "bookedNobodyFree": "Vizitas užregistruotas, tačiau tuo metu nėra nei laisvos darbo vietos, nei laisvo meistro. Patikrinkite darbų lentą.",
+    "bookedTechnicianAway": "Vizitas užregistruotas, tačiau {name} tuo metu nedirba. Darbo užsakyme pasirinkite, kas atliks darbą.",
     "failed": "Nepavyko užregistruoti vizito",
     "editTitle": "Redaguoti registraciją",
     "convertTitle": "Paversti darbo užsakymu",

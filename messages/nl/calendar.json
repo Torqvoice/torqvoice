@@ -201,6 +201,7 @@
     "submit": "Afspraak inplannen",
     "booked": "Afspraak ingepland",
     "bookedNobodyFree": "Afspraak ingepland, maar er is op dat moment geen werkplek of monteur vrij. Kijk op het werkbord.",
+    "bookedTechnicianAway": "Afspraak ingepland, maar {name} is op dat moment afwezig. Kies op de werkorder wie het werk doet.",
     "failed": "Kon de afspraak niet inplannen",
     "editTitle": "Boeking bewerken",
     "convertTitle": "Omzetten naar werkorder",
