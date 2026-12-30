@@ -16,6 +16,8 @@ import {
 import { cn } from '@/lib/utils'
 import { Loader2, Plus, Car, Search, ArrowLeft, UserPlus, ShoppingCart, Ship } from 'lucide-react'
 import { searchVehicles } from '@/features/vehicles/Actions/vehicleActions'
+import { newCustomerFromSearch } from '@/features/customers/Lib/newCustomerFromSearch'
+import { AddFromSearch } from '@/components/add-from-search'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 import { plateFromSearch } from '@/features/vehicles/Lib/plate'
 import { usePlateLookupAccess } from '@/components/plate-lookup-context'
@@ -339,6 +341,21 @@ export function VehiclePickerDialog({
                         emptyLabel={tBooking('noCustomers')}
                         initialCustomer={selectedCustomer}
                         onChange={(_id, customer) => setSelectedCustomer(customer)}
+                        footer={(close, search) =>
+                          search.trim() ? (
+                            <AddFromSearch
+                              label={tBooking('newCustomerNamed', { name: search.trim() })}
+                              onClick={() => {
+                                close()
+                                const typed = newCustomerFromSearch(search)
+                                setSelectedCustomer(null)
+                                setNewCustomerName(typed && 'name' in typed ? typed.name : '')
+                                setNewCustomerPhone(typed && 'phone' in typed ? typed.phone : '')
+                                setShowNewCustomer(true)
+                              }}
+                            />
+                          ) : null
+                        }
                       />
                       <Button
                         variant="ghost"

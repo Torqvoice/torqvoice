@@ -22,7 +22,7 @@ import {
   useTypedVehicleText,
 } from './TypedVehicleFields'
 import { VehicleCombobox } from './VehicleCombobox'
-import { CustomerCombobox } from './CustomerCombobox'
+import { CustomerComboboxWithAdd } from './CustomerComboboxWithAdd'
 
 interface VehicleOption {
   id: string
@@ -141,7 +141,7 @@ export function NewQuoteDialog({
 
           <div className="space-y-2">
             <Label>{t('details.customer')}</Label>
-            <CustomerCombobox
+            <CustomerComboboxWithAdd
               value={customerId}
               initialCustomer={customerId === defaultCustomer?.id ? defaultCustomer : null}
               placeholder={t('details.selectCustomer')}
