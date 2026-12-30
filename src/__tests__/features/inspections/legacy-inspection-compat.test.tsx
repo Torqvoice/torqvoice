@@ -49,6 +49,8 @@ vi.mock('@/features/inspections/Components/QuoteRequestDialog', () => ({
 import { InspectionView } from '@/app/(public)/share/inspection/[orgId]/[token]/inspection-view'
 import { deriveTestResult, conditionGrade } from '@/features/inspections/Lib/conditions'
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+
 /**
  * An item with exactly the v1.2.38 columns: id, name, section, sortOrder,
  * condition, notes, imageUrls. No code, sectionCode, inputType, defaultSeverity,
