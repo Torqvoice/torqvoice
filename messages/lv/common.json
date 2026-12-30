@@ -338,6 +338,12 @@
     "andMore": "un vēl {count}",
     "typeToConfirm": "Ierakstiet <b>{text}</b>, lai apstiprinātu"
   },
+  "leaveForm": {
+    "title": "Iziet bez saglabāšanas?",
+    "body": "Ievadītais tiks zaudēts.",
+    "leave": "Iziet",
+    "stay": "Turpināt labošanu"
+  },
   "fieldErrors": {
     "required": "Aizpildiet šo lauku.",
     "email": "Ievadiet e-pasta adresi, piemēram, name@example.com.",

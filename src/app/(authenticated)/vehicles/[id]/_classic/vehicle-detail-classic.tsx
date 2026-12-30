@@ -302,6 +302,7 @@ export function VehicleDetailClassic({
 
   const tq = useTranslations('vehicles.quotes')
   const tQuoteStatus = useTranslations('quotes.statusLabels')
+  const tNotes = useTranslations('vehicles.notes')
   const tf = useTranslations('vehicles.findings')
   const tErr = useTranslations('common.errors')
   const tLayout = useTranslations('vehicles.detail.layout')
@@ -411,8 +412,17 @@ export function VehicleDetailClassic({
     0
   )
 
-  const handleDeleteNote = async (id: string) => {
-    const result = await deleteNote(id)
+  const handleDeleteNote = async (note: Pick<NoteRow, 'id' | 'title'>) => {
+    const ok = await confirm({
+      title: tNotes('deleteTitle'),
+      subject: [{ label: note.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteNote(note.id)
     if (result.success) {
       toast.success(t('noteDeleted'))
       router.refresh()
@@ -431,8 +441,17 @@ export function VehicleDetailClassic({
     if (result.success) router.refresh()
   }
 
-  const handleDeleteReminder = async (id: string) => {
-    const result = await deleteReminder(id)
+  const handleDeleteReminder = async (reminder: { id: string; title: string }) => {
+    const ok = await confirm({
+      title: tr('deleteTitle'),
+      subject: [{ label: reminder.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteReminder(reminder.id)
     if (result.success) {
       toast.success(t('reminderDeleted'))
       router.refresh()
@@ -441,8 +460,17 @@ export function VehicleDetailClassic({
     }
   }
 
-  const handleDeleteFinding = async (id: string) => {
-    const result = await deleteFinding(id)
+  const handleDeleteFinding = async (finding: Pick<FindingRow, 'id' | 'description'>) => {
+    const ok = await confirm({
+      title: tf('deleteTitle'),
+      subject: [{ label: finding.description }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteFinding(finding.id)
     if (result.success) {
       toast.success(tf('findingDeleted'))
       router.refresh()
@@ -1728,7 +1756,7 @@ export function VehicleDetailClassic({
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive"
-                            onClick={() => handleDeleteReminder(r.id)}
+                            onClick={() => handleDeleteReminder(r)}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             {tc('delete')}

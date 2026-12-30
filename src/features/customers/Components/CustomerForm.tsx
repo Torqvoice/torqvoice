@@ -52,6 +52,7 @@ import type { CustomFieldError } from '@/features/custom-fields/Lib/customFieldV
 import { useFieldErrors } from '@/components/field-errors'
 import { DuplicateWarning } from '@/components/duplicate-warning'
 import { type CustomerDuplicates, findCustomerDuplicates } from '../Actions/findCustomerDuplicates'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { isPhoneNumber } from '../Lib/phoneNumber'
 
 /** The fields another customer may already have. */
@@ -256,7 +257,17 @@ export function CustomerForm({
   const [scannedVehicle, setScannedVehicle] = useState<VehicleDocumentScan | null>(null)
   const [addVehicle, setAddVehicle] = useState(true)
 
+  // The text fields keep their own values, so typing in them is what counts;
+  // the rest is compared.
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    within: formRef,
+    values: () => [countryCode, taxExempt, reminderOptOut, poRequired, invoiceDesignId],
+  })
+
   const applyScan = (data: VehicleDocumentScan) => {
+    guard.markEdited()
     const form = formRef.current
     if (form && data.owner) {
       const setIfEmpty = (name: string, value: string | undefined) => {
@@ -437,8 +448,11 @@ export function CustomerForm({
     : null
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] sm:max-w-5xl">
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="max-h-[90vh] sm:max-w-5xl"
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle>{customer ? t('editTitle') : t('addTitle')}</DialogTitle>
           <DocsLink href="/docs/features/customers" variant="hint" className="self-start" />
@@ -695,7 +709,7 @@ export function CustomerForm({
           </DialogBody>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
               {tc('buttons.cancel')}
             </Button>
             <Button data-save-shortcut type="submit" disabled={loading}>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { CheckCheck, Eraser, Loader2, Plus } from 'lucide-react'
+import { CheckCheck, Eraser, Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useConfirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
@@ -257,9 +257,22 @@ export function ConditionMapCard({
     })
   }
 
-  const handleRemove = () => {
+  const handleRemove = async () => {
     const id = editingId
-    if (!id) return
+    const mark = marks.find((m) => m.id === id)
+    if (!id || !mark) return
+    const ok = await confirm({
+      title: t('removeTitle'),
+      description: t('removeBody', {
+        n: numberOf.get(id) ?? 0,
+        area: t(`panels.${mark.panel}`),
+      }),
+      confirmLabel: t('remove'),
+      cancelLabel: t('cancel'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     setEditingId(null)
     const before = marks
     setMarks((prev) => prev.filter((m) => m.id !== id))

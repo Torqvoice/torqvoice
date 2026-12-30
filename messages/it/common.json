@@ -338,6 +338,12 @@
     "andMore": "e altri {count}",
     "typeToConfirm": "Digita <b>{text}</b> per confermare"
   },
+  "leaveForm": {
+    "title": "Uscire senza salvare?",
+    "body": "Quanto inserito andrà perso.",
+    "leave": "Esci",
+    "stay": "Continua a modificare"
+  },
   "fieldErrors": {
     "required": "Compila questo campo.",
     "email": "Inserisci un indirizzo email come nome@esempio.it.",

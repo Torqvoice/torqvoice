@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
 import { toast } from 'sonner'
+import { useConfirm } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -356,6 +357,9 @@ function ScheduleForm({
             onAdd={(id) => setRecipients((prev) => [...prev, id])}
             onRemove={(id) => setRecipients((prev) => prev.filter((r) => r !== id))}
           />
+          {recipients.length === 0 && (
+            <p className="text-xs text-muted-foreground">{t('recipientsNeeded')}</p>
+          )}
         </div>
       </DialogBody>
 
@@ -391,6 +395,7 @@ function ScheduleCard({
   const { formatDate, formatDateTime } = useFormatDate()
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const confirm = useConfirm()
   const [deleting, setDeleting] = useState(false)
   const [sending, setSending] = useState(false)
 
@@ -455,7 +460,17 @@ function ScheduleCard({
     })
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    const ok = await confirm({
+      title: t('deleteTitle'),
+      description: t('deleteBody'),
+      subject: [{ label: schedule.name, detail: frequencyLabel(schedule.frequency) }],
+      confirmLabel: t('delete'),
+      cancelLabel: t('cancel'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     setDeleting(true)
     startTransition(async () => {
       const result = await deleteReportSchedule(schedule.id).catch(() => null)
