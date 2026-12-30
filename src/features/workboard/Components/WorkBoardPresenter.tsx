@@ -49,6 +49,13 @@ function getWeekStart(date: Date, weekStartDay: number): string {
   return toLocalDateString(d)
 }
 
+/** The same weekday some days away, for paging by a day or a week. */
+function addDays(date: string, count: number): string {
+  const d = new Date(`${date}T12:00:00`)
+  d.setDate(d.getDate() + count)
+  return toLocalDateString(d)
+}
+
 function getWeekDays(weekStart: string): string[] {
   const days: string[] = []
   for (let i = 0; i < 7; i++) {
@@ -172,11 +179,12 @@ export function WorkBoardPresenter({
       const params = new URLSearchParams()
       params.set('period', p)
       params.set('layout', l)
-      params.set('date', d)
+      // Today is left out: a wall screen started again tomorrow shows tomorrow.
+      if (d !== boardNow(timezone).dayKey) params.set('date', d)
       params.set('group', g)
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
     },
-    [router, pathname]
+    [router, pathname, timezone]
   )
 
   const setSelectedDate = useCallback(
@@ -229,45 +237,23 @@ export function WorkBoardPresenter({
         getTechnicians(),
         getWorkBays(),
       ])
-      if (assignRes.success && assignRes.data) store.setJobs(assignRes.data as WorkBoardJob[])
+      // Paged on while this was being read: the week now on screen has a load
+      // of its own.
+      if (assignRes.success && assignRes.data && useWorkBoardStore.getState().weekStart === ws)
+        store.setJobs(assignRes.data as WorkBoardJob[])
       if (techRes.success && techRes.data) store.setTechnicians(techRes.data as Technician[])
       if (bayRes.success && bayRes.data) store.setWorkBays(bayRes.data as WorkBay[])
     },
     [store]
   )
 
-  const ensureWeekLoaded = useCallback(
-    (dateStr: string) => {
-      const m = getWeekStart(new Date(dateStr + 'T12:00:00'), weekStartDay)
-      if (m !== weekStart) loadWeekData(m)
-    },
-    [weekStart, loadWeekData, weekStartDay]
-  )
-  const handlePrev = () => {
-    if (period === 'week') {
-      const d = new Date(weekStart + 'T12:00:00')
-      d.setDate(d.getDate() - 7)
-      loadWeekData(toLocalDateString(d))
-    } else {
-      const d = new Date(selectedDate + 'T12:00:00')
-      d.setDate(d.getDate() - 1)
-      const nd = toLocalDateString(d)
-      setSelectedDate(nd)
-      ensureWeekLoaded(nd)
-    }
-  }
-  const handleNext = () => {
-    if (period === 'week') {
-      const d = new Date(weekStart + 'T12:00:00')
-      d.setDate(d.getDate() + 7)
-      loadWeekData(toLocalDateString(d))
-    } else {
-      const d = new Date(selectedDate + 'T12:00:00')
-      d.setDate(d.getDate() + 1)
-      const nd = toLocalDateString(d)
-      setSelectedDate(nd)
-      ensureWeekLoaded(nd)
-    }
+  // By a week the day moves too, so that "Day" opens a day of the week on
+  // screen and not one whose jobs were never read.
+  const page = (step: 1 | -1) => {
+    const date = addDays(selectedDate, period === 'week' ? step * 7 : step)
+    setSelectedDate(date)
+    const ws = getWeekStart(new Date(`${date}T12:00:00`), weekStartDay)
+    if (ws !== weekStart) loadWeekData(ws)
   }
   const handleToday = () => {
     const today = boardNow(timezone).dayKey
@@ -424,13 +410,13 @@ export function WorkBoardPresenter({
             </Button>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={handlePrev} aria-label={t('previous')}>
+            <Button variant="ghost" size="icon" onClick={() => page(-1)} aria-label={t('previous')}>
               <ChevronLeft className="h-5 w-5" />
             </Button>
             <Button variant="outline" size="sm" onClick={handleToday}>
               {t('today')}
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleNext} aria-label={t('next')}>
+            <Button variant="ghost" size="icon" onClick={() => page(1)} aria-label={t('next')}>
               <ChevronRight className="h-5 w-5" />
             </Button>
           </div>

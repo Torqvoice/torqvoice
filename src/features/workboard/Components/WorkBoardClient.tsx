@@ -88,6 +88,13 @@ function getWeekStartDate(date: Date, weekStartDay: number): string {
   return toLocalDateString(d)
 }
 
+/** The same weekday some days away, for paging by a day or a week. */
+function addDays(date: string, count: number): string {
+  const d = new Date(`${date}T12:00:00`)
+  d.setDate(d.getDate() + count)
+  return toLocalDateString(d)
+}
+
 function getWeekDays(weekStart: string): string[] {
   const days: string[] = []
   for (let i = 0; i < 7; i++) {
@@ -206,10 +213,14 @@ export function WorkBoardClient({
       initialUnassigned.serviceRecords as Parameters<typeof store.setUnassigned>[0],
       initialUnassigned.inspections as Parameters<typeof store.setUnassigned>[1]
     )
-    store.setWeekStart(urlWeek || initialWeekStart)
-    if (urlWeek && urlWeek !== initialWeekStart) {
-      getBoardJobs(urlWeek).then((res) => {
-        if (res.success && res.data) store.setJobs(res.data as WorkBoardJob[])
+    // The week that holds the day in the address, so the two always agree.
+    const opened = weekOf(selectedDate)
+    store.setWeekStart(opened)
+    if (opened !== initialWeekStart) {
+      getBoardJobs(opened).then((res) => {
+        if (res.success && res.data && useWorkBoardStore.getState().weekStart === opened) {
+          store.setJobs(res.data as WorkBoardJob[])
+        }
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -224,7 +235,19 @@ export function WorkBoardClient({
   const [view, setViewState] = useState<BoardView>(
     urlView === 'day' || urlView === 'week' ? urlView : 'week'
   )
-  const [selectedDate, setSelectedDateState] = useState(urlDate || boardNow(timezone).dayKey)
+  const weekOf = useCallback(
+    (date: string) => getWeekStartDate(new Date(`${date}T12:00:00`), boardSettings.weekStartDay),
+    [boardSettings.weekStartDay]
+  )
+  // The day and the week always agree: the day is what "Day" opens, so it is
+  // one of the days on screen.
+  const [selectedDate, setSelectedDateState] = useState(() => {
+    if (urlWeek && urlView !== 'day' && (!urlDate || weekOf(urlDate) !== urlWeek)) return urlWeek
+    if (urlDate) return urlDate
+    // No day asked for: the week the page was read for.
+    const today = boardNow(timezone).dayKey
+    return weekOf(today) === initialWeekStart ? today : initialWeekStart
+  })
   const [techDialogOpen, setTechDialogOpen] = useState(false)
   const [editingTech, setEditingTech] = useState<Technician | null>(null)
   const [bayDialogOpen, setBayDialogOpen] = useState(false)
@@ -409,85 +432,69 @@ export function WorkBoardClient({
   )
 
   const updateUrl = useCallback(
-    (newView: BoardView, newDate: string, newWeekStart: string, grouping: LaneGrouping) => {
+    (newView: BoardView, newDate: string, grouping: LaneGrouping) => {
       const params = new URLSearchParams()
       params.set('view', newView)
-      params.set('date', newDate)
-      params.set('week', newWeekStart)
+      // Today is left out: a board opened again tomorrow shows tomorrow.
+      if (newDate !== boardNow(timezone).dayKey) {
+        params.set('date', newDate)
+        params.set('week', weekOf(newDate))
+      }
       params.set('group', grouping)
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
     },
-    [router, pathname]
+    [router, pathname, timezone, weekOf]
   )
 
   const setView = useCallback(
     (v: BoardView) => {
       setViewState(v)
-      updateUrl(v, selectedDate, weekStart, preferences.grouping)
+      updateUrl(v, selectedDate, preferences.grouping)
     },
-    [selectedDate, weekStart, preferences.grouping, updateUrl]
-  )
-  const setSelectedDate = useCallback(
-    (d: string) => {
-      setSelectedDateState(d)
-      updateUrl(view, d, weekStart, preferences.grouping)
-    },
-    [view, weekStart, preferences.grouping, updateUrl]
+    [selectedDate, preferences.grouping, updateUrl]
   )
   const setGrouping = useCallback(
     (grouping: LaneGrouping) => {
       updatePreferences({ grouping })
-      updateUrl(view, selectedDate, weekStart, grouping)
+      updateUrl(view, selectedDate, grouping)
     },
-    [updatePreferences, updateUrl, view, selectedDate, weekStart]
+    [updatePreferences, updateUrl, view, selectedDate]
   )
 
   const loadWeekData = useCallback(
     async (ws: string) => {
       store.setWeekStart(ws)
-      updateUrl(view, selectedDate, ws, preferences.grouping)
       const [assignRes, unassignedRes] = await Promise.all([getBoardJobs(ws), getUnassignedJobs()])
-      if (assignRes.success && assignRes.data) store.setJobs(assignRes.data as WorkBoardJob[])
+      // Paged on while this was being read: the week now on screen has a load
+      // of its own.
+      if (assignRes.success && assignRes.data && useWorkBoardStore.getState().weekStart === ws)
+        store.setJobs(assignRes.data as WorkBoardJob[])
       if (unassignedRes.success && unassignedRes.data)
         store.setUnassigned(
           unassignedRes.data.serviceRecords as Parameters<typeof store.setUnassigned>[0],
           unassignedRes.data.inspections as Parameters<typeof store.setUnassigned>[1]
         )
     },
-    [store, view, selectedDate, preferences.grouping, updateUrl]
+    [store]
   )
 
-  const handlePrevWeek = () => {
-    const d = new Date(weekStart + 'T12:00:00')
-    d.setDate(d.getDate() - 7)
-    loadWeekData(toLocalDateString(d))
+  /** Go to a day, and to the week it is in. */
+  const showDate = (date: string) => {
+    setSelectedDateState(date)
+    updateUrl(view, date, preferences.grouping)
+    const ws = weekOf(date)
+    if (ws !== weekStart) loadWeekData(ws)
   }
-  const handleNextWeek = () => {
-    const d = new Date(weekStart + 'T12:00:00')
-    d.setDate(d.getDate() + 7)
-    loadWeekData(toLocalDateString(d))
-  }
+  const handlePrevWeek = () => showDate(addDays(selectedDate, -7))
+  const handleNextWeek = () => showDate(addDays(selectedDate, 7))
   const handleToday = () => {
     const today = boardNow(timezone).dayKey
-    setSelectedDate(today)
-    loadWeekData(getWeekStartDate(new Date(`${today}T12:00:00`), boardSettings.weekStartDay))
+    showDate(today)
+    // Reads the week again even when it is the one on screen.
+    if (weekOf(today) === weekStart) loadWeekData(weekStart)
   }
-  const handlePrevDay = () => {
-    const d = new Date(selectedDate + 'T12:00:00')
-    d.setDate(d.getDate() - 1)
-    const nd = toLocalDateString(d)
-    setSelectedDate(nd)
-    const nw = getWeekStartDate(d, boardSettings.weekStartDay)
-    if (nw !== weekStart) loadWeekData(nw)
-  }
-  const handleNextDay = () => {
-    const d = new Date(selectedDate + 'T12:00:00')
-    d.setDate(d.getDate() + 1)
-    const nd = toLocalDateString(d)
-    setSelectedDate(nd)
-    const nw = getWeekStartDate(d, boardSettings.weekStartDay)
-    if (nw !== weekStart) loadWeekData(nw)
-  }
+  const handlePrevDay = () => showDate(addDays(selectedDate, -1))
+  const handleNextDay = () => showDate(addDays(selectedDate, 1))
 
   const openVehiclePicker = useCallback(async (context: Record<string, string>) => {
     setBoardContext(context)
