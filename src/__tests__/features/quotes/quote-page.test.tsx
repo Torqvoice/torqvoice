@@ -2,7 +2,7 @@
  * The quote page as somebody writing a quote uses it: the real page, form and
  * lines, with the server's answers and the panels around them cut out.
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The narrow page: one column, as on a tablet.
@@ -275,5 +275,19 @@ describe('looking at the images in the middle of an edit', () => {
     await press('Save')
     expect(screen.queryByText('The images')).toBeNull()
     expect(screen.getByLabelText('Title *')).toHaveFocus()
+  })
+})
+
+describe('converting a quote whose vehicle was changed on the page', () => {
+  it('makes the work order for the vehicle the quote has now', async () => {
+    openQuote()
+    await press('Golf')
+    await press('Convert to Work Order')
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByTestId('vehicle-list')).toHaveAttribute('data-value', 'v-2')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Convert' }))
+    await act(() => vi.advanceTimersByTimeAsync(300))
+    expect(saved()).toMatchObject({ vehicleId: 'v-2' })
+    expect(mocks.convert).toHaveBeenCalledWith('quote-1', 'v-2')
   })
 })

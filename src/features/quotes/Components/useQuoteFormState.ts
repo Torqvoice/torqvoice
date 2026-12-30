@@ -195,8 +195,14 @@ export function useQuoteFormState({
   // Dialog state
   const [showEmailDialog, setShowEmailDialog] = useState(false)
   const [showShareDialog, setShowShareDialog] = useState(false)
-  const [showConvertDialog, setShowConvertDialog] = useState(false)
+  const [showConvertDialog, setConvertDialogOpen] = useState(false)
   const [convertVehicleId, setConvertVehicleId] = useState(quote.vehicle?.id || '')
+  // Opens on the vehicle the quote has now, which is the one the dialog names:
+  // it may have been picked or changed since the page was opened.
+  const setShowConvertDialog = (open: boolean) => {
+    if (open) setConvertVehicleId(vehicleId)
+    setConvertDialogOpen(open)
+  }
   const [converting, setConverting] = useState(false)
   const targets = useConvertTargets({
     quoteId: quote.id,
