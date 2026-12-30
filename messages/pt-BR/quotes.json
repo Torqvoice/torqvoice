@@ -119,7 +119,6 @@
     "subtotal": "Subtotal de peças: {amount}",
     "deleteRow": "Excluir linha",
     "reorderRow": "Arraste para reordenar",
-    "excludeFromTotal": "Não somar ao total",
     "addFromInventory": "Do estoque",
     "unitCost": "Custo",
     "markupPercent": "Margem %",
@@ -143,8 +142,7 @@
     "hourlyHint": "Por hora: calculado pelas horas trabalhadas (horas × taxa/h). Clique para alterar.",
     "serviceHint": "Serviço: cobrado como valor fixo por unidade. Clique para alterar.",
     "deleteRow": "Excluir linha",
-    "reorderRow": "Arraste para reordenar",
-    "excludeFromTotal": "Não somar ao total"
+    "reorderRow": "Arraste para reordenar"
   },
   "notes": {
     "title": "Notas",
@@ -320,5 +318,11 @@
     "expired": "Expirado",
     "converted": "Convertido",
     "changes_requested": "Alterações solicitadas"
+  },
+  "lineCounts": {
+    "heading": "No total",
+    "label": "Somar ao total",
+    "countsHint": "Esta linha conta no total. Desmarque para deixá-la de fora.",
+    "leftOutHint": "Fora do total. Marque para somá-la."
   }
 }

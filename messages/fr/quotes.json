@@ -119,7 +119,6 @@
     "subtotal": "Sous-total pièces : {amount}",
     "deleteRow": "Supprimer la ligne",
     "reorderRow": "Faire glisser pour réorganiser",
-    "excludeFromTotal": "Exclure du total",
     "addFromInventory": "Du stock",
     "unitCost": "Coût",
     "markupPercent": "Marge %",
@@ -143,8 +142,7 @@
     "hourlyHint": "À l'heure : facturé selon les heures travaillées (heures × taux/h). Cliquez pour changer.",
     "serviceHint": "Forfait : facturé au prix fixe par unité. Cliquez pour changer.",
     "deleteRow": "Supprimer la ligne",
-    "reorderRow": "Faire glisser pour réorganiser",
-    "excludeFromTotal": "Exclure du total"
+    "reorderRow": "Faire glisser pour réorganiser"
   },
   "notes": {
     "title": "Notes",
@@ -320,5 +318,11 @@
     "expired": "Expiré",
     "converted": "Converti",
     "changes_requested": "Modifications demandées"
+  },
+  "lineCounts": {
+    "heading": "Au total",
+    "label": "Compter dans le total",
+    "countsHint": "Cette ligne compte dans le total. Décochez-la pour la laisser de côté.",
+    "leftOutHint": "Hors du total. Cochez-la pour la compter."
   }
 }

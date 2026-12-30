@@ -119,7 +119,6 @@
     "subtotal": "Dalių tarpinė suma: {amount}",
     "deleteRow": "Ištrinti eilutę",
     "reorderRow": "Vilkite, kad pakeistumėte tvarką",
-    "excludeFromTotal": "Neįskaičiuoti į sumą",
     "addFromInventory": "Iš sandėlio",
     "unitCost": "Savikaina",
     "markupPercent": "Antkainis %",
@@ -143,8 +142,7 @@
     "hourlyHint": "Valandinis: skaičiuojama pagal darbo valandas (valandos × įkainis/val.). Spustelėkite, kad pakeistumėte.",
     "serviceHint": "Paslauga: apmokestinama fiksuota suma už vienetą. Spustelėkite, kad pakeistumėte.",
     "deleteRow": "Ištrinti eilutę",
-    "reorderRow": "Vilkite, kad pakeistumėte tvarką",
-    "excludeFromTotal": "Neįskaičiuoti į sumą"
+    "reorderRow": "Vilkite, kad pakeistumėte tvarką"
   },
   "notes": {
     "title": "Pastabos",
@@ -320,5 +318,11 @@
     "expired": "Pasibaigęs",
     "converted": "Konvertuotas",
     "changes_requested": "Prašomi pakeitimai"
+  },
+  "lineCounts": {
+    "heading": "Sumoje",
+    "label": "Įskaičiuoti į sumą",
+    "countsHint": "Ši eilutė įskaičiuota į sumą. Nuimkite varnelę, kad neįskaičiuotumėte.",
+    "leftOutHint": "Neįskaičiuota į sumą. Pažymėkite, kad įskaičiuotumėte."
   }
 }

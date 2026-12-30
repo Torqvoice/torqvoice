@@ -119,7 +119,6 @@
     "subtotal": "Subtotale ricambi: {amount}",
     "deleteRow": "Elimina riga",
     "reorderRow": "Trascina per riordinare",
-    "excludeFromTotal": "Escludi dal totale",
     "addFromInventory": "Dal magazzino",
     "unitCost": "Costo",
     "markupPercent": "Ricarico %",
@@ -143,8 +142,7 @@
     "hourlyHint": "A ore: calcolato sulle ore lavorate (ore × tariffa/h). Clicca per cambiare.",
     "serviceHint": "Servizio: addebitato come importo fisso per unità. Clicca per cambiare.",
     "deleteRow": "Elimina riga",
-    "reorderRow": "Trascina per riordinare",
-    "excludeFromTotal": "Escludi dal totale"
+    "reorderRow": "Trascina per riordinare"
   },
   "notes": {
     "title": "Note",
@@ -320,5 +318,11 @@
     "expired": "Scaduto",
     "converted": "Convertito",
     "changes_requested": "Modifiche richieste"
+  },
+  "lineCounts": {
+    "heading": "Nel totale",
+    "label": "Conta nel totale",
+    "countsHint": "Questa riga conta nel totale. Togli la spunta per escluderla.",
+    "leftOutHint": "Fuori dal totale. Metti la spunta per contarla."
   }
 }

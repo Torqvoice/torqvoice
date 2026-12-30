@@ -119,7 +119,6 @@
     "subtotal": "Deler delsum: {amount}",
     "deleteRow": "Slett rad",
     "reorderRow": "Dra for å endre rekkefølge",
-    "excludeFromTotal": "Hold utenfor summen",
     "addFromInventory": "Fra lager",
     "unitCost": "Kostnad",
     "markupPercent": "Påslag %",
@@ -143,8 +142,7 @@
     "hourlyHint": "Timepris: beregnes etter arbeidede timer (timer × sats/t). Klikk for å bytte.",
     "serviceHint": "Fastpris: beregnes som en fast sum per enhet. Klikk for å bytte.",
     "deleteRow": "Slett rad",
-    "reorderRow": "Dra for å endre rekkefølge",
-    "excludeFromTotal": "Hold utenfor summen"
+    "reorderRow": "Dra for å endre rekkefølge"
   },
   "notes": {
     "title": "Notater",
@@ -320,5 +318,11 @@
     "expired": "Utløpt",
     "converted": "Konvertert",
     "changes_requested": "Endringer forespurt"
+  },
+  "lineCounts": {
+    "heading": "I summen",
+    "label": "Ta med i summen",
+    "countsHint": "Denne linjen er med i summen. Fjern haken for å holde den utenfor.",
+    "leftOutHint": "Holdt utenfor summen. Sett hake for å ta den med."
   }
 }

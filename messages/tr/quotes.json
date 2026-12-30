@@ -119,7 +119,6 @@
     "subtotal": "Parçalar Ara Toplam: {amount}",
     "deleteRow": "Satırı sil",
     "reorderRow": "Sıralamak için sürükleyin",
-    "excludeFromTotal": "Toplama dahil etme",
     "addFromInventory": "Stoktan",
     "unitCost": "Maliyet",
     "markupPercent": "Kâr Marjı %",
@@ -143,8 +142,7 @@
     "hourlyHint": "Saatlik: çalışılan saate göre hesaplanır (saat × ücret/saat). Değiştirmek için tıklayın.",
     "serviceHint": "Hizmet: birim başına sabit ücret olarak hesaplanır. Değiştirmek için tıklayın.",
     "deleteRow": "Satırı sil",
-    "reorderRow": "Sıralamak için sürükleyin",
-    "excludeFromTotal": "Toplama dahil etme"
+    "reorderRow": "Sıralamak için sürükleyin"
   },
   "notes": {
     "title": "Notlar",
@@ -320,5 +318,11 @@
     "expired": "Süresi doldu",
     "converted": "Dönüştürüldü",
     "changes_requested": "Değişiklik Talep Edildi"
+  },
+  "lineCounts": {
+    "heading": "Toplamda",
+    "label": "Toplama dahil et",
+    "countsHint": "Bu satır toplama dahil. Dışarıda bırakmak için işareti kaldırın.",
+    "leftOutHint": "Toplama dahil değil. Dahil etmek için işaretleyin."
   }
 }

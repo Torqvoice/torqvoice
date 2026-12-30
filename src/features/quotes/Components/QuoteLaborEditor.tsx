@@ -11,6 +11,8 @@ import type { QuoteLaborInput } from './quote-page-types'
 import { SortableQuoteLines } from './SortableQuoteLines'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { ShopFeeTag, useShopFeeLocked } from '@/features/settings/Components/ShopFeeTag'
+import { FieldRow } from '@/components/line-item-field'
+import { QuoteLineCounts } from './QuoteLineCounts'
 import { LineTaxToggle } from '@/features/settings/Components/LineTaxToggle'
 import { useLineTax } from '@/features/settings/Components/LineTaxContext'
 import { laborTaxable } from '@/lib/taxable-lines'
@@ -35,8 +37,9 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   tServiceHint,
   tQty,
   tHours,
+  tRate,
+  tTotal,
   tDeleteRow,
-  tExcludeFromTotal,
 }: {
   labor: QuoteLaborInput
   index: number
@@ -51,8 +54,9 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   tServiceHint: string
   tQty: string
   tHours: string
+  tRate: string
+  tTotal: string
   tDeleteRow: string
-  tExcludeFromTotal: string
 }) {
   const isService = labor.pricingType === 'service'
   const isFee = isShopFeeLine(labor)
@@ -65,9 +69,15 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   const errorId = (field: string) => `${rowId}-${field}-error`
   return (
     <div
-      className={`grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] ${labor.excluded ? 'line-through opacity-50' : ''}`}
+      className={cn(
+        // As on the work order: a card with every box named while the editor is
+        // narrow, one table row once there is room for all the columns.
+        'flex flex-col gap-2 rounded-lg border p-2',
+        '@2xl:grid @2xl:grid-cols-[2fr_1fr_1fr_1fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
+        labor.excluded && 'line-through opacity-50'
+      )}
     >
-      <div className="col-span-2 flex gap-2 sm:col-span-1">
+      <div className="flex gap-2 self-start @2xl:w-full">
         <Textarea
           placeholder={tDescriptionPlaceholder}
           value={labor.description}
@@ -92,60 +102,62 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           </button>
         )}
       </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        <Input
-          type="number"
-          min="0"
-          step={isService || isFee ? '1' : '0.1'}
-          placeholder={isService || isFee ? tQty : tHours}
-          value={labor.hours}
-          disabled={isFee}
-          onChange={(e) => onUpdate(index, 'hours', e.target.value)}
-          {...lineFieldInvalidProps(errorId('hours'), issues.hours)}
-          // A line total past the limit has no box of its own to put the cursor in.
-          data-line-total-error={issues.total ? '' : undefined}
-        />
-        <LineFieldError id={errorId('hours')} error={issues.hours} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        <Input
-          type="number"
-          min="0"
-          step="0.01"
-          value={labor.rate}
-          disabled={isFee && feeLocked}
-          onChange={(e) => onUpdate(index, 'rate', e.target.value)}
-          {...lineFieldInvalidProps(errorId('rate'), issues.rate)}
-        />
-        <LineFieldError id={errorId('rate')} error={issues.rate} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        {/* Kept inside its cell however long the figure, in full on hover. */}
-        <div
-          className={cn(
-            'flex h-9 min-w-0 items-center rounded-md bg-muted/50 px-3 text-sm font-medium',
-            issues.total && 'text-destructive ring-1 ring-destructive'
-          )}
-          title={formatCurrency(labor.total, currencyCode)}
-          aria-describedby={issues.total ? errorId('total') : undefined}
-        >
-          <span className="truncate">{formatCurrency(labor.total, currencyCode)}</span>
+      <FieldRow label={isService || isFee ? tQty : tHours}>
+        <div className="flex w-full min-w-0 flex-col gap-1 self-start">
+          <Input
+            type="number"
+            min="0"
+            step={isService || isFee ? '1' : '0.1'}
+            placeholder={isService || isFee ? tQty : tHours}
+            value={labor.hours}
+            disabled={isFee}
+            onChange={(e) => onUpdate(index, 'hours', e.target.value)}
+            {...lineFieldInvalidProps(errorId('hours'), issues.hours)}
+            // A line total past the limit has no box of its own to put the cursor in.
+            data-line-total-error={issues.total ? '' : undefined}
+          />
+          <LineFieldError id={errorId('hours')} error={issues.hours} />
         </div>
-        <LineFieldError id={errorId('total')} error={issues.total} />
-      </div>
-      <div className="flex items-center gap-1">
+      </FieldRow>
+      <FieldRow label={tRate}>
+        <div className="flex w-full min-w-0 flex-col gap-1 self-start">
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            value={labor.rate}
+            disabled={isFee && feeLocked}
+            onChange={(e) => onUpdate(index, 'rate', e.target.value)}
+            {...lineFieldInvalidProps(errorId('rate'), issues.rate)}
+          />
+          <LineFieldError id={errorId('rate')} error={issues.rate} />
+        </div>
+      </FieldRow>
+      <FieldRow label={tTotal}>
+        <div className="flex w-full min-w-0 flex-col gap-1 self-start">
+          {/* Kept inside its cell however long the figure, in full on hover. */}
+          <div
+            className={cn(
+              'flex h-9 min-w-0 items-center rounded-md bg-muted/50 px-3 text-sm font-medium',
+              issues.total && 'text-destructive ring-1 ring-destructive'
+            )}
+            title={formatCurrency(labor.total, currencyCode)}
+            aria-describedby={issues.total ? errorId('total') : undefined}
+          >
+            <span className="truncate">{formatCurrency(labor.total, currencyCode)}</span>
+          </div>
+          <LineFieldError id={errorId('total')} error={issues.total} />
+        </div>
+      </FieldRow>
+      <div className="flex items-center justify-end gap-1 @2xl:h-9 @2xl:justify-start">
         <LineTaxToggle
           className="h-7 self-center"
           taxable={laborTaxable(labor, applies)}
           onToggle={() => onUpdate(index, 'taxable', !laborTaxable(labor, applies))}
         />
-        <input
-          type="checkbox"
-          checked={labor.excluded ?? false}
-          onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300"
-          title={tExcludeFromTotal}
-          aria-label={tExcludeFromTotal}
+        <QuoteLineCounts
+          excluded={labor.excluded ?? false}
+          onChange={(excluded) => onUpdate(index, 'excluded', excluded)}
         />
         <Tooltip>
           <TooltipTrigger asChild>
@@ -212,10 +224,10 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
   const formatCurrency = useFormatCurrency()
   return (
     <TooltipProvider>
-      <div className="rounded-lg border p-3 space-y-2">
-        <div className="flex items-center justify-between">
+      <div className="@container space-y-2 rounded-lg border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">{t('labor.title')}</h3>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {hasPresets && onOpenPresets && (
               <Button type="button" variant="outline" size="sm" onClick={onOpenPresets}>
                 <Layers className="mr-1 h-3.5 w-3.5" />
@@ -244,12 +256,13 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
         {laborItems.length > 0 && (
           <>
             {/* Indented past the drag grip each line starts with. */}
-            <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 pl-7 text-xs font-medium text-muted-foreground sm:grid">
+            <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 pl-7 text-xs font-medium text-muted-foreground @2xl:grid">
               <span>{t('labor.description')}</span>
               <span>{t('labor.qtyOrHours')}</span>
               <span>{t('labor.rate', { currency: cs })}</span>
               <span>{t('labor.total')}</span>
-              <span />
+              {/* As wide as the box and the bin under it, so the headings line up. */}
+              <span className="w-14">{t('lineCounts.heading')}</span>
             </div>
             <SortableQuoteLines
               count={laborItems.length}
@@ -272,8 +285,9 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
                   tServiceHint={t('labor.serviceHint')}
                   tQty={t('labor.qty')}
                   tHours={t('labor.hours')}
+                  tRate={t('labor.rate', { currency: cs })}
+                  tTotal={t('labor.total')}
                   tDeleteRow={t('labor.deleteRow')}
-                  tExcludeFromTotal={t('labor.excludeFromTotal')}
                 />
               )}
             />

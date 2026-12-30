@@ -119,7 +119,6 @@
     "subtotal": "Subtotaal onderdelen: {amount}",
     "deleteRow": "Rij verwijderen",
     "reorderRow": "Sleep om te herschikken",
-    "excludeFromTotal": "Buiten het totaal houden",
     "addFromInventory": "Uit voorraad",
     "unitCost": "Inkoop",
     "markupPercent": "Marge %",
@@ -143,8 +142,7 @@
     "hourlyHint": "Per uur: berekend op gewerkte uren (uren × tarief/uur). Klik om te wisselen.",
     "serviceHint": "Service: berekend als vast bedrag per eenheid. Klik om te wisselen.",
     "deleteRow": "Rij verwijderen",
-    "reorderRow": "Sleep om te herschikken",
-    "excludeFromTotal": "Buiten het totaal houden"
+    "reorderRow": "Sleep om te herschikken"
   },
   "notes": {
     "title": "Notities",
@@ -320,5 +318,11 @@
     "expired": "Verlopen",
     "converted": "Geconverteerd",
     "changes_requested": "Wijzigingen gevraagd"
+  },
+  "lineCounts": {
+    "heading": "In totaal",
+    "label": "Meetellen in het totaal",
+    "countsHint": "Deze regel telt mee in het totaal. Vink uit om hem weg te laten.",
+    "leftOutHint": "Telt niet mee in het totaal. Vink aan om hem mee te tellen."
   }
 }
