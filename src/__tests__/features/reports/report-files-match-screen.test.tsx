@@ -157,3 +157,10 @@ describe('the past due invoices', () => {
     expect(printed().labels.pastDueSection).toBe('Past Due Invoices · 90+ Days')
   })
 })
+
+it('dates a report that has no period today, not over the period of another tab', async () => {
+  await open('tab=financial&subtab=past-due-invoices')
+  await press('PDF')
+  const today = new Date().toISOString().slice(0, 10).split('-').reverse().join('/')
+  expect(printed().dateRange).toBe(today)
+})

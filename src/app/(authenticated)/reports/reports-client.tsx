@@ -644,7 +644,9 @@ export default function ReportsClient({
     try {
       const from = dateRange.from ? formatDay(dateRange.from) : ''
       const to = dateRange.to ? formatDay(dateRange.to) : ''
-      const dateRangeStr = from && to ? `${from} – ${to}` : from || to
+      const period = from && to ? `${from} – ${to}` : from || to
+      // Stock and overdue invoices are as they stand now, not over the period.
+      const dateRangeStr = showDateRange ? period : formatDay(workshopToday)
 
       const labels: Record<string, string> = {
         reportTitle: t('pdf.reportTitle'),
