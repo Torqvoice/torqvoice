@@ -8,7 +8,7 @@ vi.mock('server-only', () => ({}))
 vi.mock('@/lib/db', () => ({ db: {} }))
 vi.mock('@/lib/customer-session', () => ({ getCustomerSession: async () => null }))
 
-const { invoiceDisplayTotal } = await import('@/lib/invoice-display-total')
+const { invoiceDisplayTotal, withDisplayTotal } = await import('@/lib/invoice-display-total')
 const { shareFacts } = await import('@/lib/share-link.server')
 
 const invoice = {
@@ -41,6 +41,15 @@ describe('the total a shared invoice asks for', () => {
 
   it('is the plain cost of a job with neither', () => {
     expect(invoiceDisplayTotal({ ...invoice, cost: 125 })).toBe(125)
+  })
+})
+
+describe('a job handed to the customer portal', () => {
+  it('names the total the invoice shows, and leaves out what it was worked out from', () => {
+    expect(withDisplayTotal({ ...invoice, id: 'inv1', cost: 125 })).toEqual({
+      id: 'inv1',
+      totalAmount: 125,
+    })
   })
 })
 
