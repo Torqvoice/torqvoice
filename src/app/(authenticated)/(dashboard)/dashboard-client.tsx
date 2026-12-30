@@ -611,47 +611,50 @@ export function DashboardClient({
   return (
     <TooltipProvider>
       <div className="space-y-4">
-        {/* Quick stats row */}
-        <div
-          className={`grid grid-cols-2 gap-2 ${stats.isAdmin ? (stats.lowStockParts > 0 ? 'sm:grid-cols-5' : 'sm:grid-cols-4') : 'sm:grid-cols-2'}`}
-        >
-          <StatTile
-            href="/work-orders?status=active"
-            label={t('stats.activeJobs')}
-            value={stats.activeJobs}
-            icon={ClipboardList}
-          />
-          <StatTile
-            href="/work-orders?status=pending"
-            label={t('stats.pending')}
-            value={stats.pendingJobs}
-            icon={Clock}
-          />
-          {stats.isAdmin && (
+        {/* Quick stats row. Side by side only where the numbers fit: a tablet
+            with the menu open has less room than its screen suggests. */}
+        <div className="@container">
+          <div
+            className={`grid grid-cols-2 gap-2 ${stats.isAdmin ? (stats.lowStockParts > 0 ? '@md:grid-cols-3 @2xl:grid-cols-5' : '@2xl:grid-cols-4') : ''}`}
+          >
             <StatTile
-              href="/inventory"
-              label={t('stats.totalParts')}
-              value={stats.totalParts}
-              icon={Package}
+              href="/work-orders?status=active"
+              label={t('stats.activeJobs')}
+              value={stats.activeJobs}
+              icon={ClipboardList}
             />
-          )}
-          {stats.isAdmin && stats.lowStockParts > 0 && (
             <StatTile
-              href="/inventory?lowStock=1"
-              label={t('stats.lowStock')}
-              value={stats.lowStockParts}
-              icon={AlertTriangle}
-              tone="warning"
+              href="/work-orders?status=pending"
+              label={t('stats.pending')}
+              value={stats.pendingJobs}
+              icon={Clock}
             />
-          )}
-          {stats.isAdmin && (
-            <StatTile
-              href="/customers"
-              label={t('stats.totalCustomers')}
-              value={stats.totalCustomers}
-              icon={Users}
-            />
-          )}
+            {stats.isAdmin && (
+              <StatTile
+                href="/inventory"
+                label={t('stats.totalParts')}
+                value={stats.totalParts}
+                icon={Package}
+              />
+            )}
+            {stats.isAdmin && stats.lowStockParts > 0 && (
+              <StatTile
+                href="/inventory?lowStock=1"
+                label={t('stats.lowStock')}
+                value={stats.lowStockParts}
+                icon={AlertTriangle}
+                tone="warning"
+              />
+            )}
+            {stats.isAdmin && (
+              <StatTile
+                href="/customers"
+                label={t('stats.totalCustomers')}
+                value={stats.totalCustomers}
+                icon={Users}
+              />
+            )}
+          </div>
         </div>
 
         {/* Dashboard controls, sitting above the grid they act on. */}

@@ -366,7 +366,7 @@ export function WorkOrdersClient({
     )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Status tabs: one scrollable row on phones, wrapped above sm. */}
       <div className="-mx-1 flex shrink-0 gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {statusTabKeys.map((key) => {
@@ -430,7 +430,7 @@ export function WorkOrdersClient({
             <Button
               variant="outline"
               size="sm"
-              className="hidden h-9 shrink-0 md:inline-flex md:h-8"
+              className="hidden h-9 shrink-0 @2xl:inline-flex md:h-8"
               aria-label={t('columns.label')}
             >
               <SlidersHorizontal className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
@@ -466,8 +466,10 @@ export function WorkOrdersClient({
         </Button>
       </div>
 
-      {/* Card list (phones + small tablets) - only this scrolls */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones, and a tablet with the menu open) - only this
+          scrolls. By the room there is rather than the screen: beside the menu
+          a tablet's table had its columns running over each other. */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto @2xl:hidden">
         {records.length === 0
           ? emptyState(false)
           : records.map((r) => {
@@ -543,9 +545,9 @@ export function WorkOrdersClient({
         {records.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table (from 42rem of room) - only the rows scroll */}
       <div
-        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border @2xl:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -713,7 +715,7 @@ export function WorkOrdersClient({
                           {r.vehicle ? (
                             <TableCellLink href={`/vehicles/${r.vehicle.id}`} block>
                               {r.vehicle.licensePlate && (
-                                <span className="font-mono text-sm font-medium">
+                                <span className="block truncate font-mono text-sm font-medium">
                                   {r.vehicle.licensePlate}
                                 </span>
                               )}
