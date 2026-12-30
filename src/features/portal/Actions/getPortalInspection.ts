@@ -1,5 +1,6 @@
 'use server'
 
+import { inspectionsOfCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { withPortalAuth } from '@/features/portal/Lib/portalAuth'
 import { gateTypeKey, isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
 import { apiFleetNumber, isFleetNumberEnabled } from '@/features/vehicles/Lib/fleetNumberSetting'
@@ -7,8 +8,8 @@ import { normalizeFleetNumber } from '@/features/vehicles/Lib/fleetNumber'
 import { db } from '@/lib/db'
 
 /**
- * One inspection for the signed-in customer: one on their own vehicle in this
- * workshop, the same rule as the portal's list. Anyone else's is null.
+ * One inspection for the signed-in customer: one of theirs in this workshop,
+ * the same rule as the portal's list. Anyone else's is null.
  *
  * Photos are left out. They are served to a customer only through the shared
  * link's token route (/api/public/files/<token>/...), and a signed-in customer
@@ -19,8 +20,7 @@ export async function getPortalInspection(inspectionId: string) {
     const inspection = await db.inspection.findFirst({
       where: {
         id: inspectionId,
-        organizationId,
-        vehicle: { customerId, organizationId },
+        ...(await inspectionsOfCustomer(organizationId, customerId)),
       },
       select: {
         id: true,

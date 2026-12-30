@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Да се зададат ли клиентски номера?",
     "assignNumbersDescription": "{count, plural, one {# клиент няма} other {# клиенти нямат}} номер. Всеки получава следващия пореден номер, като се започва от най-стария запис. Клиентите, които вече имат номер, не се променят.",
     "assignNumbersDone": "Номерирани: {count, plural, one {# клиент} other {# клиенти}}",
+    "deleteRefusedSoldVehicle": "Клиентът {name} не може да бъде изтрит. Предишните работни поръчки на този клиент за {vehicle} биха преминали към новия собственик.",
     "selectedCount": "Избрани: {count}",
     "clearSelection": "Изчисти",
     "batchDelete": "Изтрий ({count})",

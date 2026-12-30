@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { recordCustomer } from '@/lib/service-record'
 import { ratesMatch } from '@/lib/tax'
 import { readWorkshopTax, WORKSHOP_TAX_SETTING_KEYS, type WorkshopTax } from './workshopTax'
 
@@ -75,7 +76,7 @@ export async function workshopTaxOffer(
     if (!record) return null
     return taxOfferFor(tax, {
       taxRate: record.taxRate,
-      customerExempt: Boolean(record.customer?.taxExempt || record.vehicle?.customer?.taxExempt),
+      customerExempt: Boolean(recordCustomer(record)?.taxExempt),
       settled: record.status === 'completed' || Boolean(record.sentAt || record.issuedAt),
     })
   }

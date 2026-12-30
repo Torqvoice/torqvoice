@@ -39,7 +39,10 @@ vi.mock('@/lib/db', () => ({
     user: { findUnique: vi.fn() },
     // Completing freezes the workshop's kinds of mark; nobody here changed any.
     conditionMarkType: { findMany: vi.fn().mockResolvedValue([]) },
-    appSetting: { findMany: vi.fn().mockResolvedValue([]) },
+    appSetting: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findUnique: vi.fn().mockResolvedValue(null),
+    },
     // Completing freezes the certificate design (the default when none was made).
     documentDesignSnapshot: {
       findUnique: vi.fn(),
@@ -130,7 +133,7 @@ const ORG_A_INSPECTION = {
   organizationId: ORG_A,
   status: 'in_progress',
   vehicleId: 'veh-a',
-  vehicle: null,
+  vehicle: { customer: null },
   template: null,
   items: [],
   quotes: [],

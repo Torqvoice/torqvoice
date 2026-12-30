@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Assign customer numbers?",
     "assignNumbersDescription": "{count, plural, one {# customer has} other {# customers have}} no number yet. Each gets the next number in sequence, oldest first. Customers that already have a number are not touched.",
     "assignNumbersDone": "{count, plural, one {# customer} other {# customers}} numbered",
+    "deleteRefusedSoldVehicle": "{name} cannot be deleted. Their earlier jobs on {vehicle} would move to its new owner.",
     "selectedCount": "{count} selected",
     "clearSelection": "Clear",
     "batchDelete": "Delete ({count})",

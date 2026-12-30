@@ -161,9 +161,12 @@ model ServiceRecord {
   /// The vehicle whose current reading this job set, if it still is.
   readingOfVehicle Vehicle? @relation("VehicleReadingJob")
 
-  /// Direct customer for records without a vehicle. Vehicle-linked records
-  /// leave this null and resolve the customer through the vehicle, so
-  /// reassigning a vehicle keeps invoices following the vehicle's customer.
+  /// The record's own customer: always for a record without a vehicle. One on
+  /// a vehicle leaves this null and is found through the vehicle's owner,
+  /// until the vehicle gets a new owner: finished, invoiced, shared and paid
+  /// jobs then have the old owner written here and stay theirs (see
+  /// features/vehicles/Lib/ownerHistory.server.ts). So read this one first,
+  /// the vehicle's second (recordCustomer, ofCustomer).
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
 

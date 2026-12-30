@@ -11,7 +11,11 @@ const quote = { findFirst: vi.fn(), update: vi.fn().mockResolvedValue({}) }
 const serviceRecord = { findFirst: vi.fn(), update: vi.fn().mockResolvedValue({}) }
 const inspection = { findFirst: vi.fn(), update: vi.fn().mockResolvedValue({}) }
 // findMany answers the Reference / PO switch, which is off: no rows.
-const appSetting = { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]) }
+const appSetting = {
+  findFirst: vi.fn(),
+  findUnique: vi.fn().mockResolvedValue(null),
+  findMany: vi.fn().mockResolvedValue([]),
+}
 vi.mock('@/lib/db', () => ({
   db: {
     quote,

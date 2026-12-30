@@ -55,8 +55,12 @@ export async function workOrderListWhere(organizationId: string, params: WorkOrd
       { techName: { contains: params.search, mode: 'insensitive' } },
       { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
       ...(await typeKeySearch(organizationId, params.search)).map((vehicle) => ({ vehicle })),
-      { vehicle: { customer: { name: { contains: params.search, mode: 'insensitive' } } } },
       { customer: { name: { contains: params.search, mode: 'insensitive' } } },
+      // The vehicle's owner names a job only when it has no customer of its own.
+      {
+        customerId: null,
+        vehicle: { customer: { name: { contains: params.search, mode: 'insensitive' } } },
+      },
       // The customer's reference / PO, for a workshop that uses the field.
       ...(referenceOn
         ? [{ customerReference: { contains: params.search, mode: 'insensitive' } }]

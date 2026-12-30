@@ -291,7 +291,7 @@ describe('ask AI context', () => {
     expect(customer.findFirst.mock.calls[0][0].where).toEqual({ id: 'cus_1', organizationId: ORG })
     expect(serviceRecord.findMany.mock.calls[0][0].where).toEqual({
       organizationId: ORG,
-      OR: [{ customerId: 'cus_1' }, { vehicle: { customerId: 'cus_1' } }],
+      OR: [{ customerId: 'cus_1' }, { customerId: null, vehicle: { customerId: 'cus_1' } }],
     })
     expect(ctx?.title).toBe('Ola Nordmann')
     expect(ctx?.text).toContain('opted out of reminders and campaigns: yes')

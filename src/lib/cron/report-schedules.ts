@@ -175,31 +175,32 @@ async function fetchServices(orgId: string, start: Date, end: Date) {
 }
 
 async function fetchCustomers(orgId: string, start: Date, end: Date) {
+  const jobs = {
+    where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
+    select: { totalAmount: true, cost: true },
+  }
   const customers = await db.customer.findMany({
     where: { organizationId: orgId },
     select: {
       id: true,
       name: true,
       company: true,
+      // The jobs on their vehicles that are not another customer's, and those
+      // they kept from a vehicle that has a new owner since.
       vehicles: {
-        select: {
-          serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
-            select: { totalAmount: true, cost: true },
-          },
-        },
+        select: { serviceRecords: { ...jobs, where: { ...jobs.where, customerId: null } } },
       },
+      serviceRecords: { ...jobs, where: { ...jobs.where, vehicleId: { not: null } } },
     },
   })
   const ranked = customers
     .map((c) => {
       let totalSpent = 0,
         serviceCount = 0
-      for (const v of c.vehicles)
-        for (const sr of v.serviceRecords) {
-          totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
-          serviceCount++
-        }
+      for (const sr of [...c.vehicles.flatMap((v) => v.serviceRecords), ...c.serviceRecords]) {
+        totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
+        serviceCount++
+      }
       return { id: c.id, name: c.name, company: c.company, totalSpent, serviceCount }
     })
     .filter((c) => c.serviceCount > 0)
@@ -379,21 +380,22 @@ async function fetchJobAnalytics(orgId: string, start: Date, end: Date, timeZone
 }
 
 async function fetchRetention(orgId: string, start: Date, end: Date) {
+  const jobs = {
+    where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
+    select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
+  }
   const customers = await db.customer.findMany({
     where: { organizationId: orgId },
     select: {
       id: true,
       name: true,
       company: true,
+      // The jobs on their vehicles that are not another customer's, and those
+      // they kept from a vehicle that has a new owner since.
       vehicles: {
-        select: {
-          serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
-            select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-            orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
-          },
-        },
+        select: { serviceRecords: { ...jobs, where: { ...jobs.where, customerId: null } } },
       },
+      serviceRecords: { ...jobs, where: { ...jobs.where, vehicleId: { not: null } } },
     },
   })
   let returning = 0,
@@ -409,12 +411,11 @@ async function fetchRetention(orgId: string, start: Date, end: Date) {
   }[] = []
   for (const c of customers) {
     const visits: { date: Date; amount: number }[] = []
-    for (const v of c.vehicles)
-      for (const sr of v.serviceRecords)
-        visits.push({
-          date: workDateOf(sr),
-          amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
-        })
+    for (const sr of [...c.vehicles.flatMap((v) => v.serviceRecords), ...c.serviceRecords])
+      visits.push({
+        date: workDateOf(sr),
+        amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
+      })
     if (visits.length === 0) continue
     visits.sort((a, b) => a.date.getTime() - b.date.getTime())
     if (visits.length > 1) {

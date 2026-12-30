@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Müşteri numaraları atansın mı?",
     "assignNumbersDescription": "{count, plural, one {# müşterinin} other {# müşterinin}} henüz numarası yok. Her biri sıradaki numarayı alır, en eski müşteriden başlayarak. Zaten numarası olan müşterilere dokunulmaz.",
     "assignNumbersDone": "{count, plural, one {# müşteriye} other {# müşteriye}} numara verildi",
+    "deleteRefusedSoldVehicle": "{name} silinemez. Bu müşterinin {vehicle} için önceki işleri yeni sahibine geçerdi.",
     "selectedCount": "{count} seçili",
     "clearSelection": "Temizle",
     "batchDelete": "Sil ({count})",

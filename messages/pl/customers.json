@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Nadać numery klientów?",
     "assignNumbersDescription": "{count, plural, one {# klient nie ma} few {# klientów nie ma} many {# klientów nie ma} other {# klientów nie ma}} jeszcze numeru. Każdy otrzyma kolejny numer w sekwencji, najstarsi jako pierwsi. Klienci, którzy już mają numer, pozostaną bez zmian.",
     "assignNumbersDone": "Ponumerowano {count, plural, one {# klienta} few {# klientów} many {# klientów} other {# klienta}}",
+    "deleteRefusedSoldVehicle": "Nie można usunąć klienta {name}. Jego wcześniejsze zlecenia dotyczące {vehicle} przeszłyby na nowego właściciela.",
     "selectedCount": "{count} zaznaczono",
     "clearSelection": "Wyczyść",
     "batchDelete": "Usuń ({count})",

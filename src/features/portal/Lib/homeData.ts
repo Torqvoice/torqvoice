@@ -226,6 +226,7 @@ export function buildPortalHome(input: PortalHomeInput): PortalHomeData {
   const today = zonedDayKey(now, timeZone)
 
   // ── Jobs ────────────────────────────────────────────────────────────────
+  const ownCars = new Set(input.cars.map((car) => car.id))
   const jobs = input.jobs
     .map((row): PortalHomeJob => {
       const report = row.statusReports
@@ -237,6 +238,10 @@ export function buildPortalHome(input: PortalHomeInput): PortalHomeData {
         status: row.status,
         stage: portalJobStage(row.status),
         vehicle: vehicleOf(row.vehicle),
+        vehicleUrl:
+          row.vehicle && ownCars.has(row.vehicle.id)
+            ? `/portal/${orgParam}/vehicles/${row.vehicle.id}`
+            : null,
         startAt: iso(row.startDateTime),
         promisedAt: iso(row.promisedAt),
         update: report

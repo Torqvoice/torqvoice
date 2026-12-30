@@ -114,7 +114,7 @@ export async function Home({ orgParam, data, format, chat }: PortalHomeProps) {
                   <PortalListRow
                     key={other.id}
                     as="li"
-                    href={other.vehicle ? `${base}/vehicles/${other.vehicle.id}` : undefined}
+                    href={other.vehicleUrl ?? undefined}
                     title={other.title}
                     meta={joined([other.vehicle?.label, portalJobLine(other, format, t)])}
                   />

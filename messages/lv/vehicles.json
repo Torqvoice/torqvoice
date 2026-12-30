@@ -381,6 +381,7 @@
     "searchCustomers": "Meklēt klientus...",
     "noCustomerFound": "Klients nav atrasts.",
     "noCustomer": "Nav klienta",
+    "jobsStayWithOwner": "Iepriekšējie darbi un rēķini paliek klientam {name}.",
     "addCustomer": "Pievienot klientu",
     "make": "Marka *",
     "model": "Modelis *",

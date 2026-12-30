@@ -143,7 +143,7 @@ describe('the events of a thread', () => {
     await events()
     const mine = {
       organizationId: 'org1',
-      OR: [{ vehicle: { customerId: 'kari' } }, { customerId: 'kari' }],
+      OR: [{ customerId: 'kari' }, { customerId: null, vehicle: { customerId: 'kari' } }],
     }
     for (const [call] of serviceRecord.findMany.mock.calls) {
       expect(call.where).toMatchObject(mine)

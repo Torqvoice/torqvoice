@@ -24,6 +24,7 @@ import { getManifest } from '@/integrations/registry'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { assertOwnUploads } from '@/lib/upload-url'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
+import { keepHistoryWithOwner } from '@/features/vehicles/Lib/ownerHistory.server'
 import { db } from '@/lib/db'
 import { assertNoInvoicesWentOut } from '@/features/invoices/Lib/wentOutInvoices.server'
 import { holdForDelete } from '@/features/vehicles/Lib/holdForDelete.server'
@@ -441,6 +442,9 @@ export async function updateVehicle(input: unknown) {
         customFields
       )
 
+      const newOwnerId = data.customerId !== undefined ? data.customerId || null : undefined
+      const ownerChanges = newOwnerId !== undefined && newOwnerId !== before.customerId
+
       const updateWith = async (store: Pick<typeof db, 'vehicle'>) =>
         store.vehicle.updateMany({
           where: { id, organizationId },
@@ -465,14 +469,10 @@ export async function updateVehicle(input: unknown) {
               data.purchaseDate,
               await workshopTimeZone(organizationId)
             ),
-            customerId: data.customerId !== undefined ? data.customerId || null : undefined,
+            customerId: newOwnerId,
             // "No longer mine" was the previous owner's word. Kept, it left the
             // new owner's vehicle out of the inspection reminders.
-            ...(before.soldReportedAt &&
-            data.customerId !== undefined &&
-            (data.customerId || null) !== before.customerId
-              ? { soldReportedAt: null }
-              : {}),
+            ...(before.soldReportedAt && ownerChanges ? { soldReportedAt: null } : {}),
             // An emptied photo is no photo, not an empty address.
             imageUrl: data.imageUrl !== undefined ? data.imageUrl || null : undefined,
             // A reading typed here is the vehicle's own, no longer a job's that
@@ -483,15 +483,25 @@ export async function updateVehicle(input: unknown) {
               : {}),
           },
         })
-      // With its fields, in one transaction: both are saved or neither is.
-      const updateResult = writeCustomFields
-        ? await db.$transaction(async (tx) => {
-            const updated = await updateWith(tx)
-            if (updated.count === 0) throw new Error('Vehicle not found')
-            await writeCustomFields(tx, id)
-            return updated
-          })
-        : await updateWith(db)
+      // With its fields, and with what stays with the owner it is leaving, in
+      // one transaction: all of it is saved or none is.
+      const updateResult =
+        writeCustomFields || ownerChanges
+          ? await db.$transaction(async (tx) => {
+              if (ownerChanges) {
+                await keepHistoryWithOwner(tx, {
+                  organizationId,
+                  userId,
+                  vehicleId: id,
+                  newOwnerId,
+                })
+              }
+              const updated = await updateWith(tx)
+              if (updated.count === 0) throw new Error('Vehicle not found')
+              if (writeCustomFields) await writeCustomFields(tx, id)
+              return updated
+            })
+          : await updateWith(db)
       if (updateResult.count === 0) throw new Error('Vehicle not found')
       // A replaced image is let go once the new one is saved; the file manager
       // keeps it if anything else still shows it.

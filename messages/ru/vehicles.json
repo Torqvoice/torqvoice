@@ -381,6 +381,7 @@
     "searchCustomers": "Поиск клиентов...",
     "noCustomerFound": "Клиент не найден.",
     "noCustomer": "Без клиента",
+    "jobsStayWithOwner": "Прежние заказы и счета останутся за клиентом {name}.",
     "addCustomer": "Добавить клиента",
     "make": "Марка *",
     "model": "Модель *",

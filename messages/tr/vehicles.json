@@ -381,6 +381,7 @@
     "searchCustomers": "Müşteri ara...",
     "noCustomerFound": "Müşteri bulunamadı.",
     "noCustomer": "Müşteri yok",
+    "jobsStayWithOwner": "Önceki işler ve faturalar {name} adlı müşteride kalır.",
     "addCustomer": "Müşteri Ekle",
     "make": "Marka *",
     "model": "Model *",

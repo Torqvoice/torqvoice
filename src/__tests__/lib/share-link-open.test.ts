@@ -145,4 +145,18 @@ describe('a customer signed in to the portal', () => {
     getCustomerSession.mockResolvedValue({ customerId: 'cust2', organizationId: 'org1' })
     expect((await findSharedDocument('quote', 'tok', 'org1'))?.open).toBe(false)
   })
+
+  it('opens an invoice for the customer it was made out to, not the vehicle’s new owner', async () => {
+    serviceRecord.findUnique.mockResolvedValue(
+      sharedInvoice({
+        customerId: 'seller',
+        vehicle: { customerId: 'buyer' },
+        shareExpiresAt: daysAgo(1),
+      })
+    )
+    getCustomerSession.mockResolvedValue({ customerId: 'buyer', organizationId: 'org1' })
+    expect((await findSharedDocument('invoice', 'tok1', 'org1'))?.open).toBe(false)
+    getCustomerSession.mockResolvedValue({ customerId: 'seller', organizationId: 'org1' })
+    expect((await findSharedDocument('invoice', 'tok2', 'org1'))?.open).toBe(true)
+  })
 })

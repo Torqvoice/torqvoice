@@ -195,6 +195,12 @@ vi.mock('@/features/import/Lib/staging', () => ({
   readImportProgress: vi.fn(),
 }))
 
+const keepHistoryWithOwner = vi.fn(async () => undefined)
+vi.mock('@/features/vehicles/Lib/ownerHistory.server', () => ({
+  keepHistoryWithOwner: (...args: unknown[]) => keepHistoryWithOwner(...(args as [])),
+  assertHistoryStaysPrivate: vi.fn(),
+}))
+
 const { commitImport } = await import('@/features/import/Actions/importActions')
 
 const input = {
@@ -369,5 +375,10 @@ describe('commitImport', () => {
       },
       data: { soldReportedAt: null },
     })
+    // The jobs done so far stay with the previous owner.
+    expect(keepHistoryWithOwner).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ vehicleId: 'v-existing', newOwnerId: owner })
+    )
   })
 })

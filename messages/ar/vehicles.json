@@ -381,6 +381,7 @@
     "searchCustomers": "ابحث عن العملاء...",
     "noCustomerFound": "لم يتم العثور على عميل.",
     "noCustomer": "بدون عميل",
+    "jobsStayWithOwner": "تبقى أوامر العمل والفواتير السابقة لدى {name}.",
     "addCustomer": "إضافة عميل",
     "make": "الماركة *",
     "model": "الطراز *",

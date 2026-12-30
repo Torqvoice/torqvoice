@@ -2,6 +2,7 @@
 
 import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import { sameEmail } from '@/lib/email-address'
 import { withAuth } from '@/lib/with-auth'
@@ -428,6 +429,8 @@ export async function sendInspectionEmail(input: {
       const inspection = await db.inspection.findFirst({
         where: { id: inspectionId, organizationId },
         select: {
+          id: true,
+          vehicleId: true,
           publicToken: true,
           vehicle: {
             select: {
@@ -439,13 +442,18 @@ export async function sendInspectionEmail(input: {
               hsn: true,
               tsn: true,
               mileage: true,
-              customerId: true,
-              customer: { select: { name: true, email: true, phone: true } },
+              customer: { select: { id: true, name: true } },
             },
           },
         },
       })
       if (!inspection) throw new Error('Inspection not found')
+      const customer = await inspectionCustomer(
+        organizationId,
+        inspection,
+        inspection.vehicle.customer,
+        { id: true, name: true }
+      )
 
       const settings = await getWorkshopSettings(organizationId)
       if (settings['workshop.emailEnabled'] === 'false') {
@@ -488,14 +496,14 @@ export async function sendInspectionEmail(input: {
           attached: attachPdf,
           attachments: pdfBuffer ? [{ filename: fileName, content: pdfBuffer }] : undefined,
           context: {
-            customerName: inspection.vehicle.customer?.name,
+            customerName: customer?.name,
             vehicle: inspection.vehicle,
             currentUser: await senderName(userId),
             message,
             shareLink: publicLink,
           },
           thread: {
-            customerId: inspection.vehicle.customerId,
+            customerId: customer?.id ?? null,
             kind: 'document',
             relatedEntityType: 'inspection',
             relatedEntityId: inspectionId,

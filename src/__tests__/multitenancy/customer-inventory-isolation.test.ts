@@ -84,6 +84,8 @@ vi.mock('@/lib/db', () => ({
       updateMany: vi.fn(),
       deleteMany: vi.fn(),
     },
+    // Whether the customer kept jobs from a vehicle that has a new owner.
+    serviceRecord: { findFirst: vi.fn(async () => null) },
     inventoryPart: {
       findFirst: vi.fn(),
       updateMany: vi.fn(),

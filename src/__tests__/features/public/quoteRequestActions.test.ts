@@ -7,6 +7,7 @@ vi.mock('@/lib/share-link.server', () => ({ findSharedDocument }))
 
 vi.mock('@/lib/db', () => ({
   db: {
+    appSetting: { findUnique: vi.fn(async () => null) },
     inspection: {
       findFirst: vi.fn(),
     },

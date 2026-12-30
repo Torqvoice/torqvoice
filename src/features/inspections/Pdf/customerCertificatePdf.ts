@@ -20,6 +20,7 @@ import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { getAppBaseUrl } from '@/lib/app-url'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/fleetNumberSetting'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { linkedCertificateInspectionId } from '@/features/inspections/Lib/linkedCertificate.server'
 import { buildCertificatePdfBuffer } from './buildCertificatePdfBuffer'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
@@ -96,6 +97,12 @@ export async function buildCustomerCertificatePdf({
   })
 
   if (!inspection) return null
+  inspection.vehicle.customer = await inspectionCustomer(
+    orgId,
+    inspection,
+    inspection.vehicle.customer,
+    { name: true }
+  )
 
   const [settings, org] = await Promise.all([
     db.appSetting.findMany({ where: { organizationId: orgId } }),

@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Attribuer des numéros de client ?",
     "assignNumbersDescription": "{count, plural, one {# client n'a} other {# clients n'ont}} pas encore de numéro. Chacun reçoit le numéro suivant de la séquence, le plus ancien en premier. Les clients qui ont déjà un numéro ne sont pas modifiés.",
     "assignNumbersDone": "{count, plural, one {# client numéroté} other {# clients numérotés}}",
+    "deleteRefusedSoldVehicle": "Impossible de supprimer {name}. Ses travaux précédents sur {vehicle} passeraient au nouveau propriétaire.",
     "selectedCount": "{count} sélectionné(s)",
     "clearSelection": "Effacer",
     "batchDelete": "Supprimer ({count})",

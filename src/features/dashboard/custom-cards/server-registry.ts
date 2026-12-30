@@ -120,7 +120,15 @@ function whereFor(entity: CardEntity, filter: CardFilter, timeZone: string): Con
     case 'customers':
       return { [field]: cond }
     case 'workOrders':
-      if (field === 'customer') return { vehicle: { customer: { name: cond } } }
+      // The customer the card shows: the job's own, else the vehicle's owner.
+      if (field === 'customer') {
+        return {
+          OR: [
+            { customer: { name: cond } },
+            { customerId: null, vehicle: { customer: { name: cond } } },
+          ],
+        }
+      }
       if (field === 'vehicle') {
         const v = vehicleTextWhere(filter.operator, filter.value)
         return v ? { vehicle: v } : null

@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { recordCustomer } from '@/lib/service-record'
 import type { SheetEntry } from './timesheet'
 
 /** A row read with `entrySelect` from ./timeEntries. */
@@ -68,7 +69,7 @@ export async function toSheetEntries(rows: EntryRow[]): Promise<SheetEntry[]> {
         vehicleId: r.serviceRecord.vehicleId,
         vehicleLabel,
         licensePlate: v?.licensePlate ?? null,
-        clientName: v ? (v.customer?.name ?? null) : (r.serviceRecord.customer?.name ?? null),
+        clientName: recordCustomer(r.serviceRecord)?.name ?? null,
       },
     }
   })

@@ -12,7 +12,10 @@ const inspection = { findFirst: vi.fn(), update: vi.fn().mockResolvedValue({}) }
 vi.mock('@/lib/db', () => ({
   db: {
     inspection,
-    appSetting: { findMany: vi.fn().mockResolvedValue([]) },
+    appSetting: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findUnique: vi.fn().mockResolvedValue(null),
+    },
     organization: { findUnique: vi.fn().mockResolvedValue({ name: 'Egeland Auto' }) },
     user: { findUnique: vi.fn().mockResolvedValue({ name: 'Bernt' }) },
   },

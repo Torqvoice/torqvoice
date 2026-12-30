@@ -3,6 +3,7 @@ import { renderToBuffer } from '@react-pdf/renderer'
 import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import { InspectionPDF } from '@/features/inspections/Components/InspectionPDF'
 import React from 'react'
@@ -96,6 +97,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (!inspection) {
       return NextResponse.json({ error: 'Inspection not found' }, { status: 404 })
     }
+    inspection.vehicle.customer = await inspectionCustomer(
+      ctx.organizationId,
+      inspection,
+      inspection.vehicle.customer,
+      { name: true, email: true, phone: true }
+    )
 
     const settingsMap: Record<string, string> = {}
     for (const s of settings) settingsMap[s.key] = s.value

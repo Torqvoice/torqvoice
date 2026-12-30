@@ -381,6 +381,7 @@
     "searchCustomers": "Ieškoti klientų...",
     "noCustomerFound": "Klientas nerastas.",
     "noCustomer": "Be kliento",
+    "jobsStayWithOwner": "Ankstesni darbai ir sąskaitos lieka klientui {name}.",
     "addCustomer": "Pridėti klientą",
     "make": "Markė *",
     "model": "Modelis *",

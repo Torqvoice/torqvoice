@@ -381,6 +381,7 @@
     "searchCustomers": "Szukaj klientów...",
     "noCustomerFound": "Nie znaleziono klienta.",
     "noCustomer": "Brak klienta",
+    "jobsStayWithOwner": "Wcześniejsze zlecenia i faktury zostają u klienta {name}.",
     "addCustomer": "Dodaj klienta",
     "make": "Marka *",
     "model": "Model *",

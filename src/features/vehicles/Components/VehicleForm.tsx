@@ -111,6 +111,8 @@ interface VehicleFormProps {
     customerId?: string | null
     /** The owner, so the selector can name them without loading every customer */
     customer?: CustomerOption | null
+    /** How many jobs it has, for saying where they stay when it gets a new owner */
+    _count?: { serviceRecords: number }
     inspectionStatus?: { dueAt: Date | string | null; source?: string } | null
   }
   /** Preselects the customer when creating a new vehicle (ignored when editing) */
@@ -1081,6 +1083,13 @@ export function VehicleForm({
                         </div>
                       )}
                     />
+                    {vehicle?.customer &&
+                      Boolean(vehicle._count?.serviceRecords) &&
+                      selectedCustomerId !== vehicle.customer.id && (
+                        <p role="status" className="text-xs text-muted-foreground">
+                          {t('jobsStayWithOwner', { name: vehicle.customer.name })}
+                        </p>
+                      )}
                   </div>
 
                   <dl className="flex flex-wrap gap-x-10 gap-y-3">

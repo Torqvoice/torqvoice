@@ -7,6 +7,10 @@ import {
 } from '@/features/custom-fields/Lib/deleteCustomFieldValues'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import {
+  assertHistoryStaysPrivate,
+  keepHistoryWithOwner,
+} from '@/features/vehicles/Lib/ownerHistory.server'
 import { db, type TxClient } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -540,9 +544,16 @@ async function writeRow(tx: Tx, state: CommitState, row: RowPlan): Promise<void>
     if (row.vehicleMatch) {
       vehicleId = row.vehicleMatch.id
       if (entity === 'vehicles' && row.action === 'update') {
-        // A new owner in the file ends the previous one's "no longer mine", as
-        // changing the owner by hand does (updateVehicle).
+        // A new owner in the file leaves the vehicle's history with the
+        // previous one and ends their "no longer mine", as changing the owner
+        // by hand does (updateVehicle).
         if (customerId) {
+          await keepHistoryWithOwner(tx, {
+            organizationId,
+            userId,
+            vehicleId,
+            newOwnerId: customerId,
+          })
           await tx.vehicle.updateMany({
             where: {
               id: vehicleId,
@@ -939,6 +950,11 @@ export async function undoImportBatch(batchId: string) {
           where: { importBatchId: batchId, organizationId },
           select: { id: true },
         })
+        await assertHistoryStaysPrivate(
+          tx,
+          organizationId,
+          batchCustomers.map((c) => c.id)
+        )
         const customers = await tx.customer.deleteMany({
           where: { importBatchId: batchId, organizationId },
         })

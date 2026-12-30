@@ -21,6 +21,7 @@
     "assignNumbersTitle": "تعيين أرقام للعملاء؟",
     "assignNumbersDescription": "{count, plural, one {ليس لدى # عميل رقم بعد} other {ليس لدى # عميلًا رقم بعد}}. يحصل كل منهم على الرقم التالي في التسلسل، الأقدم أولًا. لن يتم تغيير العملاء الذين لديهم رقم بالفعل.",
     "assignNumbersDone": "{count, plural, one {تم ترقيم # عميل} other {تم ترقيم # عميلًا}}",
+    "deleteRefusedSoldVehicle": "لا يمكن حذف {name}. أوامر العمل السابقة الخاصة بهذا العميل على {vehicle} ستنتقل إلى المالك الجديد.",
     "selectedCount": "تم تحديد {count}",
     "clearSelection": "مسح",
     "batchDelete": "حذف ({count})",
