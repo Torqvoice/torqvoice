@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nouveau"
+    "new": "Nouveau",
+    "all": "Tous les paramètres"
   },
   "readOnly": {
     "banner": "Vous avez un accès en lecture seule aux paramètres. Contactez un administrateur pour effectuer des modifications."

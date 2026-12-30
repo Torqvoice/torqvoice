@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "New"
+    "new": "New",
+    "all": "All settings"
   },
   "readOnly": {
     "banner": "You have view-only access to settings. Contact an admin to make changes."

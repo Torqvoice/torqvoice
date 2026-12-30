@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Yeni"
+    "new": "Yeni",
+    "all": "Tüm ayarlar"
   },
   "readOnly": {
     "banner": "Ayarlara yalnızca görüntüleme erişiminiz var. Değişiklik yapmak için bir yöneticiyle iletişime geçin."

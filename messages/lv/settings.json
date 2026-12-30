@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Jauns"
+    "new": "Jauns",
+    "all": "Visi iestatījumi"
   },
   "readOnly": {
     "banner": "Jums ir tikai skatīšanās piekļuve iestatījumiem. Lai veiktu izmaiņas, sazinieties ar administratoru."

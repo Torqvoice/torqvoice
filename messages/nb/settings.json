@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Ny"
+    "new": "Ny",
+    "all": "Alle innstillinger"
   },
   "readOnly": {
     "banner": "Du har kun lesetilgang til innstillingene. Kontakt en administrator for å gjøre endringer."

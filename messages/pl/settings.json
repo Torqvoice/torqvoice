@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nowość"
+    "new": "Nowość",
+    "all": "Wszystkie ustawienia"
   },
   "readOnly": {
     "banner": "Masz dostęp tylko do odczytu ustawień. Skontaktuj się z administratorem, aby wprowadzić zmiany."

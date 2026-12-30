@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nauja"
+    "new": "Nauja",
+    "all": "Visi nustatymai"
   },
   "readOnly": {
     "banner": "Turite tik peržiūros prieigą prie nustatymų. Susisiekite su administratoriumi, kad atliktumėte pakeitimus."

@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Novo"
+    "new": "Novo",
+    "all": "Todas as definições"
   },
   "readOnly": {
     "banner": "Tem acesso apenas de leitura às definições. Contacte um administrador para fazer alterações."
