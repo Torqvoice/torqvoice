@@ -35,7 +35,7 @@ import { getFeatures } from '@/lib/features'
 import { typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { PUBLIC_QUOTE_SELECT } from '@/lib/public-payload'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
-import { resolveWorkshopTimeZone } from '@/lib/timezone'
+import { printTimeZone, resolveWorkshopTimeZone } from '@/lib/timezone'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 
 const LOGO_MIME: Record<string, string> = {
@@ -165,7 +165,7 @@ export async function getPortalQuote(quoteId: string) {
       signer,
       torqvoiceLogoDataUri,
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-      timezone: settingsMap['workshop.timezone'] || undefined,
+      timezone: printTimeZone(settingsMap),
       unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
       template: {
         primaryColor: pick('primaryColor') || '#d97706',

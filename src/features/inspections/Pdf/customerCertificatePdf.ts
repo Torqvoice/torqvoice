@@ -4,6 +4,7 @@ import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
 import { readFile } from 'fs/promises'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { InspectionPDF } from '@/features/inspections/Components/InspectionPDF'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import {
@@ -192,7 +193,7 @@ export async function buildCustomerCertificatePdf({
     logoDataUri,
     torqvoiceLogoDataUri,
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
+    timezone: printTimeZone(settingsMap),
     locale,
     template,
     portalUrl,

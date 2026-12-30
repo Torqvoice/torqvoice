@@ -47,6 +47,14 @@ function shown(element: Element | null): boolean {
 afterEach(cleanup)
 
 describe('the sheet a customer opens', () => {
+  it('keeps the blocks it measures in a box that takes no room', () => {
+    // Hidden or not, blocks at print width made the page wider than a phone.
+    const { container } = render(<SpecSheet spec={SPEC} />)
+    const box = container.querySelector<HTMLElement>('[aria-hidden]')
+    expect(box?.textContent).toContain('a text')
+    expect(box).toHaveStyle({ width: '0px', height: '0px', overflow: 'hidden' })
+  })
+
   it('is paper of the page shape, with no block to see, as the server sends it', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToString(<SpecSheet spec={SPEC} />)

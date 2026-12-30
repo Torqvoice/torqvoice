@@ -4,6 +4,7 @@ import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { InspectionPDF } from '@/features/inspections/Components/InspectionPDF'
 import React from 'react'
 import { readFile } from 'fs/promises'
@@ -180,7 +181,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       logoDataUri,
       torqvoiceLogoDataUri,
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-      timezone: settingsMap['workshop.timezone'] || undefined,
+      timezone: printTimeZone(settingsMap),
       locale,
       template,
       labels,
