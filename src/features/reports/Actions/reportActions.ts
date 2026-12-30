@@ -11,6 +11,7 @@ import { computeRevenue, computeTax } from '../Lib/financialReports'
 import { workDateIn, workDateOf } from '../Lib/reportDates'
 import { startOfZonedDay, zonedDate, zonedDayKey, zonedParts } from '@/lib/timezone'
 import { workshopDayRange, workshopMonthKey } from '@/lib/workshop-datetime'
+import { lowStockForReport } from '@/features/inventory/Lib/lowStockReport.server'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { shareBilledHours } from '../Lib/sharedBilledHours'
@@ -659,15 +660,11 @@ export async function getInventoryReport() {
       let totalValue = 0
       let totalSellValue = 0
       let totalItems = 0
-      const lowStock: typeof parts = []
 
       for (const p of parts) {
         totalValue += (p.unitCost || 0) * p.quantity
         totalSellValue += (p.sellPrice > 0 ? p.sellPrice : p.unitCost || 0) * p.quantity
         totalItems += p.quantity
-        if (p.minQuantity && p.quantity <= p.minQuantity) {
-          lowStock.push(p)
-        }
       }
 
       return {
@@ -675,7 +672,7 @@ export async function getInventoryReport() {
         totalItems,
         totalValue,
         totalSellValue,
-        lowStock,
+        lowStock: await lowStockForReport(organizationId, parts),
       }
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }

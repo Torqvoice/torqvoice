@@ -1828,7 +1828,9 @@ export default function ReportsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('inventory.items')}</p>
-                    <p className="text-lg font-semibold">{inventoryData.totalItems}</p>
+                    <p className="text-lg font-semibold">
+                      {formatQuantity(inventoryData.totalItems)}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
