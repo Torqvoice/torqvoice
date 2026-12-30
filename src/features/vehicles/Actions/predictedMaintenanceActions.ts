@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { workDateOf } from '@/features/reports/Lib/reportDates'
 
 export type PredictedMileage = {
   predictedMileage: number
@@ -28,6 +29,15 @@ export type VehicleDueForService = {
   confidencePercent: number
 }
 
+/**
+ * A car's jobs from the oldest to the newest. The database cannot be asked for
+ * this order: a job has a planned start or only a service date, and sorting on
+ * the two columns puts every job with a start before all of those without.
+ */
+function oldestFirst<T extends { startDateTime: Date | null; serviceDate: Date }>(jobs: T[]): T[] {
+  return [...jobs].sort((a, b) => workDateOf(a).getTime() - workDateOf(b).getTime())
+}
+
 function calculateConfidencePercent(dataPoints: number, totalDays: number): number {
   const pointScore = Math.min(50, 15 * Math.log2(dataPoints))
   const timeScore = Math.min(30, (totalDays / 365) * 30)
@@ -50,14 +60,13 @@ export async function getVehiclePredictedMileage(vehicleId: string) {
           mileage: { not: null },
           status: 'completed',
         },
-        orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
         select: { serviceDate: true, startDateTime: true, mileage: true },
       })
 
       if (records.length < 2) return null
 
-      const dataPoints = records.map((r) => ({
-        date: new Date(r.startDateTime ?? r.serviceDate),
+      const dataPoints = oldestFirst(records).map((r) => ({
+        date: workDateOf(r),
         mileage: r.mileage!,
       }))
 
@@ -144,7 +153,6 @@ export async function getVehiclesDueForService() {
           mileage: true,
           serviceRecords: {
             where: { mileage: { not: null }, status: 'completed' },
-            orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
             select: { serviceDate: true, startDateTime: true, mileage: true },
           },
         },
@@ -153,7 +161,7 @@ export async function getVehiclesDueForService() {
       const results: VehicleDueForService[] = []
 
       for (const vehicle of vehicles) {
-        const records = vehicle.serviceRecords
+        const records = oldestFirst(vehicle.serviceRecords)
         if (records.length < 2) continue
 
         const earliest = records[0]

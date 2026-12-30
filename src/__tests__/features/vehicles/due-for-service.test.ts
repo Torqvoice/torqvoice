@@ -41,13 +41,13 @@ const JOBS = [
   { serviceDate: new Date('2026-06-01'), startDateTime: null, mileage: 40_650 },
 ]
 
-function car(mileage: number) {
+function car(mileage: number, jobs: object[] = JOBS) {
   const vehicle = { id: 'v1', make: 'Volvo', model: 'V70', year: 2012, licensePlate: 'EK 1' }
   vi.mocked(db.vehicle.findMany).mockResolvedValue([
-    { ...vehicle, mileage, serviceRecords: JOBS },
+    { ...vehicle, mileage, serviceRecords: jobs },
   ] as never)
   vi.mocked(db.vehicle.findFirst).mockResolvedValue({ mileage } as never)
-  vi.mocked(db.serviceRecord.findMany).mockResolvedValue(JOBS as never)
+  vi.mocked(db.serviceRecord.findMany).mockResolvedValue(jobs as never)
 }
 
 beforeEach(() => {
@@ -73,4 +73,19 @@ it('lists a car whose own reading is past the interval, with the number its page
 it('leaves out a car that has not driven far', async () => {
   car(41_000)
   expect((await getVehiclesDueForService()).data).toEqual([])
+})
+
+// A job booked for a time has a start; one just written down has only its
+// date. The database hands over the first kind before the second.
+it('reads the jobs by date when only some of them were booked for a time', async () => {
+  const booked = {
+    serviceDate: new Date('2026-05-01'),
+    startDateTime: new Date('2026-06-01T08:00:00Z'),
+    mileage: 40_650,
+  }
+  car(58_000, [booked, JOBS[0]])
+  const page = await getVehiclePredictedMileage('v1')
+  expect(page.data).toMatchObject({ predictedMileage: 58_000, lastServiceMileage: 40_650 })
+  const { data } = await getVehiclesDueForService()
+  expect(data).toMatchObject([{ status: 'overdue', lastServiceMileage: 40_650 }])
 })
