@@ -297,9 +297,11 @@ export function CustomersClient({
     )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    // Everything below sizes itself off this box, not the screen: beside the
+    // sidebar an upright tablet leaves a list about as much room as a phone.
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Toolbar */}
-      <div className="flex shrink-0 items-center justify-between gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         {selection.count > 0 ? (
           <>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -321,8 +323,8 @@ export function CustomersClient({
           </>
         ) : (
           <>
-            <div className="flex flex-1 items-center gap-2">
-              <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
+            <div className="order-1 flex min-w-0 flex-[1_1_9rem] items-center gap-2 @3xl:order-none">
+              <form onSubmit={handleSearch} className="relative min-w-0 flex-1 sm:max-w-sm">
                 <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder={t('searchPlaceholder')}
@@ -334,26 +336,29 @@ export function CustomersClient({
                 />
               </form>
               {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-              <InfiniteListCount shown={customers.length} total={list.total} />
+              <span className="hidden @md:inline-flex">
+                <InfiniteListCount shown={customers.length} total={list.total} />
+              </span>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            {/* While it is narrow the search and the add button share the first
+                line and the rest follow below, each still saying what it does. */}
+            <div className="contents @3xl:flex @3xl:shrink-0 @3xl:items-center @3xl:gap-2">
               {unnumbered > 0 && (
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={handleAssignNumbers}
                   disabled={assigning}
-                  aria-label={t('assignNumbers')}
                   title={t('assignNumbersDescription', { count: unnumbered })}
-                  className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                  className="order-3 h-9 md:h-8 @3xl:order-none"
                 >
                   {assigning ? (
-                    <Loader2 className="h-4 w-4 animate-spin md:mr-1 md:h-3.5 md:w-3.5" />
+                    <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Hash className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
+                    <Hash className="mr-1 h-3.5 w-3.5" />
                   )}
-                  <span className="hidden md:inline">{t('assignNumbers')}</span>
-                  <span className="hidden rounded-full bg-primary/10 px-1.5 text-[11px] font-semibold tabular-nums text-primary md:ml-1.5 md:inline">
+                  {t('assignNumbers')}
+                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 text-[11px] font-semibold tabular-nums text-primary">
                     {unnumbered}
                   </span>
                 </Button>
@@ -362,30 +367,26 @@ export function CustomersClient({
                 size="sm"
                 variant="outline"
                 onClick={() => setShowImport(true)}
-                aria-label={t('importCustomers')}
-                title={t('importCustomers')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                className="order-3 mr-auto h-9 md:h-8 @3xl:order-none @3xl:mr-0"
               >
-                <Upload className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('importCustomers')}</span>
+                <Upload className="mr-1 h-3.5 w-3.5" />
+                {t('importCustomers')}
               </Button>
               <Button
                 size="sm"
                 onClick={() => setShowForm(true)}
-                aria-label={t('addCustomer')}
-                title={t('addCustomer')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                className="order-2 h-9 shrink-0 md:h-8 @3xl:order-none"
               >
-                <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('addCustomer')}</span>
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                {t('addCustomer')}
               </Button>
             </div>
           </>
         )}
       </div>
 
-      {/* Card list (phones + small tablets) - only this scrolls */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones and tablets) - only this scrolls */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto @2xl:hidden">
         {customers.length === 0
           ? emptyState(false)
           : customers.map((c) => (
@@ -457,9 +458,9 @@ export function CustomersClient({
         {customers.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table, once there is room for it - only the rows scroll */}
       <div
-        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border @2xl:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -497,7 +498,7 @@ export function CustomersClient({
               </TableHead>
               {/* The name takes what the others leave. Email waits for a
                   table wide enough to keep the name whole (about 900px). */}
-              <TableHead className="hidden w-[16%] sm:table-cell">
+              <TableHead className="hidden w-[18%] @3xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -507,7 +508,7 @@ export function CustomersClient({
                   <SortIcon column="company" />
                 </button>
               </TableHead>
-              <TableHead className="hidden w-[14%] md:table-cell">
+              <TableHead className="w-[140px]">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -527,7 +528,7 @@ export function CustomersClient({
                   <SortIcon column="email" />
                 </button>
               </TableHead>
-              <TableHead className="w-[80px]">
+              <TableHead className="w-[100px]">
                 <button
                   type="button"
                   className="mx-auto flex items-center hover:text-foreground"
@@ -574,11 +575,16 @@ export function CustomersClient({
                           <Users className="h-4 w-4 text-muted-foreground shrink-0" />
                           <span className="truncate font-medium">{c.name}</span>
                         </div>
+                        {c.company && c.company !== c.name && (
+                          <p className="truncate pl-6 text-xs text-muted-foreground @3xl:hidden">
+                            {c.company}
+                          </p>
+                        )}
                       </TableCell>
-                      <TableCell className="hidden truncate sm:table-cell text-muted-foreground">
+                      <TableCell className="hidden truncate @3xl:table-cell text-muted-foreground">
                         {c.company || '-'}
                       </TableCell>
-                      <TableCell className="hidden truncate md:table-cell text-muted-foreground">
+                      <TableCell className="truncate text-muted-foreground">
                         {c.phone || '-'}
                       </TableCell>
                       <TableCell className="hidden truncate @4xl:table-cell text-muted-foreground">

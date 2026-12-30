@@ -8,6 +8,7 @@ import { Layers, Plus, Trash2, Wrench } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { QuoteLaborInput } from './quote-page-types'
+import { ExcludeLineToggle } from './ExcludeLineToggle'
 import { SortableQuoteLines } from './SortableQuoteLines'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { ShopFeeTag, useShopFeeLocked } from '@/features/settings/Components/ShopFeeTag'
@@ -16,6 +17,7 @@ import { useLineTax } from '@/features/settings/Components/LineTaxContext'
 import { laborTaxable } from '@/lib/taxable-lines'
 import { laborLineIssues } from '@/lib/input-limits'
 import { cn } from '@/lib/utils'
+import { StackedField } from '@/components/stacked-field'
 import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors'
 import { LaborGuideButton } from '@/features/vehicles/Components/labor-guide/LaborGuideButton'
 import type { LaborGuideJob } from '@/features/vehicles/Components/labor-guide/LaborGuideDialog'
@@ -35,6 +37,8 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   tServiceHint,
   tQty,
   tHours,
+  tRate,
+  tTotal,
   tDeleteRow,
   tExcludeFromTotal,
 }: {
@@ -51,6 +55,8 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   tServiceHint: string
   tQty: string
   tHours: string
+  tRate: string
+  tTotal: string
   tDeleteRow: string
   tExcludeFromTotal: string
 }) {
@@ -65,9 +71,14 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   const errorId = (field: string) => `${rowId}-${field}-error`
   return (
     <div
-      className={`grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] ${labor.excluded ? 'line-through opacity-50' : ''}`}
+      // Stacked with a name over every box while the editor is narrow, one table
+      // row once it is wide enough, told by the editor's own width.
+      className={cn(
+        'grid grid-cols-2 gap-2 @md:grid-cols-4 @3xl:grid-cols-[2.4fr_1fr_1fr_1fr_auto]',
+        labor.excluded && 'line-through opacity-50'
+      )}
     >
-      <div className="col-span-2 flex gap-2 sm:col-span-1">
+      <div className="col-span-full flex gap-2 @3xl:col-span-1">
         <Textarea
           placeholder={tDescriptionPlaceholder}
           value={labor.description}
@@ -92,11 +103,12 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           </button>
         )}
       </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      <StackedField label={isService || isFee ? tQty : tHours} labelClassName="@3xl:hidden">
         <Input
           type="number"
           min="0"
           step={isService || isFee ? '1' : '0.1'}
+          aria-label={isService || isFee ? tQty : tHours}
           placeholder={isService || isFee ? tQty : tHours}
           value={labor.hours}
           disabled={isFee}
@@ -106,10 +118,11 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           data-line-total-error={issues.total ? '' : undefined}
         />
         <LineFieldError id={errorId('hours')} error={issues.hours} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      </StackedField>
+      <StackedField label={tRate} labelClassName="@3xl:hidden">
         <Input
           type="number"
+          aria-label={tRate}
           min="0"
           step="0.01"
           value={labor.rate}
@@ -118,8 +131,8 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           {...lineFieldInvalidProps(errorId('rate'), issues.rate)}
         />
         <LineFieldError id={errorId('rate')} error={issues.rate} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      </StackedField>
+      <StackedField label={tTotal} labelClassName="@3xl:hidden">
         {/* Kept inside its cell however long the figure, in full on hover. */}
         <div
           className={cn(
@@ -132,20 +145,17 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           <span className="truncate">{formatCurrency(labor.total, currencyCode)}</span>
         </div>
         <LineFieldError id={errorId('total')} error={issues.total} />
-      </div>
-      <div className="flex items-center gap-1">
+      </StackedField>
+      <div className="flex items-end justify-end gap-1 @3xl:items-center">
         <LineTaxToggle
-          className="h-7 self-center"
+          className="h-9 self-end @3xl:h-7 @3xl:self-center"
           taxable={laborTaxable(labor, applies)}
           onToggle={() => onUpdate(index, 'taxable', !laborTaxable(labor, applies))}
         />
-        <input
-          type="checkbox"
+        <ExcludeLineToggle
           checked={labor.excluded ?? false}
-          onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300"
-          title={tExcludeFromTotal}
-          aria-label={tExcludeFromTotal}
+          onChange={(excluded) => onUpdate(index, 'excluded', excluded)}
+          label={tExcludeFromTotal}
         />
         <Tooltip>
           <TooltipTrigger asChild>
@@ -212,10 +222,10 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
   const formatCurrency = useFormatCurrency()
   return (
     <TooltipProvider>
-      <div className="rounded-lg border p-3 space-y-2">
-        <div className="flex items-center justify-between">
+      <div className="@container rounded-lg border p-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">{t('labor.title')}</h3>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {hasPresets && onOpenPresets && (
               <Button type="button" variant="outline" size="sm" onClick={onOpenPresets}>
                 <Layers className="mr-1 h-3.5 w-3.5" />
@@ -244,12 +254,14 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
         {laborItems.length > 0 && (
           <>
             {/* Indented past the drag grip each line starts with. */}
-            <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 pl-7 text-xs font-medium text-muted-foreground sm:grid">
+            <div className="hidden gap-2 pl-7 text-xs font-medium text-muted-foreground @3xl:grid-cols-[2.4fr_1fr_1fr_1fr_auto] @3xl:grid">
               <span>{t('labor.description')}</span>
               <span>{t('labor.qtyOrHours')}</span>
               <span>{t('labor.rate', { currency: cs })}</span>
               <span>{t('labor.total')}</span>
-              <span />
+              {/* As wide as the tick box and the bin below, so the names sit
+                  over their columns. */}
+              <span className="w-14" />
             </div>
             <SortableQuoteLines
               count={laborItems.length}
@@ -272,6 +284,8 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
                   tServiceHint={t('labor.serviceHint')}
                   tQty={t('labor.qty')}
                   tHours={t('labor.hours')}
+                  tRate={t('labor.rate', { currency: cs })}
+                  tTotal={t('labor.total')}
                   tDeleteRow={t('labor.deleteRow')}
                   tExcludeFromTotal={t('labor.excludeFromTotal')}
                 />
@@ -282,7 +296,8 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
               className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
               onClick={onAdd}
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="mr-1 h-4 w-4" />
+              <span className="text-sm">{t('labor.addLabor')}</span>
             </button>
             <div className="flex justify-end pt-1 text-sm">
               <span className="font-medium">

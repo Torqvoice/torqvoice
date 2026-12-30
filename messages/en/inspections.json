@@ -455,7 +455,7 @@
     "selectTemplate": "Select checklist",
     "manageTemplates": "Manage checklists",
     "cancel": "Cancel",
-    "create": "Create Inspection",
+    "create": "Start Inspection",
     "created": "Inspection created",
     "createFailed": "Failed to create inspection"
   },

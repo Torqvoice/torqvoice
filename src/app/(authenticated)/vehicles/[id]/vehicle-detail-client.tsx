@@ -494,6 +494,7 @@ export function VehicleDetailClient({
   const ti = useTranslations('vehicles.inspections')
   const tr = useTranslations('vehicles.reminders')
   const tc = useTranslations('common.buttons')
+  const tA11y = useTranslations('common.a11y')
   const confirm = useConfirm()
 
   const tq = useTranslations('vehicles.quotes')
@@ -1158,13 +1159,9 @@ export function VehicleDetailClient({
                     >
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            aria-label={t('openMenu')}
-                          >
-                            <MoreVertical className="h-4 w-4" />
+                          <Button variant="ghost" size="sm" className="h-8 px-2">
+                            <MoreVertical className="mr-1 h-4 w-4" />
+                            {tA11y('more')}
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
@@ -1981,7 +1978,7 @@ export function VehicleDetailClient({
             {isFeedView && (
               <form
                 onSubmit={commitSearch}
-                className="relative min-w-40 flex-1 xl:w-56 xl:flex-none"
+                className="relative min-w-40 flex-1 max-sm:basis-full xl:w-56 xl:flex-none"
               >
                 <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -1992,7 +1989,7 @@ export function VehicleDetailClient({
                   }}
                   placeholder={t('feed.search')}
                   aria-label={t('feed.search')}
-                  className="h-8 pl-8 pr-8 text-[13px]"
+                  className="h-10 pl-8 pr-8 text-base sm:h-8 md:text-[13px]"
                 />
                 {showSearching ? (
                   <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -2016,16 +2013,20 @@ export function VehicleDetailClient({
                 can be added waits behind the arrow, in the same order on
                 every tab. */}
             {!vehicle.isArchived && (
-              <ButtonGroup className="shrink-0">
+              <ButtonGroup className="shrink-0 max-sm:w-full">
                 {primaryAdder.href ? (
-                  <Button size="sm" className="h-8" asChild>
+                  <Button size="sm" className="h-10 max-sm:flex-1 sm:h-8" asChild>
                     <Link href={primaryAdder.href}>
                       <Plus className="mr-1 h-4 w-4" />
                       {primaryAdder.label}
                     </Link>
                   </Button>
                 ) : (
-                  <Button size="sm" className="h-8" onClick={primaryAdder.run}>
+                  <Button
+                    size="sm"
+                    className="h-10 max-sm:flex-1 sm:h-8"
+                    onClick={primaryAdder.run}
+                  >
                     <Plus className="mr-1 h-4 w-4" />
                     {primaryAdder.label}
                   </Button>
@@ -2035,7 +2036,7 @@ export function VehicleDetailClient({
                   <DropdownMenuTrigger asChild>
                     <Button
                       size="sm"
-                      className="h-8 w-8 px-0"
+                      className="h-10 w-12 px-0 sm:h-8 sm:w-8"
                       aria-label={t('moreToAdd')}
                       title={t('moreToAdd')}
                     >

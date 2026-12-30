@@ -160,7 +160,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
+                className="-my-1 -mr-1.5 h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground"
                 onClick={() => {
                   state.setCustomerId('')
                   state.setSelectedCustomer(null)
@@ -168,7 +168,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 }}
                 aria-label={t('details.clearCustomer')}
               >
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               </Button>
             </div>
           )}
@@ -266,24 +266,24 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  className="-my-1.5 h-9 w-9 text-muted-foreground hover:text-foreground"
                   onClick={state.typed.edit}
                   aria-label={text('edit')}
                 >
-                  <Pencil className="h-3 w-3" />
+                  <Pencil className="h-4 w-4" />
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  className="-my-1.5 h-9 w-9 text-muted-foreground hover:text-foreground"
                   onClick={() => {
                     state.typed.clear()
                     state.markDirty()
                   }}
                   aria-label={text('clear')}
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -307,7 +307,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground"
+                className="-my-1 -mr-1.5 h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground"
                 onClick={() => {
                   state.typed.clear()
                   state.setVehicleId('')
@@ -316,7 +316,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 }}
                 aria-label={text('clear')}
               >
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               </Button>
             </div>
           )}

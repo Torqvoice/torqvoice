@@ -508,7 +508,9 @@ export default function BillingClient({
     )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6">
+    // Everything below sizes itself off this box, not the screen: beside the
+    // sidebar an upright tablet leaves a list about as much room as a phone.
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4 @2xl:gap-6">
       {/* Navigation */}
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
         <Button variant="outline" size="sm" disabled>
@@ -520,20 +522,21 @@ export default function BillingClient({
           </Button>
         </Link>
         {/* The view: which invoice days, how they are grouped, which columns,
-            and a report of exactly that. Its own line on a phone. */}
-        <div className="flex w-full min-w-0 items-center gap-2 sm:ml-auto sm:w-auto">
+            and a report of exactly that. While it is narrow they take two
+            lines, dates and report first, so every button keeps its words. */}
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 @2xl:ml-auto @2xl:w-auto">
           <BillingDateRange
             from={from}
             to={to}
             onChange={handleDateRange}
             disabled={isPending}
-            className="flex-1 sm:flex-none"
+            className="max-md:-order-2 max-md:flex-[1_1_55%]"
           />
           <BillingGroupMenu groupBy={groupBy} onChange={handleGroupBy} disabled={isPending} />
           <BillingColumnsMenu columns={columns} onChange={handleColumnsChange} />
           <Button
             size="sm"
-            className="h-9 shrink-0 sm:h-8"
+            className="h-9 shrink-0 max-md:-order-1 md:h-8"
             onClick={() => setReportOpen(true)}
             aria-label={t('report.generate')}
           >
@@ -554,48 +557,55 @@ export default function BillingClient({
 
       {/* Summary Cards — hidden below md so the invoice list is what a phone
           or portrait tablet opens on. */}
-      <div className="hidden shrink-0 gap-3 md:grid md:grid-cols-3">
+      <div className="hidden shrink-0 grid-cols-3 gap-3 md:grid">
         <Card>
-          <CardContent className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500/10">
+          <CardContent className="flex items-center gap-3 px-4">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500/10 @2xl:flex">
               <DollarSign className="h-4 w-4 text-blue-600" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t('history.totalRevenue')}</p>
-              <p className="text-lg font-bold leading-tight">{fmt(summary.totalRevenue)}</p>
+              <p className="text-base font-bold leading-tight [overflow-wrap:anywhere] @2xl:text-lg">
+                {fmt(summary.totalRevenue)}
+              </p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10">
+          <CardContent className="flex items-center gap-3 px-4">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 @2xl:flex">
               <TrendingUp className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t('history.collected')}</p>
-              <p className="text-lg font-bold leading-tight">{fmt(summary.totalPaid)}</p>
+              <p className="text-base font-bold leading-tight [overflow-wrap:anywhere] @2xl:text-lg">
+                {fmt(summary.totalPaid)}
+              </p>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-500/10">
+          <CardContent className="flex items-center gap-3 px-4">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-500/10 @2xl:flex">
               <AlertCircle className="h-4 w-4 text-red-600" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t('history.outstanding')}</p>
-              <p className="text-lg font-bold leading-tight">{fmt(summary.outstanding)}</p>
+              <p className="text-base font-bold leading-tight [overflow-wrap:anywhere] @2xl:text-lg">
+                {fmt(summary.outstanding)}
+              </p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Status Tabs and Search */}
-      <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {/* A single scrollable row on phones, so four filters never wrap. */}
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
+      <div className="flex shrink-0 flex-col gap-3 @5xl:flex-row @5xl:items-center @5xl:justify-between">
+        {/* A single scrollable row on phones, so four filters never wrap; from
+            a tablet up they wrap instead, so none is out of sight. */}
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
           {STATUS_TABS.map((tab) => (
             <Button
               key={tab.value}
@@ -658,7 +668,7 @@ export default function BillingClient({
               aria-label={t('history.searchPlaceholder')}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="h-9 w-full pl-9 sm:w-[250px]"
+              className="h-9 w-full pl-9 @5xl:w-[250px]"
               {...tableNav.searchInputProps}
             />
           </div>
@@ -682,8 +692,8 @@ export default function BillingClient({
         </form>
       </div>
 
-      {/* Card list (phones + small tablets) - only this scrolls */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones and tablets) - only this scrolls */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto @2xl:hidden">
         {records.length === 0
           ? emptyState(false)
           : records.map((record, index) => {
@@ -779,9 +789,9 @@ export default function BillingClient({
         {records.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table, once there is room for it - only the rows scroll */}
       <div
-        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-md border md:flex"
+        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-md border @2xl:flex"
         {...tableNav.containerProps}
       >
         <Table containerClassName="min-h-0 flex-1" className="table-fixed">
