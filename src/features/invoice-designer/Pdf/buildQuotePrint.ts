@@ -453,8 +453,8 @@ export function quoteDocumentData(
       label:
         data.discountType === 'percentage'
           ? labels.discountPercent
-            ? fillTemplate(labels.discountPercent, { percent: String(data.discountValue) })
-            : `Discount (${data.discountValue}%)`
+            ? fillTemplate(labels.discountPercent, { percent: nums.count(data.discountValue ?? 0) })
+            : `Discount (${nums.count(data.discountValue ?? 0)}%)`
           : L('discount', 'Discount'),
       value: money(-displayDiscount),
       kind: 'discount',
@@ -468,6 +468,7 @@ export function quoteDocumentData(
       linesInclTax,
       labels,
       money,
+      percent: nums.count,
       taxableAmount: figures.taxableAmount(subtotal, discount),
     })
   )
