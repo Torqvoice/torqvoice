@@ -39,6 +39,7 @@ vi.mock('@/features/share-links/Components/ShareExpiryControl', () => ({
   ShareExpiryLine: () => null,
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { generateInspectionPublicLink } from '@/features/inspections/Actions/inspectionShareActions'
 import { InspectionShareDialog } from '@/features/inspections/Components/InspectionShareDialog'
 import { generateQuotePublicLink } from '@/features/quotes/Actions/quoteShareActions'
@@ -104,7 +105,7 @@ describe('the share dialog, after the document was emailed from the same page', 
     string,
     (token: string | null) => ReactElement,
   ][])('shows the link that was sent (%s)', (_kind, dialog) => {
-    const page = render(dialog(null))
+    const page = render(dialog(null), { wrapper: ConfirmProvider })
     page.rerender(dialog('emailed'))
     expect(screen.getByDisplayValue(/\/share\/.*\/emailed$/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Generate/ })).toBeNull()
