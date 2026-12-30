@@ -15,7 +15,9 @@ export async function generateInspectionPublicLink(inspectionId: string) {
       })
       if (!inspection) throw new Error('Inspection not found')
 
-      const token = randomUUID()
+      // A link the customer already has stays the one that works. A page
+      // opened before it was emailed or texted still offers to make one.
+      const token = inspection.publicToken ?? randomUUID()
       await db.inspection.update({
         where: { id: inspectionId },
         data: { publicToken: token, sharedAt: new Date(), ...FRESH_SHARE_LINK },
