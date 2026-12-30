@@ -7,6 +7,10 @@
     "newWorkOrder": "Nowe Zlecenie Pracy",
     "selectVehicle": "Wybierz Pojazd",
     "empty": "Nie znaleziono zleceń pracy.",
+    "emptyUnder": "Brak pozycji w „{tab}”.",
+    "emptySearchUnder": "Nic w „{tab}” nie pasuje do wyszukiwania.",
+    "showAll": "Pokaż wszystkie zlecenia",
+    "searchAll": "Szukaj we wszystkich zleceniach",
     "statusUpdated": "Status zaktualizowany",
     "statusTabs": {
       "all": "Wszystkie",

@@ -7,6 +7,10 @@
     "newWorkOrder": "Nieuwe Werkorder",
     "selectVehicle": "Voertuig selecteren",
     "empty": "Geen werkorders gevonden.",
+    "emptyUnder": "Niets onder \"{tab}\".",
+    "emptySearchUnder": "Niets gevonden voor uw zoekopdracht onder \"{tab}\".",
+    "showAll": "Alle werkorders tonen",
+    "searchAll": "In alle werkorders zoeken",
     "statusUpdated": "Status bijgewerkt",
     "statusTabs": {
       "all": "Alles",
