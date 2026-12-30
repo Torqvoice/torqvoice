@@ -8,6 +8,8 @@
     "emptySearch": "Nenhuma viatura corresponde à sua pesquisa.",
     "emptyArchived": "Nenhuma viatura arquivada.",
     "empty": "Ainda não há viaturas.",
+    "emptyInspectionOverdue": "Nenhuma viatura tem a inspeção em atraso.",
+    "emptyInspectionDue": "Nenhuma inspeção termina neste período.",
     "table": {
       "plate": "Matrícula",
       "vehicle": "Viatura",

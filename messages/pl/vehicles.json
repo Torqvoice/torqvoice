@@ -8,6 +8,8 @@
     "emptySearch": "Brak pojazdów pasujących do wyszukiwania.",
     "emptyArchived": "Brak zarchiwizowanych pojazdów.",
     "empty": "Brak pojazdów.",
+    "emptyInspectionOverdue": "Żaden pojazd nie ma przeterminowanego przeglądu.",
+    "emptyInspectionDue": "W tym okresie nie wypada żaden przegląd.",
     "table": {
       "plate": "Tablica",
       "vehicle": "Pojazd",

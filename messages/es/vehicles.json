@@ -8,6 +8,8 @@
     "emptySearch": "Ningún vehículo coincide con su búsqueda.",
     "emptyArchived": "No hay vehículos archivados.",
     "empty": "Aún no hay vehículos.",
+    "emptyInspectionOverdue": "Ningún vehículo tiene la ITV vencida.",
+    "emptyInspectionDue": "No vence ninguna ITV en este periodo.",
     "table": {
       "plate": "Placa",
       "vehicle": "Vehículo",

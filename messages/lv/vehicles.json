@@ -8,6 +8,8 @@
     "emptySearch": "Neviens transportlīdzeklis neatbilst meklēšanai.",
     "emptyArchived": "Arhivētu transportlīdzekļu nav.",
     "empty": "Transportlīdzekļu vēl nav.",
+    "emptyInspectionOverdue": "Nav transportlīdzekļu ar nokavētu apskati.",
+    "emptyInspectionDue": "Šajā periodā nav jāveic neviena apskate.",
     "table": {
       "plate": "Valsts numurs",
       "vehicle": "Transportlīdzeklis",

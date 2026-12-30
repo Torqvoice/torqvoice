@@ -8,6 +8,8 @@
     "emptySearch": "لا توجد مركبات تطابق بحثك.",
     "emptyArchived": "لا توجد مركبات مؤرشفة.",
     "empty": "لا توجد مركبات بعد.",
+    "emptyInspectionOverdue": "لا توجد مركبات تأخر موعد فحصها.",
+    "emptyInspectionDue": "لا توجد فحوصات مستحقة في هذه الفترة.",
     "table": {
       "plate": "لوحة الترخيص",
       "vehicle": "المركبة",

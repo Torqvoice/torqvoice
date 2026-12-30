@@ -313,9 +313,15 @@ export function VehiclesClient({
   }
 
   const emptyState =
-    search || isArchived ? (
+    search || isArchived || inspectionDue ? (
       <div className="flex h-32 shrink-0 items-center justify-center rounded-lg border text-muted-foreground">
-        {search ? t('emptySearch') : t('emptyArchived')}
+        {search
+          ? t('emptySearch')
+          : isArchived
+            ? t('emptyArchived')
+            : inspectionDue === 'overdue'
+              ? t('emptyInspectionOverdue')
+              : t('emptyInspectionDue')}
       </div>
     ) : (
       <ListEmpty
