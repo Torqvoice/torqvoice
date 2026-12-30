@@ -75,6 +75,18 @@ describe('jobs in the search box', () => {
     )
   })
 
+  it('are found by the vehicle as the list names it', async () => {
+    await globalSearch('2022 toyota')
+    const { where } = findJobs.mock.calls[0][0]
+    expect(where.AND[0].OR).toContainEqual({ vehicle: { year: 2022 } })
+    expect(where.AND[1].OR).toEqual(
+      expect.arrayContaining([
+        { vehicle: { make: has('toyota') } },
+        { vehicle: { model: has('toyota') } },
+      ])
+    )
+  })
+
   it('are the ones the work order list finds for the same words', async () => {
     queryRaw.mockResolvedValue([{ id: 'car-1', key: 'HU12345' }])
     for (const search of ['hansen brake', 'HU-12345', 'hu 123 45']) {

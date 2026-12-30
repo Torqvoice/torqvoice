@@ -1,4 +1,5 @@
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
+import { searchYear } from '@/features/vehicles/Lib/searchYear'
 import { searchWordsOf, typeKeySearchTerms } from '@/features/vehicles/Lib/typeKey'
 import { isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
 import { CANCELLED } from '@/features/work-order-statuses/Lib/stages'
@@ -47,10 +48,15 @@ export function jobSearchWhere(
     (word) => {
       const has = { contains: word, mode: 'insensitive' as const }
       const customer = { OR: [{ name: has }, { company: has }] }
+      const year = searchYear(word)
       return [
         { title: has },
         { invoiceNumber: has },
         { techName: has },
+        // The vehicle as the row names it: "2022 Toyota Tacoma", and its plate.
+        { vehicle: { make: has } },
+        { vehicle: { model: has } },
+        ...(year !== null ? [{ vehicle: { year } }] : []),
         { vehicle: { licensePlate: has } },
         ...plateMatch(options.plates.byWord[word]),
         ...(options.typeKeyOn ? typeKeySearchTerms(word) : []).map((vehicle) => ({ vehicle })),
