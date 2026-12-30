@@ -24,6 +24,7 @@ import {
 import { portalPayment } from '@/features/portal/Lib/paymentState'
 import { portalFormat } from '@/features/portal/Lib/portalFormat'
 import { db } from '@/lib/db'
+import { INVOICE_DISPLAY_TOTAL_COLUMNS, withDisplayTotal } from '@/lib/invoice-display-total'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { titleFrom } from '@/lib/page-title'
 
@@ -73,12 +74,12 @@ export default async function PortalInvoicePage({
 
   // The money and dates for the summary. The sheet action has already checked
   // this is the customer's own finished invoice; scoped to the workshop too.
-  const [record, providers] = await Promise.all([
+  const [row, providers] = await Promise.all([
     db.serviceRecord.findFirst({
       where: { id: invoice.id, organizationId: org.id },
       select: {
         status: true,
-        totalAmount: true,
+        ...INVOICE_DISPLAY_TOTAL_COLUMNS,
         manuallyPaid: true,
         invoiceDate: true,
         invoiceDueDate: true,
@@ -89,7 +90,8 @@ export default async function PortalInvoicePage({
     }),
     invoice.publicToken ? offeredPaymentProviders(org.id) : Promise.resolve([]),
   ])
-  if (!record) notFound()
+  if (!row) notFound()
+  const record = withDisplayTotal(row)
 
   const day = (at: Date) => fmt.day(at.toISOString())
   const payment = portalPayment(record)

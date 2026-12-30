@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useId } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -16,6 +17,7 @@ import { LineTaxToggle } from '@/features/settings/Components/LineTaxToggle'
 import { useLineTax } from '@/features/settings/Components/LineTaxContext'
 import { laborTaxable } from '@/lib/taxable-lines'
 import { laborLineIssues } from '@/lib/input-limits'
+import { laborRowHasContent } from '@/features/vehicles/Lib/validateServiceForm'
 import { cn } from '@/lib/utils'
 import { StackedField } from '@/components/stacked-field'
 import { LineFieldError, lineFieldInvalidProps } from '@/components/field-errors'
@@ -23,6 +25,10 @@ import { LaborGuideButton } from '@/features/vehicles/Components/labor-guide/Lab
 import type { LaborGuideJob } from '@/features/vehicles/Components/labor-guide/LaborGuideDialog'
 import type { LaborGuideStock } from '@/features/vehicles/Components/labor-guide/FluidPartButton'
 import type { FluidPartLine } from '@/features/integrations/Lib/fluid-stock'
+
+/** Hours or a price with nothing said about them, which no quote can show. */
+const descriptionMissing = (labor: QuoteLaborInput) =>
+  laborRowHasContent(labor) && !labor.description.trim()
 
 const QuoteLaborRow = memo(function QuoteLaborRow({
   labor,
@@ -84,7 +90,11 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           value={labor.description}
           onChange={(e) => onUpdate(index, 'description', e.target.value)}
           rows={1}
-          className="min-h-9 flex-1 resize-none"
+          aria-invalid={descriptionMissing(labor)}
+          className={cn(
+            'min-h-9 flex-1 resize-none',
+            descriptionMissing(labor) && 'border-destructive focus-visible:ring-destructive'
+          )}
         />
         {isFee ? (
           <ShopFeeTag />
@@ -107,7 +117,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
         <Input
           type="number"
           min="0"
-          step={isService || isFee ? '1' : '0.1'}
+          step={isService || isFee ? '1' : 'any'}
           aria-label={isService || isFee ? tQty : tHours}
           placeholder={isService || isFee ? tQty : tHours}
           value={labor.hours}
@@ -220,6 +230,8 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
   t,
 }: QuoteLaborEditorProps) {
   const formatCurrency = useFormatCurrency()
+  // Said in the work order's own words.
+  const tService = useTranslations('service.labor')
   return (
     <TooltipProvider>
       <div className="@container rounded-lg border p-3 space-y-2">
@@ -299,6 +311,9 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
               <Plus className="mr-1 h-4 w-4" />
               <span className="text-sm">{t('labor.addLabor')}</span>
             </button>
+            {laborItems.some(descriptionMissing) && (
+              <p className="text-xs text-destructive">{tService('descriptionMissingHint')}</p>
+            )}
             <div className="flex justify-end pt-1 text-sm">
               <span className="font-medium">
                 {t('labor.subtotal', { amount: formatCurrency(laborSubtotal, currencyCode) })}

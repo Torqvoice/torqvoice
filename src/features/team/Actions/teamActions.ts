@@ -24,7 +24,7 @@ import {
 } from '@/lib/features'
 import { demoGuard } from '@/lib/demo'
 import { canInvite } from '../Lib/invitationRules'
-import { createAndSendInvitation } from '../Lib/createInvitation'
+import { createAndSendInvitation, sendAddedToTeamMail } from '../Lib/createInvitation'
 import { customRoleName } from '../Lib/customRoleName'
 import { memberSeats } from '../Lib/memberSeats'
 
@@ -219,17 +219,47 @@ export async function inviteMember(input: unknown) {
       }
       const roleLabel = (await customRoleName(organizationId, data.roleId)) ?? data.role
 
-      await db.organizationMember.create({
-        data: {
-          userId: invitedUser.id,
+      // An invitation from before they had an account is settled by this.
+      await db.$transaction([
+        db.organizationMember.create({
+          data: {
+            userId: invitedUser.id,
+            organizationId,
+            role: data.role,
+            roleId: data.roleId,
+          },
+        }),
+        db.teamInvitation.deleteMany({
+          where: { email: sameEmail(data.email), organizationId },
+        }),
+      ])
+
+      // They are waiting for a mail as much as somebody new is. When it
+      // cannot go out they are on the team all the same, which an install
+      // without email relies on, and the dialog says to tell them.
+      let mailed = true
+      try {
+        await sendAddedToTeamMail({
           organizationId,
-          role: data.role,
-          roleId: data.roleId,
-        },
-      })
+          email: data.email,
+          roleLabel,
+          invitedById: userId,
+        })
+      } catch (error) {
+        mailed = false
+        console.error('[inviteMember] mail not sent:', error)
+      }
 
       revalidatePath('/settings/team')
-      return { invited: true, email: data.email, role: data.role, roleLabel }
+      return {
+        invited: true,
+        email: data.email,
+        role: data.role,
+        roleLabel,
+        // Absent when the mail went out, so the answer then reads the same
+        // as for an address with no account.
+        ...(mailed ? {} : { mailNotSent: true }),
+      }
     },
     {
       requiredPermissions: [

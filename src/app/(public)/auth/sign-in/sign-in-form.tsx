@@ -18,6 +18,7 @@ import { GoogleMark } from '@/components/auth/google-mark'
 import { TERMS_URL } from '@/lib/marketing-urls'
 import { handOnEmail } from '@/lib/auth-email-handoff'
 import { cn } from '@/lib/utils'
+import { isInvitePath } from '@/features/team/Lib/invitePath'
 
 const DEMO_EMAIL = 'demo@torqvoice.com'
 const DEMO_PASSWORD = 'demo'
@@ -66,9 +67,12 @@ function SignInFormInner({
   const showRecovery = failures >= RECOVERY_AFTER
 
   const redirectParam = searchParams.get('redirect')
-  const signUpHref = `/auth/sign-up${
-    redirectParam ? `?redirect=${encodeURIComponent(safeRedirectPath(redirectParam))}` : ''
-  }`
+  const target = safeRedirectPath(redirectParam)
+  // On the way to an invitation, the way back to creating an account is the
+  // invitation itself: its page knows the address and the workshop.
+  const signUpHref = isInvitePath(target)
+    ? target
+    : `/auth/sign-up${redirectParam ? `?redirect=${encodeURIComponent(target)}` : ''}`
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -139,7 +143,6 @@ function SignInFormInner({
     setGoogleLoading(true)
     setError('')
     try {
-      const target = safeRedirectPath(redirectParam)
       await signIn.social({
         provider: 'google',
         callbackURL: target,

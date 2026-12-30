@@ -172,6 +172,24 @@ describe('deleting a job', () => {
     expect(result.success).toBe(true)
     expect(db.serviceRecord.delete).toHaveBeenCalledWith({ where: { id: 'job-1' } })
   })
+
+  // The job is gone, so its number is all the activity log can say about it.
+  it.each([
+    ['its number', DRAFT, '2026-1003'],
+    ['its title when it has no number', { ...DRAFT, invoiceNumber: null }, 'Brakes'],
+  ])('names the deleted job in the activity log by %s', async (_name, job, ref) => {
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(job as any)
+
+    await deleteServiceRecord('job-1')
+
+    expect(logAudit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        action: 'service.delete',
+        details: { key: 'service_delete', params: { ref } },
+      })
+    )
+  })
 })
 
 describe('cancelling an invoice that went out', () => {

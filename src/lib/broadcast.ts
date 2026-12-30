@@ -21,7 +21,7 @@ import {
  * that paperwork. And a notice aimed at staff, about maintenance or an
  * incident, is not something a customer opening an invoice should read.
  */
-const CUSTOMER_FACING = ['/portal', '/share', '/terms']
+const CUSTOMER_FACING = ['/portal', '/share', '/terms', '/b', '/p']
 
 export function isCustomerFacingPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false

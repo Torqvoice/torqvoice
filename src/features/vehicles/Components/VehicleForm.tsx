@@ -35,7 +35,9 @@ import type { VehicleLookup } from '@/features/integrations/Actions/vehicleLooku
 import { nameSimilarity } from '@/lib/name-similarity'
 import { Camera, Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { compressImage } from '@/lib/compress-image'
+import { AddFromSearch } from '@/components/add-from-search'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { newCustomerFromSearch } from '@/features/customers/Lib/newCustomerFromSearch'
 import {
   createCustomer,
   findOwnerCandidates,
@@ -188,6 +190,7 @@ export function VehicleForm({
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.form')
+  const tBooking = useTranslations('calendar.appointment')
   const tCustom = useTranslations('settings.customFields')
   const tDetail = useTranslations('vehicles.detail')
   const { timezone } = useDateSettings()
@@ -208,6 +211,9 @@ export function VehicleForm({
     vehicle?.customerId || defaultCustomerId || 'none'
   )
   const [showCustomerForm, setShowCustomerForm] = useState(false)
+  // What the owner search was for when a new customer was asked for from it:
+  // their form starts from it, not from an empty name.
+  const [typedOwner, setTypedOwner] = useState('')
   // The customer list is searched on the server: a workshop can have tens of
   // thousands, and loading them all slowed every page that offers this form.
   const initialCustomer =
@@ -1065,20 +1071,19 @@ export function VehicleForm({
                         setSelectedCustomerId(id || 'none')
                         setSelectedCustomer(customer)
                       }}
-                      footer={(close) => (
-                        <div className="border-t p-1">
-                          <button
-                            type="button"
-                            className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                            onClick={() => {
-                              close()
-                              setShowCustomerForm(true)
-                            }}
-                          >
-                            <Plus className="h-4 w-4" />
-                            {t('addCustomer')}
-                          </button>
-                        </div>
+                      footer={(close, search) => (
+                        <AddFromSearch
+                          label={
+                            search.trim()
+                              ? tBooking('newCustomerNamed', { name: search.trim() })
+                              : t('addCustomer')
+                          }
+                          onClick={() => {
+                            close()
+                            setTypedOwner(search)
+                            setShowCustomerForm(true)
+                          }}
+                        />
                       )}
                     />
                   </div>
@@ -1689,6 +1694,7 @@ export function VehicleForm({
               type="button"
               onClick={() => {
                 setShowOwnerMatch(false)
+                setTypedOwner('')
                 setShowCustomerForm(true)
               }}
             >
@@ -1702,7 +1708,7 @@ export function VehicleForm({
       <CustomerForm
         open={showCustomerForm}
         onOpenChange={setShowCustomerForm}
-        defaults={scannedOwner ?? undefined}
+        defaults={newCustomerFromSearch(typedOwner) ?? scannedOwner ?? undefined}
         onCreated={(created) => {
           setSelectedCustomer(created)
           setSelectedCustomerId(created.id)

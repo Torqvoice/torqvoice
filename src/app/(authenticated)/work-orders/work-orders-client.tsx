@@ -1,5 +1,6 @@
 'use client'
 
+import { canReachCustomer } from '@/features/messaging/Lib/canReachCustomer'
 import { DEFAULT_CURRENCY_CODE } from '@/lib/currencies'
 import { useRememberedSort } from '@/hooks/use-remembered-sort'
 import { LIST_STATUS_TABS, type ListStatus, rememberListStatus } from '@/lib/list-status-preference'
@@ -324,7 +325,7 @@ export function WorkOrdersClient({
 
     const templateKey = statusTemplateKeys[newStatus]
     const notifyTarget = workOrder.customer ?? workOrder.vehicle?.customer
-    if (notifyTarget && templateKey) {
+    if (notifyTarget && templateKey && canReachCustomer(notifyTarget)) {
       const tplResult = await getSmsTemplates()
       const tplData = tplResult.success && tplResult.data ? tplResult.data : null
       const tpl = tplData?.templates[templateKey] || SMS_TEMPLATE_DEFAULTS[templateKey] || ''

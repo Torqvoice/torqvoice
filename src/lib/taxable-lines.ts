@@ -155,10 +155,14 @@ export function recurringTaxableSubtotal(
   },
   applies: TaxApplies
 ): number {
-  const parts = template.templateParts.reduce((sum, p) => sum + p.quantity * p.unitPrice, 0)
-  const labor = template.templateLabor.reduce(
-    (sum, l) => (laborTaxable(l, applies) ? sum + l.hours * l.rate : sum),
+  // Each line to the cent, as the invoice stores and prints it.
+  const parts = template.templateParts.reduce(
+    (sum, p) => sum + roundMoney(p.quantity * p.unitPrice),
     0
   )
-  return template.cost + (applies.parts ? parts : 0) + labor
+  const labor = template.templateLabor.reduce(
+    (sum, l) => (laborTaxable(l, applies) ? sum + roundMoney(l.hours * l.rate) : sum),
+    0
+  )
+  return roundMoney(roundMoney(template.cost) + (applies.parts ? parts : 0) + labor)
 }

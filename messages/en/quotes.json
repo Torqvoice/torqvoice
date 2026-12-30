@@ -31,6 +31,7 @@
     "unsavedChanges": "Unsaved changes",
     "saveFirst": "Please save your changes first",
     "failedSave": "Failed to save quote",
+    "titleMissing": "The quote needs a title before it can be saved.",
     "failedDelete": "Failed to delete",
     "failedPdf": "Failed to generate PDF",
     "selectVehicle": "Please select a vehicle",
