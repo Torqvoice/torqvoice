@@ -300,6 +300,7 @@ export function VehicleDetailClassic({
   const typeKeyEnabled = useTypeKeyEnabled()
   const ti = useTranslations('vehicles.inspections')
   const tr = useTranslations('vehicles.reminders')
+  const tNotes = useTranslations('vehicles.notes')
   const tc = useTranslations('common.buttons')
   const confirm = useConfirm()
 
@@ -417,11 +418,13 @@ export function VehicleDetailClassic({
   const handleTogglePin = async (id: string) => {
     const result = await toggleNotePin(id)
     if (result.success) router.refresh()
+    else toast.error(result.error || tNotes('saveError'))
   }
 
   const handleToggleReminder = async (id: string) => {
     const result = await toggleReminder(id)
     if (result.success) router.refresh()
+    else toast.error(result.error || tr('saveError'))
   }
 
   const handleDeleteReminder = async (id: string) => {

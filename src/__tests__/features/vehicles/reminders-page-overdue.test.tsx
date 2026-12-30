@@ -4,7 +4,7 @@
  * mileage used to sit there without a word however far the car had driven.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 // The workshop is in Auckland, far from the server's UTC.
 vi.mock('@/components/date-settings-context', () => ({
@@ -15,6 +15,7 @@ vi.mock('@/features/vehicles/Actions/reminderActions', () => ({
   toggleReminder: vi.fn(),
   deleteReminder: vi.fn(),
 }))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/features/vehicles/Components/ReminderFormDialog', () => ({
   ReminderFormDialog: () => null,
 }))
@@ -22,6 +23,8 @@ vi.mock('@/features/vehicles/Components/ReminderImportDialog', () => ({
   ReminderImportDialog: () => null,
 }))
 
+import { toast } from 'sonner'
+import { toggleReminder } from '@/features/vehicles/Actions/reminderActions'
 import { RemindersPageClient } from '@/features/vehicles/Components/RemindersPageClient'
 
 type Reminder = Parameters<typeof RemindersPageClient>[0]['reminders'][number]
@@ -107,4 +110,13 @@ describe('a reminder for a day without a time', () => {
     vi.setSystemTime(new Date('2026-06-15T05:00:00Z'))
     expect(show({ ...forTheDay, hasDueTime: true })).toMatchObject({ overdue: true })
   })
+})
+
+it('says so when a reminder could not be ticked off', async () => {
+  vi.mocked(toggleReminder).mockResolvedValue({ success: false } as never)
+  render(<RemindersPageClient reminders={[reminder({})]} unitSystem="metric" />)
+  // The round tick before the title.
+  const row = screen.getByText('Oil change').parentElement?.parentElement as HTMLElement
+  fireEvent.click(row.querySelector('button') as HTMLElement)
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to save reminder'))
 })

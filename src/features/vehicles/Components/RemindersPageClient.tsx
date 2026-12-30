@@ -98,8 +98,9 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const overdueCount = reminders.filter((r) => getUrgency(r) === 'overdue').length
 
   const handleToggle = async (id: string) => {
-    await toggleReminder(id)
-    router.refresh()
+    const result = await toggleReminder(id)
+    if (result.success) router.refresh()
+    else toast.error(result.error || tv('saveError'))
   }
 
   const handleDelete = async (id: string) => {
