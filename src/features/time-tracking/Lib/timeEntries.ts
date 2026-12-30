@@ -419,7 +419,9 @@ export const entrySelect = {
   editedAt: true,
   editedByUserId: true,
   technicianId: true,
-  technician: { select: { id: true, name: true, color: true } },
+  technician: {
+    select: { id: true, name: true, color: true, user: { select: { name: true } } },
+  },
   serviceRecord: {
     select: {
       id: true,
