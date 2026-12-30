@@ -171,6 +171,7 @@
     "until": "Til {time}"
   },
   "timeOffMissing": "Dette fraværet ble endret eller fjernet i mellomtiden.",
+  "loadFailed": "Kalenderen kunne ikke lastes. Det kan mangle bookinger.",
   "appointment": {
     "title": "Book time",
     "description": "Beskrivelse",

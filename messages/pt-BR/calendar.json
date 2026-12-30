@@ -171,6 +171,7 @@
     "until": "Até às {time}"
   },
   "timeOffMissing": "Essa ausência foi alterada ou removida nesse meio tempo.",
+  "loadFailed": "Não foi possível carregar o calendário. Podem faltar agendamentos.",
   "appointment": {
     "title": "Agendar horário",
     "description": "Descrição",

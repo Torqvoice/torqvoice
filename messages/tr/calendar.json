@@ -171,6 +171,7 @@
     "until": "{time} saatine kadar"
   },
   "timeOffMissing": "Bu izin bu arada değiştirildi veya kaldırıldı.",
+  "loadFailed": "Takvim yüklenemedi. Bazı randevular görünmüyor olabilir.",
   "appointment": {
     "title": "Randevu oluştur",
     "description": "Açıklama",

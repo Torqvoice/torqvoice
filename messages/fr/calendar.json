@@ -171,6 +171,7 @@
     "until": "Jusqu'à {time}"
   },
   "timeOffMissing": "Cette absence a été modifiée ou supprimée entre-temps.",
+  "loadFailed": "Le calendrier n’a pas pu être chargé. Des rendez-vous peuvent manquer.",
   "appointment": {
     "title": "Prendre rendez-vous",
     "description": "Description",

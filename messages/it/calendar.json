@@ -171,6 +171,7 @@
     "until": "Fino alle {time}"
   },
   "timeOffMissing": "Quell'assenza è stata modificata o rimossa nel frattempo.",
+  "loadFailed": "Impossibile caricare il calendario. Potrebbero mancare degli appuntamenti.",
   "appointment": {
     "title": "Prenota appuntamento",
     "description": "Descrizione",

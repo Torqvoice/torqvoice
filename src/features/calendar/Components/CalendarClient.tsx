@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { useDayFormatter } from './useDayFormatter'
-import { CalendarDays, CalendarOff, Plus } from 'lucide-react'
+import { CalendarDays, CalendarOff, Plus, TriangleAlert } from 'lucide-react'
 import { useDateSettings } from '@/components/date-settings-context'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -127,6 +127,7 @@ export default function CalendarClient({
 }: CalendarClientProps) {
   const t = useTranslations('calendar')
   const tWorkOrders = useTranslations('workOrders.list')
+  const tError = useTranslations('common.errorPage')
   const format = useDayFormatter()
   const pathname = usePathname()
   const isMobile = useIsMobile()
@@ -149,6 +150,9 @@ export default function CalendarClient({
     return start && end ? { start, end } : null
   })
   const [loading, setLoading] = useState(false)
+  // What could not be read, until something is: days that may have bookings
+  // must never look like days without any.
+  const [failedRange, setFailedRange] = useState<DateRange | null>(null)
   // Remembered in the browser with the other viewing preferences, so a kind
   // unticked here stays unticked after a trip to the work board or a reload.
   const filters = useMemo(() => typeFiltersFrom(preferences.hiddenTypes), [preferences.hiddenTypes])
@@ -181,15 +185,19 @@ export default function CalendarClient({
   const load = useCallback(async (target: DateRange) => {
     const id = ++requestId.current
     setLoading(true)
+    // No connection, or the server restarting: an answer like any other failure.
     const result = await getCalendarEvents({
       start: toLocalDateStr(target.start),
       end: toLocalDateStr(target.end),
-    })
+    }).catch(() => null)
     // A slower earlier request must not overwrite a newer one.
     if (id !== requestId.current) return
-    if (result.success && result.data) {
+    if (result?.success && result.data) {
       setEvents(result.data)
       setLoadedRange(target)
+      setFailedRange(null)
+    } else {
+      setFailedRange(target)
     }
     setLoading(false)
   }, [])
@@ -472,8 +480,10 @@ export default function CalendarClient({
   // else. The schedule view already says "nothing scheduled" and why; the
   // month view floats the same note over its grid, with the one thing that
   // would put something on it. The days underneath stay clickable.
+  const isLoaded = rangeCovers(loadedRange, range)
   const monthIsEmpty =
     view === 'month' &&
+    isLoaded &&
     monthDays.every((d) => (eventsByDate.get(toLocalDateStr(d))?.length ?? 0) === 0)
 
   const body = (() => {
@@ -520,6 +530,7 @@ export default function CalendarClient({
           />
         )
       case 'schedule':
+        if (!isLoaded) return <div className="flex-1" />
         return (
           <ScheduleView
             days={days}
@@ -603,6 +614,18 @@ export default function CalendarClient({
             />
           )}
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+            {failedRange && rangeCovers(failedRange, range) && !loading && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-3 border-b bg-destructive/10 px-4 py-2 text-sm"
+              >
+                <TriangleAlert className="h-4 w-4 shrink-0 text-destructive" />
+                <span className="min-w-0 flex-1">{t('loadFailed')}</span>
+                <Button size="sm" variant="outline" onClick={() => load(failedRange)}>
+                  {tError('tryAgain')}
+                </Button>
+              </div>
+            )}
             {body}
             {linkedAppointment && (
               <LinkedAppointment

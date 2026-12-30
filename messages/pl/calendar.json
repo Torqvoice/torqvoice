@@ -171,6 +171,7 @@
     "until": "Do {time}"
   },
   "timeOffMissing": "Ta nieobecność została w międzyczasie zmieniona lub usunięta.",
+  "loadFailed": "Nie udało się wczytać kalendarza. Może brakować wizyt.",
   "appointment": {
     "title": "Umów wizytę",
     "description": "Opis",

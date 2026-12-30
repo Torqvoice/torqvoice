@@ -171,6 +171,7 @@
     "until": "Hasta las {time}"
   },
   "timeOffMissing": "Esa ausencia se ha cambiado o eliminado mientras tanto.",
+  "loadFailed": "No se pudo cargar el calendario. Pueden faltar citas.",
   "appointment": {
     "title": "Reservar cita",
     "description": "Descripción",

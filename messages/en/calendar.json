@@ -171,6 +171,7 @@
     "until": "Until {time}"
   },
   "timeOffMissing": "That leave was changed or removed in the meantime.",
+  "loadFailed": "The calendar could not be loaded. Bookings may be missing.",
   "appointment": {
     "title": "Book appointment",
     "description": "Description",

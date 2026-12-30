@@ -171,6 +171,7 @@
     "until": "Līdz {time}"
   },
   "timeOffMissing": "Šī prombūtne tikmēr ir mainīta vai dzēsta.",
+  "loadFailed": "Kalendāru neizdevās ielādēt. Var trūkt pierakstu.",
   "appointment": {
     "title": "Veikt pierakstu",
     "description": "Apraksts",

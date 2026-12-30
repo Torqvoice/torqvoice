@@ -171,6 +171,7 @@
     "until": "Bis {time}"
   },
   "timeOffMissing": "Diese Abwesenheit wurde inzwischen geändert oder entfernt.",
+  "loadFailed": "Der Kalender konnte nicht geladen werden. Es können Termine fehlen.",
   "appointment": {
     "title": "Termin buchen",
     "description": "Beschreibung",

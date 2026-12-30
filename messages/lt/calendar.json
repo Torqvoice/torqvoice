@@ -171,6 +171,7 @@
     "until": "Iki {time}"
   },
   "timeOffMissing": "Šis nebuvimas per tą laiką buvo pakeistas arba pašalintas.",
+  "loadFailed": "Nepavyko įkelti kalendoriaus. Gali trūkti vizitų.",
   "appointment": {
     "title": "Užregistruoti vizitą",
     "description": "Aprašymas",

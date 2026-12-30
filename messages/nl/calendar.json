@@ -171,6 +171,7 @@
     "until": "Tot {time}"
   },
   "timeOffMissing": "Die afwezigheid is intussen gewijzigd of verwijderd.",
+  "loadFailed": "De agenda kon niet worden geladen. Er kunnen afspraken ontbreken.",
   "appointment": {
     "title": "Afspraak inplannen",
     "description": "Beschrijving",
