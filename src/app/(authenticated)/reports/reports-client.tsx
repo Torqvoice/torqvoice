@@ -76,7 +76,7 @@ import {
   getVehicleReport,
   getTechnicianTimeReport,
 } from '@/features/reports/Actions/reportActions'
-import { useFormatCurrency } from '@/components/currency-settings-context'
+import { useCurrencySettings, useFormatCurrency } from '@/components/currency-settings-context'
 import { useDateSettings } from '@/components/date-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { dayKeyToLocalDate, workshopTodayKey } from '@/lib/workshop-datetime'
@@ -176,6 +176,7 @@ export default function ReportsClient({
   initialCompletedOnly = false,
 }: ReportsClientProps) {
   const formatCurrency = useFormatCurrency()
+  const { currencyFormat } = useCurrencySettings()
   const t = useTranslations('reports')
   const serviceLabel = useServiceLabels()
   const searchParams = useSearchParams()
@@ -259,6 +260,43 @@ export default function ReportsClient({
     (value: number) => formatCurrency(value, currencyCode),
     [currencyCode]
   )
+
+  // The reports hold the stored words ("in-progress", "repair", "Monday").
+  // Screen, PDF and CSV all draw from these, in the reader's words.
+  const wordedType = <T extends { type: string }>(row: T): T => ({
+    ...row,
+    type: serviceLabel.type(row.type),
+  })
+  const worded = {
+    revenue: revenueData && { ...revenueData, byType: revenueData.byType.map(wordedType) },
+    services: serviceData && {
+      ...serviceData,
+      byType: serviceData.byType.map(wordedType),
+      // One row a status: some jobs hold an older spelling of the same word.
+      byStatus: Object.entries(
+        serviceData.byStatus.reduce<Record<string, number>>((counts, row) => {
+          const status = serviceLabel.status(row.status)
+          return { ...counts, [status]: (counts[status] ?? 0) + row.count }
+        }, {})
+      ).map(([status, count]) => ({ status, count })),
+    },
+    jobAnalytics: jobAnalyticsData && {
+      ...jobAnalyticsData,
+      topServiceTypes: jobAnalyticsData.topServiceTypes.map(wordedType),
+      dayOfWeek: jobAnalyticsData.dayOfWeek.map((row) => ({
+        ...row,
+        day: t(`days.${row.day.toLowerCase()}`),
+      })),
+    },
+    vehicle: vehicleData && {
+      ...vehicleData,
+      serviceTypeBreakdown: vehicleData.serviceTypeBreakdown.map(wordedType),
+      serviceHistory: vehicleData.serviceHistory.map((row) => ({
+        ...wordedType(row),
+        status: serviceLabel.status(row.status),
+      })),
+    },
+  }
 
   type FetchableReport = ReportTab | FinancialSubTab | 'clocked-time'
   // The technicians tab fetches one of two reports depending on its sub-tab.
@@ -505,7 +543,11 @@ export default function ReportsClient({
     } else {
       switch (activeTab) {
         case 'services':
-          if (serviceData) exportServicesCsv(serviceData, [h('category'), h('label'), h('count')])
+          if (worded.services)
+            exportServicesCsv(worded.services, [h('category'), h('label'), h('count')], {
+              status: h('status'),
+              type: h('type'),
+            })
           break
         case 'customers':
           if (customerData)
@@ -561,8 +603,8 @@ export default function ReportsClient({
             ])
           break
         case 'job-analytics':
-          if (jobAnalyticsData)
-            exportJobAnalyticsCsv(jobAnalyticsData, [
+          if (worded.jobAnalytics)
+            exportJobAnalyticsCsv(worded.jobAnalytics, [
               h('serviceType'),
               h('count'),
               h('avgValue'),
@@ -580,8 +622,8 @@ export default function ReportsClient({
             ])
           break
         case 'vehicles':
-          if (vehicleData)
-            exportVehicleReportCsv(vehicleData, [
+          if (worded.vehicle)
+            exportVehicleReportCsv(worded.vehicle, [
               h('date'),
               h('title'),
               h('type'),
@@ -713,6 +755,8 @@ export default function ReportsClient({
         partsCostLabel: t('pdf.partsCostLabel'),
         laborCostLabel: t('pdf.laborCostLabel'),
         date: t('pdf.date'),
+        title: t('pdf.title'),
+        day: t('pdf.day'),
         repairs: t('vehicles.repairs'),
         maintenance: t('vehicles.maintenance'),
         upgrades: t('vehicles.upgrades'),
@@ -727,7 +771,7 @@ export default function ReportsClient({
       let filename = 'report'
       if (activeTab === 'financial') {
         if (financialSubTab === 'revenue') {
-          pdfProps.revenueData = revenueData
+          pdfProps.revenueData = worded.revenue
           filename = 'revenue-report'
         } else if (financialSubTab === 'tax') {
           pdfProps.taxData = taxData
@@ -748,21 +792,21 @@ export default function ReportsClient({
       } else {
         filename = `${activeTab}-report`
         const dataMap: Record<string, [string, unknown]> = {
-          services: ['serviceData', serviceData],
+          services: ['serviceData', worded.services],
           customers: ['customerData', customerData],
           inventory: ['inventoryData', inventoryData],
           technicians: ['technicianData', technicianData],
           parts: ['partsData', partsData],
-          'job-analytics': ['jobAnalyticsData', jobAnalyticsData],
+          'job-analytics': ['jobAnalyticsData', worded.jobAnalytics],
           retention: ['retentionData', retentionData],
-          vehicles: ['vehicleData', vehicleData],
+          vehicles: ['vehicleData', worded.vehicle],
         }
         const entry = dataMap[activeTab]
         if (entry) pdfProps[entry[0] as string] = entry[1]
-        if (activeTab === 'vehicles' && vehicleData) {
+        if (activeTab === 'vehicles' && worded.vehicle) {
           pdfProps.vehicleData = {
-            ...vehicleData,
-            serviceHistory: vehicleData.serviceHistory.map((row) => ({
+            ...worded.vehicle,
+            serviceHistory: worded.vehicle.serviceHistory.map((row) => ({
               ...row,
               date: formatDay(row.date),
             })),
@@ -774,6 +818,7 @@ export default function ReportsClient({
         <ReportPDF
           dateRange={dateRangeStr}
           currencyCode={currencyCode}
+          currencyFormat={currencyFormat}
           primaryColor={primaryColor}
           organizationName={organizationName}
           labels={labels}
@@ -1279,10 +1324,7 @@ export default function ReportsClient({
                   </AppCard>
                   <AppCard title={t('revenue.revenueByType')} className="lg:col-span-2">
                     <RevenueTypeDonut
-                      data={revenueData.byType.map((row) => ({
-                        ...row,
-                        type: serviceLabel.type(row.type),
-                      }))}
+                      data={worded.revenue?.byType ?? []}
                       formatCurrency={fmtCurrency}
                     />
                   </AppCard>
@@ -1747,19 +1789,14 @@ export default function ReportsClient({
               {serviceData.byStatus.length > 0 && (
                 <AppCard title={t('services.byStatus')}>
                   <ServiceStatusChart
-                    data={serviceData.byStatus}
+                    data={worded.services?.byStatus ?? []}
                     labels={{ count: t('charts.count') }}
                   />
                 </AppCard>
               )}
               {serviceData.byType.length > 0 && (
                 <AppCard title={t('services.byType')}>
-                  <ServiceTypeDonut
-                    data={serviceData.byType.map((row) => ({
-                      ...row,
-                      type: serviceLabel.type(row.type),
-                    }))}
-                  />
+                  <ServiceTypeDonut data={worded.services?.byType ?? []} />
                 </AppCard>
               )}
             </div>
@@ -2372,13 +2409,13 @@ export default function ReportsClient({
             <div className="grid gap-4 lg:grid-cols-2">
               <AppCard title={t('jobAnalytics.jobsByDayOfWeek')}>
                 <DayOfWeekChart
-                  data={jobAnalyticsData.dayOfWeek}
+                  data={worded.jobAnalytics?.dayOfWeek ?? []}
                   labels={{ jobs: t('charts.jobs') }}
                 />
               </AppCard>
               {jobAnalyticsData.topServiceTypes.length > 0 && (
                 <AppCard title={t('jobAnalytics.serviceTypes')}>
-                  <ServiceTypeAnalyticsDonut data={jobAnalyticsData.topServiceTypes} />
+                  <ServiceTypeAnalyticsDonut data={worded.jobAnalytics?.topServiceTypes ?? []} />
                 </AppCard>
               )}
             </div>

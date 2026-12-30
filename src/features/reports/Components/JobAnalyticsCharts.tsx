@@ -37,6 +37,9 @@ interface DayOfWeekChartProps {
   labels?: { jobs: string }
 }
 
+/** Three letters of a day, without the article every Arabic day starts with. */
+const shortDay = (day: string) => day.replace(/^ال/, '').slice(0, 3)
+
 export function DayOfWeekChart({ data, labels }: DayOfWeekChartProps) {
   if (data.length === 0) return null
 
@@ -48,7 +51,7 @@ export function DayOfWeekChart({ data, labels }: DayOfWeekChartProps) {
           dataKey="day"
           className="text-xs fill-muted-foreground"
           tick={{ fontSize: 12 }}
-          tickFormatter={(v) => v.slice(0, 3)}
+          tickFormatter={shortDay}
         />
         <YAxis className="text-xs fill-muted-foreground" tick={{ fontSize: 12 }} />
         <Tooltip

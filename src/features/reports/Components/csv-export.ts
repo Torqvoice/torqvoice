@@ -85,11 +85,12 @@ export function exportRevenueCsv(
 
 export function exportServicesCsv(
   data: ServiceReport,
-  headers: [string, string, string] = ['Category', 'Label', 'Count']
+  headers: [string, string, string] = ['Category', 'Label', 'Count'],
+  categories = { status: 'Status', type: 'Type' }
 ) {
   const rows = [
-    ...data.byStatus.map((s) => ({ category: 'Status', label: s.status, count: s.count })),
-    ...data.byType.map((t) => ({ category: 'Type', label: t.type, count: t.count })),
+    ...data.byStatus.map((s) => ({ category: categories.status, label: s.status, count: s.count })),
+    ...data.byType.map((t) => ({ category: categories.type, label: t.type, count: t.count })),
   ]
   downloadCsv('services-report.csv', headers, rows, ['category', 'label', 'count'])
 }
