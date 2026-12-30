@@ -178,7 +178,13 @@ function NodeBody({ node }: { node: Node }): ReactNode {
 
     case 'text':
       return (
-        <div {...id} style={textCss(node.style)}>
+        <div
+          {...id}
+          style={{
+            ...textCss(node.style),
+            ...(node.breakWordsAt ? { overflowWrap: 'anywhere' as const } : {}),
+          }}
+        >
           {node.text}
         </div>
       )
@@ -288,7 +294,12 @@ function NodeBody({ node }: { node: Node }): ReactNode {
         ...(node.columnGap && index < last
           ? { paddingRight: node.columnGap, boxSizing: 'border-box' as const }
           : {}),
-        ...(node.breakLongWords ? { overflowWrap: 'anywhere' as const } : {}),
+        ...(node.columns[index].gap
+          ? { paddingRight: node.columns[index].gap, boxSizing: 'border-box' as const }
+          : {}),
+        ...(node.breakLongWords || node.columns[index].breakWordsAt
+          ? { overflowWrap: 'anywhere' as const }
+          : {}),
       })
       let band = node.bandStart ?? 0
       return (
