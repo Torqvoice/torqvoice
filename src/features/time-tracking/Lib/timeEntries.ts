@@ -273,7 +273,8 @@ export async function stopEntry(args: {
     data: {
       endedAt: now,
       durationMinutes: durationMinutes(open.startedAt, now),
-      note: args.note?.trim() || null,
+      // A stop that says nothing leaves the note the desk wrote while it ran.
+      note: args.note?.trim() || undefined,
     },
     select: {
       id: true,
@@ -535,7 +536,8 @@ export async function updateEntry(args: {
       startedAt: args.startedAt,
       endedAt: args.endedAt,
       durationMinutes: args.endedAt ? durationMinutes(args.startedAt, args.endedAt) : null,
-      note: args.note?.trim() || null,
+      // Left out, the note stays: stopping a clock is not a word about its note.
+      note: args.note === undefined ? undefined : args.note?.trim() || null,
       editedAt: new Date(),
       editedByUserId: args.editedByUserId,
     },
