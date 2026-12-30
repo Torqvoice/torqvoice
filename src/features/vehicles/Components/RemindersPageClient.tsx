@@ -110,7 +110,10 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const handleToggle = async (r: Reminder) => {
     const result = await toggleReminder(r.id)
     router.refresh()
-    if (!result.success) return
+    if (!result.success) {
+      toast.error(result.error)
+      return
+    }
     toast.success(r.isCompleted ? t('reopened') : t('done'), {
       action: {
         label: t('undo'),
