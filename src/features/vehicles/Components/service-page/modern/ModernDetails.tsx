@@ -544,6 +544,9 @@ export function ModernDetails(props: ModernDetailsProps) {
                   paid={formState.totalPaid}
                   balance={formState.balanceDue}
                   currencyCode={currencyCode}
+                  onTakePayment={props.onTakePayment}
+                  onSend={props.onSendToCustomer}
+                  cancelled={isCancelled(formState.status)}
                 />
 
                 <FilesMediaCard
