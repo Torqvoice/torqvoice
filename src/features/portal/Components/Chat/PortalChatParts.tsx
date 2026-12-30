@@ -18,6 +18,7 @@ import {
   type PortalChatEvent,
   portalEventIsCard,
 } from '../../Lib/chatTypes'
+import { PortalSignedOut } from '../PortalSignedOut'
 import { PortalLinkButton } from '../Ui'
 import type { PortalOutgoing } from './chatThread'
 
@@ -100,12 +101,14 @@ export function ChatAttachments({
 /** A message the customer sent that is still on its way, or did not get there. */
 export function ChatOutgoing({
   outgoing,
+  orgParam,
   t,
   onOpen,
   onRetry,
   onDiscard,
 }: {
   outgoing: PortalOutgoing
+  orgParam: string
   t: Translate
   onOpen: (file: ChatViewerFile) => void
   onRetry: () => void
@@ -113,13 +116,17 @@ export function ChatOutgoing({
 }) {
   const failed = outgoing.state === 'failed'
   const reason =
-    outgoing.problem === 'chat_off'
-      ? t('errors.chatOff')
-      : outgoing.problem === 'too_fast'
-        ? t('errors.tooFast')
-        : outgoing.problem === 'restoring'
-          ? t('errors.restoring')
-          : t('errors.notSent')
+    outgoing.problem === 'signed_out' ? (
+      <PortalSignedOut orgParam={orgParam} />
+    ) : outgoing.problem === 'chat_off' ? (
+      t('errors.chatOff')
+    ) : outgoing.problem === 'too_fast' ? (
+      t('errors.tooFast')
+    ) : outgoing.problem === 'restoring' ? (
+      t('errors.restoring')
+    ) : (
+      t('errors.notSent')
+    )
   return (
     <div className="contents">
       <div

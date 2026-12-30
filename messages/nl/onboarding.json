@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Deze installatie heeft haar werkplaats al",
-    "description": "Torqvoice draait hier één werkplaats en die is al ingericht. Om erin te werken vraag je de eigenaar om {email} uit te nodigen via Instellingen, dan Team.",
+    "description": "Torqvoice draait hier één werkplaats en die is al ingericht. Ben je ervoor uitgenodigd, open dan de link in de uitnodigingsmail. Zo niet, vraag de eigenaar om {email} uit te nodigen via Instellingen, dan Team.",
     "signOut": "Uitloggen"
   },
   "setup": {

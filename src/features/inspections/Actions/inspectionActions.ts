@@ -611,7 +611,12 @@ export async function createWorkOrderFromInspection(
       revalidatePath('/work-board')
       revalidatePath(`/inspections/${id}`)
       revalidatePath(`/vehicles/${inspection.vehicle.id}`)
-      return { id: record.id, vehicleId: inspection.vehicle.id, defectCount: defects.length }
+      return {
+        id: record.id,
+        invoiceNumber: record.invoiceNumber,
+        vehicleId: inspection.vehicle.id,
+        defectCount: defects.length,
+      }
     },
     {
       requiredPermissions: [
@@ -621,7 +626,10 @@ export async function createWorkOrderFromInspection(
         action: 'service.create',
         entity: 'ServiceRecord',
         entityId: result.id,
-        details: { key: 'service_createFromInspection', params: { ref: result.id } },
+        details: {
+          key: 'service_createFromInspection',
+          params: { ref: result.invoiceNumber || result.id },
+        },
         metadata: { serviceRecordId: result.id, vehicleId: result.vehicleId },
       }),
     }
@@ -660,7 +668,16 @@ export async function createQuoteFromInspection(id: string) {
       })
       if (!inspection) throw new Error('Inspection not found')
 
-      const t = await documentTranslator(organizationId)
+      const [rate, t] = await Promise.all([
+        db.appSetting.findUnique({
+          where: { organizationId_key: { organizationId, key: 'workshop.defaultLaborRate' } },
+          select: { value: true },
+        }),
+        documentTranslator(organizationId),
+      ])
+      // The workshop's rate waits on every line, as on a job raised from an
+      // inspection: the hours are what is left to fill in.
+      const laborRate = Number(rate?.value) || 0
       const vehicle = inspection.vehicle
       const request = inspection.quoteRequests?.[0] ?? null
       const requested = request
@@ -685,7 +702,7 @@ export async function createQuoteFromInspection(id: string) {
                 .join('\n')
             : undefined,
           laborItems: [inspection.template.name, ...lines.map(defectLineText)].map(
-            (description) => ({ description, hours: 0, rate: 0, total: 0 })
+            (description) => ({ description, hours: 0, rate: laborRate, total: 0 })
           ),
         })
       )

@@ -1,6 +1,6 @@
 import type { RichDoc, RichMark, RichNode } from '../Lib/richText'
 import { safeHref } from '../Lib/links'
-import { escapeHtml } from './escape'
+import { escapeHtml, linkAddresses } from './escape'
 
 /**
  * A rich text tree as the inline-styled markup a mail client will honour.
@@ -59,6 +59,7 @@ function markText(text: string, marks: RichMark[] | undefined, style: RichTextSt
     }
   }
 
+  if (!href) out = linkAddresses(out, style.linkColor)
   if (inline.length) out = `<span style="${inline.join(';')};">${out}</span>`
   if (href) {
     out = `<a href="${escapeHtml(href)}" style="color:${style.linkColor};text-decoration:underline;">${out}</a>`

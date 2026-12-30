@@ -78,6 +78,8 @@ vi.mock('@/lib/db', () => ({
     },
     servicePart: { findMany: vi.fn() },
     payment: { create: vi.fn(), aggregate: vi.fn() },
+    // Nobody is clocked on the job when it is completed.
+    timeEntry: { findMany: vi.fn(async () => []) },
     $transaction: vi.fn(),
     $queryRaw: vi.fn(),
   },

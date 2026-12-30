@@ -478,7 +478,7 @@ export async function ServiceRecordPage({
     : []
 
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
       <PageHeader />
       <ServicePageClient
         record={result.data}
@@ -496,7 +496,9 @@ export async function ServiceRecordPage({
         unitSystem={unitSystem}
         warrantyTexts={warrantyTextsOf(readWarrantyDefaults(settings))}
         defaultTaxRate={defaultTaxRate}
-        taxEnabled={taxEnabled}
+        // A document that carries tax shows it even after the workshop stopped charging
+        // it: the tax is still in the total, and hidden it could not be seen or removed.
+        taxEnabled={taxEnabled || record.taxRate > 0}
         defaultLaborRate={defaultLaborRate}
         shopFee={shopFee}
         lineTax={lineTax}

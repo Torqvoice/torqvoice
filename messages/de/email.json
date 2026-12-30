@@ -49,6 +49,13 @@
       "outro": "Diese Einladung gilt bis {invite_expires}. Wenn Sie sie nicht erwartet haben, können Sie diese E-Mail ignorieren."
     }
   },
+  "teamAdded": {
+    "subject": "Sie haben jetzt Zugang zu {workshop_name}",
+    "heading": "Sie haben jetzt Zugang zu {workshop_name}",
+    "intro": "Sie wurden bei {workshop_name} auf Torqvoice als {role} hinzugefügt.\n\nSie haben bereits ein Konto, melden Sie sich also einfach wie gewohnt an.",
+    "button": "Anmelden",
+    "outro": "Wenn Sie dies nicht erwartet haben, können Sie diese E-Mail ignorieren."
+  },
   "attachmentNote": "Eine PDF-Kopie ist dieser E-Mail beigefügt.",
   "summary": {
     "reference": "Referenz",

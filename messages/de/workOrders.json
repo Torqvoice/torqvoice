@@ -62,7 +62,7 @@
     "noPlate": "Kein Kennzeichen",
     "noPlateMarine": "Keine Registrierungsnummer",
     "customer": "Kunde",
-    "selectCustomer": "Wählen Sie einen Kunden (optional)",
+    "selectCustomer": "Wählen Sie einen Kunden",
     "createNewCustomer": "Neuen Kunden erstellen",
     "newCustomer": "Neuer Kunde",
     "customerName": "Name *",
@@ -77,6 +77,7 @@
     "partsSaleDescription": "Rechnung ohne Fahrzeug erstellen, für Teileverkauf über die Theke.",
     "partsSaleDescriptionMarine": "Rechnung ohne Wasserfahrzeug erstellen, für Teileverkauf über die Theke.",
     "createSale": "Verkauf erstellen",
+    "saleTitle": "Teileverkauf",
     "none": "Keiner"
   },
   "notify": {
