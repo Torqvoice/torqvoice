@@ -318,7 +318,8 @@ export function ServicePageClient({
   useLiveRecord('serviceRecord', record.id)
 
   const checkDates = useCallback(async () => {
-    if (!dueDatePassed || formState.paymentStatus === 'paid') return true
+    // Nor on a locked invoice, whose dates cannot be changed.
+    if (!dueDatePassed || pageLocked || formState.paymentStatus === 'paid') return true
     // The dates as they stand, so the person sees what is wrong.
     setPendingInvoiceDate(
       initialData.invoiceDate ? new Date(initialData.invoiceDate + 'T00:00:00') : today
@@ -330,7 +331,13 @@ export function ServicePageClient({
     return new Promise<boolean>((resolve) => {
       dateCheckResolveRef.current = resolve
     })
-  }, [dueDatePassed, formState.paymentStatus, initialData.invoiceDate, initialData.invoiceDueDate])
+  }, [
+    dueDatePassed,
+    pageLocked,
+    formState.paymentStatus,
+    initialData.invoiceDate,
+    initialData.invoiceDueDate,
+  ])
 
   /** Saves the new dates and goes on. Refused, the question stays open with the reason. */
   const saveInvoiceDates = async (invoiceDate: string, invoiceDueDate: string) => {
