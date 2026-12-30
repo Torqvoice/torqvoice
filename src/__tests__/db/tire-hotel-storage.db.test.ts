@@ -41,6 +41,7 @@ const stamp = randomUUID().slice(0, 8)
 let db: typeof import('@/lib/db')['db']
 let sets: typeof import('@/features/tire-hotel/Actions/tireSetActions')
 let jobs: typeof import('@/features/tire-hotel/Actions/tireJobActions')
+let treatments: typeof import('@/features/tire-hotel/Actions/treatmentActions')
 let warehouseId = ''
 
 async function makeShelf(code: string, capacity: number) {
@@ -76,6 +77,7 @@ beforeAll(async () => {
   ;({ db } = await import('@/lib/db'))
   sets = await import('@/features/tire-hotel/Actions/tireSetActions')
   jobs = await import('@/features/tire-hotel/Actions/tireJobActions')
+  treatments = await import('@/features/tire-hotel/Actions/treatmentActions')
   const user = await db.user.create({
     data: { name: `Tires ${stamp}`, email: `tires-${stamp}@example.com` },
   })
@@ -319,6 +321,37 @@ describe('a stocked tire', () => {
     const quote = await jobs.createQuoteFromTireSet({ tireSetId: set, inventoryPartId: tire.id })
     expect(await db.quotePart.findMany({ where: { quoteId: quote.data?.id } })).toMatchObject([
       { unitPrice: 1500, markupPercent: 50 },
+    ])
+  })
+})
+
+describe('prep on a set that comes back for another season', () => {
+  it('is billed for this season only', async () => {
+    await db.appSetting.createMany({
+      data: [setting('tireHotel.treatmentPrices', '{"wash_tires":150,"balance":400}')],
+    })
+    const shelf = await makeShelf('F1', 8)
+    const stored = await sets.checkInTireSet({
+      season: 'winter',
+      quantity: 4,
+      locationId: shelf,
+      treatments: ['wash_tires', 'balance'],
+    })
+    const id = stored.data?.id as string
+    await treatments.completeAllTreatments(id)
+    const billed = async () =>
+      (await jobs.getJobDraftForSet(id)).data?.prep.map((line) => line.type)
+    // Done during this stay, so it goes on this bill.
+    expect(await billed()).toEqual(['wash_tires', 'balance'])
+
+    await sets.checkOutTireSet({ id })
+    await sets.returnTireSet({ id, locationId: shelf, treatments: ['wash_tires'] })
+
+    // The balancing was last season's.
+    expect(await billed()).toEqual(['wash_tires'])
+    const quote = await jobs.createQuoteFromTireSet({ tireSetId: id, includeTires: false })
+    expect(await db.quoteLabor.findMany({ where: { quoteId: quote.data?.id } })).toMatchObject([
+      { total: 150 },
     ])
   })
 })

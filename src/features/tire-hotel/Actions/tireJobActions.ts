@@ -15,7 +15,7 @@ import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { addTireLineToRecord } from '../Lib/addTireLine'
 import { copySetFilesToJob } from '../Lib/copySetFilesToJob'
 import { matchStock, parseTireSize, formatTireSize, sizesMatch } from '../Lib/tireMatching'
-import { TREATMENT_TYPES } from '../Lib/treatments'
+import { TREATMENT_TYPES, treatmentsOfThisStay } from '../Lib/treatments'
 import { tirePricer } from '../Lib/tirePricing.server'
 import { billablePrep, storageLine, treatmentLines } from '../Lib/jobLines'
 import { jobNoteWords, seasonNames } from '../Lib/serverMessages'
@@ -81,7 +81,8 @@ async function loadSet(organizationId: string, tireSetId: string) {
       vehicleId: true,
       location: { select: { code: true, warehouse: { select: { name: true } } } },
       customer: { select: { id: true, taxExempt: true } },
-      treatments: { select: { type: true, status: true } },
+      checkedInAt: true,
+      treatments: { select: { type: true, status: true, completedAt: true } },
       // Copied onto the job when the set is billed, so the invoice carries the
       // photos the technician took. Photos only: a PDF held against the set
       // would be appended to the invoice page for page.
@@ -99,7 +100,7 @@ async function loadSet(organizationId: string, tireSetId: string) {
     },
   })
   if (!set) throw new Error('Tire set not found')
-  return set
+  return { ...set, treatments: treatmentsOfThisStay(set.treatments, set.checkedInAt) }
 }
 
 const searchSchema = z.object({
