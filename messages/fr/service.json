@@ -418,6 +418,7 @@
     "deleted": "Paiement supprimé",
     "failedRecord": "Impossible d'enregistrer le paiement",
     "failedStatus": "Impossible de mettre à jour le statut du paiement",
+    "unsaved": "L'ordre de travail contient des modifications qui n'ont pas pu être enregistrées. Enregistrez-le d'abord, puis réessayez.",
     "failedDelete": "Impossible de supprimer le paiement",
     "deleteTitle": "Supprimer le Paiement",
     "deleteDescription": "Cela supprimera ce dossier de paiement.",

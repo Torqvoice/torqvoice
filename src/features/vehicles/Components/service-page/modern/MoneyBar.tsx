@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
-import { CreditCard, Eye, Globe } from 'lucide-react'
+import { CreditCard, Eye, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { cn } from '@/lib/utils'
@@ -14,6 +14,7 @@ interface MoneyBarProps {
   currencyCode: string
   onTakePayment: () => void
   onPreview: () => void
+  /** Opens the dialog the invoice is sent from, by email, text or WhatsApp. */
   onSend: () => void
   /** The pay code button, when online payment is connected. */
   payCode?: ReactNode
@@ -113,15 +114,13 @@ export function MoneyBar({
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {!cancelled && (
             <>
-              <Button
-                type="button"
-                size="sm"
-                variant={settled ? 'outline' : 'default'}
-                onClick={onTakePayment}
-              >
-                <CreditCard className="mr-1.5 h-4 w-4" />
-                {t('takePayment')}
-              </Button>
+              {/* Paid in full, there is no payment form for it to open. */}
+              {!settled && (
+                <Button type="button" size="sm" onClick={onTakePayment}>
+                  <CreditCard className="mr-1.5 h-4 w-4" />
+                  {t('takePayment')}
+                </Button>
+              )}
               {payCode}
             </>
           )}
@@ -137,7 +136,7 @@ export function MoneyBar({
             <span className="@5xl:hidden">{t('previewShort')}</span>
           </Button>
           <Button type="button" size="sm" variant="outline" aria-label={t('send')} onClick={onSend}>
-            <Globe className="mr-1.5 h-4 w-4" />
+            <Send className="mr-1.5 h-4 w-4" />
             <span className="hidden @5xl:inline">{t('send')}</span>
             <span className="@5xl:hidden">{t('sendShort')}</span>
           </Button>
@@ -154,49 +153,75 @@ export function MoneyBar({
  * so somebody adding parts on a tablet never saw it move. This costs the
  * screen nothing while it is scrolled past, and it sits where the lines are
  * being typed.
+ *
+ * It carries the two things a finished job is waiting for, by name: on a phone
+ * the header has them as icons only, and the payment form is a long scroll
+ * further down.
  */
 export function MoneyLine({
   total,
   paid,
   balance,
   currencyCode,
-}: Pick<MoneyBarProps, 'total' | 'paid' | 'balance' | 'currencyCode'>) {
+  onTakePayment,
+  onSend,
+  cancelled = false,
+}: Pick<
+  MoneyBarProps,
+  'total' | 'paid' | 'balance' | 'currencyCode' | 'onTakePayment' | 'onSend' | 'cancelled'
+>) {
   const t = useTranslations('service.modern.moneyBar')
   const formatCurrency = useFormatCurrency()
   const settled = total > 0 && balance <= 0
 
   return (
-    <dl
+    <div
       data-testid="money-line"
-      className="flex flex-wrap items-baseline justify-end gap-x-5 gap-y-1 rounded-lg border border-card-edge bg-card px-5 py-3 lg:hidden"
+      className="space-y-3 rounded-lg border border-card-edge bg-card px-5 py-3 lg:hidden"
     >
-      <div className="flex min-w-0 items-baseline gap-1.5">
-        <dt className="shrink-0 text-xs text-muted-foreground">{t('total')}</dt>
-        <dd className="min-w-0 font-mono text-sm tabular-nums [overflow-wrap:anywhere]">
-          {formatCurrency(total, currencyCode)}
-        </dd>
-      </div>
-      {paid > 0 && (
+      <dl className="flex flex-wrap items-baseline justify-end gap-x-5 gap-y-1">
         <div className="flex min-w-0 items-baseline gap-1.5">
-          <dt className="shrink-0 text-xs text-muted-foreground">{t('paid')}</dt>
+          <dt className="shrink-0 text-xs text-muted-foreground">{t('total')}</dt>
           <dd className="min-w-0 font-mono text-sm tabular-nums [overflow-wrap:anywhere]">
-            {formatCurrency(paid, currencyCode)}
+            {formatCurrency(total, currencyCode)}
           </dd>
         </div>
-      )}
-      <div className="flex min-w-0 items-baseline gap-2">
-        <dt className="shrink-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          {settled ? t('settled') : t('balance')}
-        </dt>
-        <dd
-          className={cn(
-            'order-number min-w-0 text-lg font-bold leading-none tabular-nums [overflow-wrap:anywhere]',
-            settled && 'text-emerald-600 dark:text-emerald-400'
+        {paid > 0 && (
+          <div className="flex min-w-0 items-baseline gap-1.5">
+            <dt className="shrink-0 text-xs text-muted-foreground">{t('paid')}</dt>
+            <dd className="min-w-0 font-mono text-sm tabular-nums [overflow-wrap:anywhere]">
+              {formatCurrency(paid, currencyCode)}
+            </dd>
+          </div>
+        )}
+        <div className="flex min-w-0 items-baseline gap-2">
+          <dt className="shrink-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {settled ? t('settled') : t('balance')}
+          </dt>
+          <dd
+            className={cn(
+              'order-number min-w-0 text-lg font-bold leading-none tabular-nums [overflow-wrap:anywhere]',
+              settled && 'text-emerald-600 dark:text-emerald-400'
+            )}
+          >
+            {formatCurrency(balance, currencyCode)}
+          </dd>
+        </div>
+      </dl>
+      {!cancelled && (
+        <div className="flex flex-wrap gap-2">
+          {balance > 0 && (
+            <Button type="button" className="flex-1" onClick={onTakePayment}>
+              <CreditCard className="mr-1.5 h-4 w-4" />
+              {t('takePayment')}
+            </Button>
           )}
-        >
-          {formatCurrency(balance, currencyCode)}
-        </dd>
-      </div>
-    </dl>
+          <Button type="button" variant="outline" className="flex-1" onClick={onSend}>
+            <Send className="mr-1.5 h-4 w-4" />
+            {t('send')}
+          </Button>
+        </div>
+      )}
+    </div>
   )
 }

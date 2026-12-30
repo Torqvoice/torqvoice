@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useFormatCurrency } from '@/components/currency-settings-context'
+import { quoteStatusLabel } from '@/features/quotes/Lib/quoteStatus'
+import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
 import { cn } from '@/lib/utils'
 import { ClipboardList, FileText, Wrench } from 'lucide-react'
 
@@ -56,6 +58,8 @@ export function TireJobsCard({
   onCreate: (mode: 'quote' | 'workOrder') => void
 }) {
   const t = useTranslations('tireHotel')
+  const tQuoteStatus = useTranslations('quotes.statusLabels')
+  const serviceLabel = useServiceLabels()
   const { formatDate } = useFormatDate()
   const formatCurrency = useFormatCurrency()
 
@@ -110,7 +114,9 @@ export function TireJobsCard({
               >
                 {/* Converted beats the stored status: once it is a job, that
                     is the more useful thing to know about it. */}
-                {quote.convertedToId ? t('job.converted') : quote.status}
+                {quote.convertedToId
+                  ? t('job.converted')
+                  : quoteStatusLabel(quote.status, tQuoteStatus)}
               </Badge>
             </li>
           ))}
@@ -141,7 +147,7 @@ export function TireJobsCard({
                 variant="outline"
                 className={cn('shrink-0 text-[10px]', statusBadgeClass('workOrder', order.status))}
               >
-                {order.status}
+                {serviceLabel.status(order.status)}
               </Badge>
             </li>
           ))}

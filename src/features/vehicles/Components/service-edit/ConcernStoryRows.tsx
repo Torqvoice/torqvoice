@@ -144,7 +144,10 @@ export function ConcernStoryRows({
         const fieldId = `concern-${index}-${open}`
         return (
           <div
-            key={concern.id ?? `new-${index}`}
+            // By place in the list, like the open steps: a new concern gets its
+            // id from the autosave, and a key that changed with it replaced the
+            // box under the cursor and stopped a dictation.
+            key={index}
             data-testid="concern-story"
             className={cn('space-y-2.5', index > 0 && 'border-t border-card-edge/60 pt-5')}
           >
@@ -263,6 +266,7 @@ export function ConcernStoryRows({
                     buttons say so rather than hide. */}
                 {serviceRecordId && (
                   <ConcernMedia
+                    key={concern.id ?? 'new'}
                     serviceRecordId={serviceRecordId}
                     concernId={concern.id ?? null}
                     concernLabel={concern.description.trim() || undefined}

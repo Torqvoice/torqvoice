@@ -30,6 +30,7 @@ vi.mock('@/features/email/Lib/sendTemplatedMail', () => ({
   sendTemplatedMail: vi.fn().mockResolvedValue({ subject: 'Team invitation' }),
 }))
 
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'en' }))
 vi.mock('@/lib/features', () => ({
   getFeatures: vi.fn().mockResolvedValue({ maxUsers: 100 }),
   getMaxOrganizations: vi.fn(),
@@ -247,7 +248,7 @@ describe('inviteMember agrees with sendInvitation', () => {
       role: 'member',
       roleLabel: 'member',
     })
-    // The unknown address got an invitation mail; the known one joined directly.
+    // The unknown address got an invitation; the known one joined directly.
     expect(db.teamInvitation.create).toHaveBeenCalledTimes(1)
     expect(db.organizationMember.create).toHaveBeenCalledTimes(1)
   })

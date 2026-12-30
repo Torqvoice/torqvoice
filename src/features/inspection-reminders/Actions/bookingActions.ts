@@ -2,7 +2,8 @@
 
 import { convertedWorkOrderId, withoutWorkOrder } from '@/features/customers/Lib/convertedWorkOrder'
 import { deleteCustomFieldValuesOf } from '@/features/custom-fields/Lib/deleteCustomFieldValues'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { resolveDocumentLocale, resolveWorkshopLocale } from '@/i18n/locale-from-request'
+import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
@@ -12,10 +13,11 @@ import { db, type TxClient } from '@/lib/db'
 import { formatDateTime } from '@/lib/format'
 import { notify } from '@/lib/notify'
 import { serviceRecordHref } from '@/lib/service-record'
+import { zonedDayKey } from '@/lib/timezone'
 import { type BookableDay, availabilityFor, claimableResource } from '../Lib/booking'
 import { type InspectionReminderSettings, loadInspectionReminderSettings } from '../Lib/settings'
 import { untouchedBookingWhere } from '../Lib/untouchedBooking'
-import { assertNotRestoring } from '@/lib/backup/freeze'
+import { isRestoring } from '@/lib/backup/freeze'
 import { vehicleName } from '@/lib/vehicle-name'
 
 /**
@@ -27,15 +29,15 @@ import { vehicleName } from '@/lib/vehicle-name'
 /** Per token, per minute. A person taps a few times; a script does not get to try more. */
 const LIMIT_PER_MINUTE = 30
 const budgets = new Map<string, { count: number; resetAt: number }>()
-function guard(token: string): void {
+function overBudget(token: string): boolean {
   const now = Date.now()
   const entry = budgets.get(token)
   if (!entry || entry.resetAt <= now) {
     budgets.set(token, { count: 1, resetAt: now + 60_000 })
-    return
+    return false
   }
   entry.count += 1
-  if (entry.count > LIMIT_PER_MINUTE) throw new Error('Too many requests, try again in a minute')
+  return entry.count > LIMIT_PER_MINUTE
 }
 
 const tokenSchema = z
@@ -44,11 +46,26 @@ const tokenSchema = z
   .max(64)
   .regex(/^[A-Za-z0-9_-]+$/)
 
-export type BookingState = 'open' | 'booked' | 'expired' | 'cancelled' | 'unavailable'
+export type BookingState = 'open' | 'booked' | 'past' | 'expired' | 'unavailable'
+
+/**
+ * Why a tap changed nothing. A code for the page to word, not an Error: Next.js
+ * hides what an action throws from a production build, so a customer whose time
+ * was taken read "An error occurred in the Server Components render".
+ */
+export type BookingRefusal =
+  /** Somebody else has that time now. */
+  | 'taken'
+  /** The link cannot book or cancel as it stands; the page read again says why. */
+  | 'closed'
+  /** Too many taps, or the workshop is being restored: later. */
+  | 'later'
+
+export type BookingResult = { ok: true } | { ok: false; reason: BookingRefusal }
 
 export interface BookingPage {
   state: BookingState
-  workshop: { name: string; logoUrl: string | null; phone: string | null }
+  workshop: { name: string; logoUrl: string | null; phone: string | null; address: string | null }
   vehicle: { label: string; licensePlate: string | null }
   dueAt: string
   expiresAt: string
@@ -58,7 +75,17 @@ export interface BookingPage {
   timeZone: string
   /** The workshop's date format, for the due date. */
   dateFormat?: string
-  booking: { start: string; end: string; pendingApproval: boolean } | null
+  booking: {
+    start: string
+    end: string
+    pendingApproval: boolean
+    /** False once the workshop has started on the job: that takes a phone call. */
+    canCancel: boolean
+  } | null
+  /** There was a booking and there is none now, whoever took it away. */
+  lostBooking: boolean
+  /** Whether the link books a new time once this one is cancelled. */
+  canRebook: boolean
   days: BookableDay[]
   firstStart: string | null
 }
@@ -81,7 +108,15 @@ async function loadSend(token: string, client: Pick<TxClient, 'inspectionReminde
       recipient: true,
       campaign: { select: { createdById: true } },
       vehicle: {
-        select: { year: true, make: true, model: true, licensePlate: true, isArchived: true },
+        select: {
+          year: true,
+          make: true,
+          model: true,
+          licensePlate: true,
+          isArchived: true,
+          customerId: true,
+          soldReportedAt: true,
+        },
       },
       customer: { select: { name: true, taxExempt: true } },
     },
@@ -91,12 +126,21 @@ async function loadSend(token: string, client: Pick<TxClient, 'inspectionReminde
 
 type Send = NonNullable<Awaited<ReturnType<typeof loadSend>>>
 
+/** The statuses of a job nobody has begun, whose time can be given back. */
+const NOT_STARTED = ['pending', 'scheduled', 'waiting-parts']
+
 /** What the link has booked, and what holds it: a job, or a request nobody has answered. */
 interface CurrentBooking {
   start: Date
   end: Date
   pendingApproval: boolean
-  job: { id: string; vehicleId: string | null; invoiceNumber: string | null } | null
+  job: {
+    id: string
+    vehicleId: string | null
+    invoiceNumber: string | null
+    /** Somebody at the workshop has started on it, or finished it. */
+    started: boolean
+  } | null
   /** Set when the job was made from the customer's request. */
   request: { id: string; description: string; adminNotes: string | null } | null
 }
@@ -122,7 +166,12 @@ async function currentBooking(
       start: r.startDateTime,
       end: r.endDateTime,
       pendingApproval: false,
-      job: { id: r.id, vehicleId: r.vehicleId, invoiceNumber: r.invoiceNumber },
+      job: {
+        id: r.id,
+        vehicleId: r.vehicleId,
+        invoiceNumber: r.invoiceNumber,
+        started: !NOT_STARTED.includes(r.status),
+      },
       request,
     }
   }
@@ -189,41 +238,71 @@ async function inTurn<T>(organizationId: string, work: (tx: TxClient) => Promise
   }
 }
 
-function stateOf(send: Send, booking: CurrentBooking | null, now: Date): BookingState {
+/** The vehicle is still this customer's to book in: not sold, moved to somebody else or put away. */
+function stillTheirs(send: Send): boolean {
+  const { vehicle } = send
+  return !vehicle.isArchived && !vehicle.soldReportedAt && vehicle.customerId === send.customerId
+}
+
+function canBook(send: Send, now: Date): boolean {
+  return stillTheirs(send) && now <= send.expiresAt
+}
+
+function stateOf(
+  send: Send,
+  booking: CurrentBooking | null,
+  now: Date,
+  timeZone: string
+): BookingState {
   if (booking && booking.start.getTime() > now.getTime()) return 'booked'
-  if (send.cancelledAt && !booking) return now > send.expiresAt ? 'expired' : 'open'
-  if (now > send.expiresAt) return 'expired'
-  return 'open'
+  // On the day itself, and once the workshop has had the vehicle in, the page
+  // says when the time was. It used to offer a new one, so a customer five
+  // minutes late found no sign of the booking they had. A time that was missed
+  // on an earlier day can be booked again.
+  if (booking?.job) {
+    const today = zonedDayKey(booking.start, timeZone) === zonedDayKey(now, timeZone)
+    if (today || booking.job.started) return 'past'
+  }
+  return canBook(send, now) ? 'open' : 'expired'
 }
 
 async function workshopOf(organizationId: string, settings: InspectionReminderSettings) {
-  const logo = await db.appSetting.findUnique({
-    where: { organizationId_key: { organizationId, key: SETTING_KEYS.COMPANY_LOGO } },
-    select: { value: true },
-  })
+  const value = (key: string) =>
+    db.appSetting
+      .findUnique({
+        where: { organizationId_key: { organizationId, key } },
+        select: { value: true },
+      })
+      .then((row) => row?.value?.trim() || null)
+  const [logo, address] = await Promise.all([
+    value(SETTING_KEYS.COMPANY_LOGO),
+    value(SETTING_KEYS.WORKSHOP_ADDRESS),
+  ])
   return {
     name: settings.workshopName,
-    logoUrl: logo?.value ? `/api/public/logo/${organizationId}` : null,
+    logoUrl: logo ? `/api/public/logo/${organizationId}` : null,
     phone: settings.phone,
+    address,
   }
 }
 
 export async function getBookingPage(rawToken: string): Promise<BookingPage | null> {
   const token = tokenSchema.safeParse(rawToken)
   if (!token.success) return null
-  guard(token.data)
+  if (overBudget(token.data)) throw new Error('Too many requests, try again in a minute')
   const send = await loadSend(token.data)
-  if (!send || send.vehicle.isArchived) return null
+  if (!send) return null
   const now = new Date()
   const settings = await loadInspectionReminderSettings(send.organizationId)
   const booking = await currentBooking(send)
-  let state = stateOf(send, booking, now)
+  let state = stateOf(send, booking, now, settings.timeZone)
   const workshop = await workshopOf(send.organizationId, settings)
   const base = {
     workshop,
     vehicle: {
       label: `${vehicleName(send.vehicle)}`,
-      licensePlate: send.vehicle.licensePlate,
+      // Whoever has the vehicle now may have changed the plate.
+      licensePlate: send.vehicle.customerId === send.customerId ? send.vehicle.licensePlate : null,
     },
     dueAt: send.dueAt.toISOString(),
     expiresAt: send.expiresAt.toISOString(),
@@ -236,8 +315,11 @@ export async function getBookingPage(rawToken: string): Promise<BookingPage | nu
           start: booking.start.toISOString(),
           end: booking.end.toISOString(),
           pendingApproval: booking.pendingApproval,
+          canCancel: !booking.job?.started,
         }
       : null,
+    lostBooking: !booking && send.bookedAt !== null,
+    canRebook: canBook(send, now),
   }
   if (state !== 'open') return { ...base, state, days: [], firstStart: null }
   const availability = await availabilityFor(send.organizationId, settings, now)
@@ -256,31 +338,42 @@ const confirmSchema = z.object({
  * on the board, one customer at a time, so two customers tapping the same time
  * cannot both get it.
  */
-export async function confirmBooking(raw: unknown) {
+export async function bookInspectionTime(raw: unknown): Promise<BookingResult> {
   const input = confirmSchema.parse(raw)
-  guard(input.token)
+  if (overBudget(input.token)) return { ok: false, reason: 'later' }
   const send = await loadSend(input.token)
-  if (!send || send.vehicle.isArchived) throw new Error('This link is not valid')
+  if (!send) return { ok: false, reason: 'closed' }
   // No withAuth on the public link, so the restore freeze is checked here.
-  assertNotRestoring(send.organizationId)
+  if (isRestoring(send.organizationId)) return { ok: false, reason: 'later' }
   const now = new Date()
 
   const settings = await loadInspectionReminderSettings(send.organizationId)
   const start = new Date(input.start)
   const end = new Date(start.getTime() + settings.durationMinutes * 60_000)
 
-  const t = await getTranslations('portal.booking')
+  // Two readers, neither of them whoever is holding the phone: the workshop
+  // reads the job and the notice, the customer gets the confirmation. Both are
+  // in the workshop's language, as everything else it sends is.
+  const [deskLocale, messageLocale] = await Promise.all([
+    resolveWorkshopLocale(send.organizationId),
+    resolveDocumentLocale(send.organizationId),
+  ])
+  const [desk, message] = await Promise.all([
+    getTranslations({ locale: deskLocale, namespace: 'portal.booking' }),
+    getTranslations({ locale: messageLocale, namespace: 'portal.booking' }),
+  ])
   const vehicleLabel = `${vehicleName(send.vehicle)}`
-  const title = t('workOrderTitle', { vehicle: vehicleLabel })
+  const title = desk('workOrderTitle', { vehicle: vehicleLabel })
   const note = input.note?.trim() || null
 
-  const { record, requestId } = await inTurn(send.organizationId, async (tx) => {
+  const outcome = await inTurn(send.organizationId, async (tx) => {
     const latest = await loadSend(input.token, tx)
-    if (!latest || stateOf(latest, await currentBooking(latest, tx), now) !== 'open') {
-      throw new Error('This link can no longer book')
+    const current = latest && (await currentBooking(latest, tx))
+    if (!latest || stateOf(latest, current, now, settings.timeZone) !== 'open') {
+      return 'closed' as const
     }
     const resource = await claimableResource(send.organizationId, settings, start, now, tx)
-    if (!resource) throw new Error('That time was just taken, please pick another')
+    if (!resource) return 'taken' as const
 
     const booked = { record: null as BookedJob | null, requestId: null as string | null }
     if (settings.bookingMode === 'direct') {
@@ -336,6 +429,8 @@ export async function confirmBooking(raw: unknown) {
     })
     return booked
   })
+  if (typeof outcome === 'string') return { ok: false, reason: outcome }
+  const { record, requestId } = outcome
 
   if (record) {
     await auditJob(send.organizationId, record, 'service.create', 'service_bookAppointment')
@@ -343,24 +438,17 @@ export async function confirmBooking(raw: unknown) {
 
   // The server runs in UTC: the customer's confirmation and the desk's notice
   // both read the slot on the workshop's clock, as the cancellation already does.
-  // Month names in the language the confirmation itself is written in.
-  const when = formatDateTime(
-    start,
-    settings.dateFormat,
-    settings.timeFormat,
-    settings.timeZone,
-    await getLocale()
-  )
+  // Month names in the language each of the two is written in.
+  const when = (locale: string) =>
+    formatDateTime(start, settings.dateFormat, settings.timeFormat, settings.timeZone, locale)
   await notify({
     organizationId: send.organizationId,
     type: 'online_booking',
-    title: t('notificationTitle'),
-    message: t('notificationBody', {
+    title: desk('notificationTitle'),
+    message: desk('notificationBody', {
       customer: send.customer.name,
-      vehicle: send.vehicle.licensePlate
-        ? `${vehicleLabel} (${send.vehicle.licensePlate})`
-        : vehicleLabel,
-      when,
+      vehicle: withPlate(send.vehicle),
+      when: when(deskLocale),
     }),
     entityType: record ? 'service_record' : 'service_request',
     entityId: record?.id ?? (requestId as string),
@@ -375,13 +463,14 @@ export async function confirmBooking(raw: unknown) {
       channel: send.channel,
       subject:
         send.channel === 'email'
-          ? t('confirmationSubject', { workshop: settings.workshopName })
+          ? message('confirmationSubject', { workshop: settings.workshopName })
           : null,
-      body: t(settings.bookingMode === 'direct' ? 'confirmationBody' : 'confirmationBodyRequest', {
+      body: confirmationText(message, {
+        pendingApproval: !record,
         workshop: settings.workshopName,
         vehicle: vehicleLabel,
-        when,
-        phone: settings.phone ?? '',
+        when: when(messageLocale),
+        phone: settings.phone,
       }),
       recipient: send.recipient,
       customerId: send.customerId,
@@ -392,7 +481,35 @@ export async function confirmBooking(raw: unknown) {
     },
   })
 
-  return { start: start.toISOString(), end: end.toISOString(), pendingApproval: !record }
+  return { ok: true }
+}
+
+/** "2019 Volvo V90 (EV11223)", for a workshop with more than one of them. */
+function withPlate(vehicle: Send['vehicle']): string {
+  const label = `${vehicleName(vehicle)}`
+  return vehicle.licensePlate ? `${label} (${vehicle.licensePlate})` : label
+}
+
+/** What the customer is sent. A workshop with no phone number asks nobody to call it. */
+function confirmationText(
+  t: Awaited<ReturnType<typeof getTranslations<'portal.booking'>>>,
+  input: {
+    pendingApproval: boolean
+    workshop: string
+    vehicle: string
+    when: string
+    phone: string | null
+  }
+): string {
+  const { pendingApproval, phone, ...values } = input
+  if (!phone) {
+    return pendingApproval
+      ? t('confirmationBodyRequestNoPhone', values)
+      : t('confirmationBodyNoPhone', values)
+  }
+  return pendingApproval
+    ? t('confirmationBodyRequest', { ...values, phone })
+    : t('confirmationBody', { ...values, phone })
 }
 
 /** A job the link booked, as the history and the notices need it. */
@@ -473,7 +590,7 @@ async function releaseJob(
     where: {
       id: job.id,
       organizationId,
-      status: { in: ['pending', 'scheduled', 'waiting-parts'] },
+      status: { in: NOT_STARTED },
     },
     data: { startDateTime: null, endDateTime: null },
   })
@@ -481,22 +598,20 @@ async function releaseJob(
 }
 
 /** Free the slot again. The link stays usable for a new time while it is open. */
-export async function cancelBooking(rawToken: string) {
+export async function cancelInspectionBooking(rawToken: string): Promise<BookingResult> {
   const token = tokenSchema.parse(rawToken)
-  guard(token)
+  if (overBudget(token)) return { ok: false, reason: 'later' }
   const send = await loadSend(token)
-  if (!send) throw new Error('This link is not valid')
-  assertNotRestoring(send.organizationId)
+  if (!send) return { ok: false, reason: 'closed' }
+  if (isRestoring(send.organizationId)) return { ok: false, reason: 'later' }
   const now = new Date()
-  const t = await getTranslations('portal.booking')
-  const vehicleLabel = `${vehicleName(send.vehicle)}`
 
-  const { booking, outcome } = await inTurn(send.organizationId, async (tx) => {
+  const cancelled = await inTurn(send.organizationId, async (tx) => {
     const latest = await loadSend(token, tx)
     const booking = latest && (await currentBooking(latest, tx))
-    if (!booking || booking.start.getTime() <= now.getTime()) {
-      throw new Error('There is no upcoming booking to cancel')
-    }
+    // Nothing ahead to cancel, or a job the workshop is already on: the
+    // customer was told it was cancelled while the vehicle was being worked on.
+    if (!booking || booking.start.getTime() <= now.getTime() || booking.job?.started) return null
     const { job, request } = booking
     const outcome = job ? await releaseJob(tx, send.organizationId, { job, request }) : 'kept'
     // A request made into a job stays converted, whatever became of the job.
@@ -516,7 +631,9 @@ export async function cancelBooking(rawToken: string) {
     })
     return { booking, outcome }
   })
+  if (!cancelled) return { ok: false, reason: 'closed' }
 
+  const { booking, outcome } = cancelled
   const { job, request } = booking
   if (job && outcome === 'deleted') {
     await auditJob(send.organizationId, job, 'service.delete', 'service_delete')
@@ -524,23 +641,25 @@ export async function cancelBooking(rawToken: string) {
     await auditJob(send.organizationId, job, 'service.update', 'service_update')
   }
 
+  const [shop, deskLocale] = await Promise.all([
+    loadInspectionReminderSettings(send.organizationId),
+    resolveWorkshopLocale(send.organizationId),
+  ])
+  const desk = await getTranslations({ locale: deskLocale, namespace: 'portal.booking' })
   await notify({
     organizationId: send.organizationId,
     type: 'online_booking_cancelled',
-    title: t('cancelledNotificationTitle'),
-    message: t('cancelledNotificationBody', {
+    title: desk('cancelledNotificationTitle'),
+    message: desk('cancelledNotificationBody', {
       customer: send.customer.name,
-      vehicle: vehicleLabel,
-      when: await (async () => {
-        const shop = await loadInspectionReminderSettings(send.organizationId)
-        return formatDateTime(
-          booking.start,
-          shop.dateFormat,
-          shop.timeFormat,
-          shop.timeZone,
-          await getLocale()
-        )
-      })(),
+      vehicle: withPlate(send.vehicle),
+      when: formatDateTime(
+        booking.start,
+        shop.dateFormat,
+        shop.timeFormat,
+        shop.timeZone,
+        deskLocale
+      ),
     }),
     // Where to look: the job when it was kept, a cancelled request on the
     // customer, and the vehicle when the booked slot was deleted.

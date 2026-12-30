@@ -418,6 +418,7 @@
     "deleted": "Ödeme silindi",
     "failedRecord": "Ödeme kaydedilemedi",
     "failedStatus": "Ödeme durumu güncellenemedi",
+    "unsaved": "İş emrinde kaydedilemeyen değişiklikler var. Önce kaydedin, sonra tekrar deneyin.",
     "failedDelete": "Ödeme silinemedi",
     "deleteTitle": "Ödemeyi Sil",
     "deleteDescription": "Bu, bu ödeme kaydını kaldıracaktır.",

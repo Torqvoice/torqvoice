@@ -10,6 +10,7 @@ import React from 'react'
 import { readFile } from 'fs/promises'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { getFeatures } from '@/lib/features'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import {
   isMarineWorkshop,
@@ -35,7 +36,21 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     } catch {
       pdfMessages = (await import(`../../../../../../../messages/en/pdf.json`)).default
     }
+    const {
+      statusScheduled,
+      statusPending,
+      statusInProgress,
+      statusWaitingParts,
+      statusCompleted,
+      statusCancelled,
+    } = pdfMessages.workOrder ?? {}
     let labels: Record<string, string> = {
+      statusScheduled,
+      statusPending,
+      statusInProgress,
+      statusWaitingParts,
+      statusCompleted,
+      statusCancelled,
       ...pdfMessages.invoice,
       ...pdfMessages.common,
       ...(pdfMessages.serviceHistory || {}),
@@ -88,6 +103,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         title: true,
         type: true,
         status: true,
+        customStatus: { select: { name: true } },
         serviceDate: true,
         mileage: true,
         techName: true,
@@ -175,7 +191,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         email: settingsMap['workshop.email'] || '',
       },
       invoiceSettings,
-      logoDataUri,
+      logoDataUri: await printableLogo(logoDataUri),
       template: templateConfig,
       torqvoiceLogoDataUri,
       labels,

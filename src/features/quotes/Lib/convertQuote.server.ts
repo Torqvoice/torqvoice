@@ -438,8 +438,11 @@ export async function addQuoteToJob(
   // discount takes it on top; one with a percentage either keeps its
   // own and drops the quote's, or turns its percentage into the amount
   // it comes to as the job stands and adds the quote's, as answered.
+  // A percentage of 0 is no discount: nothing is asked about it (see
+  // conversionConflicts), so the quote's comes across as on a job with none.
   const jobDiscount =
-    record.discountType === 'fixed' || record.discountType === 'percentage'
+    record.discountType === 'fixed' ||
+    (record.discountType === 'percentage' && record.discountValue > 0)
       ? record.discountType
       : 'none'
   let carriedDiscount: number | null = null

@@ -240,6 +240,16 @@ describe('VehiclePickerDialog, automotive', () => {
     expect(screen.getByRole('button', { name: 'Parts-Only Sale' })).toBeInTheDocument()
   })
 
+  it('asks for a customer on a parts sale, and does not offer going without one', async () => {
+    renderPicker('automotive')
+    fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
+    expect(screen.getByRole('combobox')).toHaveTextContent(/Select a customer/)
+    expect(screen.getByRole('button', { name: 'Create Sale' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('combobox'))
+    expect(await screen.findByRole('option', { name: /Ann Berg/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'None' })).not.toBeInTheDocument()
+  })
+
   it('keeps the customer chosen for a parts sale after going back and forth', async () => {
     renderPicker('automotive')
     fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
@@ -251,6 +261,14 @@ describe('VehiclePickerDialog, automotive', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
     expect(screen.getByRole('combobox')).toHaveTextContent('Ann Berg')
     expect(screen.getByRole('button', { name: 'Create Sale' })).toBeEnabled()
+  })
+
+  it('does not call the customer of a parts sale optional: there is no sale without one', () => {
+    renderPicker('automotive')
+    fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
+
+    expect(screen.getByRole('button', { name: 'Create Sale' })).toBeDisabled()
+    expect(screen.getByRole('combobox')).toHaveTextContent(/^Select a customer$/)
   })
 })
 

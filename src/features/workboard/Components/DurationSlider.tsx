@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 const HOUR_PRESETS = [1, 2, 4, 5, 7]
 
@@ -15,34 +15,26 @@ export function formatDuration(minutes: number): string {
 
 interface DurationPickerProps {
   value: number | null
-  onChange: (hours: number | null) => void
+  onChange: (hours: number) => void
+  /** No start time to count the hours from yet. */
+  disabled?: boolean
   className?: string
 }
 
-export function DurationPicker({ value, onChange, className }: DurationPickerProps) {
+export function DurationPicker({ value, onChange, disabled, className }: DurationPickerProps) {
+  const t = useTranslations('workBoard.jobDetail')
   return (
     <div className={cn('space-y-1.5', className)}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">Estimated hours</span>
-        {value !== null && (
-          <button
-            type="button"
-            onClick={() => onChange(null)}
-            className="flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <X className="h-3 w-3" />
-            Clear
-          </button>
-        )}
-      </div>
+      <span className="text-xs font-medium text-muted-foreground">{t('estimatedHours')}</span>
       <div className="flex flex-wrap gap-1">
         {HOUR_PRESETS.map((hours) => (
           <button
             key={hours}
             type="button"
+            disabled={disabled}
             onClick={() => onChange(hours)}
             className={cn(
-              'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+              'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
               value === hours
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border bg-background text-foreground hover:bg-muted'
@@ -52,6 +44,7 @@ export function DurationPicker({ value, onChange, className }: DurationPickerPro
           </button>
         ))}
       </div>
+      {disabled && <p className="text-xs text-muted-foreground">{t('startTimeFirst')}</p>}
     </div>
   )
 }

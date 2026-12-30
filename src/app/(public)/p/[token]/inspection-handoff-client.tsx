@@ -264,6 +264,9 @@ export function InspectionHandoffClient({
     const busy = uploads.some(
       (u) => u.itemId === item.id && (u.status === 'queued' || u.status === 'uploading')
     )
+    // The newest photo for this check. The tiles are at the foot of the page,
+    // under the whole checklist, so a photo that did not make it says so here.
+    const failed = uploads.find((u) => u.itemId === item.id)?.status === 'failed'
     const tone = CONDITION_TOKENS[item.condition as Condition] ?? CONDITION_TOKENS.not_inspected
     return (
       <li key={item.id} className="flex items-center gap-2" data-testid="handoff-item">
@@ -271,13 +274,13 @@ export function InspectionHandoffClient({
           type="button"
           onClick={() => pick('camera', item.id)}
           disabled={!checksOpen || problem !== null}
-          className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl border bg-background px-3 py-2 text-left transition-colors active:bg-muted disabled:cursor-default disabled:opacity-60"
+          className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl border bg-background px-3 py-2 text-start transition-colors active:bg-muted disabled:cursor-default disabled:opacity-60"
         >
           <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', tone.bar)} aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">
               {item.code && (
-                <span className="mr-1.5 font-mono text-xs text-muted-foreground">{item.code}</span>
+                <span className="me-1.5 font-mono text-xs text-muted-foreground">{item.code}</span>
               )}
               {item.name}
             </span>
@@ -289,6 +292,7 @@ export function InspectionHandoffClient({
                 </span>
               )}
               {count > 0 && <span>{tp('photoCount', { count })}</span>}
+              {failed && <span className="font-medium text-destructive">{t('notAdded')}</span>}
             </span>
           </span>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -430,7 +434,7 @@ export function InspectionHandoffClient({
             {items.length >= SEARCH_FROM && (
               <label className="relative mt-3 block">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <input
@@ -439,7 +443,7 @@ export function InspectionHandoffClient({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={tp('search')}
                   aria-label={tp('search')}
-                  className="h-11 w-full rounded-xl border bg-background pl-9 pr-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-11 w-full rounded-xl border bg-background ps-9 pe-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </label>
             )}

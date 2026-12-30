@@ -418,6 +418,7 @@
     "deleted": "Mokėjimas ištrintas",
     "failedRecord": "Nepavyko registruoti mokėjimo",
     "failedStatus": "Nepavyko atnaujinti mokėjimo būsenos",
+    "unsaved": "Darbo užsakyme yra pakeitimų, kurių nepavyko išsaugoti. Pirmiausia jį išsaugokite, tada bandykite dar kartą.",
     "failedDelete": "Nepavyko ištrinti mokėjimo",
     "deleteTitle": "Ištrinti mokėjimą",
     "deleteDescription": "Bus pašalintas šis mokėjimo įrašas.",

@@ -153,7 +153,7 @@ const firstStart = async (token: string) => {
 async function booked() {
   const customer = await link()
   const start = await firstStart(customer.token)
-  await actions.confirmBooking({ token: customer.token, start })
+  await actions.bookInspectionTime({ token: customer.token, start })
   const job = await db.serviceRecord.findFirstOrThrow({
     where: { organizationId, vehicleId: customer.vehicleId },
   })
@@ -205,7 +205,7 @@ describe('a job booked from a reminder link', () => {
 
   it('charges no tax to a customer who is exempt', async () => {
     const { token, vehicleId } = await link({ taxExempt: true })
-    await actions.confirmBooking({ token, start: await firstStart(token) })
+    await actions.bookInspectionTime({ token, start: await firstStart(token) })
 
     const job = await db.serviceRecord.findFirstOrThrow({ where: { vehicleId } })
     expect(job).toMatchObject({ taxRate: 0, taxAmount: 0, totalAmount: 40 })
@@ -213,7 +213,7 @@ describe('a job booked from a reminder link', () => {
 
   it('is booked even when whoever sent the reminder has left', async () => {
     const { token, vehicleId } = await link({ sentBy: 'gone' })
-    await actions.confirmBooking({ token, start: await firstStart(token) })
+    await actions.bookInspectionTime({ token, start: await firstStart(token) })
 
     expect(await db.serviceRecord.count({ where: { vehicleId, status: 'scheduled' } })).toBe(1)
   })
@@ -224,15 +224,13 @@ describe('two bookings that arrive together', () => {
     const [one, two] = [await link(), await link()]
     const start = await firstStart(one.token)
 
-    const results = await Promise.allSettled([
-      actions.confirmBooking({ token: one.token, start }),
-      actions.confirmBooking({ token: two.token, start }),
+    const results = await Promise.all([
+      actions.bookInspectionTime({ token: one.token, start }),
+      actions.bookInspectionTime({ token: two.token, start }),
     ])
 
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
-    expect(results.find((r) => r.status === 'rejected')).toMatchObject({
-      reason: { message: expect.stringContaining('just taken') },
-    })
+    expect(results.filter((r) => r.ok)).toHaveLength(1)
+    expect(results.find((r) => !r.ok)).toEqual({ ok: false, reason: 'taken' })
     expect(await db.serviceRecord.count({ where: { organizationId } })).toBe(1)
   })
 
@@ -241,12 +239,12 @@ describe('two bookings that arrive together', () => {
     const { token } = await link()
     const start = await firstStart(token)
 
-    const results = await Promise.allSettled([
-      actions.confirmBooking({ token, start }),
-      actions.confirmBooking({ token, start }),
+    const results = await Promise.all([
+      actions.bookInspectionTime({ token, start }),
+      actions.bookInspectionTime({ token, start }),
     ])
 
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    expect(results.filter((r) => r.ok)).toHaveLength(1)
     expect(await db.serviceRecord.count({ where: { organizationId } })).toBe(1)
     expect(await db.scheduledMessage.count({ where: { organizationId } })).toBe(1)
   })
@@ -259,8 +257,8 @@ describe('two bookings that arrive together', () => {
     const start = await firstStart(one.token)
 
     await Promise.all([
-      actions.confirmBooking({ token: one.token, start }),
-      actions.confirmBooking({ token: two.token, start }),
+      actions.bookInspectionTime({ token: one.token, start }),
+      actions.bookInspectionTime({ token: two.token, start }),
     ])
 
     const jobs = await db.serviceRecord.findMany({ where: { organizationId } })
@@ -276,9 +274,9 @@ describe('two bookings that arrive together', () => {
       bookings.push({ token, start: await firstStart(token) })
     }
 
-    const results = await Promise.allSettled(bookings.map((b) => actions.confirmBooking(b)))
+    const results = await Promise.all(bookings.map((b) => actions.bookInspectionTime(b)))
 
-    expect(results.filter((r) => r.status === 'rejected')).toEqual([])
+    expect(results.filter((r) => !r.ok)).toEqual([])
   })
 
   it('asks for a double tap once when the workshop approves first', async () => {
@@ -286,9 +284,9 @@ describe('two bookings that arrive together', () => {
     const { token } = await link()
     const start = await firstStart(token)
 
-    await Promise.allSettled([
-      actions.confirmBooking({ token, start }),
-      actions.confirmBooking({ token, start }),
+    await Promise.all([
+      actions.bookInspectionTime({ token, start }),
+      actions.bookInspectionTime({ token, start }),
     ])
 
     expect(await db.serviceRequest.count({ where: { organizationId } })).toBe(1)
@@ -299,7 +297,7 @@ describe('cancelling from the link', () => {
   it('deletes the job when all it carries is the automatic shop fee', async () => {
     const { token, job, start, vehicleId } = await booked()
 
-    await actions.cancelBooking(token)
+    await actions.cancelInspectionBooking(token)
 
     expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toBeNull()
     expect(await events(job.id)).toEqual(['service.create', 'service.delete'])
@@ -377,7 +375,7 @@ describe('cancelling from the link', () => {
     const { token, job, start } = await booked()
     await touch(job.id)
 
-    await actions.cancelBooking(token)
+    await actions.cancelInspectionBooking(token)
 
     expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
       invoiceNumber: job.invoiceNumber,
@@ -395,7 +393,7 @@ describe('cancelling from the link', () => {
     await db.payment.create({ data: { serviceRecordId: job.id, amount: 500, method: 'card' } })
     await db.servicePart.create({ data: { serviceRecordId: job.id, name: 'Oil', quantity: 2 } })
 
-    await actions.cancelBooking(token)
+    await actions.cancelInspectionBooking(token)
 
     expect(await db.payment.count({ where: { serviceRecordId: job.id } })).toBe(1)
     expect(await db.servicePart.count({ where: { serviceRecordId: job.id } })).toBe(1)
@@ -405,12 +403,20 @@ describe('cancelling from the link', () => {
     const { token, job } = await booked()
     await db.serviceRecord.update({ where: { id: job.id }, data: { status: 'in-progress' } })
 
-    await actions.cancelBooking(token)
+    expect(await actions.cancelInspectionBooking(token)).toEqual({ ok: false, reason: 'closed' })
 
     expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
       status: 'in-progress',
       startDateTime: job.startDateTime,
     })
+    // The customer still sees it, and nobody was told it was cancelled.
+    expect(await actions.getBookingPage(token)).toMatchObject({
+      state: 'booked',
+      booking: { canCancel: false },
+    })
+    expect(
+      await db.notification.count({ where: { type: 'online_booking_cancelled', organizationId } })
+    ).toBe(0)
   })
 
   it('waits for a deposit being written, and keeps the job it lands on', async () => {
@@ -418,7 +424,7 @@ describe('cancelling from the link', () => {
     let cancelling: Promise<unknown> = Promise.resolve()
     await db.$transaction(async (tx) => {
       await tx.payment.create({ data: { serviceRecordId: job.id, amount: 500, method: 'card' } })
-      cancelling = actions.cancelBooking(token)
+      cancelling = actions.cancelInspectionBooking(token)
       await new Promise((resolve) => setTimeout(resolve, 300))
     })
     await cancelling
@@ -446,12 +452,12 @@ describe('cancelling from the link', () => {
   it('cancels once when the button is pressed twice', async () => {
     const { token } = await booked()
 
-    const results = await Promise.allSettled([
-      actions.cancelBooking(token),
-      actions.cancelBooking(token),
+    const results = await Promise.all([
+      actions.cancelInspectionBooking(token),
+      actions.cancelInspectionBooking(token),
     ])
 
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+    expect(results.filter((r) => r.ok)).toHaveLength(1)
     expect(
       await db.notification.count({ where: { organizationId, type: 'online_booking_cancelled' } })
     ).toBe(1)
@@ -463,7 +469,7 @@ describe('a requested time the workshop has acted on', () => {
   async function converted() {
     await setting('inspectionReminders.bookingMode', 'request')
     const customer = await link()
-    await actions.confirmBooking({
+    await actions.bookInspectionTime({
       token: customer.token,
       start: await firstStart(customer.token),
     })
@@ -502,14 +508,14 @@ describe('a requested time the workshop has acted on', () => {
   it('takes a dismissed request as no booking, so another time can be asked for', async () => {
     await setting('inspectionReminders.bookingMode', 'request')
     const { token } = await link()
-    await actions.confirmBooking({ token, start: await firstStart(token) })
+    await actions.bookInspectionTime({ token, start: await firstStart(token) })
     await db.serviceRequest.updateMany({
       where: { organizationId },
       data: { status: 'dismissed' },
     })
 
     expect(await actions.getBookingPage(token)).toMatchObject({ state: 'open', booking: null })
-    await actions.confirmBooking({ token, start: await firstStart(token) })
+    await actions.bookInspectionTime({ token, start: await firstStart(token) })
     expect(await db.serviceRequest.count({ where: { organizationId, status: 'pending' } })).toBe(1)
   })
 
@@ -517,7 +523,7 @@ describe('a requested time the workshop has acted on', () => {
     const { token, job, request } = await converted()
     await db.servicePart.create({ data: { serviceRecordId: job.id, name: 'Oil', quantity: 2 } })
 
-    await actions.cancelBooking(token)
+    await actions.cancelInspectionBooking(token)
 
     expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
       startDateTime: null,
@@ -537,7 +543,7 @@ describe('a requested time the workshop has acted on', () => {
       data: { confirmedAt: new Date(), confirmedById: userId },
     })
 
-    await actions.cancelBooking(token)
+    await actions.cancelInspectionBooking(token)
 
     expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toMatchObject({
       startDateTime: null,
@@ -547,7 +553,7 @@ describe('a requested time the workshop has acted on', () => {
   it("deletes a job holding only the customer's own words, and its link on the request", async () => {
     const { token, job, request } = await converted()
 
-    await actions.cancelBooking(token)
+    await actions.cancelInspectionBooking(token)
 
     expect(await db.serviceRecord.findUnique({ where: { id: job.id } })).toBeNull()
     expect(await db.serviceRequest.findUnique({ where: { id: request.id } })).toMatchObject({

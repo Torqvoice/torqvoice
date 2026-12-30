@@ -418,6 +418,7 @@
     "deleted": "Pagamento deletado",
     "failedRecord": "Falha ao registrar pagamento",
     "failedStatus": "Falha ao atualizar status do pagamento",
+    "unsaved": "A ordem de serviço tem alterações que não puderam ser salvas. Salve-a primeiro e depois tente novamente.",
     "failedDelete": "Falha ao deletar pagamento",
     "deleteTitle": "Deletar Pagamento",
     "deleteDescription": "Isto vai remover este registro de pagamento.",

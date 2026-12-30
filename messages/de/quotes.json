@@ -31,6 +31,7 @@
     "unsavedChanges": "Nicht gespeicherte Änderungen",
     "saveFirst": "Bitte speichern Sie zuerst Ihre Änderungen",
     "failedSave": "Angebot konnte nicht gespeichert werden",
+    "titleMissing": "Das Angebot braucht einen Titel, bevor es gespeichert werden kann.",
     "failedDelete": "Löschen fehlgeschlagen",
     "failedPdf": "PDF konnte nicht erstellt werden",
     "selectVehicle": "Bitte wählen Sie ein Fahrzeug",

@@ -418,6 +418,7 @@
     "deleted": "Betaling slettet",
     "failedRecord": "Kunne ikke registrere betaling",
     "failedStatus": "Kunne ikke oppdatere betalingsstatus",
+    "unsaved": "Arbeidsordren har endringer som ikke kunne lagres. Lagre den først, og prøv deretter igjen.",
     "failedDelete": "Kunne ikke slette betaling",
     "deleteTitle": "Slett betaling",
     "deleteDescription": "Dette vil fjerne denne betalingsregistreringen.",

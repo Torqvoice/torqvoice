@@ -62,7 +62,7 @@
     "noPlate": "Без госномера",
     "noPlateMarine": "Без регистрационного номера",
     "customer": "Клиент",
-    "selectCustomer": "Выберите клиента (необязательно)",
+    "selectCustomer": "Выберите клиента",
     "createNewCustomer": "Создать нового клиента",
     "newCustomer": "Новый клиент",
     "customerName": "Имя *",
@@ -77,6 +77,7 @@
     "partsSaleDescription": "Создайте счёт без автомобиля для продажи запчастей у прилавка.",
     "partsSaleDescriptionMarine": "Создайте счёт без судна для продажи запчастей у прилавка.",
     "createSale": "Создать продажу",
+    "saleTitle": "Продажа запчастей",
     "none": "Нет"
   },
   "notify": {

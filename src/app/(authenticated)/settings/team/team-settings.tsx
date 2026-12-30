@@ -25,6 +25,7 @@ import { useConfirm } from '@/components/confirm-dialog'
 import { createOrganization, removeMember } from '@/features/team/Actions/teamActions'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
 import { resendInvitation } from '@/features/team/Actions/resendInvitation'
+import { EMAIL_SETUP_HREF, invitationErrorKey } from '@/features/team/Lib/invitationErrors'
 import { createRole } from '@/features/team/Actions/createRole'
 import { updateRole } from '@/features/team/Actions/updateRole'
 import { deleteRole } from '@/features/team/Actions/deleteRole'
@@ -100,6 +101,8 @@ interface PendingInvitation {
   customRole: { name: string } | null
   createdAt: Date
   expiresAt: Date
+  /** Its seven days are over: the link opens nothing until it is sent again. */
+  expired: boolean
 }
 
 interface RoleData {
@@ -438,7 +441,21 @@ export function TeamSettings({
     setResendingId(invitation.id)
     try {
       const result = await resendInvitation({ invitationId: invitation.id })
-      if (!result.success) throw new Error(result.error)
+      if (!result.success) {
+        const known = invitationErrorKey(result.error)
+        toast.error(
+          known ? t(`team.inviteErrors.${known}`) : t('team.failedResendInvitation'),
+          known === 'emailNotSetUp'
+            ? {
+                action: {
+                  label: t('team.setUpEmail'),
+                  onClick: () => router.push(EMAIL_SETUP_HREF),
+                },
+              }
+            : undefined
+        )
+        return
+      }
       toast.success(t('team.invitationResent', { email: invitation.email }))
       router.refresh()
     } catch {
@@ -766,44 +783,68 @@ export function TeamSettings({
         >
           <div className="space-y-2">
             {pendingInvitations.map((invitation) => (
-              <div key={invitation.id} className="flex items-center gap-3 rounded-lg border p-3">
+              // On a phone the buttons go under the address, which is what tells
+              // one invitation from the next.
+              <div
+                key={invitation.id}
+                className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
+              >
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm">
                   <Mail className="h-4 w-4 text-muted-foreground" />
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-40">
                   <p className="truncate font-medium text-sm">{invitation.email}</p>
                   <p className="text-xs text-muted-foreground">
                     {t('team.invitedAs', { role: invitation.customRole?.name || invitation.role })}{' '}
                     &middot;{' '}
-                    {t('team.expires', {
+                    {t(invitation.expired ? 'team.expiredOn' : 'team.expires', {
                       date: formatDate(invitation.expiresAt),
                     })}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-2">
                   <Badge
                     variant="outline"
-                    className="text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                    className={
+                      invitation.expired
+                        ? 'text-xs bg-destructive/10 text-destructive border-destructive/20'
+                        : 'text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/20'
+                    }
                   >
-                    {t('team.pending')}
+                    {t(invitation.expired ? 'team.expired' : 'team.pending')}
                   </Badge>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                        disabled={resendingId === invitation.id}
-                        onClick={() => handleResendInvitation(invitation)}
-                        aria-label={t('team.resendInvitation')}
-                      >
-                        <RefreshCw
-                          className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
-                        />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t('team.resendInvitation')}</TooltipContent>
-                  </Tooltip>
+                  {invitation.expired ? (
+                    // The one thing to do about it, in words rather than an icon.
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={resendingId === invitation.id}
+                      onClick={() => handleResendInvitation(invitation)}
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
+                      />
+                      {t('team.sendAgain')}
+                    </Button>
+                  ) : (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                          disabled={resendingId === invitation.id}
+                          onClick={() => handleResendInvitation(invitation)}
+                          aria-label={t('team.resendInvitation')}
+                        >
+                          <RefreshCw
+                            className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
+                          />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t('team.resendInvitation')}</TooltipContent>
+                    </Tooltip>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"
