@@ -99,6 +99,17 @@ test.describe('the work order page', () => {
     await expect(bar.getByRole('button', { name: /Send/ })).toBeVisible()
   })
 
+  test('shows the whole amounts in the money bar on a small laptop', async ({ page }) => {
+    // Beside the buttons there was no room for them, and $300.00 read "$30…".
+    await page.setViewportSize({ width: 1100, height: 800 })
+    await page.goto(jobUrl)
+    await settle(page)
+    for (const figure of ['money-total', 'money-paid', 'money-balance']) {
+      const cut = await page.getByTestId(figure).evaluate((el) => el.scrollWidth > el.clientWidth)
+      expect(cut, `${figure} is cut short`).toBe(false)
+    }
+  })
+
   test('saves what is on screen', async ({ page }) => {
     await page.goto(jobUrl)
     await settle(page)
