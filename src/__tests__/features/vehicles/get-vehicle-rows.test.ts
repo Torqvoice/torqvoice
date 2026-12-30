@@ -68,6 +68,8 @@ vi.mock('@/features/vehicles/Lib/typeKeySetting', () => ({
 vi.mock('@/features/equipment/Lib/equipmentGate.server', () => ({
   equipmentEnabled: vi.fn(async () => false),
 }))
+// The workshop is in Auckland, far from the server's UTC.
+vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => 'Pacific/Auckland' }))
 vi.mock('@/lib/with-auth', () => ({
   withAuth: vi.fn(async (run: (ctx: { organizationId: string }) => Promise<unknown>) => {
     try {
@@ -205,6 +207,29 @@ describe('reading the vehicle list batch by batch', () => {
     expect((await getVehicleRows({})).data?.archivedMatches).toBeUndefined()
     state.rows = [...state.rows, { ...archived[0], id: 'active', isArchived: false }]
     expect((await getVehicleRows({ search: 'lancia' })).data?.archivedMatches).toBeUndefined()
+  })
+
+  it('leaves a car that is due today out of the overdue ones until tomorrow', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T05:00:00Z') })
+    try {
+      // 17:00 on 15 June in Auckland. Due that day, and the day before.
+      const today = new Date('2026-06-14T12:00:00Z')
+      const yesterday = new Date('2026-06-13T12:00:00Z')
+      state.rows = fixture()
+        .filter((row) => !row.isArchived && row.organizationId === 'org-1')
+        .slice(0, 2)
+        .map((row, i) => ({
+          ...row,
+          inspectionStatus: { dueAt: [today, yesterday][i], source: 'manual' },
+        }))
+      const [dueToday, dueYesterday] = state.rows.map((row) => row.id)
+      const ids = async (inspectionDue: 'overdue' | 30) =>
+        (await getVehicleRows({ inspectionDue })).data?.rows.map((row) => row.id)
+      expect(await ids('overdue')).toEqual([dueYesterday])
+      expect(await ids(30)).toEqual([dueYesterday, dueToday])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('keeps the archived and search filters on every batch', async () => {

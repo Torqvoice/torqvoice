@@ -9,6 +9,8 @@
     "foundInArchived": "Encontrados nos veículos arquivados: {count}",
     "emptyArchived": "Nenhum veículo arquivado.",
     "empty": "Nenhum veículo ainda.",
+    "emptyInspectionOverdue": "Nenhum veículo está com a inspeção vencida.",
+    "emptyInspectionDue": "Nenhuma inspeção vence neste período.",
     "table": {
       "plate": "Placa",
       "vehicle": "Veículo",

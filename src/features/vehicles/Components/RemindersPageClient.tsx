@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ import { toggleReminder, deleteReminder } from '../Actions/reminderActions'
 import { ReminderFormDialog } from './ReminderFormDialog'
 import { ReminderImportDialog } from './ReminderImportDialog'
 import { vehicleName } from '@/lib/vehicle-name'
+import { reminderUrgency } from '../Lib/reminderUrgency'
 
 interface Reminder {
   id: string
@@ -70,18 +72,6 @@ interface RemindersPageClientProps {
 
 type FilterType = 'active' | 'completed' | 'all'
 
-function getUrgency(r: Reminder): 'overdue' | 'due-soon' | 'normal' {
-  if (r.isCompleted) return 'normal'
-  const now = new Date()
-  if (r.dueDate && new Date(r.dueDate) < now) return 'overdue'
-  if (r.dueDate) {
-    const sevenDays = new Date(now)
-    sevenDays.setDate(sevenDays.getDate() + 7)
-    if (new Date(r.dueDate) <= sevenDays) return 'due-soon'
-  }
-  return 'normal'
-}
-
 export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClientProps) {
   const t = useTranslations('reminders')
   const format = useFormatter()
@@ -90,24 +80,31 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const tcm = useTranslations('common.contextMenu')
   const router = useRouter()
   const { formatDate, formatDateTime } = useFormatDate()
+  const { timezone } = useDateSettings()
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
+  const getUrgency = (r: Reminder) => reminderUrgency(r, r.vehicle?.mileage, timezone)
 
   const [filter, setFilter] = useState<FilterType>('active')
   const [showForm, setShowForm] = useState(false)
   const [editingReminder, setEditingReminder] = useState<Reminder | undefined>()
   const [showImport, setShowImport] = useState(false)
 
-  const filtered = reminders.filter((r) => {
-    if (filter === 'active') return !r.isCompleted
-    if (filter === 'completed') return r.isCompleted
-    return true
-  })
+  // Overdue first: one that is due by mileage often has no date, and would
+  // otherwise stand last in the list.
+  const filtered = reminders
+    .filter((r) => {
+      if (filter === 'active') return !r.isCompleted
+      if (filter === 'completed') return r.isCompleted
+      return true
+    })
+    .sort((a, b) => Number(getUrgency(b) === 'overdue') - Number(getUrgency(a) === 'overdue'))
 
-  const overdueCount = reminders.filter((r) => !r.isCompleted && getUrgency(r) === 'overdue').length
+  const overdueCount = reminders.filter((r) => getUrgency(r) === 'overdue').length
 
   const handleToggle = async (id: string) => {
-    await toggleReminder(id)
-    router.refresh()
+    const result = await toggleReminder(id)
+    if (result.success) router.refresh()
+    else toast.error(result.error || tv('saveError'))
   }
 
   const handleDelete = async (id: string) => {

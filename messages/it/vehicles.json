@@ -9,6 +9,8 @@
     "foundInArchived": "Trovati tra i veicoli archiviati: {count}",
     "emptyArchived": "Nessun veicolo archiviato.",
     "empty": "Nessun veicolo ancora.",
+    "emptyInspectionOverdue": "Nessun veicolo ha la revisione scaduta.",
+    "emptyInspectionDue": "Nessuna revisione in scadenza in questo periodo.",
     "table": {
       "plate": "Targa",
       "vehicle": "Veicolo",

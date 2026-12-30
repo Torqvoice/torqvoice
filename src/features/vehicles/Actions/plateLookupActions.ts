@@ -106,7 +106,7 @@ async function findByPlate(organizationId: string, compact: string): Promise<Veh
     SELECT id FROM "public"."vehicles"
     WHERE "organizationId" = ${organizationId}
       AND "licensePlate" IS NOT NULL
-      AND regexp_replace(upper("licensePlate"), '[^A-Z0-9]', '', 'g') = ${compact}
+      AND regexp_replace(upper("licensePlate"), '[[:space:][:punct:]]+', '', 'g') = ${compact}
     ORDER BY "isArchived" ASC, "updatedAt" DESC
     LIMIT 1
   `
