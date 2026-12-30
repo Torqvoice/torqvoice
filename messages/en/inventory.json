@@ -58,6 +58,10 @@
     "overrideExisting": "Override existing sell prices",
     "overrideExistingHint": "All parts will be updated, including those with an existing sell price. Parts without a cost keep the price they have.",
     "skipExistingHint": "Only parts without a sell price will be updated.",
+    "confirmTitle": "{count, plural, one {Change the sell price of # part?} other {Change the sell price of # parts?}}",
+    "confirmBody": "Prices you set by hand are replaced.",
+    "confirmAction": "Change prices",
+    "updated": "{count, plural, =0 {No sell prices were changed} one {# sell price updated} other {# sell prices updated}}",
     "newPartsNote": "New parts fill in {sellPrice} at this markup when you enter the {unitCost}.",
     "settingsNote": "{setting} under {settings} > {workshop} is a separate setting, added when parts go on a job."
   },

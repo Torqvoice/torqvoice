@@ -108,7 +108,6 @@ export function TireHotelClient({
   data,
   listScope = '',
   locations,
-  vehicles,
   imperial,
   thresholds,
   search,
@@ -122,14 +121,6 @@ export function TireHotelClient({
   /** The workshop, so one workshop's cached rows never show in another's. */
   listScope?: string
   locations: PickerLocation[]
-  vehicles: {
-    id: string
-    make: string
-    model: string
-    year: number
-    licensePlate: string | null
-    customerId: string | null
-  }[]
   imperial: boolean
   /** The workshop's own replacement limits, so grading matches settings. */
   thresholds: { summerReplace: number; winterReplace: number; warnMargin: number }
@@ -480,7 +471,6 @@ export function TireHotelClient({
         open={showCheckIn}
         onOpenChange={setShowCheckIn}
         locations={locations}
-        vehicles={vehicles}
         imperial={imperial}
       />
     </div>

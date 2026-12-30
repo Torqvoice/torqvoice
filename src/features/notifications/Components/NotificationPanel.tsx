@@ -238,7 +238,13 @@ export function NotificationPanel() {
             </div>
             <div className="flex items-center gap-1">
               {unreadCount > 0 && (
-                <Button variant="ghost" size="sm" className="text-xs" onClick={handleMarkAllRead}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs"
+                  title={t('panel.markAllReadHint')}
+                  onClick={handleMarkAllRead}
+                >
                   {t('panel.markAllRead')}
                 </Button>
               )}

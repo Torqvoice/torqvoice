@@ -291,6 +291,11 @@ export async function updateCustomer(input: unknown) {
 export async function deleteCustomer(customerId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
+      // Read first: the audit log has to say who it was.
+      const customer = await db.customer.findFirst({
+        where: { id: customerId, organizationId },
+        select: { name: true },
+      })
       // The customer's custom field values hang on their id alone, with no
       // foreign key, so they are removed by name with the row.
       const result = await db.$transaction(async (tx) => {
@@ -300,7 +305,7 @@ export async function deleteCustomer(customerId: string) {
       })
       if (result.count === 0) throw new Error('Customer not found')
       revalidatePath('/customers')
-      return { customerId }
+      return { customerId, name: customer?.name ?? customerId }
     },
     {
       requiredPermissions: [
@@ -310,7 +315,7 @@ export async function deleteCustomer(customerId: string) {
         action: 'customer.delete',
         entity: 'Customer',
         entityId: result.customerId,
-        details: { key: 'customer_delete', params: { id: result.customerId } },
+        details: { key: 'customer_delete', params: { name: result.name } },
         metadata: { customerId: result.customerId },
       }),
     }
@@ -500,14 +505,15 @@ export async function getCustomersPaginated(params: {
 }
 
 /**
- * Pending booking requests from the customer portal, newest first.
+ * Every pending booking request from the customer portal, longest waiting
+ * first: a cut-off list hid exactly the customers who had waited longest.
  *
  * These are customers asking for work. Until now they only reached the shop
  * as an alert on the way in and a tab on one customer's page, so a missed
  * alert meant a request nobody was looking for. The dashboard needs them in
  * one place, which is what this feeds.
  */
-export async function getPendingServiceRequests(limit = 5) {
+export async function getPendingServiceRequests() {
   return withAuth(
     async ({ organizationId }) => {
       return db.serviceRequest.findMany({
@@ -523,8 +529,7 @@ export async function getPendingServiceRequests(limit = 5) {
             select: { id: true, make: true, model: true, year: true, licensePlate: true },
           },
         },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
+        orderBy: { createdAt: 'asc' },
       })
     },
     {

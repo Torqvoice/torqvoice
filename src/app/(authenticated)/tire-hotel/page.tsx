@@ -1,6 +1,5 @@
 import { stampServerRender } from '@/components/infinite-list/server-render'
 import { notFound } from 'next/navigation'
-import { db } from '@/lib/db'
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { getTireHotelSettings } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { getLocationOptions } from '@/features/tire-hotel/Actions/storageActions'
@@ -40,28 +39,12 @@ export default async function TireHotelPage({
   const sortBy = single('sortBy')
   const sortOrder = single('sortOrder') === 'asc' ? 'asc' : 'desc'
 
-  const [listResult, locationResult, unitResult, vehicles] = await Promise.all([
+  const [listResult, locationResult, unitResult] = await Promise.all([
     // The first batch; the rest load through the same action as the list
     // scrolls. An old ?page= link is simply ignored.
     getTireSetRows({ search, status, sortBy, sortOrder }),
     getLocationOptions(),
     getDisplaySettings([SETTING_KEYS.UNIT_SYSTEM]),
-    db.vehicle.findMany({
-      where: { organizationId, isArchived: false },
-      orderBy: { updatedAt: 'desc' },
-      take: 500,
-      select: {
-        id: true,
-        make: true,
-        model: true,
-        year: true,
-        licensePlate: true,
-        customerId: true,
-        // The owner travels with the car, because the check-in form derives
-        // the customer from the vehicle and has to be able to show who it is.
-        customer: { select: { id: true, name: true } },
-      },
-    }),
   ])
 
   const data =
@@ -80,7 +63,6 @@ export default async function TireHotelPage({
           data={stampServerRender(data)}
           listScope={organizationId}
           locations={locations}
-          vehicles={vehicles}
           imperial={imperial}
           thresholds={{
             summerReplace: config.summerReplaceMm,

@@ -41,6 +41,7 @@
       "lastMonth": "Praėjęs mėnuo"
     },
     "customRange": "Pasirinktinis laikotarpis",
+    "cutShort": "{days, plural, one {Rodoma tik pirma # pasirinkto laikotarpio diena.} few {Rodomos tik pirmos # pasirinkto laikotarpio dienos.} many {Rodoma tik pirmos # pasirinkto laikotarpio dienos.} other {Rodoma tik pirmų # pasirinkto laikotarpio dienų.}} Kad pamatytumėte likusias, pasirinkite trumpesnį laikotarpį.",
     "apply": "Taikyti",
     "allTechnicians": "Visi technikai",
     "export": "Eksportuoti CSV",

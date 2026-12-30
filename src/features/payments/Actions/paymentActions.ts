@@ -131,6 +131,8 @@ export async function deletePayment(paymentId: string) {
             select: {
               vehicleId: true,
               id: true,
+              invoiceNumber: true,
+              title: true,
               status: true,
               sentAt: true,
               manuallyPaid: true,
@@ -166,11 +168,19 @@ export async function deletePayment(paymentId: string) {
 
       await db.payment.delete({ where: { id: paymentId } })
 
-      const { vehicleId, id: serviceId } = payment.serviceRecord
+      const { vehicleId, id: serviceId, invoiceNumber, title } = payment.serviceRecord
       revalidatePath(
         vehicleId ? `/vehicles/${vehicleId}/service/${serviceId}` : `/sales/${serviceId}`
       )
-      return { deleted: true, paymentId }
+      // Named as payment_create names it: the payment is gone, so its id says nothing.
+      const { currencyCode } = await workshopCurrencySettings(organizationId)
+      return {
+        deleted: true,
+        paymentId,
+        amount: payment.amount,
+        currencyCode,
+        jobRef: invoiceNumber || title || serviceId,
+      }
     },
     {
       requiredPermissions: [
@@ -180,7 +190,10 @@ export async function deletePayment(paymentId: string) {
         action: 'payment.delete',
         entity: 'Payment',
         entityId: result.paymentId,
-        details: { key: 'payment_delete', params: { id: result.paymentId } },
+        details: {
+          key: 'payment_deleteAmount',
+          params: { amount: result.amount, currency: result.currencyCode, ref: result.jobRef },
+        },
         metadata: { paymentId: result.paymentId },
       }),
     }

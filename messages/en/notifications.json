@@ -2,12 +2,13 @@
   "panel": {
     "title": "Notifications",
     "markAllRead": "Mark all read",
+    "markAllReadHint": "Marks them read for everyone in the workshop",
     "clearAll": "Clear all",
-    "confirmClearAll": "Remove all notifications?",
+    "confirmClearAll": "Remove all notifications? They are removed for everyone in the workshop.",
     "clearAllFailed": "Could not clear the notifications",
     "deleteFailed": "Could not delete the notification",
     "empty": "No notifications yet",
-    "confirmDelete": "Are you sure?",
+    "confirmDelete": "Remove it for everyone in the workshop?",
     "delete": "Delete",
     "cancel": "Cancel"
   },

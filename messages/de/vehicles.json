@@ -222,7 +222,7 @@
     "saveError": "Erinnerung konnte nicht gespeichert werden",
     "notifyLabel": "Bei Fälligkeit benachrichtigen",
     "notifyInApp": "In-App-Benachrichtigung",
-    "notifyEmail": "E-Mail"
+    "notifyEmail": "E-Mail an Inhaber und Administratoren"
   },
   "services": {
     "searchPlaceholder": "Einträge durchsuchen...",

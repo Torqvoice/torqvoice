@@ -301,6 +301,7 @@ export async function removeMember(memberId: string) {
 
       const target = await db.organizationMember.findFirst({
         where: { id: memberId, organizationId },
+        include: { user: { select: { name: true, email: true } } },
       })
       if (!target) throw new Error('Member not found')
       if (target.role === 'owner') throw new Error('Cannot remove the owner')
@@ -325,7 +326,7 @@ export async function removeMember(memberId: string) {
 
       revalidatePath('/settings/team')
       revalidatePath('/work-board')
-      return { removed: true, memberId }
+      return { removed: true, memberId, name: target.user?.name || target.user?.email || memberId }
     },
     {
       requiredPermissions: [
@@ -335,7 +336,7 @@ export async function removeMember(memberId: string) {
         action: 'team.removeMember',
         entity: 'OrganizationMember',
         entityId: result.memberId,
-        details: { key: 'team_removeMember', params: { id: result.memberId } },
+        details: { key: 'team_removeMember', params: { name: result.name } },
         metadata: { memberId: result.memberId },
       }),
     }

@@ -220,9 +220,9 @@
     "reminderUpdated": "Promemoria aggiornato",
     "reminderCreated": "Promemoria creato",
     "saveError": "Impossibile salvare il promemoria",
-    "notifyLabel": "Avvisami alla scadenza",
+    "notifyLabel": "Avvisa alla scadenza",
     "notifyInApp": "Notifica in app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail al titolare e agli amministratori"
   },
   "services": {
     "searchPlaceholder": "Cerca interventi...",

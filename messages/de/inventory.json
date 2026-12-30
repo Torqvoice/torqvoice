@@ -58,6 +58,10 @@
     "overrideExisting": "Bestehende Verkaufspreise überschreiben",
     "overrideExistingHint": "Alle Teile werden aktualisiert, auch solche mit einem bestehenden Verkaufspreis. Teile ohne Einkaufspreis behalten ihren Preis.",
     "skipExistingHint": "Nur Teile ohne Verkaufspreis werden aktualisiert.",
+    "confirmTitle": "{count, plural, one {Verkaufspreis von # Teil ändern?} other {Verkaufspreis von # Teilen ändern?}}",
+    "confirmBody": "Von Hand festgelegte Preise werden ersetzt.",
+    "confirmAction": "Preise ändern",
+    "updated": "{count, plural, =0 {Keine Verkaufspreise geändert} one {# Verkaufspreis aktualisiert} other {# Verkaufspreise aktualisiert}}",
     "newPartsNote": "Bei neuen Teilen wird {sellPrice} mit diesem Aufschlag ausgefüllt, sobald {unitCost} eingegeben wird.",
     "settingsNote": "{setting} unter {settings} > {workshop} ist eine separate Einstellung. Sie gilt, wenn Teile in einen Auftrag kommen."
   },

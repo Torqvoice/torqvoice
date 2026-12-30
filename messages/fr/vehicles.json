@@ -220,9 +220,9 @@
     "reminderUpdated": "Rappel mis à jour",
     "reminderCreated": "Rappel créé",
     "saveError": "Échec de l'enregistrement du rappel",
-    "notifyLabel": "Me notifier à l'échéance",
+    "notifyLabel": "Notifier à l'échéance",
     "notifyInApp": "Notification dans l'app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail au propriétaire et aux administrateurs"
   },
   "services": {
     "searchPlaceholder": "Rechercher des dossiers...",
