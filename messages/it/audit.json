@@ -283,6 +283,7 @@
     "payment_create": "Pagamento {amount} registrato per l'intervento {ref}",
     "payment_accept_less": "Accettato {amount} come pagamento completo per il servizio {ref}",
     "payment_delete": "Pagamento {id} eliminato",
+    "payment_deleteFromJob": "Pagamento {amount} eliminato dall'intervento {ref}",
     "quoteRequest_update": "Stato della richiesta di preventivo cambiato in {status, select, pending {in attesa} approved {approvata} rejected {rifiutata} completed {completata} other {{status}}}",
     "quote_convert": "Preventivo {ref} convertito nell'intervento {serviceRecordId}",
     "quote_convert_existing": "Preventivo {ref} aggiunto all'ordine di lavoro esistente {jobRef}",

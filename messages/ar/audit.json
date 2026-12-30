@@ -283,6 +283,7 @@
     "payment_create": "تم تسجيل دفعة بقيمة {amount} للخدمة {ref}",
     "payment_accept_less": "تم قبول {amount} كدفعة كاملة للخدمة {ref}",
     "payment_delete": "تم حذف الدفعة {id}",
+    "payment_deleteFromJob": "تم حذف دفعة بقيمة {amount} من الخدمة {ref}",
     "quoteRequest_update": "تم تحديث حالة طلب عرض السعر إلى {status, select, pending {قيد الانتظار} approved {موافق عليه} rejected {مرفوض} completed {مكتمل} other {{status}}}",
     "quote_convert": "تم تحويل عرض السعر {ref} إلى سجل خدمة {serviceRecordId}",
     "quote_convert_existing": "تمت إضافة عرض السعر {ref} إلى أمر العمل الحالي {jobRef}",

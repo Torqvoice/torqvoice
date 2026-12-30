@@ -157,6 +157,9 @@ describe('audit summaries', () => {
     // A key nothing writes is either a typo at the call site or wording left
     // behind by a rename. Both are worth knowing about.
     const used = new Set(keysInUse().map((k) => k.key))
+    // No longer written, kept for the rows already in the log: they hold only
+    // the payment's id, which payment_deleteFromJob cannot be read with.
+    used.add('payment_delete')
     const unused = Object.keys(summary('en')).filter((k) => !used.has(k))
     expect(unused, `defined but never written:\n${unused.join('\n')}`).toEqual([])
   })

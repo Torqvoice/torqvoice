@@ -283,6 +283,7 @@
     "payment_create": "{ref} işi için {amount} tutarında ödeme kaydedildi",
     "payment_accept_less": "{ref} servisi için {amount} tam ödeme olarak kabul edildi",
     "payment_delete": "{id} ödemesi silindi",
+    "payment_deleteFromJob": "{ref} işine ait {amount} tutarındaki ödeme silindi",
     "quoteRequest_update": "Teklif talebinin durumu {status, select, pending {beklemede} approved {onaylandı} rejected {reddedildi} completed {tamamlandı} other {{status}}} olarak değiştirildi",
     "quote_convert": "{ref} teklifi {serviceRecordId} iş kaydına dönüştürüldü",
     "quote_convert_existing": "{ref} teklifi mevcut {jobRef} iş emrine eklendi",

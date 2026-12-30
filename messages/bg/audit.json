@@ -283,6 +283,7 @@
     "payment_create": "Записано плащане {amount} за сервизен запис {ref}",
     "payment_accept_less": "Приети {amount} като пълно плащане за услуга {ref}",
     "payment_delete": "Изтрито плащане {id}",
+    "payment_deleteFromJob": "Изтрито плащане {amount} от сервизен запис {ref}",
     "quoteRequest_update": "Променен статус на заявката за оферта на {status, select, pending {изчакваща} approved {одобрена} rejected {отхвърлена} completed {завършена} other {{status}}}",
     "quote_convert": "Преобразувана оферта {ref} в сервизен запис {serviceRecordId}",
     "quote_convert_existing": "Добавена оферта {ref} към съществуваща работна поръчка {jobRef}",

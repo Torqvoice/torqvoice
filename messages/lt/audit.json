@@ -283,6 +283,7 @@
     "payment_create": "Užregistruotas mokėjimas {amount} už darbą {ref}",
     "payment_accept_less": "Priimta {amount} kaip visas mokėjimas už servisą {ref}",
     "payment_delete": "Ištrintas mokėjimas {id}",
+    "payment_deleteFromJob": "Ištrintas mokėjimas {amount} už darbą {ref}",
     "quoteRequest_update": "Pasiūlymo užklausos būsena pakeista į „{status, select, pending {laukiama} approved {patvirtinta} rejected {atmesta} completed {užbaigta} other {{status}}}“",
     "quote_convert": "Pasiūlymas {ref} paverstas darbu {serviceRecordId}",
     "quote_convert_existing": "Pasiūlymas {ref} pridėtas prie esamo darbo užsakymo {jobRef}",

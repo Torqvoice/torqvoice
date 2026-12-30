@@ -283,6 +283,7 @@
     "payment_create": "Reģistrēts maksājums {amount} par darba pasūtījumu {ref}",
     "payment_accept_less": "Pieņemta {amount} kā pilna samaksa par darba pasūtījumu {ref}",
     "payment_delete": "Dzēsts maksājums {id}",
+    "payment_deleteFromJob": "Dzēsts maksājums {amount} par darba pasūtījumu {ref}",
     "quoteRequest_update": "Piedāvājuma pieprasījuma statuss atjaunots uz {status, select, pending {gaida} approved {apstiprināts} rejected {noraidīts} completed {pabeigts} other {{status}}}",
     "quote_convert": "Piedāvājums {ref} pārvērsts darba pasūtījumā {serviceRecordId}",
     "quote_convert_existing": "Piedāvājums {ref} pievienots esošajam darba pasūtījumam {jobRef}",

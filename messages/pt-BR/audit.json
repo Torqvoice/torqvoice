@@ -283,6 +283,7 @@
     "payment_create": "Pagamento {amount} registrado para o serviço {ref}",
     "payment_accept_less": "Aceitou {amount} como pagamento integral do serviço {ref}",
     "payment_delete": "Pagamento {id} excluído",
+    "payment_deleteFromJob": "Pagamento {amount} do serviço {ref} excluído",
     "quoteRequest_update": "Status da solicitação de orçamento alterado para {status, select, pending {pendente} approved {aprovada} rejected {recusada} completed {concluída} other {{status}}}",
     "quote_convert": "Orçamento {ref} convertido no serviço {serviceRecordId}",
     "quote_convert_existing": "Orçamento {ref} adicionado à ordem de serviço existente {jobRef}",

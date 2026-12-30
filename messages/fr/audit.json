@@ -283,6 +283,7 @@
     "payment_create": "Paiement {amount} enregistré pour l'intervention {ref}",
     "payment_accept_less": "{amount} accepté comme paiement intégral pour le service {ref}",
     "payment_delete": "Paiement {id} supprimé",
+    "payment_deleteFromJob": "Paiement {amount} supprimé de l'intervention {ref}",
     "quoteRequest_update": "Statut de la demande de devis passé à {status, select, pending {en attente} approved {approuvée} rejected {refusée} completed {terminée} other {{status}}}",
     "quote_convert": "Devis {ref} converti en intervention {serviceRecordId}",
     "quote_convert_existing": "Devis {ref} ajouté à l'ordre de travail existant {jobRef}",

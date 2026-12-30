@@ -283,6 +283,7 @@
     "payment_create": "Recorded payment {amount} for service {ref}",
     "payment_accept_less": "Accepted {amount} as payment in full for service {ref}",
     "payment_delete": "Deleted payment {id}",
+    "payment_deleteFromJob": "Deleted payment {amount} from service {ref}",
     "quoteRequest_update": "Updated quote request status to {status, select, pending {pending} approved {approved} rejected {rejected} completed {completed} other {{status}}}",
     "quote_convert": "Converted quote {ref} to service record {serviceRecordId}",
     "quote_convert_existing": "Added quote {ref} to existing work order {jobRef}",

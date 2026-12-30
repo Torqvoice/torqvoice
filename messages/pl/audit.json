@@ -283,6 +283,7 @@
     "payment_create": "Zarejestrowano płatność {amount} do zlecenia {ref}",
     "payment_accept_less": "Przyjęto {amount} jako pełną płatność za serwis {ref}",
     "payment_delete": "Usunięto płatność {id}",
+    "payment_deleteFromJob": "Usunięto płatność {amount} do zlecenia {ref}",
     "quoteRequest_update": "Zmieniono status zapytania o wycenę na {status, select, pending {oczekujące} approved {zatwierdzone} rejected {odrzucone} completed {zakończone} other {{status}}}",
     "quote_convert": "Przekształcono wycenę {ref} w zlecenie {serviceRecordId}",
     "quote_convert_existing": "Dodano wycenę {ref} do istniejącego zlecenia {jobRef}",

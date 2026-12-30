@@ -283,6 +283,7 @@
     "payment_create": "Zahlung {amount} zum Auftrag {ref} erfasst",
     "payment_accept_less": "{amount} als vollständige Zahlung für Auftrag {ref} akzeptiert",
     "payment_delete": "Zahlung {id} gelöscht",
+    "payment_deleteFromJob": "Zahlung {amount} zum Auftrag {ref} gelöscht",
     "quoteRequest_update": "Status der Angebotsanfrage geändert auf {status, select, pending {offen} approved {genehmigt} rejected {abgelehnt} completed {abgeschlossen} other {{status}}}",
     "quote_convert": "Angebot {ref} in Auftrag {serviceRecordId} umgewandelt",
     "quote_convert_existing": "Angebot {ref} zum bestehenden Arbeitsauftrag {jobRef} hinzugefügt",

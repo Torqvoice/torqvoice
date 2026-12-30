@@ -283,6 +283,7 @@
     "payment_create": "Betaling {amount} geregistreerd voor opdracht {ref}",
     "payment_accept_less": "{amount} geaccepteerd als volledige betaling voor service {ref}",
     "payment_delete": "Betaling {id} verwijderd",
+    "payment_deleteFromJob": "Betaling {amount} voor opdracht {ref} verwijderd",
     "quoteRequest_update": "Status van offerteaanvraag gewijzigd naar {status, select, pending {in behandeling} approved {goedgekeurd} rejected {afgewezen} completed {afgerond} other {{status}}}",
     "quote_convert": "Offerte {ref} omgezet naar opdracht {serviceRecordId}",
     "quote_convert_existing": "Offerte {ref} toegevoegd aan bestaande werkorder {jobRef}",
