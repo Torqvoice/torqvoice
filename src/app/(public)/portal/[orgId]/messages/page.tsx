@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { PortalChatSlot } from '@/features/portal/Components/Chat/PortalChatSlot'
 import { PortalPlainScreen } from '@/features/portal/Components/PortalPlainScreen'
 import { PortalShell } from '@/features/portal/Components/PortalShell'
@@ -8,6 +8,7 @@ import { getPortalThreadPreview } from '@/features/portal/Lib/chat.server'
 import { EMPTY_THREAD_PREVIEW } from '@/features/portal/Lib/chatTypes'
 import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
 import { loadPortalWorkshop } from '@/features/portal/Lib/workshop.server'
+import { isolateLtr } from '@/i18n/config'
 import { getCustomerSession } from '@/lib/customer-session'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 
@@ -38,10 +39,11 @@ export default async function PortalMessagesPage({
     return <PortalShell orgId={orgId}>{null}</PortalShell>
   }
 
-  const [look, workshop, t] = await Promise.all([
+  const [look, workshop, t, locale] = await Promise.all([
     loadPortalLook(org.id),
     loadPortalWorkshop(org.id, org.name),
     getTranslations('portal'),
+    getLocale(),
   ])
 
   if (!look.messagesEnabled) {
@@ -51,7 +53,7 @@ export default async function PortalMessagesPage({
           title={t('messagesPage.offTitle')}
           body={
             workshop.phone
-              ? t('messagesPage.offBody', { phone: workshop.phone })
+              ? t('messagesPage.offBody', { phone: isolateLtr(workshop.phone, locale) })
               : t('messagesPage.offBodyNoPhone')
           }
         >

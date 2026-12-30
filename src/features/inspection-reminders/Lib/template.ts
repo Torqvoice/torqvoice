@@ -26,12 +26,25 @@ export const PLACEHOLDER_TOKENS: TemplateValues = Object.fromEntries(
 ) as TemplateValues
 
 export function renderTemplate(template: string, values: TemplateValues): string {
-  return template
-    .replace(/\{(\w+)\}/g, (match, key: string) =>
-      key in values ? values[key as keyof TemplateValues] : match
-    )
-    .replace(/[ \t]+\n/g, '\n')
-    .trim()
+  let blank = false
+  const filled = template.replace(/\{(\w+)\}/g, (match, key: string) => {
+    if (!(key in values)) return match
+    const value = values[key as keyof TemplateValues]
+    if (!value) blank = true
+    return value
+  })
+  return (blank ? tidy(filled) : filled).replace(/[ \t]+\n/g, '\n').trim()
+}
+
+/**
+ * What a placeholder with nothing to say leaves behind: the brackets around a
+ * plate the vehicle does not have, and the space in front of a full stop.
+ */
+function tidy(text: string): string {
+  return text
+    .replace(/[ \t]*\([ \t]*\)/g, '')
+    .replace(/[ \t]+([,.])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
 }
 
 /** Placeholders present in a template that the values cannot fill. */

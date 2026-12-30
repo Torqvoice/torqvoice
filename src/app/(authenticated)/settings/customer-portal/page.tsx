@@ -5,6 +5,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { getAppBaseUrl } from '@/lib/app-url'
 import { db } from '@/lib/db'
+import { orgMailIsSetUp } from '@/lib/email'
 import { getFeatures, isCloudMode } from '@/lib/features'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { FeatureLocked } from '../feature-locked-message'
@@ -24,7 +25,7 @@ export default async function CustomerPortalSettingsPage() {
 
   const locked = !features.customerPortal
 
-  const [settings, org, tireHotel] = await Promise.all([
+  const [settings, org, tireHotel, mailSetUp] = await Promise.all([
     db.appSetting.findMany({
       where: {
         organizationId: data.organizationId,
@@ -49,6 +50,8 @@ export default async function CustomerPortalSettingsPage() {
       select: { portalSlug: true },
     }),
     isTireHotelEnabled(data.organizationId).catch(() => false),
+    // Not knowing is no reason to warn.
+    orgMailIsSetUp(data.organizationId).catch(() => true),
   ])
 
   const value = (key: string) => settings.find((s) => s.key === key)?.value ?? ''
@@ -65,6 +68,7 @@ export default async function CustomerPortalSettingsPage() {
       orgId={data.organizationId}
       appUrl={getAppBaseUrl()}
       tireHotel={tireHotel}
+      mailSetUp={mailSetUp}
       typedHours={typedHours && !calendarHoursSet ? typedHours : null}
       initial={{
         enabled: value(SETTING_KEYS.PORTAL_ENABLED) === 'true',

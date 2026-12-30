@@ -16,7 +16,7 @@
   "edit": "Modifier la marque",
   "remove": "Supprimer la marque",
   "removeTitle": "Supprimer cette marque ?",
-  "removeBody": "La marque {n} sur {area} et sa note seront supprimées.",
+  "removeBody": "La marque {n} sur {area} sera supprimée, avec sa note et ses photos.",
   "kind": "Type",
   "severity": "Gravité",
   "note": "Note",

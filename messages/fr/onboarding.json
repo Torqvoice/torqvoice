@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Cette installation a déjà son atelier",
-    "description": "Torqvoice gère ici un seul atelier, et il est déjà configuré. Pour y travailler, demandez à son propriétaire d'inviter {email} depuis Paramètres, puis Équipe.",
+    "description": "Torqvoice gère ici un seul atelier, et il est déjà configuré. Si vous y avez été invité, ouvrez le lien dans l'e-mail d'invitation. Sinon, demandez à son propriétaire d'inviter {email} depuis Paramètres, puis Équipe.",
     "signOut": "Se déconnecter"
   },
   "setup": {

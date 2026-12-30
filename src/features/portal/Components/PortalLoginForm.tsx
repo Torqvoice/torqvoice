@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useId, useState, useTransition } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { Lock, Mail } from 'lucide-react'
+import { isolateLtr } from '@/i18n/config'
+import { PortalLanguageSelect } from './PortalLanguageSelect'
 import { PortalButton, PortalField, PortalInput, PortalNotice } from './Ui'
 
 type PortalLoginFormProps = {
@@ -53,6 +55,8 @@ export function PortalLoginForm({
       ) : (
         <EmailLoginForm orgId={orgId} />
       )}
+      {/* The account menu has this too, but only once signed in. */}
+      <PortalLanguageSelect className="max-w-[220px]" />
     </div>
   )
 }
@@ -99,6 +103,7 @@ function ErrorBox({ children }: { children: React.ReactNode }) {
 
 function EmailLoginForm({ orgId }: { orgId: string }) {
   const t = useTranslations('portal.login')
+  const locale = useLocale()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [problem, setProblem] = useState<Exclude<RequestOutcome, 'ok'> | null>(null)
@@ -127,14 +132,12 @@ function EmailLoginForm({ orgId }: { orgId: string }) {
           <Mail className="h-6 w-6" />
         </span>
         <h3 className="p-display text-2xl">{t('checkEmail')}</h3>
-        <p className="p-muted text-[15px] leading-normal">{t('checkEmailDescription')}</p>
-        <PortalButton
-          variant="outline"
-          onClick={() => {
-            setSent(false)
-            setEmail('')
-          }}
-        >
+        {/* The address is there to be read: a slip in it is why nothing arrives. */}
+        <p className="p-muted text-[15px] leading-normal [overflow-wrap:anywhere]">
+          {t('checkEmailDescription', { email: isolateLtr(email.trim(), locale) })}
+        </p>
+        <p className="p-muted text-sm leading-normal">{t('checkEmailHint')}</p>
+        <PortalButton variant="outline" onClick={() => setSent(false)}>
           {t('tryDifferentEmail')}
         </PortalButton>
       </div>
@@ -177,9 +180,11 @@ function SmsLoginForm({
   defaultCountryCode: string | null
 }) {
   const t = useTranslations('portal.login')
+  const locale = useLocale()
   const router = useRouter()
   const [step, setStep] = useState<'phone' | 'code'>('phone')
-  // When a country code is set, `phone` holds only the local digits.
+  // When a country code is set, `phone` holds the local digits, or the whole
+  // number when the customer starts it with + or 00.
   // When not set, `phone` holds the full E.164 number the user types.
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')
@@ -203,7 +208,10 @@ function SmsLoginForm({
   // The full phone we send to the server. The server normalizes again as a
   // safety net, but pre-joining here makes the UI explicit about what's
   // being sent.
-  const fullPhone = defaultCountryCode ? `${defaultCountryCode}${phone}` : phone
+  // A number typed with its own country code goes as it is: it is a customer
+  // from abroad, or one who always writes the whole number.
+  const hasOwnCode = /^(\+|00)/.test(phone)
+  const fullPhone = defaultCountryCode && !hasOwnCode ? `${defaultCountryCode}${phone}` : phone
 
   const requestCode = (again: boolean) => {
     setRequestProblem(null)
@@ -271,8 +279,9 @@ function SmsLoginForm({
         <div className="flex flex-col gap-1.5">
           <h3 className="p-display text-2xl">{t('codeSentTitle')}</h3>
           <p className="p-muted text-[15px] leading-normal">
-            {t('codeSentDescription', { phone: fullPhone })}
+            {t('codeSentDescription', { phone: isolateLtr(fullPhone, locale) })}
           </p>
+          <p className="p-muted text-sm leading-normal">{t('codeHint')}</p>
         </div>
         <PortalField label={t('codeLabel')} htmlFor={codeId}>
           <PortalInput
@@ -332,7 +341,7 @@ function SmsLoginForm({
       <PortalField label={t('phoneLabel')} htmlFor={phoneId}>
         {defaultCountryCode ? (
           <div className="p-input-group p-input-group--lg">
-            <span className="p-input-group__prefix">{defaultCountryCode}</span>
+            {!hasOwnCode && <span className="p-input-group__prefix">{defaultCountryCode}</span>}
             <PortalInput
               id={phoneId}
               type="tel"
@@ -342,7 +351,7 @@ function SmsLoginForm({
               placeholder={t('phoneLocalPlaceholder')}
               required
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/[^\d]/g, ''))}
+              onChange={(e) => setPhone(e.target.value.trim().replace(/(?!^\+)[^\d]/g, ''))}
             />
           </div>
         ) : (

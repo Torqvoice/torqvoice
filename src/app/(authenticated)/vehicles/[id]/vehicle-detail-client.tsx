@@ -826,14 +826,25 @@ export function VehicleDetailClient({
     return t('severityRare')
   }
 
-  const handleDeleteNote = async (id: string) => {
-    const result = await deleteNote(id)
+  /** Asks first; the answer says whether the note is gone. */
+  const handleDeleteNote = async (note: Pick<NoteRow, 'id' | 'title'>) => {
+    const ok = await confirm({
+      title: tNotes('deleteTitle'),
+      subject: [{ label: note.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return false
+    const result = await deleteNote(note.id)
     if (result.success) {
       toast.success(t('noteDeleted'))
       router.refresh()
     } else {
       modal.open('error', tErr('error'), result.error || t('noteDeleteError'))
     }
+    return result.success
   }
 
   const handleTogglePin = async (id: string) => {
@@ -848,8 +859,17 @@ export function VehicleDetailClient({
     else toast.error(result.error || tr('saveError'))
   }
 
-  const handleDeleteReminder = async (id: string) => {
-    const result = await deleteReminder(id)
+  const handleDeleteReminder = async (reminder: { id: string; title: string }) => {
+    const ok = await confirm({
+      title: tr('deleteTitle'),
+      subject: [{ label: reminder.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteReminder(reminder.id)
     if (result.success) {
       toast.success(t('reminderDeleted'))
       router.refresh()
@@ -858,8 +878,17 @@ export function VehicleDetailClient({
     }
   }
 
-  const handleDeleteFinding = async (id: string) => {
-    const result = await deleteFinding(id)
+  const handleDeleteFinding = async (finding: Pick<FindingRow, 'id' | 'description'>) => {
+    const ok = await confirm({
+      title: tf('deleteTitle'),
+      subject: [{ label: finding.description }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteFinding(finding.id)
     if (result.success) {
       toast.success(tf('findingDeleted'))
       router.refresh()
@@ -2497,7 +2526,7 @@ export function VehicleDetailClient({
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="text-destructive"
-                                  onClick={() => handleDeleteReminder(r.id)}
+                                  onClick={() => handleDeleteReminder(r)}
                                 >
                                   <Trash2 className="mr-2 h-4 w-4" />
                                   {tc('delete')}
@@ -2586,9 +2615,8 @@ export function VehicleDetailClient({
               size="sm"
               variant="ghost"
               className="mr-auto text-muted-foreground hover:text-destructive"
-              onClick={() => {
-                if (selectedNote) {
-                  handleDeleteNote(selectedNote.id)
+              onClick={async () => {
+                if (selectedNote && (await handleDeleteNote(selectedNote))) {
                   setSelectedNote(null)
                 }
               }}

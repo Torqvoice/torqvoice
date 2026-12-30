@@ -25,7 +25,7 @@ import { WarrantySection } from '@/features/vehicles/Components/service-page/War
 import type { QuoteFormState } from './useQuoteFormState'
 import type { QuoteRecord } from './quote-page-types'
 import { VehicleCombobox } from './VehicleCombobox'
-import { CustomerCombobox } from './CustomerCombobox'
+import { CustomerComboboxWithAdd } from './CustomerComboboxWithAdd'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useServiceType } from '@/components/service-type-context'
 import { quoteInspectionId, typedVehicleLabel, typedVehicleOf } from '../Lib/typedVehicle'
@@ -122,7 +122,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
         <div className="rounded-lg border p-3 space-y-3">
           <div className="space-y-1">
             <Label className="text-xs">{t('details.customer')}</Label>
-            <CustomerCombobox
+            <CustomerComboboxWithAdd
               value={state.customerId}
               initialCustomer={state.selectedCustomer}
               placeholder={t('details.selectCustomer')}
@@ -130,9 +130,11 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
               onChange={(id, customer) => {
                 state.setCustomerId(id)
                 state.setSelectedCustomer(customer)
-                // A vehicle belonging to another customer no longer fits
+                // A vehicle belonging to another customer no longer fits. One
+                // that is nobody's yet stays: the work order is the customer's.
                 state.typed.customerChanged(id)
-                if (id && state.selectedVehicle && state.selectedVehicle.customerId !== id) {
+                const owner = state.selectedVehicle?.customerId
+                if (id && owner && owner !== id) {
                   state.typed.clear()
                   state.setVehicleId('')
                   state.setSelectedVehicle(null)

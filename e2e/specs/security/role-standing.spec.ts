@@ -77,7 +77,7 @@ async function joinTeam(browser: Browser, email: string, name: string) {
   const signup = await person.newPage()
   await signup.goto(linkIn(invitation, /\/auth\/sign-up\?invite=/))
   await signup.locator('#name').fill(name)
-  await signup.locator('#email').fill(email)
+  await expect(signup.locator('#email')).toHaveValue(email)
   await signup.locator('#password').fill(PASSWORD)
   await signup.locator('#terms').click()
   await signup.getByRole('button', { name: /create account/i }).click()

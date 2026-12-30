@@ -16,20 +16,22 @@ import { GoogleMark } from '@/components/auth/google-mark'
 import { Separator } from '@/components/ui/separator'
 import { TERMS_URL } from '@/lib/marketing-urls'
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
+import { invitePath } from '@/features/team/Lib/invitePath'
 import { track } from '@/lib/analytics'
 import { takeHandedEmail } from '@/lib/auth-email-handoff'
 import { PasswordFeedback } from '@/components/password-feedback'
 import { PASSWORD_MIN_LENGTH } from '@/lib/password-rules'
 
 export function SignUpForm({
-  inviteToken,
+  invitation,
   emailVerificationRequired,
   redirectTo,
   cloudMode = false,
   googleEnabled = false,
   oauthFailed = false,
 }: {
-  inviteToken?: string
+  /** A live invitation, as its link gave it; the account is made for its address. */
+  invitation?: { token: string; email: string; workshop: string }
   emailVerificationRequired?: boolean
   redirectTo?: string
   cloudMode?: boolean
@@ -40,14 +42,17 @@ export function SignUpForm({
   const t = useTranslations('auth.signUp')
   const tc = useTranslations('common')
   const tSocial = useTranslations('auth.social')
+  const inviteToken = invitation?.token
   // Someone who came here with a destination keeps it when they switch to
-  // sign-in; the sign-in form does the same in the other direction.
+  // sign-in; the sign-in form does the same in the other direction. An
+  // invitation is such a destination: signed in, they come back here and join.
+  const afterSignIn = inviteToken ? invitePath(inviteToken, redirectTo) : redirectTo
   const signInHref = `/auth/sign-in${
-    redirectTo ? `?redirect=${encodeURIComponent(safeRedirectPath(redirectTo))}` : ''
+    afterSignIn ? `?redirect=${encodeURIComponent(safeRedirectPath(afterSignIn))}` : ''
   }`
   const [googleLoading, setGoogleLoading] = useState(false)
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(invitation?.email ?? '')
   const [password, setPassword] = useState('')
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [error, setError] = useState(() => (oauthFailed ? tSocial('failed') : ''))
@@ -57,7 +62,8 @@ export function SignUpForm({
   const termsRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
-  // The address a failed sign-in was tried with, when that is where they came from.
+  // The address a failed sign-in was tried with, when that is where they came
+  // from. An invitation's own address is already filled in and stays.
   useEffect(() => {
     const handed = takeHandedEmail()
     if (handed) setEmail((current) => current || handed)
@@ -72,22 +78,18 @@ export function SignUpForm({
     setGoogleLoading(true)
     setError('')
     try {
-      // An invited person comes back to this page with the token, which
-      // accepts the invitation server-side and sends them on. Everyone else
-      // who is new lands in onboarding; an existing account goes home.
-      const invitePath = inviteToken
-        ? `/auth/sign-up?invite=${encodeURIComponent(inviteToken)}${
-            redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : ''
-          }`
-        : null
+      // An invited person comes back to this page with the token, signed in,
+      // and joins from there. Everyone else who is new lands in onboarding;
+      // an existing account goes home.
+      const inviteHref = inviteToken ? invitePath(inviteToken, redirectTo) : null
       const onboardingPath = redirectTo
         ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}`
         : '/onboarding'
       await signIn.social({
         provider: 'google',
-        callbackURL: invitePath ?? safeRedirectPath(redirectTo),
-        newUserCallbackURL: invitePath ?? onboardingPath,
-        errorCallbackURL: invitePath ?? '/auth/sign-up',
+        callbackURL: inviteHref ?? safeRedirectPath(redirectTo),
+        newUserCallbackURL: inviteHref ?? onboardingPath,
+        errorCallbackURL: inviteHref ?? '/auth/sign-up',
       })
     } catch {
       setError(tSocial('failed'))
@@ -141,10 +143,10 @@ export function SignUpForm({
           )
           router.refresh()
         } else {
-          setError(acceptResult.error || t('errors.invitationFailed'))
-          router.push(
-            redirectTo ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}` : '/onboarding'
-          )
+          // They have an account now, so this same page knows who they are
+          // and says where the invitation stands. Moving them on from here
+          // left them somewhere else with the reason unread.
+          setError(t('errors.invitationFailed'))
           router.refresh()
         }
       } else if (emailVerificationRequired) {
@@ -163,7 +165,11 @@ export function SignUpForm({
     }
   }
 
-  const title = inviteToken ? t('title') : pitch ? t('titleCloud') : t('title')
+  const title = invitation
+    ? t('titleInvite', { workshop: invitation.workshop })
+    : pitch
+      ? t('titleCloud')
+      : t('title')
   const description = inviteToken
     ? t('descriptionInvite')
     : pitch
@@ -255,9 +261,16 @@ export function SignUpForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              readOnly={Boolean(invitation)}
+              aria-describedby={invitation ? 'email-invited' : undefined}
               autoComplete="email"
-              className="h-11 bg-background/50"
+              className={`h-11 ${invitation ? 'cursor-default bg-muted' : 'bg-background/50'}`}
             />
+            {invitation && (
+              <p id="email-invited" className="text-xs text-muted-foreground">
+                {t('emailInvited')}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">

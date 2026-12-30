@@ -16,10 +16,7 @@
     "payWithVendor": "Pagar com <vendor></vendor>",
     "errorInvalidAmount": "Por favor, insira um valor válido.",
     "errorExceedsBalance": "O valor não pode exceder {amount}.",
-    "errorVerifyFailed": "Não foi possível verificar o pagamento. Ele ainda pode estar sendo processado.",
-    "errorVerifyRequest": "Falha ao verificar o status do pagamento.",
-    "errorCheckoutFailed": "Falha ao iniciar o pagamento.",
-    "errorPaymentFailed": "Falha ao iniciar o pagamento. Por favor, tente novamente.",
+    "errorCheckoutFailed": "Não foi possível iniciar o pagamento. Nada foi cobrado. Tente de novo ou fale com a oficina.",
     "billTo": "Cobrar De",
     "taxId": "CNPJ",
     "vehicle": "Veículo",
@@ -76,7 +73,13 @@
     "tel": "Tel: {phone}",
     "customFields": "Informações adicionais",
     "cancelledTitle": "Esta fatura foi cancelada",
-    "cancelledBody": "Nada é devido. Entre em contato com a oficina se tiver dúvidas."
+    "cancelledBody": "Nada é devido. Entre em contato com a oficina se tiver dúvidas.",
+    "errorInvoiceChanged": "Esta fatura mudou desde que você a abriu. É assim que ela está agora.",
+    "paidTitle": "Esta fatura está paga",
+    "unconfirmedTitle": "Ainda não vemos o seu pagamento",
+    "unconfirmedBody": "Se você pagou, espere um minuto e toque em Verificar de novo, para não pagar duas vezes. Se não terminou, pode pagar abaixo.",
+    "checkAgain": "Verificar de novo",
+    "pdfFailed": "Não foi possível criar o PDF. Tente de novo."
   },
   "quote": {
     "title": "Orçamento",
