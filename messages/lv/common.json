@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Radās neparedzēta kļūda. Lūdzu, mēģiniet vēlreiz.",
-    "error": "Kļūda"
+    "error": "Kļūda",
+    "forbidden": "Jūsu loma neļauj to darīt. Vērsieties pie darbnīcas īpašnieka vai administratora.",
+    "signedOut": "Jūs esat izrakstīts. Lai turpinātu, pierakstieties vēlreiz.",
+    "noWorkshop": "Jūsu konts vēl nepieder nevienai darbnīcai. Lūdziet īpašniekam vai administratoram jūs uzaicināt.",
+    "somethingWrong": "Kaut kas nogāja greizi. Lūdzu, mēģiniet vēlreiz."
   },
   "terms": {
     "termsOfService": "Pakalpojumu noteikumi"
@@ -353,5 +357,10 @@
     "notSaved": "Nav saglabāts. Pārbaudiet atzīmētos laukus.",
     "withLabel": "{label}: {problem}",
     "positive": "Jābūt lielākam par 0."
+  },
+  "noAccess": {
+    "title": "Jūs nevarat atvērt šo lapu",
+    "body": "Jūsu lomā nav iekļauta šī lapa. Ja tā ir vajadzīga darbam, vērsieties pie darbnīcas īpašnieka vai administratora.",
+    "home": "Uz sākuma lapu"
   }
 }

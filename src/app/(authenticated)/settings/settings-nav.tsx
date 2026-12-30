@@ -31,6 +31,8 @@ type NavProps = {
   features?: PlanFeatures
   isCloud?: boolean
   supportEnabled?: boolean
+  /** This person may not open the workshop's settings: list only their own pages. */
+  ownOnly?: boolean
   /**
    * Paths that wear a "New" pill, decided on the server. Recently shipped and
    * older than this workshop, so the pill is news to whoever reads it.
@@ -56,8 +58,11 @@ function SettingsSearch({
   features,
   isCloud,
   supportEnabled,
+  ownOnly,
   children,
-}: Pick<NavProps, 'features' | 'isCloud' | 'supportEnabled'> & { children?: React.ReactNode }) {
+}: Pick<NavProps, 'features' | 'isCloud' | 'supportEnabled' | 'ownOnly'> & {
+  children?: React.ReactNode
+}) {
   const inMenu = children !== undefined
   // Somebody who switched shortcuts off, or the ones made of a single key,
   // gets no slash key and no hint of one.
@@ -69,7 +74,7 @@ function SettingsSearch({
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  const items = useSettingsSearchItems({ features, isCloud, supportEnabled })
+  const items = useSettingsSearchItems({ features, isCloud, supportEnabled, ownOnly })
 
   const results = useMemo(() => {
     const q = prepareQuery(query)
@@ -264,6 +269,7 @@ export function SettingsNav({
   features,
   isCloud,
   supportEnabled,
+  ownOnly,
   newItems = [],
   mobile,
 }: NavProps) {
@@ -271,7 +277,7 @@ export function SettingsNav({
   const router = useRouter()
   const t = useTranslations('settings')
 
-  const pages = visibleSettingsPages({ isCloud, supportEnabled })
+  const pages = visibleSettingsPages({ isCloud, supportEnabled, ownOnly })
 
   // The list is longer than the window: after a link or the search lands on a
   // page further down, bring that page's row into view so the person can see
@@ -310,7 +316,12 @@ export function SettingsNav({
 
     return (
       <div className="space-y-3">
-        <SettingsSearch features={features} isCloud={isCloud} supportEnabled={supportEnabled} />
+        <SettingsSearch
+          features={features}
+          isCloud={isCloud}
+          supportEnabled={supportEnabled}
+          ownOnly={ownOnly}
+        />
         <Select value={activeItem?.href ?? pathname} onValueChange={(value) => router.push(value)}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder={t('title')} />
@@ -331,7 +342,12 @@ export function SettingsNav({
   }
 
   return (
-    <SettingsSearch features={features} isCloud={isCloud} supportEnabled={supportEnabled}>
+    <SettingsSearch
+      features={features}
+      isCloud={isCloud}
+      supportEnabled={supportEnabled}
+      ownOnly={ownOnly}
+    >
       <TooltipProvider delayDuration={500}>
         <nav ref={navRef} className="flex flex-col gap-4 pt-1">
           {SETTINGS_CATEGORIES.map((category) => {

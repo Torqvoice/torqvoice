@@ -12,6 +12,7 @@ import { useState, useCallback, useTransition, useEffect } from 'react'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 import { BarcodeScanActionDialog } from '@/features/inventory/Components/BarcodeScanActionDialog'
 import { useHardwareScanner } from '@/hooks/use-hardware-scanner'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { lookupPartByBarcode } from '@/features/inventory/Actions/lookupPartByBarcode'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
@@ -194,6 +195,9 @@ export function InventoryClient({
   const [isPending, startTransition] = useTransition()
   const tableNav = useTableKeyboardNav()
   useRememberedSort('inventory')
+  const { may } = useViewerRights()
+  const canAdd = may('create', 'inventory')
+  const canChange = may('update', 'inventory')
   const [showForm, setShowForm] = useState(false)
   const [editPart, setEditPart] = useState<InventoryPart | null>(null)
   const [showMarkup, setShowMarkup] = useState(false)
@@ -240,13 +244,13 @@ export function InventoryClient({
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') {
-      setShowForm(true)
+      if (canAdd) setShowForm(true)
       const params = new URLSearchParams(searchParams.toString())
       params.delete('create')
       const cleanUrl = params.toString() ? `${pathname}?${params.toString()}` : pathname
       window.history.replaceState(null, '', cleanUrl)
     }
-  }, [searchParams, pathname])
+  }, [searchParams, pathname, canAdd])
   const modal = useGlassModal()
   const confirm = useConfirm()
 
@@ -261,7 +265,9 @@ export function InventoryClient({
     setShowScanActions(true)
   }, [])
 
-  useHardwareScanner({ onScan: handleBarcodeScan })
+  // A scan adds a part or its stock, so it needs the right to one of them.
+  const canScan = canAdd || canChange
+  useHardwareScanner({ onScan: handleBarcodeScan, enabled: canScan })
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -380,10 +386,12 @@ export function InventoryClient({
       icon={Package}
       title={t('empty.noParts')}
       action={
-        <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
-          <Plus className="mr-1 h-4 w-4" />
-          {t('addPart')}
-        </Button>
+        canAdd && (
+          <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
+            <Plus className="mr-1 h-4 w-4" />
+            {t('addPart')}
+          </Button>
+        )
       }
     />
   )
@@ -495,17 +503,19 @@ export function InventoryClient({
             </Button>
           ) : (
             <>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowScanner(true)}
-                aria-label={t('scanBarcode')}
-                title={t('scanBarcode')}
-                className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
-              >
-                <ScanBarcode className="h-3.5 w-3.5 sm:mr-1" />
-                <span className="hidden sm:inline">{t('scanBarcode')}</span>
-              </Button>
+              {canScan && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowScanner(true)}
+                  aria-label={t('scanBarcode')}
+                  title={t('scanBarcode')}
+                  className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
+                >
+                  <ScanBarcode className="h-3.5 w-3.5 sm:mr-1" />
+                  <span className="hidden sm:inline">{t('scanBarcode')}</span>
+                </Button>
+              )}
               <div className="flex items-center gap-2">
                 {invoiceScan && (
                   <Button
@@ -520,27 +530,31 @@ export function InventoryClient({
                     <span className="hidden xl:inline">{t('supplierInvoice.button')}</span>
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowMarkup(true)}
-                  aria-label={t('applyMarkup')}
-                  title={t('applyMarkup')}
-                  className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
-                >
-                  <Percent className="h-3.5 w-3.5 sm:mr-1" />
-                  <span className="hidden sm:inline">{t('applyMarkup')}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => setShowForm(true)}
-                  aria-label={t('addPart')}
-                  title={t('addPart')}
-                  className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
-                >
-                  <Plus className="h-3.5 w-3.5 sm:mr-1" />
-                  <span className="hidden sm:inline">{t('addPart')}</span>
-                </Button>
+                {canChange && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowMarkup(true)}
+                    aria-label={t('applyMarkup')}
+                    title={t('applyMarkup')}
+                    className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
+                  >
+                    <Percent className="h-3.5 w-3.5 sm:mr-1" />
+                    <span className="hidden sm:inline">{t('applyMarkup')}</span>
+                  </Button>
+                )}
+                {canAdd && (
+                  <Button
+                    size="sm"
+                    onClick={() => setShowForm(true)}
+                    aria-label={t('addPart')}
+                    title={t('addPart')}
+                    className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
+                  >
+                    <Plus className="h-3.5 w-3.5 sm:mr-1" />
+                    <span className="hidden sm:inline">{t('addPart')}</span>
+                  </Button>
+                )}
               </div>
             </>
           )}
@@ -1043,6 +1057,8 @@ export function InventoryClient({
         onOpenChange={setShowScanActions}
         part={scannedPart}
         barcode={scannedBarcode}
+        canAdd={canAdd}
+        canChange={canChange}
         onEditPart={(partId) => {
           const part = parts.find((p) => p.id === partId)
           if (part) {

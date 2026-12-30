@@ -82,7 +82,11 @@ describe('a card the role may not read', () => {
     const result = await readIfAllowed({ reads: () => false }, PermissionSubject.TIRE_HOTEL, call)
 
     expect(call).not.toHaveBeenCalled()
-    expect(result).toEqual({ success: false, error: 'Insufficient permissions', forbidden: true })
+    expect(result).toEqual({
+      success: false,
+      error: expect.stringMatching(/your role does not let you/i),
+      forbidden: true,
+    })
   })
 
   it('is asked for as usual when the role may read it', async () => {

@@ -1,6 +1,7 @@
 import { stampServerRender } from '@/components/infinite-list/server-render'
 import { getAuditLogRows } from '@/features/audit/Actions/getAuditLogRows'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { AuditLogClient } from './audit-log-client'
@@ -38,9 +39,7 @@ export default async function AuditLogPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || 'Failed to load audit logs'}</p>
-        </div>
+        <PageRefused result={result} fallback="Failed to load audit logs" />
       </>
     )
   }

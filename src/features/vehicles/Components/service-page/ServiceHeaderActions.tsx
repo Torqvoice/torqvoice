@@ -54,6 +54,8 @@ export interface ServiceHeaderActionsProps {
   designMenu?: React.ReactNode
   /** Video call link from a connected calendar, when one exists. */
   meetingUrl?: string | null
+  /** The viewer may read the job and not change it: only looking, printing and joining a call. */
+  viewOnly?: boolean
 }
 
 /**
@@ -71,7 +73,7 @@ export function ServiceHeaderActions({
   onPreviewPDF,
   onPrintWorkOrder,
   onDelete,
-  removal = 'delete',
+  removal: offeredRemoval = 'delete',
   onCancelInvoice,
   onShowEmail,
   onShowShare,
@@ -79,9 +81,11 @@ export function ServiceHeaderActions({
   hasCustomer = false,
   designMenu,
   meetingUrl = null,
+  viewOnly = false,
 }: ServiceHeaderActionsProps) {
   const t = useTranslations('service.header')
   const tPreview = useTranslations('common.pdfPreview')
+  const removal = viewOnly ? 'none' : offeredRemoval
 
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -136,8 +140,12 @@ export function ServiceHeaderActions({
           loading={downloading}
           onClick={onDownloadPDF}
         />
-        <IconActionButton label={t('send')} icon={Send} onClick={onShowEmail} />
-        <IconActionButton label={t('share')} icon={Globe} onClick={onShowShare} />
+        {!viewOnly && (
+          <>
+            <IconActionButton label={t('send')} icon={Send} onClick={onShowEmail} />
+            <IconActionButton label={t('share')} icon={Globe} onClick={onShowShare} />
+          </>
+        )}
         {meetingUrl && (
           <IconActionButton
             label={t('joinCall')}
@@ -145,7 +153,7 @@ export function ServiceHeaderActions({
             onClick={() => window.open(meetingUrl, '_blank', 'noopener')}
           />
         )}
-        {hasCustomer && onNotifyCustomer && (
+        {!viewOnly && hasCustomer && onNotifyCustomer && (
           <IconActionButton label={t('notify')} icon={MessageSquare} onClick={onNotifyCustomer} />
         )}
         {/* The row already carries six actions in twelve languages. New

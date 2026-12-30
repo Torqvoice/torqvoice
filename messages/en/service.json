@@ -27,7 +27,8 @@
       "negativeReading": "The reading can't be negative.",
       "tooLarge": "A figure is too large. A quantity can be at most {quantity}, a price {price}, a line total {total} and a reading {reading}.",
       "zeroQuantity": "A priced part needs a quantity above zero."
-    }
+    },
+    "viewOnly": "You can look at this job but not change it. Ask the owner or an admin if you need to."
   },
   "header": {
     "tabs": {

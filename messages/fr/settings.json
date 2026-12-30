@@ -467,7 +467,7 @@
     "newRole": "Nouveau role",
     "roleName": "Nom du role",
     "roleNamePlaceholder": "Ex. Technicien",
-    "fullAdminAccess": "Accès administrateur complet (contourne toutes les verifications de permissions)",
+    "fullAdminAccess": "Accès complet : peut tout voir et tout modifier dans l’atelier",
     "permissions": "Permissions",
     "createRole": "Créer le role",
     "updateRole": "Mettre a jour le role",
@@ -475,7 +475,7 @@
     "roleUpdated": "Role mis a jour",
     "failedSaveRole": "Échec de l'enregistrement du role",
     "deleteRole": "Supprimer le role",
-    "deleteRoleDescription": "Supprimer le role \"{name}\" ? Les membres avec ce role perdront leurs permissions personnalisees.",
+    "deleteRoleDescription": "Supprimer le rôle \"{name}\" ? {count, plural, =0 {Personne n’a ce rôle.} one {{count} personne a ce rôle. Elle ne pourra plus rien ouvrir tant que vous ne lui aurez pas donné un autre rôle.} many {{count} personnes ont ce rôle. Elles ne pourront plus rien ouvrir tant que vous ne leur aurez pas donné un autre rôle.} other {{count} personnes ont ce rôle. Elles ne pourront plus rien ouvrir tant que vous ne leur aurez pas donné un autre rôle.}}",
     "roleDeleted": "Role supprime",
     "failedDeleteRole": "Échec de la suppression du role",
     "fullAccess": "Accès complet",
@@ -614,7 +614,8 @@
     "noAccessBody": "Votre compte fait partie de {workshop}, mais aucun rôle ne lui a été attribué, donc il n’y a rien à ouvrir ici. Demandez un rôle à un propriétaire ou un administrateur de votre atelier.",
     "setupPageInstall": "Télécharger sur Google Play",
     "setupPageInstallIos": "Télécharger dans l'App Store",
-    "invalidInviteEmail": "Vérifiez l'adresse e-mail. Elle doit ressembler à nom@exemple.fr."
+    "invalidInviteEmail": "Vérifiez l'adresse e-mail. Elle doit ressembler à nom@exemple.fr.",
+    "roleNameTaken": "Vous avez déjà un rôle nommé {name}. Choisissez un autre nom."
   },
   "invoice": {
     "title": "Mise en page de facture",

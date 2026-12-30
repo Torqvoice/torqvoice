@@ -17,6 +17,7 @@ import { channelEnabled } from '@/features/integrations/Lib/messaging'
 import { CustomerDetailClient } from './customer-detail-client'
 import { splitRequestText } from '@/features/portal/Lib/requestText'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { pageTitle } from '@/lib/page-title'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -39,9 +40,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || t('notFound')}</p>
-        </div>
+        <PageRefused result={result} fallback={t('notFound')} />
       </>
     )
   }

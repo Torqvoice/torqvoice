@@ -3,6 +3,7 @@
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { createRoleSchema } from '../Schema/teamSchema'
+import { assertRoleNameFree } from '../Lib/roleName.server'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
@@ -14,6 +15,7 @@ export async function createRole(input: unknown) {
       }
 
       const data = createRoleSchema.parse(input)
+      await assertRoleNameFree(organizationId, data.name)
 
       const created = await db.role.create({
         data: {

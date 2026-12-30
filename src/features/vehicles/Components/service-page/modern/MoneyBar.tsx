@@ -12,9 +12,11 @@ interface MoneyBarProps {
   paid: number
   balance: number
   currencyCode: string
-  onTakePayment: () => void
+  /** Left out for somebody who may not take one. */
+  onTakePayment?: () => void
   onPreview: () => void
-  onSend: () => void
+  /** Left out for somebody who may not send it. */
+  onSend?: () => void
   /** The pay code button, when online payment is connected. */
   payCode?: ReactNode
   /** The invoice was cancelled: nothing is owed, and no payment is offered. */
@@ -110,15 +112,17 @@ export function MoneyBar({
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {!cancelled && (
             <>
-              <Button
-                type="button"
-                size="sm"
-                variant={settled ? 'outline' : 'default'}
-                onClick={onTakePayment}
-              >
-                <CreditCard className="mr-1.5 h-4 w-4" />
-                {t('takePayment')}
-              </Button>
+              {onTakePayment && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={settled ? 'outline' : 'default'}
+                  onClick={onTakePayment}
+                >
+                  <CreditCard className="mr-1.5 h-4 w-4" />
+                  {t('takePayment')}
+                </Button>
+              )}
               {payCode}
             </>
           )}
@@ -127,11 +131,13 @@ export function MoneyBar({
             <span className="hidden sm:inline">{t('preview')}</span>
             <span className="sm:hidden">{t('previewShort')}</span>
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={onSend}>
-            <Globe className="mr-1.5 h-4 w-4" />
-            <span className="hidden sm:inline">{t('send')}</span>
-            <span className="sm:hidden">{t('sendShort')}</span>
-          </Button>
+          {onSend && (
+            <Button type="button" size="sm" variant="outline" onClick={onSend}>
+              <Globe className="mr-1.5 h-4 w-4" />
+              <span className="hidden sm:inline">{t('send')}</span>
+              <span className="sm:hidden">{t('sendShort')}</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>

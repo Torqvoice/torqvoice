@@ -29,6 +29,9 @@ interface BarcodeScanActionDialogProps {
   barcode: string
   onEditPart: (partId: string) => void
   onCreatePart: (barcode: string) => void
+  /** This person may add parts, and change the ones there are. */
+  canAdd?: boolean
+  canChange?: boolean
 }
 
 export function BarcodeScanActionDialog({
@@ -38,6 +41,8 @@ export function BarcodeScanActionDialog({
   barcode,
   onEditPart,
   onCreatePart,
+  canAdd = true,
+  canChange = true,
 }: BarcodeScanActionDialogProps) {
   const t = useTranslations('inventory.barcodeScan')
   const tErrors = useTranslations('inventory.errors')
@@ -88,7 +93,7 @@ export function BarcodeScanActionDialog({
               </p>
             </div>
 
-            <div className={part.trackStock === false ? 'hidden' : 'space-y-2'}>
+            <div className={part.trackStock === false || !canChange ? 'hidden' : 'space-y-2'}>
               <Label className="text-sm font-medium">{t('addStock')}</Label>
               <div className="flex gap-2">
                 <Button
@@ -124,17 +129,19 @@ export function BarcodeScanActionDialog({
               </div>
             </div>
 
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => {
-                onOpenChange(false)
-                onEditPart(part.id)
-              }}
-            >
-              <Pencil className="mr-2 h-4 w-4" />
-              {t('editPart')}
-            </Button>
+            {canChange && (
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  onOpenChange(false)
+                  onEditPart(part.id)
+                }}
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                {t('editPart')}
+              </Button>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -142,16 +149,18 @@ export function BarcodeScanActionDialog({
               <Package className="mx-auto h-8 w-8 text-muted-foreground" />
               <p className="mt-2 text-sm text-muted-foreground">{t('notFound', { barcode })}</p>
             </div>
-            <Button
-              className="w-full"
-              onClick={() => {
-                onOpenChange(false)
-                onCreatePart(barcode)
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              {t('createNew')}
-            </Button>
+            {canAdd && (
+              <Button
+                className="w-full"
+                onClick={() => {
+                  onOpenChange(false)
+                  onCreatePart(barcode)
+                }}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                {t('createNew')}
+              </Button>
+            )}
           </div>
         )}
       </DialogContent>

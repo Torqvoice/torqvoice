@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { NewInspectionDialog } from '@/features/inspections/Components/NewInspectionDialog'
 import type { WarrantyFields } from '@/lib/warranty'
 import {
@@ -226,6 +227,8 @@ export function ModernHero({
   )
 
   const [showStartInspection, setShowStartInspection] = useState(false)
+  const { may } = useViewerRights()
+  const mayInspect = may('create', 'inspections')
   const opened = record.createdAt ? new Date(record.createdAt) : null
   const openedBy = record.createdBy?.name ? shortName(record.createdBy.name) : null
 
@@ -422,7 +425,7 @@ export function ModernHero({
                 ))}
                 {/* A job booked as an inspection with no checklist yet: start it
                   here, and it lands on this booking rather than beside it. */}
-                {!record.inspection && record.type === 'inspection' && vehicle && (
+                {mayInspect && !record.inspection && record.type === 'inspection' && vehicle && (
                   <>
                     <span aria-hidden="true">·</span>
                     <button

@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getInspectionReminderCampaign } from '@/features/inspection-reminders/Actions/inspectionReminderActions'
 import { CampaignDetail } from './campaign-detail'
 import { pageTitle } from '@/lib/page-title'
@@ -17,7 +18,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         {result.success && result.data ? (
           <CampaignDetail campaign={result.data} />
         ) : (
-          <p className="text-sm text-muted-foreground">{result.error}</p>
+          <PageRefused result={result} />
         )}
       </div>
     </>

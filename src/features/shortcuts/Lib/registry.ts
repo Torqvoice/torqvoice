@@ -41,6 +41,8 @@ export type ShortcutDef = {
   command?: string
   /** Permission subject it needs when there is no palette command to go by. */
   subject?: string
+  /** Permission subject it makes a new record of, when there is no palette command. */
+  creates?: string
   /** Works with a dialog or a menu open. Everything else waits until it closes. */
   overLayers?: boolean
 }
@@ -180,6 +182,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     defaultKeys: ['alt+i'],
     label: { from: 'shortcuts', key: 'newInspection' },
     subject: 'inspections',
+    creates: 'inspections',
   },
 
   // Pages: hold Alt, press G, then the page's letter. Both presses carry

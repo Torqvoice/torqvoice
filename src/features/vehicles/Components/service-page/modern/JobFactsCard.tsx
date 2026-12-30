@@ -39,6 +39,8 @@ interface JobFactsCardProps {
    * editable parts (the vehicle picker and the mileage) instead.
    */
   locked?: boolean
+  /** The viewer may not change the job at all, the customer's reference included. */
+  viewOnly?: boolean
   initialData: InitialData
   vehicleName: string
   selectedVehicleId: string | null
@@ -146,6 +148,7 @@ export function JobFactsCard({
   record,
   currencyCode,
   locked = false,
+  viewOnly = false,
   initialData,
   vehicleName,
   selectedVehicleId,
@@ -338,14 +341,16 @@ export function JobFactsCard({
               fieldset: a PO that arrives after the invoice went out is typed
               here all the same, and saves on its own. */}
           {referenceEnabled && (
-            <CustomerReferenceField
-              value={record.customerReference ?? null}
-              required={Boolean(customer?.poRequired)}
-              labelClassName={factLabel}
-              onSave={(reference) => setServiceRecordReference(record.id, reference)}
-              onValueChange={onReferenceChange}
-              onSaved={onReferenceSaved}
-            />
+            <fieldset disabled={viewOnly} className="contents">
+              <CustomerReferenceField
+                value={record.customerReference ?? null}
+                required={Boolean(customer?.poRequired)}
+                labelClassName={factLabel}
+                onSave={(reference) => setServiceRecordReference(record.id, reference)}
+                onValueChange={onReferenceChange}
+                onSaved={onReferenceSaved}
+              />
+            </fieldset>
           )}
         </div>
 

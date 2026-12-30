@@ -27,7 +27,8 @@
       "negativeReading": "Der Zählerstand darf nicht negativ sein.",
       "tooLarge": "Ein Wert ist zu groß. Eine Menge darf höchstens {quantity} sein, ein Preis {price}, eine Zeilensumme {total} und ein Zählerstand {reading}.",
       "zeroQuantity": "Ein Teil mit Preis braucht eine Menge über null."
-    }
+    },
+    "viewOnly": "Sie können diesen Auftrag ansehen, aber nicht ändern. Fragen Sie den Inhaber oder einen Administrator, wenn Sie das müssen."
   },
   "header": {
     "tabs": {

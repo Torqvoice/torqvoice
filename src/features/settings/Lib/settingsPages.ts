@@ -62,6 +62,11 @@ export type SettingsPage = {
    * already, since the flag is only ever true in cloud mode.
    */
   supportOnly?: boolean
+  /**
+   * The person's own page, nothing to do with the workshop, so open to every
+   * role. It lives under (own-settings), outside the settings access check.
+   */
+  own?: boolean
 }
 
 export const SETTINGS_CATEGORIES: SettingsCategoryKey[] = [
@@ -76,11 +81,11 @@ export const SETTINGS_CATEGORIES: SettingsCategoryKey[] = [
 export const SETTINGS_PAGES: SettingsPage[] = [
   { key: 'company', href: '/settings/company', category: 'general' },
   { key: 'subscription', href: '/settings/subscription', category: 'general', cloudOnly: true },
-  { key: 'account', href: '/settings/account', category: 'general' },
+  { key: 'account', href: '/settings/account', category: 'general', own: true },
   { key: 'team', href: '/settings/team', category: 'general' },
   { key: 'localization', href: '/settings/localization', category: 'general' },
-  { key: 'appearance', href: '/settings/appearance', category: 'general' },
-  { key: 'shortcuts', href: '/settings/shortcuts', category: 'general' },
+  { key: 'appearance', href: '/settings/appearance', category: 'general', own: true },
+  { key: 'shortcuts', href: '/settings/shortcuts', category: 'general', own: true },
 
   { key: 'invoice', href: '/settings/invoice', category: 'billing' },
   { key: 'templates', href: '/settings/templates', category: 'billing', gate: 'customTemplates' },
@@ -132,11 +137,14 @@ export const SETTINGS_PAGES: SettingsPage[] = [
 export type SettingsVisibility = {
   isCloud?: boolean
   supportEnabled?: boolean
+  /** This person may not open the workshop's settings: only their own pages. */
+  ownOnly?: boolean
 }
 
 /** Pages that exist on this install, in sidebar order. Gated pages stay (they show as locked). */
 export function visibleSettingsPages(v: SettingsVisibility): SettingsPage[] {
   return SETTINGS_PAGES.filter((page) => {
+    if (v.ownOnly && !page.own) return false
     if (page.cloudOnly && !v.isCloud) return false
     if (page.selfHostedOnly && v.isCloud) return false
     if (page.supportOnly && !v.supportEnabled) return false

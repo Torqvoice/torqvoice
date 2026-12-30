@@ -467,7 +467,7 @@
     "newRole": "Nova função",
     "roleName": "Nome da função",
     "roleNamePlaceholder": "Ex.: Técnico",
-    "fullAdminAccess": "Acesso total de administrador (ignora todas as verificações de permissões)",
+    "fullAdminAccess": "Acesso total: pode ver e alterar tudo na oficina",
     "permissions": "Permissões",
     "createRole": "Criar função",
     "updateRole": "Atualizar função",
@@ -475,7 +475,7 @@
     "roleUpdated": "Função atualizada",
     "failedSaveRole": "Não foi possível guardar a função",
     "deleteRole": "Eliminar função",
-    "deleteRoleDescription": "Eliminar a função \"{name}\"? Os membros com esta função perderão as permissões personalizadas.",
+    "deleteRoleDescription": "Eliminar a função \"{name}\"? {count, plural, =0 {Ninguém tem esta função.} one {{count} pessoa tem esta função. Não poderá abrir nada até lhe atribuir outra função.} many {{count} pessoas têm esta função. Não poderão abrir nada até lhes atribuir outra função.} other {{count} pessoas têm esta função. Não poderão abrir nada até lhes atribuir outra função.}}",
     "roleDeleted": "Função eliminada",
     "failedDeleteRole": "Não foi possível eliminar a função",
     "fullAccess": "Acesso total",
@@ -614,7 +614,8 @@
     "noAccessBody": "A sua conta faz parte de {workshop}, mas ainda não lhe foi atribuída uma função, por isso ainda não há nada aqui que possa abrir. Peça ao proprietário ou a um administrador da sua oficina que lhe atribua uma.",
     "setupPageInstall": "Disponível no Google Play",
     "setupPageInstallIos": "Descarregar na App Store",
-    "invalidInviteEmail": "Verifique o endereço de email. Deve ter o formato nome@exemplo.pt."
+    "invalidInviteEmail": "Verifique o endereço de email. Deve ter o formato nome@exemplo.pt.",
+    "roleNameTaken": "Já tem uma função chamada {name}. Escolha outro nome."
   },
   "invoice": {
     "title": "Faturas e orçamentos",

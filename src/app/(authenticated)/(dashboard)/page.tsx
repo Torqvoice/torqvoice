@@ -32,6 +32,7 @@ import { sanitizeConfig, type CustomWidget } from '@/features/dashboard/custom-c
 import { MyActiveJobs } from '@/features/vehicles/Components/MyActiveJobs'
 import { technicianIdsForUser } from '@/features/time-tracking/Lib/timeEntries'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getTireHotelSummary } from '@/features/tire-hotel/Actions/getTireHotelSummary'
 import { getInspectionsDueSummary } from '@/features/vehicles/Actions/inspectionStatusActions'
 import { getCalendarEvents } from '@/features/calendar/Actions/calendarActions'
@@ -174,9 +175,7 @@ export default async function DashboardPage() {
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || t('error')}</p>
-        </div>
+        <PageRefused result={result} fallback={t('error')} home={false} />
       </>
     )
   }

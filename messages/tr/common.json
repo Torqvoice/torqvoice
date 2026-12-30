@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
-    "error": "Hata"
+    "error": "Hata",
+    "forbidden": "Rolünüz buna izin vermiyor. Atölyenizin sahibine veya bir yöneticiye sorun.",
+    "signedOut": "Oturumunuz kapandı. Devam etmek için yeniden giriş yapın.",
+    "noWorkshop": "Hesabınız henüz bir atölyeye bağlı değil. Atölye sahibinden veya bir yöneticiden sizi davet etmesini isteyin.",
+    "somethingWrong": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
   },
   "terms": {
     "termsOfService": "Kullanım Koşulları"
@@ -353,5 +357,10 @@
     "notSaved": "Kaydedilmedi. İşaretli alanları kontrol edin.",
     "withLabel": "{label}: {problem}",
     "positive": "0'dan büyük olmalı."
+  },
+  "noAccess": {
+    "title": "Bu sayfayı açamazsınız",
+    "body": "Rolünüz bu sayfayı kapsamıyor. İşiniz için gerekiyorsa atölyenizin sahibine veya bir yöneticiye sorun.",
+    "home": "Başlangıç sayfasına git"
   }
 }

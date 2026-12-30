@@ -8,6 +8,7 @@ import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { QuotesClient } from '../quotes-client'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { pageTitle } from '@/lib/page-title'
 
@@ -48,9 +49,7 @@ export default async function QuotesPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || 'Failed to load quotes'}</p>
-        </div>
+        <PageRefused result={result} fallback="Failed to load quotes" />
       </>
     )
   }

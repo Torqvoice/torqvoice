@@ -19,7 +19,9 @@ import { UpdateBanner } from '@/components/update-banner'
 import { BroadcastLive } from '@/components/broadcast-live'
 import { CurrencySettingsProvider } from '@/components/currency-settings-context'
 import { getCachedMembership } from '@/lib/cached-session'
-import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { type GrantedRights, mayWith, PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { isWorkshopAdmin } from '@/lib/workshop-admin'
+import { ViewerRightsProvider } from '@/components/viewer-rights-context'
 import { ConnectionWatcher } from '@/components/connection-watcher'
 import { OnlineTracker } from '@/components/online-tracker'
 import { UpdateWatcher } from '@/components/update-watcher'
@@ -132,82 +134,41 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const seenHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
   const pendingHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
 
-  // Determine which subjects the user can access (for sidebar visibility)
+  // What this person may do, by the rules `withAuth` applies, so no screen
+  // offers what an action would refuse or hides what it would accept.
   const isOwnerOrAdmin =
     data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
-  const allSubjects = Object.values(PermissionSubject)
-  let visibleSubjects: string[] = allSubjects
+  const membership = isOwnerOrAdmin ? null : await getCachedMembership(data.userId)
+  const fullAccess = isWorkshopAdmin(data.role, membership)
+  /**
+   * The role's single permissions, or undefined for full access. A member with
+   * no role at all has none, so nothing is offered: `withAuth` refuses every
+   * permissioned action for these accounts, and an invitation may still be
+   * sent without a role, so one can be created at any time.
+   */
+  const granted: GrantedRights = fullAccess
+    ? undefined
+    : (membership?.customRole?.permissions ?? [])
+  const visibleSubjects: string[] = Object.values(PermissionSubject).filter((subject) =>
+    mayWith(granted, PermissionAction.READ, subject)
+  )
 
   /**
    * Whether this account can reach anything at all.
    *
-   * Kept separate from what the sidebar shows, because the two answer
-   * different questions and conflating them is what made a roleless account
-   * look like a broken product: the nav offered every screen and every screen
-   * refused, one at a time.
+   * No role, or a role that grants nothing readable: every page behind the
+   * nav would refuse, one at a time, and look like a broken product. So say
+   * it once instead.
    */
-  let hasAnyAccess = true
+  const hasAnyAccess = visibleSubjects.length > 0
   /** Whether the plate lookup may offer to add a vehicle it did not find. */
-  let canCreateVehicles = true
+  const canCreateVehicles = mayWith(granted, PermissionAction.CREATE, PermissionSubject.VEHICLES)
   /** Whether a vehicle found or added anywhere may be booked in from there. */
-  let canBook = true
+  const canBook = mayWith(granted, PermissionAction.CREATE, PermissionSubject.SERVICES)
   /** Whether a booking may offer to add the customer it is for. */
-  let canAddCustomer = true
+  const canAddCustomer = mayWith(granted, PermissionAction.CREATE, PermissionSubject.CUSTOMERS)
   /** Whether settings can be changed, which the setup checklist command does. */
-  let canEditSettings = true
-
-  if (!isOwnerOrAdmin) {
-    const membership = await getCachedMembership(data.userId)
-    if (!membership?.roleId) {
-      /**
-       * A member with no role at all.
-       *
-       * `withAuth` refuses every permissioned action for these accounts, so
-       * offering the whole application would be the sidebar of refusals this
-       * screen was built to replace — and the team page already promises the
-       * opposite in as many words: "Without a role, this member cannot do
-       * anything." An invitation may still be sent without a role, so this
-       * account can be created at any time.
-       *
-       * On an install that already holds one, that person now lands here
-       * instead of on a broken-looking app, and an owner or an admin gives
-       * them a role. That is the same end state the action layer arrived at.
-       */
-      visibleSubjects = []
-      canCreateVehicles = false
-      canBook = false
-      canAddCustomer = false
-      hasAnyAccess = false
-      canEditSettings = false
-    } else {
-      const userPermissions = membership?.customRole?.permissions ?? []
-      canEditSettings = hasPermission(userPermissions, {
-        action: PermissionAction.UPDATE,
-        subject: PermissionSubject.SETTINGS,
-      })
-      visibleSubjects = allSubjects.filter((subject) =>
-        hasPermission(userPermissions, {
-          action: PermissionAction.READ,
-          subject: subject as PermissionSubject,
-        })
-      )
-      canCreateVehicles = hasPermission(userPermissions, {
-        action: PermissionAction.CREATE,
-        subject: PermissionSubject.VEHICLES,
-      })
-      canBook = hasPermission(userPermissions, {
-        action: PermissionAction.CREATE,
-        subject: PermissionSubject.SERVICES,
-      })
-      canAddCustomer = hasPermission(userPermissions, {
-        action: PermissionAction.CREATE,
-        subject: PermissionSubject.CUSTOMERS,
-      })
-      // A role that grants nothing readable. Every page behind the nav would
-      // answer "Your role does not allow this", so say it once instead.
-      hasAnyAccess = visibleSubjects.length > 0
-    }
-  }
+  const canEditSettings = mayWith(granted, PermissionAction.UPDATE, PermissionSubject.SETTINGS)
 
   if (!hasAnyAccess) {
     const org = data.organizations.find((o) => o.id === data.organizationId)
@@ -279,7 +240,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // reading the page, not on anything written when the feature shipped.
   const announcements = announcementsToShow({
     organizationCreatedAt: data.organizationCreatedAt,
-    visibleSubjects: isOwnerOrAdmin ? undefined : visibleSubjects,
+    visibleSubjects: fullAccess ? undefined : visibleSubjects,
     features,
     seen: seenHints,
   })
@@ -397,7 +358,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     features,
                     tireHotelEnabled,
                     aiEnabled,
-                    isAdminOrOwner: isOwnerOrAdmin,
+                    isAdminOrOwner: fullAccess,
+                    granted,
                     faultCodesEnabled,
                   }}
                 >
@@ -509,7 +471,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                       features={features}
                                       tireHotelEnabled={tireHotelEnabled}
                                       aiEnabled={aiEnabled}
-                                      isAdminOrOwner={isOwnerOrAdmin}
+                                      isAdminOrOwner={fullAccess}
+                                      granted={granted}
                                       canEditSettings={canEditSettings}
                                       isCloud={cloudLinked}
                                       supportEnabled={supportEnabled}
@@ -564,7 +527,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               included={includedAi.included}
               status={getIncludedAiStatus}
             >
-              <PurchaseTaxProvider rate={data.purchaseTaxPercent}>{page}</PurchaseTaxProvider>
+              <PurchaseTaxProvider rate={data.purchaseTaxPercent}>
+                <ViewerRightsProvider granted={granted}>{page}</ViewerRightsProvider>
+              </PurchaseTaxProvider>
             </IncludedAiProvider>
           </RecordCustomFieldsProvider>
         </EInvoicingProvider>

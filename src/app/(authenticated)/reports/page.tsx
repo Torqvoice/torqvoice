@@ -7,6 +7,7 @@ import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures } from '@/lib/features'
 import { redirect } from 'next/navigation'
 import { getCachedMembership } from '@/lib/cached-session'
+import { isWorkshopAdmin } from '@/lib/workshop-admin'
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getTranslations } from 'next-intl/server'
 import { cookies } from 'next/headers'
@@ -26,10 +27,8 @@ export default async function ReportsPage() {
   if (data.status === 'no-organization') redirect('/onboarding')
 
   // Check if user has reports access
-  const isOwnerOrAdmin =
-    data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
-  if (!isOwnerOrAdmin) {
-    const membership = await getCachedMembership(data.userId)
+  const membership = await getCachedMembership(data.userId)
+  if (!isWorkshopAdmin(data.role, membership)) {
     // Members without a custom role have full access; only restrict if a custom role is assigned
     if (membership?.roleId) {
       const userPermissions = membership?.customRole?.permissions ?? []

@@ -28,6 +28,7 @@ import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
 import { NewInspectionDialog } from '@/features/inspections/Components/NewInspectionDialog'
 import { getTemplates } from '@/features/inspections/Actions/templateActions'
 import { openBooking, useBookingAccess } from '@/components/booking-launcher'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { ShortcutKeys } from '@/features/shortcuts/Components/ShortcutKeys'
 import { useShortcut } from '@/features/shortcuts/Components/ShortcutsProvider'
 
@@ -43,6 +44,16 @@ export function QuickCreateMenu() {
   // open work order or quote with unsaved edits included.
   const go = useGuardedPush()
   const { canBook } = useBookingAccess()
+  const { may, fullAccess } = useViewerRights()
+  // Each choice needs the right to make the thing, and to open the list or
+  // the page it is made on.
+  const canMake = (subject: string) => may('create', subject) && may('read', subject)
+  const canWorkOrder = canMake('services')
+  const canCustomer = canMake('customers')
+  const canVehicle = canMake('vehicles')
+  const canQuote = canMake('quotes')
+  const canPart = canMake('inventory')
+  const canInspection = canMake('inspections')
   const [vehicleDialogOpen, setVehicleDialogOpen] = useState(false)
   const [inspectionDialogOpen, setInspectionDialogOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -74,9 +85,18 @@ export function QuickCreateMenu() {
 
   // The same two dialogs on their shortcuts. The rest of the menu opens a
   // page, which the shortcut registry does on its own.
-  useShortcut('create.workOrder', handleNewWorkOrder)
-  useShortcut('create.inspection', () => void handleNewInspection())
+  useShortcut('create.workOrder', handleNewWorkOrder, canWorkOrder)
+  useShortcut('create.inspection', () => void handleNewInspection(), canInspection)
   useShortcut('create.appointment', () => openBooking(), canBook)
+
+  // Somebody who may make nothing here gets no button at all.
+  if (
+    ![canWorkOrder, canBook, canCustomer, canVehicle, canQuote, canPart, canInspection].some(
+      Boolean
+    )
+  ) {
+    return null
+  }
 
   return (
     <>
@@ -94,11 +114,13 @@ export function QuickCreateMenu() {
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>{t('quickCreate.title')}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleNewWorkOrder}>
-            <Wrench className="h-4 w-4" />
-            {t('quickCreate.workOrder')}
-            <ShortcutKeys id="create.workOrder" className="ml-auto" />
-          </DropdownMenuItem>
+          {canWorkOrder && (
+            <DropdownMenuItem onSelect={handleNewWorkOrder}>
+              <Wrench className="h-4 w-4" />
+              {t('quickCreate.workOrder')}
+              <ShortcutKeys id="create.workOrder" className="ml-auto" />
+            </DropdownMenuItem>
+          )}
           {/* Beside the work order: the same car, for another day. */}
           {canBook && (
             <DropdownMenuItem onSelect={() => openBooking()}>
@@ -107,41 +129,55 @@ export function QuickCreateMenu() {
               <ShortcutKeys id="create.appointment" className="ml-auto" />
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onSelect={() => go('/customers?create=true')}>
-            <Users className="h-4 w-4" />
-            {t('quickCreate.customer')}
-            <ShortcutKeys id="create.customer" className="ml-auto" />
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => go('/vehicles?create=true')}>
-            <Car className="h-4 w-4" />
-            {t('quickCreate.vehicle')}
-            <ShortcutKeys id="create.vehicle" className="ml-auto" />
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => go('/quotes?create=true')}>
-            <FileText className="h-4 w-4" />
-            {t('quickCreate.quote')}
-            <ShortcutKeys id="create.quote" className="ml-auto" />
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => go('/inventory?create=true')}>
-            <Package className="h-4 w-4" />
-            {t('quickCreate.part')}
-            <ShortcutKeys id="create.part" className="ml-auto" />
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={handleNewInspection}>
-            <ClipboardCheck className="h-4 w-4" />
-            {t('quickCreate.inspection')}
-            <ShortcutKeys id="create.inspection" className="ml-auto" />
-          </DropdownMenuItem>
+          {canCustomer && (
+            <DropdownMenuItem onSelect={() => go('/customers?create=true')}>
+              <Users className="h-4 w-4" />
+              {t('quickCreate.customer')}
+              <ShortcutKeys id="create.customer" className="ml-auto" />
+            </DropdownMenuItem>
+          )}
+          {canVehicle && (
+            <DropdownMenuItem onSelect={() => go('/vehicles?create=true')}>
+              <Car className="h-4 w-4" />
+              {t('quickCreate.vehicle')}
+              <ShortcutKeys id="create.vehicle" className="ml-auto" />
+            </DropdownMenuItem>
+          )}
+          {canQuote && (
+            <DropdownMenuItem onSelect={() => go('/quotes?create=true')}>
+              <FileText className="h-4 w-4" />
+              {t('quickCreate.quote')}
+              <ShortcutKeys id="create.quote" className="ml-auto" />
+            </DropdownMenuItem>
+          )}
+          {canPart && (
+            <DropdownMenuItem onSelect={() => go('/inventory?create=true')}>
+              <Package className="h-4 w-4" />
+              {t('quickCreate.part')}
+              <ShortcutKeys id="create.part" className="ml-auto" />
+            </DropdownMenuItem>
+          )}
+          {canInspection && (
+            <DropdownMenuItem onSelect={handleNewInspection}>
+              <ClipboardCheck className="h-4 w-4" />
+              {t('quickCreate.inspection')}
+              <ShortcutKeys id="create.inspection" className="ml-auto" />
+            </DropdownMenuItem>
+          )}
 
           {/* Everything above creates a record. This creates a person, which
               is a different kind of act and belongs behind its own heading:
               adding a mechanic is not the same errand as booking a car in. */}
-          <DropdownMenuSeparator />
-          <DropdownMenuLabel>{t('quickCreate.shopActions')}</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={() => go('/settings/team?add=true')}>
-            <UserPlus className="mr-2 h-4 w-4" />
-            {t('quickCreate.person')}
-          </DropdownMenuItem>
+          {fullAccess && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>{t('quickCreate.shopActions')}</DropdownMenuLabel>
+              <DropdownMenuItem onSelect={() => go('/settings/team?add=true')}>
+                <UserPlus className="mr-2 h-4 w-4" />
+                {t('quickCreate.person')}
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <VehiclePickerDialog open={vehicleDialogOpen} onOpenChange={setVehicleDialogOpen} />

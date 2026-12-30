@@ -14,6 +14,7 @@ import { FeatureGatedError, getFeatures } from '@/lib/features'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
 import { aiClient, aiFailure } from '@/lib/ai'
 import { demoGuard } from '@/lib/demo'
+import { refusalText } from '@/lib/refusal-text.server'
 import { type ImportEntity, type ImportFieldOptions, fieldsFor } from '../Lib/fields'
 import { canImportAnything } from '../Lib/importAccess.server'
 import { permissionsFor } from '../Lib/permissions'
@@ -1014,7 +1015,7 @@ export async function suggestMappingWithAi(token: string, includedAi?: boolean) 
     }> => {
       const { organizationId } = ctx
       // The same door the upload that made the token came through.
-      if (!(await canImportAnything(ctx))) throw new Error('Insufficient permissions')
+      if (!(await canImportAnything(ctx))) throw new Error(await refusalText('forbidden'))
       const staged = await readStagedImport(organizationId, token)
       if (!staged) throw new Error('The uploaded file has expired. Upload it again.')
       const features = await getFeatures(organizationId)

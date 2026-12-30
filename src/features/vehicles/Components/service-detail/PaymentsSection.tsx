@@ -72,6 +72,10 @@ interface PaymentsSectionProps {
     method: string
     note?: string
   }) => Promise<boolean>
+  /** False for somebody who may read the payments and not add or remove one. */
+  canRecord?: boolean
+  /** False for somebody who may not change the job: marking it paid is a change to it. */
+  canMarkPaid?: boolean
 }
 
 export function PaymentsSection({
@@ -91,6 +95,8 @@ export function PaymentsSection({
   extraAction = null,
   cancelled = false,
   onAcceptLess,
+  canRecord = true,
+  canMarkPaid = true,
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
@@ -126,7 +132,7 @@ export function PaymentsSection({
   // priced, not a settled bill (invoicePaymentStatus counts it as partial), so
   // only a priced invoice is called paid in full.
   const paidInFull = settled && recorded > 0 && displayTotal > 0
-  const offerMarkPaid = manuallyPaid || !paidInFull
+  const offerMarkPaid = canMarkPaid && (manuallyPaid || !paidInFull)
   const payableRef = useRef(payable)
   payableRef.current = payable
 
@@ -513,7 +519,7 @@ export function PaymentsSection({
                   <span className="font-mono font-medium tabular-nums">
                     {formatCurrency(payment.amount, currencyCode)}
                   </span>
-                  {!cancelled && (
+                  {!cancelled && canRecord && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -561,7 +567,7 @@ export function PaymentsSection({
 
         {cancelled ? null : settled ? (
           settledNotice
-        ) : showForm ? (
+        ) : !canRecord ? null : showForm ? (
           paymentForm
         ) : showAcceptLess ? (
           acceptLessForm

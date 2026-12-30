@@ -78,6 +78,7 @@ import { useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useServiceType } from '@/components/service-type-context'
 import { ListEmpty } from '@/components/list-empty'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { vehicleName } from '@/lib/vehicle-name'
 
 interface Vehicle {
@@ -167,6 +168,10 @@ export function VehiclesClient({
   const tc = useTranslations('common.buttons')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
+  const { may } = useViewerRights()
+  const canAdd = may('create', 'vehicles')
+  // A vehicle file brings its owners along, so importing one adds both.
+  const canImport = canAdd && may('create', 'customers')
   const [showForm, setShowForm] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [createCustomerId, setCreateCustomerId] = useState<string | undefined>(undefined)
@@ -180,15 +185,17 @@ export function VehiclesClient({
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') {
-      setCreateCustomerId(searchParams.get('customerId') || undefined)
-      setShowForm(true)
+      if (canAdd) {
+        setCreateCustomerId(searchParams.get('customerId') || undefined)
+        setShowForm(true)
+      }
       const params = new URLSearchParams(searchParams.toString())
       params.delete('create')
       params.delete('customerId')
       const cleanUrl = params.toString() ? `${pathname}?${params.toString()}` : pathname
       window.history.replaceState(null, '', cleanUrl)
     }
-  }, [searchParams, pathname])
+  }, [searchParams, pathname, canAdd])
 
   // The same filters the page's first batch was read with, so every batch
   // after it continues that list.
@@ -327,16 +334,20 @@ export function VehiclesClient({
         icon={Car}
         title={t('empty')}
         action={
-          <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
-            <Plus className="mr-1 h-4 w-4" />
-            {t('addVehicle')}
-          </Button>
+          canAdd && (
+            <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
+              <Plus className="mr-1 h-4 w-4" />
+              {t('addVehicle')}
+            </Button>
+          )
         }
         secondary={
-          <Button variant="ghost" size="sm" onClick={() => setShowImport(true)}>
-            <Upload className="mr-1 h-3.5 w-3.5" />
-            {t('importVehicles')}
-          </Button>
+          canImport && (
+            <Button variant="ghost" size="sm" onClick={() => setShowImport(true)}>
+              <Upload className="mr-1 h-3.5 w-3.5" />
+              {t('importVehicles')}
+            </Button>
+          )
         }
       />
     )
@@ -456,27 +467,31 @@ export function VehiclesClient({
           </div>
           {!isArchived && (
             <div className="ml-auto flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowImport(true)}
-                aria-label={t('importVehicles')}
-                title={t('importVehicles')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Upload className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('importVehicles')}</span>
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => setShowForm(true)}
-                aria-label={t('addVehicle')}
-                title={t('addVehicle')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('addVehicle')}</span>
-              </Button>
+              {canImport && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowImport(true)}
+                  aria-label={t('importVehicles')}
+                  title={t('importVehicles')}
+                  className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                >
+                  <Upload className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
+                  <span className="hidden md:inline">{t('importVehicles')}</span>
+                </Button>
+              )}
+              {canAdd && (
+                <Button
+                  size="sm"
+                  onClick={() => setShowForm(true)}
+                  aria-label={t('addVehicle')}
+                  title={t('addVehicle')}
+                  className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                >
+                  <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
+                  <span className="hidden md:inline">{t('addVehicle')}</span>
+                </Button>
+              )}
             </div>
           )}
         </div>

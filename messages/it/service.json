@@ -27,7 +27,8 @@
       "negativeReading": "La lettura non può essere negativa.",
       "tooLarge": "Un valore è troppo grande. Una quantità può essere al massimo {quantity}, un prezzo {price}, un totale di riga {total} e una lettura {reading}.",
       "zeroQuantity": "Un ricambio con prezzo deve avere una quantità maggiore di zero."
-    }
+    },
+    "viewOnly": "Puoi vedere questo lavoro ma non modificarlo. Chiedi al titolare o a un amministratore se ti serve."
   },
   "header": {
     "tabs": {

@@ -115,10 +115,13 @@ describe('changing the address where the install does not require verification',
 })
 
 describe('requestEmailChange', () => {
-  it('returns Unauthorized when no session', async () => {
+  it('says they are signed out when there is no session', async () => {
     mockGetCachedSession.mockResolvedValue(null)
     const result = await requestEmailChange({ email: 'new@example.com' })
-    expect(result).toEqual({ success: false, error: 'Unauthorized' })
+    expect(result).toEqual({
+      success: false,
+      error: 'You have been signed out. Sign in again to go on.',
+    })
   })
 
   it('returns validation error for invalid email', async () => {

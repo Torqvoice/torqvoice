@@ -53,10 +53,10 @@ export function useSettingsSearchItems(
   v: SettingsVisibility & { features?: PlanFeatures }
 ): PreparedSettingsItem[] {
   const t = useTranslations('settings')
-  const { isCloud, supportEnabled, features } = v
+  const { isCloud, supportEnabled, ownOnly, features } = v
 
   return useMemo(() => {
-    const pages = visibleSettingsPages({ isCloud, supportEnabled })
+    const pages = visibleSettingsPages({ isCloud, supportEnabled, ownOnly })
     const byKey = new Map(pages.map((p) => [p.key, p]))
     const out: PreparedSettingsItem[] = []
 
@@ -123,5 +123,5 @@ export function useSettingsSearchItems(
     }
 
     return out
-  }, [t, isCloud, supportEnabled, features])
+  }, [t, isCloud, supportEnabled, ownOnly, features])
 }

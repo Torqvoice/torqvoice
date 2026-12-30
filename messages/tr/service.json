@@ -27,7 +27,8 @@
       "negativeReading": "Okuma değeri negatif olamaz.",
       "tooLarge": "Bir değer çok büyük. Miktar en fazla {quantity}, fiyat {price}, satır toplamı {total} ve okuma {reading} olabilir.",
       "zeroQuantity": "Fiyatı olan bir parçanın miktarı sıfırdan büyük olmalı."
-    }
+    },
+    "viewOnly": "Bu işe bakabilirsiniz ama değiştiremezsiniz. Gerekirse atölye sahibine veya bir yöneticiye sorun."
   },
   "header": {
     "tabs": {

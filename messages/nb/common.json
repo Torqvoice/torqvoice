@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "En uventet feil oppstod. Vennligst prøv igjen.",
-    "error": "Feil"
+    "error": "Feil",
+    "forbidden": "Rollen din gir deg ikke lov til dette. Spør eieren eller en administrator på verkstedet.",
+    "signedOut": "Du er logget ut. Logg inn igjen for å fortsette.",
+    "noWorkshop": "Kontoen din hører ikke til et verksted ennå. Be eieren eller en administrator om å invitere deg.",
+    "somethingWrong": "Noe gikk galt. Prøv igjen."
   },
   "terms": {
     "termsOfService": "Vilkår for bruk"
@@ -353,5 +357,10 @@
     "notSaved": "Ikke lagret. Sjekk de merkede feltene.",
     "withLabel": "{label}: {problem}",
     "positive": "Må være mer enn 0."
+  },
+  "noAccess": {
+    "title": "Du kan ikke åpne denne siden",
+    "body": "Rollen din omfatter ikke denne siden. Trenger du den i jobben, spør eieren eller en administrator på verkstedet.",
+    "home": "Til startsiden"
   }
 }

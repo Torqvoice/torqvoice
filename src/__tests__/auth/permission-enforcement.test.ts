@@ -226,7 +226,7 @@ const ORG_A = 'org-a'
 
 /**
  * Set up a user with a custom role and the given permissions.
- * Empty permissions array triggers "Insufficient permissions" for any protected action.
+ * Empty permissions array triggers the role's refusal for any protected action.
  */
 function setupRestrictedUser(permissions: { action: string; subject: string }[] = []) {
   mockSession.mockResolvedValue({ user: { id: 'restricted-user' } } as any)
@@ -326,9 +326,7 @@ describe('Permission denial — restricted custom role with no permissions', () 
     denialCases
   )('denies access to %s (%s) when user has no permissions', async (_subject, _action, callAction) => {
     const result = await callAction()
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 })
 
@@ -380,8 +378,8 @@ describe('Permission grant — correct permission allows access past the gate', 
     setupRestrictedUser([permission])
     const result = await callAction()
     // The action may fail for other reasons (ZodError, missing DB data, etc.)
-    // but it must NOT fail with "Insufficient permissions"
-    expect(result.error).not.toBe('Insufficient permissions')
+    // but it must NOT fail with the role's refusal
+    expect(result.forbidden).toBeUndefined()
   })
 })
 
@@ -391,34 +389,34 @@ describe('Permission grant — correct permission allows access past the gate', 
 
 describe('Permission bypass — privileged roles skip permission checks', () => {
   // Use getVehicles (requires READ+VEHICLES) as the test action.
-  // None of these roles should get "Insufficient permissions".
+  // None of these roles should get the role's refusal.
 
   it('owner bypasses permission checks', async () => {
     setupOwner()
     vi.mocked(db.vehicle.findMany).mockResolvedValue([])
     const result = await getVehicles()
-    expect(result.error).not.toBe('Insufficient permissions')
+    expect(result.forbidden).toBeUndefined()
   })
 
   it('admin bypasses permission checks', async () => {
     setupAdmin()
     vi.mocked(db.vehicle.findMany).mockResolvedValue([])
     const result = await getVehicles()
-    expect(result.error).not.toBe('Insufficient permissions')
+    expect(result.forbidden).toBeUndefined()
   })
 
   it('custom role with isAdmin:true bypasses permission checks', async () => {
     setupCustomAdmin()
     vi.mocked(db.vehicle.findMany).mockResolvedValue([])
     const result = await getVehicles()
-    expect(result.error).not.toBe('Insufficient permissions')
+    expect(result.forbidden).toBeUndefined()
   })
 
   it('super admin bypasses all permission checks even without org membership', async () => {
     setupSuperAdmin()
     vi.mocked(db.vehicle.findMany).mockResolvedValue([])
     const result = await getVehicles()
-    expect(result.error).not.toBe('Insufficient permissions')
+    expect(result.forbidden).toBeUndefined()
   })
 })
 
@@ -432,17 +430,13 @@ describe('Permission denial — member with no role at all', () => {
     setupMemberNoCustomRole()
     vi.mocked(db.vehicle.findMany).mockResolvedValue([])
     const result = await getVehicles()
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('member without a custom role is still denied on a write', async () => {
     setupMemberNoCustomRole()
     const result = await createVehicle({})
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 })
 
@@ -454,65 +448,49 @@ describe('Permission specificity — wrong action or subject is denied', () => {
   it('READ+VEHICLES does not grant access to CREATE+VEHICLES (wrong action)', async () => {
     setupRestrictedUser([{ action: 'read', subject: 'vehicles' }])
     const result = await createVehicle({})
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('READ+VEHICLES does not grant access to DELETE+VEHICLES (wrong action)', async () => {
     setupRestrictedUser([{ action: 'read', subject: 'vehicles' }])
     const result = await deleteVehicle('any-id')
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('UPDATE+VEHICLES does not grant access to READ+VEHICLES (wrong action)', async () => {
     setupRestrictedUser([{ action: 'update', subject: 'vehicles' }])
     const result = await getVehicles()
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('READ+CUSTOMERS does not grant access to READ+VEHICLES (wrong subject)', async () => {
     setupRestrictedUser([{ action: 'read', subject: 'customers' }])
     const result = await getVehicles()
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('READ+VEHICLES does not grant access to READ+CUSTOMERS (wrong subject)', async () => {
     setupRestrictedUser([{ action: 'read', subject: 'vehicles' }])
     const result = await getCustomers()
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('UPDATE+SETTINGS does not grant access to MANAGE+SETTINGS', async () => {
     setupRestrictedUser([{ action: 'update', subject: 'settings' }])
     const result = await removeMember('some-id')
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('MANAGE+SETTINGS does not grant access to READ+DASHBOARD (wrong subject)', async () => {
     setupRestrictedUser([{ action: 'manage', subject: 'settings' }])
     const result = await getDashboardStats()
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('READ+REPORTS does not grant access to READ+BILLING (wrong subject)', async () => {
     setupRestrictedUser([{ action: 'read', subject: 'reports' }])
     const result = await getBillingHistory({})
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 })
 
@@ -532,8 +510,8 @@ describe('Multiple permissions — user can hold permissions for multiple subjec
     const vehicleResult = await getVehicles()
     const customerResult = await getCustomers()
 
-    expect(vehicleResult.error).not.toBe('Insufficient permissions')
-    expect(customerResult.error).not.toBe('Insufficient permissions')
+    expect(vehicleResult.forbidden).toBeUndefined()
+    expect(customerResult.forbidden).toBeUndefined()
   })
 
   it('user with READ+VEHICLES and READ+CUSTOMERS is still denied BILLING', async () => {
@@ -543,9 +521,7 @@ describe('Multiple permissions — user can hold permissions for multiple subjec
     ])
 
     const result = await getBillingHistory({})
-    expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'Insufficient permissions' })
-    )
+    expect(result).toEqual(expect.objectContaining({ success: false, forbidden: true }))
   })
 
   it('user with all CRUD on VEHICLES can create, read, update, and delete', async () => {
@@ -561,10 +537,10 @@ describe('Multiple permissions — user can hold permissions for multiple subjec
     const updateResult = await updateVehicle({})
     const deleteResult = await deleteVehicle('any-id')
 
-    expect(readResult.error).not.toBe('Insufficient permissions')
-    expect(createResult.error).not.toBe('Insufficient permissions')
-    expect(updateResult.error).not.toBe('Insufficient permissions')
-    expect(deleteResult.error).not.toBe('Insufficient permissions')
+    expect(readResult.forbidden).toBeUndefined()
+    expect(createResult.forbidden).toBeUndefined()
+    expect(updateResult.forbidden).toBeUndefined()
+    expect(deleteResult.forbidden).toBeUndefined()
   })
 })
 
@@ -597,7 +573,12 @@ describe('Unauthenticated access — all actions require authentication', () => 
 
   it.each(unauthCases)('%s rejects unauthenticated calls', async (_name, callAction) => {
     const result = await callAction()
-    expect(result).toEqual(expect.objectContaining({ success: false, error: 'Unauthorized' }))
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        error: 'You have been signed out. Sign in again to go on.',
+      })
+    )
   })
 })
 
@@ -615,7 +596,11 @@ describe('No-org access — users without organization are rejected', () => {
   it('rejects non-super-admin users without an organization', async () => {
     const result = await getVehicles()
     expect(result).toEqual(
-      expect.objectContaining({ success: false, error: 'No organization found' })
+      expect.objectContaining({
+        success: false,
+        error:
+          'Your account is not part of a workshop yet. Ask the owner or an admin to invite you.',
+      })
     )
   })
 })

@@ -104,8 +104,19 @@ type Line = { description: string }
 
 /** The payments form's signal, as the details hand it to the payments section. */
 vi.mock('@/features/vehicles/Components/service-page/modern/ModernDetails', () => ({
-  ModernDetails: ({ paymentSignal }: { paymentSignal: number }) => (
-    <output data-testid="payment-form-opened">{paymentSignal}</output>
+  ModernDetails: ({
+    paymentSignal,
+    locked,
+    viewOnly,
+  }: {
+    paymentSignal: number
+    locked: boolean
+    viewOnly?: boolean
+  }) => (
+    <>
+      <output data-testid="payment-form-opened">{paymentSignal}</output>
+      <output data-testid="details-drawn">{`locked ${locked}, view only ${viewOnly}`}</output>
+    </>
   ),
 }))
 vi.mock('@/features/vehicles/Components/service-page/ObservationsManager', () => ({
@@ -184,9 +195,11 @@ import { canTakePayments } from '@/lib/billing-access'
 function renderPage({
   canTakePayment = true,
   locked = false,
+  canEdit,
 }: {
   canTakePayment?: boolean
   locked?: boolean
+  canEdit?: boolean
 } = {}) {
   const props = {
     record: {
@@ -202,6 +215,7 @@ function renderPage({
     lockState: { locked, unlockedAt: null },
     canUnlock: false,
     canTakePayment,
+    canEdit,
     currencyCode: 'NOK',
     unitSystem: 'metric',
     initialData: { invoiceDate: null, invoiceDueDate: null },
@@ -285,12 +299,40 @@ describe('the status pill in the work order header', () => {
   })
 })
 
+describe('a job somebody may only look at', () => {
+  const drawn = () => screen.getByTestId('details-drawn').textContent
+
+  beforeEach(() => {
+    paymentStatus.value = 'unpaid'
+  })
+
+  it('says so, and draws every part of it closed', () => {
+    renderPage({ canEdit: false, canTakePayment: false })
+    expect(screen.getByTestId('view-only-banner')).toHaveTextContent(
+      'You can look at this job but not change it.'
+    )
+    expect(drawn()).toBe('locked true, view only true')
+    expect(screen.queryByRole('button', { name: /Take payment/ })).toBeNull()
+  })
+
+  it('still takes a payment for a bookkeeper', () => {
+    renderPage({ canEdit: false, canTakePayment: true })
+    expect(screen.getByRole('button', { name: 'Unpaid: Take payment' })).toBeTruthy()
+  })
+
+  it('is not said to anybody who may change it', () => {
+    renderPage({ canEdit: true })
+    expect(screen.queryByTestId('view-only-banner')).toBeNull()
+    expect(drawn()).toBe('locked false, view only false')
+  })
+})
+
 describe('who may take payments', () => {
   it('lets owners and admins through', async () => {
     expect(await canTakePayments({ userId: 'u1', isAdmin: true })).toBe(true)
   })
 
-  it('needs CREATE on billing from a custom role', async () => {
+  it('needs CREATE on billing, or UPDATE on services, from a custom role', async () => {
     membership.value = {
       customRole: { isAdmin: false, permissions: [{ action: 'create', subject: 'billing' }] },
     }
@@ -299,6 +341,11 @@ describe('who may take payments', () => {
       customRole: { isAdmin: false, permissions: [{ action: 'read', subject: 'billing' }] },
     }
     expect(await canTakePayments({ userId: 'u1', isAdmin: false })).toBe(false)
+    // Whoever may change the job can already mark it paid.
+    membership.value = {
+      customRole: { isAdmin: false, permissions: [{ action: 'update', subject: 'services' }] },
+    }
+    expect(await canTakePayments({ userId: 'u1', isAdmin: false })).toBe(true)
   })
 
   it('gives a member with no role nothing, as the server does', async () => {

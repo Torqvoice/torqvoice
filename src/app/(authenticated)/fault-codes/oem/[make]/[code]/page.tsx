@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getOemFaultCode } from '@/features/fault-codes/Actions/getOemFaultCode'
 import { FaultCodeOemView } from '@/features/fault-codes/Components/FaultCodeOemView'
 import { normalizeMakeCode } from '@/features/fault-codes/Lib/codes'
@@ -53,9 +54,7 @@ export default async function OemFaultCodePage({
               supportEnabled={supportEnabled}
             />
           ) : (
-            <div className="flex h-[50vh] items-center justify-center">
-              <p className="text-muted-foreground">{result.error}</p>
-            </div>
+            <PageRefused result={result} />
           )}
         </div>
       </div>

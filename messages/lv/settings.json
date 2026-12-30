@@ -467,7 +467,7 @@
     "newRole": "Jauna loma",
     "roleName": "Lomas nosaukums",
     "roleNamePlaceholder": "piem., Tehniķis",
-    "fullAdminAccess": "Pilnas administratora tiesības (apiet visas atļauju pārbaudes)",
+    "fullAdminAccess": "Pilna piekļuve: var redzēt un mainīt visu darbnīcā",
     "permissions": "Atļaujas",
     "createRole": "Izveidot lomu",
     "updateRole": "Atjaunināt lomu",
@@ -475,7 +475,7 @@
     "roleUpdated": "Loma atjaunināta",
     "failedSaveRole": "Neizdevās saglabāt lomu",
     "deleteRole": "Dzēst lomu",
-    "deleteRoleDescription": "Dzēst lomu „{name}”? Dalībnieki ar šo lomu zaudēs savas pielāgotās atļaujas.",
+    "deleteRoleDescription": "Dzēst lomu „{name}”? {count, plural, =0 {Šīs lomas nav nevienam.} zero {Šī loma ir {count} cilvēkiem. Viņi neko nevarēs atvērt, kamēr nepiešķirsiet citu lomu.} one {Šī loma ir {count} cilvēkam. Viņš neko nevarēs atvērt, kamēr nepiešķirsiet citu lomu.} other {Šī loma ir {count} cilvēkiem. Viņi neko nevarēs atvērt, kamēr nepiešķirsiet citu lomu.}}",
     "roleDeleted": "Loma dzēsta",
     "failedDeleteRole": "Neizdevās dzēst lomu",
     "fullAccess": "Pilna piekļuve",
@@ -614,7 +614,8 @@
     "noAccessBody": "Jūsu konts ir daļa no {workshop}, bet tam nav piešķirta loma, tāpēc šeit vēl nav nekā, ko varat atvērt. Lūdziet darbnīcas īpašniekam vai administratoram piešķirt jums lomu.",
     "setupPageInstall": "Iegūt Google Play veikalā",
     "setupPageInstallIos": "Lejupielādēt App Store veikalā",
-    "invalidInviteEmail": "Pārbaudiet e-pasta adresi. Tai jābūt formātā name@example.com."
+    "invalidInviteEmail": "Pārbaudiet e-pasta adresi. Tai jābūt formātā name@example.com.",
+    "roleNameTaken": "Jums jau ir loma ar nosaukumu {name}. Izvēlieties citu nosaukumu."
   },
   "invoice": {
     "title": "Rēķini un piedāvājumi",

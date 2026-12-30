@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Er is een onverwachte fout opgetreden. Probeer het opnieuw.",
-    "error": "Fout"
+    "error": "Fout",
+    "forbidden": "Met uw rol kunt u dit niet doen. Vraag het de eigenaar of een beheerder van uw werkplaats.",
+    "signedOut": "U bent uitgelogd. Log opnieuw in om verder te gaan.",
+    "noWorkshop": "Uw account hoort nog niet bij een werkplaats. Vraag de eigenaar of een beheerder om een uitnodiging.",
+    "somethingWrong": "Er is iets misgegaan. Probeer het opnieuw."
   },
   "terms": {
     "termsOfService": "Algemene voorwaarden"
@@ -353,5 +357,10 @@
     "notSaved": "Niet opgeslagen. Controleer de gemarkeerde velden.",
     "withLabel": "{label}: {problem}",
     "positive": "Moet meer dan 0 zijn."
+  },
+  "noAccess": {
+    "title": "U kunt deze pagina niet openen",
+    "body": "Deze pagina hoort niet bij uw rol. Hebt u de pagina nodig voor uw werk, vraag het dan de eigenaar of een beheerder van uw werkplaats.",
+    "home": "Naar de startpagina"
   }
 }

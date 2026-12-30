@@ -27,7 +27,8 @@
       "negativeReading": "Le relevé ne peut pas être négatif.",
       "tooLarge": "Un montant est trop élevé. Une quantité peut être au plus {quantity}, un prix {price}, un total de ligne {total} et un relevé {reading}.",
       "zeroQuantity": "Une pièce avec un prix doit avoir une quantité supérieure à zéro."
-    }
+    },
+    "viewOnly": "Vous pouvez consulter ce travail, mais pas le modifier. Demandez au propriétaire ou à un administrateur si vous en avez besoin."
   },
   "header": {
     "tabs": {

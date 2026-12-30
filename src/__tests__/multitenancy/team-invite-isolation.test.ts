@@ -546,7 +546,7 @@ describe('cancelInvitation — org isolation and authorization', () => {
     // only because withAuth skipped permissions for a member with no
     // role; manage:settings is not grantable through the UI, so no
     // member reaches it any more. Still refused, still no write.
-    expect(result.error).toBe('Insufficient permissions')
+    expect(result.error).toMatch(/your role does not let you/i)
     expect(vi.mocked(db.teamInvitation.update)).not.toHaveBeenCalled()
   })
 
@@ -800,7 +800,7 @@ describe('assignRole — org isolation and role validation', () => {
     // only because withAuth skipped permissions for a member with no
     // role; manage:settings is not grantable through the UI, so no
     // member reaches it any more. Still refused, still no write.
-    expect(result.error).toBe('Insufficient permissions')
+    expect(result.error).toMatch(/your role does not let you/i)
     expect(vi.mocked(db.organizationMember.update)).not.toHaveBeenCalled()
   })
 

@@ -16,6 +16,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getQuoteLockState } from '@/lib/document-lock.server'
 import { getFeatures } from '@/lib/features'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { readLineTaxSettings, TAX_APPLIES_SETTING_KEYS } from '@/features/settings/Lib/workshopTax'
 import { QuotePageClient } from '@/features/quotes/Components/QuotePageClient'
 import { quoteEquipmentView } from '@/features/equipment/Lib/equipment.server'
@@ -59,9 +60,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
     return (
       <div className="flex h-svh flex-col overflow-hidden">
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || 'Quote not found'}</p>
-        </div>
+        <PageRefused result={result} fallback="Quote not found" />
       </div>
     )
   }

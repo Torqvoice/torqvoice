@@ -90,7 +90,8 @@ export interface ModernDetailsProps
   canSetCustomer?: boolean
   /** Bumped by every "Take payment", the money bar's and the header's: the payments form opens. */
   paymentSignal: number
-  onTakePayment: () => void
+  /** Absent for somebody who may not take one. */
+  onTakePayment?: () => void
   /** Offers to tell the customer about a status that asks for it. */
   onNotifyForStatus?: (status: WorkOrderStatusOption) => void
   /**
@@ -100,6 +101,11 @@ export interface ModernDetailsProps
    */
   locked: boolean
   lockedLabel?: string
+  /**
+   * The viewer may look at the job and not change it. `locked` is then set
+   * too, and what a locked invoice leaves live is disabled as well.
+   */
+  viewOnly?: boolean
   /**
    * The work order form itself. It is drawn in here rather than around this
    * component because the page holds things that are not part of the job's
@@ -119,7 +125,7 @@ export interface ModernDetailsProps
   onAddFindingForConcern?: (concernId: string) => void
   files: Omit<ComponentProps<typeof FilesMediaCardBase>, 'serviceRecordId' | 'customerId'>
   onPreviewInvoice: () => void
-  onSendToCustomer: () => void
+  onSendToCustomer?: () => void
 }
 
 /**
@@ -161,6 +167,7 @@ export function ModernDetails(props: ModernDetailsProps) {
     record,
     locked,
     lockedLabel,
+    viewOnly = false,
     form,
     belowForm,
     scrollToFiles = false,
@@ -335,7 +342,7 @@ export function ModernDetails(props: ModernDetailsProps) {
     (field: 'invoiceNotes' | 'diagnosticNotes' | 'description', value: string) => {
       // Keeps the form's copy current; it marks nothing dirty while locked.
       formState.handleNotesChange(field, value)
-      if (!locked || field !== 'diagnosticNotes') return
+      if (!locked || viewOnly || field !== 'diagnosticNotes') return
       pendingNotes.current = value
       if (notesTimer.current) clearTimeout(notesTimer.current)
       notesTimer.current = setTimeout(() => {
@@ -421,13 +428,15 @@ export function ModernDetails(props: ModernDetailsProps) {
             {/* Outside the lock: a locked invoice still moves along. A
                 cancelled one does not move at all; the banner above says so. */}
             {isCancelled(formState.status) ? null : (
-              <StatusStepper
-                status={formState.status}
-                customStatus={customStatus}
-                options={props.workOrderStatuses}
-                canAddStatus={props.canAddStatus}
-                onChange={onStepperChange}
-              />
+              <Lockable locked={viewOnly}>
+                <StatusStepper
+                  status={formState.status}
+                  customStatus={customStatus}
+                  options={props.workOrderStatuses}
+                  canAddStatus={props.canAddStatus}
+                  onChange={onStepperChange}
+                />
+              </Lockable>
             )}
 
             {/* The side column gives way before the job does: the parts and labour
@@ -443,6 +452,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                   record={record}
                   currencyCode={currencyCode}
                   locked={locked}
+                  viewOnly={viewOnly}
                   initialData={formState.initialData}
                   vehicleName={formState.vehicleName}
                   selectedVehicleId={formState.selectedVehicleId}
@@ -536,7 +546,12 @@ export function ModernDetails(props: ModernDetailsProps) {
                   currencyCode={currencyCode}
                 />
 
-                <FilesMediaCard serviceRecordId={record.id} customerId={customer?.id} {...files} />
+                <FilesMediaCard
+                  serviceRecordId={record.id}
+                  customerId={customer?.id}
+                  readOnly={viewOnly}
+                  {...files}
+                />
 
                 {/* Outside the lock: the customer notes freeze with the invoice,
                     the internal ones keep saving on their own. */}
@@ -546,6 +561,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                   serviceRecordId={record.id}
                   aiEnabled={props.aiEnabled}
                   publicLocked={locked}
+                  internalLocked={viewOnly}
                   adopted={formState.adoptedFields}
                 />
               </div>
@@ -555,22 +571,24 @@ export function ModernDetails(props: ModernDetailsProps) {
                 payments and the sharing save through their own actions and stay
                 usable, as src/lib/document-lock.ts intends. */}
               <aside data-testid="service-sidebar" className="flex min-w-0 flex-col gap-3">
-                <ScheduleTimesSection
-                  serviceRecordId={record.id}
-                  technicians={props.boardTechnicians}
-                  workBays={props.workBays}
-                  orgMembers={props.orgMembers}
-                  initialStartDateTime={formState.initialData.startDateTime}
-                  initialEndDateTime={formState.initialData.endDateTime}
-                  initialTechnicianId={record.technicianId}
-                  initialHelperIds={helperIds}
-                  initialWorkBayId={record.workBayId}
-                  initialPromisedAt={
-                    record.promisedAt ? new Date(record.promisedAt).toISOString() : null
-                  }
-                  promisedDefaultTimes={props.promisedDefaultTimes}
-                  onSaved={formState.flashSaved}
-                />
+                <Lockable locked={viewOnly}>
+                  <ScheduleTimesSection
+                    serviceRecordId={record.id}
+                    technicians={props.boardTechnicians}
+                    workBays={props.workBays}
+                    orgMembers={props.orgMembers}
+                    initialStartDateTime={formState.initialData.startDateTime}
+                    initialEndDateTime={formState.initialData.endDateTime}
+                    initialTechnicianId={record.technicianId}
+                    initialHelperIds={helperIds}
+                    initialWorkBayId={record.workBayId}
+                    initialPromisedAt={
+                      record.promisedAt ? new Date(record.promisedAt).toISOString() : null
+                    }
+                    promisedDefaultTimes={props.promisedDefaultTimes}
+                    onSaved={formState.flashSaved}
+                  />
+                </Lockable>
 
                 {/* Beside who is on the job and when, not between the labour
                     and the parts: it says how the work is going, and the two
@@ -659,6 +677,8 @@ export function ModernDetails(props: ModernDetailsProps) {
                       cancelled={isCancelled(formState.status)}
                       // Accept less changes the discount, which a locked invoice freezes.
                       onAcceptLess={locked ? undefined : actions.handleAcceptLess}
+                      canRecord={!viewOnly || Boolean(props.onTakePayment)}
+                      canMarkPaid={!viewOnly}
                     />
                   </div>
                 </AppCard>
@@ -677,32 +697,39 @@ export function ModernDetails(props: ModernDetailsProps) {
 
                 {record.publicToken && (
                   <SharedLinkCard
-                    documentId={record.id}
+                    // Without it there is no expiry date to change.
+                    documentId={viewOnly ? undefined : record.id}
                     publicToken={record.publicToken}
                     organizationId={props.organizationId}
                     type="invoice"
                     sharedAt={record.sharedAt}
                     viewCount={record.viewCount}
                     lastViewedAt={record.lastViewedAt}
-                    onRevoke={async () => {
-                      const result = await revokePublicLink(record.id)
-                      if (result.success) router.refresh()
-                      return result.success
-                    }}
+                    onRevoke={
+                      viewOnly
+                        ? undefined
+                        : async () => {
+                            const result = await revokePublicLink(record.id)
+                            if (result.success) router.refresh()
+                            return result.success
+                          }
+                    }
                   />
                 )}
 
-                {props.videoCall && (
-                  <VideoCallSection
-                    serviceRecordId={record.id}
-                    videoCall={props.videoCall}
-                    scheduled={Boolean(formState.initialData.startDateTime)}
-                    customer={customer}
-                    smsEnabled={props.smsEnabled}
-                    emailEnabled={props.emailEnabled}
-                    telegramEnabled={props.telegramEnabled}
-                  />
-                )}
+                <Lockable locked={viewOnly}>
+                  {props.videoCall && (
+                    <VideoCallSection
+                      serviceRecordId={record.id}
+                      videoCall={props.videoCall}
+                      scheduled={Boolean(formState.initialData.startDateTime)}
+                      customer={customer}
+                      smsEnabled={props.smsEnabled}
+                      emailEnabled={props.emailEnabled}
+                      telegramEnabled={props.telegramEnabled}
+                    />
+                  )}
+                </Lockable>
 
                 <Lockable locked={locked}>
                   <CustomFieldsFormMemo

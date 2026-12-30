@@ -51,6 +51,8 @@ interface FilesMediaCardProps {
    * with the rest of it. The list is the one a `?tab=statusReports` link opens.
    */
   statusReports?: { count: number; list: ReactNode }
+  /** The viewer may open the files and change none of them. */
+  readOnly?: boolean
 }
 
 /**
@@ -81,6 +83,7 @@ export function FilesMediaCard({
   maxDocuments,
   initialTab = 'all',
   statusReports,
+  readOnly = false,
 }: FilesMediaCardProps) {
   const t = useTranslations('service')
   const serviceType = useServiceType()
@@ -200,10 +203,12 @@ export function FilesMediaCard({
             {/* For the photo taken out at the car: a code the phone scans. */}
             {/* On the drop-off tab the same button hands over the walk round
                 the car instead. */}
-            <PhotoHandoffButton
-              serviceRecordId={serviceRecordId}
-              purpose={tab === 'dropoff' ? 'dropoff' : 'photos'}
-            />
+            {!readOnly && (
+              <PhotoHandoffButton
+                serviceRecordId={serviceRecordId}
+                purpose={tab === 'dropoff' ? 'dropoff' : 'photos'}
+              />
+            )}
           </div>
         }
         contentClassName="p-0"
@@ -244,6 +249,7 @@ export function FilesMediaCard({
               kind="all"
               serviceRecordId={serviceRecordId}
               files={everything}
+              readOnly={readOnly}
               caps={{ image: capOf(maxImages), document: capOf(maxDocuments) }}
               customerId={customerId}
             />
@@ -254,6 +260,7 @@ export function FilesMediaCard({
               kind="image"
               serviceRecordId={serviceRecordId}
               files={images}
+              readOnly={readOnly}
               max={capOf(maxImages)}
               customerId={customerId}
             />
@@ -268,13 +275,14 @@ export function FilesMediaCard({
                     types={conditionMap.types}
                     initialMarks={conditionMap.marks}
                     serviceType={serviceType}
+                    readOnly={readOnly}
                     onCountChange={(own) => setMarkCount(own)}
                   />
                   <label className="mt-4 flex items-start gap-2.5 text-sm">
                     <Checkbox
                       className="mt-0.5"
                       checked={onInvoice}
-                      disabled={savingOnInvoice}
+                      disabled={savingOnInvoice || readOnly}
                       onCheckedChange={(checked) => requestOnInvoice(checked === true)}
                       data-testid="condition-map-on-invoice"
                     />
@@ -307,6 +315,7 @@ export function FilesMediaCard({
                 kind="dropoff"
                 serviceRecordId={serviceRecordId}
                 files={dropoff}
+                readOnly={readOnly}
                 max={MAX_DROPOFF}
               />
             </>
@@ -317,6 +326,7 @@ export function FilesMediaCard({
               kind="document"
               serviceRecordId={serviceRecordId}
               files={otherDocuments}
+              readOnly={readOnly}
               max={capOf(maxDocuments)}
             />
           )}
@@ -326,15 +336,24 @@ export function FilesMediaCard({
               kind="diagnostic"
               serviceRecordId={serviceRecordId}
               files={diagnostics}
+              readOnly={readOnly}
               max={capOf(maxDiagnostics)}
             />
           )}
           {tab === 'video' && (
-            <MediaGrid key="video" kind="video" serviceRecordId={serviceRecordId} files={videos} />
+            <MediaGrid
+              key="video"
+              kind="video"
+              serviceRecordId={serviceRecordId}
+              files={videos}
+              readOnly={readOnly}
+            />
           )}
           {tab === 'statusReports' && statusReports && (
             <div className="p-5 pt-4" data-testid="status-reports-section">
-              {statusReports.list}
+              <fieldset disabled={readOnly} className="contents">
+                {statusReports.list}
+              </fieldset>
             </div>
           )}
         </div>

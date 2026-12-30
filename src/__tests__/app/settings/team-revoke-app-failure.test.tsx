@@ -60,7 +60,7 @@ function renderPage() {
       <ConfirmProvider>
         <TeamSettings
           organization={{ id: 'org1', name: 'Berg Motor', members: [MECHANIC] }}
-          currentRole="owner"
+          viewer={{ userId: 'owner-user', role: 'owner', isAdmin: true }}
           technicianUserIds={['u2']}
         />
         <GlassModal />

@@ -467,7 +467,7 @@
     "newRole": "Ny rolle",
     "roleName": "Rollenavn",
     "roleNamePlaceholder": "F.eks. Tekniker",
-    "fullAdminAccess": "Full administratortilgang (forbigår alle tillatelseskontroller)",
+    "fullAdminAccess": "Full tilgang: kan se og endre alt i verkstedet",
     "permissions": "Tillatelser",
     "createRole": "Opprett rolle",
     "updateRole": "Oppdater rolle",
@@ -475,7 +475,7 @@
     "roleUpdated": "Rolle oppdatert",
     "failedSaveRole": "Kunne ikke lagre rolle",
     "deleteRole": "Slett rolle",
-    "deleteRoleDescription": "Slette rollen \"{name}\"? Medlemmer med denne rollen mister sine egendefinerte tillatelser.",
+    "deleteRoleDescription": "Slette rollen \"{name}\"? {count, plural, =0 {Ingen har denne rollen.} one {{count} person har denne rollen. Vedkommende får ikke åpnet noe før du gir en annen rolle.} other {{count} personer har denne rollen. De får ikke åpnet noe før du gir dem en annen rolle.}}",
     "roleDeleted": "Rolle slettet",
     "failedDeleteRole": "Kunne ikke slette rolle",
     "fullAccess": "Full tilgang",
@@ -614,7 +614,8 @@
     "noAccessBody": "Kontoen din tilhører {workshop}, men den har ikke fått en rolle ennå, så det er ingenting her du kan åpne. Be en eier eller administrator på verkstedet om å gi deg en.",
     "setupPageInstall": "Last ned fra Google Play",
     "setupPageInstallIos": "Last ned fra App Store",
-    "invalidInviteEmail": "Sjekk e-postadressen. Den skal se ut som navn@eksempel.no."
+    "invalidInviteEmail": "Sjekk e-postadressen. Den skal se ut som navn@eksempel.no.",
+    "roleNameTaken": "Du har allerede en rolle som heter {name}. Velg et annet navn."
   },
   "invoice": {
     "title": "Faktura og tilbud",

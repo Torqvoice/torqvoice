@@ -90,3 +90,15 @@ describe('deleting a file tile', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
   })
 })
+
+describe('for somebody who may only look at the job', () => {
+  it('opens the file and offers nothing that changes it', () => {
+    render(
+      <MediaGrid kind="document" serviceRecordId="job1" store={store} files={[FILE]} readOnly />
+    )
+
+    expect(screen.getByRole('link', { name: 'alignment-report.pdf' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    for (const field of screen.queryAllByRole('textbox')) expect(field).toHaveAttribute('readonly')
+  })
+})

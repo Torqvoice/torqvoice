@@ -6,6 +6,7 @@ import { getBillingRows } from '@/features/billing/Actions/getBillingRows'
 import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { ListPage } from '@/components/list-page'
 import { cookies } from 'next/headers'
@@ -81,9 +82,7 @@ export default async function BillingPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || 'Failed to load billing data'}</p>
-        </div>
+        <PageRefused result={result} fallback="Failed to load billing data" />
       </>
     )
   }

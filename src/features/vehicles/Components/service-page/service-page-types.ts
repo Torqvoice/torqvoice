@@ -139,6 +139,8 @@ export interface ServicePageClientProps {
   canSetCustomer?: boolean
   /** The viewer may record payments, so the header's "Unpaid" opens the payment form. */
   canTakePayment?: boolean
+  /** The viewer may change jobs. Without it the page only shows this one. */
+  canEdit?: boolean
   /** The work order's video call, and the connected services that could add one. */
   videoCall?: ServiceVideoCall
   /** The workshop's tread limits, so a set checked in here grades correctly. */

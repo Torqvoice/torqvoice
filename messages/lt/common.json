@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Įvyko netikėta klaida. Bandykite dar kartą.",
-    "error": "Klaida"
+    "error": "Klaida",
+    "forbidden": "Jūsų rolė neleidžia to daryti. Kreipkitės į dirbtuvių savininką arba administratorių.",
+    "signedOut": "Esate atjungti. Norėdami tęsti, prisijunkite iš naujo.",
+    "noWorkshop": "Jūsų paskyra dar nepriklauso jokioms dirbtuvėms. Paprašykite savininko arba administratoriaus jus pakviesti.",
+    "somethingWrong": "Kažkas nepavyko. Bandykite dar kartą."
   },
   "terms": {
     "termsOfService": "Paslaugų teikimo sąlygos"
@@ -353,5 +357,10 @@
     "notSaved": "Neišsaugota. Patikrinkite pažymėtus laukus.",
     "withLabel": "{label}: {problem}",
     "positive": "Turi būti daugiau nei 0."
+  },
+  "noAccess": {
+    "title": "Negalite atidaryti šio puslapio",
+    "body": "Jūsų rolė neapima šio puslapio. Jei jo reikia darbui, kreipkitės į dirbtuvių savininką arba administratorių.",
+    "home": "Į pradžios puslapį"
   }
 }

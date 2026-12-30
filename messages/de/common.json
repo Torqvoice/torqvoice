@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
-    "error": "Fehler"
+    "error": "Fehler",
+    "forbidden": "Ihre Rolle erlaubt das nicht. Fragen Sie den Inhaber oder einen Administrator Ihrer Werkstatt.",
+    "signedOut": "Sie wurden abgemeldet. Melden Sie sich erneut an, um weiterzumachen.",
+    "noWorkshop": "Ihr Konto gehört noch zu keiner Werkstatt. Bitten Sie den Inhaber oder einen Administrator um eine Einladung.",
+    "somethingWrong": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   },
   "terms": {
     "termsOfService": "Nutzungsbedingungen"
@@ -353,5 +357,10 @@
     "notSaved": "Nicht gespeichert. Prüfen Sie die markierten Felder.",
     "withLabel": "{label}: {problem}",
     "positive": "Muss größer als 0 sein."
+  },
+  "noAccess": {
+    "title": "Sie können diese Seite nicht öffnen",
+    "body": "Ihre Rolle umfasst diese Seite nicht. Wenn Sie sie für Ihre Arbeit brauchen, fragen Sie den Inhaber oder einen Administrator Ihrer Werkstatt.",
+    "home": "Zur Startseite"
   }
 }

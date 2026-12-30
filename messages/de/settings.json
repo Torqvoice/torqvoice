@@ -467,7 +467,7 @@
     "newRole": "Neue Rolle",
     "roleName": "Rollenname",
     "roleNamePlaceholder": "z.B. Techniker",
-    "fullAdminAccess": "Voller Admin-Zugriff (umgeht alle Berechtigungsprufungen)",
+    "fullAdminAccess": "Voller Zugriff: kann alles in der Werkstatt sehen und ändern",
     "permissions": "Berechtigungen",
     "createRole": "Rolle erstellen",
     "updateRole": "Rolle aktualisieren",
@@ -475,7 +475,7 @@
     "roleUpdated": "Rolle aktualisiert",
     "failedSaveRole": "Rolle konnte nicht gespeichert werden",
     "deleteRole": "Rolle löschen",
-    "deleteRoleDescription": "Die Rolle \"{name}\" löschen? Mitglieder mit dieser Rolle verlieren ihre benutzerdefinierten Berechtigungen.",
+    "deleteRoleDescription": "Die Rolle \"{name}\" löschen? {count, plural, =0 {Niemand hat diese Rolle.} one {{count} Person hat diese Rolle. Sie kann nichts mehr öffnen, bis Sie ihr eine andere Rolle geben.} other {{count} Personen haben diese Rolle. Sie können nichts mehr öffnen, bis Sie ihnen eine andere Rolle geben.}}",
     "roleDeleted": "Rolle geloscht",
     "failedDeleteRole": "Rolle konnte nicht geloscht werden",
     "fullAccess": "Voller Zugriff",
@@ -614,7 +614,8 @@
     "noAccessBody": "Ihr Konto gehört zu {workshop}, hat aber noch keine Rolle, deshalb gibt es hier nichts zu öffnen. Bitten Sie einen Inhaber oder Administrator Ihrer Werkstatt um eine Rolle.",
     "setupPageInstall": "Bei Google Play laden",
     "setupPageInstallIos": "Laden im App Store",
-    "invalidInviteEmail": "Prüfen Sie die E-Mail-Adresse. Sie sollte so aussehen: name@beispiel.de."
+    "invalidInviteEmail": "Prüfen Sie die E-Mail-Adresse. Sie sollte so aussehen: name@beispiel.de.",
+    "roleNameTaken": "Sie haben bereits eine Rolle mit dem Namen {name}. Wählen Sie einen anderen Namen."
   },
   "invoice": {
     "title": "Rechnungslayout",

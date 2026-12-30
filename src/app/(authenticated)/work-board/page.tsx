@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getTechnicians } from '@/features/workboard/Actions/technicianActions'
 import { getWorkBays } from '@/features/workboard/Actions/workBayActions'
 import {
@@ -45,11 +46,10 @@ export default async function WorkBoardPage() {
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {techResult.error || (await getTranslations('workBoard.page'))('error')}
-          </p>
-        </div>
+        <PageRefused
+          result={techResult}
+          fallback={(await getTranslations('workBoard.page'))('error')}
+        />
       </>
     )
   }

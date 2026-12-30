@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Ocorreu um erro inesperado. Por favor, tente novamente.",
-    "error": "Erro"
+    "error": "Erro",
+    "forbidden": "Sua função não permite fazer isso. Fale com o proprietário ou com um administrador da sua oficina.",
+    "signedOut": "Você foi desconectado. Entre novamente para continuar.",
+    "noWorkshop": "Sua conta ainda não faz parte de uma oficina. Peça um convite ao proprietário ou a um administrador.",
+    "somethingWrong": "Algo deu errado. Por favor, tente novamente."
   },
   "terms": {
     "termsOfService": "Termos de Serviço"
@@ -353,5 +357,10 @@
     "notSaved": "Não salvo. Verifique os campos marcados.",
     "withLabel": "{label}: {problem}",
     "positive": "Deve ser maior que 0."
+  },
+  "noAccess": {
+    "title": "Você não pode abrir esta página",
+    "body": "Sua função não inclui esta página. Se precisar dela para o seu trabalho, fale com o proprietário ou com um administrador da sua oficina.",
+    "home": "Ir para a página inicial"
   }
 }

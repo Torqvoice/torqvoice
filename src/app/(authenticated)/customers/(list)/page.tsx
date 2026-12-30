@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { getCustomerRows } from '@/features/customers/Actions/getCustomerRows'
 import { CustomersClient } from '../customers-client'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { countUnnumberedCustomers } from '@/features/customers/Actions/customerActions'
 import { getAuthContext } from '@/lib/get-auth-context'
@@ -45,9 +46,7 @@ export default async function CustomersPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || t('error')}</p>
-        </div>
+        <PageRefused result={result} fallback={t('error')} />
       </>
     )
   }

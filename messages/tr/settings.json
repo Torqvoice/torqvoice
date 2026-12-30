@@ -467,7 +467,7 @@
     "newRole": "Yeni Rol",
     "roleName": "Rol Adı",
     "roleNamePlaceholder": "ör. Teknisyen",
-    "fullAdminAccess": "Tam yönetici erişimi (tüm izin kontrollerini atlar)",
+    "fullAdminAccess": "Tam erişim: atölyedeki her şeyi görebilir ve değiştirebilir",
     "permissions": "İzinler",
     "createRole": "Rol Oluştur",
     "updateRole": "Rolü Güncelle",
@@ -475,7 +475,7 @@
     "roleUpdated": "Rol güncellendi",
     "failedSaveRole": "Rol kaydedilemedi",
     "deleteRole": "Rolü Sil",
-    "deleteRoleDescription": "\"{name}\" rolü silinsin mi? Bu role sahip üyeler özel izinlerini kaybedecek.",
+    "deleteRoleDescription": "\"{name}\" rolü silinsin mi? {count, plural, =0 {Bu role sahip kimse yok.} one {{count} kişi bu role sahip. Başka bir rol verene kadar hiçbir şey açamayacak.} other {{count} kişi bu role sahip. Başka bir rol verene kadar hiçbir şey açamayacaklar.}}",
     "roleDeleted": "Rol silindi",
     "failedDeleteRole": "Rol silinemedi",
     "fullAccess": "Tam erişim",
@@ -614,7 +614,8 @@
     "noAccessBody": "Hesabınız {workshop} atölyesine ait, ancak henüz bir rol verilmemiş; bu yüzden burada açabileceğiniz bir şey yok. Atölyenizdeki bir sahip ya da yöneticiden rol isteyin.",
     "setupPageInstall": "Google Play’den indirin",
     "setupPageInstallIos": "App Store'dan indirin",
-    "invalidInviteEmail": "E-posta adresini kontrol edin. ad@ornek.com gibi görünmelidir."
+    "invalidInviteEmail": "E-posta adresini kontrol edin. ad@ornek.com gibi görünmelidir.",
+    "roleNameTaken": "{name} adında bir rolünüz zaten var. Başka bir ad seçin."
   },
   "invoice": {
     "title": "Fatura Düzeni",

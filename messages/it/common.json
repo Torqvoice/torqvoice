@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Si è verificato un errore imprevisto. La preghiamo di riprovare.",
-    "error": "Errore"
+    "error": "Errore",
+    "forbidden": "Il tuo ruolo non ti permette di farlo. Chiedi al titolare o a un amministratore della tua officina.",
+    "signedOut": "La tua sessione è terminata. Accedi di nuovo per continuare.",
+    "noWorkshop": "Il tuo account non fa ancora parte di un’officina. Chiedi un invito al titolare o a un amministratore.",
+    "somethingWrong": "Qualcosa è andato storto. Riprova."
   },
   "terms": {
     "termsOfService": "Termini di servizio"
@@ -353,5 +357,10 @@
     "notSaved": "Non salvato. Controlla i campi evidenziati.",
     "withLabel": "{label}: {problem}",
     "positive": "Deve essere maggiore di 0."
+  },
+  "noAccess": {
+    "title": "Non puoi aprire questa pagina",
+    "body": "Il tuo ruolo non comprende questa pagina. Se ti serve per lavorare, chiedi al titolare o a un amministratore della tua officina.",
+    "home": "Vai alla pagina iniziale"
   }
 }

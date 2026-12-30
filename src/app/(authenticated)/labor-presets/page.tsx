@@ -8,6 +8,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { LaborPresetsClient } from './labor-presets-client'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { pageTitle } from '@/lib/page-title'
 
@@ -48,9 +49,7 @@ export default async function LaborPresetsPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || 'Failed to load labor presets'}</p>
-        </div>
+        <PageRefused result={result} fallback="Failed to load labor presets" />
       </>
     )
   }

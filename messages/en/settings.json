@@ -467,7 +467,7 @@
     "newRole": "New Role",
     "roleName": "Role Name",
     "roleNamePlaceholder": "e.g. Technician",
-    "fullAdminAccess": "Full admin access (bypasses all permission checks)",
+    "fullAdminAccess": "Full access: can see and change everything in the workshop",
     "permissions": "Permissions",
     "createRole": "Create Role",
     "updateRole": "Update Role",
@@ -475,7 +475,7 @@
     "roleUpdated": "Role updated",
     "failedSaveRole": "Failed to save role",
     "deleteRole": "Delete Role",
-    "deleteRoleDescription": "Delete the \"{name}\" role? Members with this role will lose their custom permissions.",
+    "deleteRoleDescription": "Delete the \"{name}\" role? {count, plural, =0 {Nobody has this role.} one {{count} person has this role. They will not be able to open anything until you give them another role.} other {{count} people have this role. They will not be able to open anything until you give them another role.}}",
     "roleDeleted": "Role deleted",
     "failedDeleteRole": "Failed to delete role",
     "fullAccess": "Full access",
@@ -614,7 +614,8 @@
     "noAccessBody": "Your account is part of {workshop}, but it has not been given a role, so there is nothing here you can open yet. Ask an owner or an admin at your workshop to give you one.",
     "setupPageInstall": "Get it on Google Play",
     "setupPageInstallIos": "Download on the App Store",
-    "invalidInviteEmail": "Check the email address. It should look like name@example.com."
+    "invalidInviteEmail": "Check the email address. It should look like name@example.com.",
+    "roleNameTaken": "You already have a role called {name}. Choose another name."
   },
   "invoice": {
     "title": "Invoice & Quotes",

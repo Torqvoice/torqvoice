@@ -1,6 +1,7 @@
 import { getCachedMembership } from './cached-session'
 import { getAuthContext } from './get-auth-context'
 import { hasPermission, PermissionAction, type PermissionSubject } from './permissions'
+import { refusalText } from './refusal-text.server'
 import type { ActionResult, AuthContext } from './with-auth'
 
 /**
@@ -25,11 +26,13 @@ import type { ActionResult, AuthContext } from './with-auth'
  */
 export interface ViewerAccess {
   reads(subject: PermissionSubject): boolean
+  /** The same for any other right, so a page offers only what would be accepted. */
+  may(action: PermissionAction, subject: PermissionSubject): boolean
 }
 
 export async function getViewerAccess(): Promise<ViewerAccess> {
   const auth = await getAuthContext()
-  if (!auth) return { reads: () => false }
+  if (!auth) return { reads: () => false, may: () => false }
   return accessFor(auth)
 }
 
@@ -41,13 +44,13 @@ export async function getViewerAccess(): Promise<ViewerAccess> {
 export async function accessFor(
   auth: Pick<AuthContext, 'userId' | 'isAdmin'>
 ): Promise<ViewerAccess> {
-  if (auth.isAdmin) return { reads: () => true }
+  if (auth.isAdmin) return { reads: () => true, may: () => true }
 
   const membership = await getCachedMembership(auth.userId)
   const granted = membership?.customRole?.permissions ?? []
-  return {
-    reads: (subject) => hasPermission(granted, { action: PermissionAction.READ, subject }),
-  }
+  const may = (action: PermissionAction, subject: PermissionSubject) =>
+    hasPermission(granted, { action, subject })
+  return { reads: (subject) => may(PermissionAction.READ, subject), may }
 }
 
 /**
@@ -55,15 +58,11 @@ export async function accessFor(
  * `withAuth` would have, without the query and without the audit row. The
  * page handles both the same way, which is the point.
  */
-export function readIfAllowed<T extends ActionResult<unknown>>(
-  access: ViewerAccess,
+export async function readIfAllowed<T extends ActionResult<unknown>>(
+  access: Pick<ViewerAccess, 'reads'>,
   subject: PermissionSubject,
   call: () => Promise<T>
 ): Promise<T> {
   if (access.reads(subject)) return call()
-  return Promise.resolve({
-    success: false,
-    error: 'Insufficient permissions',
-    forbidden: true,
-  } as T)
+  return { success: false, error: await refusalText('forbidden'), forbidden: true } as T
 }

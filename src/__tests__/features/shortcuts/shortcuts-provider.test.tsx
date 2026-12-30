@@ -294,12 +294,15 @@ describe('keyboard shortcuts in the app', () => {
       '/settings/shortcuts'
     )
   })
-  it('offers no way to the settings page to someone who is turned away from it', async () => {
+  it('leads to the settings page whatever the role, because shortcuts are their own', async () => {
     render(<App commands={{ visibleSubjects: ['work_orders'] }} />)
     press({ key: '/', ctrlKey: true })
     const dialog = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
     expect(within(dialog).getByText('New work order')).toBeInTheDocument()
-    expect(within(dialog).queryByRole('link', { name: 'Change shortcuts' })).toBeNull()
+    expect(within(dialog).getByRole('link', { name: 'Change shortcuts' })).toHaveAttribute(
+      'href',
+      '/settings/shortcuts'
+    )
   })
 })
 

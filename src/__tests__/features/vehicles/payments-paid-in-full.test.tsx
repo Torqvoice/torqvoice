@@ -23,12 +23,16 @@ function Section({
   total = 250,
   manuallyPaid = false,
   signal = 0,
+  canRecord,
+  canMarkPaid,
 }: {
   modern: boolean
   payments: P[]
   total?: number
   manuallyPaid?: boolean
   signal?: number
+  canRecord?: boolean
+  canMarkPaid?: boolean
 }) {
   const paid = payments.reduce((sum, p) => sum + p.amount, 0)
   return (
@@ -47,6 +51,8 @@ function Section({
         paymentLoading={false}
         deletingPayment={null}
         openFormSignal={signal}
+        canRecord={canRecord}
+        canMarkPaid={canMarkPaid}
         extraAction={<button type="button">Show pay code</button>}
       />
     </WorkOrderLayoutProvider>
@@ -142,5 +148,28 @@ describe.each([
     expect(screen.getByText('Nothing to pay yet.')).toBeInTheDocument()
     expect(screen.queryByText('Paid in full')).toBeNull()
     expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+  })
+})
+
+describe('somebody who may only look at a job', () => {
+  const markPaid = () => screen.queryByRole('button', { name: /mark (as )?paid/i })
+
+  it('reads the payments and has nothing to press', () => {
+    render(<Section modern payments={part} canRecord={false} canMarkPaid={false} />)
+    expect(screen.getAllByText(/100/).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+    expect(markPaid()).toBeNull()
+  })
+
+  it('may record one when their role has billing, and not mark the job paid', () => {
+    render(<Section modern payments={part} canMarkPaid={false} />)
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+    expect(markPaid()).toBeNull()
+  })
+
+  it('somebody who may change the job has both', () => {
+    render(<Section modern payments={part} />)
+    expect(markPaid()).not.toBeNull()
   })
 })

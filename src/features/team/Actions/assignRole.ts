@@ -7,7 +7,7 @@ import { canAssignRole } from '../Lib/invitationRules'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { setTechnicianStanding } from '../Lib/technicianStanding'
-import { customRoleName } from '../Lib/customRoleName'
+import { pickedCustomRole } from '../Lib/customRoleName'
 import {
   ensureTechnicianRole,
   TECHNICIAN_ROLE_NAME,
@@ -24,13 +24,23 @@ export async function assignRole(input: unknown) {
 
       const member = await db.organizationMember.findFirst({
         where: { id: data.memberId, organizationId },
+        include: { customRole: { select: { isAdmin: true } } },
       })
       if (!member) throw new Error('Member not found')
 
-      const decision = canAssignRole({ role: callerRole, isAdmin, userId }, member, data)
+      const picked = await pickedCustomRole(organizationId, data.roleId)
+      const decision = canAssignRole(
+        { role: callerRole, isAdmin, userId },
+        {
+          userId: member.userId,
+          role: member.role,
+          fullAccess: member.customRole?.isAdmin === true,
+        },
+        { role: data.role, fullAccess: picked?.isAdmin === true }
+      )
       if (!decision.ok) throw new Error(decision.reason)
 
-      const roleName = await customRoleName(organizationId, data.roleId)
+      const roleName = picked?.name
 
       /**
        * Technician is one answer to one question, not two settings to keep in
