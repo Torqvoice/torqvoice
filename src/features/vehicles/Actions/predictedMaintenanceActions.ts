@@ -141,6 +141,7 @@ export async function getVehiclesDueForService() {
           model: true,
           year: true,
           licensePlate: true,
+          mileage: true,
           serviceRecords: {
             where: { mileage: { not: null }, status: 'completed' },
             orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
@@ -173,7 +174,11 @@ export async function getVehiclesDueForService() {
         const daysSinceLatest =
           (Date.now() - new Date(latest.startDateTime ?? latest.serviceDate).getTime()) /
           (1000 * 60 * 60 * 24)
-        const predictedMileage = Math.round(latest.mileage! + daysSinceLatest * avgPerDay)
+        // As on the vehicle's own page: never less than its actual reading
+        const predictedMileage = Math.max(
+          vehicle.mileage,
+          Math.round(latest.mileage! + daysSinceLatest * avgPerDay)
+        )
 
         const lastServiceMileage = latest.mileage!
         const mileageSinceLastService = predictedMileage - lastServiceMileage
