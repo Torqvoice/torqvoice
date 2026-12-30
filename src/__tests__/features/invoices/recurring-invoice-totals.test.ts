@@ -116,4 +116,16 @@ describe('an invoice made from a recurring template', () => {
     expect(invoice.totalAmount).toBe(11.62)
     expect(recurringTotals(split, TAX_APPLIES_TO_ALL).totalAmount).toBe(invoice.totalAmount)
   })
+
+  it('carries no tax for a customer made tax exempt after the template', async () => {
+    const exempt = template({
+      cost: 100,
+      templateLabor: [],
+      vehicle: { customer: { taxExempt: true } },
+    })
+    const invoice = await bill(exempt)
+
+    expect(invoice).toMatchObject({ taxRate: 0, taxAmount: 0, totalAmount: 100 })
+    expect(recurringTotals(exempt, TAX_APPLIES_TO_ALL).totalAmount).toBe(100)
+  })
 })

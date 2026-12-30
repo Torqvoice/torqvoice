@@ -65,7 +65,7 @@ interface Vehicle {
   make: string
   model: string
   year: number
-  customer: { id: string; name: string } | null
+  customer: { id: string; name: string; taxExempt?: boolean } | null
 }
 
 interface TemplatePart {
@@ -108,7 +108,7 @@ interface RecurringInvoice {
     make: string
     model: string
     year: number
-    customer: { id: string; name: string } | null
+    customer: { id: string; name: string; taxExempt?: boolean } | null
   }
   templateParts: TemplatePart[]
   templateLabor: TemplateLabor[]
@@ -124,6 +124,10 @@ interface RecurringInvoicesClientProps {
    * come to under today's rule.
    */
   taxApplies?: TaxApplies
+  /** The workshop's own rate, which a new template starts from like any new job. */
+  defaultTaxRate?: number
+  /** Whether prices are typed with the tax in them (Settings, Tax). */
+  taxInclusive?: boolean
 }
 
 const SERVICE_TYPES = [
@@ -151,10 +155,14 @@ export default function RecurringInvoicesClient({
   vehicles,
   currencyCode,
   taxApplies = TAX_APPLIES_TO_ALL,
+  defaultTaxRate = 0,
+  taxInclusive = false,
 }: RecurringInvoicesClientProps) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
   const t = useTranslations('billing')
+  const tCustomer = useTranslations('customers.detail')
+  const tTotals = useTranslations('service.totals')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
   const { timezone } = useDateSettings()
@@ -180,11 +188,15 @@ export default function RecurringInvoicesClient({
   const [vehicleId, setVehicleId] = useState('')
   const [serviceType, setServiceType] = useState('maintenance')
   const [cost, setCost] = useState('0')
-  const [taxRate, setTaxRate] = useState('0')
-  const [taxInclusive, setTaxInclusive] = useState(false)
+  const [taxRate, setTaxRate] = useState(String(defaultTaxRate))
   const [invoiceNotes, setInvoiceNotes] = useState('')
   const [parts, setParts] = useState<PartRow[]>([])
   const [labor, setLabor] = useState<LaborRow[]>([])
+
+  // Tax exempt is the customer's (Customers, Tax exempt), so the rate is not asked for.
+  const customerExempt = Boolean(
+    vehicles.find((vehicle) => vehicle.id === vehicleId)?.customer?.taxExempt
+  )
 
   const resetForm = () => {
     setTitle('')
@@ -195,8 +207,7 @@ export default function RecurringInvoicesClient({
     setVehicleId('')
     setServiceType('maintenance')
     setCost('0')
-    setTaxRate('0')
-    setTaxInclusive(false)
+    setTaxRate(String(defaultTaxRate))
     setInvoiceNotes('')
     setParts([])
     setLabor([])
@@ -220,8 +231,7 @@ export default function RecurringInvoicesClient({
         vehicleId,
         type: serviceType,
         cost: parseFloat(cost) || 0,
-        taxRate: parseFloat(taxRate) || 0,
-        taxInclusive,
+        taxRate: customerExempt ? 0 : parseFloat(taxRate) || 0,
         invoiceNotes: invoiceNotes.trim() || undefined,
         templateParts: parts
           .filter((p) => p.name.trim())
@@ -650,17 +660,26 @@ export default function RecurringInvoicesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('recurring.taxRate')}</Label>
+                <Label htmlFor="recurring-tax-rate">{t('recurring.taxRate')}</Label>
                 <Input
                   type="number"
                   step="0.01"
                   min="0"
                   max="100"
-                  value={taxRate}
+                  id="recurring-tax-rate"
+                  value={customerExempt ? '0' : taxRate}
+                  disabled={customerExempt}
                   onChange={(e) => setTaxRate(e.target.value)}
                 />
+                {customerExempt && (
+                  <p className="text-xs text-muted-foreground">{tCustomer('taxExemptBadge')}</p>
+                )}
               </div>
             </div>
+
+            {taxInclusive && !customerExempt && Number(taxRate) > 0 && (
+              <p className="text-xs text-muted-foreground">{tTotals('inclusiveModeHint')}</p>
+            )}
 
             <div className="space-y-1.5">
               <Label>{t('recurring.invoiceNotes')}</Label>

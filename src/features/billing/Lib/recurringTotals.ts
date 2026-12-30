@@ -16,6 +16,8 @@ export function recurringTotals(
     taxRate: number
     taxInclusive: boolean
     taxComponents?: unknown
+    /** The customer billed, whose exemption stands above the template's rate. */
+    vehicle?: { customer?: { taxExempt?: boolean } | null } | null
     templateParts: { quantity: number; unitPrice: number }[]
     templateLabor: { hours: number; rate: number; pricingType?: string | null }[]
   },
@@ -23,15 +25,20 @@ export function recurringTotals(
 ) {
   const parts = template.templateParts.reduce((s, p) => s + lineTotal(p.quantity, p.unitPrice), 0)
   const labor = template.templateLabor.reduce((s, l) => s + lineTotal(l.hours, l.rate), 0)
+  // An exempt customer's new invoices carry no tax, as the customer form says,
+  // whether they were made exempt before the template or after it.
+  const exempt = template.vehicle?.customer?.taxExempt ?? false
+  const taxRate = exempt ? 0 : template.taxRate
   const subtotal = roundMoney(roundMoney(template.cost) + parts + labor)
   return {
     subtotal,
+    taxRate,
     ...documentTotals({
       subtotal,
       discountAmount: 0,
-      taxRate: template.taxRate,
+      taxRate,
       taxInclusive: template.taxInclusive,
-      taxComponents: template.taxComponents,
+      taxComponents: exempt ? null : template.taxComponents,
       // A template's lines carry no tax choice of their own, so each
       // invoice follows the workshop's rule on the day.
       taxableSubtotal: recurringTaxableSubtotal(template, taxApplies),

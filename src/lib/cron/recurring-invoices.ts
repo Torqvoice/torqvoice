@@ -69,7 +69,11 @@ export function nextRunDateOnResume(
 
 /** What a template needs loaded for `billRecurringInvoice`. */
 export type RecurringTemplate = Prisma.RecurringInvoiceGetPayload<{
-  include: { templateParts: true; templateLabor: true }
+  include: {
+    templateParts: true
+    templateLabor: true
+    vehicle: { select: { customer: { select: { taxExempt: true } } } }
+  }
 }>
 
 /**
@@ -92,10 +96,8 @@ export async function billRecurringInvoice(
     where: { organizationId, key: { in: [...JOB_NUMBER_SETTING_KEYS] } },
   })
 
-  const { subtotal, taxAmount, totalAmount, taxComponents, taxableSubtotal } = recurringTotals(
-    ri,
-    taxApplies
-  )
+  const { subtotal, taxRate, taxAmount, totalAmount, taxComponents, taxableSubtotal } =
+    recurringTotals(ri, taxApplies)
 
   return db.$transaction(async (tx) => {
     // Moving the template on is what claims the period: a run that overlaps
@@ -138,7 +140,7 @@ export async function billRecurringInvoice(
         startDateTime: now,
         invoiceNotes: ri.invoiceNotes,
         subtotal,
-        taxRate: ri.taxRate,
+        taxRate,
         taxInclusive: ri.taxInclusive,
         taxComponents,
         taxableSubtotal,
@@ -206,7 +208,9 @@ export function processRecurringInvoices() {
         include: {
           templateParts: true,
           templateLabor: true,
-          vehicle: { select: { organizationId: true } },
+          vehicle: {
+            select: { organizationId: true, customer: { select: { taxExempt: true } } },
+          },
         },
       })
 
