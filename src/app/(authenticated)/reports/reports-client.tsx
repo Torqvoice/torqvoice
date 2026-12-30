@@ -127,7 +127,7 @@ import {
 } from '@/features/reports/Components/csv-export'
 import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { pdf } from '@react-pdf/renderer'
-import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
+import { useReadableReports } from '@/features/reports/Lib/useReadableReports'
 import { vehicleName } from '@/lib/vehicle-name'
 
 type ReportTab =
@@ -175,7 +175,6 @@ export default function ReportsClient({
 }: ReportsClientProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('reports')
-  const serviceLabel = useServiceLabels()
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -238,17 +237,23 @@ export default function ReportsClient({
   const [pastDueSortKey, setPastDueSortKey] = useState<PastDueSortKey>('daysPastDue')
   const [pastDueSortDir, setPastDueSortDir] = useState<PastDueSortDir>('desc')
 
-  const [revenueData, setRevenueData] = useState<RevenueReport | null>(null)
-  const [serviceData, setServiceData] = useState<ServiceReport | null>(null)
+  const [storedRevenue, setRevenueData] = useState<RevenueReport | null>(null)
+  const [storedService, setServiceData] = useState<ServiceReport | null>(null)
   const [customerData, setCustomerData] = useState<CustomerReport | null>(null)
   const [inventoryData, setInventoryData] = useState<InventoryReport | null>(null)
   const [technicianData, setTechnicianData] = useState<TechnicianReport | null>(null)
   const [partsData, setPartsData] = useState<PartsUsageReport | null>(null)
-  const [jobAnalyticsData, setJobAnalyticsData] = useState<JobAnalyticsReport | null>(null)
+  const [storedJobAnalytics, setJobAnalyticsData] = useState<JobAnalyticsReport | null>(null)
   const [retentionData, setRetentionData] = useState<CustomerRetentionReport | null>(null)
   const [taxData, setTaxData] = useState<TaxReport | null>(null)
   const [pastDueData, setPastDueData] = useState<PastDueInvoicesReport | null>(null)
-  const [vehicleData, setVehicleData] = useState<VehicleReportData | null>(null)
+  const [storedVehicle, setVehicleData] = useState<VehicleReportData | null>(null)
+  const { revenueData, serviceData, jobAnalyticsData, vehicleData } = useReadableReports({
+    revenue: storedRevenue,
+    service: storedService,
+    jobAnalytics: storedJobAnalytics,
+    vehicle: storedVehicle,
+  })
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('')
   const [historyPage, setHistoryPage] = useState(0)
 
@@ -1243,13 +1248,7 @@ export default function ReportsClient({
                     />
                   </AppCard>
                   <AppCard title={t('revenue.revenueByType')} className="lg:col-span-2">
-                    <RevenueTypeDonut
-                      data={revenueData.byType.map((row) => ({
-                        ...row,
-                        type: serviceLabel.type(row.type),
-                      }))}
-                      formatCurrency={fmtCurrency}
-                    />
+                    <RevenueTypeDonut data={revenueData.byType} formatCurrency={fmtCurrency} />
                   </AppCard>
                 </div>
 
@@ -1719,12 +1718,7 @@ export default function ReportsClient({
               )}
               {serviceData.byType.length > 0 && (
                 <AppCard title={t('services.byType')}>
-                  <ServiceTypeDonut
-                    data={serviceData.byType.map((row) => ({
-                      ...row,
-                      type: serviceLabel.type(row.type),
-                    }))}
-                  />
+                  <ServiceTypeDonut data={serviceData.byType} />
                 </AppCard>
               )}
             </div>
@@ -2362,9 +2356,7 @@ export default function ReportsClient({
                   <TableBody>
                     {jobAnalyticsData.topServiceTypes.map((row) => (
                       <TableRow key={row.type}>
-                        <TableCell className="text-sm font-medium">
-                          {serviceLabel.type(row.type)}
-                        </TableCell>
+                        <TableCell className="text-sm font-medium">{row.type}</TableCell>
                         <TableCell className="text-right text-sm">{row.count}</TableCell>
                         <TableCell className="text-right text-sm">
                           {fmtCurrency(row.avgValue)}
@@ -2588,7 +2580,7 @@ export default function ReportsClient({
                     return (
                       <div key={item.type}>
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm">{serviceLabel.type(item.type)}</span>
+                          <span className="text-sm">{item.type}</span>
                           <span className="text-sm font-medium tabular-nums">
                             {fmtCurrency(item.totalCost)}
                           </span>
@@ -2745,7 +2737,7 @@ export default function ReportsClient({
                                 </TableCell>
                                 <TableCell className="text-sm font-medium">{row.title}</TableCell>
                                 <TableCell className="text-sm">
-                                  <Badge variant="secondary">{serviceLabel.type(row.type)}</Badge>
+                                  <Badge variant="secondary">{row.type}</Badge>
                                 </TableCell>
                                 <TableCell className="text-right text-sm">
                                   {fmtCurrency(row.totalAmount)}

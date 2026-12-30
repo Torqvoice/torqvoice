@@ -417,6 +417,7 @@
     "deleted": "Maksājums dzēsts",
     "failedRecord": "Neizdevās reģistrēt maksājumu",
     "failedStatus": "Neizdevās atjaunināt maksājuma statusu",
+    "unsaved": "Darba pasūtījumam ir izmaiņas, kuras nevarēja saglabāt. Vispirms saglabājiet to, tad mēģiniet vēlreiz.",
     "failedDelete": "Neizdevās dzēst maksājumu",
     "deleteTitle": "Dzēst maksājumu",
     "deleteDescription": "Tiks dzēsts šis maksājuma ieraksts.",

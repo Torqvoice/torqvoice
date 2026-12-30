@@ -417,6 +417,7 @@
     "deleted": "Betaling verwijderd",
     "failedRecord": "Betaling registreren mislukt",
     "failedStatus": "Betalingsstatus bijwerken mislukt",
+    "unsaved": "De werkorder heeft wijzigingen die niet konden worden opgeslagen. Sla hem eerst op en probeer het daarna opnieuw.",
     "failedDelete": "Betaling verwijderen mislukt",
     "deleteTitle": "Betaling verwijderen",
     "deleteDescription": "Dit zal deze betalingsrecord verwijderen.",

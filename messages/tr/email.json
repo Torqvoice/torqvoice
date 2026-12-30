@@ -49,6 +49,13 @@
       "outro": "Bu davet {invite_expires} tarihine kadar geçerlidir. Beklemiyorsanız bu e-postayı yok sayabilirsiniz."
     }
   },
+  "teamAdded": {
+    "subject": "Artık {workshop_name} atölyesine erişiminiz var",
+    "heading": "Artık {workshop_name} atölyesine erişiminiz var",
+    "intro": "Torqvoice'ta {workshop_name} ekibine {role} olarak eklendiniz.\n\nZaten bir hesabınız var, her zamanki gibi giriş yapmanız yeterli.",
+    "button": "Giriş yap",
+    "outro": "Bunu beklemiyorsanız bu e-postayı yok sayabilirsiniz."
+  },
   "attachmentNote": "Bu e-postaya bir PDF kopyası eklenmiştir.",
   "summary": {
     "reference": "Referans",

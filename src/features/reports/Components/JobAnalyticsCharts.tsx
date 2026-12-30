@@ -48,9 +48,13 @@ export function DayOfWeekChart({ data, labels }: DayOfWeekChartProps) {
           dataKey="day"
           className="text-xs fill-muted-foreground"
           tick={{ fontSize: 12 }}
-          tickFormatter={(v) => v.slice(0, 3)}
+          tickFormatter={(day) => data.find((row) => row.day === day)?.shortDay ?? day}
         />
-        <YAxis className="text-xs fill-muted-foreground" tick={{ fontSize: 12 }} />
+        <YAxis
+          allowDecimals={false}
+          className="text-xs fill-muted-foreground"
+          tick={{ fontSize: 12 }}
+        />
         <Tooltip
           wrapperStyle={{ outline: 'none' }}
           contentStyle={{
@@ -124,7 +128,12 @@ export function MonthlyTrendChart({ data, formatCurrency, labels }: MonthlyTrend
       <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
         <XAxis dataKey="month" className="text-xs fill-muted-foreground" tick={{ fontSize: 12 }} />
-        <YAxis yAxisId="left" className="text-xs fill-muted-foreground" tick={{ fontSize: 12 }} />
+        <YAxis
+          yAxisId="left"
+          allowDecimals={false}
+          className="text-xs fill-muted-foreground"
+          tick={{ fontSize: 12 }}
+        />
         <YAxis
           yAxisId="right"
           orientation="right"

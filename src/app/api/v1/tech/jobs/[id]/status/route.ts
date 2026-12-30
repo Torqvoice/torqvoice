@@ -1,5 +1,6 @@
 import {
   CANCELLED,
+  endsClocks,
   isCancelled,
   slotOnCompletion,
   statusColumns,
@@ -106,7 +107,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       // the one who taps "finished" speaks for both, and the other's clock
       // would otherwise run on against work that is over.
       let stoppedMinutes: number | null = null
-      if (status === 'completed' || status === 'waiting-parts') {
+      if (endsClocks(status)) {
         const stopped = await stopJobClocks({
           organizationId: ctx.organizationId,
           serviceRecordId: job.id,

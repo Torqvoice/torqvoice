@@ -50,6 +50,8 @@ vi.mock('@/lib/db', () => ({
     serviceRecord: { findFirst: vi.fn() },
     servicePart: { findMany: vi.fn() },
     serviceLabor: { findMany: vi.fn() },
+    meterType: { findFirst: vi.fn(async () => null) },
+    timeEntry: { findMany: vi.fn(), updateMany: vi.fn(async () => ({ count: 1 })) },
     $transaction: vi.fn(),
   },
 }))
@@ -181,6 +183,22 @@ describe('saveServiceRecordChanges', () => {
     })
     // Nothing the money is made of moved, so the money is not reckoned again.
     expect(tx.servicePart.aggregate).not.toHaveBeenCalled()
+  })
+
+  it('stops the clock of whoever is still on a job it completes, and only then', async () => {
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([
+      { id: 'entry-1', technicianId: 'tech-1', startedAt: new Date(Date.now() - 45 * 60_000) },
+    ] as never)
+
+    await saveServiceRecordChanges({ id: 'rec-1', title: 'ZZ Brakes, front' })
+    expect(db.timeEntry.updateMany).not.toHaveBeenCalled()
+
+    const result = await saveServiceRecordChanges({ id: 'rec-1', status: 'completed' })
+    expect(result.success).toBe(true)
+    expect(db.timeEntry.updateMany).toHaveBeenCalledWith({
+      where: { id: 'entry-1', organizationId: 'org-1', endedAt: null },
+      data: { endedAt: expect.any(Date), durationMinutes: 45 },
+    })
   })
 
   it('takes no money from the page, and totals a new discount from the stored lines', async () => {

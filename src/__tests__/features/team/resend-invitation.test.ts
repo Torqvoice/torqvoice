@@ -26,6 +26,7 @@ vi.mock('@/lib/db', () => ({
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { sendTemplatedMail } from '@/features/email/Lib/sendTemplatedMail'
+import { EmailNotConfiguredError } from '@/lib/email-not-configured'
 import { resendInvitation } from '@/features/team/Actions/resendInvitation'
 
 const INVITATION = {
@@ -33,6 +34,7 @@ const INVITATION = {
   email: 'new@example.com',
   role: 'member',
   token: 'old-token',
+  expiresAt: new Date('2026-01-01T00:00:00Z'),
   organization: { name: 'Bergen Auto' },
   customRole: null,
 }
@@ -75,6 +77,19 @@ describe('resendInvitation', () => {
     expect(context.inviteLink).not.toContain('old-token')
     expect(context.role).toBe('member')
     expect(context.expiresAt).toBe(expiresAt)
+  })
+
+  it('puts the old link back when the mail does not go out, and says why', async () => {
+    signIn('owner')
+    vi.mocked(sendTemplatedMail).mockRejectedValueOnce(
+      new EmailNotConfiguredError('SMTP is not configured.')
+    )
+    const result = await resendInvitation({ invitationId: 'inv-1' })
+    expect(result.error).toBe('Email is not set up yet, so the invitation could not be sent.')
+    expect(db.teamInvitation.update).toHaveBeenLastCalledWith({
+      where: { id: 'inv-1' },
+      data: { token: 'old-token', expiresAt: INVITATION.expiresAt },
+    })
   })
 
   it("only finds invitations of the caller's own workshop", async () => {

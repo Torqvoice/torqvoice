@@ -417,6 +417,7 @@
     "deleted": "Płatność usunięta",
     "failedRecord": "Nie udało się zarejestrować płatności",
     "failedStatus": "Nie udało się zaktualizować status płatności",
+    "unsaved": "Zlecenie ma zmiany, których nie udało się zapisać. Najpierw je zapisz, a potem spróbuj ponownie.",
     "failedDelete": "Nie udało się usunąć płatności",
     "deleteTitle": "Usuń Płatność",
     "deleteDescription": "Spowoduje to usunięcie tego rekordu płatności.",

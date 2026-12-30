@@ -39,6 +39,7 @@ import { getWorkshopDialCode } from '@/features/team/Actions/createTechnicianAcc
 import { getRoles } from '@/features/team/Actions/getRoles'
 import { inviteMember } from '@/features/team/Actions/teamActions'
 import { countriesFor } from '@/features/team/Lib/dialCodes'
+import { EMAIL_SETUP_HREF, invitationErrorKey } from '@/features/team/Lib/invitationErrors'
 import { TECHNICIAN_ROLE_NAME } from '@/features/team/Lib/technicianRole'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -239,6 +240,8 @@ export function AddPersonDialog({
 
   // Team member
   const [email, setEmail] = useState('')
+  /** They are on the team, but the mail that says so could not go out. */
+  const [mailNotSent, setMailNotSent] = useState(false)
   // Nothing chosen until the person inviting chooses. The box used to start
   // on "No role", and an invitation sent without touching it made an account
   // that signs in to the No access screen while the workshop believes it has
@@ -256,6 +259,7 @@ export function AddPersonDialog({
     setClash(null)
     setScanned(false)
     setEmail('')
+    setMailNotSent(false)
     setColor(BOARD_COLOURS[0])
     setRoleValue('')
   }, [])
@@ -352,14 +356,21 @@ export function AddPersonDialog({
       }
 
       // The server decides whether they join straight away (they already
-      // have an account) or get an invitation mail; the answer is not
-      // reported back, the team page simply shows them where they ended up.
+      // have an account) or get an invitation to accept. Both get a mail, and
+      // which of the two it was is not reported back: the last step says what
+      // is true of either, and the team page shows them where they ended up.
       const joined = await inviteMember(payload)
       if (!joined.success) {
-        if (!handleGated(joined)) setError(joined.error || t('team.failedSendInvitation'))
+        if (!handleGated(joined)) {
+          const known = invitationErrorKey(joined.error)
+          setError(
+            known ? t(`team.inviteErrors.${known}`) : joined.error || t('team.failedSendInvitation')
+          )
+        }
         setBusy(false)
         return
       }
+      setMailNotSent(joined.data?.mailNotSent === true)
       onChanged()
       setStep('done')
       setBusy(false)
@@ -433,7 +444,11 @@ export function AddPersonDialog({
                 ? t('team.addTechnicianHint')
                 : kind === 'standalone'
                   ? t('team.choiceStandaloneHint')
-                  : t('team.inviteMemberHint')}
+                  : // Over the last step this would be a promise it may not keep:
+                    // somebody with an account has a password, or got no mail.
+                    step === 'done'
+                    ? null
+                    : t('team.inviteMemberHint')}
           </DialogDescription>
         </DialogHeader>
 
@@ -734,6 +749,18 @@ export function AddPersonDialog({
             {error && (
               <p id="member-invite-error" role="alert" className="text-destructive text-sm">
                 {error}
+                {error === t('team.inviteErrors.emailNotSetUp') && (
+                  <>
+                    {' '}
+                    <Link
+                      href={EMAIL_SETUP_HREF}
+                      onClick={close}
+                      className="font-medium underline underline-offset-2"
+                    >
+                      {t('team.setUpEmail')}
+                    </Link>
+                  </>
+                )}
               </p>
             )}
 
@@ -825,7 +852,7 @@ export function AddPersonDialog({
                   ? t('team.stepStandaloneBody')
                   : kind === 'technician'
                     ? t('team.stepDoneBody')
-                    : t('team.stepInvitedBody')}
+                    : t(mailNotSent ? 'team.stepInvitedNoMail' : 'team.stepInvitedBody')}
               </p>
             </div>
             <div className="flex gap-2">

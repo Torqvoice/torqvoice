@@ -473,6 +473,21 @@ describe('addQuoteToServiceRecord', () => {
     })
   })
 
+  it("carries the quote's discount onto a job whose percentage discount is 0", async () => {
+    const { recordUpdate } = setup({
+      quote: { discountType: 'percentage', discountAmount: 18 },
+      job: { discountType: 'percentage', discountValue: 0 },
+    })
+
+    const result = await addQuoteToServiceRecord(QUOTE_ID, VEHICLE_ID, JOB_ID)
+
+    expect(result.success).toBe(true)
+    expect(recordUpdate).toHaveBeenCalledWith({
+      where: { id: JOB_ID },
+      data: { discountType: 'fixed', discountValue: 18 },
+    })
+  })
+
   it("adds the quote's discount on top of a fixed one the job has", async () => {
     const { recordUpdate } = setup({
       quote: { discountAmount: 18 },
