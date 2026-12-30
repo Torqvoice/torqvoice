@@ -93,8 +93,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Pēc nosacījumiem",
     "invoiceDateOnIssueHint": "Ja atstāts tukšs, rēķins tiek datēts ar nosūtīšanas dienu, un apmaksas termiņš iestājas saskaņā ar jūsu apmaksas nosacījumiem.",
     "invoiceDueDateOnIssueHint": "Ja atstāts tukšs, apmaksas termiņš tiek iestatīts pēc jūsu apmaksas nosacījumiem, kad rēķins tiek nosūtīts.",
-    "noPaymentTerms": "Apmaksas nosacījumi nav iestatīti, tāpēc apmaksas termiņa nav.",
-    "setPaymentTerms": "Iestatīt apmaksas nosacījumus",
+    "noPaymentTerms": "Dienas apmaksai nav iestatītas, tāpēc apmaksas termiņa nav.",
+    "setPaymentTerms": "Iestatīt dienas apmaksai",
     "noDueDatePlaceholder": "Nav apmaksas termiņa",
     "typeOptions": {
       "maintenance": "Apkope",

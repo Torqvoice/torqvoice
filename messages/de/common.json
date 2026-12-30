@@ -341,6 +341,12 @@
     "andMore": "und {count} weitere",
     "typeToConfirm": "Geben Sie <b>{text}</b> zur Bestätigung ein"
   },
+  "leaveForm": {
+    "title": "Ohne Speichern verlassen?",
+    "body": "Ihre Eingaben gehen verloren.",
+    "leave": "Verlassen",
+    "stay": "Weiter bearbeiten"
+  },
   "fieldErrors": {
     "required": "Bitte ausfüllen.",
     "email": "Geben Sie eine E-Mail-Adresse wie name@beispiel.de ein.",

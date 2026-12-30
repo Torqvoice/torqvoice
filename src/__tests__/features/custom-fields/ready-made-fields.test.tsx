@@ -196,6 +196,7 @@ describe('the Custom Fields tab', () => {
     <ConfirmProvider>
       <InvoiceSettings
         settings={{}}
+        numbering={{ last: null, next: '1001', year: '2026', month: '12' }}
         customFields={[]}
         customFieldsEnabled={customFieldsEnabled}
         customFieldsTop={<ReadyMadeFields initial={OFF} />}

@@ -341,6 +341,12 @@
     "andMore": "og {count} til",
     "typeToConfirm": "Skriv <b>{text}</b> for å bekrefte"
   },
+  "leaveForm": {
+    "title": "Forlate uten å lagre?",
+    "body": "Det du har skrevet, går tapt.",
+    "leave": "Forlat",
+    "stay": "Fortsett å redigere"
+  },
   "fieldErrors": {
     "required": "Fyll ut dette feltet.",
     "email": "Skriv inn en e-postadresse, for eksempel navn@eksempel.no.",

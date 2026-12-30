@@ -341,6 +341,12 @@
     "andMore": "et {count} de plus",
     "typeToConfirm": "Saisissez <b>{text}</b> pour confirmer"
   },
+  "leaveForm": {
+    "title": "Quitter sans enregistrer ?",
+    "body": "Ce que vous avez saisi sera perdu.",
+    "leave": "Quitter",
+    "stay": "Continuer à modifier"
+  },
   "fieldErrors": {
     "required": "Remplissez ce champ.",
     "email": "Saisissez une adresse e-mail comme nom@exemple.fr.",

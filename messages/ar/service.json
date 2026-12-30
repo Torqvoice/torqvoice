@@ -93,8 +93,8 @@
     "invoiceDueDateOnIssuePlaceholder": "حسب شروط الدفع",
     "invoiceDateOnIssueHint": "إذا تُرك فارغاً، تُؤرَّخ الفاتورة بيوم إرسالها، وتستحق حسب شروط الدفع لديك.",
     "invoiceDueDateOnIssueHint": "إذا تُرك فارغاً، يُحدد تاريخ الاستحقاق من شروط الدفع لديك عند إرسال الفاتورة.",
-    "noPaymentTerms": "لم تُحدد شروط دفع، لذلك لا يوجد تاريخ استحقاق.",
-    "setPaymentTerms": "تحديد شروط الدفع",
+    "noPaymentTerms": "لم تُحدد أيام السداد، لذلك لا يوجد تاريخ استحقاق.",
+    "setPaymentTerms": "تحديد أيام السداد",
     "noDueDatePlaceholder": "لا يوجد تاريخ استحقاق",
     "typeOptions": {
       "maintenance": "صيانة",

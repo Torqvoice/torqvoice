@@ -50,6 +50,7 @@ import { createTechnician } from '@/features/workboard/Actions/technicianActions
 import { cn } from '@/lib/utils'
 import {
   MarkupMatrixEditor,
+  draftsAreFilledIn,
   draftsFromTiers,
   startingDrafts,
   tiersFromDrafts,
@@ -61,6 +62,7 @@ import {
 } from '@/features/inventory/Lib/partPricing'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 import {
   DEFAULT_WORK_ORDER_TITLE_TEMPLATE,
   MAX_WORK_ORDER_TITLE_TEMPLATE_LENGTH,
@@ -148,15 +150,22 @@ export function WorkshopSettings({
   const [markupAppliesToInventory, setMarkupAppliesToInventory] = useState(
     settings[SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY] === 'true'
   )
-  // The matrix is on when it has bands. Switched off, the bands are kept on
-  // screen until the page is left, so switching it back on loses nothing.
+  // The matrix is on when it has bands. Switched off, the bands are kept in a
+  // setting of their own, so switching it back on loses nothing.
+  const matrixInUse = parseMarkupTiers(settings[SETTING_KEYS.PARTS_MARKUP_TIERS]).length > 0
   const [markupBands, setMarkupBands] = useState(() =>
-    draftsFromTiers(parseMarkupTiers(settings[SETTING_KEYS.PARTS_MARKUP_TIERS]))
+    draftsFromTiers(
+      parseMarkupTiers(
+        settings[
+          matrixInUse ? SETTING_KEYS.PARTS_MARKUP_TIERS : SETTING_KEYS.PARTS_MARKUP_TIERS_OFF
+        ]
+      )
+    )
   )
   const [purchaseTaxPercent, setPurchaseTaxPercent] = useState(
     settings[SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT] ?? ''
   )
-  const [useMarkupMatrix, setUseMarkupMatrix] = useState(markupBands.length > 0)
+  const [useMarkupMatrix, setUseMarkupMatrix] = useState(matrixInUse)
   const toggleMarkupMatrix = (on: boolean) => {
     setUseMarkupMatrix(on)
     if (on && markupBands.length === 0) setMarkupBands(startingDrafts(defaultMarkupPercent))
@@ -210,7 +219,41 @@ export function WorkshopSettings({
   const searchLower = techSearch.toLowerCase()
   const exactMatch = technicians.some((tech) => tech.name.toLowerCase() === searchLower)
 
+  const markSaved = useUnsavedSettings(
+    [
+      serviceType,
+      defaultTechnicianId,
+      defaultLaborRate,
+      unitSystem,
+      measureSystem,
+      engineSizeUnit,
+      defaultUnit,
+      titleTemplate,
+      defaultMarkupPercent,
+      typeKeyEnabled,
+      markupAppliesToInventory,
+      markupBands,
+      purchaseTaxPercent,
+      useMarkupMatrix,
+    ],
+    saving
+  )
+
+  const purchaseTaxInvalid =
+    purchaseTaxPercent.trim() !== '' && parsePurchaseTaxPercent(purchaseTaxPercent) === null
+
   const handleSave = async () => {
+    if (purchaseTaxInvalid) {
+      toast.error(t('workshop.purchaseTaxPercentInvalid'))
+      document.getElementById('purchaseTaxPercent')?.focus()
+      return
+    }
+    // A row without its markup was left out of the saved table without a word.
+    if (useMarkupMatrix && !draftsAreFilledIn(markupBands)) {
+      toast.error(t('workshop.markupMatrix.incomplete'))
+      return
+    }
+    const markupTiers = serializeMarkupTiers(tiersFromDrafts(markupBands))
     setSaving(true)
     const saved = await saveSettings({
       [SETTING_KEYS.SERVICE_TYPE]: serviceType,
@@ -226,13 +269,13 @@ export function WorkshopSettings({
       [SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY]: markupAppliesToInventory ? 'true' : 'false',
       [SETTING_KEYS.PARTS_PURCHASE_TAX_PERCENT]:
         parsePurchaseTaxPercent(purchaseTaxPercent)?.toString() ?? '',
-      [SETTING_KEYS.PARTS_MARKUP_TIERS]: useMarkupMatrix
-        ? serializeMarkupTiers(tiersFromDrafts(markupBands))
-        : '',
+      [SETTING_KEYS.PARTS_MARKUP_TIERS]: useMarkupMatrix ? markupTiers : '',
+      [SETTING_KEYS.PARTS_MARKUP_TIERS_OFF]: useMarkupMatrix ? '' : markupTiers,
       [SETTING_KEYS.VEHICLE_TYPE_KEY_ENABLED]: typeKeyEnabled ? 'true' : 'false',
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('workshop.saved'))
   }
@@ -510,10 +553,16 @@ export function WorkshopSettings({
                   placeholder="0"
                   value={purchaseTaxPercent}
                   onChange={(e) => setPurchaseTaxPercent(e.target.value)}
+                  aria-invalid={purchaseTaxInvalid || undefined}
                   className="w-32"
                 />
                 <span className="text-sm text-muted-foreground">%</span>
               </div>
+              {purchaseTaxInvalid && (
+                <p className="text-sm text-destructive">
+                  {t('workshop.purchaseTaxPercentInvalid')}
+                </p>
+              )}
               <p className="text-sm text-muted-foreground">
                 {t('workshop.purchaseTaxPercentHint')}
               </p>

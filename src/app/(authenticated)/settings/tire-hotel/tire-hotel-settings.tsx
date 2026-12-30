@@ -16,6 +16,7 @@ import { Loader2, Save, Warehouse } from 'lucide-react'
 import { DocsLink } from '@/components/docs-link'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 import { mmToThirtySeconds, thirtySecondsToMm } from '@/features/tire-hotel/Lib/tireConstants'
 import {
   TREATMENT_TYPES,
@@ -78,6 +79,19 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
     return String(imperial ? Number(thirtySecondsToMm(parsed).toFixed(2)) : parsed)
   }
 
+  const markSaved = useUnsavedSettings(
+    [
+      enabled,
+      defaultCapacity,
+      warnPercent,
+      seasonalPrice,
+      treatmentPrices,
+      summerLimit,
+      winterLimit,
+    ],
+    saving
+  )
+
   const handleSave = async () => {
     setSaving(true)
     const saved = await saveSettings({
@@ -101,6 +115,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('tireHotel.saved'))
   }

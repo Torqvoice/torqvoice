@@ -21,6 +21,7 @@ import {
 } from '../Lib/customFieldRecords.server'
 import { type CustomFieldError, judgeCustomFieldValues } from '../Lib/customFieldValueRules'
 import { dropFieldFromLayouts } from '../Lib/dropFieldFromLayouts'
+import { fieldNameFromLabel } from '../Lib/fieldNameFromLabel'
 
 /**
  * Whose permission a record's custom fields fall under: the record's own.
@@ -73,14 +74,20 @@ export async function createFieldDefinition(input: unknown) {
 
       const data = createFieldDefinitionSchema.parse(input)
 
-      const existing = await db.customFieldDefinition.findFirst({
-        where: { organizationId, name: data.name, entityType: data.entityType },
+      const sameKind = await db.customFieldDefinition.findMany({
+        where: { organizationId, entityType: data.entityType },
+        select: { name: true },
       })
-      if (existing) throw new Error('A field with this name already exists for this entity type')
+      const taken = new Set(sameKind.map((field) => field.name))
+      if (data.name && taken.has(data.name)) {
+        throw new Error('A field with this name already exists for this entity type')
+      }
+      const name = data.name ?? fieldNameFromLabel(data.label, taken)
 
       const field = await db.customFieldDefinition.create({
         data: {
           ...data,
+          name,
           options: clearedToNull(data.options),
           defaultValue: clearedToNull(data.defaultValue),
           userId,
@@ -99,7 +106,7 @@ export async function createFieldDefinition(input: unknown) {
         action: 'customField.create',
         entity: 'CustomFieldDefinition',
         entityId: result.id,
-        details: { key: 'customField_create', params: { name: result.name } },
+        details: { key: 'customField_create', params: { name: result.label } },
         metadata: { fieldId: result.id, fieldName: result.name, entityType: result.entityType },
       }),
     }
@@ -138,7 +145,7 @@ export async function updateFieldDefinition(input: unknown) {
         action: 'customField.update',
         entity: 'CustomFieldDefinition',
         entityId: result.id,
-        details: { key: 'customField_update', params: { name: result.name } },
+        details: { key: 'customField_update', params: { name: result.label } },
         metadata: { fieldId: result.id, fieldName: result.name },
       }),
     }

@@ -341,6 +341,12 @@
     "andMore": "en {count} meer",
     "typeToConfirm": "Typ <b>{text}</b> om te bevestigen"
   },
+  "leaveForm": {
+    "title": "Verlaten zonder op te slaan?",
+    "body": "Wat u hebt ingevuld, gaat verloren.",
+    "leave": "Verlaten",
+    "stay": "Verder bewerken"
+  },
   "fieldErrors": {
     "required": "Vul dit in.",
     "email": "Vul een e-mailadres in, zoals naam@voorbeeld.nl.",

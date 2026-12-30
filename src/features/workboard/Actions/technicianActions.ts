@@ -247,6 +247,10 @@ export async function deleteTechnician(id: string) {
   )
 }
 
+/**
+ * Puts a technician on the open jobs that have none. A finished job keeps who
+ * did it, even when that is nobody, and so does one with a name typed by hand.
+ */
 export async function assignTechToUnassignedWorkOrders(technicianId: string) {
   return withAuth(
     async ({ organizationId }) => {
@@ -261,6 +265,8 @@ export async function assignTechToUnassignedWorkOrders(technicianId: string) {
         where: {
           organizationId,
           technicianId: null,
+          status: { not: 'completed' },
+          OR: [{ techName: null }, { techName: '' }],
         },
         data: {
           technicianId: technician.id,

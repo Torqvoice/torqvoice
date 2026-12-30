@@ -341,6 +341,12 @@
     "andMore": "y {count} más",
     "typeToConfirm": "Escriba <b>{text}</b> para confirmar"
   },
+  "leaveForm": {
+    "title": "¿Salir sin guardar?",
+    "body": "Lo que ha escrito se perderá.",
+    "leave": "Salir",
+    "stay": "Seguir editando"
+  },
   "fieldErrors": {
     "required": "Rellena este campo.",
     "email": "Introduce un correo electrónico como nombre@ejemplo.com.",
