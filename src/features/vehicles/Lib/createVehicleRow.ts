@@ -39,6 +39,10 @@ export function createVehicleRow(
     data: {
       ...data,
       licensePlate: normalizePlate(data.licensePlate),
+      // Not chosen is stored as not known; left out, the database would fill
+      // in gasoline and automatic.
+      fuelType: data.fuelType || null,
+      transmission: data.transmission || null,
       hsn: data.hsn || null,
       tsn: data.tsn || null,
       fleetNumber: fleetNumberOn ? normalizeFleetNumber(data.fleetNumber) : null,

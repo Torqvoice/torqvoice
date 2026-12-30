@@ -76,6 +76,21 @@ describe('saving a vehicle', () => {
     expect(created().licensePlate).toBeNull()
   })
 
+  it('stores no fuel or gearbox when none was chosen, not gasoline and automatic', async () => {
+    await createVehicle({ make: 'Testmobile', model: 'Fiction', year: 2020 })
+    expect(created()).toMatchObject({ fuelType: null, transmission: null })
+
+    vi.mocked(db.vehicle.create).mockClear()
+    await createVehicle({
+      make: 'Testmobile',
+      model: 'Fiction',
+      year: 2020,
+      fuelType: 'diesel',
+      transmission: 'manual',
+    })
+    expect(created()).toMatchObject({ fuelType: 'diesel', transmission: 'manual' })
+  })
+
   it('stores an edited plate in upper case', async () => {
     await updateVehicle({ id: 'veh-1', licensePlate: 'ab-123 cd' })
     expect(updated().licensePlate).toBe('AB-123 CD')

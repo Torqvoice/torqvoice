@@ -80,6 +80,8 @@ interface Customer {
   company: string | null
   taxId: string | null
   taxExempt: boolean
+  reminderOptOut: boolean
+  invoiceDesignId: string | null
   poRequired?: boolean
   notes: string | null
   _count: { vehicles: number }
@@ -212,6 +214,7 @@ export function CustomersClient({
     // it is caught and reported the way a refusal is.
     const result = await deleteCustomer(id).catch(() => null)
     if (result?.success) {
+      toast.success(t('deleteSuccess'))
       router.refresh()
     } else {
       modal.open('error', tc('errors.error'), result?.error || t('deleteError'))

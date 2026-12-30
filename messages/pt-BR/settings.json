@@ -1666,7 +1666,7 @@
     "optWorkshopConfigDesc": "Modelos de mão de obra, funções, webhooks e relatórios agendados",
     "importHubDescription": "Escolha onde seus dados estão hoje. Importações de planilhas e aplicativos são adicionadas ao que você já tem e podem ser desfeitas; restaurar um backup substitui tudo.",
     "sourceSpreadsheet": "Planilha ou CSV",
-    "sourceSpreadsheetDesc": "Exportações de qualquer sistema de oficina, ferramenta contábil, Contatos do Google, Outlook ou Excel. Você confirma o mapeamento das colunas e vê uma simulação antes de qualquer gravação.",
+    "sourceSpreadsheetDesc": "Exportações de qualquer sistema de oficina, ferramenta contábil, Contatos do Google, Outlook ou Excel. Você escolhe o que é cada coluna e confere o resultado antes que algo seja salvo.",
     "sourceLubelogDesc": "Veículos, registros de serviço e anotações de um backup do LubeLog.",
     "sourceInvoiceNinjaDesc": "Clientes, produtos, faturas e pagamentos de uma exportação do Invoice Ninja.",
     "sourceOtherApp": "Outro aplicativo",

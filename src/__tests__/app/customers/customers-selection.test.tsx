@@ -71,6 +71,8 @@ function customer(i: number) {
     company: null,
     taxId: null,
     taxExempt: false,
+    reminderOptOut: false,
+    invoiceDesignId: null,
     notes: null,
     _count: { vehicles: 0 },
   }

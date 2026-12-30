@@ -13,7 +13,8 @@
     "emptySearch": "Aramanızla eşleşen müşteri bulunamadı.",
     "empty": "Henüz müşteri yok.",
     "deleteTitle": "Müşteriyi Sil",
-    "deleteDescription": "{name} silinsin mi? Bu işlem araçlarının bağlantısını kaldıracaktır.",
+    "deleteDescription": "{name} silinsin mi? Araçları, işleri ve faturaları kalır, ancak artık hiçbir müşteriye ait olmaz. Müşteri portalındaki talepleri ve mesajları ile bu müşteriye ait hatırlatıcılar silinir. Bu işlem geri alınamaz.",
+    "deleteSuccess": "Müşteri silindi",
     "deleteError": "Müşteri silinemedi",
     "error": "Müşteriler yüklenemedi",
     "importCustomers": "İçe Aktar",
@@ -25,7 +26,7 @@
     "clearSelection": "Temizle",
     "batchDelete": "Sil ({count})",
     "batchDeleteTitle": "Müşterileri Sil",
-    "batchDeleteDescription": "{count} müşteri silinsin mi? Bu işlem araçlarının bağlantısını kaldıracaktır.",
+    "batchDeleteDescription": "{count} müşteri silinsin mi? Araçları, işleri ve faturaları kalır, ancak artık hiçbir müşteriye ait olmaz. Müşteri portalındaki talepleri ve mesajları ile bu müşterilere ait hatırlatıcılar silinir. Bu işlem geri alınamaz.",
     "batchDeleteSuccess": "{count} müşteri silindi",
     "openMenu": "Menüyü aç",
     "selectLoaded": "Gösterilen {count, number} öğenin tümünü seç"
@@ -42,7 +43,7 @@
     "invoiceDesignBadgeHint": "Bu müşterinin faturaları atölye varsayılanı yerine bu tasarımla yazdırılır. Tasarımcıda açın.",
     "tabs": {
       "vehicles": "Araçlar ({count})",
-      "invoices": "Faturalar ({count})",
+      "invoices": "İşler ve faturalar ({count})",
       "quotes": "Teklifler ({count})",
       "messages": "Mesajlar",
       "requests": "Talepler ({count})",
@@ -55,7 +56,8 @@
       "vehicle": "Araç",
       "mileage": "Kilometre",
       "mileageMarine": "Motor Saatleri",
-      "services": "Servisler"
+      "services": "Servisler",
+      "archived": "Arşivlenmiş"
     },
     "documentTable": {
       "invoiceNumber": "Fatura no.",
@@ -74,7 +76,7 @@
       }
     },
     "noVehicles": "Bu müşteriye atanmış araç yok",
-    "noInvoices": "Bu müşteri için fatura yok",
+    "noInvoices": "Bu müşteri için iş veya fatura yok",
     "noQuotes": "Bu müşteri için teklif yok"
   },
   "form": {

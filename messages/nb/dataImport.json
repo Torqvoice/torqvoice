@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Velg hva du vil importere og last opp filen fra ditt nåværende system.",
     "mapping": "Sjekk hvilken kolonne som blir hvilket felt. Ingenting er skrevet ennå.",
-    "preview": "Prøvekjøring: dette er nøyaktig hva importen vil gjøre. Gå gjennom det, og importer deretter.",
+    "preview": "Dette vil importen gjøre. Se over, og importer deretter.",
     "importing": "Skriver rader. Hold dette vinduet åpent.",
     "result": "Importen er fullført."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# kolonne koblet} other {# kolonner koblet}} av KI. Sjekk dem før du fortsetter.",
     "chooseAnother": "Velg en annen fil",
     "missingRequired": "Mangler fortsatt: {fields}",
-    "dryRunHint": "Prøvekjøringen sjekker hver rad mot eksisterende data uten å skrive noe.",
-    "runDryRun": "Kjør prøvekjøring",
+    "dryRunHint": "Vi sjekker hver rad først. Ingenting lagres ennå.",
+    "runDryRun": "Sjekk filen",
     "usedBy": "Brukt av {column}",
     "searchFields": "Søk i felt...",
     "fieldFor": "Felt for {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Samme kjøretøy som rad {row}",
     "createsCustomer": "Oppretter kunden",
     "createsVehicle": "Oppretter kjøretøyet",
-    "downloadReport": "Last ned rapport fra prøvekjøringen",
+    "downloadReport": "Last ned denne listen",
     "limitExceeded": "Abonnementet ditt tillater {remaining} kunder til, men denne importen ville opprette {needed}. Fjern rader eller oppgrader abonnementet.",
     "pageInfo": "{from}–{to} av {total}",
     "prev": "Forrige",
     "next": "Neste",
-    "backToMapping": "Tilbake til kobling",
+    "backToMapping": "Tilbake til kolonnene",
     "import": "Importer {count, plural, one {# rad} other {# rader}}",
     "nothingWrittenYet": "Ingenting er skrevet ennå. Importen kan angres etterpå fra Innstillinger → Data.",
     "issuesTitle": "Hvorfor noen rader ikke kan importeres",
     "issueCount": "{count, plural, one {# rad} other {# rader}}, første på rad {row}",
-    "issuesHint": "Som regel er en kolonne koblet til feil felt, eller cellene er tomme i filen. Gå tilbake til kobling for å endre det, eller importer resten og legg til disse senere.",
+    "issuesHint": "Som regel er feil felt valgt for en kolonne, eller cellene er tomme i filen. Gå tilbake til kolonnene for å endre det, eller importer resten og legg til disse senere.",
     "showIssueRows": "Vis disse radene"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Filen kunne ikke leses",
     "aiFailed": "KI kunne ikke foreslå en kobling",
-    "dryRunFailed": "Prøvekjøringen mislyktes",
+    "dryRunFailed": "Filen kunne ikke sjekkes. Prøv igjen.",
     "importFailed": "Importen mislyktes",
     "undoFailed": "Kunne ikke angre importen"
   },
   "entry": {
     "title": "Importer fra et regneark",
-    "description": "Hent kunder, kjøretøy og servicehistorikk fra ethvert system som eksporterer CSV eller Excel. Koble kolonnene, kjør en prøvekjøring, og importer deretter. Hver import kan angres.",
+    "description": "Hent kunder, kjøretøy og servicehistorikk fra ethvert system som eksporterer CSV eller Excel. Velg hva hver kolonne er, sjekk filen, og importer deretter. Hver import kan angres.",
     "customers": "Importer kunder",
     "vehicles": "Importer kjøretøy",
     "services": "Importer servicehistorikk"

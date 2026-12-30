@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Wybierz, co zaimportować, i prześlij plik z obecnego systemu.",
     "mapping": "Sprawdź, która kolumna stanie się którym polem. Nic nie jest jeszcze zapisywane.",
-    "preview": "Próbny import: dokładnie to zrobi import. Przejrzyj wynik, a potem importuj.",
+    "preview": "To zrobi import. Przejrzyj, a potem importuj.",
     "importing": "Zapisywanie wierszy. Nie zamykaj tego okna.",
     "result": "Import zakończony."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "AI zmapowało {count, plural, one {# kolumnę} few {# kolumny} many {# kolumn} other {# kolumny}}. Sprawdź je przed kontynuowaniem.",
     "chooseAnother": "Wybierz inny plik",
     "missingRequired": "Nadal wymagane: {fields}",
-    "dryRunHint": "Próbny import sprawdza każdy wiersz względem istniejących danych, niczego nie zapisując.",
-    "runDryRun": "Uruchom próbny import",
+    "dryRunHint": "Najpierw sprawdzamy każdy wiersz. Nic nie jest jeszcze zapisywane.",
+    "runDryRun": "Sprawdź plik",
     "usedBy": "Używane przez {column}",
     "searchFields": "Szukaj pól...",
     "fieldFor": "Pole dla {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Ten sam pojazd co w wierszu {row}",
     "createsCustomer": "Tworzy klienta",
     "createsVehicle": "Tworzy pojazd",
-    "downloadReport": "Pobierz raport próbnego importu",
+    "downloadReport": "Pobierz tę listę",
     "limitExceeded": "Twój plan pozwala na jeszcze {remaining} klientów, a ten import utworzyłby {needed}. Usuń wiersze lub zmień plan na wyższy.",
     "pageInfo": "{from}–{to} z {total}",
     "prev": "Poprzednia",
     "next": "Następna",
-    "backToMapping": "Wróć do mapowania",
+    "backToMapping": "Wróć do kolumn",
     "import": "Importuj {count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
     "nothingWrittenYet": "Nic nie zostało jeszcze zapisane. Import można później cofnąć w Ustawienia → Dane.",
     "issuesTitle": "Dlaczego niektórych wierszy nie można zaimportować",
     "issueCount": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}, pierwszy w wierszu {row}",
-    "issuesHint": "Zwykle kolumna jest przypisana do złego pola albo komórki w pliku są puste. Wróć do mapowania, aby to zmienić, albo zaimportuj resztę i dodaj te później.",
+    "issuesHint": "Zwykle dla kolumny wybrano złe pole albo komórki w pliku są puste. Wróć do kolumn, aby to zmienić, albo zaimportuj resztę i dodaj te później.",
     "showIssueRows": "Pokaż te wiersze"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Nie udało się odczytać pliku",
     "aiFailed": "AI nie mogło zaproponować mapowania",
-    "dryRunFailed": "Próbny import nie powiódł się",
+    "dryRunFailed": "Nie udało się sprawdzić pliku. Spróbuj ponownie.",
     "importFailed": "Import nie powiódł się",
     "undoFailed": "Nie udało się cofnąć importu"
   },
   "entry": {
     "title": "Importuj z arkusza kalkulacyjnego",
-    "description": "Przenieś klientów, pojazdy i historię serwisową z dowolnego systemu, który eksportuje CSV lub Excel. Zmapuj kolumny, uruchom próbny import, a potem importuj. Każdy import można cofnąć.",
+    "description": "Przenieś klientów, pojazdy i historię serwisową z dowolnego systemu, który eksportuje CSV lub Excel. Wybierz, co zawiera każda kolumna, sprawdź plik, a potem importuj. Każdy import można cofnąć.",
     "customers": "Importuj klientów",
     "vehicles": "Importuj pojazdy",
     "services": "Importuj historię serwisową"

@@ -84,12 +84,13 @@ export async function getCustomer(customerId: string) {
           // The name, so the page can say which design this customer's
           // invoices print with rather than only that one was chosen.
           invoiceDesign: { select: { id: true, name: true } },
+          // Archived ones too, last: left out, the car seemed to have vanished
+          // and was added a second time.
           vehicles: {
-            where: { isArchived: false },
             include: {
               _count: { select: { serviceRecords: true } },
             },
-            orderBy: { updatedAt: 'desc' },
+            orderBy: [{ isArchived: 'asc' }, { updatedAt: 'desc' }],
           },
           serviceRequests: {
             include: {

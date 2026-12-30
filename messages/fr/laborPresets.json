@@ -23,6 +23,7 @@
     "description": "Cela supprimera définitivement \"{name}\" et tous ses éléments. Cette action est irréversible.",
     "confirm": "Supprimer"
   },
+  "saved": "Modèle enregistré",
   "form": {
     "singleItem": "Élément unique",
     "package": "Forfait",

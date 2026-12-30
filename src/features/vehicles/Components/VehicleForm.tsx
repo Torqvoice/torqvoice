@@ -216,9 +216,12 @@ export function VehicleForm({
     (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
     null
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(initialCustomer)
-  const [fuelType, setFuelType] = useState(vehicle?.fuelType ?? 'gasoline')
-  const defaultTransmission = vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic')
-  const [transmission, setTransmission] = useState(defaultTransmission)
+  // Empty until somebody picks one: a fuel or gearbox nobody chose is not
+  // shown as chosen, nor saved.
+  const savedFuelType = vehicle?.fuelType ?? ''
+  const savedTransmission = vehicle?.transmission ?? ''
+  const [fuelType, setFuelType] = useState(savedFuelType)
+  const [transmission, setTransmission] = useState(savedTransmission)
   /** What the registry said about the plate, kept under the field until the dialog closes. */
   const [lookupNote, setLookupNote] = useState<VehicleLookup | null>(null)
   // The registry lookup made on this form, sent with the save so the answer
@@ -246,6 +249,15 @@ export function VehicleForm({
     ownerLookupRef.current++
     setOwnerLookupPending(false)
     setShowOwnerMatch(false)
+  }
+  /** Back to the owner the form opens with, for a form opened again or on another vehicle. */
+  const resetOwner = () => {
+    setSelectedCustomerId(vehicle?.customerId || defaultCustomerId || 'none')
+    setSelectedCustomer(initialCustomer)
+    setScannedOwner(null)
+    setOwnerMatches([])
+    setAddOwner(true)
+    dropOwnerLookup()
   }
   const fileRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -340,30 +352,20 @@ export function VehicleForm({
 
   // Sync state when vehicle prop changes (e.g. opening edit for a different vehicle)
   useEffect(() => {
-    setSelectedCustomerId(vehicle?.customerId || defaultCustomerId || 'none')
-    setSelectedCustomer(
-      vehicle?.customer ??
-        (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
-        null
-    )
+    resetOwner()
     setPreview(vehicle?.imageUrl ?? null)
     setImageFile(null)
     resetDrafts()
-    setFuelType(vehicle?.fuelType ?? 'gasoline')
-    setTransmission(vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic'))
+    setFuelType(savedFuelType)
+    setTransmission(savedTransmission)
     setLookupNote(null)
-    setScannedOwner(null)
-    setOwnerMatches([])
-    setAddOwner(true)
-    dropOwnerLookup()
-    // resetDrafts reads the same vehicle fields listed here.
+    // resetOwner and resetDrafts read the same vehicle fields listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     vehicle?.id,
     vehicle?.customerId,
     vehicle?.fuelType,
     vehicle?.transmission,
-    isMarine,
     defaultCustomerId,
     defaultCustomer?.id,
     vehicle?.customer?.id,
@@ -451,9 +453,8 @@ export function VehicleForm({
     setIfEmpty('tsn', data.tsn)
     readDrafts()
 
-    // A select has no empty state, so only fill it while it still holds the
-    // value the form opened with.
-    if (data.fuelType && fuelType === (vehicle?.fuelType ?? 'gasoline')) {
+    // Only while it still holds what the form opened with: one picked here stays.
+    if (data.fuelType && fuelType === savedFuelType) {
       setFuelType(data.fuelType)
     }
 
@@ -522,7 +523,7 @@ export function VehicleForm({
       value: asked.value,
       result: data,
     }
-    if (data.transmission && transmission === defaultTransmission) {
+    if (data.transmission && transmission === savedTransmission) {
       setTransmission(data.transmission)
     }
     setLookupNote(data)
@@ -595,12 +596,13 @@ export function VehicleForm({
     if (!open) {
       appliedLookupRef.current = null
       lookupRef.current = null
-      dropOwnerLookup()
-      // Closed without saving: opened again, it shows what is saved, not
-      // what was picked last time.
+      // Closed, saved or not: opened again, it shows what is saved, not what
+      // was picked last time. The owner too, or the next vehicle would be
+      // filed under the customer of the one before.
+      resetOwner()
       resetDrafts()
-      setFuelType(vehicle?.fuelType ?? 'gasoline')
-      setTransmission(defaultTransmission)
+      setFuelType(savedFuelType)
+      setTransmission(savedTransmission)
       setLookupNote(null)
       setImageFile(null)
       setPreview(vehicle?.imageUrl ?? null)

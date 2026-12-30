@@ -23,6 +23,7 @@
     "description": "Hiermee worden \"{name}\" en alle bijbehorende items permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
     "confirm": "Verwijderen"
   },
+  "saved": "Arbeidssjabloon opgeslagen",
   "form": {
     "singleItem": "Enkel item",
     "package": "Pakket",

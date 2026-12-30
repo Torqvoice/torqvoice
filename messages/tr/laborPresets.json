@@ -23,6 +23,7 @@
     "description": "\"{name}\" ve tüm kalemleri kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
     "confirm": "Sil"
   },
+  "saved": "Şablon kaydedildi",
   "form": {
     "singleItem": "Tekli Kalem",
     "package": "Paket",

@@ -1666,7 +1666,7 @@
     "optWorkshopConfigDesc": "Arbeidsjablonen, rollen, webhooks en geplande rapporten",
     "importHubDescription": "Kies waar uw gegevens nu staan. Imports uit spreadsheets en apps komen bovenop wat u al hebt en zijn terug te draaien; een back-up terugzetten vervangt alles.",
     "sourceSpreadsheet": "Spreadsheet of CSV",
-    "sourceSpreadsheetDesc": "Exports uit elk werkplaatssysteem, boekhoudpakket, Google Contacten, Outlook of Excel. U bevestigt de kolomtoewijzing en ziet een proefrun voordat er iets wordt weggeschreven.",
+    "sourceSpreadsheetDesc": "Exports uit elk werkplaatssysteem, boekhoudpakket, Google Contacten, Outlook of Excel. U kiest wat er in elke kolom staat en controleert het resultaat voordat er iets wordt opgeslagen.",
     "sourceLubelogDesc": "Voertuigen, onderhoudsrecords en notities uit een LubeLog-back-up.",
     "sourceInvoiceNinjaDesc": "Klanten, producten, facturen en betalingen uit een Invoice Ninja-export.",
     "sourceOtherApp": "Een andere app",

@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Kies wat u wilt importeren en upload het bestand uit uw huidige systeem.",
     "mapping": "Controleer welke kolom welk veld wordt. Er wordt nog niets weggeschreven.",
-    "preview": "Proefimport: dit is precies wat de import gaat doen. Controleer het en importeer daarna.",
+    "preview": "Dit gaat de import doen. Bekijk het en importeer daarna.",
     "importing": "Rijen worden weggeschreven. Houd dit venster open.",
     "result": "Import voltooid."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# kolom toegewezen} other {# kolommen toegewezen}} door AI. Controleer ze voordat u verdergaat.",
     "chooseAnother": "Ander bestand kiezen",
     "missingRequired": "Nog nodig: {fields}",
-    "dryRunHint": "De proefimport controleert elke rij tegen uw bestaande gegevens zonder iets weg te schrijven.",
-    "runDryRun": "Proefimport uitvoeren",
+    "dryRunHint": "We controleren eerst elke rij. Er wordt nog niets opgeslagen.",
+    "runDryRun": "Bestand controleren",
     "usedBy": "In gebruik door {column}",
     "searchFields": "Velden zoeken...",
     "fieldFor": "Veld voor {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Zelfde voertuig als rij {row}",
     "createsCustomer": "Maakt de klant aan",
     "createsVehicle": "Maakt het voertuig aan",
-    "downloadReport": "Proefimportrapport downloaden",
+    "downloadReport": "Deze lijst downloaden",
     "limitExceeded": "Uw abonnement staat nog {remaining} klanten toe, maar deze import zou er {needed} aanmaken. Verwijder rijen of upgrade uw abonnement.",
     "pageInfo": "{from}–{to} van {total}",
     "prev": "Vorige",
     "next": "Volgende",
-    "backToMapping": "Terug naar toewijzing",
+    "backToMapping": "Terug naar de kolommen",
     "import": "{count, plural, one {# rij} other {# rijen}} importeren",
     "nothingWrittenYet": "Er is nog niets weggeschreven. De import kan achteraf ongedaan worden gemaakt via Instellingen → Gegevens.",
     "issuesTitle": "Waarom sommige rijen niet kunnen worden geïmporteerd",
     "issueCount": "{count, plural, one {# rij} other {# rijen}}, eerst op rij {row}",
-    "issuesHint": "Meestal is een kolom aan het verkeerde veld gekoppeld, of zijn cellen in het bestand leeg. Ga terug naar de toewijzing om dat te wijzigen, of importeer de rest en voeg deze later toe.",
+    "issuesHint": "Meestal is voor een kolom het verkeerde veld gekozen, of zijn cellen in het bestand leeg. Ga terug naar de kolommen om dat te wijzigen, of importeer de rest en voeg deze later toe.",
     "showIssueRows": "Deze rijen tonen"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Het bestand kon niet worden gelezen",
     "aiFailed": "AI kon geen toewijzing voorstellen",
-    "dryRunFailed": "De proefimport is mislukt",
+    "dryRunFailed": "Het bestand kon niet worden gecontroleerd. Probeer het opnieuw.",
     "importFailed": "De import is mislukt",
     "undoFailed": "Kon de import niet ongedaan maken"
   },
   "entry": {
     "title": "Importeren uit een spreadsheet",
-    "description": "Haal klanten, voertuigen en servicegeschiedenis over uit elk systeem dat CSV of Excel exporteert. Wijs de kolommen toe, voer een proefimport uit en importeer daarna. Elke import kan ongedaan worden gemaakt.",
+    "description": "Haal klanten, voertuigen en servicegeschiedenis over uit elk systeem dat CSV of Excel exporteert. Kies wat er in elke kolom staat, controleer het bestand en importeer daarna. Elke import kan ongedaan worden gemaakt.",
     "customers": "Klanten importeren",
     "vehicles": "Voertuigen importeren",
     "services": "Servicegeschiedenis importeren"

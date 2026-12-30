@@ -152,9 +152,10 @@ interface CustomerDetail {
   taxId: string | null
   countryCode?: string | null
   taxExempt: boolean
+  reminderOptOut: boolean
   poRequired?: boolean
   notes: string | null
-  invoiceDesignId?: string | null
+  invoiceDesignId: string | null
   /** The design the customer's invoices print with, when one was chosen. */
   invoiceDesign?: { id: string; name: string } | null
   vehicles: {
@@ -164,6 +165,7 @@ interface CustomerDetail {
     year: number
     mileage: number
     licensePlate: string | null
+    isArchived?: boolean
     _count: { serviceRecords: number }
   }[]
   serviceRequests?: ServiceRequestItem[]
@@ -502,7 +504,7 @@ export function CustomerDetailClient({
       {/* Tabs */}
       <div>
         {/* Scrolls sideways on phones rather than wrapping the tab strip. */}
-        <div className="mb-4 flex gap-1 overflow-x-auto border-b">
+        <div className="mb-4 flex gap-1 overflow-x-auto border-b [&>button]:shrink-0 [&>button]:whitespace-nowrap">
           <button
             type="button"
             onClick={() => setActiveTab('vehicles')}
@@ -655,6 +657,9 @@ export function CustomerDetailClient({
                         <span className="min-w-0 flex-1 truncate font-medium">
                           {vehicleName(v)}
                         </span>
+                        {v.isArchived && (
+                          <Badge variant="secondary">{t('vehicleTable.archived')}</Badge>
+                        )}
                         {v.licensePlate && (
                           <span className="shrink-0 font-mono text-sm">{v.licensePlate}</span>
                         )}
@@ -702,7 +707,14 @@ export function CustomerDetailClient({
                           <TableCell className="font-mono text-sm">
                             {v.licensePlate || '-'}
                           </TableCell>
-                          <TableCell className="font-medium">{vehicleName(v)}</TableCell>
+                          <TableCell className="font-medium">
+                            {vehicleName(v)}
+                            {v.isArchived && (
+                              <Badge variant="secondary" className="ml-2">
+                                {t('vehicleTable.archived')}
+                              </Badge>
+                            )}
+                          </TableCell>
                           <TableCell className="hidden sm:table-cell text-right font-mono text-sm">
                             {format.number(v.mileage)} {readingUnit}
                           </TableCell>

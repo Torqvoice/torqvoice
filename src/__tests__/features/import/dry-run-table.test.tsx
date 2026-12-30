@@ -102,7 +102,7 @@ async function dryRun(entity: 'vehicles' | 'services'): Promise<void> {
   )
   const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement
   fireEvent.change(input, { target: { files: [new File(['x'], `${entity}.csv`)] } })
-  fireEvent.click(await screen.findByRole('button', { name: /run dry run/i }))
+  fireEvent.click(await screen.findByRole('button', { name: /check the file/i }))
   await screen.findByText(/will be created/i)
 }
 

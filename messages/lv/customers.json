@@ -13,7 +13,8 @@
     "emptySearch": "Neviens klients neatbilst meklēšanai.",
     "empty": "Klientu vēl nav.",
     "deleteTitle": "Dzēst klientu",
-    "deleteDescription": "Dzēst {name}? Viņa transportlīdzekļi tiks atsaistīti.",
+    "deleteDescription": "Dzēst {name}? Transportlīdzekļi, darbi un rēķini paliek, bet vairs nepiederēs nevienam klientam. Pieprasījumi un ziņas no klientu portāla, kā arī šī klienta atgādinājumi tiek dzēsti. To nevar atsaukt.",
+    "deleteSuccess": "Klients dzēsts",
     "deleteError": "Neizdevās dzēst klientu",
     "error": "Neizdevās ielādēt klientus",
     "importCustomers": "Importēt",
@@ -25,7 +26,7 @@
     "clearSelection": "Notīrīt",
     "batchDelete": "Dzēst ({count})",
     "batchDeleteTitle": "Dzēst klientus",
-    "batchDeleteDescription": "Dzēst {count} klientu(s)? Viņu transportlīdzekļi tiks atsaistīti.",
+    "batchDeleteDescription": "Dzēst {count, plural, zero {# klientus} one {# klientu} other {# klientus}}? Viņu transportlīdzekļi, darbi un rēķini paliek, bet vairs nepiederēs nevienam klientam. Pieprasījumi un ziņas no klientu portāla, kā arī šo klientu atgādinājumi tiek dzēsti. To nevar atsaukt.",
     "batchDeleteSuccess": "Dzēsti klienti: {count}",
     "openMenu": "Atvērt izvēlni",
     "selectLoaded": "Atlasīt visus rādītos: {count, number}"
@@ -42,7 +43,7 @@
     "invoiceDesignBadgeHint": "Šī klienta rēķini tiks drukāti ar šo dizainu, nevis darbnīcas noklusējumu. Atveriet to dizainerā.",
     "tabs": {
       "vehicles": "Transportlīdzekļi ({count})",
-      "invoices": "Rēķini ({count})",
+      "invoices": "Darbi un rēķini ({count})",
       "quotes": "Piedāvājumi ({count})",
       "messages": "Ziņojumi",
       "requests": "Pieprasījumi ({count})",
@@ -55,7 +56,8 @@
       "vehicle": "Transportlīdzeklis",
       "mileage": "Nobraukums",
       "mileageMarine": "Motora stundas",
-      "services": "Apkopes"
+      "services": "Apkopes",
+      "archived": "Arhivēts"
     },
     "documentTable": {
       "invoiceNumber": "Rēķina Nr.",
@@ -74,7 +76,7 @@
       }
     },
     "noVehicles": "Šim klientam nav piešķirtu transportlīdzekļu",
-    "noInvoices": "Šim klientam nav rēķinu",
+    "noInvoices": "Šim klientam nav darbu vai rēķinu",
     "noQuotes": "Šim klientam nav piedāvājumu"
   },
   "form": {

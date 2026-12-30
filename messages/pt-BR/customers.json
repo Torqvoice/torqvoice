@@ -13,7 +13,8 @@
     "emptySearch": "Nenhum cliente encontrado para sua busca.",
     "empty": "Nenhum cliente cadastrado.",
     "deleteTitle": "Excluir Cliente",
-    "deleteDescription": "Excluir {name}? Os veículos vinculados serão desassociados.",
+    "deleteDescription": "Excluir {name}? Os veículos, serviços e faturas continuam, mas não pertencerão mais a nenhum cliente. Os pedidos e mensagens do portal do cliente e os lembretes deste cliente são excluídos. Esta ação não pode ser desfeita.",
+    "deleteSuccess": "Cliente excluído",
     "deleteError": "Falha ao excluir cliente",
     "error": "Falha ao carregar clientes",
     "importCustomers": "Importar",
@@ -25,7 +26,7 @@
     "clearSelection": "Limpar",
     "batchDelete": "Excluir ({count})",
     "batchDeleteTitle": "Excluir Clientes",
-    "batchDeleteDescription": "Excluir {count} cliente(s)? Os veículos vinculados serão desassociados.",
+    "batchDeleteDescription": "Excluir {count, plural, one {# cliente} other {# clientes}}? Os veículos, serviços e faturas continuam, mas não pertencerão mais a nenhum cliente. Os pedidos e mensagens do portal do cliente e os lembretes destes clientes são excluídos. Esta ação não pode ser desfeita.",
     "batchDeleteSuccess": "{count} cliente(s) excluído(s)",
     "openMenu": "Abrir menu",
     "selectLoaded": "Selecionar todos os {count, number} exibidos"
@@ -42,7 +43,7 @@
     "invoiceDesignBadgeHint": "As faturas deste cliente são impressas com este design em vez do padrão da oficina. Abra no designer.",
     "tabs": {
       "vehicles": "Veículos ({count})",
-      "invoices": "Faturas ({count})",
+      "invoices": "Serviços e faturas ({count})",
       "quotes": "Orçamentos ({count})",
       "messages": "Mensagens",
       "requests": "Solicitações ({count})",
@@ -55,7 +56,8 @@
       "vehicle": "Veículo",
       "mileage": "Quilometragem",
       "mileageMarine": "Horas de Motor",
-      "services": "Serviços"
+      "services": "Serviços",
+      "archived": "Arquivado"
     },
     "documentTable": {
       "invoiceNumber": "Nº da fatura",
@@ -74,7 +76,7 @@
       }
     },
     "noVehicles": "Nenhum veículo atribuído a este cliente",
-    "noInvoices": "Nenhuma fatura para este cliente",
+    "noInvoices": "Nenhum serviço ou fatura para este cliente",
     "noQuotes": "Nenhum orçamento para este cliente"
   },
   "form": {

@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Choose what to import and upload the file from your current system.",
     "mapping": "Check which column becomes which field. Nothing is written yet.",
-    "preview": "Dry run: this is exactly what the import will do. Review it, then import.",
+    "preview": "This is what the import will do. Look it over, then import.",
     "importing": "Writing rows. Keep this window open.",
     "result": "Import finished."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# column mapped} other {# columns mapped}} by AI. Check them before continuing.",
     "chooseAnother": "Choose another file",
     "missingRequired": "Still needed: {fields}",
-    "dryRunHint": "The dry run checks every row against your existing data without writing anything.",
-    "runDryRun": "Run dry run",
+    "dryRunHint": "We check every row first. Nothing is saved yet.",
+    "runDryRun": "Check the file",
     "usedBy": "In use by {column}",
     "searchFields": "Search fields...",
     "fieldFor": "Field for {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Same vehicle as row {row}",
     "createsCustomer": "Creates the customer",
     "createsVehicle": "Creates the vehicle",
-    "downloadReport": "Download dry run report",
+    "downloadReport": "Download this list",
     "limitExceeded": "Your plan allows {remaining} more customers, but this import would create {needed}. Remove rows or upgrade your plan.",
     "pageInfo": "{from}–{to} of {total}",
     "prev": "Previous",
     "next": "Next",
-    "backToMapping": "Back to mapping",
+    "backToMapping": "Back to columns",
     "import": "Import {count, plural, one {# row} other {# rows}}",
     "nothingWrittenYet": "Nothing has been written yet. The import can be undone afterwards from Settings → Data.",
     "issuesTitle": "Why some rows cannot be imported",
     "issueCount": "{count, plural, one {# row} other {# rows}}, first on row {row}",
-    "issuesHint": "Usually a column mapped to the wrong field, or cells left empty in the file. Go back to mapping to change it, or import the rest and add these later.",
+    "issuesHint": "Usually a column set to the wrong field, or cells left empty in the file. Go back to the columns to change it, or import the rest and add these later.",
     "showIssueRows": "Show these rows"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "The file could not be read",
     "aiFailed": "AI could not suggest a mapping",
-    "dryRunFailed": "The dry run failed",
+    "dryRunFailed": "The file could not be checked. Try again.",
     "importFailed": "The import failed",
     "undoFailed": "Could not undo the import"
   },
   "entry": {
     "title": "Import from a spreadsheet",
-    "description": "Bring customers, vehicles and service history from any system that exports CSV or Excel. Map the columns, run a dry run, then import. Every import can be undone.",
+    "description": "Bring customers, vehicles and service history from any system that exports CSV or Excel. Choose what each column is, check the file, then import. Every import can be undone.",
     "customers": "Import customers",
     "vehicles": "Import vehicles",
     "services": "Import service history"

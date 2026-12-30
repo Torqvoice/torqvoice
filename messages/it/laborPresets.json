@@ -23,6 +23,7 @@
     "description": "Questo eliminerà permanentemente \"{name}\" e tutte le sue voci. Questa azione non può essere annullata.",
     "confirm": "Elimina"
   },
+  "saved": "Modello salvato",
   "form": {
     "singleItem": "Voce singola",
     "package": "Pacchetto",

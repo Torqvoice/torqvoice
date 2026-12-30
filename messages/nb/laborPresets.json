@@ -23,6 +23,7 @@
     "description": "Dette vil permanent slette \"{name}\" og alle tilhørende elementer. Dette kan ikke angres.",
     "confirm": "Slett"
   },
+  "saved": "Arbeidsmalen er lagret",
   "form": {
     "singleItem": "Enkelt element",
     "package": "Pakke",

@@ -181,10 +181,10 @@ test.describe('a workshop that picks Marine', () => {
     await fuel.getByRole('radio', { name: 'Two-Stroke' }).click()
     await expect(fuel.getByRole('radio', { name: 'Two-Stroke' })).toBeChecked()
 
-    // Outboard or inboard, outboard unless told otherwise.
+    // Outboard or inboard, neither until somebody chooses.
     const engineType = choices(dialog, 'Engine Type')
     await expect(engineType.getByRole('radio')).toHaveText(['Outboard', 'Inboard'])
-    await expect(engineType.getByRole('radio', { name: 'Outboard' })).toBeChecked()
+    await expect(engineType.getByRole('radio', { checked: true })).toHaveCount(0)
     await engineType.getByRole('radio', { name: 'Inboard' }).click()
 
     await dialog.locator('#make').fill(VESSEL.make)

@@ -13,7 +13,8 @@
     "emptySearch": "Brak klientów pasujących do wyszukiwania.",
     "empty": "Brak klientów.",
     "deleteTitle": "Usuń klienta",
-    "deleteDescription": "Usunąć {name}? Spowoduje to odłączenie jego pojazdów.",
+    "deleteDescription": "Usunąć {name}? Pojazdy, zlecenia i faktury pozostaną, ale nie będą już przypisane do żadnego klienta. Prośby i wiadomości z portalu klienta oraz przypomnienia dotyczące tego klienta zostaną usunięte. Tej operacji nie można cofnąć.",
+    "deleteSuccess": "Klient usunięty",
     "deleteError": "Nie udało się usunąć klienta",
     "error": "Nie udało się załadować klientów",
     "importCustomers": "Importuj",
@@ -25,7 +26,7 @@
     "clearSelection": "Wyczyść",
     "batchDelete": "Usuń ({count})",
     "batchDeleteTitle": "Usuń klientów",
-    "batchDeleteDescription": "Usunąć {count} klient(ów)? Spowoduje to odłączenie ich pojazdów.",
+    "batchDeleteDescription": "Usunąć {count, plural, one {# klienta} few {# klientów} many {# klientów} other {# klienta}}? Pojazdy, zlecenia i faktury pozostaną, ale nie będą już przypisane do żadnego klienta. Prośby i wiadomości z portalu klienta oraz przypomnienia dotyczące tych klientów zostaną usunięte. Tej operacji nie można cofnąć.",
     "batchDeleteSuccess": "{count} klient(ów) usunięto",
     "openMenu": "Otwórz menu",
     "selectLoaded": "Zaznacz wszystkie wyświetlone ({count, number})"
@@ -42,7 +43,7 @@
     "invoiceDesignBadgeHint": "Faktury tego klienta są drukowane z tym projektem zamiast domyślnego warsztatu. Otwórz w projektancie.",
     "tabs": {
       "vehicles": "Pojazdy ({count})",
-      "invoices": "Faktury ({count})",
+      "invoices": "Zlecenia i faktury ({count})",
       "quotes": "Oferty ({count})",
       "messages": "Wiadomości",
       "requests": "Zlecenia ({count})",
@@ -55,7 +56,8 @@
       "vehicle": "Pojazd",
       "mileage": "Przebieg",
       "mileageMarine": "Godziny Pracy",
-      "services": "Usługi"
+      "services": "Usługi",
+      "archived": "Zarchiwizowany"
     },
     "documentTable": {
       "invoiceNumber": "Nr faktury",
@@ -74,7 +76,7 @@
       }
     },
     "noVehicles": "Brak pojazdów przypisanych do tego klienta",
-    "noInvoices": "Brak faktur dla tego klienta",
+    "noInvoices": "Brak zleceń i faktur dla tego klienta",
     "noQuotes": "Brak ofert dla tego klienta"
   },
   "form": {

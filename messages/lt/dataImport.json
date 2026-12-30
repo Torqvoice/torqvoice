@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Pasirinkite, ką importuoti, ir įkelkite failą iš dabartinės sistemos.",
     "mapping": "Patikrinkite, kuris stulpelis taps kuriuo lauku. Kol kas niekas neįrašoma.",
-    "preview": "Bandomasis importas: tai tiksliai, ką atliks importas. Peržiūrėkite ir tada importuokite.",
+    "preview": "Štai ką atliks importas. Peržiūrėkite ir tada importuokite.",
     "importing": "Įrašomos eilutės. Neuždarykite šio lango.",
     "result": "Importas baigtas."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "DI susiejo {count, plural, one {# stulpelį} few {# stulpelius} many {# stulpelio} other {# stulpelių}}. Patikrinkite prieš tęsdami.",
     "chooseAnother": "Pasirinkti kitą failą",
     "missingRequired": "Dar reikia: {fields}",
-    "dryRunHint": "Bandomasis importas patikrina kiekvieną eilutę pagal esamus duomenis nieko neįrašydamas.",
-    "runDryRun": "Paleisti bandomąjį importą",
+    "dryRunHint": "Pirmiausia patikriname kiekvieną eilutę. Kol kas niekas neišsaugoma.",
+    "runDryRun": "Patikrinti failą",
     "usedBy": "Naudoja {column}",
     "searchFields": "Ieškoti laukų...",
     "fieldFor": "Laukas stulpeliui {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Ta pati transporto priemonė kaip {row} eilutėje",
     "createsCustomer": "Sukuria klientą",
     "createsVehicle": "Sukuria transporto priemonę",
-    "downloadReport": "Atsisiųsti bandomojo importo ataskaitą",
+    "downloadReport": "Atsisiųsti šį sąrašą",
     "limitExceeded": "Jūsų planas leidžia dar {remaining} klientų, bet šis importas sukurtų {needed}. Pašalinkite eilutes arba atnaujinkite planą.",
     "pageInfo": "{from}–{to} iš {total}",
     "prev": "Ankstesnis",
     "next": "Kitas",
-    "backToMapping": "Grįžti prie susiejimo",
+    "backToMapping": "Grįžti prie stulpelių",
     "import": "Importuoti {count, plural, one {# eilutę} few {# eilutes} many {# eilutės} other {# eilučių}}",
     "nothingWrittenYet": "Kol kas niekas neįrašyta. Importą vėliau galima atšaukti skiltyje Nustatymai → Duomenys.",
     "issuesTitle": "Kodėl kai kurių eilučių negalima importuoti",
     "issueCount": "{count, plural, one {# eilutė} few {# eilutės} other {# eilučių}}, pirmoji {row} eilutėje",
-    "issuesHint": "Dažniausiai stulpelis susietas su netinkamu lauku arba failo langeliai tušti. Grįžkite prie susiejimo ir pakeiskite, arba importuokite likusias ir šias pridėkite vėliau.",
+    "issuesHint": "Dažniausiai stulpeliui parinktas netinkamas laukas arba failo langeliai tušti. Grįžkite prie stulpelių ir pakeiskite, arba importuokite likusias ir šias pridėkite vėliau.",
     "showIssueRows": "Rodyti šias eilutes"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Nepavyko nuskaityti failo",
     "aiFailed": "DI nepavyko pasiūlyti susiejimo",
-    "dryRunFailed": "Bandomasis importas nepavyko",
+    "dryRunFailed": "Nepavyko patikrinti failo. Bandykite dar kartą.",
     "importFailed": "Importas nepavyko",
     "undoFailed": "Nepavyko atšaukti importo"
   },
   "entry": {
     "title": "Importuoti iš skaičiuoklės",
-    "description": "Perkelkite klientus, transporto priemones ir paslaugų istoriją iš bet kurios sistemos, eksportuojančios CSV arba Excel. Susiekite stulpelius, paleiskite bandomąjį importą ir tada importuokite. Kiekvieną importą galima atšaukti.",
+    "description": "Perkelkite klientus, transporto priemones ir paslaugų istoriją iš bet kurios sistemos, eksportuojančios CSV arba Excel. Pasirinkite, kas yra kiekviename stulpelyje, patikrinkite failą ir tada importuokite. Kiekvieną importą galima atšaukti.",
     "customers": "Importuoti klientus",
     "vehicles": "Importuoti transporto priemones",
     "services": "Importuoti paslaugų istoriją"

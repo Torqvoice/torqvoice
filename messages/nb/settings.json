@@ -1666,7 +1666,7 @@
     "optWorkshopConfigDesc": "Arbeidsmaler, roller, webhooks og planlagte rapporter",
     "importHubDescription": "Velg hvor dataene dine er i dag. Import fra regneark og apper legges til det du har og kan angres; gjenoppretting av en sikkerhetskopi erstatter alt.",
     "sourceSpreadsheet": "Regneark eller CSV",
-    "sourceSpreadsheetDesc": "Eksporter fra ethvert verkstedsystem, regnskapsprogram, Google Kontakter, Outlook eller Excel. Du bekrefter kolonnetilordningen og ser en prøvekjøring før noe skrives.",
+    "sourceSpreadsheetDesc": "Eksporter fra ethvert verkstedsystem, regnskapsprogram, Google Kontakter, Outlook eller Excel. Du velger hva hver kolonne er og ser over resultatet før noe lagres.",
     "sourceLubelogDesc": "Kjøretøy, serviceoppføringer og notater fra en LubeLog-sikkerhetskopi.",
     "sourceInvoiceNinjaDesc": "Kunder, produkter, fakturaer og betalinger fra en Invoice Ninja-eksport.",
     "sourceOtherApp": "En annen app",

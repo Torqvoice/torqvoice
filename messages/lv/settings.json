@@ -1666,7 +1666,7 @@
     "optWorkshopConfigDesc": "Darba izmaksu sagataves, lomas, webhook un ieplānotie pārskati",
     "importHubDescription": "Izvēlieties, kur atrodas jūsu dati šobrīd. Tabulu un lietotņu importi pievieno klāt esošajam, un tos var atsaukt; dublējuma atjaunošana aizstāj visu.",
     "sourceSpreadsheet": "Tabula vai CSV",
-    "sourceSpreadsheetDesc": "Eksporti no jebkuras darbnīcas sistēmas, grāmatvedības rīka, Google kontaktiem, Outlook vai Excel. Pirms jebkas tiek ierakstīts, jūs apstiprināt kolonnu atbilstību un redzat izmēģinājuma skrējienu.",
+    "sourceSpreadsheetDesc": "Eksporti no jebkuras darbnīcas sistēmas, grāmatvedības rīka, Google kontaktiem, Outlook vai Excel. Pirms jebkas tiek saglabāts, jūs izvēlaties, kas ir katrā kolonnā, un pārbaudāt rezultātu.",
     "sourceLubelogDesc": "Transportlīdzekļi, servisa ieraksti un piezīmes no LubeLog dublējuma.",
     "sourceInvoiceNinjaDesc": "Klienti, produkti, rēķini un maksājumi no Invoice Ninja eksporta.",
     "sourceOtherApp": "Cita lietotne",

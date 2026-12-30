@@ -23,6 +23,7 @@
     "description": "\"{name}\" e todos os seus itens serão eliminados definitivamente. Esta ação não pode ser anulada.",
     "confirm": "Eliminar"
   },
+  "saved": "Modelo guardado",
   "form": {
     "singleItem": "Item único",
     "package": "Pacote",

@@ -79,11 +79,12 @@ interface CustomerFormProps {
     taxId?: string | null
     /** ISO 3166-1; undefined when the caller did not load it, and then never sent. */
     countryCode?: string | null
-    taxExempt?: boolean
-    reminderOptOut?: boolean
+    /** These are always saved, so a caller has to have loaded them. */
+    taxExempt: boolean
+    reminderOptOut: boolean
+    invoiceDesignId: string | null
     poRequired?: boolean
     notes?: string | null
-    invoiceDesignId?: string | null
   }
   /**
    * Prefills a new customer, e.g. with the keeper read off a scanned
@@ -164,6 +165,23 @@ export function CustomerForm({
   useEffect(() => {
     if (open) setPoRequired(openCustomerPoRequired)
   }, [open, openCustomerId, openCustomerPoRequired])
+  // The same for the rest of what is kept in state: a save sends all of it, so
+  // a value left from the customer open before would be saved on this one.
+  const openCustomerTaxExempt = customer?.taxExempt ?? false
+  const openCustomerReminderOptOut = customer?.reminderOptOut ?? false
+  const openCustomerDesignId = customer?.invoiceDesignId ?? FOLLOW_DEFAULT
+  useEffect(() => {
+    if (!open) return
+    setTaxExempt(openCustomerTaxExempt)
+    setReminderOptOut(openCustomerReminderOptOut)
+    setInvoiceDesignId(openCustomerDesignId)
+  }, [
+    open,
+    openCustomerId,
+    openCustomerTaxExempt,
+    openCustomerReminderOptOut,
+    openCustomerDesignId,
+  ])
   const formRef = useRef<HTMLFormElement>(null)
 
   // Another customer of the workshop with this email, phone number or name:

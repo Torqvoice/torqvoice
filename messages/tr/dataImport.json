@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Neyi içe aktaracağınızı seçin ve dosyayı mevcut sisteminizden yükleyin.",
     "mapping": "Hangi sütunun hangi alana dönüşeceğini kontrol edin. Henüz hiçbir şey yazılmadı.",
-    "preview": "Deneme çalıştırması: içe aktarma tam olarak bunu yapacak. İnceleyin, ardından içe aktarın.",
+    "preview": "İçe aktarma bunu yapacak. Gözden geçirin, ardından içe aktarın.",
     "importing": "Satırlar yazılıyor. Bu pencereyi açık tutun.",
     "result": "İçe aktarma tamamlandı."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# sütun} other {# sütun}} yapay zeka tarafından eşlendi. Devam etmeden önce kontrol edin.",
     "chooseAnother": "Başka bir dosya seç",
     "missingRequired": "Hâlâ gerekli: {fields}",
-    "dryRunHint": "Deneme çalıştırması, hiçbir şey yazmadan her satırı mevcut verilerinizle karşılaştırır.",
-    "runDryRun": "Deneme çalıştırması yap",
+    "dryRunHint": "Önce her satırı kontrol ederiz. Henüz hiçbir şey kaydedilmez.",
+    "runDryRun": "Dosyayı kontrol et",
     "usedBy": "{column} tarafından kullanılıyor",
     "searchFields": "Alan ara...",
     "fieldFor": "{column} için alan",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "{row}. satırla aynı araç",
     "createsCustomer": "Müşteriyi oluşturur",
     "createsVehicle": "Aracı oluşturur",
-    "downloadReport": "Deneme çalıştırması raporunu indir",
+    "downloadReport": "Bu listeyi indir",
     "limitExceeded": "Planınız {remaining} müşteri daha eklemenize izin veriyor, ancak bu içe aktarma {needed} müşteri oluşturacak. Satırları kaldırın veya planınızı yükseltin.",
     "pageInfo": "{from}–{to} / {total}",
     "prev": "Önceki",
     "next": "Sonraki",
-    "backToMapping": "Eşlemeye dön",
+    "backToMapping": "Sütunlara dön",
     "import": "{count, plural, one {# satırı} other {# satırı}} içe aktar",
     "nothingWrittenYet": "Henüz hiçbir şey yazılmadı. İçe aktarma daha sonra Ayarlar → Veri bölümünden geri alınabilir.",
     "issuesTitle": "Bazı satırlar neden içe aktarılamıyor",
     "issueCount": "{count, plural, one {# satır} other {# satır}}, ilki {row}. satırda",
-    "issuesHint": "Genellikle bir sütun yanlış alanla eşlenmiştir ya da dosyadaki hücreler boştur. Değiştirmek için eşlemeye dönün veya geri kalanını içe aktarıp bunları sonra ekleyin.",
+    "issuesHint": "Genellikle bir sütun için yanlış alan seçilmiştir ya da dosyadaki hücreler boştur. Değiştirmek için sütunlara dönün veya geri kalanını içe aktarıp bunları sonra ekleyin.",
     "showIssueRows": "Bu satırları göster"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Dosya okunamadı",
     "aiFailed": "Yapay zeka bir eşleme öneremedi",
-    "dryRunFailed": "Deneme çalıştırması başarısız oldu",
+    "dryRunFailed": "Dosya kontrol edilemedi. Tekrar deneyin.",
     "importFailed": "İçe aktarma başarısız oldu",
     "undoFailed": "İçe aktarma geri alınamadı"
   },
   "entry": {
     "title": "Hesap tablosundan içe aktar",
-    "description": "CSV veya Excel dışa aktaran herhangi bir sistemden müşterileri, araçları ve servis geçmişini getirin. Sütunları eşleyin, bir deneme çalıştırması yapın, ardından içe aktarın. Her içe aktarma geri alınabilir.",
+    "description": "CSV veya Excel dışa aktaran herhangi bir sistemden müşterileri, araçları ve servis geçmişini getirin. Her sütunun ne olduğunu seçin, dosyayı kontrol edin, ardından içe aktarın. Her içe aktarma geri alınabilir.",
     "customers": "Müşterileri içe aktar",
     "vehicles": "Araçları içe aktar",
     "services": "Servis geçmişini içe aktar"

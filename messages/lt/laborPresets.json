@@ -23,6 +23,7 @@
     "description": "Bus visam laikui ištrintas \"{name}\" ir visi jo elementai. Šio veiksmo negalima atšaukti.",
     "confirm": "Ištrinti"
   },
+  "saved": "Šablonas išsaugotas",
   "form": {
     "singleItem": "Vienas elementas",
     "package": "Paketas",

@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Izvēlieties, ko importēt, un augšupielādējiet failu no savas pašreizējās sistēmas.",
     "mapping": "Pārbaudiet, kura kolonna kļūst par kuru lauku. Vēl nekas nav ierakstīts.",
-    "preview": "Izmēģinājuma palaišana: tieši tas, ko darīs imports. Pārskatiet to un tad importējiet.",
+    "preview": "Lūk, ko darīs imports. Pārskatiet to un tad importējiet.",
     "importing": "Ieraksta rindas. Atstājiet šo logu atvērtu.",
     "result": "Imports pabeigts."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# kolonna sasaistīta} other {# kolonnas sasaistītas}} ar MI. Pirms turpināšanas pārbaudiet tās.",
     "chooseAnother": "Izvēlēties citu failu",
     "missingRequired": "Vēl nepieciešams: {fields}",
-    "dryRunHint": "Izmēģinājuma palaišana pārbauda katru rindu pret esošajiem datiem, neko neierakstot.",
-    "runDryRun": "Palaist izmēģinājumu",
+    "dryRunHint": "Vispirms pārbaudām katru rindu. Vēl nekas netiek saglabāts.",
+    "runDryRun": "Pārbaudīt failu",
     "usedBy": "Izmanto {column}",
     "searchFields": "Meklēt laukus...",
     "fieldFor": "Lauks kolonnai {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Tas pats transportlīdzeklis kā rindā {row}",
     "createsCustomer": "Izveido klientu",
     "createsVehicle": "Izveido transportlīdzekli",
-    "downloadReport": "Lejupielādēt izmēģinājuma pārskatu",
+    "downloadReport": "Lejupielādēt šo sarakstu",
     "limitExceeded": "Jūsu plāns ļauj pievienot vēl {remaining} klientus, bet šis imports izveidotu {needed}. Noņemiet rindas vai jauniniet plānu.",
     "pageInfo": "{from}–{to} no {total}",
     "prev": "Iepriekšējā",
     "next": "Nākamā",
-    "backToMapping": "Atpakaļ pie atbilstības",
+    "backToMapping": "Atpakaļ pie kolonnām",
     "import": "Importēt {count, plural, one {# rindu} other {# rindas}}",
     "nothingWrittenYet": "Vēl nekas nav ierakstīts. Imports pēc tam var tikt atsaukts sadaļā Iestatījumi → Dati.",
     "issuesTitle": "Kāpēc dažas rindas nevar importēt",
     "issueCount": "{count, plural, one {# rinda} other {# rindas}}, pirmā rindā {row}",
-    "issuesHint": "Parasti kolonna ir sasaistīta ar nepareizu lauku vai failā ir tukšas šūnas. Atgriezieties pie atbilstības, lai to mainītu, vai importējiet pārējās un pievienojiet šīs vēlāk.",
+    "issuesHint": "Parasti kolonnai ir izvēlēts nepareizs lauks vai failā ir tukšas šūnas. Atgriezieties pie kolonnām, lai to mainītu, vai importējiet pārējās un pievienojiet šīs vēlāk.",
     "showIssueRows": "Rādīt šīs rindas"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Failu nevarēja nolasīt",
     "aiFailed": "MI nevarēja ieteikt atbilstību",
-    "dryRunFailed": "Izmēģinājuma palaišana neizdevās",
+    "dryRunFailed": "Failu neizdevās pārbaudīt. Mēģiniet vēlreiz.",
     "importFailed": "Imports neizdevās",
     "undoFailed": "Neizdevās atsaukt importu"
   },
   "entry": {
     "title": "Imports no izklājlapas",
-    "description": "Importējiet klientus, transportlīdzekļus un servisa vēsturi no jebkuras sistēmas, kas eksportē CSV vai Excel. Sasaistiet kolonnas, palaidiet izmēģinājumu un pēc tam importējiet. Katru importu var atsaukt.",
+    "description": "Importējiet klientus, transportlīdzekļus un servisa vēsturi no jebkuras sistēmas, kas eksportē CSV vai Excel. Izvēlieties, kas ir katrā kolonnā, pārbaudiet failu un tad importējiet. Katru importu var atsaukt.",
     "customers": "Importēt klientus",
     "vehicles": "Importēt transportlīdzekļus",
     "services": "Importēt servisa vēsturi"

@@ -13,7 +13,8 @@
     "emptySearch": "Keine Kunden entsprechen Ihrer Suche.",
     "empty": "Noch keine Kunden vorhanden.",
     "deleteTitle": "Kunde löschen",
-    "deleteDescription": "{name} löschen? Die zugehörigen Fahrzeuge werden dabei entknüpft.",
+    "deleteDescription": "{name} löschen? Fahrzeuge, Aufträge und Rechnungen bleiben erhalten, gehören aber zu keinem Kunden mehr. Anfragen und Nachrichten aus dem Kundenportal sowie Erinnerungen für diesen Kunden werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "deleteSuccess": "Kunde gelöscht",
     "deleteError": "Kunde konnte nicht gelöscht werden",
     "error": "Kunden konnten nicht geladen werden",
     "importCustomers": "Importieren",
@@ -25,7 +26,7 @@
     "clearSelection": "Auswahl aufheben",
     "batchDelete": "Löschen ({count})",
     "batchDeleteTitle": "Kunden löschen",
-    "batchDeleteDescription": "{count} Kunde(n) löschen? Die zugehörigen Fahrzeuge werden dabei entknüpft.",
+    "batchDeleteDescription": "{count} Kunden löschen? Fahrzeuge, Aufträge und Rechnungen bleiben erhalten, gehören aber zu keinem Kunden mehr. Anfragen und Nachrichten aus dem Kundenportal sowie Erinnerungen für diese Kunden werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
     "batchDeleteSuccess": "{count} Kunde(n) gelöscht",
     "openMenu": "Menü öffnen",
     "selectLoaded": "Alle {count, number} angezeigten auswählen"
@@ -42,7 +43,7 @@
     "invoiceDesignBadgeHint": "Rechnungen für diesen Kunden werden mit diesem Design statt dem Werkstatt-Standard gedruckt. Im Designer öffnen.",
     "tabs": {
       "vehicles": "Fahrzeuge ({count})",
-      "invoices": "Rechnungen ({count})",
+      "invoices": "Aufträge und Rechnungen ({count})",
       "quotes": "Angebote ({count})",
       "messages": "Nachrichten",
       "requests": "Anfragen ({count})",
@@ -55,7 +56,8 @@
       "vehicle": "Fahrzeug",
       "mileage": "Kilometerstand",
       "mileageMarine": "Betriebsstunden",
-      "services": "Wartungen"
+      "services": "Wartungen",
+      "archived": "Archiviert"
     },
     "documentTable": {
       "invoiceNumber": "Rechnungsnr.",
@@ -74,7 +76,7 @@
       }
     },
     "noVehicles": "Diesem Kunden sind keine Fahrzeuge zugewiesen",
-    "noInvoices": "Keine Rechnungen für diesen Kunden",
+    "noInvoices": "Keine Aufträge oder Rechnungen für diesen Kunden",
     "noQuotes": "Keine Angebote für diesen Kunden"
   },
   "form": {

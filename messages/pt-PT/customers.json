@@ -13,7 +13,8 @@
     "emptySearch": "Nenhum cliente corresponde à pesquisa.",
     "empty": "Ainda não há clientes.",
     "deleteTitle": "Eliminar Cliente",
-    "deleteDescription": "Eliminar {name}? As viaturas associadas deixarão de estar ligadas a este cliente.",
+    "deleteDescription": "Eliminar {name}? As viaturas, os trabalhos e as faturas mantêm-se, mas deixam de pertencer a um cliente. Os pedidos e mensagens do portal do cliente e os lembretes deste cliente são eliminados. Esta ação não pode ser anulada.",
+    "deleteSuccess": "Cliente eliminado",
     "deleteError": "Não foi possível eliminar o cliente",
     "error": "Não foi possível carregar os clientes",
     "importCustomers": "Importar",
@@ -25,7 +26,7 @@
     "clearSelection": "Limpar",
     "batchDelete": "Eliminar ({count})",
     "batchDeleteTitle": "Eliminar Clientes",
-    "batchDeleteDescription": "Eliminar {count} cliente(s)? As viaturas associadas deixarão de estar ligadas a estes clientes.",
+    "batchDeleteDescription": "Eliminar {count, plural, one {# cliente} other {# clientes}}? As viaturas, os trabalhos e as faturas mantêm-se, mas deixam de pertencer a um cliente. Os pedidos e mensagens do portal do cliente e os lembretes destes clientes são eliminados. Esta ação não pode ser anulada.",
     "batchDeleteSuccess": "{count} cliente(s) eliminado(s)",
     "openMenu": "Abrir menu",
     "selectLoaded": "Selecionar todos os {count, number} apresentados"
@@ -42,7 +43,7 @@
     "invoiceDesignBadgeHint": "As faturas deste cliente são impressas com este design em vez do design predefinido da oficina. Abra-o no editor de design.",
     "tabs": {
       "vehicles": "Viaturas ({count})",
-      "invoices": "Faturas ({count})",
+      "invoices": "Trabalhos e faturas ({count})",
       "quotes": "Orçamentos ({count})",
       "messages": "Mensagens",
       "requests": "Pedidos ({count})",
@@ -55,7 +56,8 @@
       "vehicle": "Viatura",
       "mileage": "Quilometragem",
       "mileageMarine": "Horas de Motor",
-      "services": "Serviços"
+      "services": "Serviços",
+      "archived": "Arquivada"
     },
     "documentTable": {
       "invoiceNumber": "N.º da fatura",
@@ -74,7 +76,7 @@
       }
     },
     "noVehicles": "Nenhuma viatura atribuída a este cliente",
-    "noInvoices": "Nenhuma fatura para este cliente",
+    "noInvoices": "Nenhum trabalho ou fatura para este cliente",
     "noQuotes": "Nenhum orçamento para este cliente"
   },
   "form": {
