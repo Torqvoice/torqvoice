@@ -53,6 +53,7 @@
     "search": "Buscar por matrícula, cliente, marca o estante",
     "checkIn": "Recibir neumáticos",
     "empty": "Aún no hay juegos de neumáticos. Recibe un juego para empezar.",
+    "noMatch": "Ningún juego de neumáticos coincide.",
     "unassigned": "Sin asignar",
     "reference": "Ref",
     "vehicle": "Vehículo",

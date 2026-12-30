@@ -53,6 +53,7 @@
     "search": "Cerca per targa, cliente, marca o scaffale",
     "checkIn": "Accettare pneumatici",
     "empty": "Nessun treno di pneumatici. Accetta un treno per iniziare.",
+    "noMatch": "Nessun treno di pneumatici corrisponde.",
     "unassigned": "Non assegnato",
     "reference": "Rif",
     "vehicle": "Veicolo",

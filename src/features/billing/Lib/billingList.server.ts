@@ -2,6 +2,7 @@ import { Prisma } from '@/generated/prisma/client'
 import { balanceAfterPayments, roundMoney } from '@/lib/money'
 import { effectiveDateSql } from '@/lib/date-sort'
 import type { Cursor, KeyValue } from '@/lib/keyset'
+import { compactPlateSql, plateKey } from '@/lib/plate-phone-search.server'
 import { addZonedDays, startOfZonedDay } from '@/lib/timezone'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import {
@@ -355,14 +356,21 @@ export function billingDateRangeSql(
   }`
 }
 
-/** The filters every batch and the count share, over the `sr` / `v` tables and the `sub` query. */
+/** The filters every batch and the count share, over the `sr` / `v` / `c` tables and the `sub` query. */
 export function billingListConditions(params: BillingListFilters, timeZone = 'UTC') {
-  const search = params.search
+  const text = params.search?.trim()
+  // The plate with its spaces, dots and dashes left out on both sides.
+  const plate = plateKey(text ?? '')
+  const search = text
     ? Prisma.sql`AND (
-        sr.title ILIKE ${`%${params.search}%`}
-        OR sr."invoiceNumber" ILIKE ${`%${params.search}%`}
-        OR v.make ILIKE ${`%${params.search}%`}
-        OR v.model ILIKE ${`%${params.search}%`}
+        sr.title ILIKE ${`%${text}%`}
+        OR sr."invoiceNumber" ILIKE ${`%${text}%`}
+        OR v.make ILIKE ${`%${text}%`}
+        OR v.model ILIKE ${`%${text}%`}
+        OR v."licensePlate" ILIKE ${`%${text}%`}
+        ${plate ? Prisma.sql`OR ${compactPlateSql(Prisma.sql`v."licensePlate"`)} LIKE ${`%${plate}%`}` : Prisma.empty}
+        OR c.name ILIKE ${`%${text}%`}
+        OR c.company ILIKE ${`%${text}%`}
       )`
     : Prisma.empty
 

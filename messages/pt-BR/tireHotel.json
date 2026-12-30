@@ -53,6 +53,7 @@
     "search": "Buscar por placa, cliente, marca ou prateleira",
     "checkIn": "Receber pneus",
     "empty": "Nenhum jogo de pneus ainda. Receba um jogo para começar.",
+    "noMatch": "Nenhum jogo de pneus corresponde.",
     "unassigned": "Sem vínculo",
     "reference": "Ref",
     "vehicle": "Veículo",

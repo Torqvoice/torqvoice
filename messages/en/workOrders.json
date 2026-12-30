@@ -7,6 +7,10 @@
     "newWorkOrder": "New Work Order",
     "selectVehicle": "Select Vehicle",
     "empty": "No work orders found.",
+    "emptyUnder": "Nothing under \"{tab}\".",
+    "emptySearchUnder": "Nothing matches your search under \"{tab}\".",
+    "showAll": "Show all work orders",
+    "searchAll": "Search all work orders",
     "statusUpdated": "Status updated",
     "statusTabs": {
       "all": "All",

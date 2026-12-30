@@ -2,6 +2,7 @@
 
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { idMatch, vehiclesByPlate } from '@/lib/plate-phone-search.server'
 import { withAuth } from '@/lib/with-auth'
 import { auditDetails } from '@/lib/audit'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -138,6 +139,9 @@ export async function searchTimesheetJobs(query: string) {
                 OR: [
                   { title: { contains: q, mode: 'insensitive' } },
                   { vehicle: { licensePlate: { contains: q, mode: 'insensitive' } } },
+                  ...idMatch((await vehiclesByPlate(ctx.organizationId, q)).whole).map(
+                    (vehicle) => ({ vehicle })
+                  ),
                   ...(await typeKeySearch(ctx.organizationId, q)).map((vehicle) => ({ vehicle })),
                   { vehicle: { make: { contains: q, mode: 'insensitive' } } },
                   { vehicle: { model: { contains: q, mode: 'insensitive' } } },
