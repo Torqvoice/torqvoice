@@ -77,6 +77,7 @@
     "partsSaleDescription": "Izveidot rēķinu bez transportlīdzekļa detaļu pārdošanai pie letes.",
     "partsSaleDescriptionMarine": "Izveidot rēķinu bez kuģa detaļu pārdošanai pie letes.",
     "createSale": "Izveidot pārdošanu",
+    "saleTitle": "Detaļu pārdošana",
     "none": "Nav"
   },
   "notify": {

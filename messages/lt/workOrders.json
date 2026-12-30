@@ -77,6 +77,7 @@
     "partsSaleDescription": "Sukurkite sąskaitą be transporto priemonės, dalių pardavimui prie prekystalio.",
     "partsSaleDescriptionMarine": "Sukurkite sąskaitą be laivo, dalių pardavimui prie prekystalio.",
     "createSale": "Sukurti pardavimą",
+    "saleTitle": "Dalių pardavimas",
     "none": "Nėra"
   },
   "notify": {

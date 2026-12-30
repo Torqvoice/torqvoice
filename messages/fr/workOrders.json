@@ -77,6 +77,7 @@
     "partsSaleDescription": "Créez une facture sans véhicule, pour la vente de pièces au comptoir.",
     "partsSaleDescriptionMarine": "Créez une facture sans navire, pour la vente de pièces au comptoir.",
     "createSale": "Créer la vente",
+    "saleTitle": "Vente de pièces",
     "none": "Aucun"
   },
   "notify": {

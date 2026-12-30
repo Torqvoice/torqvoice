@@ -77,6 +77,7 @@
     "partsSaleDescription": "Utwórz fakturę bez pojazdu, do sprzedaży części przy ladzie.",
     "partsSaleDescriptionMarine": "Utwórz fakturę bez jednostki, do sprzedaży części przy ladzie.",
     "createSale": "Utwórz sprzedaż",
+    "saleTitle": "Sprzedaż części",
     "none": "Brak"
   },
   "notify": {

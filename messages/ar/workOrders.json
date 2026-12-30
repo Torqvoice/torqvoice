@@ -77,6 +77,7 @@
     "partsSaleDescription": "أنشئ فاتورة بدون مركبة، لمبيعات قطع الغيار المباشرة.",
     "partsSaleDescriptionMarine": "أنشئ فاتورة بدون قارب، لمبيعات قطع الغيار المباشرة.",
     "createSale": "إنشاء عملية بيع",
+    "saleTitle": "بيع قطع غيار",
     "none": "لا شيء"
   },
   "notify": {
