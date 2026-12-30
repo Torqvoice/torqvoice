@@ -125,12 +125,18 @@ export function MoneyBar({
               {payCode}
             </>
           )}
-          <Button type="button" size="sm" variant="outline" onClick={onPreview}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={t('preview')}
+            onClick={onPreview}
+          >
             <Eye className="mr-1.5 h-4 w-4" />
             <span className="hidden @5xl:inline">{t('preview')}</span>
             <span className="@5xl:hidden">{t('previewShort')}</span>
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={onSend}>
+          <Button type="button" size="sm" variant="outline" aria-label={t('send')} onClick={onSend}>
             <Globe className="mr-1.5 h-4 w-4" />
             <span className="hidden @5xl:inline">{t('send')}</span>
             <span className="@5xl:hidden">{t('sendShort')}</span>
