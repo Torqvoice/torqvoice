@@ -286,6 +286,8 @@
     "emailSubject": "Binnenkort: {title}, {when}",
     "emailFooter": "Je hebt deze melding ingesteld in de werkplaatskalender in Torqvoice.",
     "customerSubject": "Uw afspraak bij {workshop}",
-    "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!"
+    "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!",
+    "customerFailedTitle": "De klant heeft geen herinnering gekregen: {title}",
+    "failedTitle": "Herinnering niet verstuurd: {title}"
   }
 }

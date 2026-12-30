@@ -79,5 +79,8 @@
     "deleteError": "Impossibile eliminare il messaggio",
     "deleteTitle": "Eliminare questo messaggio?",
     "deleteDescription": "Il messaggio pianificato viene rimosso definitivamente. Quanto già inviato resta nella conversazione."
+  },
+  "failed": {
+    "title": "{count, plural, one {Un messaggio non è stato inviato} other {# messaggi non sono stati inviati}}"
   }
 }

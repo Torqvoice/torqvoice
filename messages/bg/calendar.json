@@ -286,6 +286,8 @@
     "emailSubject": "Предстои: {title}, {when}",
     "emailFooter": "Зададохте това известие в календара на сервиза в Torqvoice.",
     "customerSubject": "Вашият час в {workshop}",
-    "customerBody": "Здравейте, {name}, това е напомняне за часа ви в {workshop} на {when}. До скоро!"
+    "customerBody": "Здравейте, {name}, това е напомняне за часа ви в {workshop} на {when}. До скоро!",
+    "customerFailedTitle": "Клиентът не получи напомняне: {title}",
+    "failedTitle": "Напомнянето не беше изпратено: {title}"
   }
 }

@@ -79,5 +79,8 @@
     "deleteError": "Ziņojumu nevarēja dzēst",
     "deleteTitle": "Dzēst šo ziņojumu?",
     "deleteDescription": "Ieplānotais ziņojums tiks neatgriezeniski noņemts. Jau nosūtītais paliek sarunā."
+  },
+  "failed": {
+    "title": "{count, plural, =1 {Ziņa netika nosūtīta} zero {Netika nosūtītas # ziņas} one {Netika nosūtīta # ziņa} other {Netika nosūtītas # ziņas}}"
   }
 }

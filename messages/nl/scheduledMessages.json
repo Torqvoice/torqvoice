@@ -79,5 +79,8 @@
     "deleteError": "Kan het bericht niet verwijderen",
     "deleteTitle": "Dit bericht verwijderen?",
     "deleteDescription": "Het geplande bericht wordt definitief verwijderd. Wat al verzonden is blijft in het gesprek staan."
+  },
+  "failed": {
+    "title": "{count, plural, one {Een bericht is niet verstuurd} other {# berichten zijn niet verstuurd}}"
   }
 }

@@ -8,6 +8,8 @@ import {
   dispatchScheduledMessage,
   nextSendAt,
 } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
+import { organizationTranslator } from '@/i18n/organization-translator'
+import { notify } from '@/lib/notify'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { frozenOrganizationIds, isRestoring } from '@/lib/backup/freeze'
 import { createLogger } from '@/lib/logger'
@@ -17,6 +19,39 @@ const log = createLogger('scheduled-messages')
 
 /** Nothing older than this is sent on a late start; it is marked failed instead. */
 const MAX_LATENESS_MS = 24 * 60 * 60 * 1000
+
+type Unsent = { id: string; to: string; body: string; repeats: boolean }
+
+/**
+ * Tells the workshop, in its bell, what did not go out in this run.
+ *
+ * Nobody is looking when a scheduled message fails, and the customer it was
+ * for will not call to say it never came. One line for a whole campaign, not
+ * one for each of its customers.
+ */
+async function tellUnsent(organizationId: string, unsent: Unsent[]) {
+  try {
+    const t = await organizationTranslator(organizationId, 'scheduledMessages')
+    const [first] = unsent
+    await notify({
+      organizationId,
+      type: 'scheduled_message.failed',
+      title: t('failed.title', { count: unsent.length }),
+      message:
+        unsent.length === 1
+          ? [first.to, first.body.slice(0, 100)].filter(Boolean).join(': ')
+          : `${[...new Set(unsent.map((m) => m.to).filter(Boolean))].slice(0, 3).join(', ')} …`,
+      entityType: 'ScheduledMessage',
+      entityId: first.id,
+      // A repeating message stays among the upcoming ones, with its reason.
+      entityUrl: unsent.every((m) => m.repeats)
+        ? '/messages?tab=scheduled'
+        : '/messages?tab=scheduled&show=failed',
+    })
+  } catch (error) {
+    log.error('Could not tell the workshop about unsent messages', { organizationId, err: error })
+  }
+}
 
 /**
  * Send everything whose time has come.
@@ -49,6 +84,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
       frequency: true,
       endDate: true,
       runCount: true,
+      customer: { select: { name: true } },
     },
     orderBy: { sendAt: 'asc' },
     take: 200,
@@ -57,8 +93,15 @@ export async function processDueMessages(now = new Date()): Promise<number> {
   let sent = 0
   // One settings read per workshop, however many of its messages are due
   const zones = new Map<string, string>()
+  const unsent = new Map<string, Unsent[]>()
 
-  for (const message of due) {
+  for (const { customer, ...message } of due) {
+    const notSent = (repeats: boolean) => {
+      const { id, organizationId, recipient, subject, body } = message
+      const to = customer?.name ?? recipient ?? ''
+      const entry = { id, to, body: subject?.trim() || body, repeats }
+      unsent.set(organizationId, [...(unsent.get(organizationId) ?? []), entry])
+    }
     // A restore that started after the query: left as it is for a tick after.
     if (isRestoring(message.organizationId)) continue
     const isStale = now.getTime() - message.sendAt.getTime() > MAX_LATENESS_MS
@@ -82,6 +125,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
         },
       })
       if (count === 0) continue
+      notSent(!!following)
       log.warn('Skipped a stale message', {
         organizationId: message.organizationId,
         messageId: message.id,
@@ -108,6 +152,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
         where: { id: message.id },
         data: { errorMessage },
       })
+      notSent(!!following)
       log.error('Send failed', {
         organizationId: message.organizationId,
         messageId: message.id,
@@ -115,6 +160,8 @@ export async function processDueMessages(now = new Date()): Promise<number> {
       })
     }
   }
+
+  for (const [organizationId, messages] of unsent) await tellUnsent(organizationId, messages)
 
   return sent
 }

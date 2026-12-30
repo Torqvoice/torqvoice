@@ -295,7 +295,15 @@ describe('a notification to the customer', () => {
         /^\[appointment-notifications\] Notification failed .*notificationId=n-sms channel=customer_sms error="SMS provider down"$/
       )
     )
-    expect(notify).toHaveBeenCalledTimes(1)
+    expect(notify).toHaveBeenCalledTimes(2)
+    // The workshop hears that its customer was not reminded, and of what.
+    const told = vi.mocked(notify).mock.calls[0][0]
+    expect(told).toMatchObject({
+      title: 'The customer was not reminded: Brake check',
+      entityUrl: '/calendar?view=day&date=2026-11-16',
+    })
+    expect(told.message).toContain('Ola Nordmann')
+    expect(vi.mocked(notify).mock.calls[1][0].title).toBe('Coming up: Brake check')
   })
 })
 

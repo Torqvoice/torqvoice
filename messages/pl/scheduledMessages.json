@@ -79,5 +79,8 @@
     "deleteError": "Nie udało się usunąć wiadomości",
     "deleteTitle": "Usunąć tę wiadomość?",
     "deleteDescription": "Zaplanowana wiadomość zostanie trwale usunięta. To, co już wysłano, zostaje w rozmowie."
+  },
+  "failed": {
+    "title": "{count, plural, one {Nie wysłano wiadomości} few {Nie wysłano # wiadomości} many {Nie wysłano # wiadomości} other {Nie wysłano # wiadomości}}"
   }
 }

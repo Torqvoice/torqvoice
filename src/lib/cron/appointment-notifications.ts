@@ -11,7 +11,7 @@ import { serviceRecordHref } from '@/lib/service-record'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
 import { AT_START_GRACE_MS, isNotificationDue } from '@/features/calendar/Lib/notificationTiming'
-import { MAX_NOTICE_MINUTES } from '@/features/calendar/Schema/bookingSchema'
+import { isCustomerChannel, MAX_NOTICE_MINUTES } from '@/features/calendar/Schema/bookingSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { DEFAULT_TIME_FORMAT } from '@/lib/format'
 import { createLogger } from '@/lib/logger'
@@ -263,6 +263,20 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
         channel: row.channel,
         error: error instanceof Error ? error.message : error,
       })
+      // It is not tried again, so the workshop has to hear that somebody who
+      // was to be reminded was not. The bell is what is left to say it with.
+      if (row.channel !== 'in_app') {
+        const toCustomer = isCustomerChannel(row.channel)
+        await notify({
+          organizationId: row.organizationId,
+          type: 'appointment.notification_failed',
+          title: shop.t(toCustomer ? 'customerFailedTitle' : 'failedTitle', { title }),
+          message: about,
+          entityType: a ? 'Appointment' : 'ServiceRecord',
+          entityId: a?.id ?? job?.id ?? '',
+          entityUrl: url,
+        })
+      }
     }
   }
   return sent

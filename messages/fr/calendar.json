@@ -286,6 +286,8 @@
     "emailSubject": "Bientôt : {title}, {when}",
     "emailFooter": "Vous avez programmé cette notification dans le calendrier de l'atelier sur Torqvoice.",
     "customerSubject": "Votre rendez-vous chez {workshop}",
-    "customerBody": "Bonjour {name}, nous vous rappelons votre rendez-vous chez {workshop} le {when}. À bientôt !"
+    "customerBody": "Bonjour {name}, nous vous rappelons votre rendez-vous chez {workshop} le {when}. À bientôt !",
+    "customerFailedTitle": "Le client n’a pas reçu de rappel : {title}",
+    "failedTitle": "Rappel non envoyé : {title}"
   }
 }
