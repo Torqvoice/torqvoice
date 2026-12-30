@@ -1054,7 +1054,7 @@ export async function deleteServiceRecord(recordId: string) {
       revalidatePath('/services')
       // Deleting the record restocked its linked parts.
       await onInventoryChanged(organizationId)
-      return { recordId }
+      return { recordId, ref: record.invoiceNumber || record.title }
     },
     {
       requiredPermissions: [
@@ -1064,7 +1064,7 @@ export async function deleteServiceRecord(recordId: string) {
         action: 'service.delete',
         entity: 'ServiceRecord',
         entityId: result.recordId,
-        details: { key: 'service_delete', params: { ref: result.recordId } },
+        details: { key: 'service_delete', params: { ref: result.ref } },
         metadata: { serviceRecordId: result.recordId },
       }),
     }
