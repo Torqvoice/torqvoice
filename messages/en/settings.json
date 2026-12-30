@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "New"
   },
+  "notSaved": {
+    "title": "Your changes were not saved",
+    "signedOut": "You have been signed out. Sign in again and save once more.",
+    "connection": "The server did not answer. Check the internet connection and try again."
+  },
   "readOnly": {
     "banner": "You have view-only access to settings. Contact an admin to make changes."
   },
@@ -998,10 +1003,6 @@
     "previewDue": "Due: {date}",
     "previewAdditionalInfo": "Additional Information",
     "previewThankYou": "Thank you for your business",
-    "saveInvoiceTemplate": "Save Invoice Template",
-    "saveQuotationTemplate": "Save Quotation Template",
-    "invoiceTemplateSaved": "Invoice template settings saved",
-    "quotationTemplateSaved": "Quotation template settings saved",
     "failedSave": "Failed to save settings",
     "smsTemplates": "SMS Message Templates",
     "smsTemplatesDescription": "Customize the text messages sent to customers. Use variables like <code>'{companyName}'</code> to insert dynamic values.",
@@ -1049,7 +1050,6 @@
       "rose": "Rose",
       "indigo": "Indigo"
     },
-    "goToLayout": "Layout and sections",
     "openDesigner": "Open Template Designer",
     "designerIntro": "Pick a starting point, then open the designer to change anything.",
     "designerHint": "Colors, fonts, spacing and every section live in the designer.",
