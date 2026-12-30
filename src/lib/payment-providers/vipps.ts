@@ -109,9 +109,22 @@ export class VippsProvider implements PaymentProvider {
     }
   }
 
+  /**
+   * Whether the customer has paid, collecting the money when they have.
+   *
+   * Vipps only reserves the amount when the customer approves. The workshop
+   * gets it once it is captured, and a reservation nobody captures is let go
+   * after 14 to 180 days. So an approved payment is captured here, and only
+   * what was captured counts as paid.
+   *
+   * A capture that fails throws, so that the notification is answered with an
+   * error and Vipps sends it again, rather than the payment being forgotten.
+   */
   async verifyPayment(externalId: string): Promise<VerifyResult | null> {
+    let accessToken: string
+    let data: VippsPayment
     try {
-      const accessToken = await this.getAccessToken()
+      accessToken = await this.getAccessToken()
 
       const res = await fetch(`${this.baseUrl}/epayment/v1/payments/${externalId}`, {
         headers: {
@@ -123,18 +136,74 @@ export class VippsProvider implements PaymentProvider {
 
       if (!res.ok) return null
 
-      const data = await res.json()
-      const paid = data.state === 'AUTHORIZED' || data.state === 'CAPTURED'
-
-      return {
-        paid,
-        amount: (data.amount?.value ?? 0) / 100,
-        ...vippsAttribution(data),
-      }
+      data = await res.json()
     } catch {
       return null
     }
+
+    let captured = data.aggregate?.capturedAmount?.value ?? 0
+    if (data.state === 'AUTHORIZED') {
+      const cancelled = data.aggregate?.cancelledAmount?.value ?? 0
+      const reserved = (data.aggregate?.authorizedAmount ?? data.amount)?.value ?? 0
+      const left = reserved - captured - cancelled
+      if (left > 0) captured = await this.capture(externalId, left, data, accessToken)
+    }
+
+    return {
+      paid: captured > 0,
+      amount: captured / 100,
+      ...vippsAttribution(data),
+    }
   }
+
+  /** Collects a reserved amount and answers with all that is captured, in hundredths. */
+  private async capture(
+    reference: string,
+    value: number,
+    payment: VippsPayment,
+    accessToken: string
+  ): Promise<number> {
+    const res = await fetch(`${this.baseUrl}/epayment/v1/payments/${reference}/capture`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+        'Ocp-Apim-Subscription-Key': this.config.subscriptionKey,
+        'Merchant-Serial-Number': this.config.merchantSerialNumber,
+        // The customer coming back and the notification arrive together: the
+        // same key makes Vipps treat both as one capture.
+        'Idempotency-Key': `${reference}-capture`,
+      },
+      body: JSON.stringify({
+        modificationAmount: { currency: payment.amount?.currency, value },
+      }),
+    })
+    if (!res.ok) {
+      throw new Error(`Vipps capture failed: ${res.status} ${await res.text()}`)
+    }
+    const captured = ((await res.json()) as VippsPayment).aggregate?.capturedAmount?.value ?? 0
+    if (captured <= 0) throw new Error(`Vipps captured nothing of payment ${reference}`)
+    return captured
+  }
+}
+
+interface VippsAmount {
+  currency?: string
+  value?: number
+}
+
+/** The parts of a Vipps payment read here. */
+interface VippsPayment {
+  state?: string
+  amount?: VippsAmount
+  /** What has happened to the money so far. */
+  aggregate?: {
+    authorizedAmount?: VippsAmount
+    capturedAmount?: VippsAmount
+    cancelledAmount?: VippsAmount
+  }
+  metadata?: { serviceRecordId?: unknown; orgId?: unknown }
+  reference?: unknown
 }
 
 function textOrNull(value: unknown): string | null {
