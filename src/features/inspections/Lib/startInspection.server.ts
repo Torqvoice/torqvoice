@@ -35,8 +35,8 @@ export interface StartInspection {
   serviceRecordId?: string
   /**
    * Also write the mileage on the job, by the rule in vehicleReading.ts, when
-   * the job has none yet. The app asks for the reading once, standing at the
-   * dashboard, and it is the job's reading as much as the inspection's.
+   * the job has none yet. It is asked for once, standing at the dashboard, and
+   * it is the job's reading as much as the inspection's.
    */
   readingToJob?: boolean
 }

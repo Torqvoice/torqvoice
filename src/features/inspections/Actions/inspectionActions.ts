@@ -244,6 +244,15 @@ export async function getVehicleInspections(vehicleId: string) {
   )
 }
 
+async function invoiceIsEditable(serviceRecordId: string, organizationId: string) {
+  try {
+    await assertInvoiceEditable(serviceRecordId, organizationId)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function createInspection(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
@@ -262,6 +271,9 @@ export async function createInspection(input: unknown) {
         technicianId: technician?.id ?? null,
         mileage: data.mileage,
         serviceRecordId: data.serviceRecordId,
+        // Not onto an invoice that is locked: the customer has that one.
+        readingToJob:
+          !!data.serviceRecordId && (await invoiceIsEditable(data.serviceRecordId, organizationId)),
       })
 
       revalidatePath('/inspections')
