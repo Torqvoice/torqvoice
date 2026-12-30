@@ -16,7 +16,9 @@ import {
   attentionClasses,
   quoteNeedsAttention,
   quoteStatusLabel,
+  shownQuoteStatus,
 } from '@/features/quotes/Lib/quoteStatus'
+import { useDateSettings } from '@/components/date-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { Badge } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/status-badge'
@@ -135,6 +137,7 @@ export function QuotesClient({
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
   const { formatDate } = useFormatDate()
+  const { timezone } = useDateSettings()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
@@ -342,8 +345,8 @@ export function QuotesClient({
                   </div>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                  <StatusBadge kind="quote" status={q.status}>
-                    {quoteStatusLabel(q.status, tStatus)}
+                  <StatusBadge kind="quote" status={shownQuoteStatus(q, timezone)}>
+                    {quoteStatusLabel(shownQuoteStatus(q, timezone), tStatus)}
                   </StatusBadge>
                   {q.quoteNumber && <span className="font-mono">{q.quoteNumber}</span>}
                   {q.customerReference && (
@@ -500,10 +503,10 @@ export function QuotesClient({
                           // Wraps rather than spilling into the date column
                           // when a language's word is wider than the cell.
                           kind="quote"
-                          status={q.status}
+                          status={shownQuoteStatus(q, timezone)}
                           className="max-w-full whitespace-normal text-center leading-tight"
                         >
-                          {quoteStatusLabel(q.status, tStatus)}
+                          {quoteStatusLabel(shownQuoteStatus(q, timezone), tStatus)}
                         </StatusBadge>
                       </TableCell>
                       <TableCell className="font-mono text-xs">

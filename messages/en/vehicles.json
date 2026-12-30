@@ -524,6 +524,7 @@
     "willReceive": "will receive a message",
     "excludedCount": "{count} excluded",
     "nobodyToRemind": "Nobody to remind in this window. Every vehicle with a deadline has either been reminded, booked, or has no way to be reached.",
+    "noDatesYet": "No vehicle has an inspection date yet. Set it on the vehicle, or pick “Next test due” on an inspection.",
     "overdueOn": "Overdue since {date}",
     "excludedTitle": "Not included",
     "excludedDescription": "Each of these has a reason. Fix the reason on the customer or vehicle and they will appear in the list.",

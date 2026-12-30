@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Esta embarcação não tem ordens de serviço abertas.",
     "convertSelectWorkOrder": "Selecione uma ordem de serviço",
     "convertAdd": "Adicionar à ordem de serviço",
+    "convertLeftOut": "{count, plural, one {# linha está marcada como “Deixar de fora”. Ela fica no orçamento e não é adicionada à ordem de serviço.} other {# linhas estão marcadas como “Deixar de fora”. Elas ficam no orçamento e não são adicionadas à ordem de serviço.}}",
     "convertConflicts": {
       "heading": "Antes de adicionar, decida o que a ordem de serviço mantém",
       "checking": "Comparando o orçamento com a ordem de serviço...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "A ordem de serviço manteve a própria referência / nº do pedido, {job}. A do orçamento, {quote}, não foi copiada.",
     "convert": "Converter",
     "convertToWorkOrder": "Converter em ordem de serviço",
+    "openWorkOrder": "Abrir ordem de serviço",
     "cancel": "Cancelar",
     "failedConvert": "Falha ao converter",
     "changesRequested": "Alterações solicitadas",
     "quoteAccepted": "Orçamento aceito",
     "markResolved": "Marcar como resolvido",
     "responseResolved": "Resposta do cliente resolvida",
+    "backToDraft": "O orçamento voltou a ser um rascunho. Envie quando terminar as alterações.",
+    "customerLastMessage": "Última mensagem do cliente",
     "entityLabel": "Orçamento",
     "tabs": {
       "details": "Detalhes",
@@ -119,7 +123,7 @@
     "subtotal": "Subtotal de peças: {amount}",
     "deleteRow": "Excluir linha",
     "reorderRow": "Arraste para reordenar",
-    "excludeFromTotal": "Não somar ao total",
+    "excludeFromTotal": "Deixar de fora",
     "addFromInventory": "Do estoque",
     "unitCost": "Custo",
     "markupPercent": "Margem %",
@@ -144,7 +148,7 @@
     "serviceHint": "Serviço: cobrado como valor fixo por unidade. Clique para alterar.",
     "deleteRow": "Excluir linha",
     "reorderRow": "Arraste para reordenar",
-    "excludeFromTotal": "Não somar ao total"
+    "excludeFromTotal": "Deixar de fora"
   },
   "notes": {
     "title": "Notas",
@@ -176,6 +180,8 @@
     "statusAccepted": "Aceito",
     "statusRejected": "Rejeitado",
     "validUntil": "Válido até",
+    "expired": "Este orçamento expirou. O cliente não pode aceitá-lo.",
+    "expiredPickDate": "Escolha uma nova data.",
     "viewInspection": "Ver inspeção vinculada",
     "vehicle": "Veículo",
     "customer": "Cliente",

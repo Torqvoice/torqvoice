@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Bu teknenin açık iş emri yok.",
     "convertSelectWorkOrder": "Bir iş emri seçin",
     "convertAdd": "İş emrine ekle",
+    "convertLeftOut": "{count, plural, one {# satır “Dışarıda bırak” olarak işaretli. Teklifte kalır ve iş emrine eklenmez.} other {# satır “Dışarıda bırak” olarak işaretli. Teklifte kalır ve iş emrine eklenmez.}}",
     "convertConflicts": {
       "heading": "Eklemeden önce iş emrinin neyi koruyacağına karar verin",
       "checking": "Teklif iş emriyle karşılaştırılıyor...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "İş emri kendi referans / sipariş no bilgisini korudu: {job}. Teklifteki {quote} kopyalanmadı.",
     "convert": "Dönüştür",
     "convertToWorkOrder": "İş Emrine Dönüştür",
+    "openWorkOrder": "İş emrini aç",
     "cancel": "İptal",
     "failedConvert": "Dönüştürme başarısız",
     "changesRequested": "Değişiklik Talep Edildi",
     "quoteAccepted": "Teklif Kabul Edildi",
     "markResolved": "Çözümlendi Olarak İşaretle",
     "responseResolved": "Müşteri yanıtı çözümlendi",
+    "backToDraft": "Teklif yeniden taslak oldu. Değişiklikleriniz bitince gönderin.",
+    "customerLastMessage": "Müşterinin son mesajı",
     "entityLabel": "Teklif",
     "tabs": {
       "details": "Detaylar",
@@ -119,7 +123,7 @@
     "subtotal": "Parçalar Ara Toplam: {amount}",
     "deleteRow": "Satırı sil",
     "reorderRow": "Sıralamak için sürükleyin",
-    "excludeFromTotal": "Toplama dahil etme",
+    "excludeFromTotal": "Dışarıda bırak",
     "addFromInventory": "Stoktan",
     "unitCost": "Maliyet",
     "markupPercent": "Kâr Marjı %",
@@ -144,7 +148,7 @@
     "serviceHint": "Hizmet: birim başına sabit ücret olarak hesaplanır. Değiştirmek için tıklayın.",
     "deleteRow": "Satırı sil",
     "reorderRow": "Sıralamak için sürükleyin",
-    "excludeFromTotal": "Toplama dahil etme"
+    "excludeFromTotal": "Dışarıda bırak"
   },
   "notes": {
     "title": "Notlar",
@@ -176,6 +180,8 @@
     "statusAccepted": "Kabul Edildi",
     "statusRejected": "Reddedildi",
     "validUntil": "Geçerlilik Tarihi",
+    "expired": "Bu teklifin süresi doldu. Müşteri kabul edemez.",
+    "expiredPickDate": "Yeni bir tarih seçin.",
     "viewInspection": "Bağlı incelemeyi görüntüle",
     "vehicle": "Araç",
     "customer": "Müşteri",

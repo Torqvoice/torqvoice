@@ -21,7 +21,9 @@
     "videoReady": "Video hazır",
     "record": "Kaydet",
     "uploadFile": "Yükle",
-    "expiresLabel": "Bağlantı sona erer"
+    "expiresLabel": "Bağlantı sona erer",
+    "expiresHelp": "Bu günden sonra bağlantı kapanır ve video silinir. Rapor ve müşterinin yanıtı burada kalır.",
+    "noCustomer": "Gönderilecek bir müşteri yok. Raporu oluşturun, ardından bağlantısını kopyalayın."
   },
   "send": {
     "title": "Durum Raporu Gönder",
@@ -89,7 +91,8 @@
     "sentAt": "Gönderildi",
     "sentVia": "Gönderim yolu",
     "messageLabel": "Mesaj",
-    "videoLabel": "Video"
+    "videoLabel": "Video",
+    "videoDeleted": "Bağlantının süresi dolunca video silindi."
   },
   "notify": {
     "defaultMessage": "Merhaba {name}, {vehicle} aracınız hakkında bir durum güncellemesi var. Buradan görüntüleyin: {url}",

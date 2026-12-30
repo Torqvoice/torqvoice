@@ -21,7 +21,9 @@
     "videoReady": "Vaizdo įrašas paruoštas",
     "record": "Įrašyti",
     "uploadFile": "Įkelti",
-    "expiresLabel": "Nuoroda galioja"
+    "expiresLabel": "Nuoroda galioja",
+    "expiresHelp": "Po šios dienos nuoroda užsidaro, o vaizdo įrašas ištrinamas. Ataskaita ir kliento atsakymas lieka čia.",
+    "noCustomer": "Nėra kliento, kuriam būtų galima išsiųsti. Sukurkite ataskaitą ir nukopijuokite jos nuorodą."
   },
   "send": {
     "title": "Siųsti būsenos ataskaitą",
@@ -89,7 +91,8 @@
     "sentAt": "Išsiųsta",
     "sentVia": "Išsiųsta per",
     "messageLabel": "Žinutė",
-    "videoLabel": "Vaizdo įrašas"
+    "videoLabel": "Vaizdo įrašas",
+    "videoDeleted": "Vaizdo įrašas ištrintas pasibaigus nuorodos galiojimui."
   },
   "notify": {
     "defaultMessage": "Sveiki, {name}, turime naujienų apie jūsų {vehicle}. Peržiūrėkite čia: {url}",

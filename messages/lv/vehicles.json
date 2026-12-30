@@ -524,6 +524,7 @@
     "willReceive": "saņems ziņu",
     "excludedCount": "{count} izslēgti",
     "nobodyToRemind": "Šajā periodā nav neviena, ko atgādināt. Katram transportlīdzeklim ar termiņu vai nu jau ir nosūtīts atgādinājums, ir pieraksts, vai nav kā sazināties.",
+    "noDatesYet": "Nevienam transportlīdzeklim vēl nav apskates datuma. Iestatiet to transportlīdzeklim vai apskatē izvēlieties “Nākamā pārbaude”.",
     "overdueOn": "Nokavēts kopš {date}",
     "excludedTitle": "Nav iekļauti",
     "excludedDescription": "Katram no tiem ir iemesls. Novērsiet iemeslu pie klienta vai transportlīdzekļa, un tie parādīsies sarakstā.",

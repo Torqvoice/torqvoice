@@ -26,6 +26,9 @@ import type { QuoteFormState } from './useQuoteFormState'
 import type { QuoteRecord } from './quote-page-types'
 import { VehicleCombobox } from './VehicleCombobox'
 import { CustomerCombobox } from './CustomerCombobox'
+import { WAITING_STATUSES } from '../Lib/quoteStatus'
+import { useDateSettings } from '@/components/date-settings-context'
+import { zonedDateInput } from '@/lib/timezone'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useServiceType } from '@/components/service-type-context'
 import { quoteInspectionId, typedVehicleLabel, typedVehicleOf } from '../Lib/typedVehicle'
@@ -80,6 +83,12 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
     typedVehicle ?? (state.vehicleId || state.typed.cleared ? null : typedVehicleOf(quote))
   const [validUntil, setValidUntil] = useState(state.defaultValidDate)
   const locked = lockReason !== null
+  // By the day in the box, so picking a new date takes the notice away at once.
+  const { timezone } = useDateSettings()
+  const expired =
+    WAITING_STATUSES.includes(state.status) &&
+    !!validUntil &&
+    validUntil < zonedDateInput(new Date(), timezone)
   const statusAllowed = (value: string) => !lockReason || quoteStatusKeepsLock(lockReason, value)
   return (
     // Gaps rather than space-y: the fieldsets below are display:contents, and
@@ -96,6 +105,21 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
             onClick={() => state.setShowConvertDialog(true)}
           >
             <ArrowRight className="mr-1 h-3.5 w-3.5" /> {t('page.convertToWorkOrder')}
+          </Button>
+        </div>
+      )}
+      {quote.status === 'converted' && quote.convertedJob && (
+        <div className="rounded-lg border p-3">
+          <Button asChild variant="outline" size="sm" className="w-full">
+            <Link
+              href={
+                quote.convertedJob.vehicleId
+                  ? `/vehicles/${quote.convertedJob.vehicleId}/service/${quote.convertedJob.id}`
+                  : `/sales/${quote.convertedJob.id}`
+              }
+            >
+              <ArrowRight className="mr-1 h-3.5 w-3.5" /> {t('page.openWorkOrder')}
+            </Link>
           </Button>
         </div>
       )}
@@ -395,6 +419,11 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
             </div>
           </fieldset>
         </div>
+        {expired && (
+          <p className="text-xs text-destructive">
+            {t('details.expired')} {!locked && t('details.expiredPickDate')}
+          </p>
+        )}
         {/* Outside the lock: a customer who accepts by raising a purchase
             order sends its number after the quote has locked. */}
         {referenceEnabled && (

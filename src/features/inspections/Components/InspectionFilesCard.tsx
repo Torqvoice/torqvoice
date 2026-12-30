@@ -39,6 +39,7 @@ export interface InspectionStatusReportData {
   message: string | null
   status: string
   videoUrl: string | null
+  videoFileName?: string | null
   createdAt: string
   expiresAt: string | null
   publicToken: string

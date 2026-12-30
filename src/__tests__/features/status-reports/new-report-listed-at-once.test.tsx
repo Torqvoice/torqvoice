@@ -119,4 +119,18 @@ describe('a new status report on the job', () => {
       expect(screen.getAllByText('ZZ Brakes look worn').length).toBeGreaterThan(0)
     })
   }
+
+  it('offers to send it only when there is a customer, and says so when there is none', async () => {
+    serverReports = []
+    const view = render(<JobReports customer={false} />)
+    await userEvent.click(screen.getByRole('button', { name: 'New Status Report' }))
+    expect(screen.queryByRole('button', { name: 'Create & Send' })).toBeNull()
+    expect(screen.getByText(/There is no customer to send this to/)).toBeInTheDocument()
+    view.unmount()
+
+    render(<JobReports customer />)
+    await userEvent.click(screen.getByRole('button', { name: 'New Status Report' }))
+    expect(screen.getByRole('button', { name: 'Create & Send' })).toBeInTheDocument()
+    expect(screen.queryByText(/There is no customer to send this to/)).toBeNull()
+  })
 })

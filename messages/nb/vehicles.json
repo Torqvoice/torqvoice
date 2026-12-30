@@ -524,6 +524,7 @@
     "willReceive": "får melding",
     "excludedCount": "{count} utelatt",
     "nobodyToRemind": "Ingen å minne på i dette vinduet. Alle kjøretøy med frist er enten allerede minnet på, bestilt, eller kan ikke nås.",
+    "noDatesYet": "Ingen kjøretøy har en kontrolldato ennå. Sett den på kjøretøyet, eller velg «Neste kontroll» på en inspeksjon.",
     "overdueOn": "Forfalt siden {date}",
     "excludedTitle": "Ikke med",
     "excludedDescription": "Hver av disse har en grunn. Rett opp på kunden eller kjøretøyet, så dukker de opp i listen.",

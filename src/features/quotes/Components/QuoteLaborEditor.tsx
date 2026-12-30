@@ -139,14 +139,16 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           taxable={laborTaxable(labor, applies)}
           onToggle={() => onUpdate(index, 'taxable', !laborTaxable(labor, applies))}
         />
-        <input
-          type="checkbox"
-          checked={labor.excluded ?? false}
-          onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300"
-          title={tExcludeFromTotal}
-          aria-label={tExcludeFromTotal}
-        />
+        <label className="flex cursor-pointer items-center gap-1 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={labor.excluded ?? false}
+            onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
+            className="h-4 w-4 rounded border-gray-300"
+          />
+          {/* An inline block, so the line through a left-out row stops short of it. */}
+          <span className="inline-block">{tExcludeFromTotal}</span>
+        </label>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

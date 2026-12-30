@@ -16,7 +16,6 @@ import { getInspectionTechnicians, updateInspectionDetails } from '../Actions/in
 import { AddPersonDialog } from '@/features/team/Components/AddPersonDialog'
 import { VEHICLE_CATEGORIES } from '../Lib/conditions'
 import {
-  DEFAULT_INTERVAL_MONTHS,
   TEST_INTERVALS,
   addInterval,
   dueDateInstant,
@@ -39,9 +38,10 @@ const NO_TECHNICIAN = 'none'
  * be derived from the checks themselves.
  *
  * Everything that can be filled in for the technician already is: the inspector
- * comes from the workshop roster, the place of test from workshop settings, and
- * the next test date from the standard interval. What is left is the handful of
- * facts only the person doing the test knows.
+ * comes from the workshop roster and the place of test from workshop settings.
+ * What is left is the handful of facts only the person doing the test knows.
+ * The next test date is one of them: it is empty until somebody picks it, one
+ * tap on an interval, so the date on screen is always the one that is saved.
  */
 export function InspectionCertificateCard({
   inspection,
@@ -102,10 +102,7 @@ export function InspectionCertificateCard({
   // Blank falls back to the workshop address rather than leaving the certificate
   // without a place of test; the field stays editable for off-site work.
   const [testLocation, setTestLocation] = useState(inspection.testLocation ?? workshopAddress ?? '')
-  const [nextTestDue, setNextTestDue] = useState(
-    toISODate(inspection.nextTestDue, timezone) ||
-      addInterval(testDate, DEFAULT_INTERVAL_MONTHS, timezone)
-  )
+  const [nextTestDue, setNextTestDue] = useState(persisted.nextTestDue)
 
   const isDirty =
     mileage !== persisted.mileage ||
@@ -361,6 +358,7 @@ export function InspectionCertificateCard({
                   commit({ nextTestDue: value ? dueDateInstant(value, timezone) : null })
                 }}
                 placeholder={t('notSet')}
+                disabled={isCompleted}
               />
             </div>
             {!isCompleted && (
@@ -432,7 +430,9 @@ export function InspectionCertificateCard({
             if (!result.success || !result.data) return
             setRoster(result.data)
             const added = result.data.find((technician) => !known.has(technician.id))
-            if (added) setTechnicianId(added.id)
+            if (!added) return
+            setTechnicianId(added.id)
+            commit({ technicianId: added.id })
           })
         }}
       />

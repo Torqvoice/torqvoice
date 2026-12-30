@@ -1,11 +1,10 @@
 /**
- * Tests for acknowledgeQuoteResponse — the workshop dealing with a customer's
- * answer, from the dashboard's dismiss button or the quote's "Mark as Resolved".
+ * Tests for acknowledgeQuoteResponse — the X that takes a customer's answer off
+ * the dashboard's list.
  *
- * It used to put every quote back to draft. For an acceptance that erased the
- * customer's agreement, and where accepted quotes lock it released the lock
- * without an owner or admin. A change request still goes back to draft; an
- * acceptance only leaves the list of responses.
+ * It used to put a quote with a change request back to draft and delete what
+ * the customer had written, so tidying the dashboard lost the message and hid
+ * the quote from the customer's portal. Now it only leaves the list.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -63,18 +62,19 @@ describe('acknowledgeQuoteResponse', () => {
     expect(data.responseDismissedAt).toBeInstanceOf(Date)
   })
 
-  it('sends a change request back to draft', async () => {
+  it('keeps a change request, and what the customer wrote, as they are', async () => {
     vi.mocked(db.quote.findFirst).mockResolvedValue({
       id: 'q1',
       status: 'changes_requested',
+      customerMessage: 'Cheaper pads, please',
     } as any)
 
     const result = await acknowledgeQuoteResponse('q1')
 
-    expect(result).toMatchObject({ success: true, data: { status: 'draft' } })
+    expect(result).toMatchObject({ success: true, data: { status: 'changes_requested' } })
     expect(db.quote.update).toHaveBeenCalledWith({
       where: { id: 'q1' },
-      data: { status: 'draft', customerMessage: null },
+      data: { responseDismissedAt: expect.any(Date) },
     })
   })
 

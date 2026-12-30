@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Für dieses Wasserfahrzeug gibt es keine offenen Arbeitsaufträge.",
     "convertSelectWorkOrder": "Arbeitsauftrag auswählen",
     "convertAdd": "Zum Arbeitsauftrag hinzufügen",
+    "convertLeftOut": "{count, plural, one {# Zeile ist mit „Weglassen“ markiert. Sie bleibt im Angebot und wird nicht in den Arbeitsauftrag übernommen.} other {# Zeilen sind mit „Weglassen“ markiert. Sie bleiben im Angebot und werden nicht in den Arbeitsauftrag übernommen.}}",
     "convertConflicts": {
       "heading": "Vor dem Hinzufügen: Was behält der Arbeitsauftrag?",
       "checking": "Angebot wird mit dem Arbeitsauftrag abgeglichen...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "Der Auftrag hat seine eigene Referenz / Bestellnr. behalten, {job}. Die des Angebots, {quote}, wurde nicht übernommen.",
     "convert": "Umwandeln",
     "convertToWorkOrder": "In Arbeitsauftrag umwandeln",
+    "openWorkOrder": "Arbeitsauftrag öffnen",
     "cancel": "Abbrechen",
     "failedConvert": "Umwandlung fehlgeschlagen",
     "changesRequested": "Änderungen angefordert",
     "quoteAccepted": "Angebot akzeptiert",
     "markResolved": "Als erledigt markieren",
     "responseResolved": "Kundenantwort erledigt",
+    "backToDraft": "Das Angebot ist wieder ein Entwurf. Senden Sie es, wenn Ihre Änderungen fertig sind.",
+    "customerLastMessage": "Letzte Nachricht des Kunden",
     "entityLabel": "Angebot",
     "tabs": {
       "details": "Details",
@@ -119,7 +123,7 @@
     "subtotal": "Teile Zwischensumme: {amount}",
     "deleteRow": "Zeile löschen",
     "reorderRow": "Ziehen zum Neuordnen",
-    "excludeFromTotal": "Von der Summe ausnehmen",
+    "excludeFromTotal": "Weglassen",
     "addFromInventory": "Aus Lager",
     "unitCost": "Kosten",
     "markupPercent": "Aufschlag %",
@@ -144,7 +148,7 @@
     "serviceHint": "Pauschale: als Festpreis pro Einheit berechnet. Zum Wechseln klicken.",
     "deleteRow": "Zeile löschen",
     "reorderRow": "Ziehen zum Neuordnen",
-    "excludeFromTotal": "Von der Summe ausnehmen"
+    "excludeFromTotal": "Weglassen"
   },
   "notes": {
     "title": "Notizen",
@@ -176,6 +180,8 @@
     "statusAccepted": "Akzeptiert",
     "statusRejected": "Abgelehnt",
     "validUntil": "Gültig bis",
+    "expired": "Dieses Angebot ist abgelaufen. Der Kunde kann es nicht annehmen.",
+    "expiredPickDate": "Wählen Sie ein neues Datum.",
     "viewInspection": "Verknüpfte Inspektion anzeigen",
     "vehicle": "Fahrzeug",
     "customer": "Kunde",

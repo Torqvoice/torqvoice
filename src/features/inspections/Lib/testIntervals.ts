@@ -5,9 +5,9 @@ import { fromZonedWallClock, toZonedWallClock, zonedDateInput } from '@/lib/time
  * Intervals to the next roadworthiness test.
  *
  * Two years is the Union baseline for M1 and N1 vehicles under Article 5 of
- * Directive 2014/45/EU, so it is what the certificate proposes. Several member
- * states test annually and some apply a first-test interval of four years,
- * which is why the others sit one tap away and the date itself stays editable.
+ * Directive 2014/45/EU. Several member states test annually and some apply a
+ * first-test interval of four years, so none is filled in: each is one tap
+ * away and the date itself stays editable.
  *
  * Every helper takes the workshop's timezone. The card that uses them is
  * rendered on the server and again in the browser, and a test completed late
@@ -16,8 +16,6 @@ import { fromZonedWallClock, toZonedWallClock, zonedDateInput } from '@/lib/time
  * and React refused to hydrate. An empty timezone means the workshop has not
  * chosen one, and then the runtime's clock is all there is.
  */
-export const DEFAULT_INTERVAL_MONTHS = 24
-
 export const TEST_INTERVALS: { months: number; label: string; key: string }[] = [
   { months: 6, label: '6 months', key: 'months6' },
   { months: 12, label: '1 year', key: 'years1' },

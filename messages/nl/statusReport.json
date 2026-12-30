@@ -21,7 +21,9 @@
     "videoReady": "Video gereed",
     "record": "Opnemen",
     "uploadFile": "Uploaden",
-    "expiresLabel": "Link verloopt"
+    "expiresLabel": "Link verloopt",
+    "expiresHelp": "Na deze dag sluit de link en wordt de video verwijderd. Het rapport en de reactie van de klant blijven hier staan.",
+    "noCustomer": "Er is geen klant om dit naar te sturen. Maak het rapport aan en kopieer de link."
   },
   "send": {
     "title": "Statusrapport verzenden",
@@ -89,7 +91,8 @@
     "sentAt": "Verzonden",
     "sentVia": "Verzonden via",
     "messageLabel": "Bericht",
-    "videoLabel": "Video"
+    "videoLabel": "Video",
+    "videoDeleted": "De video is verwijderd toen de link verliep."
   },
   "notify": {
     "defaultMessage": "Hallo {name}, we hebben een statusupdate over uw {vehicle}. Bekijk het hier: {url}",

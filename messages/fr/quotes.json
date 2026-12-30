@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Ce navire n'a aucun ordre de travail ouvert.",
     "convertSelectWorkOrder": "Sélectionnez un ordre de travail",
     "convertAdd": "Ajouter à l'ordre de travail",
+    "convertLeftOut": "{count, plural, one {# ligne est marquée « Laisser de côté ». Elle reste sur le devis et n'est pas ajoutée à l'ordre de travail.} other {# lignes sont marquées « Laisser de côté ». Elles restent sur le devis et ne sont pas ajoutées à l'ordre de travail.}}",
     "convertConflicts": {
       "heading": "Avant d'ajouter, décidez ce que l'ordre de travail conserve",
       "checking": "Comparaison du devis avec l'ordre de travail...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "L'ordre de travail a gardé sa propre référence / n° de commande, {job}. Celle du devis, {quote}, n'a pas été reprise.",
     "convert": "Convertir",
     "convertToWorkOrder": "Convertir en ordre de travail",
+    "openWorkOrder": "Ouvrir l'ordre de travail",
     "cancel": "Annuler",
     "failedConvert": "Échec de la conversion",
     "changesRequested": "Modifications demandées",
     "quoteAccepted": "Devis accepté",
     "markResolved": "Marquer comme résolu",
     "responseResolved": "Réponse du client résolue",
+    "backToDraft": "Le devis est de nouveau un brouillon. Envoyez-le une fois vos modifications terminées.",
+    "customerLastMessage": "Dernier message du client",
     "entityLabel": "Devis",
     "tabs": {
       "details": "Détails",
@@ -119,7 +123,7 @@
     "subtotal": "Sous-total pièces : {amount}",
     "deleteRow": "Supprimer la ligne",
     "reorderRow": "Faire glisser pour réorganiser",
-    "excludeFromTotal": "Exclure du total",
+    "excludeFromTotal": "Laisser de côté",
     "addFromInventory": "Du stock",
     "unitCost": "Coût",
     "markupPercent": "Marge %",
@@ -144,7 +148,7 @@
     "serviceHint": "Forfait : facturé au prix fixe par unité. Cliquez pour changer.",
     "deleteRow": "Supprimer la ligne",
     "reorderRow": "Faire glisser pour réorganiser",
-    "excludeFromTotal": "Exclure du total"
+    "excludeFromTotal": "Laisser de côté"
   },
   "notes": {
     "title": "Notes",
@@ -176,6 +180,8 @@
     "statusAccepted": "Accepté",
     "statusRejected": "Rejeté",
     "validUntil": "Valide jusqu'au",
+    "expired": "Ce devis a expiré. Le client ne peut plus l'accepter.",
+    "expiredPickDate": "Choisissez une nouvelle date.",
     "viewInspection": "Voir l'inspection liée",
     "vehicle": "Véhicule",
     "customer": "Client",

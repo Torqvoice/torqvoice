@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Šis laivas neturi atidarytų darbo užsakymų.",
     "convertSelectWorkOrder": "Pasirinkite darbo užsakymą",
     "convertAdd": "Pridėti prie darbo užsakymo",
+    "convertLeftOut": "{count, plural, one {# eilutė pažymėta „Neįtraukti“. Ji lieka pasiūlyme ir nepridedama prie darbo užsakymo.} few {# eilutės pažymėtos „Neįtraukti“. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.} many {# eilutės pažymėta „Neįtraukti“. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.} other {# eilučių pažymėta „Neįtraukti“. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.}}",
     "convertConflicts": {
       "heading": "Prieš pridedant nuspręskite, ką darbo užsakymas pasilieka",
       "checking": "Pasiūlymas lyginamas su darbo užsakymu...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "Darbo užsakymas išlaikė savo nuorodą / užsakymo nr., {job}. Pasiūlymo nuoroda, {quote}, nebuvo nukopijuota.",
     "convert": "Konvertuoti",
     "convertToWorkOrder": "Konvertuoti į darbo užsakymą",
+    "openWorkOrder": "Atidaryti darbo užsakymą",
     "cancel": "Atšaukti",
     "failedConvert": "Nepavyko konvertuoti",
     "changesRequested": "Prašomi pakeitimai",
     "quoteAccepted": "Pasiūlymas priimtas",
     "markResolved": "Pažymėti kaip išspręstą",
     "responseResolved": "Kliento atsakymas išspręstas",
+    "backToDraft": "Pasiūlymas vėl yra juodraštis. Išsiųskite jį, kai baigsite pakeitimus.",
+    "customerLastMessage": "Paskutinė kliento žinutė",
     "entityLabel": "Pasiūlymas",
     "tabs": {
       "details": "Informacija",
@@ -119,7 +123,7 @@
     "subtotal": "Dalių tarpinė suma: {amount}",
     "deleteRow": "Ištrinti eilutę",
     "reorderRow": "Vilkite, kad pakeistumėte tvarką",
-    "excludeFromTotal": "Neįskaičiuoti į sumą",
+    "excludeFromTotal": "Neįtraukti",
     "addFromInventory": "Iš sandėlio",
     "unitCost": "Savikaina",
     "markupPercent": "Antkainis %",
@@ -144,7 +148,7 @@
     "serviceHint": "Paslauga: apmokestinama fiksuota suma už vienetą. Spustelėkite, kad pakeistumėte.",
     "deleteRow": "Ištrinti eilutę",
     "reorderRow": "Vilkite, kad pakeistumėte tvarką",
-    "excludeFromTotal": "Neįskaičiuoti į sumą"
+    "excludeFromTotal": "Neįtraukti"
   },
   "notes": {
     "title": "Pastabos",
@@ -176,6 +180,8 @@
     "statusAccepted": "Priimtas",
     "statusRejected": "Atmestas",
     "validUntil": "Galioja iki",
+    "expired": "Šio pasiūlymo galiojimas baigėsi. Klientas negali jo priimti.",
+    "expiredPickDate": "Pasirinkite naują datą.",
     "viewInspection": "Peržiūrėti susietą apžiūrą",
     "vehicle": "Transporto priemonė",
     "customer": "Klientas",

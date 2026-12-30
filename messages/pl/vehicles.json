@@ -524,6 +524,7 @@
     "willReceive": "otrzyma wiadomość",
     "excludedCount": "{count} pominięto",
     "nobodyToRemind": "Nie ma kogo przypominać w tym okresie. Każdy pojazd z terminem został już powiadomiony, ma rezerwację lub nie można się z nim skontaktować.",
+    "noDatesYet": "Żaden pojazd nie ma jeszcze daty przeglądu. Ustaw ją w pojeździe albo wybierz „Następne badanie” w przeglądzie.",
     "overdueOn": "Po terminie od {date}",
     "excludedTitle": "Nieuwzględnione",
     "excludedDescription": "Każdy ma powód. Popraw go u klienta lub pojazdu, a pojawi się na liście.",

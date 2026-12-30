@@ -21,7 +21,9 @@
     "videoReady": "Video gatavs",
     "record": "Ierakstīt",
     "uploadFile": "Augšupielādēt",
-    "expiresLabel": "Saite beidzas"
+    "expiresLabel": "Saite beidzas",
+    "expiresHelp": "Pēc šīs dienas saite tiek slēgta un video tiek dzēsts. Atskaite un klienta atbilde paliek šeit.",
+    "noCustomer": "Nav klienta, kam to nosūtīt. Izveidojiet atskaiti un nokopējiet tās saiti."
   },
   "send": {
     "title": "Nosūtīt stāvokļa atskaiti",
@@ -89,7 +91,8 @@
     "sentAt": "Nosūtīta",
     "sentVia": "Nosūtīta caur",
     "messageLabel": "Ziņojums",
-    "videoLabel": "Video"
+    "videoLabel": "Video",
+    "videoDeleted": "Video tika dzēsts, kad beidzās saites termiņš."
   },
   "notify": {
     "defaultMessage": "Labdien, {name}! Mums ir jaunumi par jūsu transportlīdzekli: {vehicle}. Skatiet tos šeit: {url}",

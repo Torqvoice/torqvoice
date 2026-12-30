@@ -524,6 +524,7 @@
     "willReceive": "recevront un message",
     "excludedCount": "{count} exclus",
     "nobodyToRemind": "Personne à rappeler sur cette période. Chaque véhicule à échéance a déjà été rappelé, a réservé ou ne peut pas être joint.",
+    "noDatesYet": "Aucun véhicule n'a encore de date de contrôle. Indiquez-la sur le véhicule, ou choisissez « Prochain contrôle » sur une inspection.",
     "overdueOn": "En retard depuis le {date}",
     "excludedTitle": "Non inclus",
     "excludedDescription": "Chacun a une raison. Corrigez-la sur le client ou le véhicule et il apparaîtra dans la liste.",

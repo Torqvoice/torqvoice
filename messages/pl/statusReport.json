@@ -21,7 +21,9 @@
     "videoReady": "Wideo gotowe",
     "record": "Nagraj",
     "uploadFile": "Prześlij",
-    "expiresLabel": "Link wygasa"
+    "expiresLabel": "Link wygasa",
+    "expiresHelp": "Po tym dniu link zostanie zamknięty, a wideo usunięte. Raport i odpowiedź klienta zostają tutaj.",
+    "noCustomer": "Nie ma klienta, do którego można to wysłać. Utwórz raport, a potem skopiuj jego link."
   },
   "send": {
     "title": "Wyślij raport statusu",
@@ -89,7 +91,8 @@
     "sentAt": "Wysłano",
     "sentVia": "Wysłano przez",
     "messageLabel": "Wiadomość",
-    "videoLabel": "Wideo"
+    "videoLabel": "Wideo",
+    "videoDeleted": "Wideo zostało usunięte, gdy link wygasł."
   },
   "notify": {
     "defaultMessage": "Witaj {name}, mamy aktualizację statusu Twojego {vehicle}. Zobacz tutaj: {url}",

@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Dette fartøyet har ingen åpne arbeidsordrer.",
     "convertSelectWorkOrder": "Velg en arbeidsordre",
     "convertAdd": "Legg til arbeidsordre",
+    "convertLeftOut": "{count, plural, one {# linje er merket «Utelat». Den blir på tilbudet og legges ikke til arbeidsordren.} other {# linjer er merket «Utelat». De blir på tilbudet og legges ikke til arbeidsordren.}}",
     "convertConflicts": {
       "heading": "Før du legger til: bestem hva arbeidsordren beholder",
       "checking": "Sammenligner tilbudet med arbeidsordren...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "Arbeidsordren beholdt sin egen referanse / bestillingsnr., {job}. Tilbudets, {quote}, ble ikke kopiert over.",
     "convert": "Konverter",
     "convertToWorkOrder": "Konverter til arbeidsordre",
+    "openWorkOrder": "Åpne arbeidsordre",
     "cancel": "Avbryt",
     "failedConvert": "Kunne ikke konvertere",
     "changesRequested": "Endringer forespurt",
     "quoteAccepted": "Tilbud akseptert",
     "markResolved": "Merk som løst",
     "responseResolved": "Kundesvar løst",
+    "backToDraft": "Tilbudet er et utkast igjen. Send det når endringene er ferdige.",
+    "customerLastMessage": "Siste melding fra kunden",
     "entityLabel": "Tilbud",
     "tabs": {
       "details": "Detaljer",
@@ -119,7 +123,7 @@
     "subtotal": "Deler delsum: {amount}",
     "deleteRow": "Slett rad",
     "reorderRow": "Dra for å endre rekkefølge",
-    "excludeFromTotal": "Hold utenfor summen",
+    "excludeFromTotal": "Utelat",
     "addFromInventory": "Fra lager",
     "unitCost": "Kostnad",
     "markupPercent": "Påslag %",
@@ -144,7 +148,7 @@
     "serviceHint": "Fastpris: beregnes som en fast sum per enhet. Klikk for å bytte.",
     "deleteRow": "Slett rad",
     "reorderRow": "Dra for å endre rekkefølge",
-    "excludeFromTotal": "Hold utenfor summen"
+    "excludeFromTotal": "Utelat"
   },
   "notes": {
     "title": "Notater",
@@ -176,6 +180,8 @@
     "statusAccepted": "Akseptert",
     "statusRejected": "Avslått",
     "validUntil": "Gyldig til",
+    "expired": "Tilbudet er utløpt. Kunden kan ikke akseptere det.",
+    "expiredPickDate": "Velg en ny dato.",
     "viewInspection": "Vis tilknyttet inspeksjon",
     "vehicle": "Kjøretøy",
     "customer": "Kunde",

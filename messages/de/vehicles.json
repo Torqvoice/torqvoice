@@ -524,6 +524,7 @@
     "willReceive": "erhalten eine Nachricht",
     "excludedCount": "{count} ausgeschlossen",
     "nobodyToRemind": "Niemand zu erinnern in diesem Zeitraum. Jedes Fahrzeug mit Frist wurde bereits erinnert, hat gebucht oder ist nicht erreichbar.",
+    "noDatesYet": "Noch kein Fahrzeug hat ein Prüfdatum. Tragen Sie es beim Fahrzeug ein oder wählen Sie bei einer Inspektion „Nächste Prüfung fällig“.",
     "overdueOn": "Überfällig seit {date}",
     "excludedTitle": "Nicht enthalten",
     "excludedDescription": "Jeder Eintrag hat einen Grund. Beheben Sie ihn am Kunden oder Fahrzeug, dann erscheint er in der Liste.",

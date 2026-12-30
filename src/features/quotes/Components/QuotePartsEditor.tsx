@@ -202,24 +202,36 @@ const QuotePartRow = memo(function QuotePartRow({
           taxable={partTaxable(part, applies)}
           onToggle={() => onUpdate(index, 'taxable', !partTaxable(part, applies))}
         />
-        <input
-          type="checkbox"
-          checked={part.excluded ?? false}
-          onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300"
-          title={tExcludeFromTotal}
-          aria-label={tExcludeFromTotal}
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 text-muted-foreground hover:text-destructive"
-          onClick={() => onDelete(index)}
-          aria-label={tDeleteRow}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        {/* The words go under the box: beside it they would take the width the
+            line's total needs. */}
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1">
+            <input
+              id={`${rowId}-excluded`}
+              type="checkbox"
+              checked={part.excluded ?? false}
+              onChange={(e) => onUpdate(index, 'excluded', e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 text-muted-foreground hover:text-destructive"
+              onClick={() => onDelete(index)}
+              aria-label={tDeleteRow}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+          <label
+            htmlFor={`${rowId}-excluded`}
+            className="cursor-pointer whitespace-nowrap text-[11px] leading-none text-muted-foreground"
+          >
+            {/* An inline block, so the line through a left-out row stops short of it. */}
+            <span className="inline-block">{tExcludeFromTotal}</span>
+          </label>
+        </div>
       </div>
     </div>
   )

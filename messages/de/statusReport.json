@@ -21,7 +21,9 @@
     "videoReady": "Video bereit",
     "record": "Aufnehmen",
     "uploadFile": "Hochladen",
-    "expiresLabel": "Link läuft ab"
+    "expiresLabel": "Link läuft ab",
+    "expiresHelp": "Nach diesem Tag wird der Link geschlossen und das Video gelöscht. Der Bericht und die Antwort des Kunden bleiben hier.",
+    "noCustomer": "Es gibt keinen Kunden, an den gesendet werden kann. Erstellen Sie den Bericht und kopieren Sie stattdessen den Link."
   },
   "send": {
     "title": "Statusbericht senden",
@@ -89,7 +91,8 @@
     "sentAt": "Gesendet",
     "sentVia": "Gesendet über",
     "messageLabel": "Nachricht",
-    "videoLabel": "Video"
+    "videoLabel": "Video",
+    "videoDeleted": "Das Video wurde gelöscht, als der Link ablief."
   },
   "notify": {
     "defaultMessage": "Hallo {name}, wir haben ein Status-Update zu Ihrem {vehicle}. Hier ansehen: {url}",

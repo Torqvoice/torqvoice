@@ -211,7 +211,17 @@ export async function getQuote(quoteId: string) {
       // renders its not-found state, and this also runs during the post-delete
       // re-render of the quote route.
       if (!quote) return quote
-      const shown = gateCustomerReference(quote, await isCustomerReferenceEnabled(organizationId))
+      // The job it became, for the link to it; null once that job is deleted.
+      const convertedJob = quote.convertedToId
+        ? await db.serviceRecord.findFirst({
+            where: { id: quote.convertedToId, organizationId },
+            select: { id: true, vehicleId: true },
+          })
+        : null
+      const shown = {
+        ...gateCustomerReference(quote, await isCustomerReferenceEnabled(organizationId)),
+        convertedJob,
+      }
       if (!shown.vehicle) return shown
       const enabled = await isTypeKeyEnabled(organizationId)
       return { ...shown, vehicle: gateTypeKey(shown.vehicle, enabled) }

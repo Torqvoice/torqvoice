@@ -63,6 +63,7 @@ export function CreateStatusReportDialog({
   serviceRecordId,
   inspectionId,
   vehicleName,
+  customer,
   onCreated,
   onSaved,
 }: CreateStatusReportDialogProps) {
@@ -283,7 +284,9 @@ export function CreateStatusReportDialog({
       <div className="space-y-1.5">
         <Label htmlFor="sr-expires">{t('expiresLabel')}</Label>
         <DateInput id="sr-expires" value={expiresAt} onChange={setExpiresAt} />
+        <p className="text-xs text-muted-foreground">{t('expiresHelp')}</p>
       </div>
+      {!customer && <p className="text-sm text-muted-foreground">{t('noCustomer')}</p>}
       <VideoRecorderDialog
         open={recorderOpen}
         onOpenChange={setRecorderOpen}

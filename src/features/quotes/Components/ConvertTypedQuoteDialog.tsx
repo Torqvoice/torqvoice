@@ -55,6 +55,8 @@ export function ConvertTypedQuoteDialog(props: {
   customer: { id: string; name: string } | null
   currencyCode: string
   distanceUnit: string
+  /** How many of the quote's lines are ticked as left out, where that is known. */
+  leftOutCount?: number
   /** Saves what is being edited first; a save refused stops the conversion. */
   saveFirst?: () => Promise<boolean>
 }) {
@@ -80,6 +82,7 @@ function ConvertTypedQuote({
   customer,
   currencyCode,
   distanceUnit,
+  leftOutCount,
   saveFirst,
 }: Parameters<typeof ConvertTypedQuoteDialog>[0]) {
   const t = useTranslations('quotes')
@@ -357,6 +360,7 @@ function ConvertTypedQuote({
                 showNone={choice === 'save' || !!vehicleId}
                 currencyCode={currencyCode}
                 distanceUnit={distanceUnit}
+                leftOutCount={leftOutCount}
               />
             </fieldset>
           </>

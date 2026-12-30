@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Ta jednostka nie ma otwartych zleceń.",
     "convertSelectWorkOrder": "Wybierz zlecenie",
     "convertAdd": "Dodaj do zlecenia",
+    "convertLeftOut": "{count, plural, one {# pozycja jest oznaczona „Pomiń”. Zostaje w wycenie i nie trafi do zlecenia.} few {# pozycje są oznaczone „Pomiń”. Zostają w wycenie i nie trafią do zlecenia.} many {# pozycji jest oznaczonych „Pomiń”. Zostają w wycenie i nie trafią do zlecenia.} other {# pozycji jest oznaczonych „Pomiń”. Zostają w wycenie i nie trafią do zlecenia.}}",
     "convertConflicts": {
       "heading": "Przed dodaniem zdecyduj, co zachowuje zlecenie",
       "checking": "Porównywanie oferty ze zleceniem...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "Zlecenie zachowało własną referencję / nr zamówienia, {job}. Referencja z oferty, {quote}, nie została skopiowana.",
     "convert": "Przekonwertuj",
     "convertToWorkOrder": "Przekonwertuj na zlecenie",
+    "openWorkOrder": "Otwórz zlecenie",
     "cancel": "Anuluj",
     "failedConvert": "Nie udało się przekonwertować",
     "changesRequested": "Zmiany wymagane",
     "quoteAccepted": "Wycena zaakceptowana",
     "markResolved": "Oznacz jako rozwiązane",
     "responseResolved": "Odpowiedź klienta rozwiązana",
+    "backToDraft": "Wycena jest znowu wersją roboczą. Wyślij ją, gdy skończysz zmiany.",
+    "customerLastMessage": "Ostatnia wiadomość od klienta",
     "entityLabel": "Wycena",
     "tabs": {
       "details": "Szczegóły",
@@ -119,7 +123,7 @@
     "subtotal": "Części suma częściowa: {amount}",
     "deleteRow": "Usuń wiersz",
     "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Wyłącz z sumy",
+    "excludeFromTotal": "Pomiń",
     "addFromInventory": "Z magazynu",
     "unitCost": "Koszt",
     "markupPercent": "Marża %",
@@ -144,7 +148,7 @@
     "serviceHint": "Usługa: rozliczana jako stała opłata za jednostkę. Kliknij, aby zmienić.",
     "deleteRow": "Usuń wiersz",
     "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Wyłącz z sumy"
+    "excludeFromTotal": "Pomiń"
   },
   "notes": {
     "title": "Notatki",
@@ -176,6 +180,8 @@
     "statusAccepted": "Zaakceptowana",
     "statusRejected": "Odrzucona",
     "validUntil": "Ważna do",
+    "expired": "Ta wycena wygasła. Klient nie może jej zaakceptować.",
+    "expiredPickDate": "Wybierz nową datę.",
     "viewInspection": "Zobacz powiązaną inspekcję",
     "vehicle": "Pojazd",
     "customer": "Klient",

@@ -44,6 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Dit vaartuig heeft geen openstaande werkorders.",
     "convertSelectWorkOrder": "Selecteer een werkorder",
     "convertAdd": "Toevoegen aan werkorder",
+    "convertLeftOut": "{count, plural, one {# regel is gemarkeerd met ‘Weglaten’. Die blijft op de offerte staan en komt niet op de werkorder.} other {# regels zijn gemarkeerd met ‘Weglaten’. Die blijven op de offerte staan en komen niet op de werkorder.}}",
     "convertConflicts": {
       "heading": "Bepaal voor het toevoegen wat de werkorder behoudt",
       "checking": "Offerte wordt vergeleken met de werkorder...",
@@ -79,12 +80,15 @@
     "convertReferenceKept": "De werkorder hield zijn eigen referentie / inkoopnummer, {job}. Die van de offerte, {quote}, is niet overgenomen.",
     "convert": "Omzetten",
     "convertToWorkOrder": "Omzetten naar werkorder",
+    "openWorkOrder": "Werkorder openen",
     "cancel": "Annuleren",
     "failedConvert": "Omzetten mislukt",
     "changesRequested": "Wijzigingen gevraagd",
     "quoteAccepted": "Offerte geaccepteerd",
     "markResolved": "Markeren als opgelost",
     "responseResolved": "Klantreactie opgelost",
+    "backToDraft": "De offerte is weer een concept. Verstuur haar als uw wijzigingen klaar zijn.",
+    "customerLastMessage": "Laatste bericht van de klant",
     "entityLabel": "Offerte",
     "tabs": {
       "details": "Details",
@@ -119,7 +123,7 @@
     "subtotal": "Subtotaal onderdelen: {amount}",
     "deleteRow": "Rij verwijderen",
     "reorderRow": "Sleep om te herschikken",
-    "excludeFromTotal": "Buiten het totaal houden",
+    "excludeFromTotal": "Weglaten",
     "addFromInventory": "Uit voorraad",
     "unitCost": "Inkoop",
     "markupPercent": "Marge %",
@@ -144,7 +148,7 @@
     "serviceHint": "Service: berekend als vast bedrag per eenheid. Klik om te wisselen.",
     "deleteRow": "Rij verwijderen",
     "reorderRow": "Sleep om te herschikken",
-    "excludeFromTotal": "Buiten het totaal houden"
+    "excludeFromTotal": "Weglaten"
   },
   "notes": {
     "title": "Notities",
@@ -176,6 +180,8 @@
     "statusAccepted": "Geaccepteerd",
     "statusRejected": "Afgewezen",
     "validUntil": "Geldig tot",
+    "expired": "Deze offerte is verlopen. De klant kan haar niet meer accepteren.",
+    "expiredPickDate": "Kies een nieuwe datum.",
     "viewInspection": "Gekoppelde inspectie bekijken",
     "vehicle": "Voertuig",
     "customer": "Klant",
