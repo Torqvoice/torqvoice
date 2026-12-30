@@ -49,8 +49,8 @@ import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { TableCellLink } from '@/components/table-cell-link'
 import { Car, Loader2, Plus, Pause, Play, Trash2, User, Zap, X } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
-import { calculateTotals } from '@/lib/tax'
-import { recurringTaxableSubtotal, TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { recurringTotals } from '../Lib/recurringTotals'
 import {
   createRecurringInvoice,
   toggleRecurringInvoice,
@@ -99,6 +99,8 @@ interface RecurringInvoice {
   cost: number
   taxRate: number
   taxInclusive: boolean
+  /** The split a workshop with several taxes charges, copied onto each invoice. */
+  taxComponents?: unknown
   invoiceNotes: string | null
   vehicleId: string
   vehicle: {
@@ -364,20 +366,7 @@ export default function RecurringInvoicesClient({
             {/* Card list (phones + small tablets) - only this scrolls */}
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 md:hidden">
               {invoices.map((inv) => {
-                const partsTotal = inv.templateParts.reduce(
-                  (s, p) => s + p.quantity * p.unitPrice,
-                  0
-                )
-                const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                const subtotal = inv.cost + partsTotal + laborTotal
-                const { totalAmount: total } = calculateTotals({
-                  subtotal,
-                  discountAmount: 0,
-                  taxRate: inv.taxRate,
-                  taxInclusive: inv.taxInclusive,
-                  // The same rule the generated invoice is totalled by.
-                  taxableSubtotal: recurringTaxableSubtotal(inv, taxApplies),
-                })
+                const { totalAmount: total } = recurringTotals(inv, taxApplies)
                 return (
                   <div key={inv.id} className="rounded-lg border bg-card p-3">
                     <div className="flex items-start justify-between gap-3">
@@ -449,20 +438,7 @@ export default function RecurringInvoicesClient({
                 </TableHeader>
                 <TableBody>
                   {invoices.map((inv) => {
-                    const partsTotal = inv.templateParts.reduce(
-                      (s, p) => s + p.quantity * p.unitPrice,
-                      0
-                    )
-                    const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                    const subtotal = inv.cost + partsTotal + laborTotal
-                    const { totalAmount: total } = calculateTotals({
-                      subtotal,
-                      discountAmount: 0,
-                      taxRate: inv.taxRate,
-                      taxInclusive: inv.taxInclusive,
-                      // The same rule the generated invoice is totalled by.
-                      taxableSubtotal: recurringTaxableSubtotal(inv, taxApplies),
-                    })
+                    const { totalAmount: total } = recurringTotals(inv, taxApplies)
 
                     return (
                       <ContextMenu key={inv.id} modal={false}>

@@ -2,7 +2,7 @@ import { CronJob } from 'cron'
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { clearNextNumberSetting, JOB_NUMBER_SETTING_KEYS, takeJobNumber } from '@/lib/job-number'
-import { documentTotals } from '@/features/settings/Lib/workshopTax'
+import { recurringTotals } from '@/features/billing/Lib/recurringTotals'
 import { loadTaxApplies } from '@/features/settings/Lib/loadTaxApplies'
 import { laborTaxable, recurringTaxableSubtotal, type TaxApplies } from '@/lib/taxable-lines'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
@@ -92,19 +92,10 @@ export async function billRecurringInvoice(
     where: { organizationId, key: { in: [...JOB_NUMBER_SETTING_KEYS] } },
   })
 
-  const partsSubtotal = ri.templateParts.reduce((s, p) => s + p.quantity * p.unitPrice, 0)
-  const laborSubtotal = ri.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-  const subtotal = ri.cost + partsSubtotal + laborSubtotal
-  // A template's lines carry no tax choice of their own, so each
-  // invoice it generates follows the workshop's rule on the day.
-  const { taxAmount, totalAmount, taxComponents, taxableSubtotal } = documentTotals({
-    subtotal,
-    discountAmount: 0,
-    taxRate: ri.taxRate,
-    taxInclusive: ri.taxInclusive,
-    taxComponents: ri.taxComponents,
-    taxableSubtotal: recurringTaxableSubtotal(ri, taxApplies),
-  })
+  const { subtotal, taxAmount, totalAmount, taxComponents, taxableSubtotal } = recurringTotals(
+    ri,
+    taxApplies
+  )
 
   return db.$transaction(async (tx) => {
     // Moving the template on is what claims the period: a run that overlaps
@@ -176,7 +167,7 @@ export async function billRecurringInvoice(
                     description: ri.title,
                     hours: 1,
                     rate: ri.cost,
-                    total: ri.cost,
+                    total: lineTotal(1, ri.cost),
                     pricingType: 'service',
                     taxable: true,
                   },
@@ -186,7 +177,7 @@ export async function billRecurringInvoice(
               description: l.description,
               hours: l.hours,
               rate: l.rate,
-              total: l.hours * l.rate,
+              total: lineTotal(l.hours, l.rate),
               // The kind goes with the line, so a shop fee stays a shop fee
               // and is taxed as one.
               pricingType: l.pricingType || 'hourly',
