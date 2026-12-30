@@ -515,7 +515,7 @@ export function CustomerDetailClient({
       {/* Tabs */}
       <div>
         {/* Scrolls sideways on phones rather than wrapping the tab strip. */}
-        <div className="mb-4 flex gap-1 overflow-x-auto border-b [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+        <div className="mb-4 flex gap-1 overflow-x-auto border-b">
           <button
             type="button"
             onClick={() => setActiveTab('vehicles')}

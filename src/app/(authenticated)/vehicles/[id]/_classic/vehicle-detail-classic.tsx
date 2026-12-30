@@ -306,7 +306,6 @@ export function VehicleDetailClassic({
 
   const tq = useTranslations('vehicles.quotes')
   const tQuoteStatus = useTranslations('quotes.statusLabels')
-  const tNotes = useTranslations('vehicles.notes')
   const tf = useTranslations('vehicles.findings')
   const tErr = useTranslations('common.errors')
   const tLayout = useTranslations('vehicles.detail.layout')
