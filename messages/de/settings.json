@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Neu"
+    "new": "Neu",
+    "all": "Alle Einstellungen"
   },
   "notSaved": {
     "title": "Ihre Änderungen wurden nicht gespeichert",
@@ -2481,6 +2482,8 @@
     "deleteDesign": "Dieses Design löschen",
     "continueCurrent": "Mit meinem aktuellen Layout fortfahren",
     "backToSettings": "Zurück zu den Einstellungen",
+    "needsRoomTitle": "Hier braucht es einen größeren Bildschirm",
+    "needsRoomBody": "Drehen Sie das Tablet ins Querformat oder öffnen Sie diese Seite an einem Computer. Nichts, was Sie erstellt haben, geht verloren.",
     "useInvoiceDesign": "Rechnungsdesign übernehmen",
     "copiedToQuote": "Rechnungsdesign auf das Angebot übertragen",
     "rulers": "Lineale",

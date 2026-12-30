@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Jauns"
+    "new": "Jauns",
+    "all": "Visi iestatījumi"
   },
   "notSaved": {
     "title": "Jūsu izmaiņas netika saglabātas",
@@ -2481,6 +2482,8 @@
     "deleteDesign": "Dzēst šo dizainu",
     "continueCurrent": "Turpināt ar pašreizējo izkārtojumu",
     "backToSettings": "Atpakaļ uz iestatījumiem",
+    "needsRoomTitle": "Šeit vajag lielāku ekrānu",
+    "needsRoomBody": "Pagrieziet planšeti horizontāli vai atveriet šo lapu datorā. Nekas no izveidotā nepazūd.",
     "useInvoiceDesign": "Izmantot rēķina dizainu",
     "copiedToQuote": "Rēķina dizains nokopēts uz piedāvājumu",
     "rulers": "Lineāli",

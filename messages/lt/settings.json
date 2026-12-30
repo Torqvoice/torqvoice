@@ -165,7 +165,8 @@
       }
     },
     "pro": "PRO",
-    "new": "Nauja"
+    "new": "Nauja",
+    "all": "Visi nustatymai"
   },
   "notSaved": {
     "title": "Jūsų pakeitimai neišsaugoti",
@@ -2481,6 +2482,8 @@
     "deleteDesign": "Ištrinti šį dizainą",
     "continueCurrent": "Tęsti su dabartiniu išdėstymu",
     "backToSettings": "Grįžti į nustatymus",
+    "needsRoomTitle": "Reikia didesnio ekrano",
+    "needsRoomBody": "Pasukite planšetę horizontaliai arba atidarykite šį puslapį kompiuteryje. Niekas, ką sukūrėte, neprarandama.",
     "useInvoiceDesign": "Naudoti sąskaitos dizainą",
     "copiedToQuote": "Sąskaitos dizainas nukopijuotas į pasiūlymą",
     "rulers": "Liniuotės",

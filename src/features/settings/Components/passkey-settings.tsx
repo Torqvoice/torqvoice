@@ -205,7 +205,7 @@ export function PasskeySettings() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8"
+                    title={t('account.passkey.rename')}
                     onClick={() => {
                       setRenamingPasskey(pk)
                       setNewName(pk.name || '')
@@ -218,7 +218,8 @@ export function PasskeySettings() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive"
+                    className="text-destructive hover:text-destructive"
+                    title={t('account.passkey.delete')}
                     disabled={deletingId === pk.id}
                     onClick={() => handleDelete(pk)}
                     aria-label={t('account.passkey.delete')}
