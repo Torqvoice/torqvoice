@@ -80,6 +80,7 @@ export function WeekTimeline({
   days,
   hiddenDays,
   lanes,
+  knownLaneIds: allLaneIds,
   jobs,
   grouping,
   zoom,
@@ -103,6 +104,11 @@ export function WeekTimeline({
   /** Days left out of the grid, so work on them can still be accounted for. */
   hiddenDays?: string[]
   lanes: BoardLane[]
+  /**
+   * Every lane the shop has, when some are hidden: a hidden lane's jobs are
+   * hidden too, rather than shown as nobody's.
+   */
+  knownLaneIds?: ReadonlySet<string>
   jobs: WorkBoardJob[]
   grouping: LaneGrouping
   /** 1 fits the day to the board; above that the hours grow and it scrolls. */
@@ -170,11 +176,11 @@ export function WeekTimeline({
     return `minmax(max(${floorPx}px, ${Math.round(scale * 100)}%), 1fr)`
   }, [timeWindow, zoom])
 
-  /** Lane ids the board is actually showing, minus the catch-all itself. */
-  const knownLaneIds = useMemo(
+  const shownLaneIds = useMemo(
     () => new Set(lanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id)),
     [lanes]
   )
+  const knownLaneIds = allLaneIds ?? shownLaneIds
 
   const laneIdOf = useCallback(
     (job: WorkBoardJob) => laneIdForJob(job, grouping, knownLaneIds),

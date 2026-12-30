@@ -51,6 +51,7 @@
     "failedRemove": "Nie udało się usunąć przydzielenia",
     "createNewWorkorder": "Utwórz nowe zlecenie pracy",
     "noBays": "Brak stanowisk. Dodaj jedno, aby planować tydzień według stanowisk.",
+    "allLanesHidden": "Wszystkie kolumny są ukryte.",
     "addFirstBay": "Dodaj stanowisko",
     "lanes": {
       "noBay": "Bez stanowiska",

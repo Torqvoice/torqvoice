@@ -51,6 +51,7 @@
     "failedRemove": "Atama kaldırılamadı",
     "createNewWorkorder": "Yeni iş emri oluştur",
     "noBays": "Henüz çalışma alanı yok. Haftayı alana göre planlamak için bir tane ekleyin.",
+    "allLanesHidden": "Tüm sütunlar gizli.",
     "addFirstBay": "Çalışma alanı ekle",
     "lanes": {
       "noBay": "Alansız",

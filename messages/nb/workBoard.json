@@ -51,6 +51,7 @@
     "failedRemove": "Kunne ikke fjerne tilordning",
     "createNewWorkorder": "Opprett ny arbeidsordre",
     "noBays": "Ingen arbeidsplasser ennå. Legg til én for å planlegge uken per plass.",
+    "allLanesHidden": "Alle kolonner er skjult.",
     "addFirstBay": "Legg til arbeidsplass",
     "lanes": {
       "noBay": "Uten plass",

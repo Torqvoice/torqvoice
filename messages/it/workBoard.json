@@ -51,6 +51,7 @@
     "failedRemove": "Impossibile rimuovere l'incarico",
     "createNewWorkorder": "Crea nuovo ordine di lavoro",
     "noBays": "Nessuna postazione. Aggiungine una per pianificare la settimana per postazione.",
+    "allLanesHidden": "Tutte le colonne sono nascoste.",
     "addFirstBay": "Aggiungi postazione",
     "lanes": {
       "noBay": "Senza postazione",

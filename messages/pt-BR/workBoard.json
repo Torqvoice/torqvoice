@@ -51,6 +51,7 @@
     "failedRemove": "Falha ao remover atribuição",
     "createNewWorkorder": "Criar nova ordem de serviço",
     "noBays": "Nenhuma baia ainda. Adicione uma para planejar a semana por baia.",
+    "allLanesHidden": "Todas as colunas estão ocultas.",
     "addFirstBay": "Adicionar baia",
     "lanes": {
       "noBay": "Sem baia",

@@ -51,6 +51,7 @@
     "failedRemove": "Failed to remove assignment",
     "createNewWorkorder": "Create new Workorder",
     "noBays": "No work bays yet. Add one to plan the week bay by bay.",
+    "allLanesHidden": "Every column is hidden.",
     "addFirstBay": "Add work bay",
     "lanes": {
       "noBay": "No bay",

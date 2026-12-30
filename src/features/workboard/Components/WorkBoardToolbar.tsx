@@ -225,7 +225,7 @@ export function WorkBoardToolbar({
               <ListFilter className="mr-1.5 h-3.5 w-3.5" />
               {t('lanes')}
               <span className="ml-1.5 tabular-nums text-muted-foreground">
-                {lanes.length - hiddenLaneIds.length}/{lanes.length}
+                {lanes.filter((lane) => !hiddenLaneIds.includes(lane.id)).length}/{lanes.length}
               </span>
             </Button>
           </DropdownMenuTrigger>

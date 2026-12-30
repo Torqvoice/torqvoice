@@ -45,6 +45,7 @@ import {
   isLaneGrouping,
   laneAssignment,
   helpersAfterTechnicianChange,
+  laneIdForJob,
   laneIdsForJob,
 } from '../utils/lanes'
 import { Button } from '@/components/ui/button'
@@ -282,14 +283,23 @@ export function WorkBoardClient({
     [lanes, preferences.hiddenLaneIds]
   )
 
+  /**
+   * Every lane there is, hidden or not. A job whose lane somebody has hidden is
+   * hidden with it; it does not belong to nobody.
+   */
+  const knownLaneIds = useMemo(
+    () => new Set(lanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id)),
+    [lanes]
+  )
+
   /** Lanes carrying work in the week on screen, for the "only these" shortcut. */
   const busyLaneIds = useMemo(() => {
     const ids = new Set<string>()
     // A lane with only somebody's second job in it is carrying work too.
     for (const job of boardJobs)
-      for (const id of laneIdsForJob(job, preferences.grouping)) ids.add(id)
+      for (const id of laneIdsForJob(job, preferences.grouping, knownLaneIds)) ids.add(id)
     return lanes.filter((lane) => ids.has(lane.id)).map((lane) => lane.id)
-  }, [boardJobs, lanes, preferences.grouping])
+  }, [boardJobs, lanes, preferences.grouping, knownLaneIds])
 
   // The workshop calendar for the week: closed days and, on a board grouped
   // by technician, who is away. Nothing here stops a drop; it only shows and
@@ -372,13 +382,8 @@ export function WorkBoardClient({
 
   /** Jobs bucketed for the card layout, which has no drag preview to fold in. */
   const jobsByLane = useMemo(
-    () =>
-      groupJobsByLane(
-        boardJobs,
-        preferences.grouping,
-        new Set(visibleLanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id))
-      ),
-    [boardJobs, preferences.grouping, visibleLanes]
+    () => groupJobsByLane(boardJobs, preferences.grouping, knownLaneIds),
+    [boardJobs, preferences.grouping, knownLaneIds]
   )
 
   const toggleLane = useCallback(
@@ -522,7 +527,11 @@ export function WorkBoardClient({
         boardEnd,
         timeZone: timezone,
       })
-      const assignment = laneAssignment(laneId, preferences.grouping)
+      // Only moved in time, in the lane of jobs that nobody has: a job whose
+      // technician has left stays there without losing who did it.
+      const stayed =
+        laneId === UNLANED && laneIdForJob(job, preferences.grouping, knownLaneIds) === UNLANED
+      const assignment = stayed ? {} : laneAssignment(laneId, preferences.grouping)
       const previous = {
         technicianId: job.technicianId,
         helperIds: job.helperIds,
@@ -561,7 +570,7 @@ export function WorkBoardClient({
         warnAboutCalendar(laneId, start, end)
       }
     },
-    [preferences.grouping, store, save, t, warnAboutCalendar, realJob, timezone]
+    [preferences.grouping, knownLaneIds, store, save, t, warnAboutCalendar, realJob, timezone]
   )
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -935,7 +944,15 @@ export function WorkBoardClient({
 
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
-          {visibleLanes.length === 0 ? (
+          {visibleLanes.length === 0 && lanes.length > 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20">
+              <Columns3 className="h-10 w-10 text-muted-foreground/40" />
+              <p className="text-sm text-muted-foreground">{t('allLanesHidden')}</p>
+              <Button size="sm" onClick={() => updatePreferences({ hiddenLaneIds: [] })}>
+                {tToolbar('showAllLanes')}
+              </Button>
+            </div>
+          ) : visibleLanes.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20">
               <Columns3 className="h-10 w-10 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">{t('noBays')}</p>
@@ -961,6 +978,7 @@ export function WorkBoardClient({
               days={days}
               hiddenDays={hiddenDays}
               lanes={visibleLanes}
+              knownLaneIds={knownLaneIds}
               jobs={boardJobs}
               grouping={preferences.grouping}
               zoom={preferences.zoom}

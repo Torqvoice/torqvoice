@@ -51,6 +51,7 @@
     "failedRemove": "Zuweisung konnte nicht entfernt werden",
     "createNewWorkorder": "Neuen Arbeitsauftrag erstellen",
     "noBays": "Noch keine Arbeitsplätze. Legen Sie einen an, um die Woche nach Arbeitsplatz zu planen.",
+    "allLanesHidden": "Alle Spalten sind ausgeblendet.",
     "addFirstBay": "Arbeitsplatz hinzufügen",
     "lanes": {
       "noBay": "Ohne Arbeitsplatz",
