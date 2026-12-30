@@ -1231,6 +1231,32 @@ describe('booked while the workshop is closed', () => {
     expect(toast.warning).toHaveBeenCalledWith(text, undefined)
     expect(toast.success).not.toHaveBeenCalled()
   })
+
+  it('still says who is away then', async () => {
+    createBooking.mockResolvedValue({
+      success: true,
+      data: {
+        kind: 'workOrder',
+        id: 'job-1',
+        ref: '2026-1044',
+        vehicleId: null,
+        overbooked: false,
+        technicianAway: 'Jake Wilson',
+        closed: { name: null },
+      },
+    })
+    const { onSaved } = await renderDialog()
+    chooseKind('Work order')
+    fireEvent.change(titleField(), { target: { value: 'Brake job' } })
+    await chooseCustomer()
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(vi.mocked(toast.warning).mock.calls.map(([text]) => text)).toEqual([
+      'Booked, but the workshop is closed then.',
+      'Booked, but Jake Wilson is away at that time. Choose who does the job on the work order.',
+    ])
+    expect(toast.success).not.toHaveBeenCalled()
+  })
 })
 
 describe('deleting an appointment', () => {
