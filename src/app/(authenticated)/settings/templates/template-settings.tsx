@@ -244,7 +244,7 @@ function TemplateTab({
           {rulesApply && (
             <p className="mb-3 text-xs text-muted-foreground">{tDesigner('autoRuleHint')}</p>
           )}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
             {savedDesigns.map((design) => {
               const active = activeDesign === `design:${design.id}`
               return (
@@ -277,14 +277,14 @@ function TemplateTab({
                         logoUrl={logoUrl}
                       />
                     </div>
-                    <p className="mt-2 truncate text-xs font-medium">{design.name}</p>
+                    <p className="mt-2 break-words text-xs font-medium">{design.name}</p>
                   </Link>
                   {!active && (
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="mt-2 h-7 text-xs"
+                      className="mt-2 h-auto min-h-8 whitespace-normal py-1 text-xs"
                       disabled={applying === design.id}
                       onClick={() => void setDefault(design)}
                     >
@@ -297,7 +297,7 @@ function TemplateTab({
                       type="button"
                       variant={design.autoRule === 'parts_sale' ? 'secondary' : 'outline'}
                       size="sm"
-                      className="mt-2 h-7 text-xs"
+                      className="mt-2 h-auto min-h-8 whitespace-normal py-1 text-xs"
                       disabled={ruling === design.id}
                       aria-pressed={design.autoRule === 'parts_sale'}
                       onClick={() => void togglePartsSale(design)}
@@ -319,7 +319,7 @@ function TemplateTab({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
         {presetsFor(documentType).map((preset) => {
           const active = activeDesign === `preset:${preset.id}`
           return (

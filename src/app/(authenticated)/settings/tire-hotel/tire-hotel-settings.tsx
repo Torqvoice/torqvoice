@@ -122,7 +122,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
           title={t('tireHotel.cardTitle')}
           contentClassName="space-y-6"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5 pr-4">
               <Label htmlFor="tireHotelEnabled">{t('tireHotel.enable')}</Label>
               <p className="text-xs text-muted-foreground">{t('tireHotel.enableHint')}</p>
@@ -230,10 +230,10 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
                 <p className="text-xs text-muted-foreground">{t('tireHotel.prepHint')}</p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
                 {TREATMENT_TYPES.map((type) => (
                   <div key={type} className="flex items-center gap-3">
-                    <Label htmlFor={`prep-${type}`} className="min-w-0 flex-1 truncate font-normal">
+                    <Label htmlFor={`prep-${type}`} className="min-w-0 flex-1 font-normal">
                       {tTire(`treatments.types.${type}`)}
                     </Label>
                     <Input
