@@ -761,7 +761,10 @@ export function ReportPDF({
           <SummaryCards
             s={s}
             items={[
-              { label: l.totalPartsUsed || 'Parts Used', value: String(partsData.totalPartsUsed) },
+              {
+                label: l.totalPartsUsed || 'Parts Used',
+                value: formatQuantity(partsData.totalPartsUsed),
+              },
               {
                 label: l.totalPartsRevenue || 'Parts Revenue',
                 value: fmt(partsData.totalPartsRevenue),
@@ -791,7 +794,7 @@ export function ReportPDF({
                 p.name,
                 p.partNumber || '-',
                 String(p.usageCount),
-                String(p.totalQuantity),
+                formatQuantity(p.totalQuantity),
                 fmt(p.totalRevenue),
                 fmt(p.totalCost),
                 fmt(p.netProfit),
@@ -996,7 +999,7 @@ export function ReportPDF({
               { label: l.totalCost || 'Total Cost', value: fmt(vehicleData.summary.totalCost) },
               {
                 label: l.totalPartsUsed || 'Parts Used',
-                value: String(vehicleData.summary.totalPartsUsed),
+                value: formatQuantity(vehicleData.summary.totalPartsUsed),
               },
               {
                 label: l.totalLaborHours || 'Labor Hours',

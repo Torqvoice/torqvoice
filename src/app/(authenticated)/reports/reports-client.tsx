@@ -2212,7 +2212,9 @@ export default function ReportsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.partsUsed')}</p>
-                    <p className="text-lg font-semibold">{partsData.totalPartsUsed}</p>
+                    <p className="text-lg font-semibold">
+                      {formatQuantity(partsData.totalPartsUsed)}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -2289,7 +2291,9 @@ export default function ReportsClient({
                         <TableCell className="text-sm font-medium">{row.name}</TableCell>
                         <TableCell className="text-sm">{row.partNumber ?? '-'}</TableCell>
                         <TableCell className="text-right text-sm">{row.usageCount}</TableCell>
-                        <TableCell className="text-right text-sm">{row.totalQuantity}</TableCell>
+                        <TableCell className="text-right text-sm">
+                          {formatQuantity(row.totalQuantity)}
+                        </TableCell>
                         <TableCell className="text-right text-sm">
                           {fmtCurrency(row.totalRevenue)}
                         </TableCell>
@@ -2575,7 +2579,9 @@ export default function ReportsClient({
                     </span>
                     <span>
                       <span className="text-muted-foreground">{t('vehicles.totalPartsUsed')}:</span>{' '}
-                      <span className="font-medium">{vehicleData.summary.totalPartsUsed}</span>
+                      <span className="font-medium">
+                        {formatQuantity(vehicleData.summary.totalPartsUsed)}
+                      </span>
                     </span>
                     <span>
                       <span className="text-muted-foreground">

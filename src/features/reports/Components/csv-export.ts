@@ -12,6 +12,7 @@ import type {
   PastDueInvoicesReport,
   VehicleReportData,
 } from '../Schema/reportTypes'
+import { formatQuantity } from '@/lib/format-quantity'
 import { roundMoney } from '@/lib/money'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -124,9 +125,8 @@ export function exportInventoryCsv(
   const rows = data.lowStock.map((p) => ({
     name: p.name,
     partNumber: p.partNumber ?? '',
-    quantity: p.unit ? `${p.quantity} ${p.unit}` : p.quantity,
-    minQuantity:
-      p.minQuantity != null ? (p.unit ? `${p.minQuantity} ${p.unit}` : p.minQuantity) : '',
+    quantity: formatQuantity(p.quantity, p.unit),
+    minQuantity: p.minQuantity != null ? formatQuantity(p.minQuantity, p.unit) : '',
     unitCost: p.unitCost != null ? money(p.unitCost) : '',
   }))
   downloadCsv('inventory-report.csv', headers, rows, [
@@ -183,7 +183,7 @@ export function exportPartsCsv(
     name: p.name,
     partNumber: p.partNumber ?? '',
     usageCount: p.usageCount,
-    totalQuantity: p.totalQuantity,
+    totalQuantity: formatQuantity(p.totalQuantity),
     totalRevenue: money(p.totalRevenue),
     totalCost: money(p.totalCost),
     netProfit: money(p.netProfit),
@@ -291,7 +291,7 @@ export function exportVehicleReportCsv(
     type: s.type,
     status: s.status,
     totalAmount: money(s.totalAmount),
-    partsCount: s.partsCount,
+    partsCount: formatQuantity(s.partsCount),
     laborHours: s.laborHours.toFixed(1),
   }))
   const vehicleLabel = `${vehicleName(data.vehicleInfo)}`

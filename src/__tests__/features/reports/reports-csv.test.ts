@@ -51,6 +51,13 @@ const part = {
 }
 
 describe('a report exported as CSV', () => {
+  it('writes 4.4 l three times over as 13.2', () => {
+    const totalQuantity = 4.4 + 4.4 + 4.4
+    exportPartsCsv({ parts: [{ ...part, name: 'Engine oil', totalQuantity }] } as any)
+
+    expect(lines()[1].split(',')[3]).toBe('13.2')
+  })
+
   it('has readable headings, in any language', () => {
     exportPartsCsv({ parts: [part] } as any, [
       'Part Name',
