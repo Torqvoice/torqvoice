@@ -73,8 +73,7 @@ export async function POST(request: Request, { params }: RouteParams) {
         await adapter.markRead(context, message.providerMessageId)
       }
 
-      const preview =
-        message.body?.slice(0, 100) || (message.media ? `[${message.media.type}]` : '')
+      const preview = stored.body?.slice(0, 100) || (message.media ? `[${message.media.type}]` : '')
 
       await notify({
         organizationId,

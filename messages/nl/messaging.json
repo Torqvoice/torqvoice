@@ -76,5 +76,15 @@
     "off": "Berichten in het klantenportaal staan uit, dus dit gesprek kan worden gelezen maar niet beantwoord.",
     "offSettings": "Instellingen klantenportaal",
     "deleteDescription": "Verwijdert het hele gesprek met {name}, ook voor de klant: het verdwijnt uit diens portaal."
+  },
+  "received": {
+    "photo": "(De klant heeft een foto gestuurd die hier niet getoond kan worden)",
+    "video": "(De klant heeft een video gestuurd die hier niet getoond kan worden)",
+    "voice": "(De klant heeft een spraakbericht gestuurd dat hier niet afgespeeld kan worden)",
+    "file": "(De klant heeft een bestand gestuurd dat hier niet geopend kan worden)",
+    "namedFile": "(De klant heeft een bestand gestuurd dat hier niet geopend kan worden: {name})",
+    "location": "Locatie: {place}",
+    "contact": "Contact: {contact}",
+    "other": "(De klant heeft iets gestuurd dat hier niet getoond kan worden)"
   }
 }

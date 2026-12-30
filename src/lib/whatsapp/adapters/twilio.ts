@@ -213,12 +213,21 @@ export const twilioAdapter: WhatsappAdapter = {
     const mediaUrl = mediaCount > 0 ? value('MediaUrl0') : undefined
     const mediaContentType = mediaCount > 0 ? value('MediaContentType0') : undefined
 
+    const latitude = value('Latitude')
+    const longitude = value('Longitude')
+
     const inbound: WhatsappInbound = {
       providerMessageId: messageSid,
       from: stripChannel(from),
       to: stripChannel(value('To') ?? ctx.from),
       body: value('Body') || undefined,
       senderName: value('ProfileName'),
+      attached:
+        latitude && longitude
+          ? [{ kind: 'location', latitude, longitude, name: value('Label') ?? value('Address') }]
+          : value('Body') || mediaUrl
+            ? undefined
+            : [{ kind: 'other' }],
       media: mediaUrl
         ? {
             reference: mediaUrl,
