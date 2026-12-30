@@ -446,7 +446,7 @@ export default function ReportsClient({
       switch (financialSubTab) {
         case 'revenue':
           if (revenueData)
-            exportRevenueCsv(revenueData, currencyCode, [
+            exportRevenueCsv(revenueData, [
               h('month'),
               h('revenue'),
               h('collected'),
@@ -459,7 +459,7 @@ export default function ReportsClient({
           break
         case 'past-due-invoices':
           if (pastDueData)
-            exportPastDueInvoicesCsv(pastDueData, currencyCode, [
+            exportPastDueInvoicesCsv(pastDueData, [
               h('customer'),
               h('company'),
               h('invoiceNumber'),
@@ -472,7 +472,7 @@ export default function ReportsClient({
           break
         case 'tax':
           if (taxData)
-            exportTaxCsv(taxData, currencyCode, [
+            exportTaxCsv(taxData, [
               h('month'),
               h('taxCollected'),
               h('taxableAmount'),
@@ -487,7 +487,7 @@ export default function ReportsClient({
           break
         case 'customers':
           if (customerData)
-            exportCustomersCsv(customerData, currencyCode, [
+            exportCustomersCsv(customerData, [
               h('name'),
               h('company'),
               h('services'),
@@ -496,7 +496,7 @@ export default function ReportsClient({
           break
         case 'inventory':
           if (inventoryData)
-            exportInventoryCsv(inventoryData, currencyCode, [
+            exportInventoryCsv(inventoryData, [
               h('name'),
               h('partNumber'),
               h('quantity'),
@@ -517,7 +517,7 @@ export default function ReportsClient({
             break
           }
           if (technicianData)
-            exportTechniciansCsv(technicianData, currencyCode, [
+            exportTechniciansCsv(technicianData, [
               h('technician'),
               h('jobs'),
               h('totalRevenue'),
@@ -528,7 +528,7 @@ export default function ReportsClient({
           break
         case 'parts':
           if (partsData)
-            exportPartsCsv(partsData, currencyCode, [
+            exportPartsCsv(partsData, [
               h('partName'),
               h('partNumber'),
               h('usageCount'),
@@ -540,7 +540,7 @@ export default function ReportsClient({
           break
         case 'job-analytics':
           if (jobAnalyticsData)
-            exportJobAnalyticsCsv(jobAnalyticsData, currencyCode, [
+            exportJobAnalyticsCsv(jobAnalyticsData, [
               h('serviceType'),
               h('count'),
               h('avgValue'),
@@ -549,7 +549,7 @@ export default function ReportsClient({
           break
         case 'retention':
           if (retentionData)
-            exportRetentionCsv(retentionData, currencyCode, [
+            exportRetentionCsv(retentionData, [
               h('customer'),
               h('company'),
               h('visits'),
@@ -559,7 +559,7 @@ export default function ReportsClient({
           break
         case 'vehicles':
           if (vehicleData)
-            exportVehicleReportCsv(vehicleData, currencyCode, [
+            exportVehicleReportCsv(vehicleData, [
               h('date'),
               h('title'),
               h('type'),

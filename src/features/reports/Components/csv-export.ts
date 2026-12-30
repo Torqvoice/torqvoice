@@ -12,8 +12,19 @@ import type {
   PastDueInvoicesReport,
   VehicleReportData,
 } from '../Schema/reportTypes'
-import { formatCurrency } from '@/lib/format'
+import { roundMoney } from '@/lib/money'
 import { vehicleName } from '@/lib/vehicle-name'
+
+/** An amount as a plain number with a point, so any spreadsheet can add the column up. */
+const money = (n: number) => roundMoney(n).toFixed(2)
+
+/** One field, quoted when it has to be. A leading = + - @ is defused so a spreadsheet never runs it. */
+function csvField(v: unknown): string {
+  const s = String(v ?? '')
+  const isNumber = /^-?\d+(\.\d+)?$/.test(s)
+  const safe = !isNumber && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
+  return /[",\n\r;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
+}
 
 function downloadCsv(
   filename: string,
@@ -21,17 +32,13 @@ function downloadCsv(
   rows: Record<string, unknown>[],
   keys: string[]
 ) {
-  const escapeCsv = (v: unknown) => {
-    const s = String(v ?? '')
-    return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s
-  }
-
   const lines = [
-    headers.map(escape).join(','),
-    ...rows.map((r) => keys.map((k) => escapeCsv(r[k])).join(',')),
+    headers.map(csvField).join(','),
+    ...rows.map((r) => keys.map((k) => csvField(r[k])).join(',')),
   ]
 
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+  // The byte-order mark makes Excel read it as UTF-8.
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -42,7 +49,6 @@ function downloadCsv(
 
 export function exportRevenueCsv(
   data: RevenueReport,
-  currencyCode: string,
   headers: [string, string, string, string, string, string, string, string] = [
     'Month',
     'Revenue',
@@ -54,16 +60,15 @@ export function exportRevenueCsv(
     'Net Profit',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.monthly.map((m) => ({
     month: m.month,
-    revenue: fmt(m.revenue),
-    collected: fmt(m.collected),
+    revenue: money(m.revenue),
+    collected: money(m.collected),
     count: m.count,
-    partsCost: fmt(m.partsCost),
-    partsNetProfit: fmt(m.partsNetProfit),
-    laborRevenue: fmt(m.laborRevenue),
-    netProfit: fmt(m.netProfit),
+    partsCost: money(m.partsCost),
+    partsNetProfit: money(m.partsNetProfit),
+    laborRevenue: money(m.laborRevenue),
+    netProfit: money(m.netProfit),
   }))
   downloadCsv('revenue-report.csv', headers, rows, [
     'month',
@@ -90,15 +95,13 @@ export function exportServicesCsv(
 
 export function exportCustomersCsv(
   data: CustomerReport,
-  currencyCode: string,
   headers: [string, string, string, string] = ['Name', 'Company', 'Services', 'Total Spent']
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.topCustomers.map((c) => ({
     name: c.name,
     company: c.company ?? '',
     serviceCount: c.serviceCount,
-    totalSpent: fmt(c.totalSpent),
+    totalSpent: money(c.totalSpent),
   }))
   downloadCsv('customers-report.csv', headers, rows, [
     'name',
@@ -110,7 +113,6 @@ export function exportCustomersCsv(
 
 export function exportInventoryCsv(
   data: InventoryReport,
-  currencyCode: string,
   headers: [string, string, string, string, string] = [
     'Name',
     'Part #',
@@ -119,14 +121,13 @@ export function exportInventoryCsv(
     'Unit Cost',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.lowStock.map((p) => ({
     name: p.name,
     partNumber: p.partNumber ?? '',
     quantity: p.unit ? `${p.quantity} ${p.unit}` : p.quantity,
     minQuantity:
       p.minQuantity != null ? (p.unit ? `${p.minQuantity} ${p.unit}` : p.minQuantity) : '',
-    unitCost: p.unitCost != null ? fmt(p.unitCost) : '',
+    unitCost: p.unitCost != null ? money(p.unitCost) : '',
   }))
   downloadCsv('inventory-report.csv', headers, rows, [
     'name',
@@ -139,7 +140,6 @@ export function exportInventoryCsv(
 
 export function exportTechniciansCsv(
   data: TechnicianReport,
-  currencyCode: string,
   headers: [string, string, string, string, string, string] = [
     'Technician',
     'Jobs',
@@ -149,12 +149,11 @@ export function exportTechniciansCsv(
     'Avg Hours',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.technicians.map((t) => ({
     techName: t.techName,
     jobCount: t.jobCount,
-    totalRevenue: fmt(t.totalRevenue),
-    avgRevenue: fmt(t.avgRevenue),
+    totalRevenue: money(t.totalRevenue),
+    avgRevenue: money(t.avgRevenue),
     totalHours: t.totalLaborHours.toFixed(1),
     avgHours: t.avgHours.toFixed(1),
   }))
@@ -170,7 +169,6 @@ export function exportTechniciansCsv(
 
 export function exportPartsCsv(
   data: PartsUsageReport,
-  currencyCode: string,
   headers: [string, string, string, string, string, string, string] = [
     'Part Name',
     'Part #',
@@ -181,15 +179,14 @@ export function exportPartsCsv(
     'Net Profit',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.parts.map((p) => ({
     name: p.name,
     partNumber: p.partNumber ?? '',
     usageCount: p.usageCount,
     totalQuantity: p.totalQuantity,
-    totalRevenue: fmt(p.totalRevenue),
-    totalCost: fmt(p.totalCost),
-    netProfit: fmt(p.netProfit),
+    totalRevenue: money(p.totalRevenue),
+    totalCost: money(p.totalCost),
+    netProfit: money(p.netProfit),
   }))
   downloadCsv('parts-usage-report.csv', headers, rows, [
     'name',
@@ -204,14 +201,12 @@ export function exportPartsCsv(
 
 export function exportJobAnalyticsCsv(
   data: JobAnalyticsReport,
-  currencyCode: string,
   headers: [string, string, string, string] = ['Service Type', 'Count', 'Avg Value', 'Avg Hours']
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.topServiceTypes.map((t) => ({
     type: t.type,
     count: t.count,
-    avgValue: fmt(t.avgValue),
+    avgValue: money(t.avgValue),
     avgHours: t.avgHours.toFixed(1),
   }))
   downloadCsv('job-analytics-report.csv', headers, rows, ['type', 'count', 'avgValue', 'avgHours'])
@@ -219,7 +214,6 @@ export function exportJobAnalyticsCsv(
 
 export function exportRetentionCsv(
   data: CustomerRetentionReport,
-  currencyCode: string,
   headers: [string, string, string, string, string] = [
     'Customer',
     'Company',
@@ -228,12 +222,11 @@ export function exportRetentionCsv(
     'Avg Days Between Visits',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.topReturning.map((c) => ({
     name: c.name,
     company: c.company ?? '',
     visitCount: c.visitCount,
-    totalSpent: fmt(c.totalSpent),
+    totalSpent: money(c.totalSpent),
     avgDaysBetweenVisits: c.avgTimeBetweenVisits ?? '',
   }))
   downloadCsv('retention-report.csv', headers, rows, [
@@ -247,7 +240,6 @@ export function exportRetentionCsv(
 
 export function exportPastDueInvoicesCsv(
   data: PastDueInvoicesReport,
-  currencyCode: string,
   headers: [string, string, string, string, string, string, string, string] = [
     'Customer',
     'Company',
@@ -259,14 +251,13 @@ export function exportPastDueInvoicesCsv(
     'Days Past Due',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.invoices.map((inv) => ({
     customer: inv.customerName,
     company: inv.customerCompany ?? '',
     invoiceNumber: inv.invoiceNumber ?? '',
-    totalAmount: fmt(inv.totalAmount),
-    amountPaid: fmt(inv.amountPaid),
-    amountDue: fmt(inv.amountDue),
+    totalAmount: money(inv.totalAmount),
+    amountPaid: money(inv.amountPaid),
+    amountDue: money(inv.amountDue),
     dueDate: inv.dueDate,
     daysPastDue: inv.daysPastDue,
   }))
@@ -284,7 +275,6 @@ export function exportPastDueInvoicesCsv(
 
 export function exportVehicleReportCsv(
   data: VehicleReportData,
-  currencyCode: string,
   headers: [string, string, string, string, string, string, string] = [
     'Date',
     'Title',
@@ -295,13 +285,12 @@ export function exportVehicleReportCsv(
     'Labor Hours',
   ]
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.serviceHistory.map((s) => ({
     date: s.date,
     title: s.title,
     type: s.type,
     status: s.status,
-    totalAmount: fmt(s.totalAmount),
+    totalAmount: money(s.totalAmount),
     partsCount: s.partsCount,
     laborHours: s.laborHours.toFixed(1),
   }))
@@ -319,19 +308,12 @@ export function exportVehicleReportCsv(
 
 export function exportTaxCsv(
   data: TaxReport,
-  currencyCode: string,
-  headers: [string, string, string, string] = [
-    'Month',
-    'Tax',
-    'Taxable Amount',
-    'Invoice Count',
-  ]
+  headers: [string, string, string, string] = ['Month', 'Tax', 'Taxable Amount', 'Invoice Count']
 ) {
-  const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.monthly.map((m) => ({
     month: m.month,
-    taxCollected: fmt(m.taxCollected),
-    taxableAmount: fmt(m.taxableAmount),
+    taxCollected: money(m.taxCollected),
+    taxableAmount: money(m.taxableAmount),
     invoiceCount: m.invoiceCount,
   }))
   downloadCsv('tax-report.csv', headers, rows, [
