@@ -135,7 +135,6 @@
     "attached": "{name} (joint)",
     "quoteImages": "Images du devis",
     "validityFooterUntil": "Ce devis est valable jusqu'au {date}",
-    "validityFooter30": "Ce devis est valable 30 jours",
     "viewPortal": "Consultez votre portail : {url}",
     "tel": "Tél. : {phone}",
     "qtyOrHours": "Unité / Heures",

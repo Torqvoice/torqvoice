@@ -135,7 +135,6 @@
     "attached": "{name} (прикреплено)",
     "quoteImages": "Изображения предложения",
     "validityFooterUntil": "Это предложение действительно до {date}",
-    "validityFooter30": "Это предложение действительно 30 дней",
     "viewPortal": "Ваш портал: {url}",
     "tel": "Тел: {phone}",
     "qtyOrHours": "Услуга / Часы",

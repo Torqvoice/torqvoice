@@ -135,7 +135,6 @@
     "attached": "{name} (vedlagt)",
     "quoteImages": "Tilbudsbilder",
     "validityFooterUntil": "Dette tilbudet er gyldig til {date}",
-    "validityFooter30": "Dette tilbudet er gyldig i 30 dager",
     "viewPortal": "Se portalen din: {url}",
     "tel": "Tlf: {phone}",
     "qtyOrHours": "Enhet / Timer",

@@ -135,7 +135,6 @@
     "attached": "{name} (ekli)",
     "quoteImages": "Teklif Görselleri",
     "validityFooterUntil": "Bu teklif {date} tarihine kadar geçerlidir",
-    "validityFooter30": "Bu teklif 30 gün süreyle geçerlidir",
     "viewPortal": "Portalınızı görüntüleyin: {url}",
     "tel": "Tel: {phone}",
     "qtyOrHours": "Birim / Saat",
