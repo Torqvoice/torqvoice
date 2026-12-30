@@ -300,9 +300,7 @@
     "emailFooter": "Зададохте това известие в календара на сервиза в Torqvoice.",
     "customerSubject": "Вашият час в {workshop}",
     "customerBody": "Здравейте, {name}, това е напомняне за часа ви в {workshop} на {when}. До скоро!",
-    "customerFailedTitle": "Напомнянето до {name} не можа да бъде изпратено",
-    "customerFailedTitleNoName": "Напомняне до клиент не можа да бъде изпратено",
-    "customerFailed": "{title}, {when}. Проверете телефонния номер или имейл адреса и се свържете с клиента сами.",
-    "emailFailed": "Имейлът за това не можа да бъде изпратен."
+    "customerFailedTitle": "Клиентът не получи напомняне: {title}",
+    "failedTitle": "Напомнянето не беше изпратено: {title}"
   }
 }

@@ -300,9 +300,7 @@
     "emailFooter": "Vous avez programmé cette notification dans le calendrier de l'atelier sur Torqvoice.",
     "customerSubject": "Votre rendez-vous chez {workshop}",
     "customerBody": "Bonjour {name}, nous vous rappelons votre rendez-vous chez {workshop} le {when}. À bientôt !",
-    "customerFailedTitle": "Impossible d'envoyer le rappel à {name}",
-    "customerFailedTitleNoName": "Impossible d'envoyer un rappel à un client",
-    "customerFailed": "{title}, {when}. Vérifiez le numéro de téléphone ou l'adresse email, et contactez le client vous-même.",
-    "emailFailed": "L'email à ce sujet n'a pas pu être envoyé."
+    "customerFailedTitle": "Le client n’a pas reçu de rappel : {title}",
+    "failedTitle": "Rappel non envoyé : {title}"
   }
 }

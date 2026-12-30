@@ -300,9 +300,7 @@
     "emailFooter": "Šį pranešimą nustatėte dirbtuvių kalendoriuje Torqvoice sistemoje.",
     "customerSubject": "Jūsų vizitas: {workshop}",
     "customerBody": "Sveiki, {name}! Primename apie jūsų vizitą: {workshop}, {when}. Lauksime jūsų!",
-    "customerFailedTitle": "Nepavyko išsiųsti priminimo: {name}",
-    "customerFailedTitleNoName": "Nepavyko išsiųsti priminimo klientui",
-    "customerFailed": "{title}, {when}. Patikrinkite telefono numerį arba el. pašto adresą ir susisiekite su klientu patys.",
-    "emailFailed": "Nepavyko išsiųsti el. laiško apie tai."
+    "customerFailedTitle": "Klientas negavo priminimo: {title}",
+    "failedTitle": "Priminimas neišsiųstas: {title}"
   }
 }

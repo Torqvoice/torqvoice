@@ -300,9 +300,7 @@
     "emailFooter": "Hai impostato questa notifica nel calendario dell'officina su Torqvoice.",
     "customerSubject": "Il tuo appuntamento presso {workshop}",
     "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!",
-    "customerFailedTitle": "Impossibile inviare il promemoria a {name}",
-    "customerFailedTitleNoName": "Impossibile inviare un promemoria a un cliente",
-    "customerFailed": "{title}, {when}. Controlla il numero di telefono o l'indirizzo email e contatta tu il cliente.",
-    "emailFailed": "L'email al riguardo non è stata inviata."
+    "customerFailedTitle": "Il cliente non ha ricevuto il promemoria: {title}",
+    "failedTitle": "Promemoria non inviato: {title}"
   }
 }

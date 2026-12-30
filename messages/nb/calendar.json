@@ -300,9 +300,7 @@
     "emailFooter": "Du satte opp dette varselet i verkstedkalenderen i Torqvoice.",
     "customerSubject": "Timen din hos {workshop}",
     "customerBody": "Hei {name}! Vi minner om timen din hos {workshop} {when}. Vel møtt!",
-    "customerFailedTitle": "Kunne ikke sende påminnelsen til {name}",
-    "customerFailedTitleNoName": "Kunne ikke sende en påminnelse til en kunde",
-    "customerFailed": "{title}, {when}. Sjekk telefonnummeret eller e-postadressen, og ta kontakt selv.",
-    "emailFailed": "E-posten om dette kunne ikke sendes."
+    "customerFailedTitle": "Kunden fikk ikke påminnelsen: {title}",
+    "failedTitle": "Påminnelsen ble ikke sendt: {title}"
   }
 }

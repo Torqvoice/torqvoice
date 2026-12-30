@@ -300,9 +300,7 @@
     "emailFooter": "To powiadomienie ustawiono w kalendarzu warsztatu w Torqvoice.",
     "customerSubject": "Twoja wizyta w warsztacie {workshop}",
     "customerBody": "Cześć {name}, przypominamy o Twojej wizycie w warsztacie {workshop}: {when}. Do zobaczenia!",
-    "customerFailedTitle": "Nie udało się wysłać przypomnienia: {name}",
-    "customerFailedTitleNoName": "Nie udało się wysłać przypomnienia do klienta",
-    "customerFailed": "{title}, {when}. Sprawdź numer telefonu lub adres email i skontaktuj się z klientem samodzielnie.",
-    "emailFailed": "Nie udało się wysłać emaila w tej sprawie."
+    "customerFailedTitle": "Klient nie dostał przypomnienia: {title}",
+    "failedTitle": "Nie wysłano przypomnienia: {title}"
   }
 }

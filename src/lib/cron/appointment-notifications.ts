@@ -1,5 +1,6 @@
 import { CronJob } from 'cron'
 import { createTranslator } from 'next-intl'
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
 import { getOrgFromAddress, sendOrgMail } from '@/lib/email'
@@ -11,7 +12,6 @@ import { serviceRecordHref } from '@/lib/service-record'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { dispatchScheduledMessage } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
 import { AT_START_GRACE_MS, isNotificationDue } from '@/features/calendar/Lib/notificationTiming'
-import { appointmentHref } from '@/features/calendar/Lib/appointmentLink'
 import { isCustomerChannel, MAX_NOTICE_MINUTES } from '@/features/calendar/Schema/bookingSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { DEFAULT_TIME_FORMAT } from '@/lib/format'
@@ -20,6 +20,8 @@ import { createTickSummary } from './tick-summary'
 import { vehicleName } from '@/lib/vehicle-name'
 
 const log = createLogger('appointment-notifications')
+
+const PAGE_SIZE = 1000
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
 
@@ -57,8 +59,8 @@ const vehicleLabel = (v: {
  * moving either, from the calendar or on the work board, moves its
  * notifications with it. Each goes out once for each start it is due for:
  * it is claimed by stamping that start before it is sent, so two servers
- * never send it twice, and a failed send is said once in the bell rather
- * than retried every minute.
+ * never send it twice, and a failed send is logged rather than retried
+ * every minute.
  */
 export async function processDueAppointmentNotifications(now = new Date()): Promise<number> {
   const frozen = frozenOrganizationIds()
@@ -67,65 +69,79 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
   const horizon = new Date(now.getTime() + (MAX_NOTICE_MINUTES + 24 * 60) * 60_000)
   // Started, but not longer ago than one set for the start may still go out.
   const from = new Date(now.getTime() - AT_START_GRACE_MS)
-  const rows = await db.appointmentNotification.findMany({
-    where: {
-      ...(frozen.length ? { organizationId: { notIn: frozen } } : {}),
-      OR: [
-        { appointment: { startAt: { gt: from, lte: horizon } } },
-        {
-          serviceRecord: { status: 'scheduled', startDateTime: { gt: from, lte: horizon } },
-        },
-      ],
-    },
-    select: {
-      id: true,
-      channel: true,
-      amount: true,
-      unit: true,
-      atTime: true,
-      sentForStart: true,
-      updatedAt: true,
-      organizationId: true,
-      user: {
-        select: { email: true, organizationMembers: { select: { organizationId: true } } },
+  const where = {
+    ...(frozen.length ? { organizationId: { notIn: frozen } } : {}),
+    OR: [
+      { appointment: { startAt: { gt: from, lte: horizon } } },
+      {
+        serviceRecord: { status: 'scheduled', startDateTime: { gt: from, lte: horizon } },
       },
-      appointment: {
-        select: {
-          id: true,
-          title: true,
-          startAt: true,
-          customerId: true,
-          vehicleId: true,
-          customer: { select: { name: true } },
-          vehicle: {
-            select: { year: true, make: true, model: true, licensePlate: true },
+    ],
+  } satisfies Prisma.AppointmentNotificationWhereInput
+  const page = (after: string | undefined) =>
+    db.appointmentNotification.findMany({
+      // Not a Prisma cursor: that reads nothing once its row is deleted.
+      where: { ...where, ...(after ? { id: { gt: after } } : {}) },
+      select: {
+        id: true,
+        channel: true,
+        amount: true,
+        unit: true,
+        atTime: true,
+        sentForStart: true,
+        updatedAt: true,
+        organizationId: true,
+        user: {
+          select: { email: true, organizationMembers: { select: { organizationId: true } } },
+        },
+        appointment: {
+          select: {
+            id: true,
+            title: true,
+            startAt: true,
+            customerId: true,
+            vehicleId: true,
+            customer: { select: { name: true } },
+            vehicle: {
+              select: { year: true, make: true, model: true, licensePlate: true },
+            },
           },
         },
-      },
-      serviceRecord: {
-        select: {
-          id: true,
-          title: true,
-          startDateTime: true,
-          invoiceNumber: true,
-          customerId: true,
-          vehicleId: true,
-          customer: { select: { name: true } },
-          vehicle: {
-            select: {
-              year: true,
-              make: true,
-              model: true,
-              licensePlate: true,
-              customerId: true,
-              customer: { select: { name: true } },
+        serviceRecord: {
+          select: {
+            id: true,
+            title: true,
+            startDateTime: true,
+            invoiceNumber: true,
+            customerId: true,
+            vehicleId: true,
+            customer: { select: { name: true } },
+            vehicle: {
+              select: {
+                year: true,
+                make: true,
+                model: true,
+                licensePlate: true,
+                customerId: true,
+                customer: { select: { name: true } },
+              },
             },
           },
         },
       },
-    },
-    take: 2000,
-  })
+      orderBy: { id: 'asc' },
+      take: PAGE_SIZE,
+    })
+  // All of them, page by page: a fixed number would leave the rest unsent on a
+  // server with many workshops, with nothing to say so.
+  async function* upcoming() {
+    let rows = await page(undefined)
+    while (rows.length > 0) {
+      yield* rows
+      if (rows.length < PAGE_SIZE) return
+      rows = await page(rows[rows.length - 1].id)
+    }
+  }
 
   const workshops = new Map<string, Workshop>()
   const workshopOf = async (organizationId: string): Promise<Workshop> => {
@@ -152,7 +168,7 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
   }
 
   let sent = 0
-  for (const row of rows) {
+  for await (const row of upcoming()) {
     if (isRestoring(row.organizationId)) continue
     const a = row.appointment
     const job = row.serviceRecord
@@ -264,23 +280,18 @@ export async function processDueAppointmentNotifications(now = new Date()): Prom
         channel: row.channel,
         error: error instanceof Error ? error.message : error,
       })
-      // Said once: the row is claimed for this start and not tried again.
-      const toCustomer = isCustomerChannel(row.channel)
-      if (toCustomer || row.channel === 'email') {
+      // It is not tried again, so the workshop has to hear that somebody who
+      // was to be reminded was not. The bell is what is left to say it with.
+      if (row.channel !== 'in_app') {
+        const toCustomer = isCustomerChannel(row.channel)
         await notify({
           organizationId: row.organizationId,
-          type: 'appointment.not_sent',
-          title: !toCustomer
-            ? shop.t('inAppTitle', { title })
-            : customerName
-              ? shop.t('customerFailedTitle', { name: customerName })
-              : shop.t('customerFailedTitleNoName'),
-          message: toCustomer
-            ? shop.t('customerFailed', { title, when })
-            : `${about}. ${shop.t('emailFailed')}`,
+          type: 'appointment.notification_failed',
+          title: shop.t(toCustomer ? 'customerFailedTitle' : 'failedTitle', { title }),
+          message: about,
           entityType: a ? 'Appointment' : 'ServiceRecord',
           entityId: a?.id ?? job?.id ?? '',
-          entityUrl: a ? appointmentHref(a.id) : url,
+          entityUrl: url,
         })
       }
     }

@@ -76,5 +76,15 @@
     "off": "Nachrichten im Kundenportal sind ausgeschaltet. Diese Unterhaltung kann gelesen, aber nicht beantwortet werden.",
     "offSettings": "Einstellungen des Kundenportals",
     "deleteDescription": "Entfernt die gesamte Unterhaltung mit {name}, auch für die Person selbst: Sie verschwindet aus ihrem Portal."
+  },
+  "received": {
+    "photo": "(Der Kunde hat ein Foto geschickt, das hier nicht angezeigt werden kann)",
+    "video": "(Der Kunde hat ein Video geschickt, das hier nicht angezeigt werden kann)",
+    "voice": "(Der Kunde hat eine Sprachnachricht geschickt, die hier nicht abgespielt werden kann)",
+    "file": "(Der Kunde hat eine Datei geschickt, die hier nicht geöffnet werden kann)",
+    "namedFile": "(Der Kunde hat eine Datei geschickt, die hier nicht geöffnet werden kann: {name})",
+    "location": "Standort: {place}",
+    "contact": "Kontakt: {contact}",
+    "other": "(Der Kunde hat etwas geschickt, das hier nicht angezeigt werden kann)"
   }
 }

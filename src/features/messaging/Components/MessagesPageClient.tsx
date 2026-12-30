@@ -31,14 +31,12 @@ import { type InboxFocus, UnifiedInbox } from './UnifiedInbox'
  */
 type Tab = 'inbox' | 'scheduled' | 'campaigns'
 
-const NO_MESSAGES: ScheduledMessageListItem[] = []
-
 export function MessagesPageClient({
   threads,
   initialCursor = null,
   channels,
   emailState,
-  initialScheduled = NO_MESSAGES,
+  initialScheduled = [],
   campaigns = [],
   availableChannels = [],
   focus = null,
@@ -65,22 +63,23 @@ export function MessagesPageClient({
   const [, startRefresh] = useTransition()
 
   const [scheduled, setScheduled] = useState(initialScheduled)
-  // Read again when a link brings the person here from the bell, while the
-  // page was already open.
-  useEffect(() => setScheduled(initialScheduled), [initialScheduled])
   const [showScheduleDialog, setShowScheduleDialog] = useState(false)
+  // The page's data was read again, as when a link leads back to it.
+  useEffect(() => setScheduled(initialScheduled), [initialScheduled])
 
   const tabParam = searchParams.get('tab')
   const tab: Tab =
     tabParam === 'scheduled' ? 'scheduled' : tabParam === 'campaigns' ? 'campaigns' : 'inbox'
 
+  const showFailed = searchParams.get('show') === 'failed'
+
   /** The tab lives in the URL, so the queue and the inbox can be linked to. */
   const setTab = useCallback(
     (next: Tab) => {
       const params = new URLSearchParams(searchParams.toString())
+      params.delete('show')
       if (next === 'inbox') params.delete('tab')
       else params.set('tab', next)
-      params.delete('show')
       const query = params.toString()
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
     },
@@ -94,8 +93,6 @@ export function MessagesPageClient({
 
   const upcomingCount = scheduled.filter((message) => message.status === 'scheduled').length
   const failedCount = scheduled.filter((message) => message.status === 'failed').length
-  // Where the bell sends somebody when a message was not sent.
-  const showFailed = searchParams.get('show') === 'failed'
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -157,6 +154,7 @@ export function MessagesPageClient({
         ) : tab === 'scheduled' ? (
           <div className="min-w-0 flex-1">
             <ScheduledMessageList
+              // The bell's note about messages that did not go out leads to them.
               key={showFailed ? 'failed' : 'upcoming'}
               initialFilter={showFailed ? 'failed' : 'upcoming'}
               messages={scheduled}

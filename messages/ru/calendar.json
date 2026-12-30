@@ -300,9 +300,7 @@
     "emailFooter": "Вы настроили это уведомление в календаре мастерской в Torqvoice.",
     "customerSubject": "Ваша запись в {workshop}",
     "customerBody": "Здравствуйте, {name}! Напоминаем о вашей записи в {workshop} на {when}. Ждём вас!",
-    "customerFailedTitle": "Не удалось отправить напоминание клиенту {name}",
-    "customerFailedTitleNoName": "Не удалось отправить напоминание клиенту",
-    "customerFailed": "{title}, {when}. Проверьте номер телефона или адрес эл. почты и свяжитесь с клиентом сами.",
-    "emailFailed": "Не удалось отправить письмо об этом."
+    "customerFailedTitle": "Клиент не получил напоминание: {title}",
+    "failedTitle": "Напоминание не отправлено: {title}"
   }
 }

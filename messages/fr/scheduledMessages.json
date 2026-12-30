@@ -42,7 +42,10 @@
     "updated": "Message programmé mis à jour",
     "saveError": "Impossible d'enregistrer le message",
     "inPast": "Cette heure est déjà passée. Choisissez un moment à venir.",
-    "whatsappNeedsTemplate": "Ce message partira bien après la fermeture de la fenêtre de 24 heures et aucun modèle texte WhatsApp n'est configuré : il échouerait à l'envoi. Configurez-en un dans Paramètres > Fournisseurs > WhatsApp."
+    "whatsappNeedsTemplate": "Ce message partira bien après la fermeture de la fenêtre de 24 heures et aucun modèle texte WhatsApp n'est configuré : il échouerait à l'envoi. Configurez-en un dans Paramètres > Fournisseurs > WhatsApp.",
+    "noEmail": "{name} n’a pas d’adresse e-mail. Ajoutez-la à la fiche client ou saisissez où envoyer le message.",
+    "noPhone": "{name} n’a pas de numéro de téléphone. Ajoutez-le à la fiche client ou saisissez où envoyer le message.",
+    "noTelegram": "{name} n’est pas relié à Telegram. Choisissez un autre moyen d’envoi."
   },
   "list": {
     "scheduleMessage": "Programmer un message",
@@ -78,13 +81,7 @@
     "deleteDescription": "Le message programmé est supprimé définitivement. Ce qui a déjà été envoyé reste dans la conversation.",
     "editAgain": "Modifier et reprogrammer"
   },
-  "errors": {
-    "noEmail": "{name} n'a pas d'adresse email. Ajoutez-en une au client ou saisissez la destination.",
-    "noPhone": "{name} n'a pas de numéro de téléphone. Ajoutez-en un au client ou saisissez la destination.",
-    "noTelegram": "{name} n'est pas connecté sur Telegram. Envoyez le message autrement."
-  },
-  "notify": {
-    "failedTitle": "{count, plural, one {Un message programmé n'a pas été envoyé} other {# messages programmés n'ont pas été envoyés}}",
-    "failedHint": "Ouvrez Messages pour voir pourquoi et renvoyer."
+  "failed": {
+    "title": "{count, plural, one {Un message n’a pas été envoyé} other {# messages n’ont pas été envoyés}}"
   }
 }

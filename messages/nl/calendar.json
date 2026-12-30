@@ -300,9 +300,7 @@
     "emailFooter": "Je hebt deze melding ingesteld in de werkplaatskalender in Torqvoice.",
     "customerSubject": "Uw afspraak bij {workshop}",
     "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!",
-    "customerFailedTitle": "De herinnering aan {name} kon niet worden verzonden",
-    "customerFailedTitleNoName": "Een herinnering aan een klant kon niet worden verzonden",
-    "customerFailed": "{title}, {when}. Controleer het telefoonnummer of e-mailadres en neem zelf contact op.",
-    "emailFailed": "De e-mail hierover kon niet worden verzonden."
+    "customerFailedTitle": "De klant heeft geen herinnering gekregen: {title}",
+    "failedTitle": "Herinnering niet verstuurd: {title}"
   }
 }

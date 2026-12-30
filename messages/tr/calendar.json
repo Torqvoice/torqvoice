@@ -300,9 +300,7 @@
     "emailFooter": "Bu bildirimi Torqvoice atölye takviminde ayarladınız.",
     "customerSubject": "{workshop} ile randevunuz",
     "customerBody": "Merhaba {name}, {workshop} ile olan randevunuzu hatırlatmak isteriz: {when}. Görüşmek üzere!",
-    "customerFailedTitle": "Hatırlatma gönderilemedi: {name}",
-    "customerFailedTitleNoName": "Bir müşteriye hatırlatma gönderilemedi",
-    "customerFailed": "{title}, {when}. Telefon numarasını veya e-posta adresini kontrol edin ve müşteriyle kendiniz iletişime geçin.",
-    "emailFailed": "Bununla ilgili e-posta gönderilemedi."
+    "customerFailedTitle": "Müşteriye hatırlatma gönderilemedi: {title}",
+    "failedTitle": "Hatırlatma gönderilemedi: {title}"
   }
 }

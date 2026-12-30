@@ -34,15 +34,28 @@ const matching = (where: Record<string, unknown>) =>
     Object.entries(where).every(([key, value]) =>
       key === 'sendAt' && !(value instanceof Date)
         ? row.sendAt <= (value as { lte: Date }).lte
-        : same(row[key], value)
+        : value && typeof value === 'object' && 'not' in value
+          ? !same(row[key], value.not)
+          : same(row[key], value)
     )
   )
 
 vi.mock('@/lib/db', () => ({
   db: {
     scheduledMessage: {
-      findMany: async ({ where }: { where: Record<string, unknown> }) =>
-        matching(where).map((row) => ({ ...row })),
+      findMany: async (query: {
+        where: Record<string, unknown>
+        orderBy?: { sendAt: 'asc' | 'desc' }
+        take?: number
+      }) =>
+        matching(query.where)
+          .sort(
+            (a, b) =>
+              (a.sendAt.getTime() - b.sendAt.getTime()) *
+              (query.orderBy?.sendAt === 'desc' ? -1 : 1)
+          )
+          .slice(0, query.take)
+          .map((row) => ({ ...row })),
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         const [row] = matching(where)
         return row ? { ...row } : null
@@ -81,12 +94,6 @@ vi.mock('@/lib/with-auth', () => ({
     }
   },
 }))
-// The run writes the bell's text with next-intl's own translator, which the
-// global test mock leaves out.
-vi.mock('next-intl', async (importOriginal) => importOriginal())
-vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'en' }))
-const notify = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/notify', () => ({ notify }))
 vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => 'Europe/Oslo' }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }))
@@ -133,7 +140,6 @@ function queue(id: string, over: Partial<Row> = {}) {
   rows.set(id, {
     id,
     organizationId: 'org_1',
-    body: 'Hi',
     status: 'scheduled',
     sendAt: DUE,
     frequency: 'once',
@@ -164,7 +170,6 @@ beforeEach(() => {
   rows.clear()
   onUpdate.current = undefined
   send.mockReset().mockResolvedValue(undefined)
-  notify.mockReset()
 })
 
 describe('a batch that outlasts its minute', () => {
@@ -258,7 +263,26 @@ it('records why a send failed', async () => {
   expect(row('a')).toMatchObject({
     status: 'failed',
     errorMessage: 'No email address for this message',
+    // The list reads this as "sent 1x", beside "Failed".
+    runCount: 0,
   })
+})
+
+it('lists the next one first, then the latest of what is done', async () => {
+  const day = (n: number) => new Date(Date.UTC(2026, 0, n))
+  queue('next month', { sendAt: day(60) })
+  queue('tomorrow', { sendAt: day(30) })
+  // More than the list holds: the oldest are the ones to leave out.
+  for (let i = 0; i < 510; i++) {
+    queue(`sent ${i}`, { status: 'sent', sendAt: new Date(day(1).getTime() + i * 60_000) })
+  }
+  const { data } = (await getScheduledMessages()) as unknown as { data: { id: string }[] }
+  expect(data.slice(0, 4).map((m) => m.id)).toEqual([
+    'tomorrow',
+    'next month',
+    'sent 509',
+    'sent 508',
+  ])
 })
 
 describe('Send now', () => {
@@ -377,67 +401,4 @@ it('is shown as on its way, not as failed, while it is being sent', async () => 
   })
   slow.finish()
   await pressed
-})
-
-describe('a message that was not sent', () => {
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-  })
-  const kari = { customer: { name: 'Kari Nordmann' }, subject: 'Your car is ready', body: 'Hi' }
-
-  it('is said in the bell once, with the way to it, and not again on later runs', async () => {
-    queue('a', kari)
-    send.mockRejectedValue(new Error('No email address for this message'))
-
-    await processDueMessages(NOW)
-    expect(notify).toHaveBeenCalledTimes(1)
-    expect(notify).toHaveBeenCalledWith(
-      expect.objectContaining({
-        organizationId: 'org_1',
-        title: 'A scheduled message was not sent',
-        message: 'Kari Nordmann: Your car is ready. Open Messages to see why and send again.',
-        entityUrl: '/messages?tab=scheduled&show=failed',
-      })
-    )
-
-    await processDueMessages(NEXT_TICK)
-    await processDueMessages(new Date(NEXT_TICK.getTime() + 60_000))
-    expect(notify).toHaveBeenCalledTimes(1)
-  })
-
-  it('is one line in the bell when a whole campaign fails, for each workshop', async () => {
-    for (const id of ['a', 'b', 'c']) queue(id, kari)
-    queue('d', { ...kari, organizationId: 'org_2' })
-    send.mockRejectedValue(new Error('Mail server down'))
-
-    await processDueMessages(NOW)
-
-    expect(notify.mock.calls.map(([n]) => [n.organizationId, n.title])).toEqual([
-      ['org_1', '3 scheduled messages were not sent'],
-      ['org_2', 'A scheduled message was not sent'],
-    ])
-  })
-
-  it('stays quiet about the ones that failed before', async () => {
-    queue('old', { ...kari, status: 'failed', errorMessage: 'No email address' })
-    queue('sent', { ...kari, status: 'sent' })
-    await processDueMessages(NOW)
-    expect(notify).not.toHaveBeenCalled()
-  })
-
-  it('is said when it was missed altogether, but not for each slot a repeating one skips', async () => {
-    const longAgo = new Date(DUE.getTime() - 5 * 24 * 60 * 60 * 1000)
-    queue('daily', { ...kari, sendAt: longAgo, frequency: 'daily' })
-    await processDueMessages(NOW)
-    await processDueMessages(NEXT_TICK)
-    expect(notify).not.toHaveBeenCalled()
-
-    rows.clear()
-    queue('once', { ...kari, sendAt: longAgo })
-    await processDueMessages(NOW)
-    await processDueMessages(NEXT_TICK)
-    expect(notify).toHaveBeenCalledTimes(1)
-    expect(send).not.toHaveBeenCalled()
-  })
 })

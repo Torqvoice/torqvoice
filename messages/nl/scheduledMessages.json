@@ -42,7 +42,10 @@
     "updated": "Gepland bericht bijgewerkt",
     "saveError": "Kan het bericht niet opslaan",
     "inPast": "Dat tijdstip is al voorbij. Kies een tijdstip in de toekomst.",
-    "whatsappNeedsTemplate": "Dit wordt ruim na het sluiten van het venster van 24 uur verstuurd en er is geen WhatsApp-tekstsjabloon ingesteld, dus het zou mislukken. Stel er een in via Instellingen > Providers > WhatsApp."
+    "whatsappNeedsTemplate": "Dit wordt ruim na het sluiten van het venster van 24 uur verstuurd en er is geen WhatsApp-tekstsjabloon ingesteld, dus het zou mislukken. Stel er een in via Instellingen > Providers > WhatsApp.",
+    "noEmail": "{name} heeft geen e-mailadres. Voeg het toe bij de klant, of typ waar het bericht heen moet.",
+    "noPhone": "{name} heeft geen telefoonnummer. Voeg het toe bij de klant, of typ waar het bericht heen moet.",
+    "noTelegram": "{name} is niet gekoppeld aan Telegram. Kies een andere manier om te versturen."
   },
   "list": {
     "scheduleMessage": "Bericht plannen",
@@ -78,13 +81,7 @@
     "deleteDescription": "Het geplande bericht wordt definitief verwijderd. Wat al verzonden is blijft in het gesprek staan.",
     "editAgain": "Bewerken en opnieuw plannen"
   },
-  "errors": {
-    "noEmail": "{name} heeft geen e-mailadres. Voeg er een toe aan de klant of typ waar dit heen gaat.",
-    "noPhone": "{name} heeft geen telefoonnummer. Voeg er een toe aan de klant of typ waar dit heen gaat.",
-    "noTelegram": "{name} is niet gekoppeld op Telegram. Verstuur het op een andere manier."
-  },
-  "notify": {
-    "failedTitle": "{count, plural, one {Een gepland bericht is niet verstuurd} other {# geplande berichten zijn niet verstuurd}}",
-    "failedHint": "Open Berichten om te zien waarom en opnieuw te versturen."
+  "failed": {
+    "title": "{count, plural, one {Een bericht is niet verstuurd} other {# berichten zijn niet verstuurd}}"
   }
 }

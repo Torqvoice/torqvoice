@@ -5,8 +5,9 @@ import { zonedDayKey } from '@/lib/timezone'
 import { useFormatDate } from '@/lib/use-format-date'
 
 /**
- * When a message was written: today's shows the time, an older one needs the
- * day too. Both on the workshop's clock and the day in its date format.
+ * When a message was sent. Today's show the time; older ones need the day
+ * too, or last month's reply reads as this morning's. Both on the workshop's
+ * clock and the day in its date format.
  */
 export function useFormatWhen(): (value: string | Date) => string {
   const { timezone } = useDateSettings()

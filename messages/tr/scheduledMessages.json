@@ -42,7 +42,10 @@
     "updated": "Planlanmış mesaj güncellendi",
     "saveError": "Mesaj kaydedilemedi",
     "inPast": "Bu saat çoktan geçti. İleri bir saat seçin.",
-    "whatsappNeedsTemplate": "Bu mesaj müşterinin 24 saatlik penceresi kapandıktan çok sonra gidecek ve bir WhatsApp metin şablonu kurulu değil, bu yüzden gönderimde başarısız olur. Ayarlar > Sağlayıcılar > WhatsApp altından bir tane kurun."
+    "whatsappNeedsTemplate": "Bu mesaj müşterinin 24 saatlik penceresi kapandıktan çok sonra gidecek ve bir WhatsApp metin şablonu kurulu değil, bu yüzden gönderimde başarısız olur. Ayarlar > Sağlayıcılar > WhatsApp altından bir tane kurun.",
+    "noEmail": "{name} için e-posta adresi yok. Müşteriye ekleyin veya mesajın nereye gönderileceğini yazın.",
+    "noPhone": "{name} için telefon numarası yok. Müşteriye ekleyin veya mesajın nereye gönderileceğini yazın.",
+    "noTelegram": "{name} Telegram'a bağlı değil. Başka bir gönderme yolu seçin."
   },
   "list": {
     "scheduleMessage": "Mesaj planla",
@@ -78,13 +81,7 @@
     "deleteDescription": "Planlanmış mesaj kalıcı olarak kaldırılır. Zaten gönderilenler sohbette kalır.",
     "editAgain": "Düzenle ve yeniden planla"
   },
-  "errors": {
-    "noEmail": "{name} için e-posta adresi yok. Müşteriye bir adres ekleyin veya alıcıyı yazın.",
-    "noPhone": "{name} için telefon numarası yok. Müşteriye bir numara ekleyin veya alıcıyı yazın.",
-    "noTelegram": "{name} Telegram'da bağlı değil. Başka bir yolla gönderin."
-  },
-  "notify": {
-    "failedTitle": "{count, plural, one {Planlanmış bir mesaj gönderilmedi} other {Planlanmış # mesaj gönderilmedi}}",
-    "failedHint": "Nedenini görmek ve yeniden göndermek için Mesajlar'ı açın."
+  "failed": {
+    "title": "{count, plural, one {Bir mesaj gönderilemedi} other {# mesaj gönderilemedi}}"
   }
 }

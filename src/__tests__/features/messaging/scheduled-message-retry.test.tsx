@@ -25,7 +25,7 @@ vi.mock('@/lib/use-format-date', () => ({
 
 import { ScheduledMessageList } from '@/features/scheduled-messages/Components/ScheduledMessageList'
 
-const message = (status: string, over: object = {}) => ({
+const message = (status: string) => ({
   id: 'm1',
   channel: 'email',
   subject: 'Your tires',
@@ -41,7 +41,6 @@ const message = (status: string, over: object = {}) => ({
   errorMessage: status === 'failed' ? 'The address was refused' : null,
   customer: null,
   vehicle: null,
-  ...over,
 })
 
 async function openMenu(status: string) {
@@ -79,21 +78,14 @@ it.each([
   expect(screen.getByText(`Editing one that was ${status}`)).toBeInTheDocument()
 })
 
-it('does not say a message was sent when a try failed', () => {
-  const show = (over: object, status = 'scheduled') => (
+it('opens on the failed ones when the bell led there', () => {
+  render(
     <ScheduledMessageList
-      messages={[message(status, over)]}
+      messages={[message('failed')]}
       availableChannels={['email']}
       onChanged={vi.fn()}
-      initialFilter="all"
+      initialFilter="failed"
     />
   )
-  const { rerender } = render(show({}, 'failed'))
-  expect(screen.getByText('The address was refused')).toBeInTheDocument()
-  expect(screen.queryByText('sent 1x')).toBeNull()
-
-  rerender(show({ frequency: 'weekly', runCount: 3 }))
-  expect(screen.getByText('sent 3x')).toBeInTheDocument()
-  rerender(show({ frequency: 'weekly', runCount: 3, errorMessage: 'The address was refused' }))
-  expect(screen.queryByText('sent 3x')).toBeNull()
+  expect(screen.getByText('The address was refused')).toBeVisible()
 })

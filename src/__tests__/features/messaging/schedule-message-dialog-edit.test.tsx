@@ -1,6 +1,6 @@
 /**
- * Opening a scheduled message to change it: the customer it goes to is shown,
- * and one that failed or was cancelled is scheduled again when it is saved.
+ * Changing a scheduled message: one that failed or was cancelled is scheduled
+ * again when it is saved.
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -59,12 +59,6 @@ const show = (status: string) =>
 beforeEach(() => {
   vi.clearAllMocks()
   updateScheduledMessage.mockResolvedValue({ success: true })
-})
-
-it('shows the customer it goes to', () => {
-  show('scheduled')
-  expect(screen.getByText('Kari Nordmann')).toBeInTheDocument()
-  expect(screen.queryByText('Select customer')).toBeNull()
 })
 
 it.each(['failed', 'cancelled'])('schedules one that %s again', async (status) => {

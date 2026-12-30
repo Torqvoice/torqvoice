@@ -300,9 +300,7 @@
     "emailFooter": "Sie haben diese Benachrichtigung im Werkstattkalender in Torqvoice eingerichtet.",
     "customerSubject": "Ihr Termin bei {workshop}",
     "customerBody": "Hallo {name}, wir möchten Sie an Ihren Termin bei {workshop} am {when} erinnern. Wir freuen uns auf Sie!",
-    "customerFailedTitle": "Die Erinnerung an {name} konnte nicht gesendet werden",
-    "customerFailedTitleNoName": "Eine Erinnerung an einen Kunden konnte nicht gesendet werden",
-    "customerFailed": "{title}, {when}. Prüfen Sie die Telefonnummer oder E-Mail-Adresse und melden Sie sich selbst beim Kunden.",
-    "emailFailed": "Die E-Mail dazu konnte nicht gesendet werden."
+    "customerFailedTitle": "Der Kunde wurde nicht erinnert: {title}",
+    "failedTitle": "Erinnerung nicht gesendet: {title}"
   }
 }

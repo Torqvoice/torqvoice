@@ -300,9 +300,7 @@
     "emailFooter": "Jūs iestatījāt šo paziņojumu darbnīcas kalendārā Torqvoice.",
     "customerSubject": "Jūsu pieraksts darbnīcā {workshop}",
     "customerBody": "Labdien, {name}! Atgādinām par jūsu pierakstu darbnīcā {workshop} {when}. Uz redzēšanos.",
-    "customerFailedTitle": "Neizdevās nosūtīt atgādinājumu: {name}",
-    "customerFailedTitleNoName": "Neizdevās nosūtīt atgādinājumu klientam",
-    "customerFailed": "{title}, {when}. Pārbaudiet tālruņa numuru vai e-pasta adresi un sazinieties ar klientu paši.",
-    "emailFailed": "Neizdevās nosūtīt e-pastu par šo."
+    "customerFailedTitle": "Klients nesaņēma atgādinājumu: {title}",
+    "failedTitle": "Atgādinājums netika nosūtīts: {title}"
   }
 }

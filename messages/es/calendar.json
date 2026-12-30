@@ -300,9 +300,7 @@
     "emailFooter": "Configuraste esta notificación en el calendario del taller en Torqvoice.",
     "customerSubject": "Tu cita en {workshop}",
     "customerBody": "Hola {name}, te recordamos tu cita en {workshop} el {when}. ¡Te esperamos!",
-    "customerFailedTitle": "No se pudo enviar el recordatorio a {name}",
-    "customerFailedTitleNoName": "No se pudo enviar un recordatorio a un cliente",
-    "customerFailed": "{title}, {when}. Comprueba el número de teléfono o el correo electrónico y contacta tú mismo con el cliente.",
-    "emailFailed": "No se pudo enviar el correo sobre esto."
+    "customerFailedTitle": "El cliente no recibió el recordatorio: {title}",
+    "failedTitle": "Recordatorio no enviado: {title}"
   }
 }

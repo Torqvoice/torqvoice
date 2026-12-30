@@ -300,9 +300,7 @@
     "emailFooter": "لقد ضبطت هذا التنبيه في تقويم الورشة في Torqvoice.",
     "customerSubject": "موعدك في {workshop}",
     "customerBody": "مرحباً {name}، هذا تذكير بموعدك في {workshop} يوم {when}. نراك هناك.",
-    "customerFailedTitle": "تعذر إرسال التذكير إلى {name}",
-    "customerFailedTitleNoName": "تعذر إرسال تذكير إلى أحد العملاء",
-    "customerFailed": "{title}، {when}. تحقق من رقم الهاتف أو عنوان البريد الإلكتروني، وتواصل مع العميل بنفسك.",
-    "emailFailed": "تعذر إرسال البريد الإلكتروني بهذا الشأن."
+    "customerFailedTitle": "لم يصل التذكير إلى العميل: {title}",
+    "failedTitle": "لم يُرسل التذكير: {title}"
   }
 }

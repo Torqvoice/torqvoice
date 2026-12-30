@@ -42,7 +42,10 @@
     "updated": "Planlagt melding oppdatert",
     "saveError": "Kunne ikke lagre meldingen",
     "inPast": "Dette tidspunktet er allerede passert. Velg et tidspunkt fram i tid.",
-    "whatsappNeedsTemplate": "Denne sendes lenge etter at kundens 24-timersvindu er lukket, og ingen WhatsApp-tekstmal er satt opp, så den ville feile ved sending. Sett opp en under Innstillinger > Leverandører > WhatsApp."
+    "whatsappNeedsTemplate": "Denne sendes lenge etter at kundens 24-timersvindu er lukket, og ingen WhatsApp-tekstmal er satt opp, så den ville feile ved sending. Sett opp en under Innstillinger > Leverandører > WhatsApp.",
+    "noEmail": "{name} har ingen e-postadresse. Legg den inn på kunden, eller skriv hvor meldingen skal sendes.",
+    "noPhone": "{name} har ikke noe telefonnummer. Legg det inn på kunden, eller skriv hvor meldingen skal sendes.",
+    "noTelegram": "{name} er ikke koblet til Telegram. Velg en annen måte å sende på."
   },
   "list": {
     "scheduleMessage": "Planlegg melding",
@@ -78,13 +81,7 @@
     "deleteDescription": "Den planlagte meldingen fjernes for godt. Det som allerede er sendt blir liggende i samtalen.",
     "editAgain": "Rediger og planlegg på nytt"
   },
-  "errors": {
-    "noEmail": "{name} har ikke e-postadresse. Legg den til på kunden, eller skriv hvor meldingen skal.",
-    "noPhone": "{name} har ikke telefonnummer. Legg det til på kunden, eller skriv hvor meldingen skal.",
-    "noTelegram": "{name} er ikke tilkoblet på Telegram. Send den på en annen måte."
-  },
-  "notify": {
-    "failedTitle": "{count, plural, one {En planlagt melding ble ikke sendt} other {# planlagte meldinger ble ikke sendt}}",
-    "failedHint": "Åpne Meldinger for å se hvorfor og sende på nytt."
+  "failed": {
+    "title": "{count, plural, one {En melding ble ikke sendt} other {# meldinger ble ikke sendt}}"
   }
 }

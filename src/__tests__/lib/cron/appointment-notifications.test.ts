@@ -256,12 +256,6 @@ describe('an email notification set by someone who has left', () => {
 
     expect(await processDueAppointmentNotifications(HOUR_BEFORE)).toBe(0)
     expect(sendOrgMail).not.toHaveBeenCalled()
-    // The bell has it instead, so what is coming up is still said.
-    expect(notify).toHaveBeenCalledTimes(1)
-    expect(vi.mocked(notify).mock.calls[0][0]).toMatchObject({
-      title: 'Coming up: Brake check',
-      message: expect.stringMatching(/The email about this could not be sent\.$/),
-    })
   })
 })
 
@@ -286,7 +280,7 @@ describe('a notification to the customer', () => {
     expect(body).toContain('Test Shop')
   })
 
-  it('says in the bell, once, that a send failed, and carries on with the rest', async () => {
+  it('logs a send that fails and carries on with the rest', async () => {
     table([
       appointmentRow({ id: 'n-sms', channel: 'customer_sms' }),
       appointmentRow({ id: 'n-bell', channel: 'in_app' }),
@@ -301,45 +295,15 @@ describe('a notification to the customer', () => {
         /^\[appointment-notifications\] Notification failed .*notificationId=n-sms channel=customer_sms error="SMS provider down"$/
       )
     )
-    expect(vi.mocked(notify).mock.calls.map(([n]) => n.title)).toEqual([
-      'Could not send the reminder to Ola Nordmann',
-      'Coming up: Brake check',
-    ])
-    expect(vi.mocked(notify).mock.calls[0][0]).toMatchObject({
-      organizationId: ORG,
-      message:
-        'Brake check, Monday, November 16 at 09:30 AM. Check the phone number or email address, and contact them yourself.',
-      entityUrl: '/calendar?appointment=appt-1',
-    })
-
-    // The runs after it have nothing more to say about it.
-    for (const minutes of [1, 2, 30]) {
-      await processDueAppointmentNotifications(new Date(HOUR_BEFORE.getTime() + minutes * 60_000))
-    }
     expect(notify).toHaveBeenCalledTimes(2)
-    expect(dispatchScheduledMessage).toHaveBeenCalledTimes(1)
-  })
-
-  it('says nothing about one that failed for a start already behind it', async () => {
-    table([appointmentRow({ channel: 'customer_sms', sentForStart: START })])
-    vi.mocked(dispatchScheduledMessage).mockRejectedValue(new Error('SMS provider down'))
-
-    await processDueAppointmentNotifications(HOUR_BEFORE)
-
-    expect(notify).not.toHaveBeenCalled()
-  })
-
-  it('opens the job when it was for a booked job', async () => {
-    table([jobRow({ channel: 'customer_email' })])
-    vi.mocked(dispatchScheduledMessage).mockRejectedValue(new Error('No email address'))
-
-    await processDueAppointmentNotifications(HOUR_BEFORE)
-
-    expect(notify).toHaveBeenCalledTimes(1)
-    expect(vi.mocked(notify).mock.calls[0][0]).toMatchObject({
-      entityType: 'ServiceRecord',
-      entityUrl: '/vehicles/veh-1/service/job-1',
+    // The workshop hears that its customer was not reminded, and of what.
+    const told = vi.mocked(notify).mock.calls[0][0]
+    expect(told).toMatchObject({
+      title: 'The customer was not reminded: Brake check',
+      entityUrl: '/calendar?view=day&date=2026-11-16',
     })
+    expect(told.message).toContain('Ola Nordmann')
+    expect(vi.mocked(notify).mock.calls[1][0].title).toBe('Coming up: Brake check')
   })
 })
 
@@ -390,5 +354,29 @@ describe('a booked job', () => {
 
     expect(sent).toBe(0)
     expect(notify).not.toHaveBeenCalled()
+  })
+})
+
+describe('a server with thousands of upcoming notifications', () => {
+  it('sends the last of them too', async () => {
+    const later = { ...(appointmentRow().appointment as object), startAt: new Date('2026-11-20') }
+    const rows = [
+      ...Array.from({ length: 2500 }, (_, i) =>
+        appointmentRow({ id: `n-${String(i).padStart(4, '0')}`, appointment: later })
+      ),
+      appointmentRow({ id: 'n-last' }),
+    ]
+    table(rows)
+    // As the database answers: past the id asked for, and no more than asked for.
+    vi.mocked(db.appointmentNotification.findMany).mockImplementation((async (args: {
+      take: number
+      where: { id?: { gt: string } }
+    }) => {
+      const after = args.where.id?.gt ?? ''
+      return rows.filter((r) => r.id > after).slice(0, args.take)
+    }) as never)
+
+    expect(await processDueAppointmentNotifications(HOUR_BEFORE)).toBe(1)
+    expect(notify).toHaveBeenCalledTimes(1)
   })
 })

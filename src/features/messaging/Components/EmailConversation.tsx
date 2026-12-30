@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useFormatWhen } from '../Lib/useFormatWhen'
 import { toast } from 'sonner'
 import {
   AlertCircle,
@@ -21,6 +20,7 @@ import type { EmailChannelState } from '../Actions/inboxActions'
 import { getEmailConversation, sendEmailMessage } from '../Actions/emailThreadActions'
 import { setActiveConversation } from '../activeConversation'
 import { replySubject, splitQuotedReply } from '../Lib/inboundMail'
+import { useFormatWhen } from '../Lib/useFormatWhen'
 import { MessageText } from './MessageText'
 
 export interface EmailThread {

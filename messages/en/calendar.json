@@ -300,9 +300,7 @@
     "emailFooter": "You set this notification on the workshop calendar in Torqvoice.",
     "customerSubject": "Your appointment at {workshop}",
     "customerBody": "Hi {name}, this is a reminder of your appointment at {workshop} on {when}. See you then.",
-    "customerFailedTitle": "Could not send the reminder to {name}",
-    "customerFailedTitleNoName": "Could not send a reminder to a customer",
-    "customerFailed": "{title}, {when}. Check the phone number or email address, and contact them yourself.",
-    "emailFailed": "The email about this could not be sent."
+    "customerFailedTitle": "The customer was not reminded: {title}",
+    "failedTitle": "Reminder not sent: {title}"
   }
 }

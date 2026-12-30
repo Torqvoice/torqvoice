@@ -1,8 +1,5 @@
 import { CronJob } from 'cron'
-import { createTranslator } from 'next-intl'
 import { db } from '@/lib/db'
-import { notify } from '@/lib/notify'
-import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import {
   claimScheduledMessage,
   sendClaimed,
@@ -11,6 +8,8 @@ import {
   dispatchScheduledMessage,
   nextSendAt,
 } from '@/features/scheduled-messages/Lib/dispatchScheduledMessage'
+import { organizationTranslator } from '@/i18n/organization-translator'
+import { notify } from '@/lib/notify'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { frozenOrganizationIds, isRestoring } from '@/lib/backup/freeze'
 import { createLogger } from '@/lib/logger'
@@ -21,42 +20,36 @@ const log = createLogger('scheduled-messages')
 /** Nothing older than this is sent on a late start; it is marked failed instead. */
 const MAX_LATENESS_MS = 24 * 60 * 60 * 1000
 
-type Failure = { id: string; to: string | null; about: string }
+type Unsent = { id: string; to: string; body: string; repeats: boolean }
 
 /**
- * Says in the bell that messages did not go out, once for each run: a mail
- * server that is down fails a whole reminder campaign, and that is one thing
- * to tell the workshop. In its own language, with the way to the failed ones.
+ * Tells the workshop, in its bell, what did not go out in this run.
  *
- * Only what failed in this run gets here. A message that goes out once is
- * then marked failed and not tried again, so it is never said twice, and the
- * ones that failed earlier stay on the list without a word.
+ * Nobody is looking when a scheduled message fails, and the customer it was
+ * for will not call to say it never came. One line for a whole campaign, not
+ * one for each of its customers.
  */
-async function tellAboutFailures(organizationId: string, failures: Failure[]) {
+async function tellUnsent(organizationId: string, unsent: Unsent[]) {
   try {
-    const locale = await resolveDocumentLocale(organizationId)
-    const messages = (await import(`../../../messages/${locale}/scheduledMessages.json`)).default
-    const t = createTranslator({
-      locale,
-      messages: { scheduledMessages: messages },
-      namespace: 'scheduledMessages.notify',
-    } as Parameters<typeof createTranslator>[0]) as unknown as (
-      key: string,
-      values?: Record<string, string | number>
-    ) => string
-    const [first] = failures
-    const what = failures.length === 1 ? [first.to, first.about].filter(Boolean).join(': ') : null
+    const t = await organizationTranslator(organizationId, 'scheduledMessages')
+    const [first] = unsent
     await notify({
       organizationId,
       type: 'scheduled_message.failed',
-      title: t('failedTitle', { count: failures.length }),
-      message: [what, t('failedHint')].filter(Boolean).join('. '),
+      title: t('failed.title', { count: unsent.length }),
+      message:
+        unsent.length === 1
+          ? [first.to, first.body.slice(0, 100)].filter(Boolean).join(': ')
+          : `${[...new Set(unsent.map((m) => m.to).filter(Boolean))].slice(0, 3).join(', ')} …`,
       entityType: 'ScheduledMessage',
       entityId: first.id,
-      entityUrl: '/messages?tab=scheduled&show=failed',
+      // A repeating message stays among the upcoming ones, with its reason.
+      entityUrl: unsent.every((m) => m.repeats)
+        ? '/messages?tab=scheduled'
+        : '/messages?tab=scheduled&show=failed',
     })
   } catch (error) {
-    log.error('Could not tell the workshop about failed messages', { organizationId, err: error })
+    log.error('Could not tell the workshop about unsent messages', { organizationId, err: error })
   }
 }
 
@@ -98,20 +91,17 @@ export async function processDueMessages(now = new Date()): Promise<number> {
   })
 
   let sent = 0
-  const failures = new Map<string, Failure[]>()
-  const failed = (message: (typeof due)[number]) => {
-    const here = failures.get(message.organizationId) ?? []
-    here.push({
-      id: message.id,
-      to: message.customer?.name || message.recipient,
-      about: message.subject?.trim() || message.body.slice(0, 80),
-    })
-    failures.set(message.organizationId, here)
-  }
   // One settings read per workshop, however many of its messages are due
   const zones = new Map<string, string>()
+  const unsent = new Map<string, Unsent[]>()
 
-  for (const message of due) {
+  for (const { customer, ...message } of due) {
+    const notSent = (repeats: boolean) => {
+      const { id, organizationId, recipient, subject, body } = message
+      const to = customer?.name ?? recipient ?? ''
+      const entry = { id, to, body: subject?.trim() || body, repeats }
+      unsent.set(organizationId, [...(unsent.get(organizationId) ?? []), entry])
+    }
     // A restore that started after the query: left as it is for a tick after.
     if (isRestoring(message.organizationId)) continue
     const isStale = now.getTime() - message.sendAt.getTime() > MAX_LATENESS_MS
@@ -135,12 +125,11 @@ export async function processDueMessages(now = new Date()): Promise<number> {
         },
       })
       if (count === 0) continue
+      notSent(!!following)
       log.warn('Skipped a stale message', {
         organizationId: message.organizationId,
         messageId: message.id,
       })
-      // A repeating one catches up a slot a minute, which is not worth a word.
-      if (!following) failed(message)
       continue
     }
 
@@ -160,19 +149,20 @@ export async function processDueMessages(now = new Date()): Promise<number> {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       await db.scheduledMessage.updateMany({
-        where: { id: message.id },
-        data: { errorMessage },
+        where: { id: message.id, runCount: message.runCount + 1 },
+        // The claim counted it as a run, and the list shows runs as times sent.
+        data: { errorMessage, runCount: message.runCount },
       })
+      notSent(!!following)
       log.error('Send failed', {
         organizationId: message.organizationId,
         messageId: message.id,
         error: errorMessage,
       })
-      failed(message)
     }
   }
 
-  for (const [organizationId, here] of failures) await tellAboutFailures(organizationId, here)
+  for (const [organizationId, messages] of unsent) await tellUnsent(organizationId, messages)
 
   return sent
 }

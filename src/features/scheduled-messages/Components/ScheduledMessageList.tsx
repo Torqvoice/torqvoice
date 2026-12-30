@@ -36,7 +36,7 @@ import {
 import { CHANNEL_ICONS, ScheduleMessageDialog } from './ScheduleMessageDialog'
 import type { MessageChannel } from '../Schema/scheduledMessageSchema'
 
-export type StatusFilter = 'upcoming' | 'sent' | 'failed' | 'cancelled' | 'all'
+type StatusFilter = 'upcoming' | 'sent' | 'failed' | 'cancelled' | 'all'
 
 const STATUS_FILTERS: StatusFilter[] = ['upcoming', 'sent', 'failed', 'cancelled', 'all']
 
@@ -57,7 +57,7 @@ interface ScheduledMessageListProps {
   messages: ScheduledMessageListItem[]
   availableChannels: MessageChannel[]
   onChanged: () => void
-  /** The ones to open on; the upcoming ones when left out. */
+  /** What the list starts on */
   initialFilter?: StatusFilter
 }
 
@@ -226,13 +226,9 @@ export function ScheduledMessageList({
                       <span className="truncate">
                         {message.customer?.name || message.recipient || t('noRecipient')}
                       </span>
-                      {/* A try that failed is counted too, so it is only said
-                          of a repeating message that is going well. */}
-                      {message.runCount > 0 &&
-                        message.frequency !== 'once' &&
-                        !message.errorMessage && (
-                          <span>{t('sentCount', { count: message.runCount })}</span>
-                        )}
+                      {message.runCount > 0 && message.sentAt && (
+                        <span>{t('sentCount', { count: message.runCount })}</span>
+                      )}
                     </div>
 
                     {message.errorMessage && (

@@ -300,9 +300,7 @@
     "emailFooter": "Configurou esta notificação no calendário da oficina no Torqvoice.",
     "customerSubject": "A sua marcação em {workshop}",
     "customerBody": "Olá, {name}! Lembramos a sua marcação em {workshop}: {when}. Até breve!",
-    "customerFailedTitle": "Não foi possível enviar o lembrete a {name}",
-    "customerFailedTitleNoName": "Não foi possível enviar um lembrete a um cliente",
-    "customerFailed": "{title}, {when}. Verifique o número de telefone ou o endereço de e-mail e contacte o cliente.",
-    "emailFailed": "Não foi possível enviar o e-mail sobre isto."
+    "customerFailedTitle": "O cliente não recebeu o lembrete: {title}",
+    "failedTitle": "Lembrete não enviado: {title}"
   }
 }

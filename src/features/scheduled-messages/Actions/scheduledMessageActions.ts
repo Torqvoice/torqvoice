@@ -77,45 +77,57 @@ function assertNotPast(sendAt: Date) {
 }
 
 /**
- * Refuses a message with nowhere to go: a customer without an address for the
- * channel, and none typed. It would only fail when its time comes.
+ * A message to a customer needs somewhere to go. Without this it is accepted,
+ * and fails on the day it was meant to be read.
  */
-async function assertHasAddress(
-  message: { channel: string; recipient?: string | null },
-  customer: {
-    name: string
-    email: string | null
-    phone: string | null
-    telegramChatId: string | null
-  } | null
+async function assertReachable(
+  organizationId: string,
+  message: { channel: string; recipient?: string | null; customerId?: string | null }
 ) {
-  if (!customer || message.recipient?.trim()) return
-  const t = await getTranslations('scheduledMessages.errors')
-  const { name } = customer
-  if (message.channel === 'email' && !customer.email?.trim())
-    throw new Error(t('noEmail', { name }))
-  if ((message.channel === 'sms' || message.channel === 'whatsapp') && !customer.phone?.trim()) {
-    throw new Error(t('noPhone', { name }))
-  }
-  if (message.channel === 'telegram' && !customer.telegramChatId) {
-    throw new Error(t('noTelegram', { name }))
-  }
-}
+  if (message.channel === 'in_app' || message.recipient?.trim() || !message.customerId) return
+  const customer = await db.customer.findFirst({
+    where: { id: message.customerId, organizationId },
+    select: { name: true, email: true, phone: true, telegramChatId: true },
+  })
+  if (!customer) throw new Error('Customer not found')
 
-const addressSelect = { name: true, email: true, phone: true, telegramChatId: true } as const
+  const [address, missing] =
+    message.channel === 'email'
+      ? [customer.email, 'noEmail']
+      : message.channel === 'telegram'
+        ? [customer.telegramChatId, 'noTelegram']
+        : [customer.phone, 'noPhone']
+  if (address?.trim()) return
+  const t = await getTranslations('scheduledMessages.dialog')
+  throw new Error(t(missing, { name: customer.name }))
+}
 
 export async function getScheduledMessages(params?: { status?: string }) {
   return withAuth(
     async ({ organizationId }) => {
-      const messages = await db.scheduledMessage.findMany({
-        where: {
-          organizationId,
-          ...(params?.status ? { status: params.status } : {}),
-        },
-        select: listSelect,
-        orderBy: [{ status: 'asc' }, { sendAt: 'asc' }],
-        take: 500,
-      })
+      // What is coming up starts with the next one; what is done with the
+      // latest. Read apart, so a year of sent messages cannot push either the
+      // upcoming ones or the newest of the sent off the end.
+      const { status } = params ?? {}
+      const [upcoming, done] = await Promise.all([
+        status && status !== 'scheduled'
+          ? []
+          : db.scheduledMessage.findMany({
+              where: { organizationId, status: 'scheduled' },
+              select: listSelect,
+              orderBy: { sendAt: 'asc' },
+              take: 500,
+            }),
+        status === 'scheduled'
+          ? []
+          : db.scheduledMessage.findMany({
+              where: { organizationId, status: status ?? { not: 'scheduled' } },
+              select: listSelect,
+              orderBy: { sendAt: 'desc' },
+              take: 500,
+            }),
+      ])
+      const messages = [...upcoming, ...done]
       const now = new Date()
       return messages.map((m) => asShown(m, now)) as ScheduledMessageListItem[]
     },
@@ -172,10 +184,9 @@ export async function createScheduledMessage(input: unknown) {
       if (data.customerId) {
         const customer = await db.customer.findFirst({
           where: { id: data.customerId, organizationId },
-          select: addressSelect,
+          select: { id: true },
         })
         if (!customer) throw new Error('Customer not found')
-        await assertHasAddress(data, customer)
       }
       if (data.vehicleId) {
         const vehicle = await db.vehicle.findFirst({
@@ -184,6 +195,7 @@ export async function createScheduledMessage(input: unknown) {
         })
         if (!vehicle) throw new Error('Vehicle not found')
       }
+      await assertReachable(organizationId, data)
 
       const message = await db.scheduledMessage.create({
         data: {
@@ -237,22 +249,15 @@ export async function updateScheduledMessage(input: unknown) {
       // Same check as on create: the ids written must be ours.
       await assertOwnedCustomer(data.customerId, organizationId)
       await assertOwnedVehicle(data.vehicleId, organizationId)
+      if (data.channel || data.recipient !== undefined || data.customerId !== undefined) {
+        await assertReachable(organizationId, {
+          channel: data.channel ?? existing.channel,
+          recipient: data.recipient === undefined ? existing.recipient : data.recipient,
+          customerId: data.customerId === undefined ? existing.customerId : data.customerId,
+        })
+      }
       const timeZone = await workshopTimeZone(organizationId)
       if (data.sendAt) assertNotPast(parseWorkshopDateTime(data.sendAt, timeZone))
-      // As it will be once saved: what is sent replaces what it had.
-      const customerId = data.customerId === undefined ? existing.customerId : data.customerId
-      if (customerId) {
-        await assertHasAddress(
-          {
-            channel: data.channel ?? existing.channel,
-            recipient: data.recipient === undefined ? existing.recipient : data.recipient,
-          },
-          await db.customer.findFirst({
-            where: { id: customerId, organizationId },
-            select: addressSelect,
-          })
-        )
-      }
 
       const message = await db.scheduledMessage.update({
         where: { id: data.id },
