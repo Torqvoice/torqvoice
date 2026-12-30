@@ -182,7 +182,9 @@ describe('import plan', () => {
       options('customers'),
       existing
     )
-    expect(plan.rows.map((r) => r.action)).toEqual(['create', 'create', 'create', 'update'])
+    // The third row's number was given to the second: only one can have it.
+    expect(plan.rows.map((r) => r.action)).toEqual(['create', 'create', 'skip', 'update'])
+    expect(plan.rows[2]).toMatchObject({ customerMatch: undefined, customerSameAs: 1 })
     expect(plan.rows[3].customerMatch).toMatchObject({ id: 'c1' })
   })
 
@@ -240,10 +242,74 @@ describe('import plan', () => {
       nothing
     )
     expect(plan.summary).toMatchObject({ vehiclesToCreate: 2, customersToCreate: 1 })
+    expect(plan.summary).toMatchObject({ create: 2, skip: 1 })
     expect(plan.rows[1].vehicleSameAs).toBe(0)
     expect(plan.rows[1].customerSameAs).toBe(0)
     expect(plan.rows[2].customerSameAs).toBe(0)
     expect(plan.rows[2].createsVehicle).toBe(true)
+  })
+
+  describe('customers in one file that share a phone or an email', () => {
+    const mapping = { '0': 'customer.name', '1': 'customer.phone', '2': 'customer.email' }
+    const couple = [
+      ['Kari Hansen', '912 34 567', ''],
+      ['Ola Hansen', '+47 91234567', ''],
+    ]
+
+    it('are two customers when their names differ, and both come in', () => {
+      const plan = planImport(couple, mapping, options('customers'), nothing)
+      expect(plan.rows.map((row) => row.createsCustomer)).toEqual([true, true])
+      expect(plan.summary).toMatchObject({ create: 2, skip: 0, customersToCreate: 2 })
+
+      const office = [
+        ['Ada Berg', '', 'post@firm.example'],
+        ['Per Lund', '', 'post@firm.example'],
+        ['ada berg', '', 'POST@firm.example'],
+      ]
+      const firm = planImport(office, mapping, options('customers'), nothing)
+      expect(firm.summary.customersToCreate).toBe(2)
+      expect(firm.rows[2].customerSameAs).toBe(0)
+    })
+
+    it('says a repeated customer is skipped, not created, unless asked to create it', () => {
+      const twice = [couple[0], couple[0]]
+      const plan = planImport(twice, mapping, options('customers'), nothing)
+      expect(plan.rows[1]).toMatchObject({ action: 'skip', customerSameAs: 0 })
+      expect(plan.summary).toMatchObject({ create: 1, skip: 1, customersToCreate: 1 })
+
+      const both = planImport(twice, mapping, options('customers'), nothing, { '1': 'create' })
+      expect(both.rows[1]).toMatchObject({ action: 'create', createsCustomer: true })
+      expect(both.summary).toMatchObject({ create: 2, customersToCreate: 2 })
+    })
+
+    it('brings in the repeat when the first row is skipped', () => {
+      const rows = [couple[0], couple[0], couple[0]]
+      const plan = planImport(rows, mapping, options('customers'), nothing, { '0': 'skip' })
+      expect(plan.rows.map((row) => row.action)).toEqual(['skip', 'create', 'skip'])
+      expect(plan.rows[1].createsCustomer).toBe(true)
+    })
+
+    it('keeps each one’s vehicle with them, also when a row names the owner by phone only', () => {
+      const plan = planImport(
+        [
+          ['Toyota', 'Corolla', '2018', 'Kari Hansen', '91234567'],
+          ['Volvo', 'V70', '2012', 'Ola Hansen', '91234567'],
+          ['Saab', '9-3', '2008', 'Ola Hansen', '91234567'],
+          ['Audi', 'A4', '2015', '', '91234567'],
+        ],
+        {
+          '0': 'vehicle.make',
+          '1': 'vehicle.model',
+          '2': 'vehicle.year',
+          '3': 'customer.name',
+          '4': 'customer.phone',
+        },
+        options('vehicles'),
+        nothing
+      )
+      expect(plan.rows.map((row) => row.customerSameAs)).toEqual([undefined, undefined, 1, 0])
+      expect(plan.summary).toMatchObject({ customersToCreate: 2, vehiclesToCreate: 4 })
+    })
   })
 
   it('links a vehicle row to its existing owner and matches the vehicle by VIN or plate', () => {
