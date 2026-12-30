@@ -31,6 +31,7 @@
     "unsavedChanges": "Kaydedilmemiş değişiklikler",
     "saveFirst": "Lütfen önce değişikliklerinizi kaydedin",
     "failedSave": "Teklif kaydedilemedi",
+    "titleMissing": "Teklif kaydedilmeden önce bir başlık gerekiyor.",
     "failedDelete": "Silinemedi",
     "failedPdf": "PDF oluşturulamadı",
     "selectVehicle": "Lütfen bir araç seçin",

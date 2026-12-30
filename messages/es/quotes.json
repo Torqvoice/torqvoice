@@ -31,6 +31,7 @@
     "unsavedChanges": "Cambios sin guardar",
     "saveFirst": "Por favor, guarde sus cambios primero",
     "failedSave": "Error al guardar el presupuesto",
+    "titleMissing": "El presupuesto necesita un título antes de poder guardarse.",
     "failedDelete": "Error al eliminar",
     "failedPdf": "Error al generar el PDF",
     "selectVehicle": "Por favor seleccione un vehículo",

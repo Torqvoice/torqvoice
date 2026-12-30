@@ -31,6 +31,7 @@
     "unsavedChanges": "تغييرات غير محفوظة",
     "saveFirst": "يرجى حفظ تغييراتك أولاً",
     "failedSave": "تعذّر حفظ عرض السعر",
+    "titleMissing": "يحتاج عرض السعر إلى عنوان قبل أن يمكن حفظه.",
     "failedDelete": "تعذّر الحذف",
     "failedPdf": "تعذّر إنشاء ملف PDF",
     "selectVehicle": "يرجى اختيار مركبة",

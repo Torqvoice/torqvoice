@@ -31,6 +31,7 @@
     "unsavedChanges": "Nesaglabātas izmaiņas",
     "saveFirst": "Vispirms saglabājiet izmaiņas",
     "failedSave": "Neizdevās saglabāt piedāvājumu",
+    "titleMissing": "Piedāvājumam pirms saglabāšanas nepieciešams nosaukums.",
     "failedDelete": "Neizdevās dzēst",
     "failedPdf": "Neizdevās izveidot PDF",
     "selectVehicle": "Lūdzu, izvēlieties automašīnu",

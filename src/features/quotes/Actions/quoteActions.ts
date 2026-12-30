@@ -200,6 +200,7 @@ export async function getQuote(quoteId: string) {
               hsn: true,
               tsn: true,
               mileage: true,
+              customerId: true,
             },
           },
           inspection: {

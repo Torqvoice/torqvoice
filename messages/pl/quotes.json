@@ -31,6 +31,7 @@
     "unsavedChanges": "Niezapisane zmiany",
     "saveFirst": "Najpierw zapisz zmiany",
     "failedSave": "Nie udało się zapisać wyceny",
+    "titleMissing": "Wycena musi mieć tytuł, zanim będzie można ją zapisać.",
     "failedDelete": "Nie udało się usunąć",
     "failedPdf": "Nie udało się wygenerować PDF",
     "selectVehicle": "Proszę wybrać pojazd",

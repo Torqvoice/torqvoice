@@ -31,6 +31,7 @@
     "unsavedChanges": "Alterações não salvas",
     "saveFirst": "Salve suas alterações primeiro",
     "failedSave": "Falha ao salvar o orçamento",
+    "titleMissing": "O orçamento precisa de um título antes de ser salvo.",
     "failedDelete": "Falha ao excluir",
     "failedPdf": "Falha ao gerar o PDF",
     "selectVehicle": "Por favor, selecione um veículo",
