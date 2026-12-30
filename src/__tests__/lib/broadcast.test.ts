@@ -44,6 +44,8 @@ describe('who the notice reaches', () => {
       '/share/status-report/org123/tok',
       '/share/terms/org123',
       '/terms',
+      '/b/tok',
+      '/p/tok',
     ]) {
       expect(isCustomerFacingPath(path), `${path} must not show a notice`).toBe(true)
     }

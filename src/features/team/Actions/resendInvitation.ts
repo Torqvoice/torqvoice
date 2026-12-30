@@ -8,6 +8,7 @@ import { demoGuard } from '@/lib/demo'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
 import { sendInvitationMail } from '../Lib/createInvitation'
+import { invitationMailError } from '../Lib/invitationErrors'
 
 const resendInvitationSchema = z.object({ invitationId: z.string().min(1).max(64) })
 
@@ -18,6 +19,9 @@ const resendInvitationSchema = z.object({ invitationId: z.string().min(1).max(64
  * server, so a fresh one on every resend costs nothing, and a link that
  * went astray in a mailbox stops working the moment a new one is sent.
  * Seven more days from now, the same as a new invitation.
+ *
+ * When the mail cannot go out nothing has changed for the invitee, so the
+ * link they already have goes back to what it was.
  */
 export async function resendInvitation(input: unknown) {
   return withAuth(
@@ -42,15 +46,23 @@ export async function resendInvitation(input: unknown) {
         data: { token, expiresAt },
       })
 
-      await sendInvitationMail({
-        organizationId,
-        organizationName: invitation.organization.name,
-        email: invitation.email,
-        roleLabel: invitation.customRole?.name || invitation.role,
-        token,
-        invitedById: invitation.invitedById,
-        expiresAt,
-      })
+      try {
+        await sendInvitationMail({
+          organizationId,
+          organizationName: invitation.organization.name,
+          email: invitation.email,
+          roleLabel: invitation.customRole?.name || invitation.role,
+          token,
+          invitedById: invitation.invitedById,
+          expiresAt,
+        })
+      } catch (error) {
+        await db.teamInvitation.update({
+          where: { id: invitation.id },
+          data: { token: invitation.token, expiresAt: invitation.expiresAt },
+        })
+        throw invitationMailError(error)
+      }
 
       revalidatePath('/settings/team')
       return { resent: true, invitationId: invitation.id, email: invitation.email }

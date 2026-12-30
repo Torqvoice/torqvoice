@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { useDateSettings } from '@/components/date-settings-context'
 import type { WorkBoardJob } from '../../Actions/boardActions'
 import { ZOOM_STEP, clampZoom } from '../../hooks/useBoardPreferences'
-import { timeToMinutes } from '../../utils/datetime'
+import { bookedLength, timeToMinutes } from '../../utils/datetime'
 import { boardNow } from '../../utils/board-time'
 import { formatClock } from '../../utils/clock'
 import {
@@ -37,13 +37,7 @@ import { DayLoadBar, DayLoadSpoken } from '../DayLoad'
 import { LaneHeaderTooltip } from '../LaneHeaderTooltip'
 import { UnscheduledStrip } from './UnscheduledStrip'
 import { WeekLaneColumn } from './WeekLaneColumn'
-import {
-  DEFAULT_JOB_MINUTES,
-  columnKey,
-  percentForMinutes,
-  pointerFromDndEvent,
-  windowMinutes,
-} from './geometry'
+import { columnKey, percentForMinutes, pointerFromDndEvent, windowMinutes } from './geometry'
 import { useDragToPan } from './useDragToPan'
 import { type WeekDropTarget, useWeekDrag } from './useWeekDrag'
 
@@ -207,14 +201,22 @@ export function WeekTimeline({
   } | null>(null)
 
   const trackDropGhost = useCallback(
-    (event: { activatorEvent: Event; delta: { x: number; y: number } }) => {
+    (event: {
+      active: { data: { current?: Record<string, unknown> } }
+      activatorEvent: Event
+      delta: { x: number; y: number }
+    }) => {
       const point = pointerFromDndEvent(event)
       const target = point ? drag.resolvePoint(point.x, point.y) : null
       if (!target || target.laneId === UNLANED) {
         setDropGhost(null)
         return
       }
-      const endMins = Math.min(target.startMins + DEFAULT_JOB_MINUTES, timeWindow.endMins)
+      const job = event.active.data.current?.job as
+        | Pick<WorkBoardJob, 'startDateTime' | 'endDateTime'>
+        | undefined
+      const minutes = bookedLength(job?.startDateTime, job?.endDateTime) / 60_000
+      const endMins = Math.min(target.startMins + minutes, timeWindow.endMins)
       setDropGhost({
         key: columnKey(target.date, target.laneId),
         startMins: target.startMins,

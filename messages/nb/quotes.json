@@ -31,6 +31,7 @@
     "unsavedChanges": "Ulagrede endringer",
     "saveFirst": "Lagre endringene dine først",
     "failedSave": "Kunne ikke lagre tilbudet",
+    "titleMissing": "Tilbudet må ha en tittel før det kan lagres.",
     "failedDelete": "Kunne ikke slette",
     "failedPdf": "Kunne ikke generere PDF",
     "selectVehicle": "Vennligst velg et kjøretøy",

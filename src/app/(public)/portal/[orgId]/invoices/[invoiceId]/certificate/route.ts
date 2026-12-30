@@ -59,8 +59,9 @@ export async function GET(
     ) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
-    // The same rule as the invoice itself: only a finished job is an invoice.
-    if (record.status !== 'completed') {
+    // The same rule as the invoice itself: a finished job, or one whose
+    // invoice went out and was cancelled.
+    if (record.status !== 'completed' && record.status !== 'cancelled') {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
     // And not one the portal holds back while it waits for a reference / PO.

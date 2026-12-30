@@ -229,7 +229,7 @@ export function TechnicianDialog({
                   const ok = await confirm({
                     title: t('deleteTitle'),
                     description: t('deleteDescription', { name: technician.name }),
-                    confirmLabel: tc('delete'),
+                    confirmLabel: t('remove'),
                     icon: Trash2,
                     destructive: true,
                   })
@@ -248,7 +248,7 @@ export function TechnicianDialog({
                 }}
               >
                 {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {tc('delete')}
+                {t('remove')}
               </Button>
             ) : (
               <div />

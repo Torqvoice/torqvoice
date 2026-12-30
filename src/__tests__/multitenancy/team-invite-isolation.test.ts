@@ -34,7 +34,7 @@ vi.mock('@/features/email/Lib/sendTemplatedMail', () => ({
 
 vi.mock('@/lib/db', () => ({
   db: {
-    user: { findUnique: vi.fn(), update: vi.fn() },
+    user: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn() },
     teamInvitation: {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
@@ -46,6 +46,7 @@ vi.mock('@/lib/db', () => ({
     },
     organizationMember: {
       findFirst: vi.fn(),
+      findMany: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
     },
@@ -61,6 +62,7 @@ import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { cookies } from 'next/headers'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
+import { EmailNotConfiguredError } from '@/lib/email-not-configured'
 import { sendTemplatedMail } from '@/features/email/Lib/sendTemplatedMail'
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
 import { sendInvitation } from '@/features/team/Actions/sendInvitation'
@@ -393,7 +395,9 @@ describe('sendInvitation — org scoping and role validation', () => {
     const result = await sendInvitation({ email: 'existing@example.com', role: 'member' })
 
     expect(result.success).toBe(false)
-    expect(result.error).toBe('An invitation has already been sent to this email')
+    expect(result.error).toBe(
+      'This person already has an invitation. You can send it again from Pending Invitations on the Team page.'
+    )
     expect(vi.mocked(db.teamInvitation.create)).not.toHaveBeenCalled()
   })
 
@@ -406,10 +410,34 @@ describe('sendInvitation — org scoping and role validation', () => {
           // One sent with capitals is the same address.
           email: { equals: 'returning@example.com', mode: 'insensitive' },
           organizationId: ORG_A,
-          status: { not: 'pending' },
+          OR: [{ status: { not: 'pending' } }, { expiresAt: { lte: expect.any(Date) } }],
         }),
       })
     )
+  })
+
+  it('invites again when the earlier invitation ran out', async () => {
+    // Only a live one stands in the way: one that ran out opens nothing.
+    vi.mocked(db.teamInvitation.findFirst).mockImplementation((async (args: {
+      where: { expiresAt?: { gt: Date } }
+    }) => (args.where.expiresAt?.gt ? null : { id: 'ran-out' })) as never)
+
+    const result = await sendInvitation({ email: 'late@example.com', role: 'member' })
+
+    expect(result.success).toBe(true)
+    expect(vi.mocked(db.teamInvitation.create)).toHaveBeenCalled()
+  })
+
+  it('says it is the email settings when no email has been set up', async () => {
+    vi.mocked(sendTemplatedMail).mockRejectedValueOnce(
+      new EmailNotConfiguredError('SMTP is not configured.')
+    )
+    vi.mocked(db.teamInvitation.delete).mockResolvedValue({} as any)
+
+    const result = await sendInvitation({ email: 'new@example.com', role: 'member' })
+
+    expect(result.error).toBe('Email is not set up yet, so the invitation could not be sent.')
+    expect(vi.mocked(db.teamInvitation.delete)).toHaveBeenCalled()
   })
 
   it('rolls back the invitation record when the email send fails', async () => {
@@ -419,7 +447,7 @@ describe('sendInvitation — org scoping and role validation', () => {
     const result = await sendInvitation({ email: 'new@example.com', role: 'member' })
 
     expect(result.success).toBe(false)
-    expect(result.error).toBe('Failed to send invitation email. Please try again.')
+    expect(result.error).toBe('The email could not be sent. Check the address and try again.')
     expect(vi.mocked(db.teamInvitation.delete)).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: 'inv-new' } })
     )
@@ -607,20 +635,24 @@ describe('getPendingInvitations — org scoping', () => {
     )
   })
 
-  it('filters out expired invitations via expiresAt > now', async () => {
+  it('lists one that ran out, marked, unless the person has joined since', async () => {
     setupOrgAOwner()
-    vi.mocked(db.teamInvitation.findMany).mockResolvedValue([])
+    const past = new Date(Date.now() - 1000)
+    const future = new Date(Date.now() + 60_000)
+    vi.mocked(db.teamInvitation.findMany).mockResolvedValue([
+      { id: 'live', email: 'live@example.com', expiresAt: future },
+      { id: 'late', email: 'late@example.com', expiresAt: past },
+      { id: 'joined', email: 'Joined@example.com', expiresAt: past },
+    ] as any)
+    vi.mocked(db.organizationMember.findMany).mockResolvedValue([{ userId: 'u9' }] as any)
+    vi.mocked(db.user.findMany).mockResolvedValue([{ email: 'joined@example.com' }] as any)
 
-    await getPendingInvitations()
+    const result = await getPendingInvitations()
 
-    expect(vi.mocked(db.teamInvitation.findMany)).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          status: 'pending',
-          expiresAt: expect.objectContaining({ gt: expect.any(Date) }),
-        }),
-      })
-    )
+    expect(result.data?.map((i) => [i.id, i.expired])).toEqual([
+      ['live', false],
+      ['late', true],
+    ])
   })
 
   it("returns the caller's org's invitations", async () => {
