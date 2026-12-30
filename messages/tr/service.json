@@ -198,6 +198,8 @@
     "qtyOrHours": "Birim / Saat",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Saatlik",
+    "fixedPrice": "Sabit fiyat",
     "hourlyHint": "Saatlik: çalışılan saate göre hesaplanır (saat × ücret/saat). Değiştirmek için tıklayın.",
     "serviceHint": "Hizmet: birim başına sabit ücret olarak hesaplanır. Değiştirmek için tıklayın.",
     "deleteRow": "Satırı sil",
@@ -595,6 +597,7 @@
     "lead": "Sorumlu",
     "alsoOnJob": "Bu işte de çalışıyor",
     "helperAdd": "Bu işe ekle: {name}",
+    "helperHint": "İşe başka kişiler eklemek için + düğmesine basın.",
     "helperRemove": "Bu işten çıkar: {name}",
     "failedHelper": "İşteki kişiler güncellenemedi",
     "clashPeople": "{count, plural, one {{names} meşgul} other {{names} meşgul}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Kelime kelime yerine birkaç saniyelik parçalar halinde yazılıyor."
     },
     "stepEmpty": "Henüz yazılmadı",
+    "writeFirst": "Önce sorunu yazın, sonra fotoğraf ve gözlem ekleyin.",
     "removeTitle": "Bu madde kaldırılsın mı?",
     "removeBody": "İş emrini kaydettiğinizde belirtisi, nedeni, onarımı ve doğrulaması da onunla birlikte kaldırılır.",
     "removeAttached": "Gözlemleri ve medyası işte kalır, ancak artık bir maddeye bağlı olmaz.",

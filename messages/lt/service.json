@@ -198,6 +198,8 @@
     "subtotal": "Darbų tarpinė suma: {amount}",
     "hourlyTag": "VAL",
     "serviceTag": "PSL",
+    "byTheHour": "Valandinis",
+    "fixedPrice": "Fiksuota kaina",
     "hourlyHint": "Valandinis: skaičiuojama pagal darbo valandas (valandos × įkainis/val.). Spustelėkite, kad pakeistumėte.",
     "serviceHint": "Paslauga: apmokestinama fiksuota suma už vienetą. Spustelėkite, kad pakeistumėte.",
     "deleteRow": "Ištrinti eilutę",
@@ -595,6 +597,7 @@
     "lead": "Vadovas",
     "alsoOnJob": "Taip pat dirba prie šio darbo",
     "helperAdd": "Pridėti prie šio darbo: {name}",
+    "helperHint": "Paspauskite +, kad prie darbo pridėtumėte daugiau žmonių.",
     "helperRemove": "Pašalinti iš šio darbo: {name}",
     "failedHelper": "Nepavyko atnaujinti, kas dirba prie darbo",
     "clashPeople": "{count, plural, one {{names} užimtas} few {{names} užimti} many {{names} užimti} other {{names} užimti}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Rašoma kelių sekundžių dalimis, o ne žodis po žodžio."
     },
     "stepEmpty": "Dar neparašyta",
+    "writeFirst": "Pirmiausia aprašykite problemą, tada pridėkite nuotraukų ir pastebėjimų.",
     "removeTitle": "Pašalinti šį punktą?",
     "removeBody": "Išsaugojus darbo užsakymą, kartu pašalinami jo būklė, priežastis, pataisymas ir patikrinimas.",
     "removeAttached": "Jo pastebėjimai ir failai lieka prie darbo, tik nebepriskirti jokiam punktui.",

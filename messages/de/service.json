@@ -198,6 +198,8 @@
     "qtyOrHours": "Einheit / Stunden",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Nach Stunden",
+    "fixedPrice": "Festpreis",
     "hourlyHint": "Stundenbasiert: nach geleisteten Stunden berechnet (Stunden × Satz/Std.). Zum Wechseln klicken.",
     "serviceHint": "Pauschale: als Festpreis pro Einheit berechnet. Zum Wechseln klicken.",
     "deleteRow": "Zeile löschen",
@@ -595,6 +597,7 @@
     "lead": "Leitung",
     "alsoOnJob": "Auch an diesem Auftrag",
     "helperAdd": "{name} zu diesem Auftrag hinzufügen",
+    "helperHint": "Mit + weitere Personen zum Auftrag hinzufügen.",
     "helperRemove": "{name} von diesem Auftrag nehmen",
     "failedHelper": "Beteiligte am Auftrag konnten nicht aktualisiert werden",
     "clashPeople": "{count, plural, one {{names} ist belegt} other {{names} sind belegt}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Schreibt in Schritten von wenigen Sekunden statt Wort für Wort."
     },
     "stepEmpty": "Noch nicht ausgefüllt",
+    "writeFirst": "Beschreiben Sie zuerst das Problem, dann können Sie Fotos und Beobachtungen hinzufügen.",
     "removeTitle": "Dieses Anliegen entfernen?",
     "removeBody": "Beanstandung, Ursache, Behebung und Kontrolle werden beim Speichern des Arbeitsauftrags mit entfernt.",
     "removeAttached": "Die zugehörigen Beobachtungen und Medien bleiben am Auftrag, nur nicht mehr unter einem Anliegen abgelegt.",

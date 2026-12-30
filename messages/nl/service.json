@@ -198,6 +198,8 @@
     "qtyOrHours": "Eenheid / Uren",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Per uur",
+    "fixedPrice": "Vaste prijs",
     "hourlyHint": "Per uur: berekend op gewerkte uren (uren × tarief/uur). Klik om te wisselen.",
     "serviceHint": "Service: berekend als vast bedrag per eenheid. Klik om te wisselen.",
     "deleteRow": "Rij verwijderen",
@@ -595,6 +597,7 @@
     "lead": "Leiding",
     "alsoOnJob": "Ook op deze klus",
     "helperAdd": "{name} aan deze klus toevoegen",
+    "helperHint": "Druk op + om meer mensen op de klus te zetten.",
     "helperRemove": "{name} van deze klus halen",
     "failedHelper": "Bijwerken wie op de klus staat mislukt",
     "clashPeople": "{count, plural, one {{names} is bezet} other {{names} zijn bezet}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Schrijft in stappen van een paar seconden in plaats van woord voor woord."
     },
     "stepEmpty": "Nog niet ingevuld",
+    "writeFirst": "Beschrijf eerst het probleem, voeg daarna foto's en observaties toe.",
     "removeTitle": "Deze melding verwijderen?",
     "removeBody": "De klacht, oorzaak, oplossing en controle worden mee verwijderd wanneer u de werkorder opslaat.",
     "removeAttached": "De bijbehorende observaties en media blijven bij de klus, alleen niet meer onder een melding.",

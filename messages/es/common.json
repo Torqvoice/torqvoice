@@ -235,7 +235,13 @@
     "underline": "Subrayado",
     "strikethrough": "Tachado",
     "bulletList": "Lista con viñetas",
-    "numberedList": "Lista numerada"
+    "numberedList": "Lista numerada",
+    "link": "Enlace",
+    "heading": "Título",
+    "subheading": "Subtítulo",
+    "quote": "Cita",
+    "undo": "Deshacer",
+    "redo": "Rehacer"
   },
   "appUpdated": {
     "title": "Hay una nueva versión disponible",

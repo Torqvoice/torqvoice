@@ -235,7 +235,13 @@
     "underline": "Sottolineato",
     "strikethrough": "Barrato",
     "bulletList": "Elenco puntato",
-    "numberedList": "Elenco numerato"
+    "numberedList": "Elenco numerato",
+    "link": "Collegamento",
+    "heading": "Titolo",
+    "subheading": "Sottotitolo",
+    "quote": "Citazione",
+    "undo": "Annulla",
+    "redo": "Ripeti"
   },
   "appUpdated": {
     "title": "È disponibile una nuova versione",

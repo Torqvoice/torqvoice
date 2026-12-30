@@ -198,6 +198,8 @@
     "qtyOrHours": "Jednostka / Godziny",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Godzinowo",
+    "fixedPrice": "Stała cena",
     "hourlyHint": "Godzinowo: liczone według przepracowanych godzin (godziny × stawka/godz.). Kliknij, aby zmienić.",
     "serviceHint": "Usługa: rozliczana jako stała opłata za jednostkę. Kliknij, aby zmienić.",
     "deleteRow": "Usuń wiersz",
@@ -595,6 +597,7 @@
     "lead": "Prowadzący",
     "alsoOnJob": "Także przy tym zleceniu",
     "helperAdd": "Dodaj do tego zlecenia: {name}",
+    "helperHint": "Naciśnij +, aby dodać więcej osób do zlecenia.",
     "helperRemove": "Zdejmij z tego zlecenia: {name}",
     "failedHelper": "Nie udało się zaktualizować osób przy zleceniu",
     "clashPeople": "{count, plural, one {{names} jest zajęty} few {{names} są zajęci} many {{names} są zajęci} other {{names} są zajęci}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Tekst pojawia się co kilka sekund zamiast słowo po słowie."
     },
     "stepEmpty": "Jeszcze nie wpisano",
+    "writeFirst": "Najpierw opisz problem, potem dodaj zdjęcia i obserwacje.",
     "removeTitle": "Usunąć to zgłoszenie?",
     "removeBody": "Jego objaw, przyczyna, naprawa i weryfikacja zostaną usunięte razem z nim przy zapisie zlecenia.",
     "removeAttached": "Jego obserwacje i multimedia zostają w zleceniu, ale nie są już przypisane do zgłoszenia.",

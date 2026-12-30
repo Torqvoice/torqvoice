@@ -198,6 +198,8 @@
     "qtyOrHours": "Enhet / Timer",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Timepris",
+    "fixedPrice": "Fastpris",
     "hourlyHint": "Timepris: beregnes etter arbeidede timer (timer × sats/t). Klikk for å bytte.",
     "serviceHint": "Fastpris: beregnes som en fast sum per enhet. Klikk for å bytte.",
     "deleteRow": "Slett rad",
@@ -595,6 +597,7 @@
     "lead": "Ansvarlig",
     "alsoOnJob": "Også på denne jobben",
     "helperAdd": "Legg {name} til denne jobben",
+    "helperHint": "Trykk + for å sette flere på jobben.",
     "helperRemove": "Ta {name} av denne jobben",
     "failedHelper": "Kunne ikke oppdatere hvem som er på jobben",
     "clashPeople": "{count, plural, one {{names} er opptatt} other {{names} er opptatt}}"
@@ -699,6 +702,7 @@
       "liveFellBack": "Skriver i bolker på noen sekunder i stedet for ord for ord."
     },
     "stepEmpty": "Ikke skrevet ennå",
+    "writeFirst": "Skriv først hva som er galt, så kan du legge til bilder og observasjoner.",
     "removeTitle": "Fjerne dette punktet?",
     "removeBody": "Tilstand, årsak, utbedring og kontroll fjernes sammen med det når du lagrer arbeidsordren.",
     "removeAttached": "Observasjonene og mediene blir liggende på jobben, men ikke lenger under et punkt.",
