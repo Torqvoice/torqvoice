@@ -5,7 +5,7 @@ import { listOrgEntries } from '@/features/time-tracking/Lib/timeEntries'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { balanceAfterPayments } from '@/lib/money'
-import { earnedLineTotal, netLineTotal } from '@/lib/tax'
+import { earnedLineTotal } from '@/lib/tax'
 import { daysBetween } from '@/features/billing/Lib/billingReportModel'
 import { computeCustomers, computeRetention } from '../Lib/customerReports'
 import { computeRevenue, computeTax } from '../Lib/financialReports'
@@ -706,6 +706,8 @@ export async function getVehicleReport(params: ReportRange & { vehicleId: string
           cost: true,
           taxRate: true,
           taxInclusive: true,
+          subtotal: true,
+          discountAmount: true,
           techName: true,
           technician: { select: { name: true } },
           partItems: {
@@ -745,9 +747,9 @@ export async function getVehicleReport(params: ReportRange & { vehicleId: string
 
         const partsCost = r.partItems.reduce((s, p) => s + p.unitCost * p.quantity, 0)
         // Labor "cost" here is what was charged to the customer for labor.
-        // Net (pre-tax) so monthly breakdowns are consistent across modes.
+        // Net (pre-tax) and less the job's discount, as on the revenue report.
         const laborCost = r.laborItems.reduce(
-          (s, l) => s + netLineTotal(l.total, r.taxRate, r.taxInclusive, l.taxable),
+          (s, l) => s + earnedLineTotal(l.total, r, l.taxable),
           0
         )
         const laborHrs = r.laborItems.reduce((s, l) => s + laborHours(l), 0)
