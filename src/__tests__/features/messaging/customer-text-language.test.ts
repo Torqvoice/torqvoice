@@ -57,9 +57,14 @@ vi.mock('@/features/scheduled-messages/Lib/dispatchScheduledMessage', () => ({
   dispatchScheduledMessage: vi.fn(),
 }))
 vi.mock('@/features/tire-hotel/Lib/tireHotelSettings', () => ({ requireTireHotel: vi.fn() }))
+const shop = vi.hoisted(() => ({ phone: '+4712345678' as string | null }))
+const firstStart = vi.hoisted(() => ({ value: '2026-09-01T06:00:00.000Z' as string | null }))
+vi.mock('@/features/inspection-reminders/Lib/booking', () => ({
+  availabilityFor: async () => ({ resources: [], days: [], firstStart: firstStart.value }),
+}))
 vi.mock('@/features/inspection-reminders/Lib/settings', () => ({
   loadInspectionReminderSettings: async () => ({
-    phone: '+4712345678',
+    phone: shop.phone,
     workshopName: 'Fjord Bil',
     timeZone: 'Europe/Oslo',
     dateFormat: 'd MMMM yyyy',
@@ -156,5 +161,29 @@ describe("in the workshop's language", () => {
     const { data } = await previewInspectionReminders({ windowDays: 30, channel: 'sms' })
     expect(data?.template.body).toMatch(/^Hei/)
     expect(data?.sample?.body).toContain('oktober')
+  })
+
+  it.each([
+    'sms',
+    'email',
+  ] as const)('an inspection reminder by %s asks nobody to call a workshop without a number', async (channel) => {
+    const withNumber = await previewInspectionReminders({ windowDays: 30, channel })
+    expect(withNumber.data?.template.body).toContain('{phone}')
+    shop.phone = null
+    try {
+      const { data } = await previewInspectionReminders({ windowDays: 30, channel })
+      expect(data?.template.body).toMatch(/^Hei/)
+      expect(data?.template.body).toContain('{bookingLink}')
+      expect(data?.template.body).not.toContain('{phone}')
+    } finally {
+      shop.phone = '+4712345678'
+    }
+  })
+
+  it('the preview says when the customers can first book, or that they cannot', async () => {
+    const ask = () => previewInspectionReminders({ windowDays: 30, channel: 'sms' })
+    expect((await ask()).data?.firstStart).toBe('2026-09-01T06:00:00.000Z')
+    firstStart.value = null
+    expect((await ask()).data?.firstStart).toBeNull()
   })
 })

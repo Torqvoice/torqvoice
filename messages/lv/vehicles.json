@@ -588,11 +588,16 @@
     "defaults": {
       "smsBody": "Labdien, {customerName}! Jūsu {vehicle} ({plate}) periodiskā apskate jāveic līdz {dueDate}. Pierakstieties uz laiku: {bookingLink} vai zvaniet mums pa {phone}. {workshopName}",
       "emailSubject": "Apskate jāveic līdz {dueDate} transportlīdzeklim {vehicle}",
-      "emailBody": "Labdien, {customerName}!\n\nJūsu {vehicle} ({plate}) periodiskā apskate jāveic līdz {dueDate}.\n\nPierakstieties ērtā laikā šeit: {bookingLink}\n\nVai zvaniet mums pa {phone}.\n\nAr cieņu,\n{workshopName}"
+      "emailBody": "Labdien, {customerName}!\n\nJūsu {vehicle} ({plate}) periodiskā apskate jāveic līdz {dueDate}.\n\nPierakstieties ērtā laikā šeit: {bookingLink}\n\nVai zvaniet mums pa {phone}.\n\nAr cieņu,\n{workshopName}",
+      "smsBodyNoPhone": "Labdien, {customerName}! Jūsu {vehicle} ({plate}) periodiskā apskate jāveic līdz {dueDate}. Pierakstieties uz laiku: {bookingLink}. {workshopName}"
     },
     "refresh": "Atjaunot sarakstu",
     "timeZoneRequired": "Darbnīcas laika josla ir automātiska, tāpēc pieraksta laiki sekotu tai pārlūkprogrammai, kura pēdējo reizi saglabāja iestatījumus (pašlaik {zone}). Atgādinājumus nevar nosūtīt, kamēr nav izvēlēta laika josla.",
-    "timeZoneRequiredLink": "Izvēlieties to sadaļā Lokalizācija"
+    "timeZoneRequiredLink": "Izvēlieties to sadaļā Lokalizācija",
+    "firstBookable": "Pirmais laiks, ko klients tagad var izvēlēties: {when}.",
+    "nothingBookable": "Klienti, kuri atver saiti, nevar pierakstīties: nākamajās {weeks} ned. nav brīva laika. Pārbaudiet, vai jums ir darba vieta vai mehāniķis, darba laiku un cik daudz atstājat brīvu klientiem bez pieraksta.",
+    "bookingSettingsLink": "Atvērt pieraksta iestatījumus",
+    "phoneMissing": "Nav tālruņa numura, ko ielikt {phone} vietā, tāpēc ziņojumā paliek tukša vieta. Pievienojiet numuru vai izņemiet {phone} no teksta."
   },
   "plateLookup": {
     "open": "Valsts numura meklēšana",
