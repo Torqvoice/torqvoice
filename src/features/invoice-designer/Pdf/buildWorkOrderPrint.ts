@@ -453,7 +453,7 @@ export function buildWorkOrderPrintSpec(input: WorkOrderPrintInput): DocumentSpe
       label:
         data.discountType === 'percentage'
           ? fillTemplate(L('discountPercent', 'Discount ({percent}%)'), {
-              percent: String(data.discountValue),
+              percent: nums.count(data.discountValue ?? 0),
             })
           : L('discount', 'Discount'),
       value: money(-displayDiscount),
@@ -468,6 +468,7 @@ export function buildWorkOrderPrintSpec(input: WorkOrderPrintInput): DocumentSpe
       linesInclTax,
       labels,
       money,
+      percent: nums.count,
       taxableAmount: figures.taxableAmount(data.subtotal, data.discountAmount ?? 0),
     })
   )

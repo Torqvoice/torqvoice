@@ -16,6 +16,7 @@ import {
 } from '@/features/inspections/Lib/certificateDocuments'
 import { inspectionPrintLabels } from '@/features/inspections/Lib/inspectionLabels'
 import { getFeatures } from '@/lib/features'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { getAppBaseUrl } from '@/lib/app-url'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
@@ -189,7 +190,7 @@ export async function buildCustomerCertificatePdf({
       phone: settingsMap['workshop.phone'] || '',
       email: settingsMap['workshop.email'] || '',
     },
-    logoDataUri,
+    logoDataUri: await printableLogo(logoDataUri),
     torqvoiceLogoDataUri,
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
     timezone: settingsMap['workshop.timezone'] || undefined,

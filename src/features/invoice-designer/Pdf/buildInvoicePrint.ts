@@ -406,8 +406,8 @@ export function invoiceDocumentData(
       label:
         data.discountType === 'percentage'
           ? labels.discountPercent
-            ? fillTemplate(labels.discountPercent, { percent: String(data.discountValue) })
-            : `Discount (${data.discountValue}%)`
+            ? fillTemplate(labels.discountPercent, { percent: nums.count(data.discountValue ?? 0) })
+            : `Discount (${nums.count(data.discountValue ?? 0)}%)`
           : L('discount', 'Discount'),
       value: money(-displayDiscount),
       kind: 'discount',
@@ -422,6 +422,7 @@ export function invoiceDocumentData(
       linesInclTax,
       labels,
       money,
+      percent: nums.count,
       taxableAmount: figures.taxableAmount(data.subtotal, data.discountAmount ?? 0),
     })
   )
@@ -444,7 +445,10 @@ export function invoiceDocumentData(
     })
     for (const payment of paymentSummary.payments) {
       const refund = isRefund(payment.amount)
-      const when = `${payment.date} (${methodName(payment.method)})`
+      const date = payment.paidAt
+        ? formatDateForPdf(payment.paidAt, df, tz, input.locale)
+        : payment.date
+      const when = `${date} (${methodName(payment.method)})`
       totals.push({
         label: refund ? `${L('refund', 'Refund')} ${when}` : when,
         value: money(payment.amount),
