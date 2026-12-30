@@ -164,10 +164,16 @@ export function ScheduleMessageDialog({
 
   const needsRecipient = channel !== 'in_app' && !customerId
   const recipientLabel = useMemo(() => {
-    if (channel === 'sms') return t('recipientPhone')
+    if (channel === 'sms' || channel === 'whatsapp') return t('recipientPhone')
     if (channel === 'telegram') return t('recipientChat')
     return t('recipientEmail')
   }, [channel, t])
+
+  // Shown by name in the picker, which otherwise knows only the ones picked in it.
+  const knownCustomer = useMemo(
+    () => (message?.customer ? { ...message.customer, company: null } : defaultCustomer),
+    [message, defaultCustomer]
+  )
 
   const canSave =
     !!body.trim() &&
@@ -275,7 +281,7 @@ export function ScheduleMessageDialog({
               <Label>{t('customerLabel')}</Label>
               <CustomerCombobox
                 value={customerId}
-                initialCustomer={customerId === defaultCustomer?.id ? defaultCustomer : null}
+                initialCustomer={customerId === knownCustomer?.id ? knownCustomer : null}
                 placeholder={t('selectCustomer')}
                 noneLabel={t('none')}
                 onChange={(id) => setCustomerId(id)}
