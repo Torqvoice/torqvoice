@@ -15,7 +15,10 @@ export async function mileageReachedReminderIds({
   take = 500,
 }: {
   organizationId?: string
-  /** Only the ones that asked for an alert and have not had it yet. */
+  /**
+   * Only the ones that asked for an alert and have not had it yet. A vehicle
+   * put in the archive is not driven to the workshop, so it alerts nobody.
+   */
   toNotify?: boolean
   take?: number
 }): Promise<string[]> {
@@ -29,7 +32,7 @@ export async function mileageReachedReminderIds({
       ${organizationId ? Prisma.sql`AND r."organizationId" = ${organizationId}` : Prisma.empty}
       ${
         toNotify
-          ? Prisma.sql`AND r."notifiedAt" IS NULL AND (r."notifyInApp" OR r."notifyEmail")`
+          ? Prisma.sql`AND r."notifiedAt" IS NULL AND (r."notifyInApp" OR r."notifyEmail") AND v."isArchived" = false`
           : Prisma.empty
       }
     ORDER BY r."createdAt" DESC, r."id"

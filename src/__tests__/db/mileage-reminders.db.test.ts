@@ -85,3 +85,12 @@ it('finds the ones still to be told about, in every workshop', async () => {
   const ids = await find({ toNotify: true, take: 10_000 })
   for (const org of orgs) expect(await titles(ids, org)).toEqual(['exactly', 'reached'])
 })
+
+it('tells nobody about a vehicle put in the archive', async () => {
+  const where = { organizationId: orgs[1] }
+  await db.vehicle.updateMany({ where, data: { isArchived: true } })
+  const ids = await find({ toNotify: true, take: 10_000 })
+  await db.vehicle.updateMany({ where, data: { isArchived: false } })
+  expect(await titles(ids, orgs[0])).toEqual(['exactly', 'reached'])
+  expect(await titles(ids, orgs[1])).toEqual([])
+})
