@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Für dieses Wasserfahrzeug gibt es keine offenen Arbeitsaufträge.",
     "convertSelectWorkOrder": "Arbeitsauftrag auswählen",
     "convertAdd": "Zum Arbeitsauftrag hinzufügen",
-    "convertLeftOut": "{count, plural, one {# Zeile ist mit „Weglassen“ markiert. Sie bleibt im Angebot und wird nicht in den Arbeitsauftrag übernommen.} other {# Zeilen sind mit „Weglassen“ markiert. Sie bleiben im Angebot und werden nicht in den Arbeitsauftrag übernommen.}}",
+    "convertLeftOut": "{count, plural, one {# Zeile zählt nicht in der Summe. Sie bleibt im Angebot und wird nicht in den Arbeitsauftrag übernommen.} other {# Zeilen zählen nicht in der Summe. Sie bleiben im Angebot und werden nicht in den Arbeitsauftrag übernommen.}}",
     "convertConflicts": {
       "heading": "Vor dem Hinzufügen: Was behält der Arbeitsauftrag?",
       "checking": "Angebot wird mit dem Arbeitsauftrag abgeglichen...",
@@ -123,7 +123,6 @@
     "subtotal": "Teile Zwischensumme: {amount}",
     "deleteRow": "Zeile löschen",
     "reorderRow": "Ziehen zum Neuordnen",
-    "excludeFromTotal": "Weglassen",
     "addFromInventory": "Aus Lager",
     "unitCost": "Kosten",
     "markupPercent": "Aufschlag %",
@@ -147,8 +146,7 @@
     "hourlyHint": "Stundenbasiert: nach geleisteten Stunden berechnet (Stunden × Satz/Std.). Zum Wechseln klicken.",
     "serviceHint": "Pauschale: als Festpreis pro Einheit berechnet. Zum Wechseln klicken.",
     "deleteRow": "Zeile löschen",
-    "reorderRow": "Ziehen zum Neuordnen",
-    "excludeFromTotal": "Weglassen"
+    "reorderRow": "Ziehen zum Neuordnen"
   },
   "notes": {
     "title": "Notizen",
@@ -326,5 +324,11 @@
     "expired": "Abgelaufen",
     "converted": "Umgewandelt",
     "changes_requested": "Änderungen angefordert"
+  },
+  "lineCounts": {
+    "heading": "In Summe",
+    "label": "In der Summe mitzählen",
+    "countsHint": "Diese Zeile zählt in der Summe mit. Haken entfernen, um sie wegzulassen.",
+    "leftOutHint": "Zählt nicht in der Summe. Haken setzen, um sie mitzuzählen."
   }
 }

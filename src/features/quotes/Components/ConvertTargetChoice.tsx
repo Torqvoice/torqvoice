@@ -27,7 +27,7 @@ export function ConvertTargetChoice({
   showNone: boolean
   currencyCode: string
   distanceUnit: string
-  /** How many of the quote's lines are ticked as left out. */
+  /** How many of the quote's lines are left out of the total. */
   leftOutCount?: number
 }) {
   const t = useTranslations('quotes')

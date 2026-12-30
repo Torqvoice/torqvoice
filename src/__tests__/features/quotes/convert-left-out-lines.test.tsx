@@ -1,5 +1,5 @@
 /**
- * The convert window says that lines ticked "Leave out" do not come along.
+ * The convert window says that lines left out of the total do not come along.
  * They used to be left behind without a word.
  */
 
@@ -25,13 +25,13 @@ describe('converting a quote with lines left out', () => {
     convertWindow(2)
     expect(
       screen.getByText(
-        '2 lines are marked “Leave out”. They stay on the quote and are not added to the work order.'
+        '2 lines are left out of the total. They stay on the quote and are not added to the work order.'
       )
     ).toBeInTheDocument()
   })
 
   it('says nothing when every line comes along', () => {
     convertWindow(0)
-    expect(screen.queryByText(/Leave out/)).toBeNull()
+    expect(screen.queryByText(/left out/)).toBeNull()
   })
 })

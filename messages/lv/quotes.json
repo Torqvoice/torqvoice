@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Šim kuģim nav atvērtu darba pasūtījumu.",
     "convertSelectWorkOrder": "Izvēlieties darba pasūtījumu",
     "convertAdd": "Pievienot darba pasūtījumam",
-    "convertLeftOut": "{count, plural, zero {# rindas ir atzīmētas “Neiekļaut”. Tās paliek piedāvājumā un netiek pievienotas darba pasūtījumam.} one {# rinda ir atzīmēta “Neiekļaut”. Tā paliek piedāvājumā un netiek pievienota darba pasūtījumam.} other {# rindas ir atzīmētas “Neiekļaut”. Tās paliek piedāvājumā un netiek pievienotas darba pasūtījumam.}}",
+    "convertLeftOut": "{count, plural, zero {# rindas nav iekļautas kopsummā. Tās paliek piedāvājumā un netiek pievienotas darba pasūtījumam.} one {# rinda nav iekļauta kopsummā. Tā paliek piedāvājumā un netiek pievienota darba pasūtījumam.} other {# rindas nav iekļautas kopsummā. Tās paliek piedāvājumā un netiek pievienotas darba pasūtījumam.}}",
     "convertConflicts": {
       "heading": "Pirms pievienošanas izlemiet, ko darba pasūtījums saglabā",
       "checking": "Pārbauda piedāvājumu pret darba pasūtījumu...",
@@ -123,7 +123,6 @@
     "subtotal": "Detaļu starpsumma: {amount}",
     "deleteRow": "Dzēst rindu",
     "reorderRow": "Vilkt, lai mainītu kārtību",
-    "excludeFromTotal": "Neiekļaut",
     "addFromInventory": "No krājumiem",
     "unitCost": "Izmaksas",
     "markupPercent": "Uzcenojums %",
@@ -147,8 +146,7 @@
     "hourlyHint": "Pēc stundām: cena pēc nostrādātajām stundām (stundas × likme/h). Noklikšķiniet, lai pārslēgtu.",
     "serviceHint": "Pakalpojums: fiksēta cena par vienību. Noklikšķiniet, lai pārslēgtu.",
     "deleteRow": "Dzēst rindu",
-    "reorderRow": "Vilkt, lai mainītu kārtību",
-    "excludeFromTotal": "Neiekļaut"
+    "reorderRow": "Vilkt, lai mainītu kārtību"
   },
   "notes": {
     "title": "Piezīmes",
@@ -326,5 +324,11 @@
     "expired": "Beidzies termiņš",
     "converted": "Pārvērsts",
     "changes_requested": "Pieprasītas izmaiņas"
+  },
+  "lineCounts": {
+    "heading": "Kopsummā",
+    "label": "Iekļaut kopsummā",
+    "countsHint": "Šī rinda ir iekļauta kopsummā. Noņemiet atzīmi, lai to neiekļautu.",
+    "leftOutHint": "Nav iekļauta kopsummā. Atzīmējiet, lai to iekļautu."
   }
 }

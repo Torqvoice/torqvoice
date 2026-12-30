@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Questa imbarcazione non ha ordini di lavoro aperti.",
     "convertSelectWorkOrder": "Seleziona un ordine di lavoro",
     "convertAdd": "Aggiungi all'ordine di lavoro",
-    "convertLeftOut": "{count, plural, one {# riga è contrassegnata con «Lascia fuori». Resta nel preventivo e non viene aggiunta all'ordine di lavoro.} other {# righe sono contrassegnate con «Lascia fuori». Restano nel preventivo e non vengono aggiunte all'ordine di lavoro.}}",
+    "convertLeftOut": "{count, plural, one {# riga è fuori dal totale. Resta nel preventivo e non viene aggiunta all'ordine di lavoro.} other {# righe sono fuori dal totale. Restano nel preventivo e non vengono aggiunte all'ordine di lavoro.}}",
     "convertConflicts": {
       "heading": "Prima di aggiungere, decidi cosa mantiene l'ordine di lavoro",
       "checking": "Confronto del preventivo con l'ordine di lavoro...",
@@ -123,7 +123,6 @@
     "subtotal": "Subtotale ricambi: {amount}",
     "deleteRow": "Elimina riga",
     "reorderRow": "Trascina per riordinare",
-    "excludeFromTotal": "Lascia fuori",
     "addFromInventory": "Dal magazzino",
     "unitCost": "Costo",
     "markupPercent": "Ricarico %",
@@ -147,8 +146,7 @@
     "hourlyHint": "A ore: calcolato sulle ore lavorate (ore × tariffa/h). Clicca per cambiare.",
     "serviceHint": "Servizio: addebitato come importo fisso per unità. Clicca per cambiare.",
     "deleteRow": "Elimina riga",
-    "reorderRow": "Trascina per riordinare",
-    "excludeFromTotal": "Lascia fuori"
+    "reorderRow": "Trascina per riordinare"
   },
   "notes": {
     "title": "Note",
@@ -326,5 +324,11 @@
     "expired": "Scaduto",
     "converted": "Convertito",
     "changes_requested": "Modifiche richieste"
+  },
+  "lineCounts": {
+    "heading": "Nel totale",
+    "label": "Conta nel totale",
+    "countsHint": "Questa riga conta nel totale. Togli la spunta per escluderla.",
+    "leftOutHint": "Fuori dal totale. Metti la spunta per contarla."
   }
 }

@@ -64,6 +64,12 @@ import { QuoteNotesEditor } from './QuoteNotesEditor'
 import { QuoteRightColumn } from './QuoteRightColumn'
 import { QuoteCustomerResponse } from './QuoteCustomerResponse'
 import { VehicleCombobox } from './VehicleCombobox'
+import { AddFromSearch } from '@/components/add-from-search'
+import { usePlateLookupAccess } from '@/components/plate-lookup-context'
+import { useServiceType } from '@/components/service-type-context'
+import type { BookingVehicle } from '@/components/booking-launcher'
+import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
+import { plateFromSearch } from '@/features/vehicles/Lib/plate'
 import { costFieldsForPrice, lineTotal } from '@/features/inventory/Lib/partPricing'
 import type { LaborGuideJob } from '@/features/vehicles/Components/labor-guide/LaborGuideDialog'
 import type { FluidPartLine } from '@/features/integrations/Lib/fluid-stock'
@@ -166,7 +172,7 @@ export function QuotePageClient({
   )
 
   const targets = state.targets
-  // The ticked lines, which a conversion does not take along.
+  // The lines not in the total, which a conversion does not take along.
   const leftOutCount = [...state.partItems, ...state.laborItems].filter((l) => l.excluded).length
   // Until another is picked, the quote still has the one it was saved with.
   const typedVehicle =
@@ -184,6 +190,17 @@ export function QuotePageClient({
 
   const [showPresetPicker, setShowPresetPicker] = useState(false)
   const [showPdfPreview, setShowPdfPreview] = useState(false)
+  // The vehicle being added from the conversion: its plate as typed in the
+  // search, or an empty string; null while the form is closed.
+  const [newVehicle, setNewVehicle] = useState<string | null>(null)
+  const [addedVehicle, setAddedVehicle] = useState<BookingVehicle | null>(null)
+  const { canCreate: canAddVehicle } = usePlateLookupAccess()
+  const isMarine = useServiceType() === 'marine'
+  const tBooking = useTranslations('calendar.appointment')
+  const newVehicleLabel = (plate: string) =>
+    plate
+      ? tBooking(isMarine ? 'newVehicleNamedMarine' : 'newVehicleNamed', { plate })
+      : tBooking(isMarine ? 'newVehicleMarine' : 'newVehicle')
 
   const handleSelectPreset = useCallback(
     (preset: LaborPresetOption) => {
@@ -551,7 +568,9 @@ export function QuotePageClient({
                       </div>
                     </ResizablePanel>
                     <ResizableHandle withHandle />
-                    <ResizablePanel defaultSize={25} minSize={15}>
+                    {/* Never narrower than its totals and dates need: a quarter of
+                        a laptop screen cut "1 234,50" in two. */}
+                    <ResizablePanel defaultSize={25} minSize="20rem">
                       <div className="h-full overflow-y-auto overscroll-contain p-4 pl-2">
                         <div className="space-y-3 pb-40">{rightColumn}</div>
                       </div>
@@ -661,10 +680,27 @@ export function QuotePageClient({
                   </p>
                   <VehicleCombobox
                     value={state.convertVehicleId}
-                    initialVehicle={state.selectedVehicle}
+                    initialVehicle={
+                      addedVehicle?.id === state.convertVehicleId
+                        ? addedVehicle
+                        : state.selectedVehicle
+                    }
                     placeholder={t('details.selectVehicle')}
                     noneLabel={t('details.none')}
                     onChange={(id) => state.setConvertVehicleId(id)}
+                    footer={
+                      canAddVehicle
+                        ? (close, search) => (
+                            <AddFromSearch
+                              label={newVehicleLabel(plateFromSearch(search))}
+                              onClick={() => {
+                                close()
+                                setNewVehicle(plateFromSearch(search))
+                              }}
+                            />
+                          )
+                        : undefined
+                    }
                   />
                   <ConvertTargetChoice
                     state={state.targets}
@@ -702,6 +738,23 @@ export function QuotePageClient({
                 </div>
               </DialogContent>
             </Dialog>
+
+            {/* A quote is often the first thing a new customer gets, before
+                their car is on file. It is added from the conversion, which
+                cannot go on without one. */}
+            <VehicleForm
+              open={newVehicle !== null}
+              onOpenChange={(next) => {
+                if (!next) setNewVehicle(null)
+              }}
+              defaultCustomerId={state.selectedCustomer?.id}
+              defaultCustomer={state.selectedCustomer}
+              initialPlate={newVehicle ?? ''}
+              onCreated={(created) => {
+                setAddedVehicle(created)
+                state.setConvertVehicleId(created.id)
+              }}
+            />
 
             <LeaveUnsavedDialog
               open={state.blockedLeave !== null}

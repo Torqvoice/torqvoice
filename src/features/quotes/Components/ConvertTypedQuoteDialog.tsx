@@ -55,7 +55,7 @@ export function ConvertTypedQuoteDialog(props: {
   customer: { id: string; name: string } | null
   currencyCode: string
   distanceUnit: string
-  /** How many of the quote's lines are ticked as left out, where that is known. */
+  /** How many of the quote's lines are left out of the total, where that is known. */
   leftOutCount?: number
   /** Saves what is being edited first; a save refused stops the conversion. */
   saveFirst?: () => Promise<boolean>

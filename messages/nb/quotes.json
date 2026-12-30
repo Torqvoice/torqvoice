@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Dette fartøyet har ingen åpne arbeidsordrer.",
     "convertSelectWorkOrder": "Velg en arbeidsordre",
     "convertAdd": "Legg til arbeidsordre",
-    "convertLeftOut": "{count, plural, one {# linje er merket «Utelat». Den blir på tilbudet og legges ikke til arbeidsordren.} other {# linjer er merket «Utelat». De blir på tilbudet og legges ikke til arbeidsordren.}}",
+    "convertLeftOut": "{count, plural, one {# linje er holdt utenfor summen. Den blir på tilbudet og legges ikke til arbeidsordren.} other {# linjer er holdt utenfor summen. De blir på tilbudet og legges ikke til arbeidsordren.}}",
     "convertConflicts": {
       "heading": "Før du legger til: bestem hva arbeidsordren beholder",
       "checking": "Sammenligner tilbudet med arbeidsordren...",
@@ -123,7 +123,6 @@
     "subtotal": "Deler delsum: {amount}",
     "deleteRow": "Slett rad",
     "reorderRow": "Dra for å endre rekkefølge",
-    "excludeFromTotal": "Utelat",
     "addFromInventory": "Fra lager",
     "unitCost": "Kostnad",
     "markupPercent": "Påslag %",
@@ -147,8 +146,7 @@
     "hourlyHint": "Timepris: beregnes etter arbeidede timer (timer × sats/t). Klikk for å bytte.",
     "serviceHint": "Fastpris: beregnes som en fast sum per enhet. Klikk for å bytte.",
     "deleteRow": "Slett rad",
-    "reorderRow": "Dra for å endre rekkefølge",
-    "excludeFromTotal": "Utelat"
+    "reorderRow": "Dra for å endre rekkefølge"
   },
   "notes": {
     "title": "Notater",
@@ -326,5 +324,11 @@
     "expired": "Utløpt",
     "converted": "Konvertert",
     "changes_requested": "Endringer forespurt"
+  },
+  "lineCounts": {
+    "heading": "I summen",
+    "label": "Ta med i summen",
+    "countsHint": "Denne linjen er med i summen. Fjern haken for å holde den utenfor.",
+    "leftOutHint": "Holdt utenfor summen. Sett hake for å ta den med."
   }
 }

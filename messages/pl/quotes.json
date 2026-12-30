@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Ta jednostka nie ma otwartych zleceń.",
     "convertSelectWorkOrder": "Wybierz zlecenie",
     "convertAdd": "Dodaj do zlecenia",
-    "convertLeftOut": "{count, plural, one {# pozycja jest oznaczona „Pomiń”. Zostaje w wycenie i nie trafi do zlecenia.} few {# pozycje są oznaczone „Pomiń”. Zostają w wycenie i nie trafią do zlecenia.} many {# pozycji jest oznaczonych „Pomiń”. Zostają w wycenie i nie trafią do zlecenia.} other {# pozycji jest oznaczonych „Pomiń”. Zostają w wycenie i nie trafią do zlecenia.}}",
+    "convertLeftOut": "{count, plural, one {# pozycja jest pominięta w sumie. Zostaje w wycenie i nie trafi do zlecenia.} few {# pozycje są pominięte w sumie. Zostają w wycenie i nie trafią do zlecenia.} many {# pozycji jest pominiętych w sumie. Zostają w wycenie i nie trafią do zlecenia.} other {# pozycji jest pominiętych w sumie. Zostają w wycenie i nie trafią do zlecenia.}}",
     "convertConflicts": {
       "heading": "Przed dodaniem zdecyduj, co zachowuje zlecenie",
       "checking": "Porównywanie oferty ze zleceniem...",
@@ -123,7 +123,6 @@
     "subtotal": "Części suma częściowa: {amount}",
     "deleteRow": "Usuń wiersz",
     "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Pomiń",
     "addFromInventory": "Z magazynu",
     "unitCost": "Koszt",
     "markupPercent": "Marża %",
@@ -147,8 +146,7 @@
     "hourlyHint": "Godzinowo: liczone według przepracowanych godzin (godziny × stawka/godz.). Kliknij, aby zmienić.",
     "serviceHint": "Usługa: rozliczana jako stała opłata za jednostkę. Kliknij, aby zmienić.",
     "deleteRow": "Usuń wiersz",
-    "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Pomiń"
+    "reorderRow": "Przeciągnij, aby zmienić kolejność"
   },
   "notes": {
     "title": "Notatki",
@@ -326,5 +324,11 @@
     "expired": "Wygasła",
     "converted": "Przekonwertowana",
     "changes_requested": "Zmiany wymagane"
+  },
+  "lineCounts": {
+    "heading": "W sumie",
+    "label": "Licz do sumy",
+    "countsHint": "Ta pozycja liczy się do sumy. Odznacz, aby ją pominąć.",
+    "leftOutHint": "Pominięta w sumie. Zaznacz, aby ją doliczyć."
   }
 }

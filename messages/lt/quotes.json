@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Šis laivas neturi atidarytų darbo užsakymų.",
     "convertSelectWorkOrder": "Pasirinkite darbo užsakymą",
     "convertAdd": "Pridėti prie darbo užsakymo",
-    "convertLeftOut": "{count, plural, one {# eilutė pažymėta „Neįtraukti“. Ji lieka pasiūlyme ir nepridedama prie darbo užsakymo.} few {# eilutės pažymėtos „Neįtraukti“. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.} many {# eilutės pažymėta „Neįtraukti“. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.} other {# eilučių pažymėta „Neįtraukti“. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.}}",
+    "convertLeftOut": "{count, plural, one {# eilutė neįskaičiuota į sumą. Ji lieka pasiūlyme ir nepridedama prie darbo užsakymo.} few {# eilutės neįskaičiuotos į sumą. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.} many {# eilutės neįskaičiuota į sumą. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.} other {# eilučių neįskaičiuota į sumą. Jos lieka pasiūlyme ir nepridedamos prie darbo užsakymo.}}",
     "convertConflicts": {
       "heading": "Prieš pridedant nuspręskite, ką darbo užsakymas pasilieka",
       "checking": "Pasiūlymas lyginamas su darbo užsakymu...",
@@ -123,7 +123,6 @@
     "subtotal": "Dalių tarpinė suma: {amount}",
     "deleteRow": "Ištrinti eilutę",
     "reorderRow": "Vilkite, kad pakeistumėte tvarką",
-    "excludeFromTotal": "Neįtraukti",
     "addFromInventory": "Iš sandėlio",
     "unitCost": "Savikaina",
     "markupPercent": "Antkainis %",
@@ -147,8 +146,7 @@
     "hourlyHint": "Valandinis: skaičiuojama pagal darbo valandas (valandos × įkainis/val.). Spustelėkite, kad pakeistumėte.",
     "serviceHint": "Paslauga: apmokestinama fiksuota suma už vienetą. Spustelėkite, kad pakeistumėte.",
     "deleteRow": "Ištrinti eilutę",
-    "reorderRow": "Vilkite, kad pakeistumėte tvarką",
-    "excludeFromTotal": "Neįtraukti"
+    "reorderRow": "Vilkite, kad pakeistumėte tvarką"
   },
   "notes": {
     "title": "Pastabos",
@@ -326,5 +324,11 @@
     "expired": "Pasibaigęs",
     "converted": "Konvertuotas",
     "changes_requested": "Prašomi pakeitimai"
+  },
+  "lineCounts": {
+    "heading": "Sumoje",
+    "label": "Įskaičiuoti į sumą",
+    "countsHint": "Ši eilutė įskaičiuota į sumą. Nuimkite varnelę, kad neįskaičiuotumėte.",
+    "leftOutHint": "Neįskaičiuota į sumą. Pažymėkite, kad įskaičiuotumėte."
   }
 }

@@ -44,7 +44,7 @@
     "convertNoOpenWorkOrdersMarine": "Bu teknenin açık iş emri yok.",
     "convertSelectWorkOrder": "Bir iş emri seçin",
     "convertAdd": "İş emrine ekle",
-    "convertLeftOut": "{count, plural, one {# satır “Dışarıda bırak” olarak işaretli. Teklifte kalır ve iş emrine eklenmez.} other {# satır “Dışarıda bırak” olarak işaretli. Teklifte kalır ve iş emrine eklenmez.}}",
+    "convertLeftOut": "{count, plural, one {# satır toplama dahil değil. Teklifte kalır ve iş emrine eklenmez.} other {# satır toplama dahil değil. Teklifte kalır ve iş emrine eklenmez.}}",
     "convertConflicts": {
       "heading": "Eklemeden önce iş emrinin neyi koruyacağına karar verin",
       "checking": "Teklif iş emriyle karşılaştırılıyor...",
@@ -123,7 +123,6 @@
     "subtotal": "Parçalar Ara Toplam: {amount}",
     "deleteRow": "Satırı sil",
     "reorderRow": "Sıralamak için sürükleyin",
-    "excludeFromTotal": "Dışarıda bırak",
     "addFromInventory": "Stoktan",
     "unitCost": "Maliyet",
     "markupPercent": "Kâr Marjı %",
@@ -147,8 +146,7 @@
     "hourlyHint": "Saatlik: çalışılan saate göre hesaplanır (saat × ücret/saat). Değiştirmek için tıklayın.",
     "serviceHint": "Hizmet: birim başına sabit ücret olarak hesaplanır. Değiştirmek için tıklayın.",
     "deleteRow": "Satırı sil",
-    "reorderRow": "Sıralamak için sürükleyin",
-    "excludeFromTotal": "Dışarıda bırak"
+    "reorderRow": "Sıralamak için sürükleyin"
   },
   "notes": {
     "title": "Notlar",
@@ -326,5 +324,11 @@
     "expired": "Süresi doldu",
     "converted": "Dönüştürüldü",
     "changes_requested": "Değişiklik Talep Edildi"
+  },
+  "lineCounts": {
+    "heading": "Toplamda",
+    "label": "Toplama dahil et",
+    "countsHint": "Bu satır toplama dahil. Dışarıda bırakmak için işareti kaldırın.",
+    "leftOutHint": "Toplama dahil değil. Dahil etmek için işaretleyin."
   }
 }
