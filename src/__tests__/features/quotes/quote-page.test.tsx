@@ -207,4 +207,40 @@ describe('saving a quote', () => {
     expect(mocks.toastError).toHaveBeenCalledWith('The quote needs a title before it can be saved.')
     expect(screen.queryByText('Send dialog')).toBeNull()
   })
+
+  it('asks for the words on a labor line with hours, instead of leaving its money off', async () => {
+    openQuote()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add Labor' })[0])
+    const [, added] = screen.getAllByPlaceholderText('Hours')
+    fireEvent.change(added, { target: { value: '3' } })
+    await press('Save')
+    expect(mocks.updateQuote).not.toHaveBeenCalled()
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      'Every labor line with hours or a rate needs a description.'
+    )
+    expect(screen.getByText('Rows without a description are not saved.')).toBeInTheDocument()
+
+    const [, description] = screen.getAllByPlaceholderText('Description *')
+    expect(description).toHaveFocus()
+    fireEvent.change(description, { target: { value: 'Bleed the brakes' } })
+    await press('Save')
+    expect(saved()).toMatchObject({ subtotal: 400, laborItems: [{}, { total: 300 }] })
+  })
+
+  it('asks for the name of a priced part the same way', async () => {
+    openQuote()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add Part' })[0])
+    fireEvent.change(screen.getByPlaceholderText('Part #'), { target: { value: 'BP-20' } })
+    await press('Save')
+    expect(mocks.updateQuote).not.toHaveBeenCalled()
+    expect(mocks.toastError).toHaveBeenCalledWith('Every priced part needs a name.')
+  })
+
+  it('leaves out a line that was added and never filled in', async () => {
+    openQuote()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add Labor' })[0])
+    fireEvent.change(screen.getAllByPlaceholderText('Hours')[0], { target: { value: '2' } })
+    await press('Save')
+    expect(saved().laborItems).toHaveLength(1)
+  })
 })

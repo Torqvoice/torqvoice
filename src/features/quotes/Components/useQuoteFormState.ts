@@ -639,7 +639,14 @@ export function useQuoteFormState({
         reading: formatNumber(READING_MAX),
       })
       failed(message, () => toast.error(message))
-      if (!autosave) form.querySelector<HTMLElement>(LINE_ERROR_SELECTOR)?.focus()
+      const unnamed = lineProblem === 'partName' || lineProblem === 'laborDescription'
+      if (!autosave) {
+        form
+          .querySelector<HTMLElement>(
+            unnamed ? 'textarea[aria-invalid="true"]' : LINE_ERROR_SELECTOR
+          )
+          ?.focus()
+      }
       return
     }
 
@@ -676,8 +683,8 @@ export function useQuoteFormState({
         customerId,
         ...vehicleFields,
         notes,
-        partItems: partItems.filter((p) => p.name),
-        laborItems: shopFeeLinesLast(laborItems.filter((l) => l.description)),
+        partItems: partItems.filter((p) => p.name.trim()),
+        laborItems: shopFeeLinesLast(laborItems.filter((l) => l.description.trim())),
         subtotal,
         taxRate,
         taxInclusive,
