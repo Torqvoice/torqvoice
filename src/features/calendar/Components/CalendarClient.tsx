@@ -38,7 +38,7 @@ import {
   type CalendarView,
   type DateRange,
 } from '../Lib/calendar-range'
-import { compareEvents, isEventDone } from './calendar-utils'
+import { compareEvents, eventKey, isEventDone } from './calendar-utils'
 import { CalendarEventList } from './CalendarEventList'
 import { CalendarSidebar, typeFiltersFrom } from './CalendarSidebar'
 import { CalendarToolbar, type CreateKind } from './CalendarToolbar'
@@ -247,8 +247,12 @@ export default function CalendarClient({
     }
     const startKey = toLocalDateStr(range.start)
     const endKey = toLocalDateStr(range.end)
+    // A booking over several days is an entry a day and still one booking.
+    const seen = new Set<string>()
     for (const e of events) {
-      if (e.date >= startKey && e.date <= endKey) c[e.type]++
+      if (e.date < startKey || e.date > endKey || seen.has(eventKey(e))) continue
+      seen.add(eventKey(e))
+      c[e.type]++
     }
     return c
   }, [events, range])

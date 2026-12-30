@@ -18,7 +18,7 @@ import {
 } from '../Lib/calendar-range'
 import { DayContextMenu, type DayActions } from './DayContextMenu'
 import { EventChip } from './EventChip'
-import { eventKey } from './calendar-utils'
+import { eventKey, openEndedSide } from './calendar-utils'
 import type { CalendarEvent } from '../Actions/calendarActions'
 
 /** Pixels per hour on the grid; 24 of them make the scrollable day. */
@@ -130,7 +130,8 @@ export function TimeGridView({
     let firstHour = DEFAULT_SCROLL_HOUR
     for (const d of visibleDays) {
       for (const e of eventsByDate.get(toLocalDateStr(d)) ?? []) {
-        const span = eventSpan(e)
+        // Running on from the day before is not something that starts early.
+        const span = openEndedSide(e) === 'until' ? null : eventSpan(e)
         if (span) firstHour = Math.min(firstHour, Math.floor(span.startMins / 60) - 1)
       }
     }
