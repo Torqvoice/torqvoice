@@ -31,7 +31,10 @@ import { useServiceActions } from '@/features/vehicles/Components/service-page/u
 
 type Options = Parameters<typeof useServiceActions>[0]
 
-function renderActions(balanceDue: number) {
+function renderActions(
+  balanceDue: number,
+  customer: { name: string; email?: string } = { name: 'Ada Berg', email: 'ada@example.com' }
+) {
   const form = {
     isSavingRef: { current: false },
     autosaveTimer: { current: null },
@@ -54,7 +57,7 @@ function renderActions(balanceDue: number) {
         record: {
           id: 'job1',
           invoiceNumber: 'INV-1001',
-          customer: { name: 'Ada Berg' },
+          customer,
           vehicle: null,
         } as unknown as Options['record'],
         vehicleId: 'v1',
@@ -85,6 +88,14 @@ describe('the message offered after marking an invoice as paid', () => {
 
   it('is not offered when the payments had already covered the invoice', async () => {
     const { hook } = renderActions(0)
+    await act(() => hook.result.current.handleTogglePaid())
+
+    expect(toast.success).toHaveBeenCalledWith('Marked as paid')
+    expect(hook.result.current.showPaymentNotifyDialog).toBe(false)
+  })
+
+  it('is not offered when the customer has neither phone nor email', async () => {
+    const { hook } = renderActions(250, { name: 'Ada Berg' })
     await act(() => hook.result.current.handleTogglePaid())
 
     expect(toast.success).toHaveBeenCalledWith('Marked as paid')
