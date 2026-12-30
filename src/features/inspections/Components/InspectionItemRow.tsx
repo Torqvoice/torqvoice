@@ -266,6 +266,10 @@ export function InspectionItemRow({
       : null
   )
   const [textValue, setTextValue] = useState(item.textValue ?? '')
+  // The note and the written value the server holds. Not what the page opened
+  // with: a note taken back again is a change that has to be saved too.
+  const savedNotes = useRef(item.notes ?? '')
+  const savedText = useRef(item.textValue ?? '')
   const [imageUrls, setImageUrls] = useState<string[]>(item.imageUrls ?? [])
   // Photos can arrive from a phone while this row is on screen. The page
   // refreshes as they land, and the row follows what the server holds.
@@ -321,8 +325,14 @@ export function InspectionItemRow({
             : typedReading,
       textValue: patch.textValue !== undefined ? patch.textValue : textValue || null,
     }
-    const previousReading = savedReading.current
+    const previous = {
+      reading: savedReading.current,
+      notes: savedNotes.current,
+      text: savedText.current,
+    }
     savedReading.current = next.measuredValue
+    savedNotes.current = next.notes
+    savedText.current = next.textValue ?? ''
     latestSave.current += 1
     const thisSave = latestSave.current
     setSaveFailed(false)
@@ -343,7 +353,9 @@ export function InspectionItemRow({
         onChanged(item.id, { condition: next.condition, photoCount: imageUrls.length })
         onSaveState?.(item.id, 'saved')
       } else {
-        savedReading.current = previousReading
+        savedReading.current = previous.reading
+        savedNotes.current = previous.notes
+        savedText.current = previous.text
         setSaveFailed(true)
         onSaveState?.(item.id, 'error')
         toast.error(result?.error || t('saveFailed'))
@@ -411,8 +423,14 @@ export function InspectionItemRow({
       }
       return
     }
-    if (notes === (item.notes ?? '') && !saveFailed) return
+    if (notes === savedNotes.current && !saveFailed) return
     save({ notes })
+  }
+
+  const handleTextBlur = () => {
+    if (isCompleted) return
+    if (textValue === savedText.current && !saveFailed) return
+    save({ textValue })
   }
 
   const handleMeasurementBlur = () => {
@@ -694,9 +712,7 @@ export function InspectionItemRow({
             id={`${fieldId}-text`}
             value={textValue}
             onChange={(e) => setTextValue(e.target.value)}
-            onBlur={() =>
-              !isCompleted && textValue !== (item.textValue ?? '') && save({ textValue })
-            }
+            onBlur={handleTextBlur}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             disabled={isCompleted}
             className="h-8 w-full px-2 text-sm sm:w-72"
