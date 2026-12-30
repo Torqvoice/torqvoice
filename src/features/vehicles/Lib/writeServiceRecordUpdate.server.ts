@@ -518,6 +518,8 @@ export async function writeServiceRecordUpdate(
         id: existing.id,
         title: record.title || existing.title,
         status: record.status,
+        startDateTime: record.startDateTime,
+        endDateTime: record.endDateTime,
         vehicle: existing.vehicle,
       },
     })

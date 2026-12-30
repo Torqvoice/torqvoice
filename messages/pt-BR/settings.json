@@ -1340,7 +1340,7 @@
     "saveWorkshop": "Salvar configurações da oficina",
     "saved": "Configurações da oficina salvas",
     "assignDialogTitle": "Atribuir às ordens de serviço existentes?",
-    "assignDialogDescription": "Deseja atribuir {name} a todas as ordens de serviço que não têm um técnico atribuído?",
+    "assignDialogDescription": "Atribuir {name} {count, plural, one {à única ordem de serviço aberta} other {às # ordens de serviço abertas}} sem técnico? As ordens de serviço concluídas não mudam.",
     "assignDialogConfirm": "Sim, atribuir",
     "assignDialogSkip": "Não, pular",
     "assignedUnassigned": "{count, plural, =0 {Nenhuma ordem sem técnico encontrada} one {1 ordem atribuída} other {# ordens atribuídas}}",

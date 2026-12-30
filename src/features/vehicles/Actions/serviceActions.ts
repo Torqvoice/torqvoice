@@ -825,6 +825,8 @@ export async function updateServiceStatus(
           id: record.id,
           title: record.title,
           status,
+          startDateTime: record.startDateTime,
+          endDateTime: record.endDateTime,
           vehicle: record.vehicle,
         },
       })

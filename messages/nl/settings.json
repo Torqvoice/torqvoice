@@ -1340,7 +1340,7 @@
     "saveWorkshop": "Werkplaatsinstellingen opslaan",
     "saved": "Werkplaatsinstellingen opgeslagen",
     "assignDialogTitle": "Toewijzen aan bestaande werkorders?",
-    "assignDialogDescription": "Wilt u {name} toewijzen aan alle werkorders die geen technicus hebben?",
+    "assignDialogDescription": "{name} toewijzen aan {count, plural, one {de ene open werkorder} other {de # open werkorders}} zonder technicus? Afgeronde werkorders veranderen niet.",
     "assignDialogConfirm": "Ja, toewijzen",
     "assignDialogSkip": "Nee, overslaan",
     "assignedUnassigned": "{count, plural, =0 {Geen niet-toegewezen werkorders gevonden} one {1 werkorder toegewezen} other {# werkorders toegewezen}}",

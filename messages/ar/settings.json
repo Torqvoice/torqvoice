@@ -1340,7 +1340,7 @@
     "saveWorkshop": "حفظ إعدادات الورشة",
     "saved": "تم حفظ إعدادات الورشة",
     "assignDialogTitle": "إسناد إلى أوامر العمل الحالية؟",
-    "assignDialogDescription": "هل تريد إسناد {name} إلى جميع أوامر العمل الحالية التي ليس لها فني مُسند؟",
+    "assignDialogDescription": "هل تريد إسناد {name} إلى أوامر العمل المفتوحة التي ليس لها فني ({count})؟ أوامر العمل المكتملة لا تتغير.",
     "assignDialogConfirm": "نعم، أسند",
     "assignDialogSkip": "لا، تخطَّ",
     "assignedUnassigned": "{count, plural, =0 {لم يُعثر على أوامر عمل غير مُسندة} one {أُسند أمر عمل واحد} other {أُسندت # أوامر عمل}}",

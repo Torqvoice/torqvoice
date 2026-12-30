@@ -1340,7 +1340,7 @@
     "saveWorkshop": "Werkstatteinstellungen speichern",
     "saved": "Werkstatteinstellungen gespeichert",
     "assignDialogTitle": "Bestehenden Aufträgen zuweisen?",
-    "assignDialogDescription": "Möchten Sie {name} allen aktuellen Aufträgen zuweisen, die keinen Techniker haben?",
+    "assignDialogDescription": "{name} {count, plural, one {dem einen offenen Auftrag} other {den # offenen Aufträgen}} ohne Techniker zuweisen? Abgeschlossene Aufträge bleiben unverändert.",
     "assignDialogConfirm": "Ja, zuweisen",
     "assignDialogSkip": "Nein, überspringen",
     "assignedUnassigned": "{count, plural, =0 {Keine nicht zugewiesenen Aufträge gefunden} one {1 Auftrag zugewiesen} other {# Aufträge zugewiesen}}",

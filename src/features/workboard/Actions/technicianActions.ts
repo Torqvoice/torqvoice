@@ -7,6 +7,7 @@ import { revokeTechnicianCredentials } from '@/features/team/Lib/revokeTechnicia
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { notificationBus } from '@/lib/notification-bus'
+import { CANCELLED } from '@/features/work-order-statuses/Lib/stages'
 import { createTechnicianSchema, updateTechnicianSchema } from '../Schema/workboardSchema'
 
 export async function getTechnicians() {
@@ -247,6 +248,33 @@ export async function deleteTechnician(id: string) {
   )
 }
 
+/**
+ * The jobs a new default technician is offered: still open, and with nobody
+ * on them. A finished job keeps who did it, and a mechanic whose name was
+ * typed by hand is somebody.
+ */
+function openJobsWithoutTechnician(organizationId: string) {
+  return {
+    organizationId,
+    technicianId: null,
+    status: { notIn: ['completed', CANCELLED] },
+    OR: [{ techName: null }, { techName: '' }],
+  }
+}
+
+export async function countUnassignedWorkOrders() {
+  return withAuth(
+    async ({ organizationId }) => ({
+      count: await db.serviceRecord.count({ where: openJobsWithoutTechnician(organizationId) }),
+    }),
+    {
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
+      ],
+    }
+  )
+}
+
 export async function assignTechToUnassignedWorkOrders(technicianId: string) {
   return withAuth(
     async ({ organizationId }) => {
@@ -258,10 +286,7 @@ export async function assignTechToUnassignedWorkOrders(technicianId: string) {
       if (!technician) throw new Error('Technician not found')
 
       const result = await db.serviceRecord.updateMany({
-        where: {
-          organizationId,
-          technicianId: null,
-        },
+        where: openJobsWithoutTechnician(organizationId),
         data: {
           technicianId: technician.id,
           techName: technician.name,

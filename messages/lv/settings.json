@@ -1340,7 +1340,7 @@
     "saveWorkshop": "Saglabāt darbnīcas iestatījumus",
     "saved": "Darbnīcas iestatījumi saglabāti",
     "assignDialogTitle": "Piešķirt esošajiem darba pasūtījumiem?",
-    "assignDialogDescription": "Vai vēlaties piešķirt {name} visiem pašreizējiem darba pasūtījumiem, kuriem nav norādīts tehniķis?",
+    "assignDialogDescription": "Piešķirt {name} {count, plural, zero {# atvērtiem darba pasūtījumiem} one {# atvērtam darba pasūtījumam} other {# atvērtiem darba pasūtījumiem}} bez tehniķa? Pabeigtie darba pasūtījumi nemainās.",
     "assignDialogConfirm": "Jā, piešķirt",
     "assignDialogSkip": "Nē, izlaist",
     "assignedUnassigned": "{count, plural, =0 {Nav atrasts neviens nepiešķirts darba pasūtījums} one {Piešķirts 1 darba pasūtījums} other {Piešķirti # darba pasūtījumi}}",
