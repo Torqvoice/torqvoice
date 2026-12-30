@@ -36,9 +36,16 @@ function jobs(...rows: ReturnType<typeof job>[]) {
   vi.mocked(db.serviceRecord.findMany).mockResolvedValue(rows as Any)
 }
 
+/** Customers who had been in before the window; the second question asked of the customers table. */
+let regulars: string[] = []
+
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(db.customer.findMany).mockResolvedValue(CUSTOMERS as Any)
+  regulars = []
+  vi.mocked(db.customer.findMany).mockImplementation((async ({ where }: Any) =>
+    where.id
+      ? CUSTOMERS.filter((c) => where.id.in.includes(c.id) && regulars.includes(c.id))
+      : CUSTOMERS) as Any)
 })
 
 describe('a customer who only buys over the counter', () => {
@@ -92,5 +99,20 @@ it('reads only this workshop, and only completed jobs when asked', async () => {
   expect(vi.mocked(db.serviceRecord.findMany).mock.calls[0][0]?.where).toMatchObject({
     organizationId: 'org-1',
     status: 'completed',
+  })
+})
+
+describe('new and returning customers', () => {
+  it('does not call a regular new because they came once in the period', async () => {
+    regulars = ['driver']
+    jobs(job('2026-12-08', 100, { sale: 'counter' }), job('2026-12-10', 300, { car: 'driver' }))
+    const report = await computeRetention('org-1', RANGE)
+
+    expect(report).toMatchObject({ returningCustomers: 1, newCustomers: 1, totalActive: 2 })
+    // One visit in the period, so there is no time between visits to show.
+    expect(report.topReturning).toEqual([
+      expect.objectContaining({ name: 'Has a car', visitCount: 1, avgTimeBetweenVisits: null }),
+    ])
+    expect(report.avgTimeBetweenVisits).toBeNull()
   })
 })

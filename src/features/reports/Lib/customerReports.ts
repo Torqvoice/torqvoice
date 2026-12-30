@@ -20,6 +20,9 @@ interface Visit {
   amount: number
 }
 
+const countedStatus = (options: CustomerReportOptions) =>
+  options.completedOnly ? 'completed' : { not: 'cancelled' }
+
 /** Every customer, with their jobs in the window, oldest first. A cancelled job was never charged. */
 async function customersWithVisits(
   organizationId: string,
@@ -35,7 +38,7 @@ async function customersWithVisits(
       where: {
         organizationId,
         AND: [workDateIn(range)],
-        status: options.completedOnly ? 'completed' : { not: 'cancelled' },
+        status: countedStatus(options),
       },
       select: {
         customerId: true,
@@ -91,6 +94,34 @@ export async function computeCustomers(
   }
 }
 
+/** Which of these customers had been in before the window opened. */
+async function cameBefore(
+  organizationId: string,
+  customerIds: string[],
+  before: Date,
+  options: CustomerReportOptions
+): Promise<Set<string>> {
+  if (customerIds.length === 0) return new Set()
+  const earlier = { AND: [workDateIn({ lt: before })], status: countedStatus(options) }
+  const known = await db.customer.findMany({
+    where: {
+      organizationId,
+      id: { in: customerIds },
+      OR: [
+        { serviceRecords: { some: earlier } },
+        { vehicles: { some: { serviceRecords: { some: { customerId: null, ...earlier } } } } },
+      ],
+    },
+    select: { id: true },
+  })
+  return new Set(known.map((c) => c.id))
+}
+
+/**
+ * New is a customer whose first visit ever is in the window and who came once.
+ * Everyone else who came is returning: somebody known for years who was in
+ * once this month is not a new customer.
+ */
 export async function computeRetention(
   organizationId: string,
   range: DateRange,
@@ -98,20 +129,28 @@ export async function computeRetention(
 ) {
   const customers = await customersWithVisits(organizationId, range, options)
   const active = customers.filter((c) => c.visits.length > 0)
+  const known = await cameBefore(
+    organizationId,
+    active.map((c) => c.id),
+    range.gte,
+    options
+  )
   const gaps: number[] = []
 
   const returning = active
-    .filter((c) => c.visits.length > 1)
+    .filter((c) => c.visits.length > 1 || known.has(c.id))
     .map(({ visits, ...c }) => {
       const first = visits[0].date.getTime()
       const last = visits[visits.length - 1].date.getTime()
-      const gap = (last - first) / (visits.length - 1) / (1000 * 60 * 60 * 24)
-      gaps.push(gap)
+      // One visit in the window has no time between visits to average.
+      const gap =
+        visits.length > 1 ? (last - first) / (visits.length - 1) / (1000 * 60 * 60 * 24) : null
+      if (gap !== null) gaps.push(gap)
       return {
         ...c,
         visitCount: visits.length,
         totalSpent: spent(visits),
-        avgTimeBetweenVisits: Math.round(gap),
+        avgTimeBetweenVisits: gap === null ? null : Math.round(gap),
       }
     })
     .sort((a, b) => b.visitCount - a.visitCount)

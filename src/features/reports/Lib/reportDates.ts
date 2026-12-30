@@ -50,8 +50,8 @@ export function workDateOf(r: { startDateTime?: Date | null; serviceDate: Date }
   return r.startDateTime ?? r.serviceDate
 }
 
-/** Jobs whose work date (see `workDateOf`) falls in the range. */
-export function workDateIn(range: DateRange): Prisma.ServiceRecordWhereInput {
+/** Jobs whose work date (see `workDateOf`) falls in the range; no start means any day before its end. */
+export function workDateIn(range: { gte?: Date; lt: Date }): Prisma.ServiceRecordWhereInput {
   return {
     OR: [{ startDateTime: range }, { startDateTime: null, serviceDate: range }],
   }
