@@ -114,7 +114,7 @@ export async function buildTemplatedMail<K extends EmailKind>(
     loadEmailMessages(locale),
   ])
 
-  const dateOf = (date: Date) => formatDate(date, settings.dateFormat, settings.timezone)
+  const dateOf = (date: Date) => formatDate(date, settings.dateFormat, settings.timezone, locale)
   const labels: SummaryLabels = messages.summary
 
   // Every upload the template refers to, checked against the disk, as an
@@ -135,7 +135,7 @@ export async function buildTemplatedMail<K extends EmailKind>(
   })
 
   const subject = options.subject?.trim() || spec.subject
-  return { subject, html: renderEmailHtml(spec), text: renderEmailText(spec) }
+  return { subject, html: renderEmailHtml(spec, { locale }), text: renderEmailText(spec) }
 }
 
 export async function sendTemplatedMail<K extends EmailKind>(

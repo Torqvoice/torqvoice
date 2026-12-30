@@ -3,7 +3,9 @@
  * about, in the person's words rather than the schema's ("email: Invalid
  * email"), the field is focused, and what was typed stays.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render as renderBare, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const modalOpen = vi.hoisted(() => vi.fn())
@@ -33,6 +35,10 @@ import { toast } from 'sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { createCustomer } from '@/features/customers/Actions/customerActions'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 function renderForm() {
   const onOpenChange = vi.fn()

@@ -2,7 +2,9 @@
  * The limits of a measured check are typed with a comma in most of Europe.
  * The comma used to be refused as it was typed, so "1,6" became a limit of 16.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render as renderBare, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
@@ -14,6 +16,10 @@ vi.mock('@/features/inspections/Actions/templateActions', () => ({
 
 import { updateTemplate } from '@/features/inspections/Actions/templateActions'
 import { TemplateForm } from '@/features/inspections/Components/TemplateForm'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 vi.stubGlobal(
   'ResizeObserver',

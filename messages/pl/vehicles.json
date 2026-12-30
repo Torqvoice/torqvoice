@@ -207,6 +207,7 @@
     "due": "Termin {date}",
     "dueAt": "Termin przy {mileage} {unit}",
     "editTitle": "Edytuj przypomnienie",
+    "deleteTitle": "Usunąć to przypomnienie?",
     "addTitle": "Dodaj przypomnienie",
     "titleLabel": "Tytuł *",
     "titlePlaceholder": "np. Wymiana oleju",
@@ -273,6 +274,7 @@
     "pin": "Przypnij",
     "unpin": "Odepnij",
     "delete": "Usuń",
+    "deleteTitle": "Usunąć tę notatkę?",
     "showing": "Wyświetlanie {start}-{end} z {total}",
     "perPage": "na stronę",
     "page": "Strona {page} z {totalPages}",
@@ -334,6 +336,7 @@
     "observationsNotRemoved": "Zlecenie zostało utworzone, ale nie udało się usunąć obserwacji z pojazdu.",
     "workOrderFailed": "Nie udało się utworzyć zlecenia. Spróbuj ponownie.",
     "delete": "Usuń",
+    "deleteTitle": "Usunąć tę obserwację?",
     "findingCreated": "Obserwacja dodana",
     "findingUpdated": "Obserwacja zaktualizowana",
     "findingResolved": "Obserwacja rozwiązana",
@@ -588,11 +591,16 @@
     "defaults": {
       "smsBody": "Cześć {customerName}, termin przeglądu okresowego Twojego {vehicle} ({plate}) mija {dueDate}. Zarezerwuj termin: {bookingLink} lub zadzwoń: {phone}. {workshopName}",
       "emailSubject": "Przegląd do {dueDate}: {vehicle}",
-      "emailBody": "Cześć {customerName},\n\ntermin przeglądu okresowego Twojego {vehicle} ({plate}) mija {dueDate}.\n\nZarezerwuj dogodny termin tutaj: {bookingLink}\n\nLub zadzwoń do nas: {phone}.\n\nPozdrawiamy,\n{workshopName}"
+      "emailBody": "Cześć {customerName},\n\ntermin przeglądu okresowego Twojego {vehicle} ({plate}) mija {dueDate}.\n\nZarezerwuj dogodny termin tutaj: {bookingLink}\n\nLub zadzwoń do nas: {phone}.\n\nPozdrawiamy,\n{workshopName}",
+      "smsBodyNoPhone": "Cześć {customerName}, termin przeglądu okresowego Twojego {vehicle} ({plate}) mija {dueDate}. Zarezerwuj termin: {bookingLink}. {workshopName}"
     },
     "refresh": "Odśwież listę",
     "timeZoneRequired": "Strefa czasowa warsztatu jest ustawiona na automatyczną, więc godziny rezerwacji zależałyby od przeglądarki, która ostatnio zapisała ustawienia (teraz {zone}). Przypomnień nie można wysłać, dopóki nie wybierzesz strefy.",
-    "timeZoneRequiredLink": "Wybierz ją w Lokalizacji"
+    "timeZoneRequiredLink": "Wybierz ją w Lokalizacji",
+    "firstBookable": "Pierwszy termin, jaki klient może teraz wybrać, to {when}.",
+    "nothingBookable": "Klienci, którzy otworzą link, nie zarezerwują terminu: w ciągu najbliższych {weeks} tyg. nie ma wolnego czasu. Sprawdź, czy masz stanowisko lub mechanika, godziny otwarcia oraz ile miejsca zostawiasz dla klientów bez umówienia.",
+    "bookingSettingsLink": "Otwórz ustawienia rezerwacji",
+    "phoneMissing": "Nie ma numeru telefonu dla {phone}, więc w wiadomości zostaje tam luka. Dodaj numer albo usuń {phone} z tekstu."
   },
   "plateLookup": {
     "open": "Sprawdź tablicę",

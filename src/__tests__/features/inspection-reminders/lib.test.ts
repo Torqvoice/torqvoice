@@ -58,6 +58,24 @@ describe('reminder template', () => {
     expect(unknownPlaceholders('{customerName} {oops} {phone}')).toEqual(['oops'])
   })
 
+  it('leaves no empty brackets or stray spaces where there is nothing to fill in', () => {
+    const values = {
+      customerName: 'Kari',
+      vehicle: '2019 Volvo V90',
+      plate: '',
+      dueDate: '31 March 2027',
+      workshopName: 'Egeland Auto',
+      bookingLink: 'https://app.test/b/abc',
+      phone: '',
+    }
+    expect(renderTemplate('Your {vehicle} ({plate}) is due {dueDate}.', values)).toBe(
+      'Your 2019 Volvo V90 is due 31 March 2027.'
+    )
+    expect(renderTemplate('Book here: {bookingLink}\n\nQuestions? {phone} .', values)).toBe(
+      'Book here: https://app.test/b/abc\n\nQuestions?.'
+    )
+  })
+
   it('counts SMS segments by character set', () => {
     expect(smsSegments('a'.repeat(160))).toBe(1)
     expect(smsSegments('a'.repeat(161))).toBe(2)
