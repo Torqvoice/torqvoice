@@ -252,6 +252,14 @@ describe('VehiclePickerDialog, automotive', () => {
     expect(screen.getByRole('combobox')).toHaveTextContent('Ann Berg')
     expect(screen.getByRole('button', { name: 'Create Sale' })).toBeEnabled()
   })
+
+  it('does not call the customer of a parts sale optional: there is no sale without one', () => {
+    renderPicker('automotive')
+    fireEvent.click(screen.getByRole('button', { name: 'Parts-Only Sale' }))
+
+    expect(screen.getByRole('button', { name: 'Create Sale' })).toBeDisabled()
+    expect(screen.getByRole('combobox')).toHaveTextContent(/^Select a customer$/)
+  })
 })
 
 describe('VehiclePickerDialog, marine', () => {

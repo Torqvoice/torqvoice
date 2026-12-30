@@ -62,7 +62,7 @@
     "noPlate": "Nessuna targa",
     "noPlateMarine": "Nessuna immatricolazione",
     "customer": "Cliente",
-    "selectCustomer": "Seleziona un cliente (facoltativo)",
+    "selectCustomer": "Seleziona un cliente",
     "createNewCustomer": "Crea nuovo cliente",
     "newCustomer": "Nuovo Cliente",
     "customerName": "Nome *",

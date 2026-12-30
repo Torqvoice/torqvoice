@@ -62,7 +62,7 @@
     "noPlate": "Без регистрационен номер",
     "noPlateMarine": "Без регистрация",
     "customer": "Клиент",
-    "selectCustomer": "Изберете клиент (незадължително)",
+    "selectCustomer": "Изберете клиент",
     "createNewCustomer": "Създай нов клиент",
     "newCustomer": "Нов клиент",
     "customerName": "Име *",

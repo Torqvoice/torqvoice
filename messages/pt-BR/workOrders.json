@@ -62,7 +62,7 @@
     "noPlate": "Sem placa",
     "noPlateMarine": "Sem registro",
     "customer": "Cliente",
-    "selectCustomer": "Selecionar um cliente (opcional)",
+    "selectCustomer": "Selecionar um cliente",
     "createNewCustomer": "Criar novo cliente",
     "newCustomer": "Novo Cliente",
     "customerName": "Nome *",

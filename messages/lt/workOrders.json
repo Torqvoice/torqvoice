@@ -62,7 +62,7 @@
     "noPlate": "Be numerio",
     "noPlateMarine": "Be registracijos numerio",
     "customer": "Klientas",
-    "selectCustomer": "Pasirinkite klientą (neprivaloma)",
+    "selectCustomer": "Pasirinkite klientą",
     "createNewCustomer": "Sukurti naują klientą",
     "newCustomer": "Naujas klientas",
     "customerName": "Vardas *",

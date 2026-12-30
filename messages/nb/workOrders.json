@@ -62,7 +62,7 @@
     "noPlate": "Ingen registreringsskilt",
     "noPlateMarine": "Ingen registreringsnummer",
     "customer": "Kunde",
-    "selectCustomer": "Velg en kunde (valgfritt)",
+    "selectCustomer": "Velg en kunde",
     "createNewCustomer": "Opprett ny kunde",
     "newCustomer": "Ny kunde",
     "customerName": "Navn *",

@@ -62,7 +62,7 @@
     "noPlate": "No plate",
     "noPlateMarine": "No registration",
     "customer": "Customer",
-    "selectCustomer": "Select a customer (optional)",
+    "selectCustomer": "Select a customer",
     "createNewCustomer": "Create new customer",
     "newCustomer": "New Customer",
     "customerName": "Name *",

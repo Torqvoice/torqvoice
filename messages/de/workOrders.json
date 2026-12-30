@@ -62,7 +62,7 @@
     "noPlate": "Kein Kennzeichen",
     "noPlateMarine": "Keine Registrierungsnummer",
     "customer": "Kunde",
-    "selectCustomer": "Wählen Sie einen Kunden (optional)",
+    "selectCustomer": "Wählen Sie einen Kunden",
     "createNewCustomer": "Neuen Kunden erstellen",
     "newCustomer": "Neuer Kunde",
     "customerName": "Name *",
