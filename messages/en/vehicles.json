@@ -589,11 +589,16 @@
     "defaults": {
       "smsBody": "Hi {customerName}, the periodic inspection for your {vehicle} ({plate}) is due {dueDate}. Book a time: {bookingLink} or call us on {phone}. {workshopName}",
       "emailSubject": "Inspection due {dueDate} for {vehicle}",
-      "emailBody": "Hi {customerName},\n\nThe periodic inspection for your {vehicle} ({plate}) is due on {dueDate}.\n\nBook a time that suits you here: {bookingLink}\n\nOr call us on {phone}.\n\nKind regards,\n{workshopName}"
+      "emailBody": "Hi {customerName},\n\nThe periodic inspection for your {vehicle} ({plate}) is due on {dueDate}.\n\nBook a time that suits you here: {bookingLink}\n\nOr call us on {phone}.\n\nKind regards,\n{workshopName}",
+      "smsBodyNoPhone": "Hi {customerName}, the periodic inspection for your {vehicle} ({plate}) is due {dueDate}. Book a time: {bookingLink}. {workshopName}"
     },
     "refresh": "Refresh list",
     "timeZoneRequired": "The workshop timezone is on automatic, so booking times would follow whichever browser saved settings last (currently {zone}). Reminders cannot be sent until a zone is chosen.",
-    "timeZoneRequiredLink": "Choose it under Localization"
+    "timeZoneRequiredLink": "Choose it under Localization",
+    "firstBookable": "The first time a customer can pick now is {when}.",
+    "nothingBookable": "Customers who open the link cannot book: no time is free in the next {weeks} weeks. Check that you have a work bay or a technician, your opening hours, and how much you keep free for walk-ins.",
+    "bookingSettingsLink": "Open the booking settings",
+    "phoneMissing": "You have no phone number to put in {phone}, so the message leaves a gap there. Add a number, or take {phone} out of the text."
   },
   "plateLookup": {
     "open": "Plate lookup",

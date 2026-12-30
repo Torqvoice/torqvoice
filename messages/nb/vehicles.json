@@ -589,11 +589,16 @@
     "defaults": {
       "smsBody": "Hei {customerName}, fristen for EU-kontroll på {vehicle} ({plate}) er {dueDate}. Bestill time her: {bookingLink} eller ring oss på {phone}. {workshopName}",
       "emailSubject": "EU-kontroll {dueDate} for {vehicle}",
-      "emailBody": "Hei {customerName},\n\nFristen for EU-kontroll på {vehicle} ({plate}) er {dueDate}.\n\nBestill en time som passer deg her: {bookingLink}\n\nEller ring oss på {phone}.\n\nVennlig hilsen\n{workshopName}"
+      "emailBody": "Hei {customerName},\n\nFristen for EU-kontroll på {vehicle} ({plate}) er {dueDate}.\n\nBestill en time som passer deg her: {bookingLink}\n\nEller ring oss på {phone}.\n\nVennlig hilsen\n{workshopName}",
+      "smsBodyNoPhone": "Hei {customerName}, fristen for EU-kontroll på {vehicle} ({plate}) er {dueDate}. Bestill time her: {bookingLink}. {workshopName}"
     },
     "refresh": "Oppdater listen",
     "timeZoneRequired": "Verkstedets tidssone står på automatisk, så bestillingstider ville fulgt nettleseren som sist lagret innstillinger (nå {zone}). Påminnelser kan ikke sendes før en sone er valgt.",
-    "timeZoneRequiredLink": "Velg den under Lokalisering"
+    "timeZoneRequiredLink": "Velg den under Lokalisering",
+    "firstBookable": "Første tid en kunde kan velge nå, er {when}.",
+    "nothingBookable": "Kunder som åpner lenken, får ikke bestilt: ingen tider er ledige de neste {weeks} ukene. Sjekk at du har en arbeidsplass eller en mekaniker, åpningstidene, og hvor mye du holder av til drop-in.",
+    "bookingSettingsLink": "Åpne innstillingene for bestilling",
+    "phoneMissing": "Du har ikke noe telefonnummer å sette inn for {phone}, så det blir et hull i meldingen. Legg inn et nummer, eller ta {phone} ut av teksten."
   },
   "plateLookup": {
     "open": "Skiltoppslag",

@@ -11,6 +11,7 @@ import { demoGuard } from '@/lib/demo'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
 import { createCampaign, templateValues } from '../Lib/campaign'
+import { availabilityFor } from '../Lib/booking'
 import { type ReminderCandidate, type ReminderChannel, reminderCandidates } from '../Lib/candidates'
 import { loadInspectionReminderSettings } from '../Lib/settings'
 import {
@@ -44,7 +45,14 @@ export interface ReminderPreview {
     timeZone: string
     /** True when no zone was chosen under Localization; sending is refused until one is. */
     timeZoneDetected: boolean
+    horizonWeeks: number
   }
+  /**
+   * The first time a customer who opens the link can pick, ISO; null when there
+   * is none, and every customer on the list would find a page with nothing to
+   * book. Nothing on this page used to say so.
+   */
+  firstStart: string | null
   unknownPlaceholders: string[]
 }
 
@@ -52,13 +60,18 @@ export interface ReminderPreview {
  * The wording a workshop starts from, in its own language: it goes to the
  * customers, whoever has the page open.
  */
-async function defaultTemplate(channel: ReminderChannel, locale: string) {
+async function defaultTemplate(channel: ReminderChannel, locale: string, hasPhone: boolean) {
   const t = await getTranslations({ locale, namespace: 'vehicles.inspectionReminders.defaults' })
-  return {
-    subject: channel === 'email' ? t('emailSubject', PLACEHOLDER_TOKENS) : '',
-    body:
-      channel === 'email' ? t('emailBody', PLACEHOLDER_TOKENS) : t('smsBody', PLACEHOLDER_TOKENS),
+  if (channel !== 'email') {
+    return { subject: '', body: t(hasPhone ? 'smsBody' : 'smsBodyNoPhone', PLACEHOLDER_TOKENS) }
   }
+  // "Or call us on {phone}." is a paragraph of its own in the mail, so without
+  // a number to call it goes whole.
+  const body = t('emailBody', PLACEHOLDER_TOKENS)
+    .split('\n\n')
+    .filter((paragraph) => hasPhone || !paragraph.includes(PLACEHOLDER_TOKENS.phone))
+    .join('\n\n')
+  return { subject: t('emailSubject', PLACEHOLDER_TOKENS), body }
 }
 
 const previewSchema = z.object({
@@ -89,7 +102,10 @@ export async function previewInspectionReminders(raw: unknown) {
           where: { organizationId, dueAt: { not: null }, vehicle: { isArchived: false } },
           select: { id: true },
         })) !== null
-      const defaults = await defaultTemplate(input.channel, locale)
+      const [defaults, availability] = await Promise.all([
+        defaultTemplate(input.channel, locale, settings.phone !== null),
+        availabilityFor(organizationId, settings),
+      ])
       const saved =
         input.channel === 'email'
           ? {
@@ -133,7 +149,9 @@ export async function previewInspectionReminders(raw: unknown) {
           durationMinutes: settings.durationMinutes,
           timeZone: settings.timeZone,
           timeZoneDetected: settings.timeZoneDetected,
+          horizonWeeks: settings.horizonWeeks,
         },
+        firstStart: availability.firstStart,
         unknownPlaceholders: unknownPlaceholders(`${template.subject}\n${template.body}`),
       }
     },
