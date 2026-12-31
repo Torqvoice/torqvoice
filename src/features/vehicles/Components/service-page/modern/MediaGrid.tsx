@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useConfirm } from '@/components/confirm-dialog'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { addServiceAttachment } from '@/features/vehicles/Actions/addServiceAttachment'
 import { updateServiceAttachment } from '@/features/vehicles/Actions/updateServiceAttachment'
@@ -160,6 +161,7 @@ export function MediaGrid({
   const store = customStore ?? serviceStore(serviceRecordId)
   const t = useTranslations('service')
   const router = useRouter()
+  const confirm = useConfirm()
   const { formatDate, formatDateTime } = useFormatDate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<Attachment[]>(files)
@@ -253,11 +255,13 @@ export function MediaGrid({
           fileType: data.fileType,
           fileSize: data.fileSize,
           category: target,
-          // Shown to the customer unless somebody says otherwise, as the
-          // old tabs did. For a video that means the shared link, which
-          // plays it; the printed invoice has nothing to draw for one.
-          // A drop-off photo is the workshop's own record, so it starts hidden.
-          includeInInvoice: target !== 'dropoff',
+          // Photos and videos are shown to the customer unless somebody says
+          // otherwise. For a video that means the shared link, which plays
+          // it; the printed invoice has nothing to draw for one. A document
+          // or a diagnostic report can be a supplier's invoice with the
+          // buying prices on it, and a drop-off photo is the workshop's own
+          // record, so those start hidden until somebody shows them.
+          includeInInvoice: target === 'image' || target === 'video',
         })
         if (result.success && result.data) {
           setItems((prev) => [...prev, result.data as Attachment])
@@ -305,6 +309,17 @@ export function MediaGrid({
   }
 
   const remove = async (file: Attachment) => {
+    // Asked first: the bin sits beside the eye, and a photo of the car as it
+    // came in cannot be taken again.
+    const ok = await confirm({
+      title: t('attachments.deleteTitle'),
+      description: t('attachments.deleteDescription'),
+      subject: [{ label: captionOf(file) || file.fileName, icon: KINDS[kindOf(file)].icon }],
+      confirmLabel: t('header.delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     setBusyId(file.id)
     // A request that never reaches the server throws instead of answering;
     // uncaught, the tile stayed busy until the page was reloaded.
