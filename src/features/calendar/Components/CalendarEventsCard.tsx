@@ -9,7 +9,7 @@ import { CardEmpty } from '@/components/card-empty'
 import { Button } from '@/components/ui/button'
 import { addDays, parseDateKey, toLocalDateStr } from '../Lib/calendar-range'
 import { BookingDialog } from './BookingDialog'
-import { compareEvents, isEventDone } from './calendar-utils'
+import { compareEvents, countEvents, isEventDone } from './calendar-utils'
 import { type BookingEdit, EventPeekProvider } from './EventPeek'
 import { ScheduleView } from './ScheduleView'
 import type { CalendarEvent } from '../Actions/calendarActions'
@@ -92,7 +92,7 @@ export function CalendarEventsCard({
         icon={CalendarDays}
         title={t('calendarEvents.title')}
         description={t('calendarEvents.description', { days })}
-        badge={upcoming.length || undefined}
+        badge={countEvents(upcoming) || undefined}
         action={upcoming.length === 0 ? undefined : bookButton(true)}
         contentClassName="p-0"
         footer={

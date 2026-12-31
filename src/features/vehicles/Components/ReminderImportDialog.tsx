@@ -272,7 +272,7 @@ export function ReminderImportDialog({
                 <FileSpreadsheet className="h-4 w-4 shrink-0" />
                 {t('templateHint')}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-x-2">
                 <Button variant="ghost" size="sm" asChild>
                   <a href="/api/protected/reminders/template?format=xlsx" download>
                     <Download className="mr-1 h-3.5 w-3.5" />

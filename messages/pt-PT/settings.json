@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Novo"
   },
+  "notSaved": {
+    "title": "As suas alterações não foram guardadas",
+    "signedOut": "A sua sessão terminou. Inicie sessão novamente e guarde outra vez.",
+    "connection": "O servidor não respondeu. Verifique a ligação à internet e tente novamente."
+  },
   "readOnly": {
     "banner": "Tem acesso apenas de leitura às definições. Contacte um administrador para fazer alterações."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Vencimento: {date}",
     "previewAdditionalInfo": "Informações adicionais",
     "previewThankYou": "Obrigado pela sua preferência",
-    "saveInvoiceTemplate": "Guardar modelo de fatura",
-    "saveQuotationTemplate": "Guardar modelo de orçamento",
-    "invoiceTemplateSaved": "Definições do modelo de fatura guardadas",
-    "quotationTemplateSaved": "Definições do modelo de orçamento guardadas",
     "failedSave": "Não foi possível guardar as definições",
     "smsTemplates": "Modelos de mensagens SMS",
     "smsTemplatesDescription": "Personalize as mensagens de texto enviadas aos clientes. Use variáveis como <code>'{companyName}'</code> para inserir valores dinâmicos.",
@@ -1059,7 +1060,6 @@
       "rose": "Rosa",
       "indigo": "Índigo"
     },
-    "goToLayout": "Disposição e secções",
     "openDesigner": "Abrir o editor de modelos",
     "designerIntro": "Escolha um ponto de partida e depois abra o editor para alterar o que quiser.",
     "designerHint": "Cores, tipos de letra, espaçamento e todas as secções estão no editor.",
