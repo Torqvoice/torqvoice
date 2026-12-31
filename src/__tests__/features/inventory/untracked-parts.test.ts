@@ -43,6 +43,7 @@ vi.mock('@/lib/db', () => {
     stockMovement: { create: vi.fn(), createMany: vi.fn() },
     storedImage: { deleteMany: vi.fn(), createMany: vi.fn() },
     auditLog: { create: vi.fn() },
+    appSetting: { findFirst: vi.fn(async () => null) },
   }
   return { db }
 })

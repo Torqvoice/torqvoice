@@ -171,6 +171,7 @@
     "until": "{time} saatine kadar"
   },
   "timeOffMissing": "Bu izin bu arada değiştirildi veya kaldırıldı.",
+  "loadFailed": "Takvim yüklenemedi. Bazı randevular görünmüyor olabilir.",
   "appointment": {
     "title": "Randevu oluştur",
     "description": "Açıklama",
@@ -201,6 +202,7 @@
     "submit": "Randevu oluştur",
     "booked": "Randevu oluşturuldu",
     "bookedNobodyFree": "Randevu oluşturuldu, ancak o saatte boş çalışma alanı veya teknisyen yok. İş panosunu kontrol edin.",
+    "bookedTechnicianAway": "Randevu oluşturuldu, ancak {name} o saatte izinli. İşi kimin yapacağını iş emrinde seçin.",
     "failed": "Randevu oluşturulamadı",
     "editTitle": "Randevuyu düzenle",
     "convertTitle": "İş emrine dönüştür",

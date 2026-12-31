@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nauja"
   },
+  "notSaved": {
+    "title": "Jūsų pakeitimai neišsaugoti",
+    "signedOut": "Jūs atjungti. Prisijunkite iš naujo ir išsaugokite dar kartą.",
+    "connection": "Serveris neatsakė. Patikrinkite interneto ryšį ir bandykite dar kartą."
+  },
   "readOnly": {
     "banner": "Turite tik peržiūros prieigą prie nustatymų. Susisiekite su administratoriumi, kad atliktumėte pakeitimus."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Terminas: {date}",
     "previewAdditionalInfo": "Papildoma informacija",
     "previewThankYou": "Dėkojame už jūsų pasitikėjimą",
-    "saveInvoiceTemplate": "Išsaugoti sąskaitos šabloną",
-    "saveQuotationTemplate": "Išsaugoti pasiūlymo šabloną",
-    "invoiceTemplateSaved": "Sąskaitos šablono nustatymai išsaugoti",
-    "quotationTemplateSaved": "Pasiūlymo šablono nustatymai išsaugoti",
     "failedSave": "Nepavyko išsaugoti nustatymų",
     "smsTemplates": "SMS žinučių šablonai",
     "smsTemplatesDescription": "Pritaikykite teksto žinutes, siunčiamas klientams. Naudokite kintamuosius, tokius kaip <code>'{companyName}'</code>, kad įterptumėte dinamines reikšmes.",
@@ -1059,7 +1060,6 @@
       "rose": "Rožinė",
       "indigo": "Indigo"
     },
-    "goToLayout": "Išdėstymas ir skiltys",
     "openDesigner": "Atverti dizainerį",
     "designerIntro": "Pasirinkite pradžios tašką ir atverkite dizainerį, kad pakeistumėte viską.",
     "designerHint": "Spalvos, šriftai, tarpai ir visos skiltys yra dizaineryje.",

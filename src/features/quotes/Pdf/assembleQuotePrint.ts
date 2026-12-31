@@ -30,6 +30,7 @@ import {
 } from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { getFeatures } from '@/lib/features'
 import { typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
@@ -193,7 +194,7 @@ export async function assembleQuotePrint(
     // The mark comes off for the plans that paid to remove it.
     torqvoiceLogoDataUri: features.brandingRemoved ? undefined : await getTorqvoiceLogoDataUri(),
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
+    timezone: printTimeZone(settingsMap),
     // The same fallback the invoice prints its distances with.
     unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
     template,

@@ -52,7 +52,8 @@ import { TreatmentPicker } from './TreatmentPicker'
 import { defaultTreatments, type TreatmentPrices, type TreatmentType } from '../Lib/treatments'
 import { checkInTireSet, getReturningSets, returnTireSet } from '../Actions/tireSetActions'
 import { groupRounds } from '../Lib/wear'
-import { TIRE_SEASONS, TIRE_ROAD_POSITIONS, thirtySecondsToMm } from '../Lib/tireConstants'
+import { TIRE_SEASONS, TIRE_ROAD_POSITIONS } from '../Lib/tireConstants'
+import { measurementsFromRows } from '../Lib/treadRows'
 import { vehicleName } from '@/lib/vehicle-name'
 
 /** The three steps, in order. Keys only; the labels are translated where they are drawn. */
@@ -272,21 +273,7 @@ export function CheckInDialog({
     }
     setSaving(true)
 
-    const measurements = treads
-      .filter((row) => row.tread.trim() !== '' || row.condition !== 'good')
-      .map((row) => {
-        const entered = Number(row.tread)
-        const treadDepthMm = Number.isFinite(entered)
-          ? imperial
-            ? Number(thirtySecondsToMm(entered).toFixed(2))
-            : entered
-          : null
-        return {
-          position: row.position,
-          treadDepthMm,
-          condition: row.condition,
-        }
-      })
+    const measurements = measurementsFromRows(treads, imperial)
 
     // The same rubber goes back on the same record. A second record every
     // season would split one set's history in two and lose the wear.

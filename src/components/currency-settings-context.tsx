@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext } from 'react'
+import { DecimalCommaKeys } from '@/components/decimal-comma-keys'
 import {
   type CurrencySettings,
   DEFAULT_CURRENCY_CODE,
@@ -34,7 +35,10 @@ export function CurrencySettingsProvider({
     currencyFormat: resolveCurrencyFormat(currencyFormat),
   }
   return (
-    <CurrencySettingsContext.Provider value={value}>{children}</CurrencySettingsContext.Provider>
+    <CurrencySettingsContext.Provider value={value}>
+      <DecimalCommaKeys currencyCode={value.currencyCode} />
+      {children}
+    </CurrencySettingsContext.Provider>
   )
 }
 
