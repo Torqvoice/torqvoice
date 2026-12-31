@@ -191,16 +191,16 @@ export async function setDiscount(
 export async function shareLink(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Share', exact: true }).click()
 
-  // A document whose invoice date has passed is offered a fresh one before it
-  // goes out. Declined here: a spec that shares a seeded invoice must hand the
+  // An invoice whose due date has passed is offered new dates before it goes
+  // out. Declined here: a spec that shares a seeded invoice must hand the
   // customer the document as it stands, not rewrite its dates on the way.
-  const expired = page.getByRole('dialog', { name: /invoice dates expired/i })
-  const asksAboutDates = await expired
+  const overdue = page.getByRole('dialog', { name: /the due date has passed/i })
+  const asksAboutDates = await overdue
     .waitFor({ state: 'visible', timeout: 3_000 })
     .then(() => true)
     .catch(() => false)
   if (asksAboutDates) {
-    await expired.getByRole('button', { name: /proceed without changes/i }).click()
+    await overdue.getByRole('button', { name: /proceed without changes/i }).click()
   }
 
   // By name: a workshop-wide announcement is a dialog too, and can be open on
