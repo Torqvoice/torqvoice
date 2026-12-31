@@ -4,7 +4,17 @@
  * that is still only a booking, and turns an appointment into a work order.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render as renderBare,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CalendarEvent } from '@/features/calendar/Actions/calendarActions'
 import type { BookingForEdit } from '@/features/calendar/Actions/getBooking'
@@ -119,6 +129,10 @@ import { BookingDialog } from '@/features/calendar/Components/BookingDialog'
 import { PlateLookupProvider } from '@/components/plate-lookup-context'
 import { BookingAccessProvider } from '@/components/booking-launcher'
 import { TooltipProvider } from '@/components/ui/tooltip'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const kari = { id: 'cust-1', name: 'Kari Nordmann', company: null }
 const karisCar = {
@@ -271,6 +285,18 @@ beforeEach(() => {
 })
 
 describe('a new booking', () => {
+  it('keeps the length when the start is cleared and typed again', async () => {
+    await renderDialog()
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '10:00' } })
+    fireEvent.change(screen.getByLabelText('End'), { target: { value: '11:30' } })
+
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '14:00' } })
+
+    expect(screen.getByLabelText('End')).toHaveValue('15:30')
+    expect(screen.getByText('1 hour 30 minutes')).toBeInTheDocument()
+  })
+
   it('books an appointment with the time given and a notice in the app an hour before', async () => {
     const { onSaved, onOpenChange } = await renderDialog()
 
@@ -458,6 +484,32 @@ describe('a new booking', () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(toast.warning).toHaveBeenCalledWith(
       'Appointment booked, but no bay or technician is free at that time. Check the work board.',
+      undefined
+    )
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  it('says who is away when the technician it would go to is on leave', async () => {
+    createBooking.mockResolvedValue({
+      success: true,
+      data: {
+        kind: 'workOrder',
+        id: 'job-1',
+        ref: '2026-1044',
+        vehicleId: null,
+        overbooked: false,
+        technicianAway: 'Jake Wilson',
+      },
+    })
+    const { onSaved } = await renderDialog()
+    chooseKind('Work order')
+    fireEvent.change(titleField(), { target: { value: 'Brake job' } })
+    await chooseCustomer()
+    fireEvent.click(saveButton())
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Booked, but Jake Wilson is away at that time. Choose who does the job on the work order.',
       undefined
     )
     expect(toast.success).not.toHaveBeenCalled()
@@ -1072,5 +1124,38 @@ describe('a booking opened from another screen', () => {
     expect(options.action.label).toBe('Open calendar')
     options.action.onClick()
     expect(push).toHaveBeenCalledWith('/calendar?view=day&date=2026-11-16')
+  })
+})
+
+describe('closing a booking that was started', () => {
+  const question = () => screen.queryByRole('alertdialog', { name: 'Leave without saving?' })
+  const cancel = () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  it('closes at once when nothing was filled in', async () => {
+    const { onOpenChange } = await renderDialog()
+    cancel()
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(question()).not.toBeInTheDocument()
+  })
+
+  it('asks once a title was typed, and keeps it on Keep editing', async () => {
+    const { onOpenChange } = await renderDialog()
+    fireEvent.input(titleField(), { target: { value: 'Brakes' } })
+    cancel()
+    fireEvent.click(await screen.findByRole('button', { name: /^Keep editing/ }))
+    await waitFor(() => expect(question()).not.toBeInTheDocument())
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(titleField()).toHaveValue('Brakes')
+  })
+
+  it('does not take the booking it loaded for something typed', async () => {
+    getBooking.mockResolvedValue({ success: true, data: loadedBooking() })
+    const { onOpenChange } = await renderDialog({
+      edit: { mode: 'edit', event: calendarEvent({}) },
+    })
+    await waitFor(() => expect(titleField()).toHaveValue('Call Kari'))
+    fireEvent.keyDown(titleField(), { key: 'Escape' })
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(question()).not.toBeInTheDocument()
   })
 })

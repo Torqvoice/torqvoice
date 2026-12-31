@@ -7,7 +7,9 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
@@ -56,6 +58,10 @@ import { ServiceTypeProvider } from '@/components/service-type-context'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 import { createVehicle, updateVehicle } from '@/features/vehicles/Actions/vehicleActions'
 import { findVehiclesWithPlate } from '@/features/vehicles/Actions/findVehiclesWithPlate'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const OTHER = {
   id: 'veh-other',

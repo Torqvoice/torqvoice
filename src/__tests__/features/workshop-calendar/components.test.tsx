@@ -159,6 +159,30 @@ describe('opening hours', () => {
       'Monday: the closing time must be after the opening time'
     )
   })
+
+  it('says which day misses a time instead of sending it on', async () => {
+    render(<OpeningHoursCard week={defaultWeek('08:00', '16:00')} canEdit />)
+    const monday = screen.getByTestId('opening-hours-1')
+    await userEvent.clear(within(monday).getByLabelText('Monday: Closes'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save opening hours' }))
+    expect(saveOpeningHours).not.toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith(
+      'Monday: the closing time must be after the opening time'
+    )
+  })
+
+  it('saves a day set to closed after its time was emptied', async () => {
+    vi.mocked(saveOpeningHours).mockResolvedValue({ success: true, data: {} } as never)
+    render(<OpeningHoursCard week={defaultWeek('08:00', '16:00')} canEdit />)
+    const monday = screen.getByTestId('opening-hours-1')
+    await userEvent.clear(within(monday).getByLabelText('Monday: Closes'))
+    await userEvent.click(within(monday).getByRole('switch'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save opening hours' }))
+
+    const week = vi.mocked(saveOpeningHours).mock.calls[0][0] as ReturnType<typeof defaultWeek>
+    // The hours it had come back with it when it is opened again.
+    expect(week[1]).toEqual({ open: false, start: '08:00', end: '16:00' })
+  })
 })
 
 describe('public holidays', () => {

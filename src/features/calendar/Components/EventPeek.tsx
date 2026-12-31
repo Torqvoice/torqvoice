@@ -282,7 +282,12 @@ function PeekCard({
   const formatCurrency = useFormatCurrency()
   const palette = eventPalette(event)
   const Icon = typeIcon(event)
-  const day = new Date(`${event.date}T12:00:00`)
+  const dayLabel = (date: string) =>
+    format.dateTime(new Date(`${date}T12:00:00`), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    })
   const side = openEndedSide(event)
   const when = side
     ? side === 'from'
@@ -315,9 +320,21 @@ function PeekCard({
               {event.title}
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {format.dateTime(day, { weekday: 'long', day: 'numeric', month: 'long' })}
-              <span className="mx-1.5 text-border">·</span>
-              {when}
+              {event.stretch ? (
+                // Over several days the card says all of it, whichever day was opened.
+                <>
+                  {dayLabel(event.stretch.startDate)}
+                  {`, ${formatClock(timeToMinutes(event.stretch.startTime), timeFormat)} – `}
+                  {dayLabel(event.stretch.endDate)}
+                  {`, ${formatClock(timeToMinutes(event.stretch.endTime), timeFormat)}`}
+                </>
+              ) : (
+                <>
+                  {dayLabel(event.date)}
+                  <span className="mx-1.5 text-border">·</span>
+                  {when}
+                </>
+              )}
             </p>
           </div>
           <Button

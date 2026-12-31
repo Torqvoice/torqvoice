@@ -195,11 +195,14 @@ export function isEventDone(event: Pick<CalendarEvent, 'type' | 'status'>): bool
 /**
  * A closure or time off that takes the rest of a day is drawn up to 23:59,
  * and one that ends partway through starts at midnight. Neither clock is
- * something anyone set, so the label says "From 12:00" or "Until 14:00".
+ * something anyone set, so the label says "From 12:00" or "Until 14:00". A
+ * booking that runs over several days reads the same way on its first and
+ * last day.
  */
 export function openEndedSide(
-  event: Pick<CalendarEvent, 'type' | 'time' | 'endTime'>
+  event: Pick<CalendarEvent, 'type' | 'date' | 'time' | 'endTime' | 'stretch'>
 ): 'from' | 'until' | null {
+  if (event.stretch && event.time) return event.date === event.stretch.startDate ? 'from' : 'until'
   if (event.type !== 'closure' && event.type !== 'absence') return null
   if (!event.time) return null
   if (event.endTime === '23:59') return 'from'
@@ -212,4 +215,9 @@ export function compareEvents(a: CalendarEvent, b: CalendarEvent): number {
   if (!a.time !== !b.time) return a.time ? 1 : -1
   if (a.time && b.time && a.time !== b.time) return a.time < b.time ? -1 : 1
   return a.title.localeCompare(b.title)
+}
+
+/** How many things these are: one that runs over several days counts once. */
+export function countEvents(events: Pick<CalendarEvent, 'id' | 'type'>[]): number {
+  return new Set(events.map(eventKey)).size
 }

@@ -63,7 +63,7 @@ interface NotesTableProps {
   /** Leave out where the page has its own button for adding a note. */
   onAddNote?: () => void
   onTogglePin: (id: string) => void
-  onDeleteNote: (id: string) => void
+  onDeleteNote: (note: NoteRow) => void
 }
 
 export function NotesTable({
@@ -154,7 +154,7 @@ export function NotesTable({
                     )}
                     {n.isPinned ? t('unpin') : t('pin')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive" onClick={() => onDeleteNote(n.id)}>
+                  <DropdownMenuItem className="text-destructive" onClick={() => onDeleteNote(n)}>
                     <Trash2 className="mr-2 h-4 w-4" />
                     {t('delete')}
                   </DropdownMenuItem>
@@ -226,7 +226,7 @@ export function NotesTable({
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-destructive"
-                              onClick={() => onDeleteNote(n.id)}
+                              onClick={() => onDeleteNote(n)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
                               {t('delete')}
@@ -245,7 +245,7 @@ export function NotesTable({
                       )}
                       {n.isPinned ? t('unpin') : t('pin')}
                     </ContextMenuItem>
-                    <ContextMenuItem variant="destructive" onClick={() => onDeleteNote(n.id)}>
+                    <ContextMenuItem variant="destructive" onClick={() => onDeleteNote(n)}>
                       <Trash2 className="mr-2 h-4 w-4" />
                       {t('delete')}
                     </ContextMenuItem>

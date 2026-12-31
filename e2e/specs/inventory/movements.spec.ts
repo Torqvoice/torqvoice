@@ -163,7 +163,7 @@ test.describe('using more than the shop has', () => {
     await settle(page)
     const dialog = page.getByRole('dialog', { name: 'Select Part from Inventory' })
     await expect(async () => {
-      await page.getByRole('button', { name: 'From Inventory', exact: true }).click()
+      await page.getByRole('button', { name: 'From Inventory', exact: true }).first().click()
       await expect(dialog).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 30_000 })
     await dialog.getByPlaceholder('Search inventory...').fill(part.name)

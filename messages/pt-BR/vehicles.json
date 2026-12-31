@@ -6,6 +6,7 @@
     "addVehicle": "Adicionar Veículo",
     "importVehicles": "Importar",
     "emptySearch": "Nenhum veículo corresponde à sua busca.",
+    "foundInArchived": "Encontrados nos veículos arquivados: {count}",
     "emptyArchived": "Nenhum veículo arquivado.",
     "empty": "Nenhum veículo ainda.",
     "table": {
@@ -207,6 +208,7 @@
     "due": "Vence em {date}",
     "dueAt": "Vence em {mileage} {unit}",
     "editTitle": "Editar Lembrete",
+    "deleteTitle": "Excluir este lembrete?",
     "addTitle": "Adicionar Lembrete",
     "titleLabel": "Título *",
     "titlePlaceholder": "ex. Troca de Óleo",
@@ -273,6 +275,7 @@
     "pin": "Fixar",
     "unpin": "Desafixar",
     "delete": "Excluir",
+    "deleteTitle": "Excluir esta nota?",
     "showing": "Exibindo {start}-{end} de {total}",
     "perPage": "por página",
     "page": "Página {page} de {totalPages}",
@@ -334,6 +337,7 @@
     "observationsNotRemoved": "A ordem de serviço foi criada, mas não foi possível remover as observações do veículo.",
     "workOrderFailed": "Não foi possível criar a ordem de serviço. Tente novamente.",
     "delete": "Excluir",
+    "deleteTitle": "Excluir esta observação?",
     "findingCreated": "Observação adicionada",
     "findingUpdated": "Observação atualizada",
     "findingResolved": "Observação resolvida",
@@ -588,11 +592,16 @@
     "defaults": {
       "smsBody": "Olá {customerName}, a inspeção periódica do seu {vehicle} ({plate}) vence em {dueDate}. Agende: {bookingLink} ou ligue para {phone}. {workshopName}",
       "emailSubject": "Inspeção em {dueDate} para {vehicle}",
-      "emailBody": "Olá {customerName},\n\nA inspeção periódica do seu {vehicle} ({plate}) vence em {dueDate}.\n\nAgende aqui um horário conveniente: {bookingLink}\n\nOu ligue para {phone}.\n\nAtenciosamente,\n{workshopName}"
+      "emailBody": "Olá {customerName},\n\nA inspeção periódica do seu {vehicle} ({plate}) vence em {dueDate}.\n\nAgende aqui um horário conveniente: {bookingLink}\n\nOu ligue para {phone}.\n\nAtenciosamente,\n{workshopName}",
+      "smsBodyNoPhone": "Olá {customerName}, a inspeção periódica do seu {vehicle} ({plate}) vence em {dueDate}. Agende: {bookingLink}. {workshopName}"
     },
     "refresh": "Atualizar lista",
     "timeZoneRequired": "O fuso horário da oficina está em automático, então os horários de agendamento seguiriam o último navegador que salvou configurações (agora {zone}). Lembretes não podem ser enviados até escolher um fuso.",
-    "timeZoneRequiredLink": "Escolha em Localização"
+    "timeZoneRequiredLink": "Escolha em Localização",
+    "firstBookable": "O primeiro horário que um cliente pode escolher agora é {when}.",
+    "nothingBookable": "Os clientes que abrirem o link não conseguem agendar: não há horário livre nas próximas {weeks} semanas. Verifique se você tem um box ou um técnico, o horário de funcionamento e quanto deixa livre para clientes sem agendamento.",
+    "bookingSettingsLink": "Abrir as configurações de agendamento",
+    "phoneMissing": "Não há número de telefone para {phone}, então a mensagem deixa um espaço vazio ali. Adicione um número ou tire {phone} do texto."
   },
   "plateLookup": {
     "open": "Consultar placa",

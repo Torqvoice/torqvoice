@@ -191,6 +191,32 @@ function resolveBlock(
   }
 }
 
+/** Room for "Good morning, " or its like in any language, beside the name itself. */
+const GREETING_LENGTH = 24
+
+/**
+ * Whether a block only says hello to a customer the message greets itself.
+ *
+ * Reminders, status updates and invitations open with "Hi Kari," because they
+ * also go out as a text, where nothing stands around them. In a mail the
+ * template says it too, and the customer was greeted twice. The template's
+ * line is the one to go: the message is what the sender read before sending.
+ */
+function greetsAgain(block: SpecBlock, values: TagValues): boolean {
+  const { customer_name: name, message } = values
+  if (!name || !message) return false
+  if (block.type !== 'paragraph' && block.type !== 'heading') return false
+  const line = block.text.trim()
+  const isGreeting =
+    line.includes(name) &&
+    line.length <= name.length + GREETING_LENGTH &&
+    /^[^\n]*[,:!،]$/.test(line) &&
+    !line.includes(message.trim())
+  if (!isGreeting) return false
+  const opening = message.trimStart().split('\n')[0]
+  return opening.slice(0, name.length + GREETING_LENGTH).includes(name)
+}
+
 export function buildEmailSpec(template: EmailTemplate, input: EmailSpecInput): EmailSpec {
   const blocks = template.blocks
     .map((block) => {
@@ -198,6 +224,7 @@ export function buildEmailSpec(template: EmailTemplate, input: EmailSpecInput): 
       return body ? ({ ...body, id: block.id } as SpecBlock) : null
     })
     .filter((block): block is SpecBlock => block !== null)
+    .filter((block) => template.kind !== 'message' || !greetsAgain(block, input.values))
 
   return {
     subject: fillTags(template.subject, input.values, kindSpec(template.kind).tags).trim(),

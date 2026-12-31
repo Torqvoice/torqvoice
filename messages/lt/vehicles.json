@@ -6,6 +6,7 @@
     "addVehicle": "Pridėti transporto priemonę",
     "importVehicles": "Importuoti",
     "emptySearch": "Nėra transporto priemonių, atitinkančių paiešką.",
+    "foundInArchived": "Rasta tarp archyvuotų transporto priemonių: {count}",
     "emptyArchived": "Archyvuotų transporto priemonių nėra.",
     "empty": "Transporto priemonių dar nėra.",
     "table": {
@@ -207,6 +208,7 @@
     "due": "Terminas {date}",
     "dueAt": "Terminas ties {mileage} {unit}",
     "editTitle": "Redaguoti priminimą",
+    "deleteTitle": "Ištrinti šį priminimą?",
     "addTitle": "Pridėti priminimą",
     "titleLabel": "Pavadinimas *",
     "titlePlaceholder": "pvz., Alyvos keitimas",
@@ -273,6 +275,7 @@
     "pin": "Prisegti",
     "unpin": "Atsegti",
     "delete": "Ištrinti",
+    "deleteTitle": "Ištrinti šią pastabą?",
     "showing": "Rodoma {start}–{end} iš {total}",
     "perPage": "puslapyje",
     "page": "Puslapis {page} iš {totalPages}",
@@ -334,6 +337,7 @@
     "observationsNotRemoved": "Darbo užsakymas sukurtas, bet pastebėjimų nepavyko pašalinti iš transporto priemonės.",
     "workOrderFailed": "Nepavyko sukurti darbo užsakymo. Bandykite dar kartą.",
     "delete": "Ištrinti",
+    "deleteTitle": "Ištrinti šį pastebėjimą?",
     "findingCreated": "Pastebėjimas pridėtas",
     "findingUpdated": "Pastebėjimas atnaujintas",
     "findingResolved": "Pastebėjimas išspręstas",
@@ -588,11 +592,16 @@
     "defaults": {
       "smsBody": "Sveiki, {customerName}, jūsų {vehicle} ({plate}) techninės apžiūros terminas {dueDate}. Rezervuokite laiką: {bookingLink} arba skambinkite {phone}. {workshopName}",
       "emailSubject": "Apžiūra {dueDate}: {vehicle}",
-      "emailBody": "Sveiki, {customerName},\n\njūsų {vehicle} ({plate}) techninės apžiūros terminas yra {dueDate}.\n\nRezervuokite jums patogų laiką čia: {bookingLink}\n\nArba skambinkite {phone}.\n\nPagarbiai\n{workshopName}"
+      "emailBody": "Sveiki, {customerName},\n\njūsų {vehicle} ({plate}) techninės apžiūros terminas yra {dueDate}.\n\nRezervuokite jums patogų laiką čia: {bookingLink}\n\nArba skambinkite {phone}.\n\nPagarbiai\n{workshopName}",
+      "smsBodyNoPhone": "Sveiki, {customerName}, jūsų {vehicle} ({plate}) techninės apžiūros terminas {dueDate}. Rezervuokite laiką: {bookingLink}. {workshopName}"
     },
     "refresh": "Atnaujinti sąrašą",
     "timeZoneRequired": "Dirbtuvių laiko juosta nustatyta automatiškai, todėl rezervacijos laikai sektų naršyklę, paskutinę išsaugojusią nustatymus (dabar {zone}). Priminimų negalima siųsti, kol nepasirinkta juosta.",
-    "timeZoneRequiredLink": "Pasirinkite skiltyje Lokalizacija"
+    "timeZoneRequiredLink": "Pasirinkite skiltyje Lokalizacija",
+    "firstBookable": "Pirmas laikas, kurį klientas dabar gali pasirinkti: {when}.",
+    "nothingBookable": "Nuorodą atidarę klientai negali rezervuoti: per artimiausias {weeks} sav. nėra laisvo laiko. Patikrinkite, ar turite darbo vietą arba meistrą, darbo laiką ir kiek vietos paliekate klientams be registracijos.",
+    "bookingSettingsLink": "Atidaryti rezervavimo nustatymus",
+    "phoneMissing": "Nėra telefono numerio, kurį įrašyti vietoj {phone}, todėl žinutėje lieka tuščia vieta. Pridėkite numerį arba išimkite {phone} iš teksto."
   },
   "plateLookup": {
     "open": "Numerio paieška",

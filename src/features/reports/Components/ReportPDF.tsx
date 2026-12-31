@@ -937,7 +937,10 @@ export function ReportPDF({
             s={s}
             items={[
               { label: l.totalParts || 'Total Parts', value: String(inventoryData.totalParts) },
-              { label: l.totalItems || 'Total Items', value: String(inventoryData.totalItems) },
+              {
+                label: l.totalItems || 'Total Items',
+                value: formatQuantity(inventoryData.totalItems),
+              },
               { label: l.totalValue || 'Total Value', value: fmt(inventoryData.totalValue) },
               { label: l.totalSellValue || 'Sell Value', value: fmt(inventoryData.totalSellValue) },
             ]}
@@ -1028,7 +1031,7 @@ export function ReportPDF({
                 widths={[40, 20, 40]}
                 rows={[
                   ...vehicleData.serviceTypeBreakdown.map((item) => [
-                    item.type.charAt(0).toUpperCase() + item.type.slice(1),
+                    item.type,
                     String(item.count),
                     fmt(item.totalCost),
                   ]),

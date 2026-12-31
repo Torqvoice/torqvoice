@@ -9,6 +9,7 @@ export function generateMetadata() {
 
 export default async function AlertsSettingsPage() {
   const result = await getSettings([
+    SETTING_KEYS.TECHNICIAN_STATUS_ALERTS,
     SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED,
     SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD,
     SETTING_KEYS.LOW_STOCK_ALERTS_IN_APP,

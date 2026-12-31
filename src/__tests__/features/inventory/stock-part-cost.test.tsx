@@ -78,7 +78,7 @@ describe('a part picked from inventory on a work order', () => {
     let rows: ServicePartInput[] = []
     render(<WorkOrderParts onChange={(r) => (rows = r)} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'From Inventory' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'From Inventory' })[0])
     pickWiper()
 
     expect(screen.getByPlaceholderText('Cost')).toHaveValue(6.4)

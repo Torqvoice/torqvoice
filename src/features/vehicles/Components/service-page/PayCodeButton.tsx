@@ -65,7 +65,8 @@ export function PayCodeButton({
   const [open, setOpen] = useState(false)
   const [token, setToken] = useState(publicToken)
   const [making, setMaking] = useState(false)
-  const [failed, setFailed] = useState(false)
+  /** Why the link could not be made, shown above the button. */
+  const [failed, setFailed] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [paidNow, setPaidNow] = useState(false)
   const paidAtOpen = useRef<number | null>(null)
@@ -74,7 +75,7 @@ export function PayCodeButton({
 
   useEffect(() => {
     if (open) return
-    setFailed(false)
+    setFailed(null)
     setPaidNow(false)
     paidAtOpen.current = null
   }, [open])
@@ -116,14 +117,15 @@ export function PayCodeButton({
 
   const makeLink = async () => {
     setMaking(true)
-    setFailed(false)
-    const result = await generatePublicLink(serviceRecordId)
+    setFailed(null)
+    // An action that cannot reach the server throws instead of answering.
+    const result = await generatePublicLink(serviceRecordId).catch(() => null)
     setMaking(false)
-    if (result.success && result.data) {
+    if (result?.success && result.data) {
       setToken(result.data.token)
       router.refresh()
     } else {
-      setFailed(true)
+      setFailed(result?.error || t('failed'))
     }
   }
 
@@ -168,7 +170,7 @@ export function PayCodeButton({
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">{t('sharesInvoice')}</p>
               </div>
-              {failed && <p className="text-sm text-destructive">{t('failed')}</p>}
+              {failed && <p className="text-sm text-destructive">{failed}</p>}
               <Button type="button" className="w-full" onClick={makeLink} disabled={making}>
                 {making && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('show')}

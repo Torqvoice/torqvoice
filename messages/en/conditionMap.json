@@ -16,7 +16,7 @@
   "edit": "Edit mark",
   "remove": "Remove mark",
   "removeTitle": "Remove this mark?",
-  "removeBody": "Mark {n} on the {area} and its note will be removed.",
+  "removeBody": "Mark {n} on the {area} will be removed, with its note and photos.",
   "kind": "Type",
   "severity": "Severity",
   "note": "Note",

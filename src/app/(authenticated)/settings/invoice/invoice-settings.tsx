@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { freezeUnfrozenInvoices } from '@/features/invoices/Actions/legacyInvoiceActions'
 import { reapplyDesignToIssuedInvoices } from '@/features/invoices/Actions/invoiceDesignActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -35,6 +34,7 @@ import {
   Save,
 } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 import { cn } from '@/lib/utils'
 import { useConfirm } from '@/components/confirm-dialog'
 import {
@@ -139,6 +139,7 @@ export function InvoiceSettings({
   const serviceType = useServiceType()
   const searchParams = useSearchParams()
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
 
   // Without custom fields on the plan there is no such tab, whatever the address says.
@@ -212,7 +213,7 @@ export function InvoiceSettings({
 
   const handleSaveGeneral = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.INVOICE_PREFIX]: invoicePrefix,
       [SETTING_KEYS.QUOTE_PREFIX]: quotePrefix,
       [SETTING_KEYS.QUOTE_VALID_DAYS]: quoteValidDays,
@@ -234,6 +235,7 @@ export function InvoiceSettings({
       [SETTING_KEYS.SHOP_FEE_APPLIES_TO]: shopFeeAppliesTo,
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('invoice.saved'))
   }
