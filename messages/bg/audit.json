@@ -235,7 +235,8 @@
     "platform_deleteUser": "Изтрит потребител",
     "platform_grantSuperAdmin": "Даден супер администратор",
     "platform_revokeSuperAdmin": "Премахнат супер администратор",
-    "service_cancel": "Анулирана фактура"
+    "service_cancel": "Анулирана фактура",
+    "service_request_answer": "Клиентът е уведомен за заявката си"
   },
   "summary": {
     "auth_twoFactorEnabled": "Двуфакторното удостоверяване е включено",
@@ -434,6 +435,7 @@
     "service_cancelRefund": "Анулирана фактура {ref} и записано възстановяване на {amount}",
     "einvoice_send": "Фактурата е изпратена като електронна фактура",
     "einvoice_resend": "Електронна фактура е изпратена отново",
-    "payment_deleteFromJob": "Изтрито плащане {amount} от сервизен запис {ref}"
+    "payment_deleteFromJob": "Изтрито плащане {amount} от сервизен запис {ref}",
+    "service_request_answer": "{name} е уведомен(а) за отговора на заявката"
   }
 }

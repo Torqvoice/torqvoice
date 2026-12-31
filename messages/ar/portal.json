@@ -687,5 +687,15 @@
     "today": "اليوم",
     "closedSoon": "يغلق قريباً",
     "openOnly": "مفتوح {hours}"
+  },
+  "notices": {
+    "answerSubject": "ردّت عليك {workshop}",
+    "answerBody": "ردّت {workshop} على رسالتك. اقرأ الرد واكتب إلينا هنا: {link}",
+    "requestSubject": "طلبك لدى {workshop}",
+    "acceptedAt": "قبلت {workshop} طلبك. موعد مركبتك {vehicle}: {when}.",
+    "acceptedOther": "قبلت {workshop} طلبك. الوقت الذي طلبته كان محجوزاً، لذلك أصبح موعد مركبتك {vehicle}: {when}.",
+    "accepted": "قبلت {workshop} طلبك لمركبتك {vehicle} وستتواصل معك لتحديد الوقت.",
+    "declined": "عذراً، لا تستطيع {workshop} قبول طلبك لمركبتك {vehicle}.",
+    "call": "لديك استفسار؟ اتصل على {phone}."
   }
 }

@@ -235,7 +235,8 @@
     "platform_deleteUser": "Dzēsts lietotājs",
     "platform_grantSuperAdmin": "Piešķirtas galvenā administratora tiesības",
     "platform_revokeSuperAdmin": "Noņemtas galvenā administratora tiesības",
-    "service_cancel": "Atcelts rēķins"
+    "service_cancel": "Atcelts rēķins",
+    "service_request_answer": "Klientam paziņots par pieprasījumu"
   },
   "summary": {
     "auth_twoFactorEnabled": "Ieslēgta divpakāpju pieteikšanās",
@@ -434,6 +435,7 @@
     "service_cancelRefund": "Rēķins {ref} atcelts un reģistrēta atmaksa {amount}",
     "einvoice_send": "Rēķins nosūtīts kā e-rēķins",
     "einvoice_resend": "E-rēķins atkārtoti nosūtīts",
-    "payment_deleteFromJob": "Dzēsts maksājums {amount} par darba pasūtījumu {ref}"
+    "payment_deleteFromJob": "Dzēsts maksājums {amount} par darba pasūtījumu {ref}",
+    "service_request_answer": "Paziņots par atbildi uz pieprasījumu: {name}"
   }
 }

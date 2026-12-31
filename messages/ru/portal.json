@@ -687,5 +687,15 @@
     "today": "Сегодня",
     "closedSoon": "Скоро закрыто",
     "openOnly": "Открыто {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop}: вам ответили",
+    "answerBody": "{workshop}: ответ на ваше сообщение готов. Прочитайте его и напишите нам здесь: {link}",
+    "requestSubject": "Ваша заявка в {workshop}",
+    "acceptedAt": "{workshop}: ваша заявка принята. Запись для {vehicle}: {when}.",
+    "acceptedOther": "{workshop}: ваша заявка принята. Выбранное время уже было занято, поэтому запись для {vehicle}: {when}.",
+    "accepted": "{workshop}: ваша заявка для {vehicle} принята. Мы свяжемся с вами, чтобы договориться о времени.",
+    "declined": "{workshop}: к сожалению, мы не можем принять вашу заявку для {vehicle}.",
+    "call": "Вопросы? Звоните {phone}."
   }
 }

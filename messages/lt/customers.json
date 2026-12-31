@@ -150,6 +150,20 @@
     "notesSaved": "Pastabos išsaugotos",
     "notesSaveError": "Nepavyko išsaugoti pastabų",
     "smsLabel": "Paslaugos užklausos žinutė",
-    "smsDefault": "Sveiki, {name}, dėl jūsų paslaugos užklausos jūsų {vehicle}: "
+    "smsDefault": "Sveiki, {name}, dėl jūsų paslaugos užklausos jūsų {vehicle}: ",
+    "tellCustomer": "Pranešti klientui",
+    "answer": {
+      "title": "Pranešti: {name}?",
+      "byEmail": "Bus išsiųsta el. paštu {to}",
+      "bySms": "Bus išsiųsta SMS numeriu {to}",
+      "calendarTime": "Darbas kalendoriuje: {when}. Įrašykite laiką į žinutę, jei norite, kad {name} tada atvyktų.",
+      "message": "Žinutė",
+      "skip": "Nesiųsti",
+      "send": "Siųsti",
+      "sent": "Pranešta: {name}",
+      "sendFailed": "Žinutės išsiųsti nepavyko",
+      "loadFailed": "Žinutės klientui parengti nepavyko, todėl klientas dar nieko nežino.",
+      "nobody": "{name} iš čia nepasiekiamas el. paštu ar SMS. Nepamirškite paskambinti."
+    }
   }
 }

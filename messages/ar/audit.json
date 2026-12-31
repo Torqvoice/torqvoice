@@ -235,7 +235,8 @@
     "platform_deleteUser": "تم حذف المستخدم",
     "platform_grantSuperAdmin": "تم منح صلاحية مشرف عام",
     "platform_revokeSuperAdmin": "تمت إزالة صلاحية المشرف العام",
-    "service_cancel": "تم إلغاء الفاتورة"
+    "service_cancel": "تم إلغاء الفاتورة",
+    "service_request_answer": "تم إبلاغ عميل بشأن طلبه"
   },
   "summary": {
     "auth_twoFactorEnabled": "تم تفعيل تسجيل الدخول بالتحقق الثنائي",
@@ -434,6 +435,7 @@
     "service_cancelRefund": "تم إلغاء الفاتورة {ref} وتسجيل استرداد بقيمة {amount}",
     "einvoice_send": "تم إرسال الفاتورة كفاتورة إلكترونية",
     "einvoice_resend": "تمت إعادة إرسال فاتورة إلكترونية",
-    "payment_deleteFromJob": "تم حذف دفعة بقيمة {amount} من الخدمة {ref}"
+    "payment_deleteFromJob": "تم حذف دفعة بقيمة {amount} من الخدمة {ref}",
+    "service_request_answer": "تم إبلاغ {name} بالرد على الطلب"
   }
 }

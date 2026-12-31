@@ -687,5 +687,15 @@
     "today": "Šodien",
     "closedSoon": "Drīz slēgs",
     "openOnly": "Atvērts {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} jums ir atbildējis",
+    "answerBody": "{workshop} ir atbildējis uz jūsu ziņu. Izlasiet un atbildiet šeit: {link}",
+    "requestSubject": "Jūsu pieprasījums: {workshop}",
+    "acceptedAt": "{workshop} ir pieņēmis jūsu pieprasījumu. Jūsu {vehicle} pieraksta laiks: {when}.",
+    "acceptedOther": "{workshop} ir pieņēmis jūsu pieprasījumu. Vēlamais laiks bija aizņemts, tāpēc jūsu {vehicle} pieraksta laiks ir: {when}.",
+    "accepted": "{workshop} ir pieņēmis jūsu pieprasījumu par {vehicle} un sazināsies ar jums par laiku.",
+    "declined": "Diemžēl {workshop} nevar pieņemt jūsu pieprasījumu par {vehicle}.",
+    "call": "Jautājumi? Zvaniet {phone}."
   }
 }

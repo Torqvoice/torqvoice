@@ -150,6 +150,20 @@
     "notesSaved": "Observações salvas",
     "notesSaveError": "Falha ao salvar observações",
     "smsLabel": "Mensagem de Solicitação de Serviço",
-    "smsDefault": "Olá {name}, referente à sua solicitação de serviço para o seu {vehicle}: "
+    "smsDefault": "Olá {name}, referente à sua solicitação de serviço para o seu {vehicle}: ",
+    "tellCustomer": "Avisar o cliente",
+    "answer": {
+      "title": "Avisar {name}?",
+      "byEmail": "Vai por e-mail para {to}",
+      "bySms": "Vai por SMS para {to}",
+      "calendarTime": "O serviço está no calendário: {when}. Coloque o horário na mensagem se quiser que {name} venha nessa hora.",
+      "message": "Mensagem",
+      "skip": "Não enviar",
+      "send": "Enviar",
+      "sent": "Aviso enviado para {name}",
+      "sendFailed": "Não foi possível enviar a mensagem",
+      "loadFailed": "Não foi possível preparar a mensagem para o cliente, que ainda não foi avisado.",
+      "nobody": "Não é possível avisar {name} por e-mail ou SMS daqui. Lembre-se de ligar."
+    }
   }
 }

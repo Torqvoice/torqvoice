@@ -235,7 +235,8 @@
     "platform_deleteUser": "Deleted User",
     "platform_grantSuperAdmin": "Granted Super Admin",
     "platform_revokeSuperAdmin": "Removed Super Admin",
-    "service_cancel": "Cancelled Invoice"
+    "service_cancel": "Cancelled Invoice",
+    "service_request_answer": "Told a Customer About Their Request"
   },
   "summary": {
     "auth_twoFactorEnabled": "Turned on two-factor sign-in",
@@ -434,6 +435,7 @@
     "service_cancelRefund": "Cancelled invoice {ref} and recorded a refund of {amount}",
     "einvoice_send": "Sent the invoice as an e-invoice",
     "einvoice_resend": "Sent an e-invoice again",
-    "payment_deleteFromJob": "Deleted payment {amount} from service {ref}"
+    "payment_deleteFromJob": "Deleted payment {amount} from service {ref}",
+    "service_request_answer": "Told {name} that their request was answered"
   }
 }

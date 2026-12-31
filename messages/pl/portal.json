@@ -687,5 +687,15 @@
     "today": "Dzisiaj",
     "closedSoon": "Najbliższe dni zamknięcia",
     "openOnly": "Otwarte {hours}"
+  },
+  "notices": {
+    "answerSubject": "Odpowiedź od {workshop}",
+    "answerBody": "{workshop}: mamy odpowiedź na Twoją wiadomość. Przeczytaj ją i odpisz tutaj: {link}",
+    "requestSubject": "Twoja prośba do {workshop}",
+    "acceptedAt": "{workshop}: Twoja prośba została przyjęta. Termin wizyty, {vehicle}: {when}.",
+    "acceptedOther": "{workshop}: Twoja prośba została przyjęta. Wybrana godzina była już zajęta, dlatego nowy termin wizyty, {vehicle}, to: {when}.",
+    "accepted": "{workshop}: Twoja prośba dotycząca {vehicle} została przyjęta. Skontaktujemy się z Tobą w sprawie terminu.",
+    "declined": "{workshop}: niestety nie możemy przyjąć Twojej prośby dotyczącej {vehicle}.",
+    "call": "Pytania? Zadzwoń: {phone}."
   }
 }

@@ -687,5 +687,15 @@
     "today": "Vandaag",
     "closedSoon": "Binnenkort gesloten",
     "openOnly": "Open {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} heeft u geantwoord",
+    "answerBody": "{workshop} heeft op uw bericht geantwoord. Lees het en schrijf hier terug: {link}",
+    "requestSubject": "Uw aanvraag bij {workshop}",
+    "acceptedAt": "{workshop} heeft uw aanvraag geaccepteerd. Uw {vehicle} staat gepland voor {when}.",
+    "acceptedOther": "{workshop} heeft uw aanvraag geaccepteerd. Het gevraagde tijdstip was bezet, dus uw {vehicle} staat nu gepland voor {when}.",
+    "accepted": "{workshop} heeft uw aanvraag voor uw {vehicle} geaccepteerd en neemt contact met u op over het tijdstip.",
+    "declined": "Helaas kan {workshop} uw aanvraag voor uw {vehicle} niet aannemen.",
+    "call": "Vragen? Bel {phone}."
   }
 }

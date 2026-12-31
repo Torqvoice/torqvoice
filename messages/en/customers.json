@@ -150,6 +150,20 @@
     "notesSaved": "Notes saved",
     "notesSaveError": "Failed to save notes",
     "smsLabel": "Service Request Message",
-    "smsDefault": "Hi {name}, regarding your service request for your {vehicle}: "
+    "smsDefault": "Hi {name}, regarding your service request for your {vehicle}: ",
+    "tellCustomer": "Tell the customer",
+    "answer": {
+      "title": "Tell {name}?",
+      "byEmail": "Goes by email to {to}",
+      "bySms": "Goes by text to {to}",
+      "calendarTime": "The job is in the calendar for {when}. Add the time to the message if you want {name} to come then.",
+      "message": "Message",
+      "skip": "Don't send",
+      "send": "Send",
+      "sent": "{name} has been told",
+      "sendFailed": "Could not send the message",
+      "loadFailed": "The message to the customer could not be made ready, so nobody has told them yet.",
+      "nobody": "{name} can't be reached by email or text from here. Remember to call them."
+    }
   }
 }

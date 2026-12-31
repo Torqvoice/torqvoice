@@ -150,6 +150,20 @@
     "notesSaved": "Piezīmes saglabātas",
     "notesSaveError": "Neizdevās saglabāt piezīmes",
     "smsLabel": "Servisa pieprasījuma ziņojums",
-    "smsDefault": "Labdien, {name}! Attiecībā uz jūsu servisa pieprasījumu par jūsu {vehicle}: "
+    "smsDefault": "Labdien, {name}! Attiecībā uz jūsu servisa pieprasījumu par jūsu {vehicle}: ",
+    "tellCustomer": "Paziņot klientam",
+    "answer": {
+      "title": "Paziņot: {name}?",
+      "byEmail": "Tiks nosūtīts uz e-pastu {to}",
+      "bySms": "Tiks nosūtīts ar īsziņu uz {to}",
+      "calendarTime": "Darbs ir kalendārā: {when}. Ierakstiet laiku ziņā, ja vēlaties, lai {name} tad ierodas.",
+      "message": "Ziņa",
+      "skip": "Nesūtīt",
+      "send": "Sūtīt",
+      "sent": "Paziņots: {name}",
+      "sendFailed": "Ziņu neizdevās nosūtīt",
+      "loadFailed": "Ziņu klientam neizdevās sagatavot, tāpēc klients vēl neko nezina.",
+      "nobody": "{name} no šejienes nav sasniedzams pa e-pastu vai ar īsziņu. Neaizmirstiet piezvanīt."
+    }
   }
 }

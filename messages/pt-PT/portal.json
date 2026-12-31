@@ -687,5 +687,15 @@
     "openShared": "Ver fotografias e transferir o relatório",
     "noResults": "Ainda não há resultados.",
     "notes": "Notas da oficina"
+  },
+  "notices": {
+    "answerSubject": "A {workshop} respondeu-lhe",
+    "answerBody": "A {workshop} respondeu à sua mensagem. Leia e responda aqui: {link}",
+    "requestSubject": "O seu pedido à {workshop}",
+    "acceptedAt": "A {workshop} aceitou o seu pedido. A marcação da sua viatura {vehicle}: {when}.",
+    "acceptedOther": "A {workshop} aceitou o seu pedido. A hora pedida já estava ocupada, por isso a marcação da sua viatura {vehicle} ficou para: {when}.",
+    "accepted": "A {workshop} aceitou o seu pedido para a sua viatura {vehicle} e irá contactá-lo para combinar a hora.",
+    "declined": "Lamentamos, mas a {workshop} não pode aceitar o seu pedido para a sua viatura {vehicle}.",
+    "call": "Dúvidas? Ligue para o {phone}."
   }
 }
