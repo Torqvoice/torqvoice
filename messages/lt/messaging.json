@@ -76,5 +76,15 @@
     "off": "Žinutės kliento portale išjungtos, todėl šį pokalbį galima skaityti, bet ne atsakyti.",
     "offSettings": "Kliento portalo nustatymai",
     "deleteDescription": "Pašalina visą pokalbį su {name}, ir kliento pusėje: jis dings iš jo portalo."
+  },
+  "received": {
+    "photo": "(Klientas atsiuntė nuotrauką, kurios čia parodyti negalima)",
+    "video": "(Klientas atsiuntė vaizdo įrašą, kurio čia parodyti negalima)",
+    "voice": "(Klientas atsiuntė balso žinutę, kurios čia paleisti negalima)",
+    "file": "(Klientas atsiuntė failą, kurio čia atidaryti negalima)",
+    "namedFile": "(Klientas atsiuntė failą, kurio čia atidaryti negalima: {name})",
+    "location": "Vieta: {place}",
+    "contact": "Kontaktas: {contact}",
+    "other": "(Klientas atsiuntė tai, ko čia parodyti negalima)"
   }
 }

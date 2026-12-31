@@ -16,7 +16,7 @@
   "edit": "Markering bewerken",
   "remove": "Markering verwijderen",
   "removeTitle": "Deze markering verwijderen?",
-  "removeBody": "Markering {n} op {area} en de notitie worden verwijderd.",
+  "removeBody": "Markering {n} op {area} wordt verwijderd, met de notitie en foto's.",
   "kind": "Type",
   "severity": "Ernst",
   "note": "Notitie",

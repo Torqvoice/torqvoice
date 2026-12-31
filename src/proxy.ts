@@ -99,5 +99,8 @@ export const config = {
     // Pages, for the requested path above. Not the API, Next's own files, or
     // anything with a file extension (icons, images, the manifest).
     '/((?!api/|_next/|.*\\.[^/]+$).*)',
+    // A phone's upload page, whose code has full stops in it and so reads as a
+    // file with an extension above.
+    '/p/:token',
   ],
 }

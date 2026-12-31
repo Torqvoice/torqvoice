@@ -24,6 +24,7 @@ import { useConfirm } from '@/components/confirm-dialog'
 import { createOrganization, removeMember } from '@/features/team/Actions/teamActions'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
 import { resendInvitation } from '@/features/team/Actions/resendInvitation'
+import { EMAIL_SETUP_HREF, invitationErrorKey } from '@/features/team/Lib/invitationErrors'
 import { createRole } from '@/features/team/Actions/createRole'
 import { updateRole } from '@/features/team/Actions/updateRole'
 import { deleteRole } from '@/features/team/Actions/deleteRole'
@@ -99,6 +100,8 @@ interface PendingInvitation {
   customRole: { name: string } | null
   createdAt: Date
   expiresAt: Date
+  /** Its seven days are over: the link opens nothing until it is sent again. */
+  expired: boolean
 }
 
 interface RoleData {
@@ -445,7 +448,21 @@ export function TeamSettings({
     setResendingId(invitation.id)
     try {
       const result = await resendInvitation({ invitationId: invitation.id })
-      if (!result.success) throw new Error(result.error)
+      if (!result.success) {
+        const known = invitationErrorKey(result.error)
+        toast.error(
+          known ? t(`team.inviteErrors.${known}`) : t('team.failedResendInvitation'),
+          known === 'emailNotSetUp'
+            ? {
+                action: {
+                  label: t('team.setUpEmail'),
+                  onClick: () => router.push(EMAIL_SETUP_HREF),
+                },
+              }
+            : undefined
+        )
+        return
+      }
       toast.success(t('team.invitationResent', { email: invitation.email }))
       router.refresh()
     } catch {
@@ -784,6 +801,8 @@ export function TeamSettings({
         >
           <div className="space-y-2">
             {pendingInvitations.map((invitation) => (
+              // On a phone the buttons go under the address, which is what tells
+              // one invitation from the next.
               <div
                 key={invitation.id}
                 className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
@@ -799,7 +818,7 @@ export function TeamSettings({
                         role: invitation.customRole?.name || roleLabel(invitation.role),
                       })}{' '}
                       &middot;{' '}
-                      {t('team.expires', {
+                      {t(invitation.expired ? 'team.expiredOn' : 'team.expires', {
                         date: formatDate(invitation.expiresAt),
                       })}
                     </p>
@@ -808,9 +827,13 @@ export function TeamSettings({
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     variant="outline"
-                    className="text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                    className={
+                      invitation.expired
+                        ? 'text-xs bg-destructive/10 text-destructive border-destructive/20'
+                        : 'text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/20'
+                    }
                   >
-                    {t('team.pending')}
+                    {t(invitation.expired ? 'team.expired' : 'team.pending')}
                   </Badge>
                   <Button
                     variant="outline"
@@ -821,7 +844,7 @@ export function TeamSettings({
                     <RefreshCw
                       className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
                     />
-                    {t('team.resendInvitation')}
+                    {t(invitation.expired ? 'team.sendAgain' : 'team.resendInvitation')}
                   </Button>
                   <Button
                     variant="ghost"

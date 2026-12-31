@@ -40,10 +40,16 @@ vi.mock('@/lib/audit', () => ({ logAudit }))
 const notify = vi.fn(async () => undefined)
 vi.mock('@/lib/notify', () => ({ notify }))
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string, values?: Record<string, unknown>) =>
-    `${key}${values ? ` ${JSON.stringify(values)}` : ''}`,
+  // Names the language, so a test can tell who a text was written for.
+  getTranslations:
+    async ({ locale }: { locale: string }) =>
+    (key: string, values?: Record<string, unknown>) =>
+      `[${locale}] ${key}${values ? ` ${JSON.stringify(values)}` : ''}`,
   getLocale: async () => 'en',
 }))
+const resolveWorkshopLocale = vi.fn(async () => 'en')
+const resolveDocumentLocale = vi.fn(async () => 'en')
+vi.mock('@/i18n/locale-from-request', () => ({ resolveWorkshopLocale, resolveDocumentLocale }))
 const claimableResource = vi.fn()
 vi.mock('@/features/inspection-reminders/Lib/booking', () => ({
   claimableResource,
@@ -60,7 +66,7 @@ const settings = {
   walkInReserve: 0,
   linkValidDays: 7,
   bookingMode: 'direct' as 'direct' | 'request',
-  phone: '+47 12345678',
+  phone: '+47 12345678' as string | null,
   workshopName: 'Egeland Auto',
   templateSms: null,
   templateEmailSubject: null,
@@ -75,15 +81,15 @@ vi.mock('@/features/inspection-reminders/Lib/settings', () => ({
   loadInspectionReminderSettings: vi.fn(async () => settings),
 }))
 
-const { cancelBooking, confirmBooking, getBookingPage } = await import(
+const { cancelInspectionBooking, bookInspectionTime, getBookingPage } = await import(
   '@/features/inspection-reminders/Actions/bookingActions'
 )
 
-const { freezeOrganization, unfreezeOrganization, RESTORE_IN_PROGRESS_MESSAGE } = await import(
-  '@/lib/backup/freeze'
-)
+const { freezeOrganization, unfreezeOrganization } = await import('@/lib/backup/freeze')
 
-const TOKEN = 'abcdefghijklmnopqrstuvwx'
+// Each test has a link of its own: one link takes only so many taps a minute.
+let TOKEN = ''
+let links = 0
 const JOB = { id: 'rec-1', vehicleId: 'v-1', invoiceNumber: '2026-1044' }
 const future = new Date(Date.now() + 3 * 86_400_000)
 function send(over: Record<string, unknown> = {}) {
@@ -107,6 +113,8 @@ function send(over: Record<string, unknown> = {}) {
       model: 'V90',
       licensePlate: 'EV11223',
       isArchived: false,
+      customerId: 'cust-1',
+      soldReportedAt: null,
     },
     customer: { name: 'Kari', taxExempt: false },
     ...over,
@@ -115,6 +123,11 @@ function send(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  links += 1
+  TOKEN = `abcdefghijklmnopqrst${String(links).padStart(4, '0')}`
+  settings.phone = '+47 12345678'
+  resolveWorkshopLocale.mockResolvedValue('en')
+  resolveDocumentLocale.mockResolvedValue('en')
   settings.bookingMode = 'direct'
   settings.timeZone = 'Europe/Oslo'
   settings.dateFormat = 'dd/MM/yyyy'
@@ -139,20 +152,21 @@ describe('booking link', () => {
     expect(await getBookingPage('short')).toBeNull()
     inspectionReminderSend.findUnique.mockResolvedValue(null)
     expect(await getBookingPage(TOKEN)).toBeNull()
-    await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
-      /not valid/
-    )
+    expect(await bookInspectionTime({ token: TOKEN, start: future.toISOString() })).toEqual({
+      ok: false,
+      reason: 'closed',
+    })
     expect(createDraftRecord).not.toHaveBeenCalled()
   })
 
   it('books a scheduled work order in the free bay, tells the desk and confirms to the customer', async () => {
     inspectionReminderSend.findUnique.mockResolvedValue(send())
-    const result = await confirmBooking({
+    const result = await bookInspectionTime({
       token: TOKEN,
       start: future.toISOString(),
       note: 'Keys in the box',
     })
-    expect(result.pendingApproval).toBe(false)
+    expect(result).toEqual({ ok: true })
     const [opener, job] = createDraftRecord.mock.calls[0]
     // Opened by nobody at the workshop: not by whoever sent the reminder.
     expect(opener).toEqual({ organizationId: 'org-a', userId: null })
@@ -202,7 +216,7 @@ describe('booking link', () => {
     )
     vi.setSystemTime(new Date('2026-11-20T00:00:00Z'))
     try {
-      await confirmBooking({ token: TOKEN, start: slot.toISOString() })
+      await bookInspectionTime({ token: TOKEN, start: slot.toISOString() })
     } finally {
       vi.useRealTimers()
     }
@@ -222,10 +236,10 @@ describe('booking link', () => {
     )
     vi.setSystemTime(new Date('2026-11-20T00:00:00Z'))
     try {
-      await confirmBooking({ token: TOKEN, start: slot.toISOString() })
+      await bookInspectionTime({ token: TOKEN, start: slot.toISOString() })
       settings.dateFormat = 'MM/dd/yyyy'
       settings.timeFormat = '12h'
-      await confirmBooking({ token: TOKEN, start: slot.toISOString() })
+      await bookInspectionTime({ token: TOKEN, start: slot.toISOString() })
     } finally {
       vi.useRealTimers()
     }
@@ -237,9 +251,10 @@ describe('booking link', () => {
   it('refuses a slot that was taken in the meantime', async () => {
     inspectionReminderSend.findUnique.mockResolvedValue(send())
     claimableResource.mockResolvedValue(null)
-    await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
-      /just taken/
-    )
+    expect(await bookInspectionTime({ token: TOKEN, start: future.toISOString() })).toEqual({
+      ok: false,
+      reason: 'taken',
+    })
     expect(createDraftRecord).not.toHaveBeenCalled()
     expect(notify).not.toHaveBeenCalled()
   })
@@ -251,16 +266,17 @@ describe('booking link', () => {
     const page = await getBookingPage(TOKEN)
     expect(page?.state).toBe('expired')
     expect(page?.workshop.phone).toBe('+47 12345678')
-    await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
-      /no longer/
-    )
+    expect(await bookInspectionTime({ token: TOKEN, start: future.toISOString() })).toEqual({
+      ok: false,
+      reason: 'closed',
+    })
   })
 
   it('creates a request instead when the workshop wants to approve first', async () => {
     settings.bookingMode = 'request'
     inspectionReminderSend.findUnique.mockResolvedValue(send())
-    const result = await confirmBooking({ token: TOKEN, start: future.toISOString() })
-    expect(result.pendingApproval).toBe(true)
+    const result = await bookInspectionTime({ token: TOKEN, start: future.toISOString() })
+    expect(result).toEqual({ ok: true })
     expect(createDraftRecord).not.toHaveBeenCalled()
     expect(serviceRequest.create.mock.calls[0][0].data.preferredDate).toEqual(future)
   })
@@ -275,7 +291,7 @@ describe('booking link', () => {
       endDateTime: new Date(future.getTime() + 3_600_000),
       status: 'scheduled',
     })
-    await cancelBooking(TOKEN)
+    await cancelInspectionBooking(TOKEN)
     expect(serviceRecord.deleteMany.mock.calls[0][0].where).toMatchObject({
       id: 'rec-1',
       organizationId: 'org-a',
@@ -311,7 +327,7 @@ describe('booking link', () => {
     })
     serviceRecord.deleteMany.mockResolvedValue({ count: 0 })
 
-    await cancelBooking(TOKEN)
+    await cancelInspectionBooking(TOKEN)
 
     expect(serviceRecord.updateMany.mock.calls[0][0]).toMatchObject({
       where: { id: 'rec-1', organizationId: 'org-a' },
@@ -340,7 +356,7 @@ describe('booking link', () => {
     serviceRecord.deleteMany.mockResolvedValue({ count: 0 })
     serviceRecord.updateMany.mockResolvedValue({ count: 0 })
 
-    await cancelBooking(TOKEN)
+    await cancelInspectionBooking(TOKEN)
 
     expect(customFieldValue.deleteMany).not.toHaveBeenCalled()
   })
@@ -349,9 +365,10 @@ describe('booking link', () => {
     freezeOrganization('org-a')
     try {
       inspectionReminderSend.findUnique.mockResolvedValue(send())
-      await expect(confirmBooking({ token: TOKEN, start: future.toISOString() })).rejects.toThrow(
-        RESTORE_IN_PROGRESS_MESSAGE
-      )
+      expect(await bookInspectionTime({ token: TOKEN, start: future.toISOString() })).toEqual({
+        ok: false,
+        reason: 'later',
+      })
       expect(createDraftRecord).not.toHaveBeenCalled()
       expect(serviceRequest.create).not.toHaveBeenCalled()
 
@@ -364,12 +381,127 @@ describe('booking link', () => {
         endDateTime: new Date(future.getTime() + 3_600_000),
         status: 'scheduled',
       })
-      await expect(cancelBooking(TOKEN)).rejects.toThrow(RESTORE_IN_PROGRESS_MESSAGE)
+      expect(await cancelInspectionBooking(TOKEN)).toEqual({ ok: false, reason: 'later' })
       expect(serviceRecord.deleteMany).not.toHaveBeenCalled()
       expect(inspectionReminderSend.update).not.toHaveBeenCalled()
       expect(notify).not.toHaveBeenCalled()
     } finally {
       unfreezeOrganization('org-a')
     }
+  })
+
+  // Next.js hides what an action throws from a production build, so a refusal
+  // is an answer the page can put into words.
+  it('says why a tap booked nothing instead of throwing', async () => {
+    inspectionReminderSend.findUnique.mockResolvedValue(send())
+    claimableResource.mockResolvedValue(null)
+    const tap = () => bookInspectionTime({ token: TOKEN, start: future.toISOString() })
+    for (let i = 0; i < 30; i += 1) expect(await tap()).toEqual({ ok: false, reason: 'taken' })
+    expect(await tap()).toEqual({ ok: false, reason: 'later' })
+  })
+
+  it("writes to the desk and to the customer in the workshop's languages, with the plate", async () => {
+    resolveWorkshopLocale.mockResolvedValue('nb')
+    resolveDocumentLocale.mockResolvedValue('de')
+    inspectionReminderSend.findUnique.mockResolvedValue(send())
+    await bookInspectionTime({ token: TOKEN, start: future.toISOString() })
+    expect(createDraftRecord.mock.calls[0][1].title).toMatch(/^\[nb\]/)
+    const [notice] = notify.mock.calls as unknown as [{ title: string; message: string }][]
+    expect(notice[0].title).toMatch(/^\[nb\]/)
+    expect(notice[0].message).toContain('2019 Volvo V90 (EV11223)')
+    expect(scheduledMessage.create.mock.calls[0][0].data.body).toMatch(/^\[de\] confirmationBody /)
+  })
+
+  it('does not ask the customer to call a workshop that has given no number', async () => {
+    settings.phone = null
+    inspectionReminderSend.findUnique.mockResolvedValue(send())
+    await bookInspectionTime({ token: TOKEN, start: future.toISOString() })
+    settings.bookingMode = 'request'
+    await bookInspectionTime({ token: TOKEN, start: future.toISOString() })
+    const bodies = scheduledMessage.create.mock.calls.map((call) => call[0].data.body as string)
+    expect(bodies[0]).toContain('confirmationBodyNoPhone')
+    expect(bodies[1]).toContain('confirmationBodyRequestNoPhone')
+  })
+
+  it.each([
+    ['archived', { isArchived: true }],
+    ['reported sold', { soldReportedAt: new Date() }],
+    ['moved to another customer', { customerId: 'cust-2' }],
+  ])('takes no booking for a vehicle that is %s', async (_what, over) => {
+    const base = send()
+    inspectionReminderSend.findUnique.mockResolvedValue({
+      ...base,
+      vehicle: { ...base.vehicle, ...over },
+    })
+    expect(await getBookingPage(TOKEN)).toMatchObject({ state: 'expired', canRebook: false })
+    expect(await bookInspectionTime({ token: TOKEN, start: future.toISOString() })).toEqual({
+      ok: false,
+      reason: 'closed',
+    })
+    expect(createDraftRecord).not.toHaveBeenCalled()
+  })
+
+  it("keeps the new owner's plate to itself", async () => {
+    const base = send()
+    inspectionReminderSend.findUnique.mockResolvedValue({
+      ...base,
+      vehicle: { ...base.vehicle, customerId: 'cust-2', licensePlate: 'NEW123' },
+    })
+    expect((await getBookingPage(TOKEN))?.vehicle.licensePlate).toBeNull()
+  })
+
+  describe('once there is a booking', () => {
+    const now = new Date('2026-11-20T10:00:00Z')
+    const at = (start: string, status = 'scheduled') => {
+      inspectionReminderSend.findUnique.mockResolvedValue(
+        send({
+          bookedAt: new Date('2026-11-01T10:00:00Z'),
+          bookedServiceRecordId: 'rec-1',
+          dueAt: new Date('2026-12-20T00:00:00Z'),
+          expiresAt: new Date('2026-12-27T00:00:00Z'),
+        })
+      )
+      serviceRecord.findUnique.mockResolvedValue({
+        ...JOB,
+        startDateTime: new Date(start),
+        endDateTime: new Date(new Date(start).getTime() + 3_600_000),
+        status,
+      })
+    }
+    beforeEach(() => {
+      vi.setSystemTime(now)
+      return () => void vi.useRealTimers()
+    })
+
+    it('still shows the booking to a customer who is five minutes late', async () => {
+      at('2026-11-20T09:55:00Z')
+      expect(await getBookingPage(TOKEN)).toMatchObject({
+        state: 'past',
+        booking: { start: '2026-11-20T09:55:00.000Z' },
+      })
+    })
+
+    it('offers a new time when the booked day went by and nothing was done', async () => {
+      at('2026-11-18T09:00:00Z')
+      expect((await getBookingPage(TOKEN))?.state).not.toBe('past')
+      at('2026-11-18T09:00:00Z', 'completed')
+      expect((await getBookingPage(TOKEN))?.state).toBe('past')
+    })
+
+    it('does not tell the customer it is cancelled while the job is being worked on', async () => {
+      at('2026-11-21T09:00:00Z', 'in-progress')
+      expect(await getBookingPage(TOKEN)).toMatchObject({
+        state: 'booked',
+        booking: { canCancel: false },
+      })
+      expect(await cancelInspectionBooking(TOKEN)).toEqual({ ok: false, reason: 'closed' })
+      expect(inspectionReminderSend.update).not.toHaveBeenCalled()
+      expect(notify).not.toHaveBeenCalled()
+    })
+
+    it('says so when the workshop took the booking off its calendar', async () => {
+      at('2026-11-21T09:00:00Z', 'cancelled')
+      expect(await getBookingPage(TOKEN)).toMatchObject({ booking: null, lostBooking: true })
+    })
   })
 })

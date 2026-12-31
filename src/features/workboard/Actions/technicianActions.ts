@@ -4,9 +4,11 @@ import { getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { revokeTechnicianCredentials } from '@/features/team/Lib/revokeTechnicianCredentials'
+import { stopTechnicianClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { notificationBus } from '@/lib/notification-bus'
+import { CANCELLED } from '@/features/work-order-statuses/Lib/stages'
 import { createTechnicianSchema, updateTechnicianSchema } from '../Schema/workboardSchema'
 
 export async function getTechnicians() {
@@ -207,11 +209,12 @@ export async function deleteTechnician(id: string) {
        */
       const target = await db.technician.findFirst({
         where: { id, organizationId },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, name: true, user: { select: { name: true } } },
       })
       if (!target) throw new Error('That technician is not part of this workshop.')
 
       await db.technician.update({ where: { id: target.id }, data: { isActive: false } })
+      await stopTechnicianClocks({ organizationId, technicianId: target.id })
       // Same revocation as removing them from the team, so a phone in
       // somebody's pocket stops working here too. Your own row signs your
       // phone out, not the browser you are standing in.
@@ -230,7 +233,7 @@ export async function deleteTechnician(id: string) {
       // Board-only technicians are listed on the team page too, and that is now
       // where they can be removed from.
       revalidatePath('/settings/team')
-      return { success: true, technicianId: id }
+      return { success: true, technicianId: id, name: target.user?.name || target.name }
     },
     {
       requiredPermissions: [
@@ -240,7 +243,7 @@ export async function deleteTechnician(id: string) {
         action: 'technician.delete',
         entity: 'Technician',
         entityId: result.technicianId,
-        details: { key: 'technician_delete', params: { id: result.technicianId } },
+        details: { key: 'technician_delete', params: { name: result.name } },
         metadata: { technicianId: result.technicianId },
       }),
     }
@@ -248,9 +251,32 @@ export async function deleteTechnician(id: string) {
 }
 
 /**
- * Puts a technician on the open jobs that have none. A finished job keeps who
- * did it, even when that is nobody, and so does one with a name typed by hand.
+ * The jobs a new default technician is offered: still open, and with nobody
+ * on them. A finished job keeps who did it, and a mechanic whose name was
+ * typed by hand is somebody.
  */
+function openJobsWithoutTechnician(organizationId: string) {
+  return {
+    organizationId,
+    technicianId: null,
+    status: { notIn: ['completed', CANCELLED] },
+    OR: [{ techName: null }, { techName: '' }],
+  }
+}
+
+export async function countUnassignedWorkOrders() {
+  return withAuth(
+    async ({ organizationId }) => ({
+      count: await db.serviceRecord.count({ where: openJobsWithoutTechnician(organizationId) }),
+    }),
+    {
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
+      ],
+    }
+  )
+}
+
 export async function assignTechToUnassignedWorkOrders(technicianId: string) {
   return withAuth(
     async ({ organizationId }) => {
@@ -262,12 +288,7 @@ export async function assignTechToUnassignedWorkOrders(technicianId: string) {
       if (!technician) throw new Error('Technician not found')
 
       const result = await db.serviceRecord.updateMany({
-        where: {
-          organizationId,
-          technicianId: null,
-          status: { not: 'completed' },
-          OR: [{ techName: null }, { techName: '' }],
-        },
+        where: openJobsWithoutTechnician(organizationId),
         data: {
           technicianId: technician.id,
           techName: technician.name,

@@ -29,6 +29,8 @@ export interface PresetWords {
 /** The shape of messages/<locale>/email.json. */
 export interface EmailMessages {
   presets: Record<EmailKind, PresetWords>
+  /** To somebody put on the team who already has an account; see sendAddedToTeamMail. */
+  teamAdded: Omit<PresetWords, 'name'>
   attachmentNote: string
   summary: { reference: string; vehicle: string; total: string; balance: string; due: string }
 }
@@ -79,7 +81,15 @@ function presetBlocks(kind: EmailKind, words: PresetWords, attachmentNote: strin
 
 /** The built-in template for a kind, in the language of the given messages. */
 export function presetTemplate(kind: EmailKind, messages: EmailMessages): EmailTemplate {
-  const words = messages.presets[kind]
+  return templateFromWords(kind, messages.presets[kind], messages)
+}
+
+/** The built-in layout for a kind, saying these words. */
+export function templateFromWords(
+  kind: EmailKind,
+  words: PresetWords,
+  messages: EmailMessages
+): EmailTemplate {
   return {
     kind,
     name: words.name,

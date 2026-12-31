@@ -555,4 +555,29 @@ describe('getVehicleReport — net labor in monthly cost', () => {
     // Monthly labor cost should be NET (125 / 1.25 = 100), not gross 125.
     expect(result.data?.monthlyCosts[0].laborCost).toBeCloseTo(100)
   })
+
+  it("takes the job's discount off the labor, as the revenue report does", async () => {
+    setupAuth()
+    vi.mocked(db.vehicle.findFirst).mockResolvedValue({ id: 'veh-1', customer: null } as any)
+    const job: Record<string, unknown> = {
+      type: 'repair',
+      startDateTime: new Date('2026-03-10'),
+      totalAmount: 180,
+      cost: 180,
+      taxRate: 0,
+      taxInclusive: false,
+      subtotal: 200,
+      discountAmount: 20,
+      partItems: [],
+      laborItems: [{ hours: 2, total: 200 }],
+    }
+    // Only what is asked for comes back, as from the database.
+    vi.mocked(db.serviceRecord.findMany).mockImplementation((async ({ select }: any) => [
+      Object.fromEntries(Object.keys(select).map((k) => [k, job[k]])),
+    ]) as any)
+
+    const result = await getVehicleReport({ vehicleId: 'veh-1' })
+
+    expect(result.data?.monthlyCosts[0].laborCost).toBeCloseTo(180)
+  })
 })

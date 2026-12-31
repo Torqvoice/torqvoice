@@ -312,7 +312,8 @@
       "save": "Enregistrer",
       "saved": "Expiration du lien enregistrée",
       "saveFailed": "Impossible d'enregistrer l'expiration du lien. Réessayez."
-    }
+    },
+    "preview": "Voir ce que voit le client"
   },
   "searchableSelect": {
     "choose": "Choisir...",

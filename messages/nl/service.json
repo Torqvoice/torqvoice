@@ -417,6 +417,7 @@
     "deleted": "Betaling verwijderd",
     "failedRecord": "Betaling registreren mislukt",
     "failedStatus": "Betalingsstatus bijwerken mislukt",
+    "unsaved": "De werkorder heeft wijzigingen die niet konden worden opgeslagen. Sla hem eerst op en probeer het daarna opnieuw.",
     "failedDelete": "Betaling verwijderen mislukt",
     "deleteTitle": "Betaling verwijderen",
     "deleteDescription": "Dit zal deze betalingsrecord verwijderen.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Factuur delen",
-    "description": "Genereer een openbare koppeling waarmee iedereen deze factuur kan bekijken en downloaden zonder in te loggen.",
+    "description": "Iedereen met de link kan deze factuur openen en downloaden zonder in te loggen.",
     "generateLink": "Openbare koppeling genereren",
-    "copyLink": "Link kopiëren"
+    "copyLink": "Link kopiëren",
+    "followsJob": "Wat je aan de klus wijzigt, staat meteen op de link, tot de factuur is betaald of vergrendeld."
   },
   "sidebar": {
     "vehicle": "Voertuig",

@@ -6,6 +6,7 @@ import { frozenOrganizationIds, isRestoring } from '@/lib/backup/freeze'
 import { createLogger } from '@/lib/logger'
 import { createTickSummary } from './tick-summary'
 import { vehicleName } from '@/lib/vehicle-name'
+import { mileageReachedReminderIds } from '@/features/vehicles/Lib/mileageReminders.server'
 
 const log = createLogger('reminder-alerts')
 
@@ -14,6 +15,7 @@ type DueReminder = {
   title: string
   description: string | null
   dueDate: Date | null
+  dueMileage: number | null
   notifyInApp: boolean
   notifyEmail: boolean
   organizationId: string | null
@@ -111,13 +113,19 @@ async function sendReminderEmail(organizationId: string, reminders: DueReminder[
  * those reminders without an alert. They are still on the reminders list as
  * overdue, and that is better than telling everyone again every ten minutes.
  */
-async function claimReminders(reminders: DueReminder[], now: Date) {
+async function claimReminders(reminders: DueReminder[], byMileage: Set<string>, now: Date) {
   const claimed = await db.reminder.updateManyAndReturn({
     where: {
       id: { in: reminders.map((r) => r.id) },
       isCompleted: false,
       notifiedAt: null,
-      dueDate: { not: null, lte: now },
+      // Due by its date, or by the mileage it had when it was found.
+      OR: [
+        { dueDate: { not: null, lte: now } },
+        ...reminders
+          .filter((r) => byMileage.has(r.id))
+          .map((r) => ({ id: r.id, dueMileage: r.dueMileage })),
+      ],
     },
     data: { notifiedAt: now },
     select: { id: true },
@@ -127,30 +135,36 @@ async function claimReminders(reminders: DueReminder[], now: Date) {
 }
 
 /**
- * Notifies about reminders whose due date has arrived, on the channels chosen
- * when the reminder was created (bell and/or email). Each reminder notifies
- * at most once; rescheduling (changing dueDate) re-arms it.
+ * Notifies about reminders whose due date has arrived, or whose vehicle has
+ * reached the mileage they are set for, on the channels chosen when the
+ * reminder was created (bell and/or email). Each reminder notifies at most
+ * once; rescheduling (changing the date or the mileage) re-arms it.
  */
 export async function processDueReminders(now = new Date()) {
   // A workshop being restored is left out of the query, so its reminders stay
   // due for the next run without filling the batch. organizationId is
   // nullable here, and NOT IN alone would drop the rows without one.
   const frozen = frozenOrganizationIds()
+  const byMileage = new Set(await mileageReachedReminderIds({ toNotify: true }))
+  const byDate = { dueDate: { not: null, lte: now } }
   const found = (await db.reminder.findMany({
     where: {
       isCompleted: false,
       notifiedAt: null,
-      dueDate: { not: null, lte: now },
       OR: [{ notifyInApp: true }, { notifyEmail: true }],
-      ...(frozen.length
-        ? { AND: [{ OR: [{ organizationId: null }, { organizationId: { notIn: frozen } }] }] }
-        : {}),
+      AND: [
+        byMileage.size ? { OR: [byDate, { id: { in: [...byMileage] } }] } : byDate,
+        ...(frozen.length
+          ? [{ OR: [{ organizationId: null }, { organizationId: { notIn: frozen } }] }]
+          : []),
+      ],
     },
     select: {
       id: true,
       title: true,
       description: true,
       dueDate: true,
+      dueMileage: true,
       notifyInApp: true,
       notifyEmail: true,
       organizationId: true,
@@ -197,7 +211,7 @@ export async function processDueReminders(now = new Date()) {
 
   let notified = 0
   for (const [organizationId, dueHere] of byOrg) {
-    const reminders = await claimReminders(dueHere, now)
+    const reminders = await claimReminders(dueHere, byMileage, now)
 
     // Bell: one notification per reminder, each linking to its vehicle
     for (const r of reminders) {

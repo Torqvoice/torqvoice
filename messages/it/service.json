@@ -417,6 +417,7 @@
     "deleted": "Pagamento eliminato",
     "failedRecord": "Impossibile registrare il pagamento",
     "failedStatus": "Impossibile aggiornare lo stato del pagamento",
+    "unsaved": "L'ordine di lavoro ha modifiche che non è stato possibile salvare. Salvalo prima, poi riprova.",
     "failedDelete": "Impossibile eliminare il pagamento",
     "deleteTitle": "Elimina Pagamento",
     "deleteDescription": "Questo rimuoverà questo record di pagamento.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Condividi Fattura",
-    "description": "Genera un collegamento pubblico che consente a chiunque di visualizzare e scaricare questa fattura senza accedere.",
+    "description": "Chiunque abbia il link può aprire e scaricare questa fattura senza accedere.",
     "generateLink": "Genera Collegamento Pubblico",
-    "copyLink": "Copia link"
+    "copyLink": "Copia link",
+    "followsJob": "Ciò che modifichi nel lavoro appare subito sul link, finché la fattura non è pagata o bloccata."
   },
   "sidebar": {
     "vehicle": "Veicolo",

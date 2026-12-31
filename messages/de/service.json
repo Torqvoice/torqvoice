@@ -417,6 +417,7 @@
     "deleted": "Zahlung gelöscht",
     "failedRecord": "Zahlung konnte nicht aufgezeichnet werden",
     "failedStatus": "Zahlungsstatus konnte nicht aktualisiert werden",
+    "unsaved": "Der Auftrag hat Änderungen, die nicht gespeichert werden konnten. Speichern Sie ihn zuerst und versuchen Sie es dann erneut.",
     "failedDelete": "Zahlung konnte nicht gelöscht werden",
     "deleteTitle": "Zahlung löschen",
     "deleteDescription": "Dies entfernt diesen Zahlungseintrag.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Rechnung teilen",
-    "description": "Generieren Sie einen öffentlichen Link, der es jedem ermöglicht, diese Rechnung anzusehen und herunterzuladen, ohne sich anzumelden.",
+    "description": "Jeder mit dem Link kann diese Rechnung öffnen und herunterladen, ohne sich anzumelden.",
     "generateLink": "Öffentlichen Link generieren",
-    "copyLink": "Link kopieren"
+    "copyLink": "Link kopieren",
+    "followsJob": "Was Sie am Auftrag ändern, erscheint sofort unter dem Link, bis die Rechnung bezahlt oder gesperrt ist."
   },
   "sidebar": {
     "vehicle": "Fahrzeug",

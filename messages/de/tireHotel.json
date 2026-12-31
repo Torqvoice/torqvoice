@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "Eingelagert",
     "released": "Zurückgegeben",
-    "disposed": "Entsorgt"
+    "disposed": "Ausgemustert"
   },
   "conditions": {
     "good": "Gut",
@@ -53,6 +53,7 @@
     "search": "Nach Kennzeichen, Kunde, Marke oder Regal suchen",
     "checkIn": "Reifen einlagern",
     "empty": "Noch keine Reifensätze. Lagern Sie einen Satz ein, um zu starten.",
+    "noMatch": "Keine passenden Reifensätze.",
     "unassigned": "Nicht zugeordnet",
     "reference": "Ref",
     "vehicle": "Fahrzeug",
@@ -112,6 +113,7 @@
     "success": "Satz {reference} auf {code} eingelagert",
     "failed": "Einlagerung fehlgeschlagen",
     "noVehiclesForCustomer": "Dieser Kunde hat noch keine Fahrzeuge. Legen Sie zuerst eines auf der Kundenseite an.",
+    "noVehiclesFound": "Keine Fahrzeuge gefunden.",
     "treatmentsHint": "Was mit diesem Satz vor der Einlagerung oder Montage geschehen soll.",
     "storedBefore": "Schon einmal eingelagert",
     "storedBeforeHint": "Kommen dieselben Reifen zurück? Satz wählen, dann gehört die Saison zur Historie.",
@@ -129,17 +131,18 @@
     "title": "Regale",
     "description": "Lager einmal einrichten, dann auf einen Blick sehen, was wohin passt.",
     "addWarehouse": "Lagerort hinzufügen",
+    "editWarehouse": "Lagerort bearbeiten",
     "addShelves": "Regale hinzufügen",
     "warehouseName": "Name",
     "warehouseNamePlaceholder": "Hauptgebäude, Container 2, Nebenraum",
     "warehouseAddress": "Adresse",
     "warehouseCreated": "Lagerort hinzugefügt",
+    "warehouseUpdated": "Lagerort aktualisiert",
     "warehouseDeleted": "{name} gelöscht",
-    "warehouseArchived": "{name} archiviert",
     "deleteWarehouse": "Lagerort löschen",
     "deleteWarehouseTitle": "{name} löschen?",
     "deleteWarehouseBody": "Damit werden der Lagerort und alle seine Regale entfernt.",
-    "deleteWarehouseBodyOccupied": "Dieser Lagerort enthält noch {count} Reifen und wird deshalb archiviert statt gelöscht.",
+    "stillHoldsTires": "{count, plural, one {Hier liegt noch # Reifen. Lagern Sie ihn zuerst um oder aus.} other {Hier liegen noch # Reifen. Lagern Sie sie zuerst um oder aus.}}",
     "totalCapacity": "Gesamtkapazität",
     "totalStored": "Aktuell eingelagert",
     "totalFree": "Freier Platz",
@@ -189,7 +192,7 @@
     "check_in": "Eingelagert",
     "check_out": "Ausgelagert",
     "relocate": "Umgelagert",
-    "dispose": "Entsorgt",
+    "dispose": "Ausgemustert",
     "measure": "Gemessen"
   },
   "detail": {
@@ -210,6 +213,7 @@
     "phone": "Telefon",
     "deleteTitle": "Diesen Reifensatz löschen?",
     "deleteBody": "Der Satz und sein gesamter Verlauf werden entfernt. Das lässt sich nicht rückgängig machen.",
+    "deleteBodyStored": "Der Satz und sein gesamter Verlauf werden entfernt. Das lässt sich nicht rückgängig machen. Wenn der Kunde die Reifen mitnimmt, nutzen Sie stattdessen „Auslagern“.",
     "deleted": "Reifensatz gelöscht",
     "deleteFailed": "Satz konnte nicht gelöscht werden",
     "belowLimit": "{count} Reifen auf oder unter Ihrer Ersatzgrenze.",

@@ -56,7 +56,9 @@ function CandidateLinks({
   customerName: string | null
 }) {
   return (
-    <span className="min-w-0 flex-1 truncate">
+    // The customer goes on a line of its own: side by side, a long vehicle name
+    // left no room for who the message is for.
+    <span className="min-w-0 flex-1 wrap-break-word">
       <Link
         href={`/vehicles/${vehicleId}`}
         target="_blank"
@@ -65,18 +67,20 @@ function CandidateLinks({
         {vehicle}
       </Link>
       {licensePlate && (
-        <span className="ml-2 font-mono text-xs text-muted-foreground">{licensePlate}</span>
+        <span className="ml-2 whitespace-nowrap font-mono text-xs text-muted-foreground">
+          {licensePlate}
+        </span>
       )}
       {customerId && customerName ? (
         <Link
           href={`/customers/${customerId}`}
           target="_blank"
-          className="ml-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          className="block text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           {customerName}
         </Link>
       ) : customerName ? (
-        <span className="ml-2 text-muted-foreground">{customerName}</span>
+        <span className="block text-muted-foreground">{customerName}</span>
       ) : null}
     </span>
   )
@@ -106,7 +110,7 @@ export function RemindersWizard({
   error: string | null
 }) {
   const t = useTranslations('vehicles.inspectionReminders')
-  const { formatDate } = useFormatDate()
+  const { formatDate, formatDateTime } = useFormatDate()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [windowDays, setWindowDays] = useState<Window>(initialWindow)
@@ -141,9 +145,9 @@ export function RemindersWizard({
         channel: ch,
         subject: next.subject ?? (ch === channel ? subject : undefined),
         body: next.body ?? (ch === channel ? body : undefined),
-      })
-      if (!result.success || !result.data) {
-        toast.error(result.error ?? t('loadFailed'))
+      }).catch(() => null)
+      if (!result?.success || !result.data) {
+        toast.error(result?.error ?? t('loadFailed'))
         return
       }
       setPreview(result.data)
@@ -171,10 +175,10 @@ export function RemindersWizard({
       body,
       vehicleIds: selected.map((c) => c.vehicleId),
       confirmCount: selected.length,
-    })
+    }).catch(() => null)
     setSending(false)
-    if (!result.success || !result.data) {
-      toast.error(result.error ?? t('sendFailed'))
+    if (!result?.success || !result.data) {
+      toast.error(result?.error ?? t('sendFailed'))
       return
     }
     toast.success(t('created', { count: result.data.created }))
@@ -186,17 +190,17 @@ export function RemindersWizard({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-4">
         <AppCard
           title={t('title')}
-          description={t('description')}
+          description={<span className="whitespace-normal">{t('description')}</span>}
           action={<DocsLink href="/docs/features/inspection-reminders" variant="hint" />}
           contentClassName="space-y-4"
         >
           <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1.5">
-              <Label>{t('window')}</Label>
+            <div className="min-w-32 flex-1 space-y-1.5 sm:flex-none">
+              <Label htmlFor="ir-window">{t('window')}</Label>
               <Select
                 value={String(windowDays)}
                 onValueChange={(v) => {
@@ -206,7 +210,7 @@ export function RemindersWizard({
                   reload({ windowDays: w })
                 }}
               >
-                <SelectTrigger className="w-44">
+                <SelectTrigger id="ir-window" className="w-full sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -216,8 +220,8 @@ export function RemindersWizard({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
-              <Label>{t('channel')}</Label>
+            <div className="min-w-32 flex-1 space-y-1.5 sm:flex-none">
+              <Label htmlFor="ir-channel">{t('channel')}</Label>
               <Select
                 value={channel}
                 onValueChange={(v) => {
@@ -227,7 +231,7 @@ export function RemindersWizard({
                   reload({ channel: ch })
                 }}
               >
-                <SelectTrigger className="w-44">
+                <SelectTrigger id="ir-channel" className="w-full sm:w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -241,9 +245,9 @@ export function RemindersWizard({
             </div>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="mb-0.5"
+              className="h-9"
               onClick={() => reload({})}
               disabled={pending}
             >
@@ -254,7 +258,7 @@ export function RemindersWizard({
               )}
               {t('refresh')}
             </Button>
-            <div className="ml-auto flex items-center gap-3 text-sm">
+            <div className="flex items-center gap-3 text-sm sm:ml-auto">
               <span>
                 <Badge variant="secondary">{selected.length}</Badge> {t('willReceive')}
               </span>
@@ -275,7 +279,7 @@ export function RemindersWizard({
                 return (
                   <label
                     key={c.vehicleId}
-                    className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/40"
+                    className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted/40"
                   >
                     <Checkbox
                       checked={on}
@@ -286,22 +290,26 @@ export function RemindersWizard({
                         setDeselected(next)
                       }}
                     />
-                    <CandidateLinks
-                      vehicleId={c.vehicleId}
-                      vehicle={c.vehicle}
-                      licensePlate={c.licensePlate}
-                      customerId={c.customerId}
-                      customerName={c.customerName}
-                    />
-                    <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
-                      {c.recipient}
-                    </span>
-                    <span
-                      className={`shrink-0 text-xs ${c.overdue ? 'font-medium text-destructive' : 'text-muted-foreground'}`}
-                    >
-                      {c.overdue
-                        ? t('overdueOn', { date: formatDate(c.dueAt) })
-                        : formatDate(c.dueAt)}
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                      <CandidateLinks
+                        vehicleId={c.vehicleId}
+                        vehicle={c.vehicle}
+                        licensePlate={c.licensePlate}
+                        customerId={c.customerId}
+                        customerName={c.customerName}
+                      />
+                      <span className="flex min-w-0 shrink-0 flex-col sm:max-w-48 sm:items-end sm:gap-0.5">
+                        <span
+                          className={`text-xs ${c.overdue ? 'font-medium text-destructive' : 'text-muted-foreground'}`}
+                        >
+                          {c.overdue
+                            ? t('overdueOn', { date: formatDate(c.dueAt) })
+                            : formatDate(c.dueAt)}
+                        </span>
+                        <span className="hidden max-w-full truncate font-mono text-xs text-muted-foreground sm:block">
+                          {c.recipient}
+                        </span>
+                      </span>
                     </span>
                   </label>
                 )
@@ -318,7 +326,10 @@ export function RemindersWizard({
           >
             <div className="divide-y">
               {excluded.map((c) => (
-                <div key={c.vehicleId} className="flex items-center gap-3 px-5 py-2 text-sm">
+                <div
+                  key={c.vehicleId}
+                  className="flex flex-col gap-1.5 px-5 py-2.5 text-sm sm:flex-row sm:items-center sm:gap-3"
+                >
                   <CandidateLinks
                     vehicleId={c.vehicleId}
                     vehicle={c.vehicle}
@@ -326,7 +337,7 @@ export function RemindersWizard({
                     customerId={c.customerId}
                     customerName={c.customerName}
                   />
-                  <Badge variant="outline" className="shrink-0 text-xs">
+                  <Badge variant="outline" className="shrink-0 self-start text-xs sm:self-center">
                     {t(`reasons.${c.excluded}`)}
                     {c.lastRemindedAt &&
                     (c.excluded === 'alreadyReminded' || c.excluded === 'cooldown')
@@ -387,10 +398,40 @@ export function RemindersWizard({
                   minutes: preview?.settings.durationMinutes ?? 60,
                 })}{' '}
             {t('linkValidNote', { days: preview?.settings.linkValidDays ?? 7 })}
+            {preview?.firstStart &&
+              ` ${t('firstBookable', { when: formatDateTime(preview.firstStart) })}`}
           </p>
-          {preview?.settings.timeZoneDetected && (
+          {preview && !preview.firstStart && body.includes(PLACEHOLDER_TOKENS.bookingLink) && (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                {t('nothingBookable', { weeks: preview.settings.horizonWeeks })}{' '}
+                <Link
+                  href="/settings/inspection-reminders"
+                  className="underline underline-offset-4"
+                >
+                  {t('bookingSettingsLink')}
+                </Link>
+              </span>
+            </p>
+          )}
+          {preview && !preview.settings.phone && body.includes(PLACEHOLDER_TOKENS.phone) && (
             <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <span>
+                {t('phoneMissing', PLACEHOLDER_TOKENS)}{' '}
+                <Link
+                  href="/settings/inspection-reminders"
+                  className="underline underline-offset-4"
+                >
+                  {t('bookingSettingsLink')}
+                </Link>
+              </span>
+            </p>
+          )}
+          {preview?.settings.timeZoneDetected && (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>
                 {t('timeZoneRequired', { zone: preview.settings.timeZone })}{' '}
                 <Link href="/settings/localization" className="underline underline-offset-4">
@@ -400,13 +441,14 @@ export function RemindersWizard({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={sendTest}>
+            <Button type="button" variant="outline" size="sm" className="h-9" onClick={sendTest}>
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
               {t('sendTest')}
             </Button>
             <Button
               type="button"
               size="sm"
+              className="h-9"
               disabled={
                 selected.length === 0 || pending || (preview?.unknownPlaceholders.length ?? 0) > 0
               }

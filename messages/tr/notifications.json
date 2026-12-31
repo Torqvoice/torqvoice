@@ -2,12 +2,13 @@
   "panel": {
     "title": "Bildirimler",
     "markAllRead": "Tümünü okundu olarak işaretle",
+    "markAllReadHint": "Atölyedeki herkes için okundu olarak işaretler",
     "clearAll": "Tümünü temizle",
-    "confirmClearAll": "Tüm bildirimler silinsin mi?",
+    "confirmClearAll": "Tüm bildirimler silinsin mi? Atölyedeki herkes için silinir.",
     "clearAllFailed": "Bildirimler temizlenemedi",
     "deleteFailed": "Bildirim silinemedi",
     "empty": "Henüz bildirim yok",
-    "confirmDelete": "Emin misiniz?",
+    "confirmDelete": "Atölyedeki herkes için silinsin mi?",
     "delete": "Sil",
     "cancel": "İptal"
   },

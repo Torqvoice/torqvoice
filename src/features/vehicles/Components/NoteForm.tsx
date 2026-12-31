@@ -10,6 +10,7 @@ import { useGlassModal } from '@/components/glass-modal'
 import { toast } from 'sonner'
 import { createNote, updateNote } from '../Actions/noteActions'
 import { RichTextEditor } from '@/components/ui/rich-text-editor'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -35,6 +36,7 @@ export function NoteForm({ vehicleId, open, onOpenChange, note }: NoteFormProps)
   const [content, setContent] = useState('')
 
   const isEditing = !!note
+  const guard = useDialogGuard({ open, onOpenChange, values: () => [title, content] })
 
   useEffect(() => {
     if (open) {
@@ -68,8 +70,12 @@ export function NoteForm({ vehicleId, open, onOpenChange, note }: NoteFormProps)
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl" aria-describedby={undefined}>
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="sm:max-w-3xl"
+        aria-describedby={undefined}
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle>{isEditing ? t('editTitle') : t('addTitle')}</DialogTitle>
         </DialogHeader>
@@ -96,7 +102,7 @@ export function NoteForm({ vehicleId, open, onOpenChange, note }: NoteFormProps)
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
               {tc('cancel')}
             </Button>
             <Button data-save-shortcut type="submit" disabled={loading}>

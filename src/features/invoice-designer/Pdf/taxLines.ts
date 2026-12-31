@@ -1,5 +1,4 @@
 import type { TaxComponent } from '@/lib/tax'
-import { taxComponentLabel } from '@/lib/tax-components'
 import type { TotalLine } from '../Spec/buildSpec'
 
 function fillTemplate(template: string, values: Record<string, string>): string {
@@ -29,8 +28,10 @@ export function taxLines(args: {
   money: (value: number) => string
   /** What the tax was charged on, when that is not the whole document; see printFigures. */
   taxableAmount?: number | null
+  /** A rate the way the document's language writes it: "25.5", or "25,5" in Norwegian. */
+  percent?: (value: number) => string
 }): TotalLine[] {
-  const { taxRate, taxAmount, components, linesInclTax, labels, money } = args
+  const { taxRate, taxAmount, components, linesInclTax, labels, money, percent = String } = args
   const L = (key: string, fallback: string) => labels[key] || fallback
   const taxed: TotalLine[] =
     args.taxableAmount != null
@@ -50,9 +51,9 @@ export function taxLines(args: {
         label: linesInclTax
           ? fillTemplate(L('taxIncludedNamed', 'Includes {name} ({rate}%)'), {
               name: component.name,
-              rate: String(component.rate),
+              rate: percent(component.rate),
             })
-          : taxComponentLabel(component),
+          : `${component.name} (${percent(component.rate)}%)`,
         value: money(component.amount),
         kind: 'line' as const,
       })),
@@ -60,7 +61,7 @@ export function taxLines(args: {
   }
 
   if (taxRate <= 0) return []
-  const rate = { rate: String(taxRate) }
+  const rate = { rate: percent(taxRate) }
   return [
     ...taxed,
     {
@@ -68,7 +69,7 @@ export function taxLines(args: {
         ? fillTemplate(L('taxIncluded', 'Includes tax ({rate}%)'), rate)
         : labels.tax
           ? fillTemplate(labels.tax, rate)
-          : `Tax (${taxRate}%)`,
+          : `Tax (${rate.rate}%)`,
       value: money(taxAmount),
       kind: 'line',
     },

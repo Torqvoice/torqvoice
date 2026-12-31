@@ -4,6 +4,7 @@ import { readFile } from 'fs/promises'
 import React from 'react'
 import { type DocumentProps, renderToBuffer } from '@react-pdf/renderer'
 import { pdfFontsReady } from '@/features/vehicles/Components/invoice-pdf/fonts'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { templateConfigFromSource } from '@/features/invoice-designer/Lib/designSource'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
@@ -83,7 +84,7 @@ export async function buildCertificatePdfBuffer({
 
   const element = React.createElement(CertificatePDF, {
     ...assembly.input,
-    logoDataUri: await logoDataUriFor(settingsMap),
+    logoDataUri: await printableLogo(await logoDataUriFor(settingsMap)),
     template: templateConfigFromSource(source),
     layoutConfig: templateConfigFromSource(source).layoutConfig,
     portalUrl,

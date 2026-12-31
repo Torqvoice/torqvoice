@@ -26,7 +26,10 @@ import { toast } from 'sonner'
 import { type EngineSizeUnit, engineSizeUnitOf } from '@/lib/engine-size'
 import { measureSystemIn } from '@/features/inventory/Lib/units'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { assignTechToUnassignedWorkOrders } from '@/features/workboard/Actions/technicianActions'
+import {
+  assignTechToUnassignedWorkOrders,
+  countUnassignedWorkOrders,
+} from '@/features/workboard/Actions/technicianActions'
 import {
   Loader2,
   Percent,
@@ -173,17 +176,21 @@ export function WorkshopSettings({
 
   const selectedTechName = technicians.find((t) => t.id === defaultTechnicianId)?.name || ''
 
-  const handleTechSelect = (techId: string) => {
+  const handleTechSelect = (techId: string, name: string) => {
     setDefaultTechnicianId(techId)
     setTechOpen(false)
-    if (techId) handleAssignUnassigned(techId)
+    if (techId) handleAssignUnassigned(techId, name)
   }
 
-  const handleAssignUnassigned = async (techId: string) => {
+  const handleAssignUnassigned = async (techId: string, name: string) => {
+    // Nothing waiting for somebody, nothing to ask.
+    const waiting = await countUnassignedWorkOrders().catch(() => null)
+    if (!waiting?.success || !waiting.data?.count) return
     const ok = await confirm({
       title: t('workshop.assignDialogTitle'),
       description: t('workshop.assignDialogDescription', {
-        name: technicians.find((tech) => tech.id === techId)?.name || '',
+        name,
+        count: waiting.data.count,
       }),
       confirmLabel: t('workshop.assignDialogConfirm'),
       cancelLabel: t('workshop.assignDialogSkip'),
@@ -210,7 +217,7 @@ export function WorkshopSettings({
       setTechSearch('')
       setNewTechName('')
       setShowNewInput(false)
-      handleTechSelect(newTech.id)
+      handleTechSelect(newTech.id, newTech.name)
     } else {
       toast.error(t('workshop.failedCreateTech'))
     }
@@ -347,7 +354,7 @@ export function WorkshopSettings({
                           <CommandItem
                             key={tech.id}
                             value={tech.name}
-                            onSelect={() => handleTechSelect(tech.id)}
+                            onSelect={() => handleTechSelect(tech.id, tech.name)}
                           >
                             <Check
                               className={cn(

@@ -417,6 +417,7 @@
     "deleted": "Pagamento deletado",
     "failedRecord": "Falha ao registrar pagamento",
     "failedStatus": "Falha ao atualizar status do pagamento",
+    "unsaved": "A ordem de serviço tem alterações que não puderam ser salvas. Salve-a primeiro e depois tente novamente.",
     "failedDelete": "Falha ao deletar pagamento",
     "deleteTitle": "Deletar Pagamento",
     "deleteDescription": "Isto vai remover este registro de pagamento.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Compartilhar Fatura",
-    "description": "Gere um link público que permita qualquer pessoa visualizar e baixar esta fatura sem fazer login.",
+    "description": "Qualquer pessoa com o link pode abrir e baixar esta fatura sem fazer login.",
     "generateLink": "Gerar Link Público",
-    "copyLink": "Copiar link"
+    "copyLink": "Copiar link",
+    "followsJob": "O que você muda no serviço aparece no link na hora, até a fatura ser paga ou bloqueada."
   },
   "sidebar": {
     "vehicle": "Veículo",

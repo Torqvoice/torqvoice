@@ -169,3 +169,20 @@ describe('completing after a save that failed', () => {
     )
   })
 })
+
+describe('a save refused because the inspection was completed on another screen', () => {
+  it('does not stand in the way once the inspection is reopened', async () => {
+    const page = (status: string) => (
+      <InspectionPageClient inspection={{ ...inspection, status }} organizationId="org" />
+    )
+    const { rerender } = render(page('in_progress'))
+    vi.mocked(updateInspectionItem).mockResolvedValueOnce({ success: false, error: 'Completed' })
+    await act(async () => void fireEvent.click(screen.getByRole('radio', { name: /^Not appl/ })))
+    expect(screen.getByText('Some changes did not save')).toBeInTheDocument()
+
+    rerender(page('completed'))
+    rerender(page('in_progress'))
+    expect(screen.queryByText('Some changes did not save')).not.toBeInTheDocument()
+    expect(within(openComplete()).getByRole('button', { name: 'Complete' })).toBeEnabled()
+  })
+})

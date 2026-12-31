@@ -1,6 +1,7 @@
 {
   "title": "Importeren van {entity}",
   "cancel": "Annuleren",
+  "leaveBody": "Er is nog niets geïmporteerd. U moet het bestand en de kolommen dan opnieuw kiezen.",
   "done": "Gereed",
   "entities": {
     "customers": "klanten",

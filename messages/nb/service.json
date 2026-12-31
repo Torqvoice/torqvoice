@@ -417,6 +417,7 @@
     "deleted": "Betaling slettet",
     "failedRecord": "Kunne ikke registrere betaling",
     "failedStatus": "Kunne ikke oppdatere betalingsstatus",
+    "unsaved": "Arbeidsordren har endringer som ikke kunne lagres. Lagre den først, og prøv deretter igjen.",
     "failedDelete": "Kunne ikke slette betaling",
     "deleteTitle": "Slett betaling",
     "deleteDescription": "Dette vil fjerne denne betalingsregistreringen.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Del faktura",
-    "description": "Generer en offentlig lenke som lar hvem som helst se og laste ned denne fakturaen uten å logge inn.",
+    "description": "Alle som har lenken, kan åpne og laste ned denne fakturaen uten å logge inn.",
     "generateLink": "Generer offentlig lenke",
-    "copyLink": "Kopier lenke"
+    "copyLink": "Kopier lenke",
+    "followsJob": "Det du endrer på jobben, vises på lenken med en gang, til fakturaen er betalt eller låst."
   },
   "sidebar": {
     "vehicle": "Kjøretøy",

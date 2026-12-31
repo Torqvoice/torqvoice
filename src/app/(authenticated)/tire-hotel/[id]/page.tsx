@@ -1,6 +1,5 @@
 import { resolveCurrencyCode } from '@/lib/currencies'
 import { notFound } from 'next/navigation'
-import { db } from '@/lib/db'
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { canOpenAndEditSettings } from '@/lib/settings-access'
 import { getTireHotelSettings } from '@/features/tire-hotel/Lib/tireHotelSettings'
@@ -32,7 +31,7 @@ export default async function TireSetPage({ params }: { params: Promise<{ id: st
 
   const { id } = await params
 
-  const [setResult, locationResult, jobsResult, attachmentResult, settingsResult, vehicles] =
+  const [setResult, locationResult, jobsResult, attachmentResult, settingsResult] =
     await Promise.all([
       getTireSet(id),
       getLocationOptions(),
@@ -43,22 +42,6 @@ export default async function TireSetPage({ params }: { params: Promise<{ id: st
         SETTING_KEYS.CURRENCY_CODE,
         SETTING_KEYS.TIRE_HOTEL_DEFAULT_SEASONAL_PRICE,
       ]),
-      db.vehicle.findMany({
-        where: { organizationId, isArchived: false },
-        orderBy: { updatedAt: 'desc' },
-        take: 500,
-        select: {
-          id: true,
-          make: true,
-          model: true,
-          year: true,
-          licensePlate: true,
-          customerId: true,
-          // The owner travels with the car, because the check-in form derives
-          // the customer from the vehicle and has to be able to show who it is.
-          customer: { select: { id: true, name: true } },
-        },
-      }),
     ])
 
   if (!setResult.success || !setResult.data) notFound()
@@ -81,7 +64,6 @@ export default async function TireSetPage({ params }: { params: Promise<{ id: st
         <TireSetClient
           set={setResult.data}
           locations={locations}
-          vehicles={vehicles}
           jobs={jobs}
           attachments={attachments}
           billing={billing}

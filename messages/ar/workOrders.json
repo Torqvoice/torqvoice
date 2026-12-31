@@ -7,6 +7,10 @@
     "newWorkOrder": "أمر عمل جديد",
     "selectVehicle": "اختر المركبة",
     "empty": "لا توجد أوامر عمل.",
+    "emptyUnder": "لا يوجد شيء ضمن \"{tab}\".",
+    "emptySearchUnder": "لا يوجد ما يطابق بحثك ضمن \"{tab}\".",
+    "showAll": "عرض جميع أوامر العمل",
+    "searchAll": "البحث في جميع أوامر العمل",
     "statusUpdated": "تم تحديث الحالة",
     "statusTabs": {
       "all": "الكل",
@@ -62,7 +66,7 @@
     "noPlate": "بدون لوحة",
     "noPlateMarine": "بدون رقم تسجيل",
     "customer": "العميل",
-    "selectCustomer": "اختر عميلاً (اختياري)",
+    "selectCustomer": "اختر عميلاً",
     "createNewCustomer": "إنشاء عميل جديد",
     "newCustomer": "عميل جديد",
     "customerName": "الاسم *",
@@ -77,6 +81,7 @@
     "partsSaleDescription": "أنشئ فاتورة بدون مركبة، لمبيعات قطع الغيار المباشرة.",
     "partsSaleDescriptionMarine": "أنشئ فاتورة بدون قارب، لمبيعات قطع الغيار المباشرة.",
     "createSale": "إنشاء عملية بيع",
+    "saleTitle": "بيع قطع غيار",
     "none": "لا شيء"
   },
   "notify": {

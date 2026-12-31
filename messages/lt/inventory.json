@@ -4,6 +4,7 @@
   "allCategories": "Visos kategorijos",
   "applyMarkup": "Taikyti antkainį",
   "addPart": "Pridėti dalį",
+  "lowStockFilter": "Mažos atsargos",
   "table": {
     "partNumber": "Dalies Nr.",
     "name": "Pavadinimas",
@@ -20,7 +21,7 @@
   "empty": {
     "noMatch": "Nėra dalių, atitinkančių paiešką.",
     "noParts": "Inventoriuje dalių dar nėra.",
-    "noLowStock": "Šiuo metu niekas nėra žemiau užsakymo ribos.",
+    "noLowStock": "Nėra dalių, kurių likutis pasiekė min. kiekį ar yra mažesnis.",
     "noReorderPoints": "Užsakymo ribų nenustatyta, todėl jokia dalis negali būti laikoma mažėjančia.",
     "configureReorderPoints": "Nustatyti numatytąją užsakymo ribą"
   },
@@ -57,6 +58,10 @@
     "overrideExisting": "Perrašyti esamas pardavimo kainas",
     "overrideExistingHint": "Visos dalys bus atnaujintos, įskaitant tas, kurios jau turi pardavimo kainą. Dalys be savikainos išlaiko dabartinę kainą.",
     "skipExistingHint": "Bus atnaujintos tik dalys be pardavimo kainos.",
+    "confirmTitle": "{count, plural, one {Pakeisti # dalies pardavimo kainą?} few {Pakeisti # dalių pardavimo kainą?} many {Pakeisti # dalies pardavimo kainą?} other {Pakeisti # dalių pardavimo kainą?}}",
+    "confirmBody": "Ranka nustatytos kainos bus pakeistos.",
+    "confirmAction": "Keisti kainas",
+    "updated": "{count, plural, =0 {Nė viena pardavimo kaina nepakeista} one {Atnaujinta # pardavimo kaina} few {Atnaujintos # pardavimo kainos} many {Atnaujinta # pardavimo kainos} other {Atnaujinta # pardavimo kainų}}",
     "newPartsNote": "Naujoms dalims laukas „{sellPrice}“ užpildomas su šiuo antkainiu, kai įvedate lauką „{unitCost}“.",
     "settingsNote": "„{setting}“ skiltyje {settings} > {workshop} yra atskiras nustatymas, taikomas, kai dalys pridedamos prie darbo."
   },

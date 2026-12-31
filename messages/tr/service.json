@@ -417,6 +417,7 @@
     "deleted": "Ödeme silindi",
     "failedRecord": "Ödeme kaydedilemedi",
     "failedStatus": "Ödeme durumu güncellenemedi",
+    "unsaved": "İş emrinde kaydedilemeyen değişiklikler var. Önce kaydedin, sonra tekrar deneyin.",
     "failedDelete": "Ödeme silinemedi",
     "deleteTitle": "Ödemeyi Sil",
     "deleteDescription": "Bu, bu ödeme kaydını kaldıracaktır.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Faturayı Paylaş",
-    "description": "Herkesin oturum açmadan bu faturayı görüntülemesine ve indirmesine izin veren herkese açık bir bağlantı oluştur.",
+    "description": "Bağlantıya sahip olan herkes bu faturayı oturum açmadan açıp indirebilir.",
     "generateLink": "Herkese Açık Bağlantı Oluştur",
-    "copyLink": "Bağlantıyı kopyala"
+    "copyLink": "Bağlantıyı kopyala",
+    "followsJob": "İşte yaptığınız değişiklikler, fatura ödenene veya kilitlenene kadar bağlantıda hemen görünür."
   },
   "sidebar": {
     "vehicle": "Araç",

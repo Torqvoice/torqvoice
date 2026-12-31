@@ -576,11 +576,17 @@ export function normalizeTypeKey(
 
 export { normalizePlate } from '@/lib/license-plate'
 
-/** "AB 12345", "AB-12345" and "ab12345" are the same plate. */
+/** What people write for a vehicle without a plate: "N/A" on ten machines is not one machine. */
+const NO_PLATE = new Set(['NA', 'NONE', 'UNKNOWN', 'TBD'])
+
+/**
+ * "AB 12345", "AB-12345" and "ab12345" are the same plate. Letters of every
+ * alphabet count: without them "А 123 ВС" and "Х 123 КМ" were both "123".
+ */
 export function plateKey(value: string | null | undefined): string | null {
   if (!value) return null
-  const key = value.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  return key.length >= 2 ? key : null
+  const key = value.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '')
+  return key.length >= 2 && !NO_PLATE.has(key) ? key : null
 }
 
 const FUEL_SYNONYMS: Record<string, string> = {

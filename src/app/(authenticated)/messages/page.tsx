@@ -41,15 +41,19 @@ async function resolveFocus(sp: SearchParams, organizationId: string): Promise<I
   let customerId = param(sp, 'customerId')
   const contact = param(sp, 'contact')
 
-  // A text from an unknown number whose sender has since been added as a
-  // customer: its notification still names the number, but the texts now
+  // A message from an unknown number whose sender has since been added as a
+  // customer: its notification still names the number, but the messages now
   // live in the customer's thread.
-  if (!customerId && contact && channel === 'sms') {
-    const claimed = await db.smsMessage.findFirst({
+  if (!customerId && contact && (channel === 'sms' || channel === 'whatsapp')) {
+    const latest = {
       where: { organizationId, direction: 'inbound', fromNumber: contact },
       orderBy: { createdAt: 'desc' },
       select: { customerId: true },
-    })
+    } as const
+    const claimed =
+      channel === 'sms'
+        ? await db.smsMessage.findFirst(latest)
+        : await db.whatsappMessage.findFirst(latest)
     if (claimed?.customerId) customerId = claimed.customerId
   }
 
@@ -108,7 +112,7 @@ export default async function MessagesPage({
   return (
     // The inbox is a full-height pane with its own scrolling regions, so the
     // page is bounded by the viewport rather than growing the document.
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
       <PageHeader />
       <div className="flex min-h-0 flex-1 flex-col p-4 pt-0">
         <Suspense>

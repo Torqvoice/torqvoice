@@ -4,6 +4,7 @@
   "allCategories": "Todas as categorias",
   "applyMarkup": "Aplicar margem",
   "addPart": "Adicionar peça",
+  "lowStockFilter": "Stock baixo",
   "table": {
     "partNumber": "Ref. peça",
     "name": "Nome",
@@ -20,7 +21,7 @@
   "empty": {
     "noMatch": "Nenhuma peça corresponde à pesquisa.",
     "noParts": "Ainda não há peças em stock.",
-    "noLowStock": "De momento, nada está abaixo do ponto de encomenda.",
+    "noLowStock": "Nenhuma peça está na quantidade mínima ou abaixo dela.",
     "noReorderPoints": "Não há pontos de encomenda definidos, por isso nenhuma peça pode ser considerada em stock baixo.",
     "configureReorderPoints": "Definir um ponto de encomenda predefinido"
   },
@@ -57,6 +58,10 @@
     "overrideExisting": "Substituir os preços de venda existentes",
     "overrideExistingHint": "Todas as peças serão atualizadas, incluindo as que já têm preço de venda. As peças sem custo mantêm o preço que têm.",
     "skipExistingHint": "Só serão atualizadas as peças sem preço de venda.",
+    "confirmTitle": "{count, plural, one {Alterar o preço de venda de # peça?} other {Alterar o preço de venda de # peças?}}",
+    "confirmBody": "Os preços definidos à mão são substituídos.",
+    "confirmAction": "Alterar preços",
+    "updated": "{count, plural, =0 {Nenhum preço de venda foi alterado} one {# preço de venda atualizado} other {# preços de venda atualizados}}",
     "newPartsNote": "Nas peças novas, {sellPrice} é preenchido com esta margem quando introduz {unitCost}.",
     "settingsNote": "{setting} em {settings} > {workshop} é uma definição separada, aplicada quando as peças são adicionadas a uma ordem de reparação."
   },

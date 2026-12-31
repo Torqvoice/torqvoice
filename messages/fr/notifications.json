@@ -2,12 +2,13 @@
   "panel": {
     "title": "Notifications",
     "markAllRead": "Tout marquer comme lu",
+    "markAllReadHint": "Les marque comme lues pour tout l'atelier",
     "clearAll": "Tout effacer",
-    "confirmClearAll": "Supprimer toutes les notifications ?",
+    "confirmClearAll": "Supprimer toutes les notifications ? Elles seront supprimées pour tout l'atelier.",
     "clearAllFailed": "Impossible d'effacer les notifications",
     "deleteFailed": "Impossible de supprimer la notification",
     "empty": "Aucune notification pour le moment",
-    "confirmDelete": "Êtes-vous sûr ?",
+    "confirmDelete": "La supprimer pour tout l'atelier ?",
     "delete": "Supprimer",
     "cancel": "Annuler"
   },

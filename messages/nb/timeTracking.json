@@ -41,6 +41,7 @@
       "lastMonth": "Forrige måned"
     },
     "customRange": "Egendefinert periode",
+    "cutShort": "Bare de første {days} dagene av perioden din vises. Velg en kortere periode for å se resten.",
     "apply": "Bruk",
     "allTechnicians": "Alle teknikere",
     "export": "Eksporter CSV",

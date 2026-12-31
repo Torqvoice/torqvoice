@@ -99,6 +99,7 @@ export async function updateBooking(input: SaveBookingInput) {
           startDateTime: true,
           endDateTime: true,
           technicianId: true,
+          technician: { select: { name: true } },
           workBayId: true,
           concerns: {
             orderBy: { sortOrder: 'asc' },
@@ -160,8 +161,9 @@ export async function updateBooking(input: SaveBookingInput) {
       const moved =
         start.getTime() !== job.startDateTime?.getTime() ||
         end.getTime() !== job.endDateTime?.getTime()
-      let holds: { workBayId?: string; technicianId?: string } = {}
+      let holds: { workBayId?: string; technicianId?: string; techName?: string } = {}
       let full = false
+      let technicianAway: string | undefined
       if (moved) {
         const minutes = Math.round((end.getTime() - start.getTime()) / 60_000)
         const found = await resourceFor(organizationId, start, minutes, {
@@ -170,7 +172,19 @@ export async function updateBooking(input: SaveBookingInput) {
         })
         full = found.full
         if (found.resource?.workBayId) holds = { workBayId: found.resource.workBayId }
-        else if (found.resource?.technicianId) holds = { technicianId: found.resource.technicianId }
+        else if (found.resource?.technicianId) {
+          // The name is kept beside the id, and is what the lists show.
+          const technician = await db.technician.findFirst({
+            where: { id: found.resource.technicianId, organizationId },
+            select: { id: true, name: true },
+          })
+          if (technician) holds = { technicianId: technician.id, techName: technician.name }
+        }
+        // Whoever has the job beside its bay keeps it, but the office is told
+        // when they are on leave at the new time.
+        if (!holds.technicianId && job.technicianId && found.away.includes(job.technicianId)) {
+          technicianAway = job.technician?.name
+        }
       }
 
       const saved = await db.$transaction(async (tx) => {
@@ -209,6 +223,7 @@ export async function updateBooking(input: SaveBookingInput) {
         ref: saved.invoiceNumber || saved.id,
         vehicleId: saved.vehicleId,
         overbooked: full,
+        technicianAway,
       }
     },
     {

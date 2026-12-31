@@ -417,6 +417,7 @@
     "deleted": "Pago eliminado",
     "failedRecord": "Error al registrar pago",
     "failedStatus": "Error al actualizar estado del pago",
+    "unsaved": "La orden de trabajo tiene cambios que no se pudieron guardar. Guárdala primero y luego inténtalo de nuevo.",
     "failedDelete": "Error al eliminar pago",
     "deleteTitle": "Eliminar Pago",
     "deleteDescription": "Esto eliminará este registro de pago.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Compartir Factura",
-    "description": "Genere un enlace público que permita a cualquiera ver y descargar esta factura sin iniciar sesión.",
+    "description": "Cualquiera con el enlace puede abrir y descargar esta factura sin iniciar sesión.",
     "generateLink": "Generar Enlace Público",
-    "copyLink": "Copiar enlace"
+    "copyLink": "Copiar enlace",
+    "followsJob": "Lo que cambie en el trabajo aparece en el enlace al momento, hasta que la factura esté pagada o bloqueada."
   },
   "sidebar": {
     "vehicle": "Vehículo",

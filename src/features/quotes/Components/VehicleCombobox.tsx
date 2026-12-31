@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 import { searchVehicles } from '@/features/vehicles/Actions/vehicleActions'
 import { vehicleName } from '@/lib/vehicle-name'
 
-interface VehicleOption {
+export interface VehicleOption {
   id: string
   make: string
   model: string
@@ -42,6 +42,10 @@ interface VehicleComboboxProps {
   allowNone?: boolean
   /** What the list says when nothing matches */
   emptyLabel?: string
+  /** What it says before anything is searched for; `emptyLabel` when left out */
+  noneYetLabel?: string
+  /** Ties the button to its `<Label htmlFor>` */
+  id?: string
   /** When set, only this customer's vehicles are offered */
   customerId?: string
   /** A vehicle left out of the list, such as the one something moves away from */
@@ -76,6 +80,8 @@ export function VehicleCombobox({
   noneLabel = 'None',
   allowNone = true,
   emptyLabel = 'No vehicles found.',
+  noneYetLabel = emptyLabel,
+  id,
   customerId,
   excludeId,
   footer,
@@ -204,6 +210,7 @@ export function VehicleCombobox({
     <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           variant="outline"
           role="combobox"
           disabled={disabled}
@@ -228,7 +235,7 @@ export function VehicleCombobox({
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
             )}
-            <CommandEmpty>{emptyLabel}</CommandEmpty>
+            <CommandEmpty>{search.trim() ? emptyLabel : noneYetLabel}</CommandEmpty>
             <CommandGroup>
               {/* A search that found nothing says so, rather than offering "none". */}
               {allowNone && !(search.trim() && options.length === 0) && (

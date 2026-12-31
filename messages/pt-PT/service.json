@@ -417,6 +417,7 @@
     "deleted": "Pagamento eliminado",
     "failedRecord": "Não foi possível registar o pagamento",
     "failedStatus": "Não foi possível atualizar o estado do pagamento",
+    "unsaved": "A ordem de trabalho tem alterações que não puderam ser guardadas. Guarde-a primeiro e depois tente novamente.",
     "failedDelete": "Não foi possível eliminar o pagamento",
     "deleteTitle": "Eliminar pagamento",
     "deleteDescription": "Isto remove o registo deste pagamento.",
@@ -459,9 +460,10 @@
   },
   "share": {
     "title": "Partilhar fatura",
-    "description": "Gere um link público que permite a qualquer pessoa ver e transferir esta fatura sem iniciar sessão.",
+    "description": "Qualquer pessoa com o link pode abrir e transferir esta fatura sem iniciar sessão.",
     "generateLink": "Gerar link público",
-    "copyLink": "Copiar link"
+    "copyLink": "Copiar link",
+    "followsJob": "O que alterar no trabalho aparece logo no link, até a fatura estar paga ou bloqueada."
   },
   "sidebar": {
     "vehicle": "Viatura",

@@ -29,9 +29,11 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
   const set = (weekday: number, patch: Partial<WeekHours[number]>) =>
     setDays((prev) => prev.map((d, i) => (i === weekday ? { ...d, ...patch } : d)))
 
+  // An emptied time reads as no number at all, so it is asked for what it must
+  // be: anything else, a missing time included, is marked before saving.
   const invalid = ORDER.filter(
     (weekday) =>
-      days[weekday].open && minutesOf(days[weekday].start) >= minutesOf(days[weekday].end)
+      days[weekday].open && !(minutesOf(days[weekday].start) < minutesOf(days[weekday].end))
   )
 
   const save = async () => {
@@ -40,7 +42,13 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
       return
     }
     setSaving(true)
-    const res = await saveOpeningHours(days)
+    // A closed day keeps the hours it had, also when one was emptied before it
+    // was closed: its fields are gone from the screen and cannot be filled in.
+    const res = await saveOpeningHours(
+      days.map((d, i) =>
+        d.open ? d : { ...d, start: d.start || week[i].start, end: d.end || week[i].end }
+      )
+    )
     setSaving(false)
     if (!res.success) {
       toast.error(res.error ?? t('invalid', { day: '' }))

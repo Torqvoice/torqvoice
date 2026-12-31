@@ -128,7 +128,7 @@ export function Chrome({
                 className="flex min-h-11 items-center gap-2 rounded-[2px] text-[color:var(--p-muted)] no-underline hover:text-[color:var(--p-ink)]"
               >
                 <Phone className="h-4 w-4 shrink-0" aria-hidden />
-                {workshop.phone}
+                <span dir="ltr">{workshop.phone}</span>
               </a>
             )}
             {workshop.address && workshop.directionsUrl && (
@@ -140,7 +140,9 @@ export function Chrome({
                 className="flex min-h-11 items-center gap-2 rounded-[2px] text-[color:var(--p-muted)] no-underline hover:text-[color:var(--p-ink)]"
               >
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                <span>{workshop.address}</span>
+                <span>
+                  <bdi>{workshop.address}</bdi>
+                </span>
               </a>
             )}
           </div>
@@ -169,7 +171,7 @@ export function Chrome({
                 <Link
                   href={item.href}
                   aria-current={item.active ? 'page' : undefined}
-                  className={`p-display flex h-full flex-col items-center justify-center gap-1.5 border-t-[3px] px-1 pb-[3px] text-sm leading-none tracking-[0.08em] no-underline ${
+                  className={`p-display flex h-full flex-col items-center justify-center gap-1.5 border-t-[3px] px-0.5 pb-[3px] text-sm leading-none tracking-[0.08em] no-underline ${
                     isBook
                       ? 'border-transparent bg-[var(--p-accent)] text-[color:var(--p-on-accent)] -outline-offset-4 focus-visible:outline-[color:var(--p-on-accent)]'
                       : item.active
@@ -189,7 +191,13 @@ export function Chrome({
                       className="absolute -right-3 -top-1.5"
                     />
                   </span>
-                  <span className="max-w-full text-center">{item.label}</span>
+                  {/* The condensed face has no Cyrillic: the browser's own
+                      wide letters stand in, and in capitals they do not fit. */}
+                  <span
+                    className={`max-w-full text-center [&:is(:lang(bg),:lang(ru))]:text-[11px] [&:is(:lang(bg),:lang(ru))]:normal-case [&:is(:lang(bg),:lang(ru))]:tracking-normal ${item.longWord ? 'text-xs tracking-normal' : ''}`}
+                  >
+                    {item.label}
+                  </span>
                 </Link>
               </li>
             )
