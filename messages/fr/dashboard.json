@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Réponses des clients aux devis",
-    "description": "Devis que les clients ont acceptés ou pour lesquels des modifications ont été demandées",
+    "description": "Devis que les clients ont acceptés, refusés ou pour lesquels ils ont demandé des modifications",
     "accepted": "Accepté",
     "changesRequested": "Modifications demandées",
+    "rejected": "Refusé",
     "convertToWorkOrder": "Convertir en ordre de travail",
     "convert": "Convertir",
     "viewQuote": "Voir le devis",

@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Odpowiedzi klientów na wyceny",
-    "description": "Wyceny zaakceptowane przez klientów lub ze zgłoszonymi zmianami",
+    "description": "Wyceny zaakceptowane lub odrzucone przez klientów albo ze zgłoszonymi zmianami",
     "accepted": "Zaakceptowane",
     "changesRequested": "Zgłoszono zmiany",
+    "rejected": "Odrzucone",
     "convertToWorkOrder": "Przekształć w zlecenie",
     "convert": "Przekształć",
     "viewQuote": "Pokaż wycenę",

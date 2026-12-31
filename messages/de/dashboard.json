@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Angebotsantworten der Kunden",
-    "description": "Angebote, die von Kunden angenommen oder bei denen Änderungen gewünscht wurden",
+    "description": "Angebote, die Kunden angenommen oder abgelehnt haben oder bei denen sie Änderungen wünschen",
     "accepted": "Angenommen",
     "changesRequested": "Änderungen gewünscht",
+    "rejected": "Abgelehnt",
     "convertToWorkOrder": "In Arbeitsauftrag umwandeln",
     "convert": "Umwandeln",
     "viewQuote": "Angebot anzeigen",

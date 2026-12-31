@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Respuestas de presupuesto de clientes",
-    "description": "Presupuestos que los clientes han aceptado o en los que han solicitado cambios",
+    "description": "Presupuestos que los clientes han aceptado o rechazado, o en los que han solicitado cambios",
     "accepted": "Aceptado",
     "changesRequested": "Cambios solicitados",
+    "rejected": "Rechazado",
     "convertToWorkOrder": "Convertir en orden de trabajo",
     "convert": "Convertir",
     "viewQuote": "Ver presupuesto",

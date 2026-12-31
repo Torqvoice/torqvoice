@@ -50,6 +50,17 @@ describe("a customer's answer in the workshop's bell", () => {
     )
   })
 
+  it('says that the customer turned the quote down, and opens it', async () => {
+    await recordQuoteResponse(quote, 'rejected', null, { from: ['sent'] })
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Quote Rejected',
+        message: 'Sarah Coleman said no to quote Q-2026-010',
+        entityUrl: '/quotes/q1',
+      })
+    )
+  })
+
   it('tells nobody about an answer that did not happen', async () => {
     vi.mocked(db.quote.updateMany).mockResolvedValue({ count: 0 })
     expect(await recordQuoteResponse(quote, 'accepted', null, { from: ['sent'] })).toBe(false)
@@ -67,6 +78,7 @@ describe("a customer's answer in the workshop's own webhooks", () => {
   it.each([
     'accepted',
     'changes_requested',
+    'rejected',
   ] as const)('is the quote.status event a status set in the app gives: %s', async (answer) => {
     await recordQuoteResponse(quote, answer, null, { from: ['sent'] })
     expect(dispatchWebhookEvent).toHaveBeenCalledTimes(1)

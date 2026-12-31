@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Respostas dos Clientes a Orçamentos",
-    "description": "Orçamentos que os clientes aceitaram ou em que pediram alterações",
+    "description": "Orçamentos que os clientes aceitaram, recusaram ou em que pediram alterações",
     "accepted": "Aceite",
     "changesRequested": "Alterações Pedidas",
+    "rejected": "Recusado",
     "convertToWorkOrder": "Converter em Ordem de Serviço",
     "convert": "Converter",
     "viewQuote": "Ver Orçamento",

@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Offerte-reacties van klanten",
-    "description": "Offertes die klanten hebben geaccepteerd of waarop wijzigingen zijn aangevraagd",
+    "description": "Offertes die klanten hebben geaccepteerd of afgewezen, of waarop wijzigingen zijn aangevraagd",
     "accepted": "Geaccepteerd",
     "changesRequested": "Wijzigingen aangevraagd",
+    "rejected": "Afgewezen",
     "convertToWorkOrder": "Omzetten naar werkorder",
     "convert": "Omzetten",
     "viewQuote": "Offerte bekijken",

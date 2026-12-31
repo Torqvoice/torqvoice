@@ -3,7 +3,14 @@ import { assertNotRestoring } from '@/lib/backup/freeze'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
 
-export type QuoteAnswer = 'accepted' | 'changes_requested'
+export type QuoteAnswer = 'accepted' | 'changes_requested' | 'rejected'
+
+/** Each answer in the workshop's notification. */
+const NOTICE: Record<QuoteAnswer, { title: string; did: string }> = {
+  accepted: { title: 'Quote Accepted', did: 'accepted' },
+  changes_requested: { title: 'Quote Changes Requested', did: 'requested changes on' },
+  rejected: { title: 'Quote Rejected', did: 'said no to' },
+}
 
 /** What recording an answer needs of the quote; each caller finds it its own way. */
 export interface AnswerableQuote {
@@ -49,7 +56,9 @@ export async function recordQuoteResponse(
     },
     data: {
       status: answer,
-      customerMessage: message || null,
+      // A customer may say no without a reason. An empty one is kept as such: it
+      // is what tells their no from a quote the workshop set to rejected itself.
+      customerMessage: message || (answer === 'rejected' ? '' : null),
       // A new answer is news again, even on a quote whose last one was dismissed.
       responseDismissedAt: null,
     },
@@ -59,12 +68,11 @@ export async function recordQuoteResponse(
 
   if (quote.organizationId) {
     const customerName = quote.customer?.name || 'A customer'
-    const actionLabel = answer === 'accepted' ? 'accepted' : 'requested changes on'
     notify({
       organizationId: quote.organizationId,
       type: 'quote_response',
-      title: `Quote ${answer === 'accepted' ? 'Accepted' : 'Changes Requested'}`,
-      message: `${customerName} ${actionLabel} quote ${quote.quoteNumber || quote.title}`,
+      title: NOTICE[answer].title,
+      message: `${customerName} ${NOTICE[answer].did} quote ${quote.quoteNumber || quote.title}`,
       entityType: 'quote',
       entityId: quote.id,
       entityUrl: `/quotes/${quote.id}`,

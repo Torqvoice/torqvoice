@@ -14,33 +14,35 @@ import { workshopTimeZone } from '@/lib/workshop-timezone'
 
 const schema = z.object({
   quoteId: z.string().min(1),
-  answer: z.enum(['accepted', 'changes_requested']),
+  answer: z.enum(['accepted', 'changes_requested', 'rejected']),
   message: z.string().trim().max(2000).optional(),
   /** The quote as the page showed it: its version on the quote itself, its total on the home. */
   version: z.string().optional(),
   seenTotal: z.number().optional(),
 })
 
-/** Where each answer may come from. After asking for changes, accepting is still open. */
+/** Where each answer may come from. After asking for changes, a yes or a no is still open. */
 const ANSWERABLE_FROM: Record<QuoteAnswer, readonly string[]> = {
   accepted: [...PORTAL_ANSWERABLE_FROM, 'changes_requested'],
   changes_requested: PORTAL_ANSWERABLE_FROM,
+  rejected: [...PORTAL_ANSWERABLE_FROM, 'changes_requested'],
 }
 
 /**
- * The signed-in customer answers a quote: accepts it, or asks for changes.
+ * The signed-in customer answers a quote: accepts it, asks for changes, or
+ * turns it down.
  *
  * The quote is found by who is signed in, never by a share link's token: it
  * must be this customer's, in this workshop, one that reached them, not past
  * its last valid day on the workshop's calendar, and still "sent" (or, to
- * accept it after all, "changes requested"). An answer to a quote that has
+ * accept it after all or turn it down, "changes requested"). An answer to a quote that has
  * changed since the page was opened is not recorded: `changed` says so and
  * the page shows the quote as it is now. What happens next is the same as on
  * the shared quote page, through the same function.
  *
  * No rate limit of its own: the shared page's endpoint has none either, and
  * here a caller needs a customer session, can only reach their own quotes,
- * and an accepted quote takes no further answer, so a second call is refused.
+ * and a quote accepted or turned down takes no further answer, so a second call is refused.
  */
 export async function respondToPortalQuote(
   input: unknown

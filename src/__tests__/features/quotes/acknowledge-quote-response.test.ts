@@ -104,4 +104,13 @@ describe('getQuoteResponses', () => {
     const { where } = vi.mocked(db.quote.findMany).mock.calls[0][0] as any
     expect(where).toMatchObject({ organizationId: ORG, responseDismissedAt: null })
   })
+
+  it("lists a customer's no, but not a quote the workshop set to rejected itself", async () => {
+    await getQuoteResponses()
+
+    const { where } = vi.mocked(db.quote.findMany).mock.calls[0][0] as any
+    // A customer's no always leaves a message, if only an empty one.
+    expect(where.OR).toContainEqual({ status: 'rejected', customerMessage: { not: null } })
+    expect(where.OR).toContainEqual({ status: { in: ['accepted', 'changes_requested'] } })
+  })
 })
