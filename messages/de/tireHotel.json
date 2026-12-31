@@ -53,6 +53,7 @@
     "search": "Nach Kennzeichen, Kunde, Marke oder Regal suchen",
     "checkIn": "Reifen einlagern",
     "empty": "Noch keine Reifensätze. Lagern Sie einen Satz ein, um zu starten.",
+    "noMatch": "Keine passenden Reifensätze.",
     "unassigned": "Nicht zugeordnet",
     "reference": "Ref",
     "vehicle": "Fahrzeug",

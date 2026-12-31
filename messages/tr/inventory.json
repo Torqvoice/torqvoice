@@ -21,7 +21,7 @@
   "empty": {
     "noMatch": "Aramanızla eşleşen parça bulunamadı.",
     "noParts": "Envanterde henüz parça yok.",
-    "noLowStock": "Şu anda hiçbir şey sipariş noktasının altında değil.",
+    "noLowStock": "Min. miktarında veya altında parça yok.",
     "noReorderPoints": "Sipariş noktası tanımlanmadığı için hiçbir parça düşük sayılamaz.",
     "configureReorderPoints": "Varsayılan sipariş noktası ayarla"
   },
