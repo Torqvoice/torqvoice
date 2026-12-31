@@ -29,6 +29,7 @@ export function RunningClockPill() {
 
   return (
     <div
+      data-slot="running-clock"
       className={cn(
         'flex h-8 items-center overflow-hidden rounded-md border border-primary/40 bg-primary/10 text-sm',
         'shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]'

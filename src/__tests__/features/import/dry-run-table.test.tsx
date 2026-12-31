@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render as renderBare, screen, within } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { ImportWizard } from '@/features/import/Components/ImportWizard'
 import { type ExistingData, type ImportOptions, planImport } from '@/features/import/Lib/pipeline'
 import type { ColumnMapping } from '@/features/import/Lib/suggest'
 import type { AnalyzeResponse } from '@/features/import/Lib/types'
 import { CurrencySettingsProvider } from '@/components/currency-settings-context'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 /**
  * The dry run table says who owns each vehicle and what each past job cost

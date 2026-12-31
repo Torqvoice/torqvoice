@@ -1,6 +1,7 @@
 {
   "title": "Importar {entity}",
   "cancel": "Cancelar",
+  "leaveBody": "Ainda nada foi importado. Terá de escolher novamente o ficheiro e as colunas.",
   "done": "Concluído",
   "entities": {
     "customers": "clientes",

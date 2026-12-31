@@ -22,6 +22,7 @@ import {
   zonedParts,
 } from '@/lib/timezone'
 import { shiftWorkshopTime, workshopMonthKey } from '@/lib/workshop-datetime'
+import { lowStockForReport } from '@/features/inventory/Lib/lowStockReport.server'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { isRestoring } from '@/lib/backup/freeze'
@@ -465,14 +466,18 @@ async function fetchInventory(orgId: string) {
   let totalValue = 0,
     totalSellValue = 0,
     totalItems = 0
-  const lowStock: typeof parts = []
   for (const p of parts) {
     totalValue += (p.unitCost || 0) * p.quantity
     totalSellValue += (p.sellPrice > 0 ? p.sellPrice : p.unitCost || 0) * p.quantity
     totalItems += p.quantity
-    if (p.minQuantity && p.quantity <= p.minQuantity) lowStock.push(p)
   }
-  return { totalParts: parts.length, totalItems, totalValue, totalSellValue, lowStock }
+  return {
+    totalParts: parts.length,
+    totalItems,
+    totalValue,
+    totalSellValue,
+    lowStock: await lowStockForReport(orgId, parts),
+  }
 }
 
 async function fetchPastDue(orgId: string, timeZone: string) {

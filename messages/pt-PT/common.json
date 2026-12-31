@@ -281,7 +281,10 @@
   },
   "shareLink": {
     "generateFailed": "Não foi possível criar o link. Tente novamente.",
-    "revokeFailed": "Não foi possível confirmar que o link foi revogado. Pode continuar a funcionar para quem o tiver.",
+    "revokeFailed": "Não foi possível confirmar que o link foi desativado. Pode continuar a funcionar para quem o tiver.",
+    "turnOff": "Desativar link",
+    "turnOffTitle": "Desativar este link?",
+    "turnOffDescription": "O cliente deixa de poder abrir o link que enviou. Se partilhar novamente, precisará do novo link.",
     "channelNotConnected": "Ligue {channel} em Integrações para enviar desta forma.",
     "openIntegrations": "Abrir Integrações",
     "channelNotInPlan": "{channel} não está incluído no seu plano.",
@@ -343,6 +346,12 @@
     "irreversible": "Esta ação não pode ser anulada.",
     "andMore": "e mais {count}",
     "typeToConfirm": "Escreva <b>{text}</b> para confirmar"
+  },
+  "leaveForm": {
+    "title": "Sair sem guardar?",
+    "body": "O que escreveu será perdido.",
+    "leave": "Sair",
+    "stay": "Continuar a editar"
   },
   "fieldErrors": {
     "required": "Preencha este campo.",
