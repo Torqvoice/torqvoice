@@ -108,6 +108,7 @@
     "completed": "Inspección cerrada",
     "reopened": "Inspección reabierta",
     "deleted": "Inspección eliminada",
+    "completedLocked": "Esta inspección está cerrada. Reábrela para modificarla.",
     "completeFailed": "No se pudo cerrar la inspección",
     "reopenFailed": "No se pudo reabrir la inspección",
     "deleteFailed": "No se pudo eliminar la inspección",

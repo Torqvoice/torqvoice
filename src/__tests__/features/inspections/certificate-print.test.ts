@@ -4,7 +4,10 @@
  * nobody graded is left out, and the result is the one the grades give.
  */
 import { describe, expect, it } from 'vitest'
-import { buildCertificatePrintSpec } from '@/features/inspections/Pdf/buildCertificatePrint'
+import {
+  buildCertificatePrintSpec,
+  certificateDocumentData,
+} from '@/features/inspections/Pdf/buildCertificatePrint'
 import {
   getDefaultLayout,
   mergeWithDefaults,
@@ -171,6 +174,22 @@ describe('the certificate a completed inspection prints', () => {
  * The two choices the result sections offer: the line a clean car prints
  * under Defects, and the checks nobody has graded yet in All Results.
  */
+describe('the place of test', () => {
+  const printed = (testLocation: string | null) =>
+    certificateDocumentData(
+      {
+        data: { ...data(), testLocation } as any,
+        workshop: { name: 'Shop', address: 'Road 1', phone: '555', email: 's@x.no' },
+      } as any,
+      getDefaultLayout('certificate')
+    ).fields.test_location
+
+  it('is the workshop itself when none was written, as the card on the inspection says', () => {
+    expect(printed(null)).toBe('Place of test: Road 1')
+    expect(printed('Bay 2')).toBe('Place of test: Bay 2')
+  })
+})
+
 describe('the certificate result switches', () => {
   /** The certificate layout with these fields of a section set. */
   function layoutWith(sectionId: string, switches: Record<string, boolean>) {

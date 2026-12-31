@@ -106,7 +106,14 @@ export async function reminderCandidates(input: {
       vehicleId: { in: vehicleIds },
       createdAt: { gte: new Date(now.getTime() - 400 * DAY_MS) },
     },
-    select: { vehicleId: true, customerId: true, dueAt: true, createdAt: true, bookedAt: true },
+    select: {
+      vehicleId: true,
+      customerId: true,
+      dueAt: true,
+      createdAt: true,
+      bookedAt: true,
+      cancelledAt: true,
+    },
     orderBy: { createdAt: 'desc' },
   })
   const byVehicle = new Map<string, typeof sends>()
@@ -134,7 +141,7 @@ export async function reminderCandidates(input: {
     else if (v.soldReportedAt) excluded = 'soldReported'
     else if (customer.reminderOptOut) excluded = 'optedOut'
     else if (r.registered === false) excluded = 'notRegistered'
-    else if (sameDeadline?.bookedAt) excluded = 'booked'
+    else if (sameDeadline?.bookedAt && !sameDeadline.cancelledAt) excluded = 'booked'
     else if (sameDeadline) excluded = 'alreadyReminded'
     else if (recent) excluded = 'cooldown'
     else if (!recipient) excluded = 'noRecipient'

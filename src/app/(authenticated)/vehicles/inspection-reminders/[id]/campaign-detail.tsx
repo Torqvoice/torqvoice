@@ -39,9 +39,9 @@ export function CampaignDetail({ campaign }: { campaign: Campaign }) {
 
   const retry = async () => {
     setBusy(true)
-    const result = await retryFailedInspectionReminders(campaign.id)
+    const result = await retryFailedInspectionReminders(campaign.id).catch(() => null)
     setBusy(false)
-    if (!result.success || !result.data) toast.error(result.error ?? t('retryFailed'))
+    if (!result?.success || !result.data) toast.error(result?.error ?? t('retryFailed'))
     else {
       toast.success(t('retried', { count: result.data.retried }))
       router.refresh()

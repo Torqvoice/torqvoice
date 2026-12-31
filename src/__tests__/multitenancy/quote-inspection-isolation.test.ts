@@ -461,7 +461,12 @@ describe('updateInspectionItem — cross-org isolation', () => {
 
   it("successfully updates an inspection item belonging to the caller's org", async () => {
     setupOrgAOwner()
-    const item = { id: 'item-a', inspectionId: 'insp-a', condition: 'not_inspected' }
+    const item = {
+      id: 'item-a',
+      inspectionId: 'insp-a',
+      condition: 'not_inspected',
+      inspection: { status: 'in_progress' },
+    }
     vi.mocked(db.inspectionItem.findFirst).mockResolvedValue(item as any)
     vi.mocked(db.inspectionItem.update).mockResolvedValue({ ...item, condition: 'pass' } as any)
 

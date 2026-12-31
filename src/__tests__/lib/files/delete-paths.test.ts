@@ -244,7 +244,11 @@ describe('deletes that take files with them', () => {
     log.calls = []
     const kept = `/api/protected/files/${ORG}/services/kept.jpg`
     const removed = `/api/protected/files/${ORG}/services/removed.jpg`
-    rows.findFirst.inspectionItem = { id: 'it-1', imageUrls: [kept, removed] }
+    rows.findFirst.inspectionItem = {
+      id: 'it-1',
+      imageUrls: [kept, removed],
+      inspection: { status: 'in_progress' },
+    }
     expect((await updateInspectionItem('it-1', { imageUrls: [kept] })).success).toBe(true)
     // Not released on save: the page sends its whole list, and a stale one
     // must not cost a file. The sweep collects a really unused photo later.
