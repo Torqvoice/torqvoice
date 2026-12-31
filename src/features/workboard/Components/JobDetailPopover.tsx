@@ -55,9 +55,12 @@ export function JobDetailPopover({
 
   const isServiceRecord = liveJob.type === 'serviceRecord'
 
-  const detailUrl = isServiceRecord
-    ? `/vehicles/${liveJob.vehicle?.id}/service/${liveJob.id}`
-    : `/inspections/${liveJob.id}`
+  // A counter sale has no vehicle and a page of its own.
+  const detailUrl = !isServiceRecord
+    ? `/inspections/${liveJob.id}`
+    : liveJob.vehicle
+      ? `/vehicles/${liveJob.vehicle.id}/service/${liveJob.id}`
+      : `/sales/${liveJob.id}`
 
   const saveTimes = useCallback(
     async (start: Date | undefined, end: Date | undefined) => {

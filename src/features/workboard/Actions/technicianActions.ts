@@ -4,6 +4,7 @@ import { getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { revokeTechnicianCredentials } from '@/features/team/Lib/revokeTechnicianCredentials'
+import { stopTechnicianClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { notificationBus } from '@/lib/notification-bus'
@@ -208,11 +209,12 @@ export async function deleteTechnician(id: string) {
        */
       const target = await db.technician.findFirst({
         where: { id, organizationId },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, name: true, user: { select: { name: true } } },
       })
       if (!target) throw new Error('That technician is not part of this workshop.')
 
       await db.technician.update({ where: { id: target.id }, data: { isActive: false } })
+      await stopTechnicianClocks({ organizationId, technicianId: target.id })
       // Same revocation as removing them from the team, so a phone in
       // somebody's pocket stops working here too. Your own row signs your
       // phone out, not the browser you are standing in.
@@ -231,7 +233,7 @@ export async function deleteTechnician(id: string) {
       // Board-only technicians are listed on the team page too, and that is now
       // where they can be removed from.
       revalidatePath('/settings/team')
-      return { success: true, technicianId: id }
+      return { success: true, technicianId: id, name: target.user?.name || target.name }
     },
     {
       requiredPermissions: [
@@ -241,7 +243,7 @@ export async function deleteTechnician(id: string) {
         action: 'technician.delete',
         entity: 'Technician',
         entityId: result.technicianId,
-        details: { key: 'technician_delete', params: { id: result.technicianId } },
+        details: { key: 'technician_delete', params: { name: result.name } },
         metadata: { technicianId: result.technicianId },
       }),
     }

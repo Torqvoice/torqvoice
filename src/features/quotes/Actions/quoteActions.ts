@@ -549,7 +549,7 @@ export async function deleteQuote(quoteId: string) {
       })
       await releaseFiles(files, { organizationId, reason: 'quote deleted' })
       revalidatePath('/quotes')
-      return { quoteId }
+      return { quoteId, ref: quote.quoteNumber || quote.title }
     },
     {
       requiredPermissions: [{ action: PermissionAction.DELETE, subject: PermissionSubject.QUOTES }],
@@ -557,7 +557,7 @@ export async function deleteQuote(quoteId: string) {
         action: 'quote.delete',
         entity: 'Quote',
         entityId: result.quoteId,
-        details: { key: 'quote_delete', params: { ref: result.quoteId } },
+        details: { key: 'quote_delete', params: { ref: result.ref } },
         metadata: { quoteId: result.quoteId },
       }),
     }

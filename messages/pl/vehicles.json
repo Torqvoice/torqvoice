@@ -9,6 +9,8 @@
     "foundInArchived": "Znaleziono wśród zarchiwizowanych pojazdów: {count}",
     "emptyArchived": "Brak zarchiwizowanych pojazdów.",
     "empty": "Brak pojazdów.",
+    "emptyInspectionOverdue": "Żaden pojazd nie ma przeterminowanego przeglądu.",
+    "emptyInspectionDue": "W tym okresie nie wypada żaden przegląd.",
     "table": {
       "plate": "Tablica",
       "vehicle": "Pojazd",
@@ -221,9 +223,9 @@
     "reminderUpdated": "Przypomnienie zaktualizowane",
     "reminderCreated": "Przypomnienie utworzone",
     "saveError": "Nie udało się zapisać przypomnienia",
-    "notifyLabel": "Powiadom mnie w terminie",
+    "notifyLabel": "Powiadom w terminie",
     "notifyInApp": "Powiadomienie w aplikacji",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail do właściciela i administratorów"
   },
   "services": {
     "searchPlaceholder": "Szukaj rekordów...",

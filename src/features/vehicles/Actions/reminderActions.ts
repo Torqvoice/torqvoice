@@ -137,9 +137,12 @@ export async function updateReminder(input: unknown) {
           description: data.description !== undefined ? data.description || null : undefined,
           dueDate: newDueDate,
           dueMileage: data.dueMileage !== undefined ? (data.dueMileage ?? null) : undefined,
-          // A rescheduled reminder should notify again when the new date comes due
+          // A rescheduled reminder should notify again when the new date or
+          // the new mileage comes due
           notifiedAt:
-            newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()
+            (newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()) ||
+            (data.dueMileage !== undefined &&
+              (data.dueMileage ?? null) !== (reminder.dueMileage ?? null))
               ? null
               : undefined,
         },
@@ -187,7 +190,7 @@ export async function deleteReminder(reminderId: string) {
 
       await db.reminder.delete({ where: { id: reminderId } })
       revalidateReminderPaths(reminder.vehicleId)
-      return { reminderId }
+      return { reminderId, name: reminder.title }
     },
     {
       requiredPermissions: [
@@ -197,7 +200,7 @@ export async function deleteReminder(reminderId: string) {
         action: 'reminder.delete',
         entity: 'Reminder',
         entityId: result.reminderId,
-        details: { key: 'reminder_delete', params: { id: result.reminderId } },
+        details: { key: 'reminder_delete', params: { name: result.name } },
         metadata: { reminderId: result.reminderId },
       }),
     }

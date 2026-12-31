@@ -5,6 +5,7 @@ import {
   loadWorkshopCalendar,
   rangeAround,
 } from '@/features/workshop-calendar/Lib/loadCalendar.server'
+import { CANCELLED } from '@/features/work-order-statuses/Lib/stages'
 import { type Booking, type WorkingHours, absenceBookings } from './availability'
 import { ACTIVE_HELPERS } from './jobTeam'
 
@@ -65,7 +66,8 @@ export async function loadBookingContext(
 
   const [records, inspections, settings] = await Promise.all([
     client.serviceRecord.findMany({
-      where: { organizationId, ...booked },
+      // Nobody is going to do a cancelled job: its hours are free again.
+      where: { organizationId, status: { not: CANCELLED }, ...booked },
       select: {
         id: true,
         title: true,

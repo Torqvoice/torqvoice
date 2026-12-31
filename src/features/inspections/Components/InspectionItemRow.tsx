@@ -79,6 +79,21 @@ const CONDITION_ICONS: Record<Condition, React.ComponentType<{ className?: strin
   not_inspected: Minus,
 }
 
+/** What a save of the row can change on the check. */
+interface StoredValues {
+  condition: Condition
+  notes: string
+  measuredValue: number | null
+  textValue: string
+}
+
+const storedValues = (item: InspectionItemData): StoredValues => ({
+  condition: item.condition as Condition,
+  notes: item.notes ?? '',
+  measuredValue: item.measuredValue ?? null,
+  textValue: item.textValue ?? '',
+})
+
 const isVideo = (url: string) => /\.(mp4|webm|mov)$/i.test(url)
 
 /**
@@ -241,6 +256,11 @@ export function InspectionItemRow({
   const fieldId = useId()
   const nameId = `${fieldId}-name`
 
+  // What the server holds, as far as this row knows: what the page came with,
+  // then what this row has saved.
+  const stored = useRef(storedValues(item))
+  // What was sent and not confirmed yet, a save that failed included.
+  const unconfirmed = useRef(new Set<keyof StoredValues>())
   const [condition, setCondition] = useState(item.condition as Condition)
   const [notes, setNotes] = useState(item.notes ?? '')
   const [measured, setMeasured] = useState(
@@ -255,27 +275,17 @@ export function InspectionItemRow({
       maxValue: item.maxValue,
       defaultSeverity: item.defaultSeverity,
     })
-  // The reading the server holds, so leaving the field untouched does nothing.
-  const savedReading = useRef(item.measuredValue ?? null)
   // The grade the technician chose, or null when the reading set it. A saved
   // grade the reading would give as well may still be theirs: a defect they
   // choose is not saved without a note, one the reading sets is.
-  const chosenGrade = useRef<Condition | null>(
-    item.condition !== 'not_inspected' &&
-      (item.condition !== gradeReading(savedReading.current) || !!item.notes?.trim())
-      ? (item.condition as Condition)
+  const chosenBefore = (values: StoredValues) =>
+    values.condition !== 'not_inspected' &&
+    (values.condition !== gradeReading(values.measuredValue) || !!values.notes.trim())
+      ? values.condition
       : null
-  )
+  const chosenGrade = useRef<Condition | null>(chosenBefore(storedValues(item)))
   const [textValue, setTextValue] = useState(item.textValue ?? '')
   const [imageUrls, setImageUrls] = useState<string[]>(item.imageUrls ?? [])
-  // Photos can arrive from a phone while this row is on screen. The page
-  // refreshes as they land, and the row follows what the server holds.
-  const serverPhotos = (item.imageUrls ?? []).join('|')
-  useEffect(() => {
-    const next = serverPhotos ? serverPhotos.split('|') : []
-    setImageUrls(next)
-    onChanged(item.id, { condition, photoCount: next.length })
-  }, [serverPhotos]) // eslint-disable-line react-hooks/exhaustive-deps -- follows the server's list only
   const [showNotes, setShowNotes] = useState(!!item.notes)
   const [notesRequired, setNotesRequired] = useState(false)
   const unsaved = notesRequired ? t('notesRequired') : readingInvalid ? tField('notNumber') : null
@@ -299,9 +309,11 @@ export function InspectionItemRow({
   const needsPhoto = !!item.photoRequired && isDefect(condition) && imageUrls.length === 0
 
   /**
-   * Saves the grade, the note and the reading. Photos are not part of it: they
-   * are added and removed one by one (see handleUpload), so a save from this
-   * screen can never write back a list that is missing a photo a phone added.
+   * Saves the grade, the note and the reading, and of those only what was
+   * changed here: somebody may be grading the same check on a phone, and this
+   * page would send back what it was before they did. Photos are not part of
+   * it for the same reason, they are added and removed one by one (see
+   * handleUpload).
    */
   const save = (patch: {
     condition?: Condition
@@ -311,19 +323,24 @@ export function InspectionItemRow({
   }) => {
     // What is typed and not a number never overwrites the reading there is.
     const typedReading = parseDecimal(measured)
-    const next = {
+    const next: StoredValues = {
       condition: patch.condition ?? condition,
       notes: patch.notes ?? notes,
       measuredValue:
         patch.measuredValue !== undefined
           ? patch.measuredValue
           : typedReading === undefined
-            ? savedReading.current
+            ? stored.current.measuredValue
             : typedReading,
-      textValue: patch.textValue !== undefined ? patch.textValue : textValue || null,
+      textValue: patch.textValue ?? textValue,
     }
-    const previousReading = savedReading.current
-    savedReading.current = next.measuredValue
+    for (const field of Object.keys(next) as (keyof StoredValues)[]) {
+      if (next[field] !== stored.current[field]) unconfirmed.current.add(field)
+    }
+    if (unconfirmed.current.size === 0) return
+    const changes = Object.fromEntries(
+      [...unconfirmed.current].map((field) => [field, next[field]])
+    ) as Partial<StoredValues>
     latestSave.current += 1
     const thisSave = latestSave.current
     setSaveFailed(false)
@@ -331,26 +348,66 @@ export function InspectionItemRow({
     startSaving(async () => {
       // A request that never reaches the server throws instead of answering;
       // it is a save that failed like one the server refused.
-      const result = await updateInspectionItem(item.id, {
-        condition: next.condition,
-        // '' clears notes; the action turns it into null.
-        notes: next.notes,
-        measuredValue: next.measuredValue,
-        textValue: next.textValue,
-      }).catch(() => null)
-      // Every save carries the whole check, so only the last one tells.
+      // An emptied note goes as '', which the action turns into null.
+      const result = await updateInspectionItem(item.id, changes).catch(() => null)
+      // A save carries what an earlier one did not get confirmed, so only the
+      // last one tells.
       if (thisSave !== latestSave.current) return
       if (result?.success) {
+        stored.current = { ...stored.current, ...changes }
+        unconfirmed.current.clear()
         onChanged(item.id, { condition: next.condition, photoCount: imageUrls.length })
         onSaveState?.(item.id, 'saved')
       } else {
-        savedReading.current = previousReading
         setSaveFailed(true)
         onSaveState?.(item.id, 'error')
         toast.error(result?.error || t('saveFailed'))
+        // Refused, not lost: the page may be showing something that is no
+        // longer so, such as an inspection completed on another screen.
+        if (result) router.refresh()
       }
     })
   }
+
+  // A phone can grade this check, or add a photo to it, while the row is on
+  // screen. When the page is refreshed the row follows what the server holds,
+  // except in a field that has something here it has not saved. Completed,
+  // there is nothing left to save and the row shows the check as it was issued.
+  const fromServer = JSON.stringify([storedValues(item), item.imageUrls ?? [], isCompleted])
+  useEffect(() => {
+    const server = storedValues(item)
+    const before = stored.current
+    const follows = (field: keyof StoredValues, shown: unknown) =>
+      isCompleted || (!unconfirmed.current.has(field) && shown === before[field])
+    let shownCondition = condition
+    if (follows('condition', condition)) {
+      shownCondition = server.condition
+      if (server.condition !== condition) {
+        setCondition(server.condition)
+        chosenGrade.current = chosenBefore(server)
+      }
+    }
+    if (follows('notes', notes) && server.notes !== notes) {
+      setNotes(server.notes)
+      if (server.notes) setShowNotes(true)
+    }
+    if (follows('measuredValue', parseDecimal(measured))) {
+      if (server.measuredValue !== parseDecimal(measured)) {
+        setMeasured(server.measuredValue === null ? '' : String(server.measuredValue))
+      }
+    }
+    if (follows('textValue', textValue)) setTextValue(server.textValue)
+    if (isCompleted) {
+      unconfirmed.current.clear()
+      setNotesRequired(false)
+      setReadingInvalid(false)
+      setSaveFailed(false)
+    }
+    stored.current = server
+    const photos = item.imageUrls ?? []
+    setImageUrls(photos)
+    onChanged(item.id, { condition: shownCondition, photoCount: photos.length })
+  }, [fromServer]) // eslint-disable-line react-hooks/exhaustive-deps -- follows the server's values only
 
   useEffect(() => {
     if (retrySaves && saveFailed && !notesRequired && !isCompleted) save({})
@@ -412,8 +469,12 @@ export function InspectionItemRow({
       }
       return
     }
-    if (notes === (item.notes ?? '') && !saveFailed) return
     save({ notes })
+  }
+
+  const handleTextBlur = () => {
+    if (isCompleted) return
+    save({ textValue })
   }
 
   const handleMeasurementBlur = () => {
@@ -423,7 +484,8 @@ export function InspectionItemRow({
       setReadingInvalid(true)
       return
     }
-    if (value === savedReading.current && !saveFailed) return
+    const settled = !saveFailed && !unconfirmed.current.has('measuredValue')
+    if (value === stored.current.measuredValue && settled) return
     if (value === null) {
       save({ measuredValue: null })
       return
@@ -699,9 +761,7 @@ export function InspectionItemRow({
             id={`${fieldId}-text`}
             value={textValue}
             onChange={(e) => setTextValue(e.target.value)}
-            onBlur={() =>
-              !isCompleted && textValue !== (item.textValue ?? '') && save({ textValue })
-            }
+            onBlur={handleTextBlur}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             disabled={isCompleted}
             className="h-9 w-full px-2 text-base md:h-8 md:text-sm sm:w-72"

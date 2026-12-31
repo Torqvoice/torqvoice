@@ -16,7 +16,6 @@ import { getInspectionTechnicians, updateInspectionDetails } from '../Actions/in
 import { AddPersonDialog } from '@/features/team/Components/AddPersonDialog'
 import { VEHICLE_CATEGORIES } from '../Lib/conditions'
 import {
-  DEFAULT_INTERVAL_MONTHS,
   TEST_INTERVALS,
   addInterval,
   dueDateInstant,
@@ -39,9 +38,9 @@ const NO_TECHNICIAN = 'none'
  * be derived from the checks themselves.
  *
  * Everything that can be filled in for the technician already is: the inspector
- * comes from the workshop roster, the place of test from workshop settings, and
- * the next test date from the standard interval. What is left is the handful of
- * facts only the person doing the test knows.
+ * comes from the workshop roster and the place of test from workshop settings.
+ * The next test date is one tap away and empty until somebody chooses it: the
+ * card never shows a date the certificate does not have.
  */
 export function InspectionCertificateCard({
   inspection,
@@ -89,34 +88,32 @@ export function InspectionCertificateCard({
       vehicleCategory: inspection.vehicleCategory ?? NO_TECHNICIAN,
       certificateNumber: inspection.certificateNumber ?? '',
       technicianId: inspection.technicianId ?? NO_TECHNICIAN,
-      testLocation: inspection.testLocation ?? '',
+      // Without one of its own the certificate prints the workshop's address.
+      testLocation: inspection.testLocation || workshopAddress,
       nextTestDue: toISODate(inspection.nextTestDue, timezone),
     }),
-    [inspection, timezone]
+    [inspection, timezone, workshopAddress]
   )
 
   const [mileage, setMileage] = useState(persisted.mileage)
   const [vehicleCategory, setVehicleCategory] = useState(persisted.vehicleCategory)
   const [certificateNumber, setCertificateNumber] = useState(persisted.certificateNumber)
   const [technicianId, setTechnicianId] = useState(persisted.technicianId)
-  // Blank falls back to the workshop address rather than leaving the certificate
-  // without a place of test; the field stays editable for off-site work.
-  const [testLocation, setTestLocation] = useState(inspection.testLocation ?? workshopAddress ?? '')
-  const [nextTestDue, setNextTestDue] = useState(
-    toISODate(inspection.nextTestDue, timezone) ||
-      addInterval(testDate, DEFAULT_INTERVAL_MONTHS, timezone)
-  )
+  // The field stays editable for off-site work.
+  const [testLocation, setTestLocation] = useState(persisted.testLocation)
+  const placeOfTest = testLocation || workshopAddress
+  const [nextTestDue, setNextTestDue] = useState(persisted.nextTestDue)
 
   const isDirty =
     mileage !== persisted.mileage ||
     vehicleCategory !== persisted.vehicleCategory ||
     certificateNumber !== persisted.certificateNumber ||
     technicianId !== persisted.technicianId ||
-    testLocation !== persisted.testLocation ||
+    placeOfTest !== persisted.testLocation ||
     nextTestDue !== persisted.nextTestDue
 
   const activeInterval = matchInterval(testDate, nextTestDue, timezone)
-  const locationOverridden = !!workshopAddress && testLocation !== workshopAddress
+  const locationOverridden = !!workshopAddress && placeOfTest !== workshopAddress
 
   const handleTechnicianChange = (value: string) => {
     if (value === ADD_TECHNICIAN) {
@@ -176,12 +173,12 @@ export function InspectionCertificateCard({
         technicianId: technicianId === NO_TECHNICIAN ? null : technicianId,
         testLocation: testLocation || null,
         nextTestDue: nextTestDue ? dueDateInstant(nextTestDue, timezone) : null,
-      })
-      if (result.success) {
+      }).catch(() => null)
+      if (result?.success) {
         toast.success(t('saved'))
         router.refresh()
       } else {
-        toast.error(result.error || t('saveFailed'))
+        toast.error(result?.error || t('saveFailed'))
       }
     })
   }
@@ -306,7 +303,7 @@ export function InspectionCertificateCard({
             value={testLocation}
             onChange={(e) => setTestLocation(e.target.value)}
             onBlur={() => {
-              if (testLocation !== persisted.testLocation)
+              if (placeOfTest !== persisted.testLocation)
                 commit({ testLocation: testLocation || null })
             }}
             onKeyDown={blurOnEnter}
@@ -361,6 +358,7 @@ export function InspectionCertificateCard({
                   commit({ nextTestDue: value ? dueDateInstant(value, timezone) : null })
                 }}
                 placeholder={t('notSet')}
+                disabled={isCompleted}
               />
             </div>
             {!isCompleted && (
@@ -432,7 +430,9 @@ export function InspectionCertificateCard({
             if (!result.success || !result.data) return
             setRoster(result.data)
             const added = result.data.find((technician) => !known.has(technician.id))
-            if (added) setTechnicianId(added.id)
+            if (!added) return
+            setTechnicianId(added.id)
+            commit({ technicianId: added.id })
           })
         }}
       />

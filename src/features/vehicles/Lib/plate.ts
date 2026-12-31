@@ -1,10 +1,10 @@
 /**
  * Plates as people type and store them: "SK-209-X", "sk 209 x", "SK209X" are
  * one plate. The compact form is what registries take and what two stored
- * plates are compared on.
+ * plates are compared on. Letters of every alphabet stay in it.
  */
 export function compactPlate(plate: string): string {
-  return plate.replace(/[^A-Za-z0-9]+/g, '').toUpperCase()
+  return plate.replace(/[^\p{L}\p{N}]+/gu, '').toUpperCase()
 }
 
 /** Whether a string could be a plate at all: two to twelve letters and digits once compacted. */

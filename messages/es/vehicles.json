@@ -9,6 +9,8 @@
     "foundInArchived": "Encontrados en vehículos archivados: {count}",
     "emptyArchived": "No hay vehículos archivados.",
     "empty": "Aún no hay vehículos.",
+    "emptyInspectionOverdue": "Ningún vehículo tiene la ITV vencida.",
+    "emptyInspectionDue": "No vence ninguna ITV en este periodo.",
     "table": {
       "plate": "Placa",
       "vehicle": "Vehículo",
@@ -221,9 +223,9 @@
     "reminderUpdated": "Recordatorio actualizado",
     "reminderCreated": "Recordatorio creado",
     "saveError": "Error al guardar el recordatorio",
-    "notifyLabel": "Notificarme al vencer",
+    "notifyLabel": "Avisar al vencer",
     "notifyInApp": "Notificación en la app",
-    "notifyEmail": "Correo electrónico"
+    "notifyEmail": "Correo al propietario y a los administradores"
   },
   "services": {
     "searchPlaceholder": "Buscar registros...",

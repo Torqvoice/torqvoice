@@ -15,13 +15,17 @@ export const packagedItemSchema = z.object({
   name: z.string().min(1).max(300),
   description: z.string().max(2000).nullish(),
   code: z.string().max(40).nullish(),
-  inputType: z.enum(['condition', 'measurement', 'text', 'choice']).default('condition'),
+  inputType: z
+    .enum(['condition', 'measurement', 'text', 'choice', 'condition_map'])
+    .default('condition'),
   unit: z.string().max(20).nullish(),
   minValue: z.number().nullish(),
   maxValue: z.number().nullish(),
   choices: z.array(z.string().max(200)).max(50).default([]),
   required: z.boolean().default(false),
   photoRequired: z.boolean().default(false),
+  // Files saved before this was in them say nothing, and every check allowed it.
+  allowNotApplicable: z.boolean().default(true),
   defaultSeverity: z.enum(['attention', 'fail', 'dangerous']).nullish(),
   defectSuggestions: z.array(z.string().max(500)).max(50).default([]),
 })

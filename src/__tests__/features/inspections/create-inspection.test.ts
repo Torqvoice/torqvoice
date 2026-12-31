@@ -21,6 +21,8 @@ vi.mock('@/lib/notification-bus', () => ({
   notificationBus: { emit: vi.fn() },
 }))
 
+vi.mock('@/lib/document-lock.server', () => ({ assertInvoiceEditable: vi.fn() }))
+
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
@@ -29,12 +31,14 @@ vi.mock('@/lib/db', () => ({
     technician: { findFirst: vi.fn() },
     inspection: { findFirst: vi.fn() },
     inspectionItem: { createMany: vi.fn() },
+    serviceRecord: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
 }))
 
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { assertInvoiceEditable } from '@/lib/document-lock.server'
 import { createInspection } from '@/features/inspections/Actions/inspectionActions'
 
 const mockSession = vi.mocked(getCachedSession)
@@ -340,5 +344,70 @@ describe('createInspection — input validation', () => {
         data: expect.objectContaining({ mileage: 50000 }),
       })
     )
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Started from a job, with the mileage read off the dashboard
+// ---------------------------------------------------------------------------
+
+describe('createInspection from a work order', () => {
+  const start = async (jobMileage: number | null, locked = false) => {
+    setupAuth()
+    vi.mocked(assertInvoiceEditable).mockImplementation(async () => {
+      if (locked) throw new Error('Locked')
+    })
+    vi.mocked(db.vehicle.findFirst).mockResolvedValue({
+      id: VEHICLE_ID,
+      organizationId: ORG,
+    } as any)
+    vi.mocked(db.inspectionTemplate.findFirst).mockResolvedValue(TEMPLATE_WITH_ITEMS as any)
+    const job = { id: 'job-1', inspectionId: null, vehicleId: VEHICLE_ID, mileage: jobMileage }
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(job as any)
+    const written: Record<string, unknown> = {}
+    vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
+      fn({
+        $queryRaw: vi.fn(async () => [job]),
+        inspection: { create: vi.fn(async () => ({ id: 'insp-1' })) },
+        inspectionItem: { createMany: vi.fn() },
+        serviceRecord: {
+          findFirst: vi.fn(async ({ select }: any) =>
+            select?.startDateTime ? { startDateTime: null, serviceDate: new Date() } : null
+          ),
+          aggregate: vi.fn(async () => ({ _max: { mileage: null } })),
+          updateMany: vi.fn(async ({ data }: any) => {
+            Object.assign(written, data)
+            return { count: 1 }
+          }),
+        },
+        vehicle: {
+          findFirst: vi.fn(async () => ({
+            mileage: 50000,
+            readingJobId: null,
+            readingBeforeJob: null,
+          })),
+          updateMany: vi.fn(async () => ({ count: 1 })),
+        },
+      })
+    )
+    const result = await createInspection({
+      vehicleId: VEHICLE_ID,
+      templateId: TEMPLATE_ID,
+      mileage: 52300,
+      serviceRecordId: 'job-1',
+    })
+    expect(result.error).toBeUndefined()
+    return written
+  }
+
+  it('puts the mileage on the job too, so nobody types it twice', async () => {
+    expect(await start(null)).toEqual({ inspectionId: 'insp-1', mileage: 52300 })
+  })
+
+  it('leaves a mileage the job already has alone', async () => {
+    expect(await start(52000)).toEqual({ inspectionId: 'insp-1' })
+  })
+  it('leaves a locked invoice as the customer has it', async () => {
+    expect(await start(null, true)).toEqual({ inspectionId: 'insp-1' })
   })
 })

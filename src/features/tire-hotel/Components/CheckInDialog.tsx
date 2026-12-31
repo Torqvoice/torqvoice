@@ -59,7 +59,7 @@ import { vehicleName } from '@/lib/vehicle-name'
 /** The three steps, in order. Keys only; the labels are translated where they are drawn. */
 const STEPS = ['tires', 'storage', 'review'] as const
 
-type ReturningSet = NonNullable<Awaited<ReturnType<typeof getReturningSets>>['data']>[number]
+export type ReturningSet = NonNullable<Awaited<ReturnType<typeof getReturningSets>>['data']>[number]
 
 /**
  * Arrival, in one pass.
@@ -75,11 +75,11 @@ export function CheckInDialog({
   open,
   onOpenChange,
   locations,
-  vehicles,
   imperial,
   thresholds,
   defaultQuantity = 4,
   lockedVehicle,
+  returningSet,
   serviceRecordId,
   billing,
   onCheckedIn,
@@ -87,7 +87,6 @@ export function CheckInDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   locations: PickerLocation[]
-  vehicles: VehicleOption[]
   imperial: boolean
   /**
    * The workshop's own replacement limits. Without them the grade falls back
@@ -101,7 +100,12 @@ export function CheckInDialog({
    * the job already says whose it is, so asking again is a question with a
    * known answer, and a chance to pick the wrong one.
    */
-  lockedVehicle?: VehicleOption
+  lockedVehicle?: Omit<VehicleOption, 'customer'>
+  /**
+   * Set when check-in starts from the page of a set that was handed out. The
+   * tires and their owner are settled, so neither is asked for.
+   */
+  returningSet?: ReturningSet | null
   /** The job these tires came in on. Linked to the new set on save. */
   serviceRecordId?: string
   /**
@@ -132,6 +136,8 @@ export function CheckInDialog({
   // these are, not what they are.
   const [previousSets, setPreviousSets] = useState<ReturningSet[]>([])
   const [returning, setReturning] = useState<ReturningSet | null>(null)
+  // The car such a set brought along, still named when the set is unpicked.
+  const [broughtVehicle, setBroughtVehicle] = useState<VehicleOption | null>(null)
   const [season, setSeason] = useState<string>('winter')
   const [studded, setStudded] = useState(false)
   const [brand, setBrand] = useState('')
@@ -178,6 +184,7 @@ export function CheckInDialog({
     setCustomerId(lockedVehicle?.customerId ?? '')
     setPreviousSets([])
     setReturning(null)
+    setBroughtVehicle(null)
     // A shop with a price wants it charged; one without has to opt in, since
     // a zero line on the job is only something to delete.
     setBillStorage((billing?.storagePrice ?? 0) > 0)
@@ -188,7 +195,7 @@ export function CheckInDialog({
 
   // Look for their earlier sets as soon as there is somebody to look under.
   useEffect(() => {
-    if (!open || (!customerId && !vehicleId)) {
+    if (!open || returningSet || (!customerId && !vehicleId)) {
       setPreviousSets([])
       return
     }
@@ -207,7 +214,7 @@ export function CheckInDialog({
     return () => {
       cancelled = true
     }
-  }, [open, customerId, vehicleId, lockedVehicle])
+  }, [open, customerId, vehicleId, lockedVehicle, returningSet])
 
   /**
    * Switches the form to a set the shop already holds a record of.
@@ -232,9 +239,15 @@ export function CheckInDialog({
     if (!lockedVehicle) {
       if (set.customerId) setCustomerId(set.customerId)
       if (set.vehicleId) setVehicleId(set.vehicleId)
+      setBroughtVehicle(set.vehicle)
     }
     setTreatments(defaultTreatments({ withRims: set.withRims }))
   }
+
+  // Filled in once, when the dialog opens with a set already chosen.
+  useEffect(() => {
+    if (open && returningSet) pickReturning(returningSet)
+  }, [open, returningSet])
 
   /** Last season's readings, per position, for the set being brought back. */
   const lastReadings = (() => {
@@ -336,6 +349,8 @@ export function CheckInDialog({
     router.refresh()
   }
 
+  // The car the job or the set came with, which is shown rather than asked for.
+  const shownVehicle = lockedVehicle ?? returningSet?.vehicle
   const shelf = locations.find((l) => l.id === locationId) ?? null
   const canBillJob = Boolean(billing && serviceRecordId)
   const last = step === STEPS.length - 1
@@ -418,26 +433,30 @@ export function CheckInDialog({
               <div className="space-y-4">
                 <Section
                   icon={Car}
-                  title={lockedVehicle ? t('checkIn.vehicle') : t('checkIn.sectionOwner')}
+                  title={shownVehicle ? t('checkIn.vehicle') : t('checkIn.sectionOwner')}
                 >
-                  {lockedVehicle ? (
-                    // The job already answered this. Shown rather than asked, so
+                  {shownVehicle ? (
+                    // The job or the set already answered this. Shown rather than asked, so
                     // the desk can see the tires are going against the right car.
                     <div className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2">
-                      {lockedVehicle.licensePlate && (
+                      {shownVehicle.licensePlate && (
                         <span className="shrink-0 rounded border bg-background px-2 py-0.5 font-mono text-sm font-semibold">
-                          {lockedVehicle.licensePlate}
+                          {shownVehicle.licensePlate}
                         </span>
                       )}
-                      <p className="truncate text-sm font-medium">{vehicleName(lockedVehicle)}</p>
+                      <p className="truncate text-sm font-medium">{vehicleName(shownVehicle)}</p>
                     </div>
+                  ) : returningSet ? (
+                    <p className="truncate rounded-lg border bg-muted/40 px-3 py-2 text-sm font-medium">
+                      {returningSet.customer?.name ?? t('list.unassigned')}
+                    </p>
                   ) : (
                     <OwnerVehicleFields
-                      vehicles={vehicles}
                       customerId={customerId}
                       onCustomerChange={setCustomerId}
                       vehicleId={vehicleId}
                       onVehicleChange={setVehicleId}
+                      initialVehicle={broughtVehicle}
                       // A set chosen under the old pairing is not this pairing's set.
                       onPairChanged={() => setReturning(null)}
                       idPrefix="checkIn"
@@ -691,9 +710,9 @@ export function CheckInDialog({
               <div className="space-y-4">
                 <Section icon={ClipboardCheck} title={t('checkIn.stepReview')}>
                   <dl className="divide-y rounded-lg border text-sm">
-                    {lockedVehicle && (
+                    {shownVehicle && (
                       <SummaryRow label={t('checkIn.vehicle')}>
-                        {[lockedVehicle.licensePlate, lockedVehicle.make, lockedVehicle.model]
+                        {[shownVehicle.licensePlate, shownVehicle.make, shownVehicle.model]
                           .filter(Boolean)
                           .join(' ')}
                       </SummaryRow>

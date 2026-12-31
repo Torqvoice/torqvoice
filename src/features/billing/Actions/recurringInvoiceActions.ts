@@ -234,7 +234,7 @@ export async function deleteRecurringInvoice(id: string) {
       await db.recurringInvoice.delete({ where: { id } })
 
       revalidatePath('/billing/recurring')
-      return { deleted: true, recurringInvoiceId: id }
+      return { deleted: true, recurringInvoiceId: id, name: existing.title }
     },
     {
       requiredPermissions: [
@@ -244,7 +244,7 @@ export async function deleteRecurringInvoice(id: string) {
         action: 'recurringInvoice.delete',
         entity: 'RecurringInvoice',
         entityId: result.recurringInvoiceId,
-        details: { key: 'recurringInvoice_delete', params: { id: result.recurringInvoiceId } },
+        details: { key: 'recurringInvoice_delete', params: { name: result.name } },
         metadata: { recurringInvoiceId: result.recurringInvoiceId },
       }),
     }

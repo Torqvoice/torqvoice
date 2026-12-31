@@ -9,6 +9,8 @@
     "foundInArchived": "Atrasts arhivētajos transportlīdzekļos: {count}",
     "emptyArchived": "Arhivētu transportlīdzekļu nav.",
     "empty": "Transportlīdzekļu vēl nav.",
+    "emptyInspectionOverdue": "Nav transportlīdzekļu ar nokavētu apskati.",
+    "emptyInspectionDue": "Šajā periodā nav jāveic neviena apskate.",
     "table": {
       "plate": "Valsts numurs",
       "vehicle": "Transportlīdzeklis",
@@ -223,7 +225,7 @@
     "saveError": "Neizdevās saglabāt atgādinājumu",
     "notifyLabel": "Paziņot, kad jāizpilda",
     "notifyInApp": "Paziņojums lietotnē",
-    "notifyEmail": "E-pasts"
+    "notifyEmail": "E-pasts īpašniekam un administratoriem"
   },
   "services": {
     "searchPlaceholder": "Meklēt ierakstus...",

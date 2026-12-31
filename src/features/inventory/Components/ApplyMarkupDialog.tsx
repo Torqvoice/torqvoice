@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,8 +18,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFormatCurrency } from '@/components/currency-settings-context'
+import { useConfirm } from '@/components/confirm-dialog'
 import { useGlassModal } from '@/components/glass-modal'
-import { applyMarkupToAll } from '@/features/inventory/Actions/inventoryActions'
+import { applyMarkupToAll, countMarkupParts } from '@/features/inventory/Actions/inventoryActions'
 import {
   multiplierFromMarkupPercent,
   priceFromCostAndMultiplier,
@@ -109,6 +111,7 @@ function ApplyMarkupForm({
   const format = useFormatter()
   const formatCurrency = useFormatCurrency()
   const modal = useGlassModal()
+  const confirm = useConfirm()
   const [percent, setPercent] = useState(String(initialPercent))
   const [overrideExisting, setOverrideExisting] = useState(false)
 
@@ -121,6 +124,23 @@ function ApplyMarkupForm({
     if (multiplier === null || applying) return
     onApplyingChange(true)
     try {
+      // Prices set by hand go too, and there is no way back to them, so say
+      // how many before anything changes.
+      if (overrideExisting) {
+        const affected = await countMarkupParts()
+        if (!affected.success) {
+          modal.open('error', t('errors.error'), affected.error || t('errors.applyFailed'))
+          return
+        }
+        const ok = await confirm({
+          title: t('markup.confirmTitle', { count: affected.data ?? 0 }),
+          description: t('markup.confirmBody'),
+          confirmLabel: t('markup.confirmAction'),
+          irreversible: true,
+          destructive: true,
+        })
+        if (!ok) return
+      }
       const result = await applyMarkupToAll({ multiplier, overrideExisting })
       if (!result.success) {
         modal.open('error', t('errors.error'), result.error || t('errors.applyFailed'))
@@ -129,6 +149,7 @@ function ApplyMarkupForm({
       // Saved only once the catalog has been repriced with it. Sent alongside
       // the update, a markup the update refused was remembered all the same.
       await setSetting(SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER, String(multiplier))
+      toast.success(t('markup.updated', { count: result.data?.updated ?? 0 }))
       onApplied(multiplier)
     } catch {
       modal.open('error', t('errors.error'), t('errors.applyFailed'))

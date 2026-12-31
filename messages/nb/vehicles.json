@@ -9,6 +9,8 @@
     "foundInArchived": "Funnet blant arkiverte kjøretøy: {count}",
     "emptyArchived": "Ingen arkiverte kjøretøy.",
     "empty": "Ingen kjøretøy ennå.",
+    "emptyInspectionOverdue": "Ingen kjøretøy har forfalt EU-kontroll.",
+    "emptyInspectionDue": "Ingen EU-kontroller forfaller i denne perioden.",
     "table": {
       "plate": "Skilt",
       "vehicle": "Kjøretøy",
@@ -221,9 +223,9 @@
     "reminderUpdated": "Påminnelse oppdatert",
     "reminderCreated": "Påminnelse opprettet",
     "saveError": "Kunne ikke lagre påminnelse",
-    "notifyLabel": "Varsle meg ved forfall",
+    "notifyLabel": "Varsle ved forfall",
     "notifyInApp": "Varsel i appen",
-    "notifyEmail": "E-post"
+    "notifyEmail": "E-post til eier og administratorer"
   },
   "services": {
     "searchPlaceholder": "Søk i oppføringer...",

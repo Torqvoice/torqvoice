@@ -145,9 +145,9 @@ export function RemindersWizard({
         channel: ch,
         subject: next.subject ?? (ch === channel ? subject : undefined),
         body: next.body ?? (ch === channel ? body : undefined),
-      })
-      if (!result.success || !result.data) {
-        toast.error(result.error ?? t('loadFailed'))
+      }).catch(() => null)
+      if (!result?.success || !result.data) {
+        toast.error(result?.error ?? t('loadFailed'))
         return
       }
       setPreview(result.data)
@@ -175,10 +175,10 @@ export function RemindersWizard({
       body,
       vehicleIds: selected.map((c) => c.vehicleId),
       confirmCount: selected.length,
-    })
+    }).catch(() => null)
     setSending(false)
-    if (!result.success || !result.data) {
-      toast.error(result.error ?? t('sendFailed'))
+    if (!result?.success || !result.data) {
+      toast.error(result?.error ?? t('sendFailed'))
       return
     }
     toast.success(t('created', { count: result.data.created }))
@@ -403,7 +403,7 @@ export function RemindersWizard({
           </p>
           {preview && !preview.firstStart && body.includes(PLACEHOLDER_TOKENS.bookingLink) && (
             <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>
                 {t('nothingBookable', { weeks: preview.settings.horizonWeeks })}{' '}
                 <Link

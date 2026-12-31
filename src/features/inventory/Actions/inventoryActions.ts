@@ -375,6 +375,11 @@ export async function deleteInventoryPart(partId: string) {
     async ({ userId, organizationId }) => {
       const files = await inventoryPartFileUrls(organizationId, [partId])
 
+      // Read first: the audit log has to say which one it was.
+      const part = await db.inventoryPart.findFirst({
+        where: { id: partId, organizationId },
+        select: { name: true },
+      })
       const result = await db.inventoryPart.deleteMany({
         where: { id: partId, organizationId },
       })
@@ -382,7 +387,7 @@ export async function deleteInventoryPart(partId: string) {
       await releaseFiles(files, { organizationId, reason: 'inventory part deleted' })
 
       await onInventoryChanged(organizationId)
-      return { deleted: true, partId }
+      return { deleted: true, partId, name: part?.name ?? partId }
     },
     {
       requiredPermissions: [
@@ -392,7 +397,7 @@ export async function deleteInventoryPart(partId: string) {
         action: 'inventory.delete',
         entity: 'InventoryPart',
         entityId: result.partId,
-        details: { key: 'inventory_delete', params: { id: result.partId } },
+        details: { key: 'inventory_delete', params: { name: result.name } },
         metadata: { partId: result.partId },
       }),
     }
@@ -555,6 +560,19 @@ const applyMarkupSchema = z.object({
   multiplier: z.number().positive('Multiplier must be greater than 0'),
   overrideExisting: z.boolean().default(false),
 })
+
+/** How many parts `applyMarkupToAll` reprices when it overrides existing prices. */
+export async function countMarkupParts() {
+  return withAuth(
+    async ({ organizationId }) =>
+      db.inventoryPart.count({ where: { organizationId, isArchived: false, unitCost: { gt: 0 } } }),
+    {
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.INVENTORY },
+      ],
+    }
+  )
+}
 
 export async function applyMarkupToAll(input: unknown) {
   return withAuth(

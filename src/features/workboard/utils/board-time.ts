@@ -119,6 +119,21 @@ export function toBoardJob(job: WorkBoardJob, timeZone: string): WorkBoardJob {
   }
 }
 
+/**
+ * Whether a job belongs on the board showing the week from `weekStart`
+ * (YYYY-MM-DD). The same rule as `getBoardJobs`: a job without a time is on
+ * every week, in the strip that waits to be given one.
+ */
+export function touchesWeek(job: WorkBoardJob, weekStart: string, timeZone: string): boolean {
+  if (!job.startDateTime || !weekStart) return true
+  const first = new Date(`${weekStart}T00:00:00`)
+  const after = new Date(first)
+  after.setDate(after.getDate() + 7)
+  const start = toBoardDate(new Date(job.startDateTime), timeZone)
+  const end = job.endDateTime ? toBoardDate(new Date(job.endDateTime), timeZone) : start
+  return start < after && (end > first || start >= first)
+}
+
 /** Today and the time of day on the workshop's clock, for "today" and the now line. */
 export function boardNow(
   timeZone: string,

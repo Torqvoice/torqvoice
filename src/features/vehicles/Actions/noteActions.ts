@@ -128,7 +128,7 @@ export async function deleteNote(noteId: string) {
 
       await db.note.delete({ where: { id: noteId } })
       revalidatePath(`/vehicles/${note.vehicleId}`)
-      return { noteId }
+      return { noteId, name: note.title }
     },
     {
       requiredPermissions: [
@@ -138,7 +138,7 @@ export async function deleteNote(noteId: string) {
         action: 'note.delete',
         entity: 'Note',
         entityId: result.noteId,
-        details: { key: 'note_delete', params: { id: result.noteId } },
+        details: { key: 'note_delete', params: { name: result.name } },
         metadata: { noteId: result.noteId },
       }),
     }

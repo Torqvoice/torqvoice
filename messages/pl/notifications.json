@@ -2,12 +2,13 @@
   "panel": {
     "title": "Powiadomienia",
     "markAllRead": "Oznacz wszystkie jako przeczytane",
+    "markAllReadHint": "Oznacza je jako przeczytane dla wszystkich w warsztacie",
     "clearAll": "Wyczyść wszystko",
-    "confirmClearAll": "Usunąć wszystkie powiadomienia?",
+    "confirmClearAll": "Usunąć wszystkie powiadomienia? Znikną dla wszystkich w warsztacie.",
     "clearAllFailed": "Nie udało się wyczyścić powiadomień",
     "deleteFailed": "Nie udało się usunąć powiadomienia",
     "empty": "Brak powiadomień",
-    "confirmDelete": "Czy na pewno?",
+    "confirmDelete": "Usunąć dla wszystkich w warsztacie?",
     "delete": "Usuń",
     "cancel": "Anuluj"
   },

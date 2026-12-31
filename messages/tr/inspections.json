@@ -108,6 +108,7 @@
     "completed": "Muayene tamamlandı",
     "reopened": "Muayene yeniden açıldı",
     "deleted": "Muayene silindi",
+    "completedLocked": "Bu muayene tamamlandı. Değiştirmek için yeniden açın.",
     "completeFailed": "Muayene tamamlanamadı",
     "reopenFailed": "Muayene yeniden açılamadı",
     "deleteFailed": "Muayene silinemedi",

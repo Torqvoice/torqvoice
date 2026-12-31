@@ -286,6 +286,7 @@ export async function listInspectionReminderCampaigns() {
           sends: {
             select: {
               bookedAt: true,
+              cancelledAt: true,
               scheduledMessage: { select: { status: true, errorMessage: true, lastRunAt: true } },
             },
           },
@@ -305,7 +306,7 @@ export async function listInspectionReminderCampaigns() {
         recipients: r.recipientCount,
         sent: having(r, 'sent'),
         failed: having(r, 'failed'),
-        booked: r.sends.filter((s) => s.bookedAt).length,
+        booked: r.sends.filter((s) => s.bookedAt && !s.cancelledAt).length,
       }))
     },
     { requiredPermissions: READ }

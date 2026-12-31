@@ -1,12 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { SearchableSelect } from '@/components/ui/searchable-select'
 import { CustomerCombobox } from '@/features/quotes/Components/CustomerCombobox'
+import { VehicleCombobox } from '@/features/quotes/Components/VehicleCombobox'
 import { X } from 'lucide-react'
-import { vehicleName } from '@/lib/vehicle-name'
 
 export type VehicleOption = {
   id: string
@@ -16,7 +16,7 @@ export type VehicleOption = {
   licensePlate: string | null
   customerId: string | null
   /** The owner, so the form can show who the vehicle decided on. */
-  customer?: { id: string; name: string } | null
+  customer: { id: string; name: string } | null
 }
 
 /**
@@ -35,41 +35,40 @@ export type VehicleOption = {
  * nobody remembers to fix.
  */
 export function OwnerVehicleFields({
-  vehicles,
   customerId,
   onCustomerChange,
   vehicleId,
   onVehicleChange,
   initialCustomer,
+  initialVehicle,
   onPairChanged,
   idPrefix,
 }: {
-  vehicles: VehicleOption[]
   customerId: string
   onCustomerChange: (id: string) => void
   vehicleId: string
   onVehicleChange: (id: string) => void
   /** Seeds the combobox label when editing something already saved. */
   initialCustomer?: { id: string; name: string; company: string | null } | null
+  /** The vehicle behind `vehicleId` when it was not picked here. */
+  initialVehicle?: VehicleOption | null
   /** Called whenever the pair changes, for state that hangs off it. */
   onPairChanged?: () => void
   idPrefix: string
 }) {
   const t = useTranslations('tireHotel')
 
-  // Naming the customer narrows the vehicle list to theirs. Without a
-  // customer the full list stays available, so staff can start from the plate.
-  const visibleVehicles = customerId
-    ? vehicles.filter((v) => v.customerId === customerId)
-    : vehicles
+  const [picked, setPicked] = useState<VehicleOption | null>(null)
 
-  const selectedVehicle = vehicles.find((v) => v.id === vehicleId) ?? null
+  // Named for as long as it is chosen: a car with nobody on file is not in
+  // the list of the customer picked for it, and the tires are filed on it.
+  const selectedVehicle = [picked, initialVehicle].find((v) => v && v.id === vehicleId) ?? null
   const ownerFromVehicle = selectedVehicle?.customerId ? selectedVehicle : null
 
-  const handleVehicle = (id: string) => {
+  const handleVehicle = (id: string, vehicle: VehicleOption | null) => {
+    setPicked(vehicle)
     onVehicleChange(id)
     onPairChanged?.()
-    const vehicle = vehicles.find((v) => v.id === id)
     // Overwrites rather than filling a blank: whoever was named before, this
     // car's owner is the answer now.
     if (vehicle?.customerId) onCustomerChange(vehicle.customerId)
@@ -122,18 +121,24 @@ export function OwnerVehicleFields({
       <div className="space-y-2">
         <Label htmlFor={`${idPrefix}Vehicle`}>{t('checkIn.vehicle')}</Label>
         <div className="flex items-center gap-1.5">
-          <SearchableSelect
-            id={`${idPrefix}Vehicle`}
-            value={vehicleId}
-            onValueChange={handleVehicle}
-            disabled={visibleVehicles.length === 0}
-            placeholder={t('checkIn.selectVehicle')}
-            className="min-w-0 flex-1"
-            options={visibleVehicles.map((vehicle) => ({
-              value: vehicle.id,
-              label: `${vehicle.licensePlate ? `${vehicle.licensePlate} - ` : ''}${vehicleName(vehicle)}`,
-            }))}
-          />
+          {/* Naming the customer narrows the list to theirs. Without one the
+              whole workshop is searched, so staff can start from the plate. */}
+          <div className="min-w-0 flex-1">
+            <VehicleCombobox
+              id={`${idPrefix}Vehicle`}
+              value={vehicleId}
+              onChange={handleVehicle}
+              initialVehicle={selectedVehicle}
+              customerId={customerId || undefined}
+              allowNone={false}
+              autoPick={false}
+              placeholder={t('checkIn.selectVehicle')}
+              emptyLabel={t('checkIn.noVehiclesFound')}
+              noneYetLabel={t(
+                customerId ? 'checkIn.noVehiclesForCustomer' : 'checkIn.noVehiclesFound'
+              )}
+            />
+          </div>
           {/* The way back to another customer, since choosing a car narrows
               the list to that customer's cars. */}
           {vehicleId && (
@@ -150,9 +155,6 @@ export function OwnerVehicleFields({
             </Button>
           )}
         </div>
-        {customerId && visibleVehicles.length === 0 && (
-          <p className="text-xs text-muted-foreground">{t('checkIn.noVehiclesForCustomer')}</p>
-        )}
       </div>
     </div>
   )

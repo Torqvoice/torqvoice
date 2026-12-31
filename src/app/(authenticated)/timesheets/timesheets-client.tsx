@@ -23,6 +23,7 @@ import {
   Users,
   Activity,
   Gauge,
+  TriangleAlert,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { RangeCalendar } from '@/components/range-calendar'
@@ -138,9 +139,12 @@ function presetRange(
 
 export default function TimesheetsClient({
   initial,
+  initialTechnicianId = null,
   initialError,
 }: {
   initial: TimesheetData | null
+  /** Whose sheet `initial` is, when the address asks for one person's. */
+  initialTechnicianId?: string | null
   initialError: string | null
 }) {
   const t = useTranslations('timeTracking.page')
@@ -156,7 +160,7 @@ export default function TimesheetsClient({
   const [data, setData] = useState<TimesheetData | null>(initial)
   const [error, setError] = useState<string | null>(initialError)
   const [loading, setLoading] = useState(false)
-  const [technicianId, setTechnicianId] = useState<string>('all')
+  const [technicianId, setTechnicianId] = useState<string>(initialTechnicianId ?? 'all')
   const [sortBy, setSortBy] = useState<TimesheetSort>('default')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
   // A new order is a new list, and usually a shorter one: left alone, the
@@ -214,7 +218,7 @@ export default function TimesheetsClient({
     if (!data) return
     if (refreshTimer.current) clearTimeout(refreshTimer.current)
     refreshTimer.current = setTimeout(() => {
-      void load(data.fromKey, data.toKey, technicianId)
+      void load(data.fromKey, data.askedToKey, technicianId)
     }, 300)
   })
   useEffect(() => {
@@ -298,7 +302,7 @@ export default function TimesheetsClient({
   const todayKey = zonedDayKey(now, timeZone)
 
   const onSaved = () => {
-    if (data) void load(data.fromKey, data.toKey, technicianId)
+    if (data) void load(data.fromKey, data.askedToKey, technicianId)
   }
 
   const handleStop = async (entry: SheetEntry) => {
@@ -413,7 +417,7 @@ export default function TimesheetsClient({
             value={technicianId}
             onValueChange={(v) => {
               setTechnicianId(v)
-              void load(data.fromKey, data.toKey, v)
+              void load(data.fromKey, data.askedToKey, v)
             }}
             className="w-auto min-w-36 flex-1 sm:w-44 sm:flex-none"
             options={[
@@ -499,6 +503,17 @@ export default function TimesheetsClient({
           )}
         </div>
       </div>
+
+      {/* Over the totals, which would otherwise read as the whole period's. */}
+      {data.askedToKey > data.toKey && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
+        >
+          <TriangleAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-500" />
+          {t('cutShort', { days: sheet.dayKeys.length })}
+        </p>
+      )}
 
       {/* ── Stats ───────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

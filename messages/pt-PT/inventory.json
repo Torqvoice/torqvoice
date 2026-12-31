@@ -58,6 +58,10 @@
     "overrideExisting": "Substituir os preços de venda existentes",
     "overrideExistingHint": "Todas as peças serão atualizadas, incluindo as que já têm preço de venda. As peças sem custo mantêm o preço que têm.",
     "skipExistingHint": "Só serão atualizadas as peças sem preço de venda.",
+    "confirmTitle": "{count, plural, one {Alterar o preço de venda de # peça?} other {Alterar o preço de venda de # peças?}}",
+    "confirmBody": "Os preços definidos à mão são substituídos.",
+    "confirmAction": "Alterar preços",
+    "updated": "{count, plural, =0 {Nenhum preço de venda foi alterado} one {# preço de venda atualizado} other {# preços de venda atualizados}}",
     "newPartsNote": "Nas peças novas, {sellPrice} é preenchido com esta margem quando introduz {unitCost}.",
     "settingsNote": "{setting} em {settings} > {workshop} é uma definição separada, aplicada quando as peças são adicionadas a uma ordem de reparação."
   },

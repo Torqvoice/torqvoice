@@ -119,7 +119,6 @@ export function StoreTiresButton({
           open={checkingIn}
           onOpenChange={setCheckingIn}
           locations={locations}
-          vehicles={[vehicle]}
           lockedVehicle={vehicle}
           serviceRecordId={serviceRecordId}
           billing={canBill ? (prices ?? NO_PRICES) : undefined}
