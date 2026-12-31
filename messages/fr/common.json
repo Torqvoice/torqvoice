@@ -275,7 +275,10 @@
   },
   "shareLink": {
     "generateFailed": "Impossible de créer le lien. Veuillez réessayer.",
-    "revokeFailed": "Impossible de confirmer la révocation du lien. Il fonctionne peut-être encore pour toute personne qui l'a.",
+    "revokeFailed": "Impossible de confirmer que le lien est désactivé. Il fonctionne peut-être encore pour toute personne qui l'a.",
+    "turnOff": "Désactiver le lien",
+    "turnOffTitle": "Désactiver ce lien ?",
+    "turnOffDescription": "Le client ne pourra plus ouvrir le lien que vous avez envoyé. Si vous partagez à nouveau, il lui faudra le nouveau lien.",
     "channelNotConnected": "Connectez {channel} dans Intégrations pour envoyer par ce moyen.",
     "openIntegrations": "Ouvrir Intégrations",
     "channelNotInPlan": "{channel} n'est pas inclus dans votre forfait.",
