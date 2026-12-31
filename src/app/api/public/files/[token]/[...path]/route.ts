@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { shareLinkExpiredResponse } from '@/lib/share-link-route'
 import { svgDownloadHeaders } from '@/lib/upload-url'
 import { isSharedFile, resolveSharedFileToken } from '@/lib/shared-files.server'
-import { readFile, stat } from 'fs/promises'
+import { open, readFile, stat } from 'fs/promises'
 import path from 'path'
 import { uploadsRoot } from '@/lib/upload-root'
+import { parseByteRange } from '@/lib/byte-range'
 
 const MIME_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -21,7 +22,7 @@ const MIME_TYPES: Record<string, string> = {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ token: string; path: string[] }> }
 ) {
   const { token, path: segments } = await params
@@ -67,28 +68,55 @@ export async function GET(
   const orgId = shared.document.organizationId
   const filePath = path.join(uploadsRoot(), orgId, category, filename)
 
+  let size: number
   try {
-    await stat(filePath)
+    size = (await stat(filePath)).size
   } catch {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
-  // Never cached: a cache would keep serving the file after the link closed,
-  // and a portal customer's file must not reach anyone else.
-  const buffer = await readFile(filePath)
   const ext = filename.split('.').pop()?.toLowerCase() || ''
   if (ext === 'svg') {
-    return new NextResponse(buffer, {
+    return new NextResponse(await readFile(filePath), {
       headers: svgDownloadHeaders('private, no-store'),
     })
   }
-  const contentType = MIME_TYPES[ext] || 'application/octet-stream'
 
-  return new NextResponse(buffer, {
-    headers: {
-      'Content-Type': contentType,
-      'Cache-Control': 'private, no-store',
-      'X-Robots-Tag': 'noindex, nofollow',
-    },
-  })
+  // Never cached: a cache would keep serving the file after the link closed,
+  // and a portal customer's file must not reach anyone else.
+  const headers = {
+    'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'private, no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+  }
+
+  // A video player asks for the piece it needs rather than the whole clip,
+  // and an iPhone will not play one from a server that cannot answer that.
+  const range = parseByteRange(request.headers.get('range'), size)
+  if (range === 'unsatisfiable') {
+    return new NextResponse(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${size}` },
+    })
+  }
+  if (range) {
+    const chunk = Buffer.alloc(range.end - range.start + 1)
+    const handle = await open(filePath, 'r')
+    try {
+      await handle.read(chunk, 0, chunk.length, range.start)
+    } finally {
+      await handle.close()
+    }
+    return new NextResponse(chunk, {
+      status: 206,
+      headers: {
+        ...headers,
+        'Content-Range': `bytes ${range.start}-${range.end}/${size}`,
+        'Content-Length': String(chunk.length),
+      },
+    })
+  }
+
+  return new NextResponse(await readFile(filePath), { headers })
 }

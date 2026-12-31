@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Yeni"
   },
+  "notSaved": {
+    "title": "Değişiklikleriniz kaydedilmedi",
+    "signedOut": "Oturumunuz kapandı. Yeniden giriş yapın ve tekrar kaydedin.",
+    "connection": "Sunucu yanıt vermedi. İnternet bağlantısını kontrol edip tekrar deneyin."
+  },
   "readOnly": {
     "banner": "Ayarlara yalnızca görüntüleme erişiminiz var. Değişiklik yapmak için bir yöneticiyle iletişime geçin."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Vade: {date}",
     "previewAdditionalInfo": "Ek bilgiler",
     "previewThankYou": "Bizi tercih ettiğiniz için teşekkürler",
-    "saveInvoiceTemplate": "Fatura Şablonunu Kaydet",
-    "saveQuotationTemplate": "Teklif Şablonunu Kaydet",
-    "invoiceTemplateSaved": "Fatura şablon ayarları kaydedildi",
-    "quotationTemplateSaved": "Teklif şablon ayarları kaydedildi",
     "failedSave": "Ayarlar kaydedilemedi",
     "smsTemplates": "SMS Mesaj Şablonları",
     "smsTemplatesDescription": "Müşterilere gönderilen metin mesajlarını özelleştirin. Dinamik değerler eklemek için <code>'{companyName}'</code> gibi değişkenler kullanın.",
@@ -1059,7 +1060,6 @@
       "rose": "Gül",
       "indigo": "İndigo"
     },
-    "goToLayout": "Düzen ve bölümler",
     "openDesigner": "Tasarımcıyı aç",
     "designerIntro": "Bir başlangıç noktası seçin, sonra her şeyi değiştirmek için tasarımcıyı açın.",
     "designerHint": "Renkler, yazı tipleri, boşluklar ve tüm bölümler tasarımcıda.",
@@ -2256,17 +2256,20 @@
     "save": "Zamanlamayı kaydet",
     "create": "Zamanlama oluştur",
     "delete": "Zamanlamayı sil",
+    "deleteTitle": "Bu rapor zamanlaması silinsin mi?",
+    "deleteBody": "Bu raporu artık kimse e-postayla almayacak.",
     "created": "Rapor zamanlaması oluşturuldu",
     "updated": "Rapor zamanlaması güncellendi",
     "deleted": "Rapor zamanlaması silindi",
     "toggledOn": "Rapor zamanlaması etkinleştirildi",
     "toggledOff": "Rapor zamanlaması devre dışı bırakıldı",
     "failedSave": "Kaydedilemedi",
-    "failedSend": "Gönderilemedi",
+    "failedSend": "Rapor gönderilemedi. E-postanın Ayarlar, E-posta bölümünde ayarlandığını kontrol edin.",
     "failedToggle": "Değiştirilemedi",
     "failedDelete": "Silinemedi",
     "noMembers": "Ekip üyesi bulunamadı",
     "addRecipient": "Alıcı ekle...",
+    "recipientsNeeded": "Gönderilecek en az bir kişi seçin.",
     "searchMembers": "Üye ara...",
     "newSchedule": "Yeni zamanlama",
     "editSchedule": "Zamanlamayı düzenle",

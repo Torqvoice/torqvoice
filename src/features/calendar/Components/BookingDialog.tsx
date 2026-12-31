@@ -45,6 +45,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useServiceType } from '@/components/service-type-context'
 import { type BookingStart, useBookingAccess } from '@/components/booking-launcher'
 import { usePlateLookupAccess } from '@/components/plate-lookup-context'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { useGuardedPush } from '@/hooks/use-guarded-push'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
@@ -164,18 +165,29 @@ export function BookingDialog({
 }) {
   const t = useTranslations('calendar.appointment')
   const [saving, setSaving] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+  // What the form holds, kept by the form itself: it lives inside the dialog.
+  const formValues = useRef<unknown>(undefined)
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    within: contentRef,
+    values: () => formValues.current,
+  })
   const title = edit ? (edit.mode === 'convert' ? t('convertTitle') : t('editTitle')) : t('title')
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!saving) onOpenChange(next)
+        if (!saving) guard.onOpenChange(next)
       }}
     >
       {/* One height for every kind of booking: switching between an appointment
           and a work order changes fields inside, never the size of the dialog. */}
       <DialogContent
+        ref={contentRef}
+        onInteractOutside={guard.onInteractOutside}
         className="h-[min(44rem,92vh)] max-h-[92vh] sm:max-w-5xl"
         showCloseButton={!saving}
       >
@@ -195,7 +207,9 @@ export function BookingDialog({
             calendarLink={calendarLink}
             saving={saving}
             onSavingChange={setSaving}
-            onCancel={() => onOpenChange(false)}
+            valuesRef={formValues}
+            onCancel={() => guard.onOpenChange(false)}
+            onUnavailable={() => onOpenChange(false)}
             onSaved={() => {
               onOpenChange(false)
               onSaved?.()
@@ -215,7 +229,9 @@ function BookingForm({
   calendarLink,
   saving,
   onSavingChange,
+  valuesRef,
   onCancel,
+  onUnavailable,
   onSaved,
 }: {
   defaultDate?: string
@@ -225,7 +241,11 @@ function BookingForm({
   calendarLink?: boolean
   saving: boolean
   onSavingChange: (saving: boolean) => void
+  /** Kept up to date with what the form holds; undefined while it loads. */
+  valuesRef: React.RefObject<unknown>
   onCancel: () => void
+  /** The booking to change could not be loaded. */
+  onUnavailable: () => void
   onSaved: () => void
 }) {
   const t = useTranslations('calendar.appointment')
@@ -282,6 +302,8 @@ function BookingForm({
   )
   const [rows, setRows] = useState<NotificationRow[]>(() => (edit ? [] : [newRow()]))
   const [meeting, setMeeting] = useState<string | null>(null)
+  // How long the booking was when its times were last all filled in.
+  const length = useRef(DEFAULT_MINUTES)
   // The end date shows for a booking that runs into another day, or once asked for.
   const [multiDay, setMultiDay] = useState(false)
   // Set by a press of the button that could not save.
@@ -309,7 +331,7 @@ function BookingForm({
       if (edit) {
         if (!booking?.success || !booking.data) {
           toast.error(booking?.error || t('failed'))
-          onCancel()
+          onUnavailable()
           return
         }
         const b = booking.data
@@ -346,6 +368,10 @@ function BookingForm({
     // Loaded once per opening; the form is remounted for the next.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  valuesRef.current = loading
+    ? undefined
+    : [titleText, description, customerId, vehicleId, work, start, end, rows, meeting]
 
   const isWorkOrder = kind === 'workOrder'
   const showEndDate = multiDay || Boolean(end.date && start.date && end.date !== start.date)
@@ -431,8 +457,12 @@ function BookingForm({
   }
 
   const moveStart = (next: { date: string; time: string }) => {
-    // The end keeps the length, as a calendar's does.
-    const keep = duration > 0 ? duration : DEFAULT_MINUTES
+    // The end keeps the length, as a calendar's does. A start emptied to type
+    // another says nothing about the length, so it is the one from before.
+    if (start.date && start.time && end.date && end.time) {
+      length.current = duration > 0 ? duration : DEFAULT_MINUTES
+    }
+    const keep = length.current
     setStart(next)
     if (next.date && next.time) setEnd(addMinutes(next.date, next.time, keep))
   }
@@ -468,7 +498,9 @@ function BookingForm({
           atTime: isDayUnit(r.unit) ? r.atTime : null,
         })),
       }
-      const result: Awaited<ReturnType<typeof updateBooking>> = editing
+      const result:
+        | Awaited<ReturnType<typeof updateBooking>>
+        | Awaited<ReturnType<typeof createBookingOnce>> = editing
         ? await updateBooking(payload)
         : await createBookingOnce(payload)
       if (!result.success || !result.data) {
@@ -486,6 +518,8 @@ function BookingForm({
           }
         : undefined
       if (result.data.overbooked) toast.warning(t('bookedNobodyFree'), seeIt)
+      else if (result.data.technicianAway)
+        toast.warning(t('bookedTechnicianAway', { name: result.data.technicianAway }), seeIt)
       else toast.success(editing ? t('saved') : t('booked'), seeIt)
       // The meeting is made once the job exists; a failure leaves the booking standing.
       if (meeting && result.data.kind === 'workOrder') {

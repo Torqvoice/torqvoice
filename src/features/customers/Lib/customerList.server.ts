@@ -2,6 +2,13 @@ import { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { type Cursor, keysetColumn, type KeysetPart } from '@/lib/keyset'
 import { containsInsensitive, countKeysetSql } from '@/lib/keyset-count'
+import {
+  everyWord,
+  idMatch,
+  idMatchSql,
+  NO_SPACING_HITS,
+  type SpacingHits,
+} from '@/lib/plate-phone-search.server'
 
 /**
  * The customer list's query, in one place: the page's first batch and every
@@ -20,7 +27,15 @@ export type CustomerListFilters = {
 
 const FIELDS = ['name', 'email', 'phone', 'company', 'customerNumber'] as const
 
-export function customerListWhere(organizationId: string, params: CustomerListFilters) {
+/**
+ * `phones` is what `customersByPhone` found for the same search: the numbers
+ * saved with other spaces in them than were typed.
+ */
+export function customerListWhere(
+  organizationId: string,
+  params: Pick<CustomerListFilters, 'search'>,
+  phones: SpacingHits = NO_SPACING_HITS
+) {
   const where: any = { organizationId }
   const search = params.search?.trim()
   if (!search) return where
@@ -28,9 +43,12 @@ export function customerListWhere(organizationId: string, params: CustomerListFi
   // Every word has to match some field, in any order: "berg volvo" finds Ada
   // Berg at Volvo.
   const words = search.split(/\s+/).filter(Boolean)
-  const anyField = (word: string) =>
-    FIELDS.map((field) => ({ [field]: { contains: word, mode: 'insensitive' } }))
-  if (words.length > 1) where.AND = words.map((word) => ({ OR: anyField(word) }))
+  const anyField = (word: string): object[] => [
+    ...FIELDS.map((field) => ({ [field]: { contains: word, mode: 'insensitive' } })),
+    ...idMatch(phones.byWord[word]),
+  ]
+  // Or everything typed is one number: "900 11 221".
+  if (words.length > 1) Object.assign(where, everyWord(words, anyField, idMatch(phones.whole)))
   else where.OR = anyField(search)
   return where
 }
@@ -72,14 +90,32 @@ export function customerListSort(sortBy?: string, sortOrder?: 'asc' | 'desc'): C
  * (customer-count-sql.test.ts) and walk both against Postgres
  * (count-sort.db.test.ts), so a filter added to one and not the other fails.
  */
-export function customerListWhereSql(organizationId: string, params: CustomerListFilters) {
+export function customerListWhereSql(
+  organizationId: string,
+  params: Pick<CustomerListFilters, 'search'>,
+  phones: SpacingHits = NO_SPACING_HITS
+) {
   const clauses: Prisma.Sql[] = [Prisma.sql`c."organizationId" = ${organizationId}`]
   const search = params.search?.trim()
   if (search) {
     // Every word has to match some field, as in customerListWhere.
-    for (const word of search.split(/\s+/).filter(Boolean)) {
-      const fields = FIELDS.map((field) => containsInsensitive(Prisma.raw(`c."${field}"`), word))
-      clauses.push(Prisma.sql`(${Prisma.join(fields, ' OR ')})`)
+    const eachWord = search
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => {
+        const fields = [
+          ...FIELDS.map((field) => containsInsensitive(Prisma.raw(`c."${field}"`), word)),
+          ...idMatchSql(Prisma.sql`c."id"`, phones.byWord[word]),
+        ]
+        return Prisma.sql`(${Prisma.join(fields, ' OR ')})`
+      })
+    const whole = eachWord.length > 1 ? idMatchSql(Prisma.sql`c."id"`, phones.whole) : []
+    if (whole.length > 0) {
+      clauses.push(
+        Prisma.sql`(${Prisma.join([Prisma.sql`(${Prisma.join(eachWord, ' AND ')})`, ...whole], ' OR ')})`
+      )
+    } else {
+      clauses.push(...eachWord)
     }
   }
   return Prisma.join(clauses, ' AND ')
@@ -96,6 +132,7 @@ export function customerListWhereSql(organizationId: string, params: CustomerLis
 export async function customerIdsByVehicleCount(
   organizationId: string,
   params: CustomerListFilters,
+  phones: SpacingHits,
   dir: 'asc' | 'desc',
   cursor: Cursor | null | undefined,
   take: number
@@ -110,7 +147,7 @@ export async function customerIdsByVehicleCount(
     SELECT c."id", COUNT(v."id")::int AS "count"
     FROM "public"."customers" c
     LEFT JOIN "public"."vehicles" v ON v."customerId" = c."id"
-    WHERE ${customerListWhereSql(organizationId, params)}
+    WHERE ${customerListWhereSql(organizationId, params, phones)}
     GROUP BY c."id"
     HAVING ${having}
     ORDER BY ${orderBy}

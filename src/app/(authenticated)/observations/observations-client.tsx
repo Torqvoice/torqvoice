@@ -144,7 +144,7 @@ export function ObservationsClient({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       {/* Filters */}
-      <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex shrink-0 flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -193,8 +193,9 @@ export function ObservationsClient({
         </div>
       </div>
 
-      {/* Card list (phones + small tablets) - only this scrolls */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones and upright tablets) - only this scrolls. With the
+          sidebar open, a tablet's table had room for two words of what is wrong. */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto lg:hidden">
         {records.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
             {t('empty')}
@@ -246,9 +247,9 @@ export function ObservationsClient({
         {records.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table (lg and up) - only the rows scroll */}
       <div
-        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-md border md:flex"
+        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-md border lg:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -259,7 +260,7 @@ export function ObservationsClient({
               <TableHead className="w-[100px]">{t('columns.status')}</TableHead>
               <TableHead className="w-[160px]">{t('columns.vehicle')}</TableHead>
               <TableHead>{t('columns.description')}</TableHead>
-              <TableHead className="hidden md:table-cell">{t('columns.notes')}</TableHead>
+              <TableHead className="hidden @5xl:table-cell">{t('columns.notes')}</TableHead>
               <TableHead className="w-[110px] text-right">{t('columns.created')}</TableHead>
             </TableRow>
           </TableHeader>
@@ -320,8 +321,10 @@ export function ObservationsClient({
                             )}
                           </TableCellLink>
                         </TableCell>
-                        <TableCell className="text-sm font-medium">{obs.description}</TableCell>
-                        <TableCell className="hidden md:table-cell text-sm text-muted-foreground truncate max-w-[300px]">
+                        <TableCell className="whitespace-normal text-sm font-medium">
+                          {obs.description}
+                        </TableCell>
+                        <TableCell className="hidden @5xl:table-cell text-sm text-muted-foreground truncate max-w-[300px]">
                           {obs.notes}
                         </TableCell>
                         <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">

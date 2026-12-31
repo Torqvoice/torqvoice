@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nieuw"
   },
+  "notSaved": {
+    "title": "Uw wijzigingen zijn niet opgeslagen",
+    "signedOut": "U bent uitgelogd. Log opnieuw in en sla nog een keer op.",
+    "connection": "De server gaf geen antwoord. Controleer de internetverbinding en probeer het opnieuw."
+  },
   "readOnly": {
     "banner": "U heeft alleen-lezen toegang tot de instellingen. Neem contact op met een beheerder om wijzigingen aan te brengen."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Vervaldatum: {date}",
     "previewAdditionalInfo": "Aanvullende informatie",
     "previewThankYou": "Bedankt voor uw vertrouwen",
-    "saveInvoiceTemplate": "Factuursjabloon opslaan",
-    "saveQuotationTemplate": "Offertesjabloon opslaan",
-    "invoiceTemplateSaved": "Factuursjablooninstellingen opgeslagen",
-    "quotationTemplateSaved": "Offertesjablooninstellingen opgeslagen",
     "failedSave": "Instellingen opslaan mislukt",
     "smsTemplates": "SMS-berichtsjablonen",
     "smsTemplatesDescription": "Pas de tekstberichten aan die naar klanten worden gestuurd. Gebruik variabelen zoals <code>'{companyName}'</code> om dynamische waarden in te voegen.",
@@ -1059,7 +1060,6 @@
       "rose": "Roze",
       "indigo": "Indigo"
     },
-    "goToLayout": "Indeling en secties",
     "openDesigner": "Ontwerper openen",
     "designerIntro": "Kies een startpunt en open de ontwerper om alles aan te passen.",
     "designerHint": "Kleuren, lettertypen, ruimte en alle secties staan in de ontwerper.",
@@ -2256,17 +2256,20 @@
     "save": "Planning opslaan",
     "create": "Planning aanmaken",
     "delete": "Planning verwijderen",
+    "deleteTitle": "Deze rapportplanning verwijderen?",
+    "deleteBody": "Niemand ontvangt dit rapport nog per e-mail.",
     "created": "Rapportplanning aangemaakt",
     "updated": "Rapportplanning bijgewerkt",
     "deleted": "Rapportplanning verwijderd",
     "toggledOn": "Rapportplanning ingeschakeld",
     "toggledOff": "Rapportplanning uitgeschakeld",
     "failedSave": "Opslaan mislukt",
-    "failedSend": "Verzenden mislukt",
+    "failedSend": "Het rapport kon niet worden verzonden. Controleer of e-mail is ingesteld via Instellingen, E-mail.",
     "failedToggle": "Omschakelen mislukt",
     "failedDelete": "Verwijderen mislukt",
     "noMembers": "Geen teamleden gevonden",
     "addRecipient": "Ontvanger toevoegen...",
+    "recipientsNeeded": "Kies minstens één persoon om het naar te sturen.",
     "searchMembers": "Leden zoeken...",
     "newSchedule": "Nieuwe planning",
     "editSchedule": "Planning bewerken",

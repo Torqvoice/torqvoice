@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nuovo"
   },
+  "notSaved": {
+    "title": "Le modifiche non sono state salvate",
+    "signedOut": "La sessione è terminata. Accedi di nuovo e salva ancora una volta.",
+    "connection": "Il server non ha risposto. Controlla la connessione a internet e riprova."
+  },
   "readOnly": {
     "banner": "Hai accesso in sola lettura alle impostazioni. Contatta un amministratore per apportare modifiche."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Scadenza: {date}",
     "previewAdditionalInfo": "Informazioni aggiuntive",
     "previewThankYou": "Grazie per la vostra fiducia",
-    "saveInvoiceTemplate": "Salva modello fattura",
-    "saveQuotationTemplate": "Salva modello preventivo",
-    "invoiceTemplateSaved": "Impostazioni modello fattura salvate",
-    "quotationTemplateSaved": "Impostazioni modello preventivo salvate",
     "failedSave": "Salvataggio impostazioni non riuscito",
     "smsTemplates": "Modelli messaggi SMS",
     "smsTemplatesDescription": "Personalizza i messaggi di testo inviati ai clienti. Usa variabili come <code>'{companyName}'</code> per inserire valori dinamici.",
@@ -1059,7 +1060,6 @@
       "rose": "Rosa",
       "indigo": "Indaco"
     },
-    "goToLayout": "Disposizione e sezioni",
     "openDesigner": "Apri il designer",
     "designerIntro": "Scegli un punto di partenza, poi apri il designer per cambiare tutto.",
     "designerHint": "Colori, caratteri, spaziature e tutte le sezioni sono nel designer.",
@@ -2256,17 +2256,20 @@
     "save": "Salva pianificazione",
     "create": "Crea pianificazione",
     "delete": "Elimina pianificazione",
+    "deleteTitle": "Eliminare questa pianificazione report?",
+    "deleteBody": "Nessuno riceverà più questo report via email.",
     "created": "Pianificazione report creata",
     "updated": "Pianificazione report aggiornata",
     "deleted": "Pianificazione report eliminata",
     "toggledOn": "Pianificazione report attivata",
     "toggledOff": "Pianificazione report disattivata",
     "failedSave": "Salvataggio non riuscito",
-    "failedSend": "Invio non riuscito",
+    "failedSend": "Impossibile inviare il report. Controlli che l'email sia configurata in Impostazioni, Email.",
     "failedToggle": "Impossibile cambiare lo stato",
     "failedDelete": "Eliminazione non riuscita",
     "noMembers": "Nessun membro trovato",
     "addRecipient": "Aggiungi destinatario...",
+    "recipientsNeeded": "Scelga almeno una persona a cui inviarlo.",
     "searchMembers": "Cerca membri...",
     "newSchedule": "Nuova pianificazione",
     "editSchedule": "Modifica pianificazione",

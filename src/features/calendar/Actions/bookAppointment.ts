@@ -6,7 +6,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { zonedDate } from '@/lib/timezone'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
-import { resourceFor } from '../Lib/booking.server'
+import { defaultTechnicianAway, resourceFor } from '../Lib/booking.server'
 import { bookAppointmentSchema, type BookAppointmentInput } from '../Schema/appointmentSchema'
 import { appointmentConcerns, appointmentTitle } from '../Lib/appointment'
 
@@ -57,7 +57,14 @@ export async function bookAppointment(input: BookAppointmentInput) {
       const start = zonedDate(year, month, day, hour, minute, timeZone)
       const end = new Date(start.getTime() + data.durationMinutes * 60_000)
       const concerns = appointmentConcerns(data.work)
-      const { resource, full } = await resourceFor(organizationId, start, data.durationMinutes)
+      const { resource, full, away } = await resourceFor(
+        organizationId,
+        start,
+        data.durationMinutes
+      )
+      const onLeave = resource?.technicianId
+        ? null
+        : await defaultTechnicianAway(organizationId, away)
 
       const record = await db.$transaction(async (tx) => {
         const created = await createDraftRecord(
@@ -71,7 +78,8 @@ export async function bookAppointment(input: BookAppointmentInput) {
             title: appointmentTitle(data.work),
             startDateTime: start,
             endDateTime: end,
-            technicianId: resource?.technicianId ?? undefined,
+            // Nobody rather than the default technician while they are on leave.
+            technicianId: resource?.technicianId ?? (onLeave ? null : undefined),
             workBayId: resource?.workBayId ?? undefined,
             // Work on a car even before the car is on file.
             shopWork: true,

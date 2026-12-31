@@ -25,10 +25,23 @@ export interface PortalNavEntry {
   icon: LucideIcon
   /** This is the page being shown: mark it with `aria-current="page"`. */
   active: boolean
+  /**
+   * The short word holds a long one ("Nachrichten", "автомобили"): a tab sets
+   * it a size smaller, so it is never broken in two on a phone.
+   */
+  longWord: boolean
   /** Unread messages on the Messages entry; zero everywhere else. */
   badge: number
   /** The badge in words, for a screen reader; empty when there is none. */
   badgeLabel: string
+}
+
+/** The most letters a word can have and still fit a tab at its usual size. */
+const TAB_WORD_FITS = 8
+
+/** Whether a tab's label has a word too long for its usual size. */
+export function hasLongWord(label: string): boolean {
+  return label.split(/\s+/).some((word) => [...word].length > TAB_WORD_FITS)
 }
 
 const ROUTES: { key: PortalNavKey; path: string; matches: string[] }[] = [
@@ -74,6 +87,7 @@ export function usePortalNav(
       key: route.key,
       href: `${base}${route.path}`,
       ...words[route.key],
+      longWord: hasLongWord(words[route.key].label),
       active: route.matches.includes(segment),
       badge,
       badgeLabel: badge > 0 ? t('unread', { count: badge }) : '',

@@ -19,6 +19,18 @@ export const SMS_TEMPLATE_DEFAULTS: Record<string, string> = {
 }
 
 /**
+ * The text a built-in status opens the "Notify" box with, on the work order
+ * and in the work order list. A status that is not here has no text of its
+ * own, and the box opens empty: the "ready for pickup" text used to stand in
+ * for it, on jobs nobody had started.
+ */
+export const STATUS_SMS_TEMPLATE_KEYS: Record<string, string> = {
+  'in-progress': SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
+  'waiting-parts': SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
+  completed: SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
+}
+
+/**
  * Replace `{variable_name}` placeholders in a template string with actual values.
  */
 export function interpolateSmsTemplate(

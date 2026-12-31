@@ -191,6 +191,30 @@ describe('reading an .ics calendar', () => {
     })
   })
 
+  it('does not close the day after when a timed event ends at midnight', () => {
+    const closed = (start: string, end: string) =>
+      parseIcs(
+        [
+          'BEGIN:VCALENDAR',
+          'BEGIN:VEVENT',
+          'UID:g',
+          `DTSTART:${start}`,
+          `DTEND:${end}`,
+          'SUMMARY:Closed',
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ].join('\r\n'),
+        { fromYear: 2026, toYear: 2027 }
+      ).events[0]
+    expect(closed('20261224T000000', '20261225T000000')).toMatchObject({
+      startDate: '2026-12-24',
+      endDate: '2026-12-24',
+    })
+    expect(closed('20261224T120000', '20261227T000000')).toMatchObject({ endDate: '2026-12-26' })
+    // One that runs into the day does.
+    expect(closed('20261224T120000', '20261225T060000')).toMatchObject({ endDate: '2026-12-25' })
+  })
+
   it('repeats a yearly event in the years asked for, within its count', () => {
     expect(byName('New Year').map((e) => e.startDate)).toEqual(['2026-01-01', '2027-01-01'])
     const short = parseIcs(ics.replace('COUNT=10', 'COUNT=3'), { fromYear: 2026, toYear: 2027 })

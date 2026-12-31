@@ -12,6 +12,16 @@ vi.stubGlobal('matchMedia', () => ({
   removeEventListener: vi.fn(),
 }))
 
+// The tick box on every line is a Radix one, which measures itself.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = vi.fn()
+    unobserve = vi.fn()
+    disconnect = vi.fn()
+  }
+)
+
 const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   updateQuote: vi.fn(),

@@ -1,6 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
+import { customersByPhone, idMatch } from '@/lib/plate-phone-search.server'
 import { withAuth } from '@/lib/with-auth'
 import { getFeatures, requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -210,6 +211,7 @@ export async function searchWhatsappRecipients(search?: string, limit = 30) {
                 OR: [
                   { name: { contains: term, mode: 'insensitive' as const } },
                   { phone: { contains: term, mode: 'insensitive' as const } },
+                  ...idMatch((await customersByPhone(organizationId, term)).whole),
                   { company: { contains: term, mode: 'insensitive' as const } },
                 ],
               }

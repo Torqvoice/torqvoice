@@ -183,7 +183,7 @@ export function AuditLogClient({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       {/* Filters */}
-      <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex shrink-0 flex-col gap-3 xl:flex-row xl:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -206,7 +206,7 @@ export function AuditLogClient({
           <SearchableSelect
             value={actionFilter}
             onValueChange={(v) => navigate({ action: v })}
-            className="w-[180px]"
+            className="w-auto min-w-36 flex-1 sm:w-[180px] sm:flex-none"
             options={[
               { value: 'all', label: t('allActions') },
               ...filterOptions.actions.map((a) => ({
@@ -219,7 +219,7 @@ export function AuditLogClient({
           <SearchableSelect
             value={entityFilter}
             onValueChange={(v) => navigate({ entity: v })}
-            className="w-[160px]"
+            className="w-auto min-w-36 flex-1 sm:w-[160px] sm:flex-none"
             options={[
               { value: 'all', label: t('allEntities') },
               ...filterOptions.entities.map((e) => ({ value: e, label: e })),
@@ -228,7 +228,7 @@ export function AuditLogClient({
           <SearchableSelect
             value={userFilter}
             onValueChange={(v) => navigate({ userId: v })}
-            className="w-[160px]"
+            className="w-auto min-w-36 flex-1 sm:w-[160px] sm:flex-none"
             options={[
               { value: 'all', label: t('allUsers') },
               ...filterOptions.users.map((u) => ({
@@ -242,8 +242,8 @@ export function AuditLogClient({
         </div>
       </div>
 
-      {/* Card list (phones + small tablets) */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones and upright tablets) */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto lg:hidden">
         {logs.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
             {t('noLogsFound')}
@@ -285,9 +285,9 @@ export function AuditLogClient({
         {logs.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table (lg and up) - only the rows scroll */}
       <div
-        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-md border md:flex"
+        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-md border lg:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />

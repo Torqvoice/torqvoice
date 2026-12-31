@@ -489,9 +489,47 @@ export default function BillingClient({
     }
   }
 
+  // What the list is narrowed to, said when nothing is left: the tab and the
+  // completed switch are remembered, so an invoice can be hidden by a choice
+  // made weeks ago.
+  const narrowedTo = [
+    statusFilter && statusFilter !== 'all'
+      ? t(STATUS_TITLE_KEYS[statusFilter as ListStatus<'billing'>] ?? 'history.statusAll')
+      : '',
+    deliveryFilter === 'unviewed' ? t('history.filterUnviewed') : '',
+    completedOnly ? t('history.filterCompleted') : '',
+    from || to ? t('history.dateRange') : '',
+  ].filter(Boolean)
+  const showAllInvoices = () => {
+    startTransition(() => {
+      router.push(
+        `${pathname}?${createQueryString({
+          status: 'all',
+          delivery: '',
+          completed: '0',
+          from: '',
+          to: '',
+        })}`
+      )
+    })
+  }
+
   // Invoices come from work orders, so the empty list points at making one.
   const emptyState = (bare: boolean) =>
-    search ? (
+    narrowedTo.length > 0 ? (
+      <ListEmpty
+        bare={bare}
+        icon={Receipt}
+        title={t(search ? 'history.emptySearchUnder' : 'history.emptyUnder', {
+          tab: narrowedTo.join(', '),
+        })}
+        action={
+          <Button variant="outline" onClick={showAllInvoices} className="w-full sm:w-auto">
+            {t(search ? 'history.searchAll' : 'history.showAll')}
+          </Button>
+        }
+      />
+    ) : search ? (
       <p className="p-8 text-center text-sm text-muted-foreground">{t('history.noRecords')}</p>
     ) : (
       <ListEmpty

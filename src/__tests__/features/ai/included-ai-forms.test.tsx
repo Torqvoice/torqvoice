@@ -2,7 +2,9 @@
  * The part form and the importer stay mounted while they are closed, and whose
  * AI a workshop is on may have changed by the time they are opened again.
  */
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render as renderBare, screen, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -43,6 +45,10 @@ vi.mock('@/features/import/Actions/importActions', () => ({
 import { IncludedAiProvider } from '@/features/ai/Components/IncludedAi'
 import { ImportWizard } from '@/features/import/Components/ImportWizard'
 import { InventoryPartForm } from '@/features/inventory/Components/InventoryPartForm'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const status = vi.fn()
 const inWorkshop = (children: ReactNode) => (

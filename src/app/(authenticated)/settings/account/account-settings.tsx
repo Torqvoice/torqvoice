@@ -242,8 +242,9 @@ export function AccountSettings({
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('account.failedUpdateProfile'))
+    } finally {
+      setSavingProfile(false)
     }
-    setSavingProfile(false)
   }
 
   const handleChangePassword = async () => {

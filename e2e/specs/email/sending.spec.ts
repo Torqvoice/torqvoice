@@ -163,8 +163,8 @@ test.describe('a message to a customer', () => {
 
     const dialog = page.getByRole('dialog', { name: /^Notify / })
     await dialog.getByRole('textbox').first().fill(typed)
-    const email = dialog.locator('#notify-email')
-    if ((await email.getAttribute('data-state')) !== 'checked') await email.click()
+    // Ticked by itself: no SMS provider is connected here.
+    await expect(dialog.locator('#notify-email')).toBeChecked()
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
 
     const mail = await waitForMail(customer.email, { timeout: 30_000 })

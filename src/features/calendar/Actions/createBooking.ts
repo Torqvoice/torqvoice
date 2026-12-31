@@ -11,6 +11,7 @@ import {
   bookingConcerns,
   bookingParties,
   cleanDescription,
+  defaultTechnicianAway,
   resourceFor,
   syncNotifications,
   wallClock,
@@ -120,7 +121,10 @@ export async function createBookingOnce(input: SaveBookingInput) {
       }
 
       const minutes = Math.round((end.getTime() - start.getTime()) / 60_000)
-      const { resource, full } = await resourceFor(organizationId, start, minutes)
+      const { resource, full, away } = await resourceFor(organizationId, start, minutes)
+      const onLeave = resource?.technicianId
+        ? null
+        : await defaultTechnicianAway(organizationId, away)
       const booking = db.$transaction(async (tx) => {
         const earlier = await claimToken(tx, organizationId, token)
         if (earlier) return earlier
@@ -135,7 +139,8 @@ export async function createBookingOnce(input: SaveBookingInput) {
             title: data.title,
             startDateTime: start,
             endDateTime: end,
-            technicianId: resource?.technicianId ?? undefined,
+            // Nobody rather than the default technician while they are on leave.
+            technicianId: resource?.technicianId ?? (onLeave ? null : undefined),
             workBayId: resource?.workBayId ?? undefined,
             // Work on a car even before the car is on file.
             shopWork: true,
@@ -178,6 +183,7 @@ export async function createBookingOnce(input: SaveBookingInput) {
         ref: job.invoiceNumber || job.id,
         vehicleId: job.vehicleId,
         overbooked: full,
+        technicianAway: onLeave?.name,
         repeated: false,
       }
     },
@@ -214,6 +220,8 @@ type Booked = {
   ref: string
   vehicleId: string | null
   overbooked: boolean
+  /** The technician the job would have gone to, when they are on leave then. */
+  technicianAway?: string
   repeated: boolean
 }
 

@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Jauns"
   },
+  "notSaved": {
+    "title": "Jūsu izmaiņas netika saglabātas",
+    "signedOut": "Jūs esat izrakstīts. Pierakstieties vēlreiz un saglabājiet no jauna.",
+    "connection": "Serveris neatbildēja. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz."
+  },
   "readOnly": {
     "banner": "Jums ir tikai skatīšanās piekļuve iestatījumiem. Lai veiktu izmaiņas, sazinieties ar administratoru."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Termiņš: {date}",
     "previewAdditionalInfo": "Papildu informācija",
     "previewThankYou": "Paldies par sadarbību",
-    "saveInvoiceTemplate": "Saglabāt rēķina veidni",
-    "saveQuotationTemplate": "Saglabāt piedāvājuma veidni",
-    "invoiceTemplateSaved": "Rēķina veidnes iestatījumi saglabāti",
-    "quotationTemplateSaved": "Piedāvājuma veidnes iestatījumi saglabāti",
     "failedSave": "Neizdevās saglabāt iestatījumus",
     "smsTemplates": "SMS ziņu veidnes",
     "smsTemplatesDescription": "Pielāgojiet ziņas, kas tiek sūtītas klientiem. Izmantojiet mainīgos, piemēram, <code>'{companyName}'</code>, lai ievietotu dinamiskas vērtības.",
@@ -1059,7 +1060,6 @@
       "rose": "Rozā",
       "indigo": "Indigo"
     },
-    "goToLayout": "Izkārtojums un sadaļas",
     "openDesigner": "Atvērt veidņu dizaineri",
     "designerIntro": "Izvēlieties sākumpunktu un pēc tam atveriet dizaineri, lai mainītu jebko.",
     "designerHint": "Krāsas, fonti, atstarpes un visas sadaļas ir dizainerī.",
@@ -2256,17 +2256,20 @@
     "save": "Saglabāt grafiku",
     "create": "Izveidot grafiku",
     "delete": "Dzēst grafiku",
+    "deleteTitle": "Dzēst šo pārskatu grafiku?",
+    "deleteBody": "Neviens vairs nesaņems šo pārskatu e-pastā.",
     "created": "Pārskata grafiks izveidots",
     "updated": "Pārskata grafiks atjaunināts",
     "deleted": "Pārskata grafiks dzēsts",
     "toggledOn": "Pārskata grafiks ieslēgts",
     "toggledOff": "Pārskata grafiks izslēgts",
     "failedSave": "Neizdevās saglabāt",
-    "failedSend": "Neizdevās nosūtīt",
+    "failedSend": "Pārskatu neizdevās nosūtīt. Pārbaudiet, vai e-pasts ir iestatīts sadaļā Iestatījumi, E-pasts.",
     "failedToggle": "Neizdevās pārslēgt",
     "failedDelete": "Neizdevās dzēst",
     "noMembers": "Komandas dalībnieku nav",
     "addRecipient": "Pievienot saņēmēju...",
+    "recipientsNeeded": "Izvēlieties vismaz vienu cilvēku, kam to sūtīt.",
     "searchMembers": "Meklēt dalībniekus...",
     "newSchedule": "Jauns grafiks",
     "editSchedule": "Rediģēt grafiku",

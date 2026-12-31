@@ -499,10 +499,24 @@ export function PartsEditor({
   )
 
   /**
-   * Apply the workshop's markup to every eligible row: the default markup %,
-   * or under a matrix the band each row's own cost falls in. Eligible means:
-   *  - non-inventory rows always, OR
-   *  - all rows when `markupAppliesToInventory` is true.
+   * Whether "Apply markup" prices this row: one with a cost, sold at that
+   * cost. A row with any other price has one somebody chose, and once it is
+   * saved only its markup tells (150 typed over a cost of 100 comes back as a
+   * markup of 50%), so every row that has a markup is left alone. Stock parts
+   * are priced by the workshop's markup only when `markupAppliesToInventory`.
+   */
+  const lacksMarkup = useCallback(
+    (p: ServicePartInput) =>
+      (markupAppliesToInventory || !p.inventoryPartId) &&
+      Number(p.unitCost) > 0 &&
+      !p.priceOverridden &&
+      !Number(p.markupPercent),
+    [markupAppliesToInventory]
+  )
+
+  /**
+   * Apply the workshop's markup to the rows that have none: the default
+   * markup %, or under a matrix the band each row's own cost falls in.
    * Recomputes unitPrice = unitCost * (1 + markup/100) and total = qty * unitPrice.
    * Customer never sees cost or markup — only unitPrice/total.
    */
@@ -510,8 +524,7 @@ export function PartsEditor({
   const applyMarkupToAll = useCallback(() => {
     setPartItems((prev) =>
       prev.map((p) => {
-        const eligible = markupAppliesToInventory || !p.inventoryPartId
-        if (!eligible) return p
+        if (!lacksMarkup(p)) return p
         const markupPercent = markupPercentForCost(p.unitCost, {
           defaultMarkupPercent,
           markupTiers,
@@ -527,16 +540,21 @@ export function PartsEditor({
         }
       })
     )
-  }, [setPartItems, defaultMarkupPercent, markupAppliesToInventory, markupTiers])
+  }, [setPartItems, defaultMarkupPercent, markupTiers, lacksMarkup])
 
   const actions = (
     <div className="flex gap-1.5">
-      {(usesMatrix || defaultMarkupPercent > 0) && partItems.length > 0 && (
+      {(usesMatrix || defaultMarkupPercent > 0) && partItems.some(lacksMarkup) && (
         <IconActionButton
           label={
             usesMatrix
               ? t('applyMarkupMatrix')
               : t('applyMarkup', { percent: defaultMarkupPercent })
+          }
+          tooltip={
+            usesMatrix
+              ? t('applyMarkupMatrixHint')
+              : t('applyMarkupHint', { percent: defaultMarkupPercent })
           }
           icon={Percent}
           onClick={applyMarkupToAll}
@@ -647,14 +665,27 @@ export function PartsEditor({
       )}
 
       {partItems.length === 0 && (
-        <button
-          type="button"
-          className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-          onClick={addPartAtEnd}
-        >
-          <Plus className="mr-1 h-4 w-4" />
-          <span className="text-sm">{t('addPart')}</span>
-        </button>
+        <div className="flex gap-2">
+          {/* Said in words here: on a phone the button above is only a box. */}
+          {hasInventory && (
+            <button
+              type="button"
+              className="flex flex-1 items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
+              onClick={onOpenInventory}
+            >
+              <Package className="mr-1 h-4 w-4" />
+              <span className="text-sm">{t('fromInventory')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="flex flex-1 items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
+            onClick={addPartAtEnd}
+          >
+            <Plus className="mr-1 h-4 w-4" />
+            <span className="text-sm">{t('addPart')}</span>
+          </button>
+        </div>
       )}
     </>
   )
