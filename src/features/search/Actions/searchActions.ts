@@ -17,6 +17,15 @@ import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { listAppointments } from '@/features/calendar/Lib/appointmentList.server'
 import { equipmentEnabled } from '@/features/equipment/Lib/equipmentGate.server'
 import { equipmentSerialMatch } from '@/features/equipment/Lib/equipmentSearch'
+import { jobSearchWhere } from '@/features/vehicles/Lib/workOrderList.server'
+import { SERVICES_SHOWN } from '@/features/search/Lib/limits'
+import {
+  customersByPhone,
+  everyWord,
+  idMatch,
+  quotesByTypedPlate,
+  vehiclesByPlate,
+} from '@/lib/plate-phone-search.server'
 import { withMatchedEquipment } from '@/features/equipment/Lib/equipmentSearch.server'
 
 export async function getRecentCustomers() {
@@ -68,9 +77,15 @@ export async function globalSearch(query: string) {
       const q = query.trim()
       const mode = 'insensitive' as Prisma.QueryMode
       const words = searchWordsOf(q)
-      // Digits-only version for phone matching (strips +, spaces, dashes, parens)
-      const digitsOnly = q.replace(/[\s\-\+\(\)]/g, '')
-      const isPhoneLike = /^\d{3,}$/.test(digitsOnly)
+      // Plates and phone numbers saved with other spaces in them than were typed.
+      const [plates, typedPlates, phones] = await Promise.all([
+        vehiclesByPlate(organizationId, q),
+        quotesByTypedPlate(organizationId, q),
+        customersByPhone(organizationId, q),
+      ])
+      const plateMatch = (word: string) =>
+        idMatch(plates.byWord[word]).map((vehicle) => ({ vehicle }))
+      const wholePlate = idMatch(plates.whole).map((vehicle) => ({ vehicle }))
 
       // For multi-word queries, each word must match at least one field (AND logic).
       // For single-word queries, behavior is the same as before.
@@ -100,23 +115,26 @@ export async function globalSearch(query: string) {
 
       const vehicleWhere: Prisma.VehicleWhereInput = {
         organizationId,
-        AND: words.map((word) => {
-          const or: Prisma.VehicleWhereInput[] = [
-            { make: { contains: word, mode } },
-            { model: { contains: word, mode } },
-            { licensePlate: { contains: word, mode } },
-            { vin: { contains: word, mode } },
-            ...typeKeyMatch(word),
-            ...fleetNumberMatch(word, fleetNumberOn),
-            ...equipmentSerialMatch(organizationId, word, equipmentOn),
-            { customer: { name: { contains: word, mode } } },
-          ]
-          const year = searchYear(word)
-          if (year !== null) {
-            or.push({ year })
-          }
-          return { OR: or }
-        }),
+        ...everyWord<Prisma.VehicleWhereInput>(
+          words,
+          (word) => {
+            const year = searchYear(word)
+            return [
+              { make: { contains: word, mode } },
+              { model: { contains: word, mode } },
+              { licensePlate: { contains: word, mode } },
+              ...idMatch(plates.byWord[word]),
+              { vin: { contains: word, mode } },
+              ...typeKeyMatch(word),
+              ...fleetNumberMatch(word, fleetNumberOn),
+              ...equipmentSerialMatch(organizationId, word, equipmentOn),
+              { customer: { name: { contains: word, mode } } },
+              { customer: { company: { contains: word, mode } } },
+              ...(year !== null ? [{ year }] : []),
+            ]
+          },
+          idMatch(plates.whole)
+        ),
       }
 
       // The palette opens for everyone with a dashboard, and finds for each
@@ -163,98 +181,49 @@ export async function globalSearch(query: string) {
             })
           : Promise.resolve([]),
         reads(PermissionSubject.CUSTOMERS)
-          ? (async () => {
-              // For phone-like queries, use raw SQL to strip formatting before matching
-              if (isPhoneLike) {
-                const phoneCustomers = await db.$queryRaw<
-                  {
-                    id: string
-                    name: string
-                    email: string | null
-                    phone: string | null
-                    company: string | null
-                  }[]
-                >`
-            SELECT id, name, email, phone, company
-            FROM "public"."customers"
-            WHERE "organizationId" = ${organizationId}
-              AND REGEXP_REPLACE(phone, '[^0-9]', '', 'g') LIKE ${'%' + digitsOnly + '%'}
-            LIMIT 10
-          `
-                // Fetch vehicles for matched customers
-                const customerIds = phoneCustomers.map((c) => c.id)
-                const customerVehicles =
-                  customerIds.length > 0
-                    ? await db.vehicle.findMany({
-                        where: { customerId: { in: customerIds }, isArchived: false },
-                        select: {
-                          id: true,
-                          make: true,
-                          model: true,
-                          year: true,
-                          licensePlate: true,
-                          customerId: true,
-                        },
-                        take: 25,
-                        orderBy: { updatedAt: 'desc' },
-                      })
-                    : []
-                return phoneCustomers.map((c) => ({
-                  ...c,
-                  vehicles: customerVehicles
-                    .filter((v) => v.customerId === c.id)
-                    .slice(0, 5)
-                    .map(({ customerId: _, ...v }) => v),
-                }))
-              }
-              // Standard text search
-              return db.customer.findMany({
-                where: {
-                  organizationId,
-                  AND: words.map((word) => ({
-                    OR: [
-                      { name: { contains: word, mode } },
-                      { email: { contains: word, mode } },
-                      { phone: { contains: word, mode } },
-                      { company: { contains: word, mode } },
-                    ],
-                  })),
-                },
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                  phone: true,
-                  company: true,
-                  vehicles: {
-                    where: { isArchived: false },
-                    select: {
-                      id: true,
-                      make: true,
-                      model: true,
-                      year: true,
-                      licensePlate: true,
-                    },
-                    take: 5,
-                    orderBy: { updatedAt: 'desc' },
+          ? db.customer.findMany({
+              where: {
+                organizationId,
+                ...everyWord<Prisma.CustomerWhereInput>(
+                  words,
+                  (word) => [
+                    { name: { contains: word, mode } },
+                    { email: { contains: word, mode } },
+                    { phone: { contains: word, mode } },
+                    { company: { contains: word, mode } },
+                    ...idMatch(phones.byWord[word]),
+                  ],
+                  idMatch(phones.whole)
+                ),
+              },
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+                company: true,
+                vehicles: {
+                  where: { isArchived: false },
+                  select: {
+                    id: true,
+                    make: true,
+                    model: true,
+                    year: true,
+                    licensePlate: true,
                   },
+                  take: 5,
+                  orderBy: { updatedAt: 'desc' },
                 },
-                take: 10,
-              })
-            })()
+              },
+              take: 10,
+            })
           : Promise.resolve([]),
         jobsOn
           ? db.serviceRecord.findMany({
+              // The work order list's own search, so "See all" there shows these.
               where: {
                 organizationId,
-                AND: words.map((word) => ({
-                  OR: [
-                    { title: { contains: word, mode } },
-                    { invoiceNumber: { contains: word, mode } },
-                    { techName: { contains: word, mode } },
-                    ...referenceMatch(word),
-                  ],
-                })),
+                ...jobSearchWhere(q, { typeKeyOn, referenceOn, plates }),
               },
               select: {
                 id: true,
@@ -268,10 +237,14 @@ export async function globalSearch(query: string) {
                     model: true,
                     year: true,
                     licensePlate: true,
+                    customer: { select: { name: true } },
                   },
                 },
+                customer: { select: { name: true } },
               },
-              take: 10,
+              // The job being worked on is the one last touched.
+              orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+              take: SERVICES_SHOWN,
             })
           : Promise.resolve([]),
         reads(PermissionSubject.INVENTORY)
@@ -313,16 +286,19 @@ export async function globalSearch(query: string) {
           ? db.quote.findMany({
               where: {
                 organizationId,
-                AND: words.map((word) => ({
-                  OR: [
+                ...everyWord<Prisma.QuoteWhereInput>(
+                  words,
+                  (word) => [
                     { title: { contains: word, mode } },
                     { quoteNumber: { contains: word, mode } },
                     { customer: { name: { contains: word, mode } } },
                     // A vehicle that is only on the quote has no row of its own to find.
                     ...typedVehicleMatch(word),
+                    ...idMatch(typedPlates.byWord[word]),
                     ...referenceMatch(word),
                   ],
-                })),
+                  idMatch(typedPlates.whole)
+                ),
               },
               select: {
                 id: true,
@@ -339,17 +315,20 @@ export async function globalSearch(query: string) {
           ? db.reminder.findMany({
               where: {
                 organizationId,
-                AND: words.map((word) => ({
-                  OR: [
+                ...everyWord<Prisma.ReminderWhereInput>(
+                  words,
+                  (word) => [
                     { title: { contains: word, mode } },
                     { description: { contains: word, mode } },
                     { vehicle: { make: { contains: word, mode } } },
                     { vehicle: { model: { contains: word, mode } } },
                     { vehicle: { licensePlate: { contains: word, mode } } },
+                    ...plateMatch(word),
                     ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
                     { customer: { name: { contains: word, mode } } },
                   ],
-                })),
+                  wholePlate
+                ),
               },
               select: {
                 id: true,
@@ -374,16 +353,19 @@ export async function globalSearch(query: string) {
           ? db.inspection.findMany({
               where: {
                 organizationId,
-                AND: words.map((word) => ({
-                  OR: [
+                ...everyWord<Prisma.InspectionWhereInput>(
+                  words,
+                  (word) => [
                     { template: { name: { contains: word, mode } } },
                     { notes: { contains: word, mode } },
                     { vehicle: { make: { contains: word, mode } } },
                     { vehicle: { model: { contains: word, mode } } },
                     { vehicle: { licensePlate: { contains: word, mode } } },
+                    ...plateMatch(word),
                     ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
                   ],
-                })),
+                  wholePlate
+                ),
               },
               select: {
                 id: true,
@@ -407,8 +389,9 @@ export async function globalSearch(query: string) {
           ? db.tireSet.findMany({
               where: {
                 organizationId,
-                AND: words.map((word) => ({
-                  OR: [
+                ...everyWord<Prisma.TireSetWhereInput>(
+                  words,
+                  (word) => [
                     { reference: { contains: word, mode } },
                     { brand: { contains: word, mode } },
                     { size: { contains: word, mode } },
@@ -417,9 +400,11 @@ export async function globalSearch(query: string) {
                     { vehicle: { make: { contains: word, mode } } },
                     { vehicle: { model: { contains: word, mode } } },
                     { vehicle: { licensePlate: { contains: word, mode } } },
+                    ...plateMatch(word),
                     ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
                   ],
-                })),
+                  wholePlate
+                ),
               },
               select: {
                 id: true,
@@ -453,8 +438,9 @@ export async function globalSearch(query: string) {
               listAppointments(
                 {
                   organizationId,
-                  AND: words.map((word) => ({
-                    OR: [
+                  ...everyWord<Prisma.AppointmentWhereInput>(
+                    words,
+                    (word) => [
                       { title: { contains: word, mode } },
                       { description: { contains: word, mode } },
                       { customer: { name: { contains: word, mode } } },
@@ -462,9 +448,11 @@ export async function globalSearch(query: string) {
                       { vehicle: { make: { contains: word, mode } } },
                       { vehicle: { model: { contains: word, mode } } },
                       { vehicle: { licensePlate: { contains: word, mode } } },
+                      ...plateMatch(word),
                       ...typeKeyMatch(word).map((vehicle) => ({ vehicle })),
                     ],
-                  })),
+                    wholePlate
+                  ),
                 },
                 { timeZone: await workshopTimeZone(organizationId), upcoming: 6, past: 4 }
               ))()

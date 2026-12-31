@@ -6,6 +6,7 @@
     "addVehicle": "Voertuig toevoegen",
     "importVehicles": "Importeren",
     "emptySearch": "Geen voertuigen gevonden voor uw zoekopdracht.",
+    "foundInArchived": "Gevonden bij gearchiveerde voertuigen: {count}",
     "emptyArchived": "Geen gearchiveerde voertuigen.",
     "empty": "Nog geen voertuigen.",
     "table": {

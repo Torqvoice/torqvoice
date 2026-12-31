@@ -21,8 +21,18 @@ import {
 } from '@/features/vehicles/Lib/vehicleList.server'
 
 const NOW = new Date('2026-11-25T12:00:00.000Z')
-const OFF: VehicleSearchOptions = { typeKeyOn: false, fleetNumberOn: false, equipmentOn: false }
-const ON: VehicleSearchOptions = { typeKeyOn: true, fleetNumberOn: true, equipmentOn: true }
+const OFF: VehicleSearchOptions = {
+  typeKeyOn: false,
+  fleetNumberOn: false,
+  equipmentOn: false,
+  plates: { whole: [], byWord: {} },
+}
+const ON: VehicleSearchOptions = {
+  ...OFF,
+  typeKeyOn: true,
+  fleetNumberOn: true,
+  equipmentOn: true,
+}
 
 function both(params: VehicleListFilters, options: VehicleSearchOptions = OFF) {
   const sql = vehicleListWhereSql('org-1', params, options, NOW)
@@ -40,12 +50,15 @@ const like = (column: string) => `${column} ILIKE ('%' || ? || '%')`
 const BASE = 'v."organizationId" = ? AND v."isArchived" = ?'
 const COLUMNS = ['make', 'model', 'licensePlate', 'vin']
 const columnsSql = COLUMNS.map((c) => like(`v."${c}"`)).join(' OR ')
-const customerSql = `EXISTS (SELECT 1 FROM "public"."customers" cu WHERE cu."id" = v."customerId" AND ${like('cu."name"')})`
+const customerSql = `EXISTS (SELECT 1 FROM "public"."customers" cu WHERE cu."id" = v."customerId" AND (${like('cu."name"')} OR ${like('cu."company"')}))`
 const equipmentSql = `EXISTS (SELECT 1 FROM "public"."equipment_items" e WHERE e."vehicleId" = v."id" AND e."organizationId" = ? AND e."removedAt" IS NULL AND ${like('e."serialNumber"')})`
 const dueSql = `EXISTS (SELECT 1 FROM "public"."vehicle_inspection_statuses" i WHERE i."vehicleId" = v."id" AND i."dueAt" < ?)`
 
 const columns = (word: string) => COLUMNS.map((c) => ({ [c]: contains(word) }))
-const customer = (word: string) => ({ customer: { name: contains(word) } })
+const customer = (word: string) => [
+  { customer: { name: contains(word) } },
+  { customer: { company: contains(word) } },
+]
 const equipment = (word: string) => ({
   equipment: {
     some: { organizationId: 'org-1', removedAt: null, serialNumber: contains(word) },
@@ -76,10 +89,10 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
       prisma: {
         organizationId: 'org-1',
         isArchived: false,
-        OR: [...columns('volvo'), customer('volvo')],
+        OR: [...columns('volvo'), ...customer('volvo')],
       },
       sql: `${BASE} AND (${columnsSql} OR ${customerSql})`,
-      values: ['org-1', false, ...words('volvo', 5)],
+      values: ['org-1', false, ...words('volvo', 6)],
     })
   })
 
@@ -89,12 +102,12 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
         organizationId: 'org-1',
         isArchived: false,
         AND: [
-          { OR: [...columns('volvo'), customer('volvo')] },
-          { OR: [...columns('2012'), customer('2012'), { year: 2012 }] },
+          { OR: [...columns('volvo'), ...customer('volvo')] },
+          { OR: [...columns('2012'), ...customer('2012'), { year: 2012 }] },
         ],
       },
       sql: `${BASE} AND (${columnsSql} OR ${customerSql}) AND (${columnsSql} OR ${customerSql} OR v."year" = ?)`,
-      values: ['org-1', false, ...words('volvo', 5), ...words('2012', 5), 2012],
+      values: ['org-1', false, ...words('volvo', 6), ...words('2012', 6), 2012],
     })
   })
 
@@ -106,10 +119,10 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
       prisma: {
         organizationId: 'org-1',
         isArchived: false,
-        OR: [...columns(word), customer(word)],
+        OR: [...columns(word), ...customer(word)],
       },
       sql: `${BASE} AND (${columnsSql} OR ${customerSql})`,
-      values: ['org-1', false, ...words(word, 5)],
+      values: ['org-1', false, ...words(word, 6)],
     })
   })
 
@@ -124,11 +137,11 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
           { hsn: '0603', tsn: 'BFQ' },
           { fleetNumber: contains(word) },
           equipment(word),
-          customer(word),
+          ...customer(word),
         ],
       },
       sql: `${BASE} AND (${columnsSql} OR (v."hsn" = ? AND v."tsn" = ?) OR ${like('v."fleetNumber"')} OR ${equipmentSql} OR ${customerSql})`,
-      values: ['org-1', false, ...words(word, 4), '0603', 'BFQ', word, 'org-1', word, word],
+      values: ['org-1', false, ...words(word, 4), '0603', 'BFQ', word, 'org-1', word, word, word],
     })
   })
 
@@ -137,19 +150,19 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
       prisma: {
         organizationId: 'org-1',
         isArchived: false,
-        OR: [...columns('0603'), { hsn: '0603' }, customer('0603'), { year: 603 }],
+        OR: [...columns('0603'), { hsn: '0603' }, ...customer('0603'), { year: 603 }],
       },
       sql: `${BASE} AND (${columnsSql} OR (v."hsn" = ?) OR ${customerSql} OR v."year" = ?)`,
-      values: ['org-1', false, ...words('0603', 4), '0603', '0603', 603],
+      values: ['org-1', false, ...words('0603', 4), '0603', '0603', '0603', 603],
     })
     expect(both({ search: 'BFQ' }, { ...OFF, typeKeyOn: true })).toEqual({
       prisma: {
         organizationId: 'org-1',
         isArchived: false,
-        OR: [...columns('BFQ'), { tsn: 'BFQ' }, customer('BFQ')],
+        OR: [...columns('BFQ'), { tsn: 'BFQ' }, ...customer('BFQ')],
       },
       sql: `${BASE} AND (${columnsSql} OR (v."tsn" = ?) OR ${customerSql})`,
-      values: ['org-1', false, ...words('BFQ', 4), 'BFQ', 'BFQ'],
+      values: ['org-1', false, ...words('BFQ', 4), 'BFQ', 'BFQ', 'BFQ'],
     })
   })
 
@@ -158,19 +171,19 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
       prisma: {
         organizationId: 'org-1',
         isArchived: false,
-        OR: [...columns('u12'), { fleetNumber: contains('u12') }, customer('u12')],
+        OR: [...columns('u12'), { fleetNumber: contains('u12') }, ...customer('u12')],
       },
       sql: `${BASE} AND (${columnsSql} OR ${like('v."fleetNumber"')} OR ${customerSql})`,
-      values: ['org-1', false, ...words('u12', 6)],
+      values: ['org-1', false, ...words('u12', 7)],
     })
     expect(both({ search: 'sn-9' }, { ...OFF, equipmentOn: true })).toEqual({
       prisma: {
         organizationId: 'org-1',
         isArchived: false,
-        OR: [...columns('sn-9'), equipment('sn-9'), customer('sn-9')],
+        OR: [...columns('sn-9'), equipment('sn-9'), ...customer('sn-9')],
       },
       sql: `${BASE} AND (${columnsSql} OR ${equipmentSql} OR ${customerSql})`,
-      values: ['org-1', false, ...words('sn-9', 4), 'org-1', 'sn-9', 'sn-9'],
+      values: ['org-1', false, ...words('sn-9', 4), 'org-1', 'sn-9', 'sn-9', 'sn-9'],
     })
   })
 
@@ -198,12 +211,44 @@ describe('the vehicle filters, in Prisma and in SQL', () => {
           ...columns('volvo'),
           { fleetNumber: contains('volvo') },
           equipment('volvo'),
-          customer('volvo'),
+          ...customer('volvo'),
         ],
         inspectionStatus: { dueAt: { lt: before } },
       },
       sql: `${BASE} AND (${columnsSql} OR ${like('v."fleetNumber"')} OR ${equipmentSql} OR ${customerSql}) AND ${dueSql}`,
-      values: ['org-1', true, ...words('volvo', 5), 'org-1', 'volvo', 'volvo', before],
+      values: ['org-1', true, ...words('volvo', 5), 'org-1', 'volvo', 'volvo', 'volvo', before],
+    })
+  })
+
+  it('plates saved with other spaces in them than were typed', () => {
+    const plates = { whole: ['v-9'], byWord: { 'HU-12345': ['v-1', 'v-2'] } }
+    // One word is its own whole.
+    expect(both({ search: 'HU-12345' }, { ...OFF, plates })).toEqual({
+      prisma: {
+        organizationId: 'org-1',
+        isArchived: false,
+        OR: [...columns('HU-12345'), ...customer('HU-12345'), { id: { in: ['v-1', 'v-2'] } }],
+      },
+      sql: `${BASE} AND (${columnsSql} OR ${customerSql} OR v."id" = ANY(?::text[]))`,
+      values: ['org-1', false, ...words('HU-12345', 6), ['v-1', 'v-2']],
+    })
+    // Several words are each on the vehicle, or together its plate.
+    expect(both({ search: 'HU 345' }, { ...OFF, plates })).toEqual({
+      prisma: {
+        organizationId: 'org-1',
+        isArchived: false,
+        OR: [
+          {
+            AND: [
+              { OR: [...columns('HU'), ...customer('HU')] },
+              { OR: [...columns('345'), ...customer('345')] },
+            ],
+          },
+          { id: { in: ['v-9'] } },
+        ],
+      },
+      sql: `${BASE} AND (((${columnsSql} OR ${customerSql}) AND (${columnsSql} OR ${customerSql})) OR v."id" = ANY(?::text[]))`,
+      values: ['org-1', false, ...words('HU', 6), ...words('345', 6), ['v-9']],
     })
   })
 

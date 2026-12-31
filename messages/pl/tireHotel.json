@@ -53,6 +53,7 @@
     "search": "Szukaj po rejestracji, kliencie, marce lub półce",
     "checkIn": "Przyjmij opony",
     "empty": "Brak kompletów opon. Przyjmij komplet, aby zacząć.",
+    "noMatch": "Brak pasujących kompletów opon.",
     "unassigned": "Nieprzypisane",
     "reference": "Nr",
     "vehicle": "Pojazd",

@@ -21,7 +21,7 @@
   "empty": {
     "noMatch": "Neviena detaļa neatbilst meklēšanai.",
     "noParts": "Noliktavā vēl nav detaļu.",
-    "noLowStock": "Pašlaik neviena detaļa nav zem sava pasūtījuma punkta.",
+    "noLowStock": "Nevienas detaļas atlikums nav sasniedzis min. daudzumu vai zem tā.",
     "noReorderPoints": "Nav iestatīts neviens pasūtījuma punkts, tāpēc nevienu detaļu nevar uzskatīt par zemu krājumu.",
     "configureReorderPoints": "Iestatīt noklusējuma pasūtījuma punktu"
   },

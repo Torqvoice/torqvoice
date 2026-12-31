@@ -7,6 +7,10 @@
     "newWorkOrder": "Nuovo Ordine di Lavoro",
     "selectVehicle": "Seleziona Veicolo",
     "empty": "Nessun ordine di lavoro trovato.",
+    "emptyUnder": "Niente in \"{tab}\".",
+    "emptySearchUnder": "Niente corrisponde alla ricerca in \"{tab}\".",
+    "showAll": "Mostra tutti gli ordini di lavoro",
+    "searchAll": "Cerca in tutti gli ordini di lavoro",
     "statusUpdated": "Stato aggiornato",
     "statusTabs": {
       "all": "Tutti",

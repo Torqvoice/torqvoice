@@ -48,6 +48,7 @@ import { auditDetails } from '@/lib/audit'
 import { searchYear } from '@/features/vehicles/Lib/searchYear'
 import { searchWordsOf, typeKeySearchTerms } from '../Lib/typeKey'
 import { isTypeKeyEnabled } from '../Lib/typeKeySetting'
+import { vehicleListWhereWith, vehicleSearchOptions } from '../Lib/vehicleList.server'
 import { READING_SET_BY_HAND } from '../Lib/vehicleReading'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -594,42 +595,18 @@ export async function deleteVehicle(vehicleId: string) {
 export async function searchVehicles(search?: string, limit = 20, offset = 0, customerId?: string) {
   return withAuth(
     async ({ organizationId }) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = { organizationId, isArchived: false }
+      // The vehicle list's own search, so a picker finds what the list does.
+      const filters = { search }
+      const where = vehicleListWhereWith(
+        organizationId,
+        filters,
+        await vehicleSearchOptions(organizationId, filters),
+        new Date()
+      )
       if (customerId) where.customerId = customerId
-      // The fleet / unit number finds the vehicle and is shown on its row,
-      // for a workshop that uses it; null on every row otherwise.
+      // The fleet / unit number is shown on the vehicle's row, for a workshop
+      // that uses it; null on every row otherwise.
       const fleetNumberOn = await isFleetNumberEnabled(organizationId)
-      if (search) {
-        const words = searchWordsOf(search)
-        const typeKeyOn = await isTypeKeyEnabled(organizationId)
-        // A serial number of equipment on the vehicle now finds it, for a
-        // workshop that records equipment; off, the query is unchanged.
-        const equipmentOn = await equipmentEnabled(organizationId)
-        const fieldMatch = (word: string) => {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const conditions: any[] = [
-            { make: { contains: word, mode: 'insensitive' } },
-            { model: { contains: word, mode: 'insensitive' } },
-            { licensePlate: { contains: word, mode: 'insensitive' } },
-            { vin: { contains: word, mode: 'insensitive' } },
-            ...(typeKeyOn ? typeKeySearchTerms(word) : []),
-            ...fleetNumberMatch(word, fleetNumberOn),
-            ...equipmentSerialMatch(organizationId, word, equipmentOn),
-            { customer: { name: { contains: word, mode: 'insensitive' } } },
-          ]
-          const year = searchYear(word)
-          if (year !== null) {
-            conditions.push({ year })
-          }
-          return conditions
-        }
-        if (words.length > 1) {
-          where.AND = words.map((word) => ({ OR: fieldMatch(word) }))
-        } else {
-          where.OR = fieldMatch(words[0])
-        }
-      }
       const vehicles = await db.vehicle.findMany({
         where,
         select: {
