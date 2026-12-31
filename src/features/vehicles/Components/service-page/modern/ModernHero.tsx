@@ -4,7 +4,7 @@ import { statusBadgeClass } from '@/lib/status-colors'
 import { isPromiseOverdue } from '@/features/vehicles/Lib/promise'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Fragment, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ArrowLeft, CalendarClock, ClipboardCheck, CreditCard, Pencil, Shield } from 'lucide-react'
 import {
   Select,
@@ -17,12 +17,8 @@ import { cn } from '@/lib/utils'
 import { useFormatDate } from '@/lib/use-format-date'
 import { NewInspectionDialog } from '@/features/inspections/Components/NewInspectionDialog'
 import type { WarrantyFields } from '@/lib/warranty'
-import {
-  paymentStatusColors,
-  paymentStatusLabels,
-  statusMessageKeys,
-  type ServiceDetail,
-} from '../../service-detail/types'
+import { useServiceLabels } from '../../../Lib/useServiceLabels'
+import { paymentStatusColors, type ServiceDetail } from '../../service-detail/types'
 import { vehicleName } from '@/lib/vehicle-name'
 
 interface ModernHeroProps {
@@ -113,7 +109,7 @@ function TitleEditor({
             setEditing(false)
           }
         }}
-        className="w-[min(44rem,100%)] min-w-64 rounded-md border border-input bg-background px-2 py-0.5 font-sans text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="w-[min(44rem,100%)] min-w-64 rounded-md border border-input bg-background px-2 py-0.5 font-sans text-base font-medium md:text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
     )
   }
@@ -147,7 +143,7 @@ function TitleEditor({
       // which cut it early). Only a title wider than the whole row is cut with an ellipsis
       // (the full text is in the tooltip and in the field once it is opened)
       // rather than folding onto a second line and doubling the header.
-      className="group/title -ml-1.5 inline-flex max-w-full shrink-0 cursor-text items-center gap-1.5 whitespace-nowrap rounded-md border border-dashed border-muted-foreground/40 px-1.5 py-px text-left font-medium text-foreground transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group/title -ml-1.5 inline-flex max-w-full shrink-0 cursor-text items-center gap-1.5 whitespace-nowrap rounded-md border border-dashed border-muted-foreground/40 px-1.5 py-1 text-left font-medium text-foreground transition-colors hover:border-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="min-w-0 truncate" data-testid="service-title">
         {shownTitle(title)}
@@ -174,8 +170,34 @@ function shortName(name: string): string {
 const factLink =
   'rounded-sm underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
+/**
+ * One fact of the header's second line. The dot after it belongs to it, so a
+ * line that wraps never starts with a dot or leaves one standing alone. `lg`
+ * is the dot before something only a wide screen shows.
+ */
+function Fact({
+  dot,
+  className,
+  children,
+}: {
+  dot: boolean | 'lg'
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <span className={cn('flex min-w-0 items-center gap-x-1.5', className)}>
+      {children}
+      {dot && (
+        <span aria-hidden="true" className={dot === 'lg' ? 'hidden lg:inline' : undefined}>
+          ·
+        </span>
+      )}
+    </span>
+  )
+}
+
 const pill =
-  'inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-md border px-2.5 text-xs font-semibold leading-none'
+  'inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border px-2.5 text-xs font-semibold leading-none @2xl:h-6'
 
 /**
  * A pill that only says something: its tint and no outline, and the ordinary
@@ -208,6 +230,7 @@ export function ModernHero({
   onTakePayment,
 }: ModernHeroProps) {
   const t = useTranslations('service')
+  const serviceLabel = useServiceLabels()
   const { formatDate, formatDateTime } = useFormatDate()
 
   const customer = record.customer ?? record.vehicle?.customer ?? null
@@ -235,7 +258,13 @@ export function ModernHero({
   // One rule for the header, the work order list and the board card.
   const promiseOverdue = isPromiseOverdue(record.promisedAt, status)
 
-  const paymentLabel = paymentStatusLabels[paymentStatus] || t('header.unpaid')
+  const paymentLabel = serviceLabel.payment(paymentStatus)
+
+  // Whose car, which car and its plate.
+  const plate = vehicle?.licensePlate?.trim() || null
+  // The inspection and the quotes the job came from, or the one to start.
+  const startsInspection = !record.inspection && record.type === 'inspection' && !!vehicle
+  const hasSource = !!record.inspection || !!record.quotes?.length || startsInspection
 
   const warrantyLabel =
     warranty.warrantyStatus === 'included'
@@ -254,13 +283,13 @@ export function ModernHero({
         className="@container shrink-0 border-b bg-background px-4 py-2"
       >
         <div className="mx-auto flex w-full max-w-[calc(1800px-2rem)] flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 max-w-full items-center gap-1">
             <Link
               href={vehicle ? `/vehicles/${vehicle.id}` : '/work-orders'}
               aria-label={t('modern.back')}
-              className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="-ml-2.5 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </Link>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -283,9 +312,7 @@ export function ModernHero({
                     data-status={status}
                     data-testid="service-status"
                   >
-                    {statusMessageKeys[status]
-                      ? t(`basicInfo.statusOptions.${statusMessageKeys[status]}`)
-                      : status}
+                    {serviceLabel.status(status)}
                   </span>
                   {status === 'cancelled' ? null : onTakePayment && paymentStatus !== 'paid' ? (
                     // What is owed is the thing to do something about: the
@@ -320,7 +347,7 @@ export function ModernHero({
                         data-testid="service-type"
                         // The same box as the pills beside it: the trigger's own height and
                         // padding are for a form field, and made this one taller.
-                        className="h-6 gap-1 rounded-md px-2.5 py-0 text-xs font-semibold leading-none shadow-none data-[size=default]:h-6 [&_svg:not([class*='size-'])]:size-3"
+                        className="gap-1 rounded-md px-2.5 py-0 text-xs font-semibold leading-none shadow-none data-[size=default]:h-7 @2xl:data-[size=default]:h-6 [&_svg:not([class*='size-'])]:size-3"
                       >
                         <SelectValue />
                       </SelectTrigger>
@@ -359,44 +386,62 @@ export function ModernHero({
               </div>
 
               {/* A little air under the number: the two lines are different
-                things, and ran together when they touched. */}
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-                {number && titleEditor}
-                {number && (customer || vehicle) && <span aria-hidden="true">·</span>}
-                {customer && (
-                  <Link href={`/customers/${customer.id}`} className={factLink}>
-                    {customer.name}
-                  </Link>
+                things, and ran together when they touched. Narrow, the title
+                has a line of its own and which job it is fits on one more,
+                cut short rather than folded: the card right below says the
+                same in full, and this header stays on screen. */}
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+                {number && (
+                  <span className="flex w-full min-w-0 text-sm @2xl:w-auto @2xl:max-w-full @2xl:text-xs">
+                    {titleEditor}
+                  </span>
                 )}
-                {customer && vehicle && <span aria-hidden="true">·</span>}
-                {vehicle && (
-                  <Link href={`/vehicles/${vehicle.id}`} className={factLink}>
-                    {vehicleName(vehicle)}
-                  </Link>
+                {(customer || vehicle) && (
+                  <span className="flex min-w-0 max-w-full items-center gap-x-1.5 @2xl:contents">
+                    {customer && (
+                      <Fact dot={!!vehicle}>
+                        <Link
+                          href={`/customers/${customer.id}`}
+                          className={cn(factLink, 'truncate py-1')}
+                        >
+                          {customer.name}
+                        </Link>
+                      </Fact>
+                    )}
+                    {vehicle && (
+                      // Narrow, the car's name gives way to its plate, which
+                      // says which one it is; the name is in the card below.
+                      <Fact
+                        dot={!!plate || hasSource || (!!opened && 'lg')}
+                        className={plate ? 'hidden @2xl:flex' : undefined}
+                      >
+                        <Link
+                          href={`/vehicles/${vehicle.id}`}
+                          className={cn(factLink, 'truncate py-1')}
+                        >
+                          {vehicleName(vehicle)}
+                        </Link>
+                      </Fact>
+                    )}
+                    {vehicle && plate && (
+                      <Fact dot={hasSource || (!!opened && 'lg')} className="shrink-0">
+                        <Link
+                          href={`/vehicles/${vehicle.id}`}
+                          className={cn(factLink, 'py-1 font-mono text-foreground')}
+                        >
+                          {plate}
+                        </Link>
+                      </Fact>
+                    )}
+                  </span>
                 )}
-                {vehicle?.licensePlate && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <Link
-                      href={`/vehicles/${vehicle.id}`}
-                      className={cn(factLink, 'font-mono text-foreground')}
-                    >
-                      {vehicle.licensePlate}
-                    </Link>
-                  </>
-                )}
-                {/* Left out on a phone or tablet: the line is for which job this
-                  is, and on a small screen when it was opened pushed the plate
-                  onto a line of its own. `contents` keeps the dot and the text
-                  in the row's own gaps from lg up, where the money bar starts too. */}
                 {/* The inspection the job came from: what is being repaired
                   was photographed and graded there, so the link is here. */}
                 {record.inspection && (
-                  <>
-                    <span aria-hidden="true">·</span>
+                  <Fact dot={!!record.quotes?.length || (!!opened && 'lg')}>
                     <Link
                       href={`/inspections/${record.inspection.id}`}
-                      className={factLink}
+                      className={cn(factLink, 'py-1')}
                       data-testid="service-from-inspection"
                     >
                       {t('modern.fromInspection', {
@@ -404,49 +449,53 @@ export function ModernHero({
                         date: formatDate(record.inspection.createdAt),
                       })}
                     </Link>
-                  </>
+                  </Fact>
                 )}
                 {/* The quotes the job came from: what the customer accepted is
                   written there, so each is one click away. */}
-                {record.quotes?.map((quote) => (
-                  <Fragment key={quote.id}>
-                    <span aria-hidden="true">·</span>
+                {record.quotes?.map((quote, i, quotes) => (
+                  <Fact
+                    key={quote.id}
+                    dot={i < quotes.length - 1 || startsInspection || (!!opened && 'lg')}
+                  >
                     <Link
                       href={`/quotes/${quote.id}`}
-                      className={factLink}
+                      className={cn(factLink, 'py-1')}
                       data-testid="service-from-quote"
                     >
                       {t('modern.fromQuote', { ref: quote.quoteNumber || quote.title })}
                     </Link>
-                  </Fragment>
+                  </Fact>
                 ))}
                 {/* A job booked as an inspection with no checklist yet: start it
                   here, and it lands on this booking rather than beside it. */}
-                {!record.inspection && record.type === 'inspection' && vehicle && (
-                  <>
-                    <span aria-hidden="true">·</span>
+                {startsInspection && (
+                  <Fact dot={!!opened && 'lg'}>
                     <button
                       type="button"
                       onClick={() => setShowStartInspection(true)}
-                      className={cn(factLink, 'inline-flex items-center gap-1 text-primary')}
+                      className={cn(factLink, 'inline-flex items-center gap-1 py-1 text-primary')}
                       data-testid="service-start-inspection"
                     >
                       <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       {t('modern.startInspection')}
                     </button>
-                  </>
+                  </Fact>
                 )}
+                {/* Left out on a phone or tablet: the line is for which job this
+                  is, not for when it was opened. */}
                 {opened && (
-                  <span className="hidden lg:contents">
-                    <span aria-hidden="true">·</span>
-                    <span suppressHydrationWarning data-testid="service-opened">
-                      {openedBy
-                        ? t('modern.openedBy', { date: formatDateTime(opened), name: openedBy })
-                        : t('modern.opened', { date: formatDateTime(opened) })}
-                    </span>
+                  <span
+                    suppressHydrationWarning
+                    data-testid="service-opened"
+                    className="hidden lg:inline"
+                  >
+                    {openedBy
+                      ? t('modern.openedBy', { date: formatDateTime(opened), name: openedBy })
+                      : t('modern.opened', { date: formatDateTime(opened) })}
                   </span>
                 )}
-              </p>
+              </div>
             </div>
           </div>
 

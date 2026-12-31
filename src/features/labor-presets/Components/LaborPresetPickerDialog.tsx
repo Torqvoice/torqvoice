@@ -83,7 +83,7 @@ export function LaborPresetPickerDialog({
             className="pl-9"
           />
         </div>
-        <div className="max-h-75 overflow-y-auto space-y-1">
+        <div className="max-h-[60svh] overflow-y-auto space-y-1 sm:max-h-75">
           {filtered.map((preset) => {
             const { totalHours, totalUnits } = presetTotals(preset.items)
             const isExpanded = expandedId === preset.id
@@ -97,7 +97,7 @@ export function LaborPresetPickerDialog({
                 <div
                   role="button"
                   tabIndex={0}
-                  className="w-full text-left rounded-md px-2.5 py-2 hover:bg-accent transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                  className="w-full text-left rounded-md px-2.5 py-2 hover:bg-accent transition-colors flex flex-col justify-between gap-x-4 gap-y-1 cursor-pointer sm:flex-row sm:items-center"
                   onClick={() => {
                     onSelectPreset(preset)
                     onOpenChange(false)
@@ -112,13 +112,13 @@ export function LaborPresetPickerDialog({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm truncate">{preset.name}</span>
+                      <span className="font-medium text-sm sm:truncate">{preset.name}</span>
                     </div>
                     {preset.description && (
                       <p className="text-xs text-muted-foreground truncate">{preset.description}</p>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 shrink-0 text-xs text-muted-foreground">
+                  <div className="flex shrink-0 flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                     {hasDetails && <span>{t('items', { count: preset.items.length })}</span>}
                     {totalHours > 0 && <span>{t('totalHours', { hours: totalHours })}</span>}
                     {totalUnits > 0 && <span>{t('totalUnits', { units: totalUnits })}</span>}
@@ -128,7 +128,9 @@ export function LaborPresetPickerDialog({
                     {hasDetails && (
                       <button
                         type="button"
-                        className="p-1 hover:text-foreground"
+                        aria-label={preset.name}
+                        aria-expanded={isExpanded}
+                        className="flex items-center justify-center p-1 hover:text-foreground pointer-coarse:-my-2 pointer-coarse:size-9 max-sm:ml-auto"
                         onClick={(e) => {
                           e.stopPropagation()
                           setExpandedId(isExpanded ? null : preset.id)

@@ -194,7 +194,7 @@ export function FilesMediaCard({
         title={t('modern.filesTitle')}
         action={
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-muted-foreground sm:inline">
+            <span className="hidden text-xs text-muted-foreground @2xl:inline">
               {t('modern.media.summary', { count: total })}
             </span>
             {/* For the photo taken out at the car: a code the phone scans. */}
@@ -206,6 +206,8 @@ export function FilesMediaCard({
             />
           </div>
         }
+        // The room the card has, not the screen, decides what fits its header.
+        className="@container"
         contentClassName="p-0"
       >
         <div

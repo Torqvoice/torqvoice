@@ -57,13 +57,13 @@ export function MoneyBar({
       // Desktop only. On a phone or tablet it took a strip of a small screen
       // for things the page already has: the totals and "Record payment" in
       // the invoice card, preview and send in the header.
-      className="hidden shrink-0 border-t bg-background/95 backdrop-blur lg:block"
+      className="@container hidden shrink-0 border-t bg-background/95 backdrop-blur lg:block"
     >
       <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
         {/* Without room for the figures the buttons go on a line below. Only an
             absurd total is cut short (in full on hover). */}
         <dl className="flex min-w-0 flex-auto items-baseline gap-x-5 gap-y-1">
-          <div className="hidden min-w-0 items-baseline gap-1.5 sm:flex">
+          <div className="flex min-w-0 items-baseline gap-1.5">
             <dt className="shrink-0 text-xs text-muted-foreground">{t('total')}</dt>
             <dd
               className="min-w-0 truncate font-mono text-sm tabular-nums"
@@ -74,7 +74,7 @@ export function MoneyBar({
             </dd>
           </div>
           {/* Gives way last: what was paid is never more than the total. */}
-          <div className="hidden shrink-0 items-baseline gap-1.5 sm:flex">
+          <div className="flex shrink-0 items-baseline gap-1.5">
             <dt className="shrink-0 text-xs text-muted-foreground">{t('paid')}</dt>
             <dd
               className="min-w-0 truncate font-mono text-sm tabular-nums"
@@ -123,15 +123,21 @@ export function MoneyBar({
               {payCode}
             </>
           )}
-          <Button type="button" size="sm" variant="outline" onClick={onPreview}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={t('preview')}
+            onClick={onPreview}
+          >
             <Eye className="mr-1.5 h-4 w-4" />
-            <span className="hidden sm:inline">{t('preview')}</span>
-            <span className="sm:hidden">{t('previewShort')}</span>
+            <span className="hidden @5xl:inline">{t('preview')}</span>
+            <span className="@5xl:hidden">{t('previewShort')}</span>
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={onSend}>
+          <Button type="button" size="sm" variant="outline" aria-label={t('send')} onClick={onSend}>
             <Send className="mr-1.5 h-4 w-4" />
-            <span className="hidden sm:inline">{t('send')}</span>
-            <span className="sm:hidden">{t('sendShort')}</span>
+            <span className="hidden @5xl:inline">{t('send')}</span>
+            <span className="@5xl:hidden">{t('sendShort')}</span>
           </Button>
         </div>
       </div>

@@ -199,6 +199,8 @@
     "qtyOrHours": "Unidad / Horas",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "Por hora",
+    "fixedPrice": "Precio fijo",
     "hourlyHint": "Por horas: se calcula por las horas trabajadas (horas × tarifa/h). Haz clic para cambiar.",
     "serviceHint": "Servicio: se cobra como tarifa fija por unidad. Haz clic para cambiar.",
     "deleteRow": "Eliminar fila",
@@ -597,6 +599,7 @@
     "lead": "Responsable",
     "alsoOnJob": "También en este trabajo",
     "helperAdd": "Añadir a {name} a este trabajo",
+    "helperHint": "Pulsa + para añadir más personas al trabajo.",
     "helperRemove": "Quitar a {name} de este trabajo",
     "failedHelper": "Error al actualizar quién está en el trabajo",
     "clashPeople": "{count, plural, one {{names} está ocupado} other {{names} están ocupados}}"
@@ -701,6 +704,7 @@
       "liveFellBack": "Escribiendo en tramos de unos segundos en lugar de palabra por palabra."
     },
     "stepEmpty": "Sin escribir todavía",
+    "writeFirst": "Escribe primero el problema y después añade fotos y observaciones.",
     "removeTitle": "¿Quitar este motivo?",
     "removeBody": "Su condición, causa, corrección y confirmación se eliminan con él al guardar la orden de trabajo.",
     "removeAttached": "Sus observaciones y archivos siguen en el trabajo, ya no archivados bajo un motivo.",
