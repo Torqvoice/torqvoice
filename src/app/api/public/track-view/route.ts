@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     if (type === 'quote') {
       const quote = await db.quote.findFirst({
         where: { publicToken: token },
-        select: { id: true, organizationId: true },
+        select: { id: true, organizationId: true, updatedAt: true },
       })
       if (!quote) {
         return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -33,6 +33,9 @@ export async function POST(request: NextRequest) {
         data: {
           viewCount: { increment: 1 },
           lastViewedAt: new Date(),
+          // Being looked at is not a change. The workshop reads this date as
+          // when the customer answered, and it moved with every later visit.
+          updatedAt: quote.updatedAt,
         },
       })
     } else {

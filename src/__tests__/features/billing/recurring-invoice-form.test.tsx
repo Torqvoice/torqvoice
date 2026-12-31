@@ -136,7 +136,7 @@ describe('the lines of a new recurring invoice', () => {
     const form = openForm()
     fill(form)
     fireEvent.click(form.getByRole('button', { name: 'Add Part' }))
-    type(form.getByPlaceholderText('Part name'), 'Coolant')
+    type(form.getByRole('textbox', { name: 'Part name' }), 'Coolant')
     const [quantity, price] = figures(form)
     type(quantity, '0')
     expect(quantity).toHaveValue(0)
@@ -158,7 +158,10 @@ describe('the lines of a new recurring invoice', () => {
     type(hours, '2')
     type(rate, '900')
 
-    expect(form.getByPlaceholderText('Description')).toHaveAttribute('aria-invalid', 'true')
+    expect(form.getByRole('textbox', { name: 'Description' })).toHaveAttribute(
+      'aria-invalid',
+      'true'
+    )
     fireEvent.click(form.getByRole('button', { name: 'Create' }))
     expect(toast.error).toHaveBeenCalledWith(
       'Every labor line with hours or a rate needs a description.'

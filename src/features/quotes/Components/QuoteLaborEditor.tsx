@@ -308,7 +308,8 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
               className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
               onClick={onAdd}
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="mr-1 h-4 w-4" />
+              <span className="text-sm">{t('labor.addLabor')}</span>
             </button>
             {laborItems.some(descriptionMissing) && (
               <p className="text-xs text-destructive">{tService('descriptionMissingHint')}</p>

@@ -621,7 +621,7 @@ function BookingForm({
                 type="time"
                 value={start.time}
                 onChange={(e) => moveStart({ ...start, time: e.target.value })}
-                className="w-28"
+                className="w-0 min-w-28 flex-1 max-sm:px-2 max-sm:[&::-webkit-calendar-picker-indicator]:hidden sm:w-28 sm:flex-none"
                 required
               />
               <span className="text-muted-foreground">–</span>
@@ -630,7 +630,7 @@ function BookingForm({
                 type="time"
                 value={end.time}
                 onChange={(e) => setEnd({ ...end, time: e.target.value })}
-                className="w-28"
+                className="w-0 min-w-28 flex-1 max-sm:px-2 max-sm:[&::-webkit-calendar-picker-indicator]:hidden sm:w-28 sm:flex-none"
                 required
               />
               {showEndDate ? (

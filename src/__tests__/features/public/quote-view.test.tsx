@@ -2,15 +2,23 @@ import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+const refresh = vi.hoisted(() => vi.fn())
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('lucide-react', () => ({
+  ArrowDown: () => <span data-testid="icon-arrow-down" />,
+  Ban: () => <span data-testid="icon-ban" />,
   Camera: () => <span data-testid="icon-camera" />,
   Check: () => <span data-testid="icon-check" />,
   ChevronLeft: () => <span data-testid="icon-chevron-left" />,
   ChevronRight: () => <span data-testid="icon-chevron-right" />,
+  ClockAlert: () => <span data-testid="icon-clock" />,
   Download: () => <span data-testid="icon-download" />,
   FileText: () => <span data-testid="icon-file-text" />,
   Loader2: () => <span data-testid="icon-loader" />,
+  Mail: () => <span data-testid="icon-mail" />,
   MessageSquare: () => <span data-testid="icon-message" />,
+  Phone: () => <span data-testid="icon-phone" />,
+  Wrench: () => <span data-testid="icon-wrench" />,
   X: () => <span data-testid="icon-x" />,
 }))
 
@@ -307,6 +315,7 @@ describe('QuoteView', () => {
       })
       renderView(DEFAULT_PROPS)
       await userEvent.click(screen.getByRole('button', { name: /accept quote/i }))
+      await userEvent.click(screen.getByRole('button', { name: /yes, accept/i }))
 
       await waitFor(() => {
         expect(mockFetch).toHaveBeenCalledWith(
@@ -330,6 +339,7 @@ describe('QuoteView', () => {
       })
       renderView(DEFAULT_PROPS)
       await userEvent.click(screen.getByRole('button', { name: /accept quote/i }))
+      await userEvent.click(screen.getByRole('button', { name: /yes, accept/i }))
 
       await waitFor(() => {
         expect(screen.getByText('Quote Accepted')).toBeInTheDocument()
@@ -343,6 +353,7 @@ describe('QuoteView', () => {
       })
       renderView(DEFAULT_PROPS)
       await userEvent.click(screen.getByRole('button', { name: /accept quote/i }))
+      await userEvent.click(screen.getByRole('button', { name: /yes, accept/i }))
 
       await waitFor(() => {
         expect(screen.queryByRole('button', { name: /accept quote/i })).not.toBeInTheDocument()
@@ -419,7 +430,88 @@ describe('QuoteView', () => {
     })
   })
 
+  /**
+   * A quote that takes no answer used to show an empty box where the buttons
+   * had been, and an answer that did not go through said nothing at all.
+   */
+  describe('where the quote stands', () => {
+    const shown = (status: string, more: object = {}) =>
+      renderView({ ...DEFAULT_PROPS, ...more, quote: { ...BASE_QUOTE, status } })
+
+    it('says at the top that the workshop waits, for how much and until when', () => {
+      shown('sent', { totalText: '$100.00', validUntilText: 'Dec 27, 2026' })
+      expect(screen.getByText('The workshop is waiting for your answer')).toBeInTheDocument()
+      expect(screen.getByText('Valid until: Dec 27, 2026')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /answer at the bottom/i })).toHaveAttribute(
+        'href',
+        '#quote-answer'
+      )
+    })
+
+    it.each([
+      ['sent', { stillValid: false, validUntilText: 'Dec 27, 2026' }, /valid until Dec 27, 2026/],
+      ['expired', {}, /Ask the workshop for a new price/],
+      ['rejected', {}, /This quote was turned down/],
+      ['converted', {}, /This quote is now a job at the workshop/],
+    ])('explains a %s quote that takes no answer, and who to ask', (status, more, text) => {
+      shown(status, more)
+      expect(screen.getByRole('status')).toHaveTextContent(text)
+      expect(screen.getByRole('link', { name: '555-1234' })).toHaveAttribute('href', 'tel:555-1234')
+      expect(screen.getByRole('link', { name: 'shop@example.com' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /accept quote/i })).not.toBeInTheDocument()
+    })
+
+    it('lets a customer who asked for changes accept after all', async () => {
+      shown('changes_requested')
+      expect(screen.queryByRole('button', { name: /request changes/i })).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: /accept quote/i }))
+      await userEvent.click(screen.getByRole('button', { name: /yes, accept/i }))
+      expect(await screen.findByText('Quote Accepted')).toBeInTheDocument()
+    })
+
+    it('asks before it accepts, and sends the quote the customer was shown', async () => {
+      shown('sent', { version: 'v1' })
+      await userEvent.click(screen.getByRole('button', { name: /accept quote/i }))
+      expect(screen.getByText('Accept this quote?')).toBeInTheDocument()
+      const answers = () =>
+        mockFetch.mock.calls.filter((c) => c[0] === '/api/public/forms/quote-response')
+      expect(answers()).toHaveLength(0)
+      await userEvent.click(screen.getByRole('button', { name: /yes, accept/i }))
+      expect(JSON.parse(answers()[0][1].body).version).toBe('v1')
+    })
+
+    it('says so and reads the page again when the quote changed meanwhile', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        json: () => Promise.resolve({ success: false, error: 'server words', changed: true }),
+      })
+      shown('sent')
+      await userEvent.click(screen.getByRole('button', { name: /accept quote/i }))
+      await userEvent.click(screen.getByRole('button', { name: /yes, accept/i }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(/has changed this quote/)
+      expect(screen.queryByText('Quote Accepted')).not.toBeInTheDocument()
+      expect(refresh).toHaveBeenCalled()
+    })
+
+    it('keeps what the customer wrote when it could not be sent', async () => {
+      mockFetch.mockRejectedValue(new Error('offline'))
+      shown('sent')
+      await userEvent.click(screen.getByRole('button', { name: /request changes/i }))
+      await userEvent.type(screen.getByPlaceholderText(/describe the changes/i), 'Cheaper pads')
+      await userEvent.click(screen.getByRole('button', { name: /submit request/i }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('We could not send your answer.')
+      expect(screen.getByPlaceholderText(/describe the changes/i)).toHaveValue('Cheaper pads')
+    })
+  })
+
   describe('Download PDF', () => {
+    it('says so when the PDF could not be made', async () => {
+      mockFetch.mockResolvedValue({ ok: false })
+      renderView(DEFAULT_PROPS)
+      await userEvent.click(screen.getByRole('button', { name: /download pdf/i }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('We could not make the PDF.')
+    })
+
     it('fetches the PDF from the correct API URL', async () => {
       const mockBlob = new Blob(['pdf'], { type: 'application/pdf' })
       mockFetch.mockResolvedValue({ ok: true, blob: () => Promise.resolve(mockBlob) })

@@ -19,6 +19,7 @@ vi.mock('@/features/quotes/Lib/recordQuoteResponse', () => ({
 }))
 
 import { respondToPortalQuote } from '@/features/portal/Actions/respondToPortalQuote'
+import { quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { recordQuoteResponse } from '@/features/quotes/Lib/recordQuoteResponse'
 import { freezeOrganization, unfreezeOrganization } from '@/lib/backup/freeze'
 import { getCustomerSession } from '@/lib/customer-session'
@@ -29,6 +30,14 @@ const sent = {
   organizationId: 'org1',
   quoteNumber: 'Q-1001',
   title: 'Brake overhaul',
+  description: null,
+  subtotal: 4200,
+  discountAmount: 0,
+  taxRate: 0,
+  taxAmount: 0,
+  totalAmount: 4200,
+  partItems: [{ name: 'Brake pads', quantity: 1, unitPrice: 4200, total: 4200, excluded: false }],
+  laborItems: [],
   status: 'sent',
   validUntil: null as Date | null,
   customer: { name: 'Kari' },
@@ -50,9 +59,9 @@ describe('answering a quote in the portal', () => {
     const result = await respondToPortalQuote({ quoteId: 'q1', answer: 'accepted' })
 
     expect(result).toEqual({ success: true, data: { status: 'accepted' } })
-    // Only from "sent": the write itself refuses any other status.
+    // Only from these: the write itself refuses any other status.
     expect(recordQuoteResponse).toHaveBeenCalledWith(sent, 'accepted', undefined, {
-      from: ['sent'],
+      from: ['sent', 'changes_requested'],
     })
     // The portal writes nothing itself: the shared path owns the status change.
     expect(db.quote.update).not.toHaveBeenCalled()
@@ -111,7 +120,6 @@ describe('answering a quote in the portal', () => {
 
   it.each([
     'accepted',
-    'changes_requested',
     'rejected',
     'converted',
     'expired',
@@ -120,6 +128,34 @@ describe('answering a quote in the portal', () => {
     const result = await respondToPortalQuote({ quoteId: 'q1', answer: 'accepted' })
     expect(result).toEqual({ success: false, error: 'This quote can no longer be answered' })
     expect(recordQuoteResponse).not.toHaveBeenCalled()
+  })
+
+  it('lets a customer who asked for changes accept after all, but not ask twice', async () => {
+    const asked = { ...sent, status: 'changes_requested' }
+    vi.mocked(db.quote.findFirst).mockResolvedValue(asked as never)
+    expect(await respondToPortalQuote({ quoteId: 'q1', answer: 'accepted' })).toEqual({
+      success: true,
+      data: { status: 'accepted' },
+    })
+    const again = await respondToPortalQuote({
+      quoteId: 'q1',
+      answer: 'changes_requested',
+      message: 'And the wipers',
+    })
+    expect(again.success).toBe(false)
+  })
+
+  it.each([
+    ['the quote page', { version: quoteVersion(sent) }],
+    ['the portal home', { seenTotal: sent.totalAmount }],
+  ])('takes no answer from %s once the price has changed', async (_page, seen) => {
+    const accept = () => respondToPortalQuote({ quoteId: 'q1', answer: 'accepted', ...seen })
+    vi.mocked(db.quote.findFirst).mockResolvedValue({ ...sent, totalAmount: 5000 } as never)
+    expect(await accept()).toEqual({ success: true, data: { changed: true } })
+    expect(recordQuoteResponse).not.toHaveBeenCalled()
+
+    vi.mocked(db.quote.findFirst).mockResolvedValue(sent as never)
+    expect(await accept()).toEqual({ success: true, data: { status: 'accepted' } })
   })
 
   it("refuses a quote whose last valid day has passed on the workshop's calendar", async () => {
