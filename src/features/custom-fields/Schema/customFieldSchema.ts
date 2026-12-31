@@ -20,13 +20,16 @@ export function isRecordEntityType(value: unknown): value is RecordEntityType {
   return typeof value === 'string' && (recordEntityTypes as readonly string[]).includes(value)
 }
 
+/** The longest id a field can have. */
+export const MAX_FIELD_NAME_LENGTH = 50
+
 const baseFieldDefinitionSchema = z.object({
   name: z
     .string()
     .min(1)
-    .max(50)
+    .max(MAX_FIELD_NAME_LENGTH)
     .regex(/^[a-z0-9_]+$/, 'Must be lowercase with underscores only'),
-  label: z.string().min(1).max(100),
+  label: z.string().trim().min(1).max(100),
   fieldType: z.enum(fieldTypes),
   options: z.string().optional(),
   defaultValue: z.string().max(500).optional(),
@@ -74,7 +77,11 @@ const defaultValueRule = (
   }
 }
 
-export const createFieldDefinitionSchema = baseFieldDefinitionSchema.superRefine(defaultValueRule)
+// The id is made from the label on the server. A page opened before that sends
+// its own, which is kept.
+export const createFieldDefinitionSchema = baseFieldDefinitionSchema
+  .extend({ name: baseFieldDefinitionSchema.shape.name.optional() })
+  .superRefine(defaultValueRule)
 
 export const updateFieldDefinitionSchema = baseFieldDefinitionSchema
   .extend({

@@ -331,7 +331,7 @@ export function DataSettings({
   }
 
   const handleDeleteAccount = async () => {
-    if (accountConfirmText !== 'delete me' || !reauthReady) return
+    if (accountConfirmText !== t('account.deleteAccountConfirmPhrase') || !reauthReady) return
     setDeletingAccount(true)
     setReauthError(null)
     try {
@@ -393,7 +393,7 @@ export function DataSettings({
   const [contentDialogOpen, setContentDialogOpen] = useState(false)
   const [contentConfirmText, setContentConfirmText] = useState('')
   const [deletingContent, setDeletingContent] = useState(false)
-  const [contentSelections, setContentSelections] = useState({
+  const [tickedContent, setTickedContent] = useState({
     vehicles: false,
     customers: false,
     quotes: false,
@@ -406,10 +406,19 @@ export function DataSettings({
     customFields: false,
   })
 
+  // Every inspection belongs to a vehicle and to a checklist, so deleting either
+  // of those deletes the inspections as well. Shown as ticked, not only written.
+  const inspectionsGoToo =
+    contentCounts.inspections > 0 && (tickedContent.vehicles || tickedContent.inspectionTemplates)
+  const contentSelections = {
+    ...tickedContent,
+    inspections: tickedContent.inspections || inspectionsGoToo,
+  }
+
   const selectedContentCount = Object.values(contentSelections).filter(Boolean).length
 
   const handleDeleteContent = async () => {
-    if (contentConfirmText !== 'delete my data') return
+    if (contentConfirmText !== t('account.deleteContentConfirmPhrase')) return
     if (selectedContentCount === 0) return
     setDeletingContent(true)
     try {
@@ -418,7 +427,7 @@ export function DataSettings({
         toast.success(t('account.contentDeleted'))
         setContentDialogOpen(false)
         setContentConfirmText('')
-        setContentSelections({
+        setTickedContent({
           vehicles: false,
           customers: false,
           quotes: false,
@@ -838,7 +847,7 @@ export function DataSettings({
               className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={() => {
                 setContentConfirmText('')
-                setContentSelections({
+                setTickedContent({
                   vehicles: false,
                   customers: false,
                   quotes: false,
@@ -1006,7 +1015,11 @@ export function DataSettings({
             <Button
               variant="destructive"
               onClick={handleDeleteAccount}
-              disabled={accountConfirmText !== 'delete me' || !reauthReady || deletingAccount}
+              disabled={
+                accountConfirmText !== t('account.deleteAccountConfirmPhrase') ||
+                !reauthReady ||
+                deletingAccount
+              }
             >
               {deletingAccount ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1102,9 +1115,9 @@ export function DataSettings({
                 >
                   <Checkbox
                     checked={contentSelections[item.key]}
-                    disabled={item.count === 0}
+                    disabled={item.count === 0 || (item.key === 'inspections' && inspectionsGoToo)}
                     onCheckedChange={(checked) =>
-                      setContentSelections((prev) => ({ ...prev, [item.key]: checked === true }))
+                      setTickedContent((prev) => ({ ...prev, [item.key]: checked === true }))
                     }
                     className="mt-0.5"
                   />
@@ -1150,7 +1163,7 @@ export function DataSettings({
               onClick={handleDeleteContent}
               disabled={
                 selectedContentCount === 0 ||
-                contentConfirmText !== 'delete my data' ||
+                contentConfirmText !== t('account.deleteContentConfirmPhrase') ||
                 deletingContent
               }
             >

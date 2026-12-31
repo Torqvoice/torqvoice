@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ReadOnlyBanner, ReadOnlyWrapper } from '@/app/(authenticated)/settings/read-only-guard'
 import { useSettingsPermission } from '@/app/(authenticated)/settings/settings-permission-context'
+import { useReportUnsaved } from '@/app/(authenticated)/settings/unsaved-settings'
 import { AppCard } from '@/components/app-card'
 import { useCopy } from '@/components/copy-value'
 import { Button } from '@/components/ui/button'
@@ -195,13 +196,8 @@ export function CustomerPortalSettings({
 
   const dirty = !sameValues(values, saved)
 
-  // Closing the tab over unsaved changes asks first.
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  // Another page, or closing the tab, over unsaved changes asks first.
+  useReportUnsaved(dirty, saving)
 
   const themeName = t(THEME_NAME[values.theme])
   const themeAccent = PORTAL_THEME_ACCENTS[values.theme]

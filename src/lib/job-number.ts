@@ -31,7 +31,7 @@ export const JOB_NUMBER_SETTING_KEYS = [
 export const DEFAULT_JOB_NUMBER_FORMAT = '{year}-'
 
 /** Where the running number starts when there is nothing to continue from. */
-const FIRST_RUNNING_NUMBER = BigInt(1001)
+export const FIRST_RUNNING_NUMBER = BigInt(1001)
 
 /** The format with the year and month of `now` on the workshop's own calendar. */
 export function jobNumberPrefix(format: string, now: Date, timeZone: string): string {
@@ -97,6 +97,22 @@ function nextNumberSetting(value: string | undefined): bigint | null {
   return number > BigInt(0) ? number : null
 }
 
+/**
+ * The running number the sequence stands at: a new job gets a higher one. The
+ * highest in the workshop's format, or the newest job's when the format has
+ * not been used yet. Null when nothing has a number.
+ */
+export async function lastRunningNumber(
+  organizationId: string,
+  format: string = DEFAULT_JOB_NUMBER_FORMAT,
+  client: TxClient | typeof db = db
+): Promise<bigint | null> {
+  return (
+    (await highestInFormat(organizationId, format, client)) ??
+    (await newestRunningNumber(organizationId, client))
+  )
+}
+
 interface NumberingInput {
   organizationId: string
   /** The workshop's numbering settings, keys in JOB_NUMBER_SETTING_KEYS. */
@@ -122,9 +138,7 @@ export async function jobNumberSequence(
   const format = settings['workshop.invoicePrefix'] ?? DEFAULT_JOB_NUMBER_FORMAT
   const startNumber = nextNumberSetting(settings['workshop.invoiceStartNumber'])
 
-  const highest =
-    (await highestInFormat(organizationId, format, client)) ??
-    (await newestRunningNumber(organizationId, client))
+  const highest = await lastRunningNumber(organizationId, format, client)
   // "Next invoice number" can move the sequence forward, never back onto
   // numbers already issued. 1001 is only where a workshop with nothing to
   // continue from starts: as a floor it sent a sequence started at 94 to

@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/page-header'
 import { SettingsNav } from './settings-nav'
 import { SettingsPermissionProvider } from './settings-permission-context'
+import { UnsavedSettingsGuard } from './unsaved-settings'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures } from '@/lib/features'
 import { isCloudLinked } from '@/lib/torqvoice-com-link'
@@ -11,7 +12,7 @@ import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permis
 import { getTranslations } from 'next-intl/server'
 import { newSettingsEntries } from '@/features/settings/Lib/featureHints'
 import { SettingsSpotlight } from '@/features/settings/Components/SettingsSpotlight'
-import { Fragment, Suspense } from 'react'
+import { Suspense } from 'react'
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const data = await getLayoutData()
@@ -94,7 +95,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
                     switching to another one while a page is open starts them
                     over on its values: Save wrote the first workshop's name and
                     bank details to the second. */}
-                <Fragment key={data.organizationId}>{children}</Fragment>
+                <UnsavedSettingsGuard key={data.organizationId}>{children}</UnsavedSettingsGuard>
               </div>
             </div>
           </div>

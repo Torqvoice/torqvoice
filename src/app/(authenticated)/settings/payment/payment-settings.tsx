@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 /**
  * What prints on the invoice and what a customer agrees to. The vendors a
@@ -64,6 +65,11 @@ export function PaymentSettings({
     setAppUrl(window.location.origin)
   }, [])
 
+  const markSaved = useUnsavedSettings(
+    [bankAccount, paymentTerms, termsOfSale, termsOfSaleUrl],
+    saving
+  )
+
   const handleSave = async () => {
     setSaving(true)
     const saved = await saveSettings({
@@ -74,6 +80,7 @@ export function PaymentSettings({
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('payment.saved'))
   }
@@ -128,7 +135,16 @@ export function PaymentSettings({
               value={paymentTerms}
               onChange={(e) => setPaymentTerms(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">{t('payment.paymentTermsHint')}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('payment.paymentTermsHint')}{' '}
+              {t.rich('payment.paymentTermsDueDate', {
+                link: (chunks) => (
+                  <Link href="/settings/invoice#dueDays" className="text-primary hover:underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
           </div>
         </AppCard>
 

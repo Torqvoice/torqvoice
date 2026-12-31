@@ -34,6 +34,7 @@ import {
 } from '@/features/einvoice/Lib/identifiers'
 import { readEInvoiceSetup, setupProblems } from '@/features/einvoice/Lib/setup'
 import { ReadOnlyBanner, ReadOnlyWrapper, SaveButton } from '../read-only-guard'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 /**
  * Everything an e-invoice needs to know about the workshop, in one place.
@@ -89,6 +90,11 @@ export function EInvoiceSettings({
     bankAccount,
   })
 
+  const markSaved = useUnsavedSettings(
+    [enabled, country, orgNumber, vatNumber, foretaksregisteret, untaxed, bankAccount, prefix],
+    saving
+  )
+
   const handleSave = async () => {
     setSaving(true)
     const result = await setSettings({
@@ -106,6 +112,7 @@ export function EInvoiceSettings({
       toast.error(result.error)
       return
     }
+    markSaved()
     router.refresh()
     toast.success(t('saved'))
   }
