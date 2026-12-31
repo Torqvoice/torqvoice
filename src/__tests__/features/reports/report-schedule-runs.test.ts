@@ -18,6 +18,9 @@ vi.mock('@/features/vehicles/Components/invoice-pdf/fonts', () => ({
   pdfFontsReady: async () => undefined,
 }))
 vi.mock('@/features/reports/Components/ReportPDF', () => ({ ReportPDF: () => null }))
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'nb' }))
+// The words themselves are under test, so they come from the real files.
+vi.unmock('next-intl')
 vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => 'Europe/Oslo' }))
 vi.mock('@/lib/db', () => ({
   db: {
@@ -143,6 +146,27 @@ describe('who a report goes to', () => {
     })
     expect(result.success).toBe(true)
     expect(updated().recipients).toBe('["user-1"]')
+  })
+})
+
+describe('the language of a report', () => {
+  it("is the workshop's, in the email and in the PDF", async () => {
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValue([
+      { type: 'maintenance', status: 'in-progress' },
+    ] as Any)
+
+    await processOneSchedule(schedule({ sections: '["services"]' }))
+
+    const html = vi.mocked(sendOrgMail).mock.calls[0][1].html as string
+    expect(html).toContain('Hei Kari,')
+    expect(html).toContain('Rapporten for Shop ligger vedlagt')
+    expect(html).not.toMatch(/Report period|Hi /)
+
+    const { props } = vi.mocked(renderToBuffer).mock.calls[0][0] as Any
+    expect(props.serviceData.byStatus).toEqual([{ status: 'Pågår', count: 1 }])
+    expect(props.serviceData.byType).toEqual([{ type: 'Vedlikehold', count: 1 }])
+    expect(props.labels.status).toBe('Status')
+    expect(props.labels.totalServices).not.toBe('Total Services')
   })
 })
 

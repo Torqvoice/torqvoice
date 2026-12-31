@@ -427,7 +427,8 @@
     "partsCostLabel": "Parça Maliyeti",
     "laborCostLabel": "İşçilik Maliyeti",
     "date": "Tarih",
-    "title": "Başlık"
+    "title": "Başlık",
+    "day": "Gün"
   },
   "empty": "Henüz veri yüklenmedi. Raporu yüklemek için Yenile'ye tıklayın.",
   "pagination": {
@@ -435,5 +436,12 @@
     "nextPage": "Sonraki sayfa"
   },
   "completedOnly": "Yalnızca tamamlananlar",
-  "completedOnlyHint": "Yalnızca tamamlandı olarak işaretlenen iş emirlerini göster. Bir sonraki sefer için hatırlanır."
+  "completedOnlyHint": "Yalnızca tamamlandı olarak işaretlenen iş emirlerini göster. Bir sonraki sefer için hatırlanır.",
+  "scheduledEmail": {
+    "greeting": "Merhaba {name},",
+    "greetingNoName": "Merhaba,",
+    "intro": "{workshop} raporu PDF olarak ektedir.",
+    "period": "Dönem: {range}",
+    "automatic": "Bu e-posta otomatik olarak gönderilir. Değiştirmek veya durdurmak için ayarlarda {page} sayfasını açın."
+  }
 }

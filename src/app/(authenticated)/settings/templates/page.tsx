@@ -45,26 +45,9 @@ export default async function TemplatePage() {
     workOrderDesigns,
   ] = await Promise.all([
     getSettings([
-      SETTING_KEYS.INVOICE_PRIMARY_COLOR,
-      SETTING_KEYS.INVOICE_BACKGROUND_COLOR,
-      SETTING_KEYS.INVOICE_TEXT_COLOR,
-      SETTING_KEYS.INVOICE_COMPANY_TEXT_COLOR,
-      SETTING_KEYS.INVOICE_FRAME_BORDER_COLOR,
-      SETTING_KEYS.INVOICE_FRAME_SHADOW,
-      SETTING_KEYS.INVOICE_FONT_FAMILY,
-      SETTING_KEYS.INVOICE_HEADER_STYLE,
-      SETTING_KEYS.INVOICE_LOGO_SIZE,
-      SETTING_KEYS.QUOTE_PRIMARY_COLOR,
-      SETTING_KEYS.QUOTE_BACKGROUND_COLOR,
-      SETTING_KEYS.QUOTE_TEXT_COLOR,
-      SETTING_KEYS.QUOTE_COMPANY_TEXT_COLOR,
-      SETTING_KEYS.QUOTE_FRAME_BORDER_COLOR,
-      SETTING_KEYS.QUOTE_FRAME_SHADOW,
-      SETTING_KEYS.QUOTE_FONT_FAMILY,
-      SETTING_KEYS.QUOTE_HEADER_STYLE,
-      SETTING_KEYS.QUOTE_LOGO_SIZE,
       ...WORKSHOP_TAX_SETTING_KEYS,
       SETTING_KEYS.COMPANY_LOGO,
+      SETTING_KEYS.UNIT_SYSTEM,
       SETTING_KEYS.INVOICE_ACTIVE_DESIGN,
       SETTING_KEYS.QUOTE_ACTIVE_DESIGN,
       SETTING_KEYS.CERTIFICATE_ACTIVE_DESIGN,
@@ -146,28 +129,6 @@ export default async function TemplatePage() {
 
   const content = (
     <TemplateSettings
-      initialInvoiceValues={{
-        primaryColor: settings[SETTING_KEYS.INVOICE_PRIMARY_COLOR] || '#d97706',
-        backgroundColor: settings[SETTING_KEYS.INVOICE_BACKGROUND_COLOR] || '',
-        textColor: settings[SETTING_KEYS.INVOICE_TEXT_COLOR] || '',
-        companyTextColor: settings[SETTING_KEYS.INVOICE_COMPANY_TEXT_COLOR] || '',
-        frameBorderColor: settings[SETTING_KEYS.INVOICE_FRAME_BORDER_COLOR] || '',
-        frameShadow: settings[SETTING_KEYS.INVOICE_FRAME_SHADOW] || 'true',
-        fontFamily: settings[SETTING_KEYS.INVOICE_FONT_FAMILY] || 'Helvetica',
-        headerStyle: settings[SETTING_KEYS.INVOICE_HEADER_STYLE] || 'standard',
-        logoSize: Number(settings[SETTING_KEYS.INVOICE_LOGO_SIZE]) || 100,
-      }}
-      initialQuoteValues={{
-        primaryColor: settings[SETTING_KEYS.QUOTE_PRIMARY_COLOR] || '#d97706',
-        backgroundColor: settings[SETTING_KEYS.QUOTE_BACKGROUND_COLOR] || '',
-        textColor: settings[SETTING_KEYS.QUOTE_TEXT_COLOR] || '',
-        companyTextColor: settings[SETTING_KEYS.QUOTE_COMPANY_TEXT_COLOR] || '',
-        frameBorderColor: settings[SETTING_KEYS.QUOTE_FRAME_BORDER_COLOR] || '',
-        frameShadow: settings[SETTING_KEYS.QUOTE_FRAME_SHADOW] || 'true',
-        fontFamily: settings[SETTING_KEYS.QUOTE_FONT_FAMILY] || 'Helvetica',
-        headerStyle: settings[SETTING_KEYS.QUOTE_HEADER_STYLE] || 'standard',
-        logoSize: Number(settings[SETTING_KEYS.QUOTE_LOGO_SIZE]) || 100,
-      }}
       inspectionTemplates={inspectionTemplates}
       markTypes={markTypesResult.success && markTypesResult.data ? markTypesResult.data : []}
       checklistLanguage={checklistLanguage.success ? (checklistLanguage.data ?? null) : null}

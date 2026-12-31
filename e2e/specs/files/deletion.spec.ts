@@ -155,6 +155,7 @@ test("deleting a photo on the work order removes its file, and a tire set's copy
 
   await expect(tileOf(f.jobPhoto)).toHaveCount(1)
   await tileOf(f.jobPhoto).getByRole('button', { name: 'Delete' }).click()
+  await confirmIn(page, /Delete Attachment/)
   await expect(tileOf(f.jobPhoto)).toHaveCount(0)
   await expectGone(f.jobPhoto, 'the deleted photo')
 
@@ -162,6 +163,7 @@ test("deleting a photo on the work order removes its file, and a tire set's copy
   // the set its file.
   await expect(tileOf(f.tireSetPhoto)).toHaveCount(1)
   await tileOf(f.tireSetPhoto).getByRole('button', { name: 'Delete' }).click()
+  await confirmIn(page, /Delete Attachment/)
   await expect(tileOf(f.tireSetPhoto)).toHaveCount(0)
   expectKept(f.tireSetPhoto, "the tire set's photo")
 })

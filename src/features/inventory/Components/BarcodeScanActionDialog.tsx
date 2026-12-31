@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatQuantity } from '@/lib/format-quantity'
 import { useTranslations } from 'next-intl'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -43,6 +43,12 @@ export function BarcodeScanActionDialog({
   const tErrors = useTranslations('inventory.errors')
   const [customQty, setCustomQty] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // The next scan starts empty: twelve received of the last part would
+  // otherwise be one tap from going onto this one.
+  useEffect(() => {
+    if (!open) setCustomQty('')
+  }, [open])
 
   const handleAddStock = async (amount: number) => {
     if (!part) return

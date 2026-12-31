@@ -17,6 +17,7 @@ import {
   customerListWhere,
   customerListWhereSql,
 } from '@/features/customers/Lib/customerList.server'
+import type { SpacingHits } from '@/lib/plate-phone-search.server'
 
 const FIELDS = ['name', 'email', 'phone', 'company', 'customerNumber']
 
@@ -27,10 +28,10 @@ const anyField = (word: string) =>
 /** The same in SQL: Prisma's own ILIKE, the word a parameter (`?`) per field. */
 const anyFieldSql = `(${FIELDS.map((f) => `c."${f}" ILIKE ('%' || ? || '%')`).join(' OR ')})`
 
-function both(params: CustomerListFilters) {
-  const sql = customerListWhereSql('org-1', params)
+function both(params: CustomerListFilters, phones?: SpacingHits) {
+  const sql = customerListWhereSql('org-1', params, phones)
   return {
-    prisma: customerListWhere('org-1', params),
+    prisma: customerListWhere('org-1', params, phones),
     sql: sql.sql.replace(/\s+/g, ' ').trim(),
     values: sql.values,
   }
@@ -74,6 +75,27 @@ describe('the customer filters, in Prisma and in SQL', () => {
       prisma: { organizationId: 'org-1', OR: anyField(word) },
       sql: `c."organizationId" = ? AND ${anyFieldSql}`,
       values: ['org-1', ...FIELDS.map(() => word)],
+    })
+  })
+
+  it('phone numbers saved with other spaces in them than were typed', () => {
+    const anyOr = (extra: string) => anyFieldSql.replace(/\)$/, `${extra})`)
+    // One word is its own whole.
+    expect(
+      both({ search: '90011221' }, { whole: ['c-9'], byWord: { '90011221': ['c-1'] } })
+    ).toEqual({
+      prisma: { organizationId: 'org-1', OR: [...anyField('90011221'), { id: { in: ['c-1'] } }] },
+      sql: `c."organizationId" = ? AND ${anyOr(' OR c."id" = ANY(?::text[])')}`,
+      values: ['org-1', ...FIELDS.map(() => '90011221'), ['c-1']],
+    })
+    // Several words are each on the customer, or together the number.
+    expect(both({ search: '900 11' }, { whole: ['c-9'], byWord: {} })).toEqual({
+      prisma: {
+        organizationId: 'org-1',
+        OR: [{ AND: [{ OR: anyField('900') }, { OR: anyField('11') }] }, { id: { in: ['c-9'] } }],
+      },
+      sql: `c."organizationId" = ? AND ((${anyFieldSql} AND ${anyFieldSql}) OR c."id" = ANY(?::text[]))`,
+      values: ['org-1', ...FIELDS.map(() => '900'), ...FIELDS.map(() => '11'), ['c-9']],
     })
   })
 

@@ -148,6 +148,8 @@ export async function createDraftRecord(
     })
     if (!bay) throw new Error('Work bay not found')
   }
+  // Left to nobody on purpose: whoever opened it is not doing it either.
+  if (opts.technicianId === null) techName = undefined
   if (opts.technicianId !== null && !resolvedTechId) {
     const defaultTech = await resolveDefaultTechnician(organizationId, settingsMap, client)
     if (defaultTech) {

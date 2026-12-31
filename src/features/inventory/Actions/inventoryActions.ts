@@ -561,12 +561,15 @@ export async function applyMarkupToAll(input: unknown) {
     async ({ userId, organizationId }) => {
       const { multiplier, overrideExisting } = applyMarkupSchema.parse(input)
 
-      // Use raw SQL to avoid Prisma's @updatedAt auto-update which changes sort order
+      // Use raw SQL to avoid Prisma's @updatedAt auto-update which changes sort order.
+      // A part without a cost has nothing to work a price out from: a fee kept
+      // at a price of its own would be repriced to zero.
       const result = await db.$executeRaw`
       UPDATE "public"."inventory_parts"
       SET "sellPrice" = ROUND(("unitCost" * ${multiplier})::numeric, 2)
       WHERE "organizationId" = ${organizationId}
         AND "isArchived" = false
+        AND "unitCost" > 0
         ${overrideExisting ? Prisma.sql`` : Prisma.sql`AND ("sellPrice" = 0 OR "sellPrice" IS NULL)`}
     `
 

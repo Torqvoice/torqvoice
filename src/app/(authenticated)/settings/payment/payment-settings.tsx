@@ -13,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import type { PaymentConnectionSummary } from '@/features/integrations/Actions/integrationActions'
 import {
@@ -27,6 +26,7 @@ import {
   Check,
 } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 
 /**
  * What prints on the invoice and what a customer agrees to. The vendors a
@@ -45,6 +45,7 @@ export function PaymentSettings({
   const router = useRouter()
   const t = useTranslations('settings')
   const ti = useTranslations('integrations')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
 
   const [bankAccount, setBankAccount] = useState(settings[SETTING_KEYS.INVOICE_BANK_ACCOUNT] || '')
@@ -65,13 +66,14 @@ export function PaymentSettings({
 
   const handleSave = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.INVOICE_BANK_ACCOUNT]: bankAccount,
       [SETTING_KEYS.INVOICE_PAYMENT_TERMS]: paymentTerms,
       [SETTING_KEYS.PAYMENT_TERMS_OF_SALE]: termsOfSale,
       [SETTING_KEYS.PAYMENT_TERMS_OF_SALE_URL]: termsOfSaleUrl,
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('payment.saved'))
   }

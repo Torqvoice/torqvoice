@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -14,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { Check, Loader2, Minus, Plus, Printer } from 'lucide-react'
 import { DocsLink } from '@/components/docs-link'
 import { LABEL_FORMATS, LABEL_SPECS, defaultCopies, type LabelFormat } from '../Lib/labels'
@@ -45,6 +47,7 @@ export function PrintLabelsDialog({
   quantity: number
 }) {
   const t = useTranslations('tireHotel')
+  const isMobile = useIsMobile()
   const [format, setFormat] = useState<LabelFormat>('dymo_standard')
   const [copies, setCopies] = useState(defaultCopies(quantity))
   const [preview, setPreview] = useState<LabelPreviewData | null>(null)
@@ -104,7 +107,7 @@ export function PrintLabelsDialog({
           <DocsLink href="/docs/features/tire-hotel" variant="hint" className="self-start" />
         </DialogHeader>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <DialogBody className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
           {/* Choices */}
           <div className="space-y-4">
             <div className="space-y-2">
@@ -195,7 +198,13 @@ export function PrintLabelsDialog({
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               ) : preview ? (
-                <LabelPreview data={preview} format={format} url={labelUrl} />
+                <LabelPreview
+                  data={preview}
+                  format={format}
+                  url={labelUrl}
+                  // What a phone's dialog leaves inside the panel.
+                  maxWidth={isMobile ? 220 : undefined}
+                />
               ) : (
                 <p className="text-xs text-muted-foreground">{t('label.previewFailed')}</p>
               )}
@@ -205,7 +214,7 @@ export function PrintLabelsDialog({
               {t('label.shelfNote')}
             </p>
           </div>
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

@@ -66,6 +66,42 @@ function listed(): string[] {
     .filter((name) => name.endsWith('filter'))
 }
 
+describe('the price in the stock picker', () => {
+  const pads = part({ id: 'pads', name: 'Brake pads', unitCost: 40, sellPrice: 55 })
+  const row = (props: Partial<React.ComponentProps<typeof InventoryPickerDialog>>) => {
+    const onSelectPart = vi.fn()
+    render(
+      <InventoryPickerDialog
+        open
+        onOpenChange={vi.fn()}
+        inventoryParts={[pads]}
+        currencyCode="AUD"
+        onSelectPart={onSelectPart}
+        {...props}
+      />
+    )
+    return { onSelectPart, button: screen.getByRole('button', { name: /Brake pads/ }) }
+  }
+
+  it("is the part's own sell price, with the cost named as the cost", () => {
+    const { button } = row({})
+    expect(button).toHaveTextContent('$55.00')
+    expect(button).toHaveTextContent('unitCost $40.00')
+  })
+
+  // It listed the sell price and added cost plus markup.
+  it("is cost plus the workshop's markup when stock parts are priced that way", async () => {
+    const { button, onSelectPart } = row({
+      markupAppliesToInventory: true,
+      defaultMarkupPercent: 50,
+    })
+    expect(button).toHaveTextContent('$60.00')
+    expect(button).not.toHaveTextContent('$55.00')
+    await userEvent.click(button)
+    expect(onSelectPart).toHaveBeenCalledWith(expect.objectContaining({ unitPrice: 60 }))
+  })
+})
+
 describe('InventoryPickerDialog with tags', () => {
   it('lists parts tagged for the job’s model first, then its make, then the rest', () => {
     open({ make: 'Toyota', model: 'Hilux' })

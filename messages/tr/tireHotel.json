@@ -53,6 +53,7 @@
     "search": "Plaka, müşteri, marka veya raf ara",
     "checkIn": "Lastik kabul et",
     "empty": "Henüz lastik takımı yok. Başlamak için bir takım kabul edin.",
+    "noMatch": "Eşleşen lastik takımı yok.",
     "unassigned": "Atanmamış",
     "reference": "Ref",
     "vehicle": "Araç",

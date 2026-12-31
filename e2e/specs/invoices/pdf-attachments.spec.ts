@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { attach } from '../../support/attachments'
+import { attach, setCustomerSees } from '../../support/attachments'
 import { BROKEN_PNG, makePdf, pdfContent, TINY_PNG } from '../../support/pdf'
 import {
   addPart,
@@ -57,13 +57,17 @@ test.beforeAll(async ({ browser }) => {
 })
 
 test.describe('a job with files attached to it', () => {
-  test('the report is appended to the workshop copy, page for page', async ({ page }) => {
+  test('a report starts hidden, and is appended page for page once shown', async ({ page }) => {
     await page.goto(jobUrl)
     await attach(page, 'Documents', {
       name: REPORT,
       mimeType: 'application/pdf',
       buffer: await makePdf(REPORT_PAGES),
     })
+
+    // It can be a supplier's invoice, so nothing prints it until somebody says so.
+    expect((await workshopCopy(page)).pages, 'not on the invoice yet').toBe(barePages)
+    await setCustomerSees(page, REPORT, true)
 
     const pdf = await workshopCopy(page)
     // Two pages of report, appended whole.
@@ -100,40 +104,7 @@ test.describe('a job with files attached to it', () => {
 
   test('a file kept off the invoice stays off it', async ({ page }) => {
     await page.goto(jobUrl)
-
-    /** The report's tile on the files card's documents tab. */
-    const openReportTile = async () => {
-      const files = page.getByTestId('files-media')
-      await expect(async () => {
-        await files.getByRole('tab', { name: /^Documents/ }).click()
-        await expect(files.getByLabel(REPORT).first()).toBeVisible({ timeout: 2_000 })
-      }).toPass({ timeout: 30_000 })
-      return files.getByTestId('media-tile').filter({ has: page.getByLabel(REPORT) })
-    }
-
-    // Each attachment carries an eye for whether the customer sees it, which
-    // is whether it prints. Clicked until it turns: before the page is
-    // interactive the click does nothing at all, and looks the same.
-    const toggle = (await openReportTile()).getByRole('button', {
-      name: 'Hide from the customer',
-    })
-    await expect(async () => {
-      await toggle.click()
-      await expect(
-        (await openReportTile()).getByRole('button', { name: 'Show to the customer' })
-      ).toBeVisible({ timeout: 2_000 })
-    }).toPass({ timeout: 30_000 })
-
-    // It turns before the write lands, so the answer is read back from the
-    // server rather than from the screen: asked any sooner, the PDF is built
-    // from rows the click has not reached yet. The write is waited for first,
-    // because a reload while it is still in flight cancels it, and on a busy
-    // machine the switch then comes back on.
-    await page.waitForLoadState('networkidle')
-    await page.reload()
-    await expect(
-      (await openReportTile()).getByRole('button', { name: 'Show to the customer' })
-    ).toBeVisible()
+    await setCustomerSees(page, REPORT, false)
 
     const pdf = await workshopCopy(page)
     expect(pdf.pages, 'the appended pages are gone').toBe(barePages + 1)

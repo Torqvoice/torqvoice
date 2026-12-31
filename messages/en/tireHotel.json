@@ -53,6 +53,7 @@
     "search": "Search by plate, customer, brand or shelf",
     "checkIn": "Check in tires",
     "empty": "No tire sets yet. Check in a set to get started.",
+    "noMatch": "No tire sets match.",
     "unassigned": "Unassigned",
     "reference": "Ref",
     "vehicle": "Vehicle",

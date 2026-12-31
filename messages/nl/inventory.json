@@ -4,6 +4,7 @@
   "allCategories": "Alle categorieën",
   "applyMarkup": "Opslag toepassen",
   "addPart": "Onderdeel toevoegen",
+  "lowStockFilter": "Lage voorraad",
   "table": {
     "partNumber": "Onderdeelnr.",
     "name": "Naam",
@@ -20,7 +21,7 @@
   "empty": {
     "noMatch": "Geen onderdelen gevonden voor uw zoekopdracht.",
     "noParts": "Nog geen onderdelen in de voorraad.",
-    "noLowStock": "Er staat op dit moment niets onder het bestelpunt.",
+    "noLowStock": "Geen onderdelen op of onder hun min. aantal.",
     "noReorderPoints": "Er zijn geen bestelpunten ingesteld, dus geen onderdeel kan als laag gelden.",
     "configureReorderPoints": "Standaard bestelpunt instellen"
   },
@@ -55,7 +56,7 @@
     "cancel": "Annuleren",
     "apply": "Toepassen",
     "overrideExisting": "Bestaande verkoopprijzen overschrijven",
-    "overrideExistingHint": "Alle onderdelen worden bijgewerkt, inclusief die met een bestaande verkoopprijs.",
+    "overrideExistingHint": "Alle onderdelen worden bijgewerkt, inclusief die met een bestaande verkoopprijs. Onderdelen zonder kostprijs houden de prijs die ze hebben.",
     "skipExistingHint": "Alleen onderdelen zonder verkoopprijs worden bijgewerkt.",
     "newPartsNote": "Bij nieuwe onderdelen wordt {sellPrice} met deze opslag ingevuld zodra {unitCost} wordt ingevuld.",
     "settingsNote": "{setting} onder {settings} > {workshop} is een aparte instelling, die geldt wanneer onderdelen op een werkorder komen."
@@ -68,6 +69,7 @@
   },
   "scanBarcode": "Scannen",
   "barcodeScan": {
+    "lookupFailed": "Het onderdeel kon niet worden opgezocht. Controleer de verbinding en probeer opnieuw.",
     "title": "Gescand onderdeel",
     "notFound": "Geen onderdeel gevonden voor barcode \"{barcode}\"",
     "createNew": "Nieuw onderdeel aanmaken",

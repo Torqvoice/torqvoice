@@ -61,10 +61,10 @@ import { InventoryPartForm } from '@/features/inventory/Components/InventoryPart
 import { PartTagChips } from '@/features/inventory/Components/PartTagChips'
 import { markupPercentFromMultiplier } from '@/features/inventory/Lib/partPricing'
 import { sameTag } from '@/features/inventory/Lib/partTags'
-import { cn } from '@/lib/utils'
 import {
   deleteInventoryPart,
   deleteInventoryParts,
+  getInventoryPart,
 } from '@/features/inventory/Actions/inventoryActions'
 import {
   ArrowDown,
@@ -217,6 +217,9 @@ export function InventoryClient({
   } | null>(null)
   const [scannedBarcode, setScannedBarcode] = useState('')
   const [showScanActions, setShowScanActions] = useState(false)
+  // The code of a scan nothing was found for, on its way into a new part. Kept
+  // apart from the last scan, or Add Part after any scan starts with that code.
+  const [newPartBarcode, setNewPartBarcode] = useState('')
   // The same filters the page's first batch was read with, so every batch
   // after it continues that list.
   const filters = {
@@ -251,17 +254,35 @@ export function InventoryClient({
   const confirm = useConfirm()
 
   const handleBarcodeScan = useCallback(async (barcode: string) => {
-    const result = await lookupPartByBarcode(barcode)
-    setScannedBarcode(barcode)
-    if (result.success && result.data) {
-      setScannedPart(result.data)
-    } else {
-      setScannedPart(null)
+    const result = await lookupPartByBarcode(barcode).catch(() => null)
+    // Not answered is not the same as not in stock: offering to create the
+    // part then makes a second one of it.
+    if (!result?.success) {
+      toast.error(result?.error || t('barcodeScan.lookupFailed'))
+      return
     }
+    setScannedBarcode(barcode)
+    setScannedPart(result.data ?? null)
     setShowScanActions(true)
   }, [])
 
   useHardwareScanner({ onScan: handleBarcodeScan })
+
+  // The scanned part need not be among the rows loaded so far, or in the
+  // search or category being looked at, so it is read when it is not.
+  const editScannedPart = async (partId: string) => {
+    let part: InventoryPart | undefined = parts.find((p) => p.id === partId)
+    if (!part) {
+      const result = await getInventoryPart(partId).catch(() => null)
+      if (!result?.success || !result.data) {
+        toast.error(result?.error || t('barcodeScan.lookupFailed'))
+        return
+      }
+      part = result.data
+    }
+    setEditPart(part)
+    setShowForm(true)
+  }
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -354,39 +375,42 @@ export function InventoryClient({
     setIsBulkDeleting(false)
   }
 
-  // An empty Low view is ambiguous on its own: it means either "nothing is
-  // running out" (good) or "nothing is being watched" (needs setup). Say which,
-  // and link to the fix. Shared by the card list and the table.
-  const emptyMessage = lowStockOnly ? (
-    hasAnyReorderPoint ? (
-      t('empty.noLowStock')
+  // A search or filter with no hits says so, whatever else is on: with "Low"
+  // on as well, other parts may still be low. An empty Low view is ambiguous
+  // on its own: it means either "nothing is running out" (good) or "nothing is
+  // being watched" (needs setup). Say which, and link to the fix. Shared by the
+  // card list and the table.
+  const emptyMessage =
+    search || category || tag ? (
+      t('empty.noMatch')
+    ) : lowStockOnly ? (
+      hasAnyReorderPoint ? (
+        t('empty.noLowStock')
+      ) : (
+        <div className="space-y-2">
+          <p>{t('empty.noReorderPoints')}</p>
+          <Link
+            href="/settings/alerts"
+            className="inline-flex items-center gap-1 text-primary hover:underline"
+          >
+            {t('empty.configureReorderPoints')}
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
+      )
     ) : (
-      <div className="space-y-2">
-        <p>{t('empty.noReorderPoints')}</p>
-        <Link
-          href="/settings/alerts"
-          className="inline-flex items-center gap-1 text-primary hover:underline"
-        >
-          {t('empty.configureReorderPoints')}
-          <ExternalLink className="h-3 w-3" />
-        </Link>
-      </div>
+      <ListEmpty
+        bare
+        icon={Package}
+        title={t('empty.noParts')}
+        action={
+          <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
+            <Plus className="mr-1 h-4 w-4" />
+            {t('addPart')}
+          </Button>
+        }
+      />
     )
-  ) : search || category || tag ? (
-    t('empty.noMatch')
-  ) : (
-    <ListEmpty
-      bare
-      icon={Package}
-      title={t('empty.noParts')}
-      action={
-        <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
-          <Plus className="mr-1 h-4 w-4" />
-          {t('addPart')}
-        </Button>
-      }
-    />
-  )
 
   // The filter is offered once any part has a tag, and kept while one is
   // applied even if no part carries it any more, so it can be cleared.
@@ -398,93 +422,83 @@ export function InventoryClient({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {/* Toolbar */}
-      <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        {selection.count > 0 ? (
-          <div className="flex flex-1 items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              {t('bulkDelete.selected', { count: selection.count })}
-            </span>
-            <Button size="sm" variant="ghost" onClick={selection.clear}>
-              <X className="mr-1 h-3.5 w-3.5" />
-              {t('bulkDelete.clearSelection')}
-            </Button>
-          </div>
-        ) : (
-          <div
-            className={cn(
-              'flex flex-1 items-center gap-2',
-              // Two dropdowns and the search do not fit one phone row; the
-              // search takes its own and the filters sit under it.
-              showTagFilter && 'flex-wrap sm:flex-nowrap'
-            )}
-          >
-            <form
-              onSubmit={handleSearch}
-              className={cn(
-                'relative flex-1 sm:max-w-sm',
-                showTagFilter && 'basis-full sm:basis-0'
-              )}
-            >
-              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder={t('searchPlaceholder')}
-                aria-label={t('searchPlaceholder')}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="h-9 pl-9"
-                {...tableNav.searchInputProps}
-              />
-            </form>
-            <SearchableSelect
-              value={category || 'all'}
-              onValueChange={(v) => navigate({ category: v === 'all' ? undefined : v })}
-              placeholder={t('categoryPlaceholder')}
-              className="w-[120px] shrink-0 sm:w-[150px]"
-              options={[
-                { value: 'all', label: t('allCategories') },
-                ...categories.map((cat) => ({ value: cat, label: cat })),
-              ]}
-            />
-            {showTagFilter && (
+      {/* Toolbar. Sized by its own width, not the window's: the sidebar takes a
+          third of an upright tablet, and the buttons ran off the edge there.
+          Every button keeps its words; what does not fit goes on a new line. */}
+      <div className="@container shrink-0">
+        <div className="flex flex-col gap-2 @6xl:flex-row @6xl:items-center @6xl:justify-between @6xl:gap-3">
+          {selection.count > 0 ? (
+            <div className="flex flex-1 items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                {t('bulkDelete.selected', { count: selection.count })}
+              </span>
+              <Button size="sm" variant="ghost" onClick={selection.clear}>
+                <X className="mr-1 h-3.5 w-3.5" />
+                {t('bulkDelete.clearSelection')}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-wrap items-center gap-2 @3xl:flex-nowrap">
+              <form
+                onSubmit={handleSearch}
+                className="relative basis-full @3xl:flex-1 @3xl:basis-0"
+              >
+                <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder={t('searchPlaceholder')}
+                  aria-label={t('searchPlaceholder')}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className="h-9 pl-9"
+                  {...tableNav.searchInputProps}
+                />
+              </form>
               <SearchableSelect
-                value={selectedTag || ALL_TAGS}
-                onValueChange={(v) => navigate({ tag: v === ALL_TAGS ? undefined : v })}
-                placeholder={t('tags.filterPlaceholder')}
-                className="w-[120px] shrink-0 sm:w-[150px]"
+                value={category || 'all'}
+                onValueChange={(v) => navigate({ category: v === 'all' ? undefined : v })}
+                placeholder={t('categoryPlaceholder')}
+                className="w-auto min-w-32 flex-1 @xl:w-[170px] @xl:flex-none"
                 options={[
-                  { value: ALL_TAGS, label: t('tags.all') },
-                  ...tagOptions.map((option) => ({ value: option, label: option })),
+                  { value: 'all', label: t('allCategories') },
+                  ...categories.map((cat) => ({ value: cat, label: cat })),
                 ]}
               />
-            )}
-            {/* Toggle rather than a third dropdown: low stock is a yes/no lens
-                on the list, and it needs to be reachable from the page itself
-                (the dashboard card links straight here with ?lowStock=1). */}
-            <Button
-              size="sm"
-              variant={lowStockOnly ? 'default' : 'outline'}
-              onClick={() => navigate({ lowStock: lowStockOnly ? undefined : '1' })}
-              aria-pressed={lowStockOnly}
-              aria-label={t('table.low')}
-              title={t('table.low')}
-              className="h-9 w-9 shrink-0 p-0 md:h-8 md:w-auto md:px-3"
-            >
-              <AlertTriangle className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-              <span className="hidden md:inline">{t('table.low')}</span>
-            </Button>
-            {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-            <InfiniteListCount shown={parts.length} total={list.total} />
-          </div>
-        )}
-        <div className="flex items-center justify-between gap-2">
+              {showTagFilter && (
+                <SearchableSelect
+                  value={selectedTag || ALL_TAGS}
+                  onValueChange={(v) => navigate({ tag: v === ALL_TAGS ? undefined : v })}
+                  placeholder={t('tags.filterPlaceholder')}
+                  className="w-auto min-w-32 flex-1 @xl:w-[150px] @xl:flex-none"
+                  options={[
+                    { value: ALL_TAGS, label: t('tags.all') },
+                    ...tagOptions.map((option) => ({ value: option, label: option })),
+                  ]}
+                />
+              )}
+              {/* Toggle rather than a third dropdown: low stock is a yes/no lens
+                  on the list, and it needs to be reachable from the page itself
+                  (the dashboard card links straight here with ?lowStock=1). */}
+              <Button
+                size="sm"
+                variant={lowStockOnly ? 'default' : 'outline'}
+                onClick={() => navigate({ lowStock: lowStockOnly ? undefined : '1' })}
+                aria-pressed={lowStockOnly}
+                className="h-9 shrink-0"
+              >
+                <AlertTriangle className="mr-1 h-3.5 w-3.5" />
+                {t('lowStockFilter')}
+              </Button>
+              {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+              <InfiniteListCount shown={parts.length} total={list.total} />
+            </div>
+          )}
           {selection.count > 0 ? (
             <Button
               size="sm"
               variant="destructive"
               onClick={handleBulkDelete}
               disabled={isBulkDeleting}
-              className="h-9 md:h-8"
+              className="h-9 self-start"
             >
               {isBulkDeleting ? (
                 <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
@@ -494,55 +508,26 @@ export function InventoryClient({
               {t('bulkDelete.deleteSelected', { count: selection.count })}
             </Button>
           ) : (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setShowScanner(true)}
-                aria-label={t('scanBarcode')}
-                title={t('scanBarcode')}
-                className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
-              >
-                <ScanBarcode className="h-3.5 w-3.5 sm:mr-1" />
-                <span className="hidden sm:inline">{t('scanBarcode')}</span>
+            <div className="flex flex-wrap gap-2 *:h-9 *:flex-auto @2xl:*:flex-none">
+              <Button size="sm" onClick={() => setShowForm(true)}>
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                {t('addPart')}
               </Button>
-              <div className="flex items-center gap-2">
-                {invoiceScan && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowInvoiceScan(true)}
-                    aria-label={t('supplierInvoice.button')}
-                    title={t('supplierInvoice.button')}
-                    className="h-9 w-9 shrink-0 p-0 md:h-8 xl:w-auto xl:px-3"
-                  >
-                    <ReceiptText className="h-3.5 w-3.5 xl:mr-1" />
-                    <span className="hidden xl:inline">{t('supplierInvoice.button')}</span>
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowMarkup(true)}
-                  aria-label={t('applyMarkup')}
-                  title={t('applyMarkup')}
-                  className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
-                >
-                  <Percent className="h-3.5 w-3.5 sm:mr-1" />
-                  <span className="hidden sm:inline">{t('applyMarkup')}</span>
+              <Button size="sm" variant="outline" onClick={() => setShowScanner(true)}>
+                <ScanBarcode className="mr-1 h-3.5 w-3.5" />
+                {t('scanBarcode')}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setShowMarkup(true)}>
+                <Percent className="mr-1 h-3.5 w-3.5" />
+                {t('applyMarkup')}
+              </Button>
+              {invoiceScan && (
+                <Button size="sm" variant="outline" onClick={() => setShowInvoiceScan(true)}>
+                  <ReceiptText className="mr-1 h-3.5 w-3.5" />
+                  {t('supplierInvoice.button')}
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => setShowForm(true)}
-                  aria-label={t('addPart')}
-                  title={t('addPart')}
-                  className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
-                >
-                  <Plus className="h-3.5 w-3.5 sm:mr-1" />
-                  <span className="hidden sm:inline">{t('addPart')}</span>
-                </Button>
-              </div>
-            </>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -567,7 +552,8 @@ export function InventoryClient({
             return (
               <div key={part.id} className="flex items-start gap-3 rounded-lg border bg-card p-3">
                 <Checkbox
-                  className="mt-1 shrink-0"
+                  // The box is 16px; a thumb gets the space around it as well.
+                  className="relative mt-1 shrink-0 after:absolute after:-inset-3"
                   checked={selection.isSelected(part.id)}
                   onCheckedChange={() => selection.toggle(part.id)}
                   aria-label={ta('selectRow', { name: part.name })}
@@ -589,7 +575,7 @@ export function InventoryClient({
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 flex-1 truncate font-medium">{part.name}</span>
+                      <span className="line-clamp-2 min-w-0 flex-1 font-medium">{part.name}</span>
                       <span className="shrink-0 font-semibold">
                         {formatCurrency(effective, currencyCode)}
                       </span>
@@ -671,7 +657,7 @@ export function InventoryClient({
 
       {/* Table (md and up) - only the rows scroll */}
       <div
-        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -687,7 +673,10 @@ export function InventoryClient({
                   onClick={(e) => e.stopPropagation()}
                 />
               </TableHead>
-              <TableHead>
+              {/* Columns come and go with the table's own width, the price
+                  last: on a tablet it used to be off the right edge. The part
+                  number and shelf move under the name when theirs is hidden. */}
+              <TableHead className="hidden @4xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -697,7 +686,7 @@ export function InventoryClient({
                   <SortIcon column="partNumber" />
                 </button>
               </TableHead>
-              <TableHead className="hidden lg:table-cell">{t('table.barcode')}</TableHead>
+              <TableHead className="hidden @7xl:table-cell">{t('table.barcode')}</TableHead>
               <TableHead>
                 <button
                   type="button"
@@ -708,7 +697,7 @@ export function InventoryClient({
                   <SortIcon column="name" />
                 </button>
               </TableHead>
-              <TableHead className="hidden sm:table-cell">
+              <TableHead className="hidden @3xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -728,7 +717,7 @@ export function InventoryClient({
                   <SortIcon column="quantity" />
                 </button>
               </TableHead>
-              <TableHead className="text-right">
+              <TableHead className="hidden text-right @2xl:table-cell">
                 <button
                   type="button"
                   className="ml-auto flex items-center hover:text-foreground"
@@ -748,7 +737,7 @@ export function InventoryClient({
                   <SortIcon column="sellPrice" />
                 </button>
               </TableHead>
-              <TableHead className="hidden md:table-cell">
+              <TableHead className="hidden @6xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -758,7 +747,7 @@ export function InventoryClient({
                   <SortIcon column="supplier" />
                 </button>
               </TableHead>
-              <TableHead className="hidden lg:table-cell">
+              <TableHead className="hidden @5xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -805,14 +794,14 @@ export function InventoryClient({
                             aria-label={ta('selectRow', { name: part.name })}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden @4xl:table-cell">
                           {part.partNumber ? (
                             <span className="font-mono text-sm">{part.partNumber}</span>
                           ) : (
                             <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell">
+                        <TableCell className="hidden @7xl:table-cell">
                           {part.barcode ? (
                             <span className="font-mono text-sm">{part.barcode}</span>
                           ) : (
@@ -841,7 +830,15 @@ export function InventoryClient({
                               />
                             )}
                             <div className="min-w-0 space-y-1">
-                              <span>{part.name}</span>
+                              <span className="whitespace-normal">{part.name}</span>
+                              {(part.partNumber || part.location) && (
+                                <span className="flex flex-wrap gap-x-3 text-xs font-normal text-muted-foreground @5xl:hidden">
+                                  {part.partNumber && (
+                                    <span className="font-mono @4xl:hidden">{part.partNumber}</span>
+                                  )}
+                                  {part.location && <span>{part.location}</span>}
+                                </span>
+                              )}
                               <PartTagChips
                                 tags={part.tags}
                                 active={selectedTag || undefined}
@@ -850,7 +847,7 @@ export function InventoryClient({
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell text-muted-foreground">
+                        <TableCell className="hidden text-muted-foreground @3xl:table-cell">
                           {part.category || '-'}
                         </TableCell>
                         <TableCell>
@@ -867,7 +864,7 @@ export function InventoryClient({
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="hidden text-right @2xl:table-cell">
                           {formatCurrency(part.unitCost, currencyCode)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -889,7 +886,7 @@ export function InventoryClient({
                             )
                           })()}
                         </TableCell>
-                        <TableCell className="hidden md:table-cell text-muted-foreground">
+                        <TableCell className="hidden text-muted-foreground @6xl:table-cell">
                           <span className="inline-flex items-center gap-1">
                             {part.supplier || '-'}
                             {part.supplierUrl && (
@@ -905,7 +902,7 @@ export function InventoryClient({
                             )}
                           </span>
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell text-muted-foreground">
+                        <TableCell className="hidden text-muted-foreground @5xl:table-cell">
                           {part.location || '-'}
                         </TableCell>
                         <TableCell onClick={(e) => e.stopPropagation()}>
@@ -914,7 +911,7 @@ export function InventoryClient({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-8 w-8"
+                                className="h-9 w-9"
                                 aria-label={t('openMenu')}
                               >
                                 <MoreVertical className="h-4 w-4" />
@@ -981,26 +978,22 @@ export function InventoryClient({
       </div>
 
       <InventoryPartForm
-        key={editPart?.id ?? scannedBarcode ?? 'new'}
+        key={editPart?.id ?? newPartBarcode}
         open={showForm}
         onOpenChange={(open) => {
           setShowForm(open)
           if (!open) {
             setEditPart(null)
-            setScannedBarcode('')
+            setNewPartBarcode('')
           }
         }}
         part={editPart ?? undefined}
         markupMultiplier={catalogMultiplier}
         defaultUnit={defaultUnit}
         unitSystem={unitSystem}
-        initialBarcode={!editPart ? scannedBarcode : undefined}
+        initialBarcode={!editPart ? newPartBarcode : undefined}
         categories={categories}
         tagSuggestions={tags}
-        onViewImages={(urls, startIndex) => {
-          setGalleryImages(urls)
-          setGalleryIndex(startIndex)
-        }}
       />
 
       {/* The form above takes the saved markup, never what is being typed
@@ -1043,16 +1036,10 @@ export function InventoryClient({
         onOpenChange={setShowScanActions}
         part={scannedPart}
         barcode={scannedBarcode}
-        onEditPart={(partId) => {
-          const part = parts.find((p) => p.id === partId)
-          if (part) {
-            setEditPart(part)
-            setShowForm(true)
-          }
-        }}
+        onEditPart={editScannedPart}
         onCreatePart={(barcode) => {
           setEditPart(null)
-          setScannedBarcode(barcode)
+          setNewPartBarcode(barcode)
           setShowForm(true)
         }}
       />
