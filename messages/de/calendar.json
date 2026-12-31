@@ -171,6 +171,7 @@
     "until": "Bis {time}"
   },
   "timeOffMissing": "Diese Abwesenheit wurde inzwischen geändert oder entfernt.",
+  "loadFailed": "Der Kalender konnte nicht geladen werden. Es können Termine fehlen.",
   "appointment": {
     "title": "Termin buchen",
     "description": "Beschreibung",
@@ -201,6 +202,7 @@
     "submit": "Termin buchen",
     "booked": "Termin gebucht",
     "bookedNobodyFree": "Termin gebucht, aber zu dieser Zeit ist weder ein Arbeitsplatz noch ein Mechaniker frei. Prüfen Sie das Auftragsboard.",
+    "bookedTechnicianAway": "Termin gebucht, aber {name} ist zu dieser Zeit abwesend. Wählen Sie im Arbeitsauftrag, wer die Arbeit macht.",
     "failed": "Termin konnte nicht gebucht werden",
     "editTitle": "Termin bearbeiten",
     "convertTitle": "In Arbeitsauftrag umwandeln",

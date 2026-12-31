@@ -4,6 +4,7 @@
   "allCategories": "Visas kategorijas",
   "applyMarkup": "Piemērot uzcenojumu",
   "addPart": "Pievienot detaļu",
+  "lowStockFilter": "Zems krājums",
   "table": {
     "partNumber": "Detaļas nr.",
     "name": "Nosaukums",
@@ -55,7 +56,7 @@
     "cancel": "Atcelt",
     "apply": "Piemērot",
     "overrideExisting": "Aizstāt esošās pārdošanas cenas",
-    "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena.",
+    "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena. Detaļas bez izmaksām saglabā pašreizējo cenu.",
     "skipExistingHint": "Tiks atjauninātas tikai detaļas bez pārdošanas cenas.",
     "newPartsNote": "Jaunām detaļām, ievadot {unitCost}, {sellPrice} tiek aizpildīta ar šo uzcenojumu.",
     "settingsNote": "{setting} atrodas sadaļā {settings} > {workshop} un ir atsevišķs iestatījums, kas tiek pievienots, kad detaļas tiek pievienotas darbam."
@@ -68,6 +69,7 @@
   },
   "scanBarcode": "Skenēt",
   "barcodeScan": {
+    "lookupFailed": "Neizdevās sameklēt detaļu. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "title": "Noskenētā detaļa",
     "notFound": "Detaļa ar svītrkodu „{barcode}” nav atrasta",
     "createNew": "Izveidot jaunu detaļu",

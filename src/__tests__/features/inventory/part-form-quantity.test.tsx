@@ -6,6 +6,7 @@
  * below zero could not be saved at all.
  */
 
+import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -112,5 +113,39 @@ describe('adding stock after a scan', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: '+1' }))
     expect(toast.error).toHaveBeenCalledWith('Part not found')
+  })
+})
+
+/** The page that shows the form: it goes away when the form closes itself. */
+function FormOnPage() {
+  const [open, setOpen] = useState(true)
+  return (
+    <InventoryPartForm
+      open={open}
+      onOpenChange={setOpen}
+      part={{
+        ...part,
+        gallery: [
+          { id: 'i1', url: '/a.jpg', fileName: null, description: null, sortOrder: 0 },
+          { id: 'i2', url: '/b.jpg', fileName: null, description: null, sortOrder: 1 },
+        ],
+      }}
+    />
+  )
+}
+
+describe("looking at a part's picture while editing it", () => {
+  it('shows it large and comes back to the form with what was typed', async () => {
+    render(<FormOnPage />)
+    await retype('Sell Price', '30')
+    await userEvent.click(screen.getByAltText('Part 1'))
+
+    expect(await screen.findByRole('dialog', { name: 'Image 1 / 2' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Next image' }))
+    expect(screen.getByRole('dialog', { name: 'Image 2 / 2' })).toBeInTheDocument()
+
+    await userEvent.keyboard('{Escape}')
+    await save()
+    expect(updateInventoryPart.mock.calls[0][0]).toMatchObject({ id: 'p1', sellPrice: 30 })
   })
 })
