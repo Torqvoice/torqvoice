@@ -139,9 +139,12 @@ function presetRange(
 
 export default function TimesheetsClient({
   initial,
+  initialTechnicianId = null,
   initialError,
 }: {
   initial: TimesheetData | null
+  /** Whose sheet `initial` is, when the address asks for one person's. */
+  initialTechnicianId?: string | null
   initialError: string | null
 }) {
   const t = useTranslations('timeTracking.page')
@@ -157,7 +160,7 @@ export default function TimesheetsClient({
   const [data, setData] = useState<TimesheetData | null>(initial)
   const [error, setError] = useState<string | null>(initialError)
   const [loading, setLoading] = useState(false)
-  const [technicianId, setTechnicianId] = useState<string>('all')
+  const [technicianId, setTechnicianId] = useState<string>(initialTechnicianId ?? 'all')
   const [sortBy, setSortBy] = useState<TimesheetSort>('default')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
   // A new order is a new list, and usually a shorter one: left alone, the

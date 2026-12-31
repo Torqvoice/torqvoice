@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
+import { stopTechnicianClocks } from '@/features/time-tracking/Lib/timeEntries'
 
 /**
  * Whether this person works jobs, kept in one place.
@@ -31,6 +32,7 @@ export async function setTechnicianStanding(
       where: { id: existing.id },
       data: { isActive: active },
     })
+    if (!active) await stopTechnicianClocks({ organizationId, technicianId: technician.id })
     notificationBus.emit('workboard', {
       type: 'technician_updated',
       organizationId,

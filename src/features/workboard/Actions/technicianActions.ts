@@ -4,6 +4,7 @@ import { getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { revokeTechnicianCredentials } from '@/features/team/Lib/revokeTechnicianCredentials'
+import { stopTechnicianClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { notificationBus } from '@/lib/notification-bus'
@@ -213,6 +214,7 @@ export async function deleteTechnician(id: string) {
       if (!target) throw new Error('That technician is not part of this workshop.')
 
       await db.technician.update({ where: { id: target.id }, data: { isActive: false } })
+      await stopTechnicianClocks({ organizationId, technicianId: target.id })
       // Same revocation as removing them from the team, so a phone in
       // somebody's pocket stops working here too. Your own row signs your
       // phone out, not the browser you are standing in.
