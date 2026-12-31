@@ -427,7 +427,8 @@
     "partsCostLabel": "Coût des Pièces",
     "laborCostLabel": "Coût de Main-d'œuvre",
     "date": "Date",
-    "title": "Titre"
+    "title": "Titre",
+    "day": "Jour"
   },
   "empty": "Aucune donnée chargée. Cliquez sur Actualiser pour charger le rapport.",
   "pagination": {
@@ -435,5 +436,12 @@
     "nextPage": "Page suivante"
   },
   "completedOnly": "Terminés uniquement",
-  "completedOnlyHint": "Afficher uniquement les ordres de réparation marqués comme terminés. Mémorisé pour la prochaine fois."
+  "completedOnlyHint": "Afficher uniquement les ordres de réparation marqués comme terminés. Mémorisé pour la prochaine fois.",
+  "scheduledEmail": {
+    "greeting": "Bonjour {name},",
+    "greetingNoName": "Bonjour,",
+    "intro": "Le rapport de {workshop} est joint en PDF.",
+    "period": "Période : {range}",
+    "automatic": "Cet e-mail est envoyé automatiquement. Pour le modifier ou l’arrêter, ouvrez {page} dans les paramètres."
+  }
 }

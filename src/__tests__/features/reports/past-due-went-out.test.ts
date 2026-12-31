@@ -6,6 +6,9 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
+// The report is written in the workshop's language, from the real message files.
+vi.unmock('next-intl')
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'en' }))
 vi.mock('@/lib/cached-session', () => ({
   getCachedSession: vi.fn(),
   getCachedMembership: vi.fn(),
