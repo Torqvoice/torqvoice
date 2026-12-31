@@ -17,6 +17,9 @@ vi.mock('@/features/vehicles/Components/invoice-pdf/fonts', () => ({
   pdfFontsReady: async () => undefined,
 }))
 vi.mock('@/features/reports/Components/ReportPDF', () => ({ ReportPDF: () => null }))
+vi.mock('@/i18n/locale-from-request', () => ({ resolveDocumentLocale: async () => 'en' }))
+// The emailed report writes its own words, with the real translator.
+vi.unmock('next-intl')
 vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => 'Europe/Oslo' }))
 vi.mock('@/lib/db', () => ({
   db: {
