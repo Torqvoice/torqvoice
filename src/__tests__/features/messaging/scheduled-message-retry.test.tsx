@@ -1,5 +1,6 @@
 /**
- * A message that failed can be sent again from the list. It used to offer
+ * A message that failed can be sent again from the list, and one that failed
+ * or was cancelled can be put right and scheduled again. It used to offer
  * nothing but Delete, so the workshop had to write it once more.
  */
 import { render, screen } from '@testing-library/react'
@@ -14,7 +15,8 @@ vi.mock('@/features/scheduled-messages/Actions/scheduledMessageActions', () => (
 }))
 vi.mock('@/features/scheduled-messages/Components/ScheduleMessageDialog', () => ({
   CHANNEL_ICONS: {},
-  ScheduleMessageDialog: () => null,
+  ScheduleMessageDialog: ({ open, message }: { open: boolean; message?: { status: string } }) =>
+    open ? <p>Editing one that was {message?.status}</p> : null,
 }))
 vi.mock('@/components/confirm-dialog', () => ({ useConfirm: () => vi.fn() }))
 vi.mock('@/lib/use-format-date', () => ({
@@ -65,6 +67,15 @@ it('does not offer one that was sent', async () => {
   await openMenu('sent')
   expect(await screen.findByRole('menuitem', { name: 'Delete' })).toBeVisible()
   expect(screen.queryByRole('menuitem', { name: 'Send now' })).toBeNull()
+})
+
+it.each([
+  'failed',
+  'cancelled',
+])('lets one that %s be put right and scheduled again', async (status) => {
+  const user = await openMenu(status)
+  await user.click(await screen.findByRole('menuitem', { name: 'Edit and schedule again' }))
+  expect(screen.getByText(`Editing one that was ${status}`)).toBeInTheDocument()
 })
 
 it('opens on the failed ones when the bell led there', () => {

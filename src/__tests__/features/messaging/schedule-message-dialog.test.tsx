@@ -5,7 +5,6 @@
  */
 import { render as renderBare, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { ConfirmProvider } from '@/components/confirm-dialog'
 import { expect, it, vi } from 'vitest'
 
 vi.mock('@/features/scheduled-messages/Actions/scheduledMessageActions', () => ({}))
@@ -16,6 +15,7 @@ vi.mock('@/features/customers/Actions/customerActions', () => ({
   searchCustomers: async () => ({ success: true, data: [] }),
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { ScheduleMessageDialog } from '@/features/scheduled-messages/Components/ScheduleMessageDialog'
 
 // Deleting and leaving ask first through the shared confirm dialog, so every
@@ -35,12 +35,14 @@ const message = {
 
 const edit = (customer: { id: string; name: string } | null) =>
   render(
-    <ScheduleMessageDialog
-      open
-      onOpenChange={vi.fn()}
-      availableChannels={['sms', 'whatsapp']}
-      message={{ ...message, customer }}
-    />
+    <ConfirmProvider>
+      <ScheduleMessageDialog
+        open
+        onOpenChange={vi.fn()}
+        availableChannels={['sms', 'whatsapp']}
+        message={{ ...message, customer }}
+      />
+    </ConfirmProvider>
   )
 
 it('names the customer the message goes to', async () => {

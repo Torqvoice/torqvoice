@@ -277,7 +277,9 @@
     "emailSent": "E-post sendt",
     "failedEmail": "Kunne ikke sende e-post",
     "smsSent": "SMS sendt",
-    "failedSms": "Kunne ikke sende SMS"
+    "failedSms": "Kunne ikke sende SMS",
+    "needsEmail": "Skriv en e-postadresse, eller fjern krysset for E-post.",
+    "needsNumber": "Skriv et telefonnummer, eller fjern krysset for {channel}."
   },
   "shareLink": {
     "generateFailed": "Kunne ikke opprette lenken. Prøv igjen.",

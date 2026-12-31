@@ -277,7 +277,9 @@
     "emailSent": "E-mail verzonden",
     "failedEmail": "E-mail verzenden mislukt",
     "smsSent": "SMS verzonden",
-    "failedSms": "SMS verzenden mislukt"
+    "failedSms": "SMS verzenden mislukt",
+    "needsEmail": "Typ een e-mailadres of haal het vinkje bij E-mail weg.",
+    "needsNumber": "Typ een telefoonnummer of haal het vinkje bij {channel} weg."
   },
   "shareLink": {
     "generateFailed": "Kon de link niet aanmaken. Probeer het opnieuw.",

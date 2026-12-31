@@ -78,7 +78,8 @@
     "deleted": "Žinutė ištrinta",
     "deleteError": "Nepavyko ištrinti žinutės",
     "deleteTitle": "Ištrinti šią žinutę?",
-    "deleteDescription": "Suplanuota žinutė pašalinama visam laikui. Kas jau išsiųsta, lieka pokalbyje."
+    "deleteDescription": "Suplanuota žinutė pašalinama visam laikui. Kas jau išsiųsta, lieka pokalbyje.",
+    "editAgain": "Redaguoti ir suplanuoti iš naujo"
   },
   "failed": {
     "title": "{count, plural, =1 {Žinutė neišsiųsta} one {Neišsiųsta # žinutė} few {Neišsiųstos # žinutės} many {Neišsiųsta # žinutės} other {Neišsiųsta # žinučių}}"

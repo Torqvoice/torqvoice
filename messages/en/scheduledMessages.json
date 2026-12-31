@@ -78,7 +78,8 @@
     "deleted": "Message deleted",
     "deleteError": "Could not delete the message",
     "deleteTitle": "Delete this message?",
-    "deleteDescription": "The scheduled message is removed for good. Anything already sent stays in the conversation."
+    "deleteDescription": "The scheduled message is removed for good. Anything already sent stays in the conversation.",
+    "editAgain": "Edit and schedule again"
   },
   "failed": {
     "title": "{count, plural, one {A message was not sent} other {# messages were not sent}}"

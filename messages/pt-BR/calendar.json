@@ -61,6 +61,11 @@
     "empty": "Nada agendado",
     "emptyHint": "Nenhuma ordem de serviço, lembrete, orçamento ou mensagem neste período."
   },
+  "allHidden": {
+    "title": "Está tudo oculto aqui",
+    "hint": "Este período não está vazio, mas o que há nele está desativado.",
+    "showAll": "Mostrar tudo"
+  },
   "peek": {
     "close": "Fechar",
     "open": {
@@ -281,7 +286,13 @@
     "newVehicleMarine": "Novo barco",
     "newVehicleNamed": "Novo veículo com placa {plate}",
     "newVehicleNamedMarine": "Novo barco com registro {plate}",
-    "openCalendar": "Abrir calendário"
+    "openCalendar": "Abrir calendário",
+    "timePassed": "Esse horário já passou.",
+    "notificationPassed": "Esse horário já passou, então esta notificação não será enviada. Escolha um tempo menor.",
+    "bookedClosed": "Agendado, mas a oficina está fechada nesse horário.",
+    "bookedClosedNamed": "Agendado, mas a oficina está fechada nesse horário ({name}).",
+    "customerNoPhone": "{name} não tem número de telefone. Adicione um ou remova o SMS para o cliente.",
+    "customerNoEmail": "{name} não tem endereço de email. Adicione um ou remova o email para o cliente."
   },
   "notify": {
     "inAppTitle": "Em breve: {title}",

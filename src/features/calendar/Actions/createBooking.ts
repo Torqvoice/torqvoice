@@ -8,9 +8,12 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import {
+  assertCustomerReachable,
   bookingConcerns,
   bookingParties,
   cleanDescription,
+  type ClosedThen,
+  closedThen,
   defaultTechnicianAway,
   resourceFor,
   syncNotifications,
@@ -65,6 +68,11 @@ export async function createBookingOnce(input: SaveBookingInput) {
       const start = wallClock(data.startDate, data.startTime, timeZone)
       const end = wallClock(data.endDate, data.endTime, timeZone)
       const { vehicle, customer } = await bookingParties(organizationId, data)
+      await assertCustomerReachable(
+        organizationId,
+        vehicle ? vehicle.customerId : customer?.id,
+        data.notifications
+      )
       const description = cleanDescription(data.description)
 
       const from = data.fromAppointmentId
@@ -116,6 +124,7 @@ export async function createBookingOnce(input: SaveBookingInput) {
           ref: created.title,
           vehicleId: created.vehicleId,
           overbooked: false,
+          closed: await closedThen(organizationId, start, end),
           repeated: false,
         }
       }
@@ -183,6 +192,7 @@ export async function createBookingOnce(input: SaveBookingInput) {
         ref: job.invoiceNumber || job.id,
         vehicleId: job.vehicleId,
         overbooked: full,
+        closed: await closedThen(organizationId, start, end),
         technicianAway: onLeave?.name,
         repeated: false,
       }
@@ -220,6 +230,8 @@ type Booked = {
   ref: string
   vehicleId: string | null
   overbooked: boolean
+  /** Set when the workshop is closed then. */
+  closed: ClosedThen | null
   /** The technician the job would have gone to, when they are on leave then. */
   technicianAway?: string
   repeated: boolean
@@ -249,6 +261,7 @@ async function bookedWith(
       vehicleId: job.vehicleId,
       // Said the first time, if it was; nothing was taken from anyone now.
       overbooked: false,
+      closed: null,
       repeated: true,
     }
   }
@@ -259,6 +272,7 @@ async function bookedWith(
       ref: appointment.title,
       vehicleId: appointment.vehicleId,
       overbooked: false,
+      closed: null,
       repeated: true,
     }
   }

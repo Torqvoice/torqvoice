@@ -45,6 +45,8 @@ export const CHANNEL_ICONS = {
 
 export interface ScheduleMessageValues {
   id: string
+  /** One that failed or was cancelled goes back in the queue when it is saved. */
+  status?: string
   channel: string
   subject: string | null
   body: string
@@ -98,6 +100,7 @@ export function ScheduleMessageDialog({
   // its zone, so filling them from the browser's clock moves the message.
   const { timezone } = useDateSettings()
   const isEdit = !!message
+  const isAgain = message?.status === 'failed' || message?.status === 'cancelled'
 
   const [channel, setChannel] = useState<MessageChannel>(availableChannels[0] ?? 'email')
   /** Null until asked; a scheduled WhatsApp needs an approved text template. */
@@ -215,11 +218,12 @@ export function ScheduleMessageDialog({
           ...payload,
           id: message.id,
           endDate: payload.endDate ?? null,
+          ...(isAgain ? { status: 'scheduled' } : {}),
         })
       : await createScheduledMessage(payload)
 
     if (result.success) {
-      toast.success(isEdit ? t('updated') : t('scheduled'))
+      toast.success(isEdit && !isAgain ? t('updated') : t('scheduled'))
       onOpenChange(false)
       onSaved?.()
     } else {
@@ -371,7 +375,7 @@ export function ScheduleMessageDialog({
             </Button>
             <Button type="submit" disabled={saving || !canSave || inPast}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isEdit ? tc('saveChanges') : t('schedule')}
+              {isEdit && !isAgain ? tc('saveChanges') : t('schedule')}
             </Button>
           </div>
         </form>

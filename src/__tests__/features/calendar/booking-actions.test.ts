@@ -15,7 +15,18 @@ const session = vi.hoisted(() => ({
 vi.mock('@/lib/cached-session', () => session)
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 // A plain function, so resetting the mocks cannot blank the zone.
-vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => 'Europe/Oslo' }))
+vi.mock('@/lib/workshop-timezone', () => ({
+  workshopTimeZone: async () => 'Europe/Oslo',
+  resolveWorkshopTimeZone: () => 'Europe/Oslo',
+}))
+// What an action refuses with, in the words the person reads.
+vi.mock('next-intl/server', () => ({
+  getTranslations: async (namespace: string) => {
+    const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl')
+    const calendar = (await import('../../../../messages/en/calendar.json')).default
+    return createTranslator({ locale: 'en', messages: { calendar }, namespace } as never)
+  },
+}))
 const loadBookingContext = vi.hoisted(() => vi.fn())
 vi.mock('@/features/workboard/Lib/bookings', () => ({ loadBookingContext }))
 const bookingResources = vi.hoisted(() => vi.fn())
@@ -32,13 +43,15 @@ const db = vi.hoisted(() => ({
   auditLog: { create: vi.fn() },
   vehicle: { findFirst: vi.fn() },
   customer: { findFirst: vi.fn() },
-  appSetting: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+  appSetting: { findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
   organization: { findUnique: vi.fn() },
   technician: { findFirst: vi.fn() },
   workBay: { findFirst: vi.fn() },
   serviceRecord: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   serviceConcern: { deleteMany: vi.fn(), createMany: vi.fn() },
   appointment: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+  workshopClosure: { findMany: vi.fn() },
+  technicianAbsence: { findMany: vi.fn() },
   appointmentNotification: { findMany: vi.fn(), deleteMany: vi.fn(), createMany: vi.fn() },
   $transaction: vi.fn(),
 }))
@@ -75,6 +88,9 @@ beforeEach(() => {
   db.auditLog.create.mockResolvedValue({})
   db.appSetting.findMany.mockResolvedValue([])
   db.appSetting.findUnique.mockResolvedValue(null)
+  db.appSetting.findFirst.mockResolvedValue(null)
+  db.workshopClosure.findMany.mockResolvedValue([])
+  db.technicianAbsence.findMany.mockResolvedValue([])
   db.organization.findUnique.mockResolvedValue({ name: 'Test Shop' })
   db.technician.findFirst.mockResolvedValue({ name: 'Tech' })
   db.workBay.findFirst.mockResolvedValue({ id: 'bay' })
@@ -259,6 +275,7 @@ describe('createBooking: a work order', () => {
       ref: '2026-1044',
       vehicleId: 'veh-1',
       overbooked: false,
+      closed: null,
       repeated: false,
     })
     const job = jobData()
@@ -1007,5 +1024,125 @@ describe('who may book', () => {
 
     expect(result.success).toBe(true)
     expect(db.appointment.create).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a booking while the workshop is closed', () => {
+  /** Monday to Friday, 08:00 to 16:00, as the workshop saved it. */
+  function openingHours() {
+    const week = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
+      open: day >= 1 && day <= 5,
+      start: '08:00',
+      end: '16:00',
+    }))
+    db.appSetting.findMany.mockResolvedValue([
+      { key: 'workshop.openingHours', value: JSON.stringify(week) },
+      { key: 'workshop.timezone', value: 'Europe/Oslo' },
+    ])
+    db.appSetting.findFirst.mockResolvedValue({ id: 'setting-1' })
+  }
+  const onSunday = { startDate: '2026-11-15', endDate: '2026-11-15' }
+
+  it('is made, and said to be on a closed day or outside the hours', async () => {
+    openingHours()
+    const sunday = await createBookingOnce(booking(onSunday))
+    expect(sunday.success).toBe(true)
+    expect(sunday.data?.closed).toEqual({ name: null })
+    expect(db.appointment.create).toHaveBeenCalledTimes(1)
+
+    const night = await createBookingOnce(booking({ startTime: '03:00', endTime: '04:00' }))
+    expect(night.data?.closed).toEqual({ name: null })
+  })
+
+  it('says nothing inside the hours, also for a job that runs past closing time', async () => {
+    openingHours()
+    const monday = await createBookingOnce(booking())
+    expect(monday.data?.closed).toBeNull()
+
+    const late = await createBookingOnce(
+      booking({ kind: 'workOrder', vehicleId: 'veh-1', startTime: '15:30', endTime: '18:00' })
+    )
+    expect(late.data?.closed).toBeNull()
+  })
+
+  it('names the closure', async () => {
+    openingHours()
+    db.workshopClosure.findMany.mockResolvedValue([
+      {
+        name: 'Staff day',
+        startDate: new Date('2026-11-16T00:00:00Z'),
+        endDate: new Date('2026-11-16T00:00:00Z'),
+        startTime: null,
+        endTime: null,
+        repeatsYearly: false,
+      },
+    ])
+    const result = await createBookingOnce(booking())
+    expect(result.data?.closed).toEqual({ name: 'Staff day' })
+  })
+
+  it('does not hold a workshop to hours it never set', async () => {
+    db.appSetting.findMany.mockResolvedValue([{ key: 'workshop.timezone', value: 'Europe/Oslo' }])
+    const evening = await createBookingOnce(booking({ startTime: '17:00', endTime: '18:00' }))
+    expect(evening.data?.closed).toBeNull()
+  })
+
+  it('is only said again when the time changes', async () => {
+    openingHours()
+    appointmentOnFile({
+      id: 'appt-1',
+      startAt: new Date('2026-11-15T08:30:00Z'),
+      endAt: new Date('2026-11-15T09:30:00Z'),
+    } as never)
+    const renamed = await updateBooking(booking({ ...onSunday, id: 'appt-1', title: 'Other' }))
+    expect(renamed.success).toBe(true)
+    expect(renamed.data?.closed).toBeNull()
+
+    const moved = await updateBooking(
+      booking({ ...onSunday, id: 'appt-1', startTime: '09:45', endTime: '10:45' })
+    )
+    expect(moved.data?.closed).toEqual({ name: null })
+  })
+})
+
+describe('a message to a customer who cannot be reached', () => {
+  const sms = [{ channel: 'customer_sms' as const, amount: 1, unit: 'days' as const }]
+  const email = [{ channel: 'customer_email' as const, amount: 1, unit: 'days' as const }]
+
+  it('is refused before anything is booked, and says what to do', async () => {
+    db.customer.findFirst.mockResolvedValue({
+      id: 'cust-1',
+      name: 'Kari Nordmann',
+      phone: null,
+      email: ' ',
+      taxExempt: false,
+    })
+    const noPhone = await createBookingOnce(booking({ customerId: 'cust-1', notifications: sms }))
+    expect(noPhone).toMatchObject({
+      success: false,
+      error: 'Kari Nordmann has no phone number. Add one, or remove the SMS to the customer.',
+    })
+    // A car brings its owner, and the owner is who it goes to.
+    const noEmail = await createBookingOnce(booking({ vehicleId: 'veh-1', notifications: email }))
+    expect(noEmail.error).toBe(
+      'Kari Nordmann has no email address. Add one, or remove the email to the customer.'
+    )
+    expect(db.appointment.create).not.toHaveBeenCalled()
+  })
+
+  it('is refused for a car nobody owns', async () => {
+    db.vehicle.findFirst.mockResolvedValue({ id: 'veh-1', customerId: null, customer: null })
+    const result = await createBookingOnce(booking({ vehicleId: 'veh-1', notifications: sms }))
+    expect(result.error).toBe('Choose a customer, or remove the notification to the customer.')
+  })
+
+  it('is refused when an appointment is changed too', async () => {
+    appointmentOnFile({ id: 'appt-1' })
+    db.customer.findFirst.mockResolvedValue({ id: 'cust-1', name: 'Kari Nordmann', phone: '' })
+    const result = await updateBooking(
+      booking({ id: 'appt-1', customerId: 'cust-1', notifications: sms })
+    )
+    expect(result.error).toMatch(/has no phone number/)
+    expect(db.appointment.update).not.toHaveBeenCalled()
   })
 })

@@ -61,6 +61,11 @@
     "empty": "Nichts geplant",
     "emptyHint": "Keine Arbeitsaufträge, Erinnerungen, Angebote oder Nachrichten in diesem Zeitraum."
   },
+  "allHidden": {
+    "title": "Hier ist alles ausgeblendet",
+    "hint": "Dieser Zeitraum ist nicht leer, aber die Einträge sind ausgeschaltet.",
+    "showAll": "Alles anzeigen"
+  },
   "peek": {
     "close": "Schließen",
     "open": {
@@ -281,7 +286,13 @@
     "newVehicleMarine": "Neues Boot",
     "newVehicleNamed": "Neues Fahrzeug mit Kennzeichen {plate}",
     "newVehicleNamedMarine": "Neues Boot mit Kennzeichen {plate}",
-    "openCalendar": "Kalender öffnen"
+    "openCalendar": "Kalender öffnen",
+    "timePassed": "Dieser Zeitpunkt ist bereits vorbei.",
+    "notificationPassed": "Dieser Zeitpunkt ist bereits vorbei, daher wird diese Benachrichtigung nicht gesendet. Wählen Sie eine kürzere Zeit.",
+    "bookedClosed": "Gebucht, aber die Werkstatt ist dann geschlossen.",
+    "bookedClosedNamed": "Gebucht, aber die Werkstatt ist dann geschlossen ({name}).",
+    "customerNoPhone": "{name} hat keine Telefonnummer. Fügen Sie eine hinzu oder entfernen Sie die SMS an den Kunden.",
+    "customerNoEmail": "{name} hat keine E-Mail-Adresse. Fügen Sie eine hinzu oder entfernen Sie die E-Mail an den Kunden."
   },
   "notify": {
     "inAppTitle": "Demnächst: {title}",

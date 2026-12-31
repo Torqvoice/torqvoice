@@ -78,7 +78,8 @@
     "deleted": "Mensaje eliminado",
     "deleteError": "No se pudo eliminar el mensaje",
     "deleteTitle": "¿Eliminar este mensaje?",
-    "deleteDescription": "El mensaje programado se elimina definitivamente. Lo ya enviado permanece en la conversación."
+    "deleteDescription": "El mensaje programado se elimina definitivamente. Lo ya enviado permanece en la conversación.",
+    "editAgain": "Editar y volver a programar"
   },
   "failed": {
     "title": "{count, plural, one {No se envió un mensaje} other {No se enviaron # mensajes}}"

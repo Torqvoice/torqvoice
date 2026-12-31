@@ -92,6 +92,7 @@ export function MessagesPageClient({
   }, [])
 
   const upcomingCount = scheduled.filter((message) => message.status === 'scheduled').length
+  const failedCount = scheduled.filter((message) => message.status === 'failed').length
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -117,6 +118,16 @@ export function MessagesPageClient({
             {upcomingCount > 0 && (
               <Badge variant="secondary" className="ml-1.5 h-5 min-w-5 px-1 text-xs">
                 {upcomingCount}
+              </Badge>
+            )}
+            {failedCount > 0 && (
+              <Badge
+                variant="destructive"
+                className="ml-1.5 h-5 min-w-5 px-1 text-xs"
+                title={ts('filters.failed')}
+              >
+                {failedCount}
+                <span className="sr-only">{ts('filters.failed')}</span>
               </Badge>
             )}
           </Button>

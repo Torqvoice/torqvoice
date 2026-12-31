@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { handleGated } from '@/components/upgrade-gate'
 import { SmsTemplateMenu } from './SmsTemplateMenu'
-import { Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
+import { AlertCircle, Loader2, Send, MessageSquare, ChevronUp, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions/smsActions'
 import { onNewNotification } from '@/features/notifications/store/notificationStore'
@@ -21,6 +21,7 @@ interface Message {
   direction: string
   body: string
   status: string
+  errorMessage?: string | null
   createdAt: string | Date
   fromNumber: string
   toNumber: string
@@ -225,6 +226,7 @@ export function SmsConversation({
 
         {messages.map((msg) => {
           const isOutbound = msg.direction === 'outbound'
+          const failed = isOutbound && msg.status === 'failed'
           const time = mounted ? formatWhen(msg.createdAt) : ''
           return (
             <div
@@ -245,19 +247,28 @@ export function SmsConversation({
               <div
                 className={cn(
                   'max-w-[75%] rounded-2xl px-4 py-2',
-                  isOutbound ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                  isOutbound ? 'bg-primary text-primary-foreground' : 'bg-muted',
+                  failed && 'bg-destructive/10 text-foreground'
                 )}
               >
                 <MessageText body={msg.body} />
                 <div
                   className={cn(
                     'mt-1 flex items-center gap-1.5 text-[10px]',
-                    isOutbound ? 'text-primary-foreground/70 justify-end' : 'text-muted-foreground'
+                    isOutbound && !failed
+                      ? 'text-primary-foreground/70 justify-end'
+                      : 'text-muted-foreground'
                   )}
                 >
                   <span>{time}</span>
-                  {isOutbound && <span className="capitalize">{msg.status}</span>}
+                  {isOutbound && <span className="capitalize">· {msg.status}</span>}
                 </div>
+                {failed && msg.errorMessage && (
+                  <p className="mt-1 flex items-start gap-1.5 text-[11px] text-destructive">
+                    <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
+                    {msg.errorMessage}
+                  </p>
+                )}
               </div>
               {!isOutbound && (
                 <button

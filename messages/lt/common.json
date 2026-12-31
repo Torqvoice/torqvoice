@@ -277,7 +277,9 @@
     "emailSent": "Laiškas išsiųstas",
     "failedEmail": "Nepavyko išsiųsti laiško",
     "smsSent": "SMS išsiųsta",
-    "failedSms": "Nepavyko išsiųsti SMS"
+    "failedSms": "Nepavyko išsiųsti SMS",
+    "needsEmail": "Įrašykite el. pašto adresą arba nuimkite varnelę nuo „El. paštas“.",
+    "needsNumber": "Įrašykite telefono numerį arba nuimkite varnelę nuo {channel}."
   },
   "shareLink": {
     "generateFailed": "Nepavyko sukurti nuorodos. Bandykite dar kartą.",

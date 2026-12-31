@@ -61,6 +61,11 @@
     "empty": "Nekas nav ieplānots",
     "emptyHint": "Šajā periodā nav darba pasūtījumu, atgādinājumu, piedāvājumu vai ziņojumu."
   },
+  "allHidden": {
+    "title": "Šeit viss ir paslēpts",
+    "hint": "Šis periods nav tukšs, bet tā ieraksti ir izslēgti.",
+    "showAll": "Rādīt visu"
+  },
   "peek": {
     "close": "Aizvērt",
     "open": {
@@ -281,7 +286,13 @@
     "newVehicleMarine": "Jauna laiva",
     "newVehicleNamed": "Jauns transportlīdzeklis ar numuru {plate}",
     "newVehicleNamedMarine": "Jauna laiva ar reģistrāciju {plate}",
-    "openCalendar": "Atvērt kalendāru"
+    "openCalendar": "Atvērt kalendāru",
+    "timePassed": "Šis laiks jau ir pagājis.",
+    "notificationPassed": "Tas laiks jau ir pagājis, tāpēc šis paziņojums netiks nosūtīts. Izvēlieties īsāku laiku.",
+    "bookedClosed": "Pieraksts veikts, bet tajā laikā darbnīca ir slēgta.",
+    "bookedClosedNamed": "Pieraksts veikts, bet tajā laikā darbnīca ir slēgta ({name}).",
+    "customerNoPhone": "{name}: nav tālruņa numura. Pievienojiet to vai noņemiet SMS klientam.",
+    "customerNoEmail": "{name}: nav e-pasta adreses. Pievienojiet to vai noņemiet e-pastu klientam."
   },
   "notify": {
     "inAppTitle": "Drīz: {title}",

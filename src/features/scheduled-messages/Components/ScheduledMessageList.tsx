@@ -155,7 +155,10 @@ export function ScheduledMessageList({
           >
             {t(`filters.${key}`)}
             {counts[key] > 0 && (
-              <Badge variant="secondary" className="ml-1.5 h-5 min-w-5 px-1 text-xs">
+              <Badge
+                variant={key === 'failed' ? 'destructive' : 'secondary'}
+                className="ml-1.5 h-5 min-w-5 px-1 text-xs"
+              >
                 {counts[key]}
               </Badge>
             )}
@@ -177,6 +180,7 @@ export function ScheduledMessageList({
               const isBusy = busyId === message.id
               const isOpen = message.status === 'scheduled'
               const canSend = isOpen || message.status === 'failed'
+              const canEditAgain = message.status === 'failed' || message.status === 'cancelled'
               return (
                 <li key={message.id} className="flex items-start gap-3 px-4 py-3 hover:bg-muted/40">
                   <div
@@ -252,7 +256,7 @@ export function ScheduledMessageList({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      {isOpen && (
+                      {(isOpen || canEditAgain) && (
                         <DropdownMenuItem
                           onClick={() => {
                             setEditing(message)
@@ -260,7 +264,7 @@ export function ScheduledMessageList({
                           }}
                         >
                           <Pencil className="mr-2 h-4 w-4" />
-                          {tc('edit')}
+                          {canEditAgain ? t('editAgain') : tc('edit')}
                         </DropdownMenuItem>
                       )}
                       {canSend && (
@@ -275,7 +279,7 @@ export function ScheduledMessageList({
                           {t('cancel')}
                         </DropdownMenuItem>
                       )}
-                      {canSend && <DropdownMenuSeparator />}
+                      {(canSend || canEditAgain) && <DropdownMenuSeparator />}
                       <DropdownMenuItem
                         className="text-destructive"
                         onClick={() => handleDelete(message)}

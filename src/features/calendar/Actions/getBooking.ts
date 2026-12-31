@@ -21,7 +21,7 @@ const vehicleSelect = {
 } as const
 
 const notificationSelect = {
-  select: { channel: true, amount: true, unit: true, atTime: true },
+  select: { channel: true, amount: true, unit: true, atTime: true, updatedAt: true },
   orderBy: { createdAt: 'asc' as const },
 }
 
@@ -51,6 +51,8 @@ export interface BookingForEdit {
     amount: number
     unit: string
     atTime: string | null
+    /** Last set or sent: one whose time came before this is not sent. */
+    updatedAt?: Date
   }[]
   /** What the dialog shows but does not let change here, and why. */
   locked: { who: boolean; work: boolean }

@@ -15,7 +15,7 @@ import {
 } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { ConfirmProvider } from '@/components/confirm-dialog'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CalendarEvent } from '@/features/calendar/Actions/calendarActions'
 import type { BookingForEdit } from '@/features/calendar/Actions/getBooking'
 
@@ -71,6 +71,8 @@ vi.mock('@/features/calendar/Actions/createBooking', () => ({
 }))
 const updateBooking = vi.hoisted(() => vi.fn())
 vi.mock('@/features/calendar/Actions/updateBooking', () => ({ updateBooking }))
+const deleteAppointment = vi.hoisted(() => vi.fn())
+vi.mock('@/features/calendar/Actions/deleteAppointment', () => ({ deleteAppointment }))
 const getBooking = vi.hoisted(() => vi.fn())
 vi.mock('@/features/calendar/Actions/getBooking', () => ({ getBooking }))
 const getBookingOptions = vi.hoisted(() => vi.fn())
@@ -1157,5 +1159,133 @@ describe('closing a booking that was started', () => {
     fireEvent.keyDown(titleField(), { key: 'Escape' })
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(question()).not.toBeInTheDocument()
+  })
+})
+
+describe('a time that has passed', () => {
+  // Only the date is faked: the dialog waits on real timers.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-16T09:00:00Z') })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+  const passed = 'This time has already passed.'
+  const notSent = 'That time has already passed, so this one will not be sent. Pick a shorter time.'
+
+  it('says when a notification could no longer go out, and lets it be booked', async () => {
+    // Half an hour from now, with the notification an hour before.
+    const { onSaved } = await renderDialog()
+    expect(screen.getByText(notSent)).toBeInTheDocument()
+    expect(screen.queryByText(passed)).toBeNull()
+
+    fireEvent.change(screen.getByLabelText('How many'), { target: { value: '0' } })
+    expect(screen.queryByText(notSent)).toBeNull()
+    fireEvent.change(screen.getByLabelText('How many'), { target: { value: '1' } })
+
+    fireEvent.change(titleField(), { target: { value: 'Call Kari' } })
+    chooseKind('Appointment')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+  })
+
+  it('says when the booking itself is in the past', async () => {
+    await renderDialog({ defaultTime: '08:00' })
+    expect(screen.getByText(passed)).toBeInTheDocument()
+    // One warning is enough: the notification follows the time.
+    expect(screen.queryByText(notSent)).toBeNull()
+  })
+
+  it('does not remark on a booking that keeps the time it had', async () => {
+    getBooking.mockResolvedValue({
+      success: true,
+      data: loadedBooking({
+        startTime: '08:00',
+        endTime: '09:00',
+        notifications: [{ channel: 'in_app', amount: 3, unit: 'hours', atTime: null }],
+      }),
+    })
+    await renderDialog({ edit: { mode: 'edit', event: calendarEvent({}) } })
+    expect(await screen.findByDisplayValue('Call Kari')).toBeInTheDocument()
+    expect(screen.queryByText(passed)).toBeNull()
+
+    fireEvent.change(screen.getByLabelText('Start'), { target: { value: '08:30' } })
+    expect(screen.getByText(passed)).toBeInTheDocument()
+  })
+})
+
+describe('booked while the workshop is closed', () => {
+  it.each([
+    [{ name: null }, 'Booked, but the workshop is closed then.'],
+    [{ name: 'Staff day' }, 'Booked, but the workshop is closed then (Staff day).'],
+  ])('warns instead of the plain message', async (closed, text) => {
+    createBooking.mockResolvedValue({
+      success: true,
+      data: { kind: 'appointment', id: 'a', ref: 'x', vehicleId: null, overbooked: false, closed },
+    })
+    const { onSaved } = await renderDialog()
+    chooseKind('Appointment')
+    fireEvent.change(titleField(), { target: { value: 'Call Kari' } })
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(toast.warning).toHaveBeenCalledWith(text, undefined)
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  it('still says who is away then', async () => {
+    createBooking.mockResolvedValue({
+      success: true,
+      data: {
+        kind: 'workOrder',
+        id: 'job-1',
+        ref: '2026-1044',
+        vehicleId: null,
+        overbooked: false,
+        technicianAway: 'Jake Wilson',
+        closed: { name: null },
+      },
+    })
+    const { onSaved } = await renderDialog()
+    chooseKind('Work order')
+    fireEvent.change(titleField(), { target: { value: 'Brake job' } })
+    await chooseCustomer()
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(vi.mocked(toast.warning).mock.calls.map(([text]) => text)).toEqual([
+      'Booked, but the workshop is closed then.',
+      'Booked, but Jake Wilson is away at that time. Choose who does the job on the work order.',
+    ])
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+})
+
+describe('deleting an appointment', () => {
+  it('asks first, then removes it and closes', async () => {
+    deleteAppointment.mockResolvedValue({ success: true, data: { id: 'appt-1' } })
+    const { onSaved } = await renderDialog({
+      edit: { mode: 'edit', event: calendarEvent({}) },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete appointment' }))
+    const question = await screen.findByRole('alertdialog')
+    expect(question).toHaveTextContent('Delete the appointment "Call Kari"?')
+    expect(deleteAppointment).not.toHaveBeenCalled()
+    fireEvent.click(within(question).getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    expect(deleteAppointment).toHaveBeenCalledWith('appt-1')
+  })
+
+  it('is not offered on a new booking or a booked job', async () => {
+    await renderDialog()
+    expect(screen.queryByRole('button', { name: 'Delete appointment' })).toBeNull()
+    cleanup()
+    getBooking.mockResolvedValue({
+      success: true,
+      data: loadedBooking({ kind: 'workOrder', id: 'job-1', title: 'Brake job' }),
+    })
+    await renderDialog({
+      edit: { mode: 'edit', event: calendarEvent({ id: 'job-1', type: 'service' }) },
+    })
+    expect(await screen.findByDisplayValue('Brake job')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete appointment' })).toBeNull()
   })
 })

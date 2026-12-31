@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { useDayFormatter } from './useDayFormatter'
-import { CalendarDays, CalendarOff, Plus, TriangleAlert } from 'lucide-react'
+import { CalendarDays, CalendarOff, EyeOff, Plus, TriangleAlert } from 'lucide-react'
 import { useDateSettings } from '@/components/date-settings-context'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -434,10 +434,7 @@ export default function CalendarClient({
         setMenuTime(time)
         setShowReminderDialog(true)
       },
-      onNewQuote: (day) => {
-        setMenuDateStr(day)
-        setShowQuoteDialog(true)
-      },
+      onNewQuote: () => setShowQuoteDialog(true),
       onScheduleMessage: (day, time) => {
         setMenuDateStr(day)
         setMenuTime(time)
@@ -485,6 +482,13 @@ export default function CalendarClient({
     view === 'month' &&
     isLoaded &&
     monthDays.every((d) => (eventsByDate.get(toLocalDateStr(d))?.length ?? 0) === 0)
+  // Entries that are only switched off in the list are said to be hidden: the
+  // choice is remembered, and a full day must not look free the next morning.
+  const scheduleIsEmpty =
+    view === 'schedule' &&
+    isLoaded &&
+    days.every((d) => (eventsByDate.get(toLocalDateStr(d))?.length ?? 0) === 0)
+  const onlyHidden = total > 0 && (monthIsEmpty || scheduleIsEmpty)
 
   const body = (() => {
     switch (view) {
@@ -503,7 +507,7 @@ export default function CalendarClient({
               onSelectDate={selectDate}
               onOpenDay={openDay}
             />
-            {monthIsEmpty && (
+            {monthIsEmpty && !onlyHidden && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
                 <div className="glass pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-6 py-5 text-center shadow-xl">
                   <CalendarOff className="h-8 w-8 text-muted-foreground/60" />
@@ -530,7 +534,8 @@ export default function CalendarClient({
           />
         )
       case 'schedule':
-        if (!isLoaded) return <div className="flex-1" />
+        // Its own "nothing scheduled" would stand under the note.
+        if (!isLoaded || onlyHidden) return <div className="flex-1" />
         return (
           <ScheduleView
             days={days}
@@ -627,6 +632,22 @@ export default function CalendarClient({
               </div>
             )}
             {body}
+            {onlyHidden && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+                <div className="glass pointer-events-auto flex max-w-xs flex-col items-center gap-2 rounded-xl px-6 py-5 text-center shadow-xl">
+                  <EyeOff className="h-8 w-8 text-muted-foreground/60" />
+                  <p className="text-sm font-medium">{t('allHidden.title')}</p>
+                  <p className="text-xs text-muted-foreground">{t('allHidden.hint')}</p>
+                  <Button
+                    size="sm"
+                    className="mt-1"
+                    onClick={() => updatePreferences({ hiddenTypes: [], showCompleted: true })}
+                  >
+                    {t('allHidden.showAll')}
+                  </Button>
+                </div>
+              </div>
+            )}
             {linkedAppointment && (
               <LinkedAppointment
                 key={linkedAppointment.token}
@@ -713,11 +734,7 @@ export default function CalendarClient({
         onSaved={refresh}
       />
 
-      <NewQuoteDialog
-        open={showQuoteDialog}
-        onOpenChange={setShowQuoteDialog}
-        defaultValidUntil={menuDateStr}
-      />
+      <NewQuoteDialog open={showQuoteDialog} onOpenChange={setShowQuoteDialog} />
 
       <ScheduleMessageDialog
         open={showMessageDialog}

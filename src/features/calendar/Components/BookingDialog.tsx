@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { parseWorkshopDateTime } from '@/lib/workshop-datetime'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import {
@@ -14,6 +15,7 @@ import {
   ListChecks,
   Loader2,
   Plus,
+  Trash2,
   User,
   Video,
   Wrench,
@@ -45,6 +47,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useServiceType } from '@/components/service-type-context'
 import { type BookingStart, useBookingAccess } from '@/components/booking-launcher'
 import { usePlateLookupAccess } from '@/components/plate-lookup-context'
+import { useConfirm } from '@/components/confirm-dialog'
+import { useDateSettings } from '@/components/date-settings-context'
 import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { useGuardedPush } from '@/hooks/use-guarded-push'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
@@ -56,6 +60,7 @@ import { VehicleCombobox } from '@/features/quotes/Components/VehicleCombobox'
 import { createServiceMeeting } from '@/features/integrations/Actions/integrationActions'
 import { createBookingOnce } from '../Actions/createBooking'
 import { newBookingToken } from '../Lib/bookingToken'
+import { deleteAppointment } from '../Actions/deleteAppointment'
 import { updateBooking } from '../Actions/updateBooking'
 import { getBooking, type BookingForEdit } from '../Actions/getBooking'
 import { getBookingOptions, type BookingOptions } from '../Actions/getBookingOptions'
@@ -74,6 +79,7 @@ import {
 } from '../Schema/bookingSchema'
 import { MAX_APPOINTMENT_MINUTES } from '../Schema/appointmentSchema'
 import { minutesToTime, timeToMinutes } from '../Lib/calendar-range'
+import { notificationFiresAt } from '../Lib/notificationTiming'
 import {
   appointmentConcerns,
   descriptionLines,
@@ -128,6 +134,16 @@ function minutesBetween(a: { date: string; time: string }, b: { date: string; ti
     return Date.UTC(y, m - 1, d) / 60_000 + timeToMinutes(v.time)
   }
   return at(b) - at(a)
+}
+
+/** The instant a day and a time are in the workshop's zone; null while either is missing. */
+function instantOf(at: { date: string; time: string }, timeZone: string): Date | null {
+  if (!at.date || !at.time) return null
+  try {
+    return parseWorkshopDateTime(`${at.date}T${at.time}`, timeZone)
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -250,6 +266,9 @@ function BookingForm({
 }) {
   const t = useTranslations('calendar.appointment')
   const tc = useTranslations('common.buttons')
+  const te = useTranslations('calendar.eventMenu')
+  const confirm = useConfirm()
+  const { timezone } = useDateSettings()
   const isMarine = useServiceType() === 'marine'
   const go = useGuardedPush()
   const { canCreate: canAddVehicle } = usePlateLookupAccess()
@@ -396,6 +415,39 @@ function BookingForm({
       .join(' ')
   }, [duration, t])
 
+  // Read on the workshop's clock, as the server will. A booking left at the
+  // time it had is not remarked on: nobody is choosing it now.
+  const zone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  const startsAt = instantOf(start, zone)
+  const now = Date.now()
+  const timeChosen =
+    !editing || start.date !== loaded?.startDate || start.time !== loaded?.startTime
+  const startPassed = timeChosen && startsAt !== null && startsAt.getTime() < now
+  /**
+   * A notification set after its own time has come never goes out (see
+   * isNotificationDue). One the booking already has was set earlier, so when
+   * the booking moves it may still go out, at once.
+   */
+  const willNotGoOut = (row: NotificationRow) => {
+    if (!startsAt || startsAt.getTime() < now) return false
+    const amount = Number(row.amount)
+    if (row.amount === '' || !Number.isFinite(amount) || amount < 0) return false
+    const atTime = isDayUnit(row.unit) ? row.atTime : null
+    const kept = editing
+      ? loaded?.notifications.find(
+          (n) =>
+            n.channel === row.channel &&
+            n.amount === amount &&
+            n.unit === row.unit &&
+            n.atTime === atTime
+        )
+      : undefined
+    if (kept && !timeChosen) return false
+    const setAt = kept?.updatedAt ? new Date(kept.updatedAt).getTime() : now
+    const firesAt = notificationFiresAt(startsAt, { amount, unit: row.unit, atTime }, zone)
+    return firesAt.getTime() < setAt
+  }
+
   const rowsValid = rows.every((r) => {
     const n = Number(r.amount)
     return Number.isInteger(n) && n >= 0 && n * UNIT_MINUTES[r.unit] <= MAX_NOTICE_MINUTES
@@ -517,10 +569,17 @@ function BookingForm({
             },
           }
         : undefined
-      if (result.data.overbooked) toast.warning(t('bookedNobodyFree'), seeIt)
-      else if (result.data.technicianAway)
-        toast.warning(t('bookedTechnicianAway', { name: result.data.technicianAway }), seeIt)
-      else toast.success(editing ? t('saved') : t('booked'), seeIt)
+      const { overbooked, technicianAway, closed } = result.data
+      if (closed) {
+        toast.warning(
+          closed.name ? t('bookedClosedNamed', { name: closed.name }) : t('bookedClosed'),
+          seeIt
+        )
+      }
+      if (overbooked) toast.warning(t('bookedNobodyFree'), seeIt)
+      else if (technicianAway)
+        toast.warning(t('bookedTechnicianAway', { name: technicianAway }), seeIt)
+      else if (!closed) toast.success(editing ? t('saved') : t('booked'), seeIt)
       // The meeting is made once the job exists; a failure leaves the booking standing.
       if (meeting && result.data.kind === 'workOrder') {
         const made = await createServiceMeeting(result.data.id, meeting).catch(() => null)
@@ -532,6 +591,27 @@ function BookingForm({
     } finally {
       onSavingChange(false)
     }
+  }
+
+  const removeAppointment = async () => {
+    if (!editing) return
+    const ok = await confirm({
+      description: te('deleteAppointmentConfirm', { title: editing.title }),
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    onSavingChange(true)
+    // An action that cannot reach the server throws instead of answering.
+    const result = await deleteAppointment(editing.id).catch(() => null)
+    onSavingChange(false)
+    if (!result?.success) {
+      toast.error(result?.error || te('failed'))
+      return
+    }
+    toast.success(te('deleted'))
+    onSaved()
   }
 
   if (loading) {
@@ -657,6 +737,11 @@ function BookingForm({
               )}
             </div>
             {!timesValid && <p className="text-xs text-destructive">{t('endAfterStart')}</p>}
+            {startPassed && (
+              <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
+                {t('timePassed')}
+              </p>
+            )}
           </Row>
 
           <div className="grid gap-x-8 gap-y-4 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)]">
@@ -826,17 +911,23 @@ function BookingForm({
               <Row icon={Bell} label={t('notifications')}>
                 <div className="space-y-2">
                   {rows.map((row) => (
-                    <NotificationEditor
-                      key={row.key}
-                      row={row}
-                      channels={channels}
-                      channelLabel={channelLabel}
-                      hasCustomer={hasCustomer}
-                      onChange={(next) =>
-                        setRows((all) => all.map((r) => (r.key === row.key ? next : r)))
-                      }
-                      onRemove={() => setRows((all) => all.filter((r) => r.key !== row.key))}
-                    />
+                    <div key={row.key} className="space-y-1">
+                      <NotificationEditor
+                        row={row}
+                        channels={channels}
+                        channelLabel={channelLabel}
+                        hasCustomer={hasCustomer}
+                        onChange={(next) =>
+                          setRows((all) => all.map((r) => (r.key === row.key ? next : r)))
+                        }
+                        onRemove={() => setRows((all) => all.filter((r) => r.key !== row.key))}
+                      />
+                      {willNotGoOut(row) && (
+                        <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
+                          {t('notificationPassed')}
+                        </p>
+                      )}
+                    </div>
                   ))}
                   {!customerRowsOk && (
                     <p className="text-xs text-destructive">{t('customerChannelNeedsCustomer')}</p>
@@ -907,6 +998,18 @@ function BookingForm({
           </div>
         </DialogBody>
         <DialogFooter>
+          {editing && sourceKind === 'appointment' && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-destructive hover:text-destructive sm:order-first sm:mr-auto"
+              onClick={removeAppointment}
+              disabled={saving}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              {te('deleteAppointment')}
+            </Button>
+          )}
           <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
             {tc('cancel')}
           </Button>

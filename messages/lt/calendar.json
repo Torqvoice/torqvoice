@@ -61,6 +61,11 @@
     "empty": "Nieko nesuplanuota",
     "emptyHint": "Šiuo laikotarpiu nėra darbo užsakymų, priminimų, pasiūlymų ar žinučių."
   },
+  "allHidden": {
+    "title": "Čia viskas paslėpta",
+    "hint": "Šis laikotarpis nėra tuščias, bet jo įrašai išjungti.",
+    "showAll": "Rodyti viską"
+  },
   "peek": {
     "close": "Uždaryti",
     "open": {
@@ -281,7 +286,13 @@
     "newVehicleMarine": "Nauja valtis",
     "newVehicleNamed": "Nauja transporto priemonė su numeriu {plate}",
     "newVehicleNamedMarine": "Nauja valtis su registracijos numeriu {plate}",
-    "openCalendar": "Atidaryti kalendorių"
+    "openCalendar": "Atidaryti kalendorių",
+    "timePassed": "Šis laikas jau praėjo.",
+    "notificationPassed": "Tas laikas jau praėjo, todėl šis pranešimas nebus išsiųstas. Pasirinkite trumpesnį laiką.",
+    "bookedClosed": "Užregistruota, bet tuo metu dirbtuvės uždarytos.",
+    "bookedClosedNamed": "Užregistruota, bet tuo metu dirbtuvės uždarytos ({name}).",
+    "customerNoPhone": "{name}: nėra telefono numerio. Pridėkite jį arba pašalinkite SMS klientui.",
+    "customerNoEmail": "{name}: nėra el. pašto adreso. Pridėkite jį arba pašalinkite el. laišką klientui."
   },
   "notify": {
     "inAppTitle": "Artėja: {title}",

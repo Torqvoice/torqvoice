@@ -345,3 +345,37 @@ describe('a send that fails', () => {
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
   })
 })
+
+describe('a ticked channel with nobody to send to', () => {
+  it('sends nothing until a number is typed or the channel is unticked, and says so', async () => {
+    await show({ customer: { ...customer, phone: '' } })
+    fireEvent.click(box(/SMS/))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Type a phone number, or untick SMS.')
+    expect(screen.getByLabelText('Phone number for SMS')).toBeInvalid()
+    expect(sendButton()).toBeDisabled()
+
+    fireEvent.click(box(/SMS/))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(sendButton()).toBeEnabled()
+
+    fireEvent.click(box(/SMS/))
+    fireEvent.change(screen.getByLabelText('Phone number for SMS'), {
+      target: { value: '+4791111111' },
+    })
+    expect(screen.queryByRole('alert')).toBeNull()
+    await send()
+    expect(sendEmail).toHaveBeenCalledTimes(1)
+    expect(sendInvoiceLink).toHaveBeenCalledTimes(1)
+  })
+
+  it('says it for an emptied email address and for WhatsApp', async () => {
+    await show({ customer: { ...customer, phone: '' } })
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: '' } })
+    fireEvent.click(box(/WhatsApp/))
+    expect(screen.getAllByRole('alert').map((a) => a.textContent)).toEqual([
+      'Type an email address, or untick Email.',
+      'Type a phone number, or untick WhatsApp.',
+    ])
+  })
+})

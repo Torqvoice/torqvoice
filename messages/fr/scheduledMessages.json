@@ -78,7 +78,8 @@
     "deleted": "Message supprimé",
     "deleteError": "Impossible de supprimer le message",
     "deleteTitle": "Supprimer ce message ?",
-    "deleteDescription": "Le message programmé est supprimé définitivement. Ce qui a déjà été envoyé reste dans la conversation."
+    "deleteDescription": "Le message programmé est supprimé définitivement. Ce qui a déjà été envoyé reste dans la conversation.",
+    "editAgain": "Modifier et reprogrammer"
   },
   "failed": {
     "title": "{count, plural, one {Un message n’a pas été envoyé} other {# messages n’ont pas été envoyés}}"

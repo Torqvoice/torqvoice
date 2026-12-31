@@ -78,7 +78,8 @@
     "deleted": "Nachricht gelöscht",
     "deleteError": "Nachricht konnte nicht gelöscht werden",
     "deleteTitle": "Diese Nachricht löschen?",
-    "deleteDescription": "Die geplante Nachricht wird endgültig entfernt. Bereits Gesendetes bleibt in der Unterhaltung."
+    "deleteDescription": "Die geplante Nachricht wird endgültig entfernt. Bereits Gesendetes bleibt in der Unterhaltung.",
+    "editAgain": "Bearbeiten und neu planen"
   },
   "failed": {
     "title": "{count, plural, one {Eine Nachricht wurde nicht gesendet} other {# Nachrichten wurden nicht gesendet}}"

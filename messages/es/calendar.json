@@ -61,6 +61,11 @@
     "empty": "Nada programado",
     "emptyHint": "No hay órdenes de trabajo, recordatorios, presupuestos ni mensajes en este periodo."
   },
+  "allHidden": {
+    "title": "Aquí está todo oculto",
+    "hint": "Este periodo no está vacío, pero lo que contiene está desactivado.",
+    "showAll": "Mostrar todo"
+  },
   "peek": {
     "close": "Cerrar",
     "open": {
@@ -281,7 +286,13 @@
     "newVehicleMarine": "Nueva embarcación",
     "newVehicleNamed": "Nuevo vehículo con matrícula {plate}",
     "newVehicleNamedMarine": "Nueva embarcación con matrícula {plate}",
-    "openCalendar": "Abrir calendario"
+    "openCalendar": "Abrir calendario",
+    "timePassed": "Esta hora ya ha pasado.",
+    "notificationPassed": "Esa hora ya ha pasado, así que esta notificación no se enviará. Elige un tiempo más corto.",
+    "bookedClosed": "Reservado, pero el taller está cerrado en ese momento.",
+    "bookedClosedNamed": "Reservado, pero el taller está cerrado en ese momento ({name}).",
+    "customerNoPhone": "{name} no tiene número de teléfono. Añade uno o quita el SMS al cliente.",
+    "customerNoEmail": "{name} no tiene dirección de correo electrónico. Añade una o quita el correo al cliente."
   },
   "notify": {
     "inAppTitle": "Próximamente: {title}",

@@ -78,7 +78,8 @@
     "deleted": "Melding slettet",
     "deleteError": "Kunne ikke slette meldingen",
     "deleteTitle": "Slette denne meldingen?",
-    "deleteDescription": "Den planlagte meldingen fjernes for godt. Det som allerede er sendt blir liggende i samtalen."
+    "deleteDescription": "Den planlagte meldingen fjernes for godt. Det som allerede er sendt blir liggende i samtalen.",
+    "editAgain": "Rediger og planlegg på nytt"
   },
   "failed": {
     "title": "{count, plural, one {En melding ble ikke sendt} other {# meldinger ble ikke sendt}}"

@@ -1,12 +1,25 @@
+import { getTranslations } from 'next-intl/server'
 import { db } from '@/lib/db'
 import { sanitizeHtml } from '@/lib/sanitize-html'
+import { createLogger } from '@/lib/logger'
 import { zonedDate } from '@/lib/timezone'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { loadBookingContext } from '@/features/workboard/Lib/bookings'
 import {
   type Resource,
   bookingResources,
   freeResources,
 } from '@/features/inspection-reminders/Lib/booking'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import {
+  closuresDuring,
+  dayOf,
+  hoursOn,
+  isOpenFor,
+  startOfDay,
+  addDays,
+} from '@/features/workshop-calendar/Lib/calendar'
+import { loadWorkshopCalendar } from '@/features/workshop-calendar/Lib/loadCalendar.server'
 import {
   DEFAULT_TECHNICIAN_SETTING_KEYS,
   resolveDefaultTechnician,
@@ -20,6 +33,8 @@ import { appointmentConcerns, descriptionLines, withoutRepeats } from './appoint
  * every export as an endpoint, and these take an organization id, which must
  * never be something a caller can choose.
  */
+
+const log = createLogger('booking')
 
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0]
 
@@ -129,6 +144,87 @@ export async function bookingParties(
       : null
   if (!vehicle && ids.customerId && !customer) throw new Error('Customer not found')
   return { vehicle, customer }
+}
+
+/**
+ * Refuses a message to a customer it cannot reach: with no number or address
+ * on file it would fail when its time comes, after the workshop has counted
+ * on it.
+ */
+export async function assertCustomerReachable(
+  organizationId: string,
+  customerId: string | null | undefined,
+  notifications: Pick<BookingNotification, 'channel'>[]
+) {
+  const sms = notifications.some((n) => n.channel === 'customer_sms')
+  const email = notifications.some((n) => n.channel === 'customer_email')
+  if (!sms && !email) return
+  const t = await getTranslations('calendar.appointment')
+  const customer = customerId
+    ? await db.customer.findFirst({
+        where: { id: customerId, organizationId },
+        select: { name: true, phone: true, email: true },
+      })
+    : null
+  // A car on file without an owner: there is nobody to send it to.
+  if (!customer) throw new Error(t('missing.customerNotice'))
+  if (sms && !customer.phone?.trim()) {
+    throw new Error(t('customerNoPhone', { name: customer.name }))
+  }
+  if (email && !customer.email?.trim()) {
+    throw new Error(t('customerNoEmail', { name: customer.name }))
+  }
+}
+
+/** Why the workshop is closed when a booking starts; the name of the closure, when it has one. */
+export interface ClosedThen {
+  name: string | null
+}
+
+/**
+ * Whether the workshop is closed for a booking, to say so once it is made: a
+ * wrong week or a morning meant as an evening is noticed then, and not when
+ * the customer stands at the door. Booking then is allowed all the same.
+ *
+ * Judged on the day it starts, because a car can stay overnight. Outside the
+ * day's hours only counts against hours the workshop has set itself. Null
+ * when it is open, and when that cannot be read: the booking is made by now.
+ */
+export async function closedThen(
+  organizationId: string,
+  start: Date,
+  end: Date
+): Promise<ClosedThen | null> {
+  try {
+    const timeZone = await workshopTimeZone(organizationId)
+    const key = dayOf(start, timeZone)
+    const { enabled, calendar } = await loadWorkshopCalendar(organizationId, { from: key, to: key })
+    if (!enabled) return null
+    const midnight = startOfDay(addDays(key, 1), timeZone)
+    const sameDay = end < midnight ? end : midnight
+    const closures = closuresDuring(calendar, start, sameDay)
+    if (closures.length > 0) return { name: closures.map((c) => c.name).join(', ') }
+    if (!hoursOn(calendar, key)) return { name: null }
+    // Its first minutes, not all of it: a job may well run past closing time.
+    if (isOpenFor(calendar, start, new Date(start.getTime() + 60_000))) return null
+    const own = await db.appSetting.findFirst({
+      where: {
+        organizationId,
+        key: {
+          in: [
+            SETTING_KEYS.OPENING_HOURS,
+            SETTING_KEYS.WORKBOARD_WORK_DAY_START,
+            SETTING_KEYS.WORKBOARD_WORK_DAY_END,
+          ],
+        },
+      },
+      select: { id: true },
+    })
+    return own ? { name: null } : null
+  } catch (error) {
+    log.error('Could not read whether the workshop is open', { organizationId, err: error })
+    return null
+  }
 }
 
 /** The description as it is kept: cleaned, and nothing at all when it says nothing. */

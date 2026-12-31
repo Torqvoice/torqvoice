@@ -277,7 +277,9 @@
     "emailSent": "Email enviado",
     "failedEmail": "Falha ao enviar email",
     "smsSent": "SMS enviado",
-    "failedSms": "Falha ao enviar SMS"
+    "failedSms": "Falha ao enviar SMS",
+    "needsEmail": "Digite um endereço de email ou desmarque Email.",
+    "needsNumber": "Digite um número de telefone ou desmarque {channel}."
   },
   "shareLink": {
     "generateFailed": "Não foi possível criar o link. Tente novamente.",

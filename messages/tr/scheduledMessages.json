@@ -78,7 +78,8 @@
     "deleted": "Mesaj silindi",
     "deleteError": "Mesaj silinemedi",
     "deleteTitle": "Bu mesaj silinsin mi?",
-    "deleteDescription": "Planlanmış mesaj kalıcı olarak kaldırılır. Zaten gönderilenler sohbette kalır."
+    "deleteDescription": "Planlanmış mesaj kalıcı olarak kaldırılır. Zaten gönderilenler sohbette kalır.",
+    "editAgain": "Düzenle ve yeniden planla"
   },
   "failed": {
     "title": "{count, plural, one {Bir mesaj gönderilemedi} other {# mesaj gönderilemedi}}"

@@ -7,9 +7,11 @@ import type { AuditEvent } from '@/lib/audit'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import {
+  assertCustomerReachable,
   bookingConcerns,
   bookingParties,
   cleanDescription,
+  closedThen,
   resourceFor,
   syncNotifications,
   wallClock,
@@ -55,10 +57,15 @@ export async function updateBooking(input: SaveBookingInput) {
       if (data.kind === 'appointment') {
         const existing = await db.appointment.findFirst({
           where: { id: data.id, organizationId },
-          select: { id: true },
+          select: { id: true, startAt: true, endAt: true },
         })
         if (!existing) throw new Error('Appointment not found')
         const { vehicle, customer } = await bookingParties(organizationId, data)
+        await assertCustomerReachable(
+          organizationId,
+          vehicle ? vehicle.customerId : customer?.id,
+          data.notifications
+        )
         const saved = await db.$transaction(async (tx) => {
           const appointment = await tx.appointment.update({
             where: { id: existing.id },
@@ -85,6 +92,12 @@ export async function updateBooking(input: SaveBookingInput) {
           ref: saved.title,
           vehicleId: saved.vehicleId,
           overbooked: false,
+          // Only about a time just chosen, not again for every other change.
+          closed:
+            start.getTime() !== existing.startAt?.getTime() ||
+            end.getTime() !== existing.endAt?.getTime()
+              ? await closedThen(organizationId, start, end)
+              : null,
         }
       }
 
@@ -96,6 +109,7 @@ export async function updateBooking(input: SaveBookingInput) {
           invoiceNumber: true,
           vehicleId: true,
           customerId: true,
+          vehicle: { select: { customerId: true } },
           startDateTime: true,
           endDateTime: true,
           technicianId: true,
@@ -122,6 +136,7 @@ export async function updateBooking(input: SaveBookingInput) {
       // Who: only a car added to a booking that had none, and only the
       // customer's own.
       let who: { vehicleId: string; customerId: null } | null = null
+      let addedCar: { customerId: string | null } | null = null
       if ((data.vehicleId ?? null) !== job.vehicleId) {
         if (job.vehicleId || !data.vehicleId) {
           throw new Error('Change the car on the work order')
@@ -133,9 +148,16 @@ export async function updateBooking(input: SaveBookingInput) {
         }
         // A job on a car finds its customer through the car.
         who = { vehicleId: vehicle.id, customerId: null }
+        addedCar = vehicle
       } else if (!job.vehicleId && (data.customerId ?? null) !== job.customerId) {
         throw new Error('Change the customer on the work order')
       }
+
+      await assertCustomerReachable(
+        organizationId,
+        addedCar ? addedCar.customerId : (job.customerId ?? job.vehicle?.customerId),
+        data.notifications
+      )
 
       const recorded = job.concerns.some(
         (c) =>
@@ -223,6 +245,7 @@ export async function updateBooking(input: SaveBookingInput) {
         ref: saved.invoiceNumber || saved.id,
         vehicleId: saved.vehicleId,
         overbooked: full,
+        closed: moved ? await closedThen(organizationId, start, end) : null,
         technicianAway,
       }
     },

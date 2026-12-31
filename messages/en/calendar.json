@@ -61,6 +61,11 @@
     "empty": "Nothing scheduled",
     "emptyHint": "No work orders, reminders, quotes or messages in this period."
   },
+  "allHidden": {
+    "title": "Everything here is hidden",
+    "hint": "This period is not empty, but what is in it is switched off.",
+    "showAll": "Show everything"
+  },
   "peek": {
     "close": "Close",
     "open": {
@@ -281,7 +286,13 @@
     "newVehicleMarine": "New boat",
     "newVehicleNamed": "New vehicle with plate {plate}",
     "newVehicleNamedMarine": "New boat with registration {plate}",
-    "openCalendar": "Open calendar"
+    "openCalendar": "Open calendar",
+    "timePassed": "This time has already passed.",
+    "notificationPassed": "That time has already passed, so this one will not be sent. Pick a shorter time.",
+    "bookedClosed": "Booked, but the workshop is closed then.",
+    "bookedClosedNamed": "Booked, but the workshop is closed then ({name}).",
+    "customerNoPhone": "{name} has no phone number. Add one, or remove the SMS to the customer.",
+    "customerNoEmail": "{name} has no email address. Add one, or remove the email to the customer."
   },
   "notify": {
     "inAppTitle": "Coming up: {title}",
