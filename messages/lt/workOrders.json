@@ -7,6 +7,10 @@
     "newWorkOrder": "Naujas darbo užsakymas",
     "selectVehicle": "Pasirinkite transporto priemonę",
     "empty": "Darbo užsakymų nerasta.",
+    "emptyUnder": "Skiltyje „{tab}“ nieko nėra.",
+    "emptySearchUnder": "Skiltyje „{tab}“ niekas neatitinka paieškos.",
+    "showAll": "Rodyti visus darbo užsakymus",
+    "searchAll": "Ieškoti visuose darbo užsakymuose",
     "statusUpdated": "Būsena atnaujinta",
     "statusTabs": {
       "all": "Visi",

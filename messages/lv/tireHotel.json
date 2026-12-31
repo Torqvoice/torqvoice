@@ -53,6 +53,7 @@
     "search": "Meklēt pēc valsts nr., klienta, zīmola vai plaukta",
     "checkIn": "Pieņemt riepas",
     "empty": "Riepu komplektu vēl nav. Lai sāktu, pieņemiet komplektu.",
+    "noMatch": "Neviens riepu komplekts neatbilst.",
     "unassigned": "Nav piešķirts",
     "reference": "Nr.",
     "vehicle": "Transportlīdzeklis",
