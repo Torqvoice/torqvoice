@@ -73,26 +73,27 @@ export function AppCard({
       )}
     >
       <div className="relative shrink-0">
-        <div className="flex items-start gap-3 px-5 pb-3 pt-4">
+        {/* Words are never cut to make room: the title and its line wrap, and an
+            action that would squeeze them (a wide button on a phone) goes to a
+            row of its own. */}
+        <div className="flex flex-wrap items-start gap-3 px-5 pb-3 pt-4">
           {Icon && (
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b from-primary/12 to-primary/4 text-primary ring-1 ring-inset ring-primary/20 shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
               <Icon className="h-4 w-4" />
             </div>
           )}
-          <div className="min-w-0 flex-1 self-center">
+          <div className="min-w-0 flex-[1_1_8rem] self-center">
             <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight">
-              <span className="truncate">{title}</span>
+              <span className="min-w-0 break-words">{title}</span>
               {badge != null && (
                 <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-px text-[11px] font-semibold tabular-nums text-primary ring-1 ring-inset ring-primary/15">
                   {badge}
                 </span>
               )}
             </h3>
-            {description && (
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>
-            )}
+            {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
           </div>
-          {action && <div className="shrink-0 self-center">{action}</div>}
+          {action && <div className="max-w-full shrink-0 self-center">{action}</div>}
         </div>
         {subheader && <div className="px-5 pb-3">{subheader}</div>}
         {/* Signature hairline: primary under the chip, gone by the far edge.

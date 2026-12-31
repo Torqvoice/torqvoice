@@ -261,10 +261,11 @@ export function WorkshopSettings({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div id="workshop-default-technician" className="space-y-2">
-              <Label>{t('workshop.defaultTechnician')}</Label>
+              <Label htmlFor="defaultTechnician">{t('workshop.defaultTechnician')}</Label>
               <Popover open={techOpen} onOpenChange={setTechOpen} modal={true}>
                 <PopoverTrigger asChild>
                   <Button
+                    id="defaultTechnician"
                     variant="outline"
                     role="combobox"
                     aria-expanded={techOpen}

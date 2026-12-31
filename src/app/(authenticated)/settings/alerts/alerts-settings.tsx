@@ -74,7 +74,7 @@ function TechnicianStatusAlerts({ settings }: { settings: Record<string, string>
     >
       <p className="text-sm text-muted-foreground">{t('alerts.technicianStatus.description')}</p>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5 pr-4">
           <Label htmlFor="technicianStatus">{t('alerts.technicianStatus.inApp')}</Label>
           <p className="text-xs text-muted-foreground">{t('alerts.technicianStatus.inAppHint')}</p>
@@ -85,7 +85,12 @@ function TechnicianStatusAlerts({ settings }: { settings: Record<string, string>
       {/* Hides the button entirely for a member who may not edit settings,
           the same as every other card here. */}
       <SaveButton>
-        <Button data-save-shortcut onClick={handleSave} disabled={saving}>
+        <Button
+          data-save-shortcut
+          onClick={handleSave}
+          disabled={saving}
+          className="h-auto min-h-9 max-w-full whitespace-normal"
+        >
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
@@ -138,7 +143,7 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
     >
       <p className="text-sm text-muted-foreground">{t('alerts.serviceRequest.description')}</p>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5 pr-4">
           <Label htmlFor="serviceRequestEmail">{t('alerts.serviceRequest.email')}</Label>
           <p className="text-xs text-muted-foreground">{t('alerts.serviceRequest.emailHint')}</p>
@@ -181,7 +186,12 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
       )}
 
       <SaveButton>
-        <Button data-save-shortcut onClick={handleSave} disabled={saving}>
+        <Button
+          data-save-shortcut
+          onClick={handleSave}
+          disabled={saving}
+          className="h-auto min-h-9 max-w-full whitespace-normal"
+        >
           {saving ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
@@ -271,7 +281,7 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
     >
       <p className="text-sm text-muted-foreground">{t('alerts.lowStock.description')}</p>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5 pr-4">
           <Label htmlFor="lowStockEnabled">{t('alerts.lowStock.enable')}</Label>
           <p className="text-xs text-muted-foreground">{t('alerts.lowStock.enableHint')}</p>
@@ -310,7 +320,7 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
 
           <Separator />
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5 pr-4">
               <Label htmlFor="lowStockInApp">{t('alerts.lowStock.inApp')}</Label>
               <p className="text-xs text-muted-foreground">{t('alerts.lowStock.inAppHint')}</p>
@@ -318,7 +328,7 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
             <Switch id="lowStockInApp" checked={inApp} onCheckedChange={setInApp} />
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5 pr-4">
               <Label htmlFor="lowStockEmail">{t('alerts.lowStock.email')}</Label>
               <p className="text-xs text-muted-foreground">{t('alerts.lowStock.emailHint')}</p>
@@ -348,7 +358,12 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
 
       <SaveButton>
         <div className="flex flex-wrap gap-2">
-          <Button data-save-shortcut onClick={handleSave} disabled={saving}>
+          <Button
+            data-save-shortcut
+            onClick={handleSave}
+            disabled={saving}
+            className="h-auto min-h-9 max-w-full whitespace-normal"
+          >
             {saving ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
