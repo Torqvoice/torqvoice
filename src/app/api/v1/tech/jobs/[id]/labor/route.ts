@@ -6,7 +6,8 @@ import { documentTotals } from '@/features/settings/Lib/workshopTax'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { apiError, apiOk, withApiAuth } from '@/lib/with-api-auth'
 import { roundMoney } from '@/features/inventory/Lib/partPricing'
-import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { newLineLaborRate } from '@/features/customers/Lib/laborRate.server'
+import { recordCustomer } from '@/lib/service-record'
 import { assertInvoiceEditable } from '@/lib/document-lock.server'
 import { announceLaborAdded } from '@/features/vehicles/Lib/jobEvents'
 import { refreshShopFeeLines } from '@/features/vehicles/Lib/shopFeeLines'
@@ -21,7 +22,7 @@ import { jobScopeFor } from '@/features/workboard/Lib/jobTeam'
  * booked from the bay; the labour that fitted them could not, so a job came
  * back to the office with the components and no account of the work.
  *
- * The rate comes from the workshop's settings, never from the client. A phone
+ * The rate is the customer's own or the workshop's, never the client's. A phone
  * naming its own hourly rate would put the shop's pricing on the far side of a
  * network boundary, where a modified client could change it.
  */
@@ -60,18 +61,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           taxComponents: true,
           discountType: true,
           discountValue: true,
+          customer: { select: { laborRate: true } },
+          vehicle: { select: { customer: { select: { laborRate: true } } } },
         },
       })
       if (!job) return apiError(404, 'not_found', 'That job is not on your list.')
 
-      const rateSetting = await db.appSetting.findFirst({
-        where: { organizationId: ctx.organizationId, key: SETTING_KEYS.DEFAULT_LABOR_RATE },
-        select: { value: true },
-      })
-      const rate = Number(rateSetting?.value ?? 0)
       // A shop that has never set a rate gets a line at zero rather than a
       // refusal. The work still happened, and the office can price it.
-      const safeRate = Number.isFinite(rate) && rate > 0 ? rate : 0
+      const rate = await newLineLaborRate(ctx.organizationId, recordCustomer(job))
 
       // Whether labor is taxed is the workshop's rule, like the rate: the
       // phone does not say, and a line written without asking would be taxed
@@ -83,8 +81,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           data: {
             description: description?.trim() || job.title,
             hours,
-            rate: safeRate,
-            total: roundMoney(safeRate * hours),
+            rate,
+            total: roundMoney(rate * hours),
             pricingType: 'hourly',
             taxable: taxApplies.labor,
             serviceRecordId: job.id,

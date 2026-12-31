@@ -172,6 +172,7 @@ describe('another customer with the same details', () => {
       email: 'kari@testvik.example',
       taxExempt: false,
       reminderOptOut: false,
+      laborRate: null,
       invoiceDesignId: null,
     })
     fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '912 34 567' } })

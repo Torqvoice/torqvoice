@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { laborRateFor } from '@/features/customers/Lib/laborRate'
 import { findingWebhookFields } from '@/features/fault-codes/Lib/findings'
 import { readTaxApplies, TAX_APPLIES_SETTING_KEYS } from '@/features/settings/Lib/workshopTax'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -19,7 +20,7 @@ const inputSchema = z.object({
 /**
  * A new work order from observations ticked on the vehicle. It starts like any
  * other new job (title, tax, technician, warranty), with one labor line per
- * observation at the workshop's rate. The observations stay on the vehicle,
+ * observation at the customer's rate, or the workshop's. The observations stay on the vehicle,
  * pointing at the job, so what was found is still known when the customer says
  * no. All of it is saved, or none of it.
  */
@@ -29,7 +30,7 @@ export async function createWorkOrderFromFindings(input: z.input<typeof inputSch
       const { vehicleId, findingIds } = inputSchema.parse(input)
       const vehicle = await db.vehicle.findFirst({
         where: { id: vehicleId, organizationId },
-        select: { id: true, customer: { select: { taxExempt: true } } },
+        select: { id: true, customer: { select: { taxExempt: true, laborRate: true } } },
       })
       if (!vehicle) throw new Error('Vehicle not found')
 
@@ -40,7 +41,10 @@ export async function createWorkOrderFromFindings(input: z.input<typeof inputSch
         },
       })
       const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]))
-      const rate = Number(settings[SETTING_KEYS.DEFAULT_LABOR_RATE]) || 0
+      const rate = laborRateFor(
+        vehicle.customer,
+        Number(settings[SETTING_KEYS.DEFAULT_LABOR_RATE]) || 0
+      )
       const taxable = readTaxApplies(settings).labor
 
       const { job, findings } = await db.$transaction(async (tx) => {

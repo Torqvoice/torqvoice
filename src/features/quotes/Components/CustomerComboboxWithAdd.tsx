@@ -31,6 +31,7 @@ export function CustomerComboboxWithAdd({
     id: string
     name: string
     company: string | null
+    laborRate?: number | null
   } | null>(null)
 
   return (

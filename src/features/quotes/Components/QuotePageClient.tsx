@@ -60,6 +60,7 @@ import {
 } from '@/features/labor-presets/Components/LaborPresetPickerDialog'
 import { QuotePartsEditor } from './QuotePartsEditor'
 import type { InventoryPartOption } from '@/features/vehicles/Components/service-edit/form-types'
+import { presetLineRate } from '@/features/customers/Lib/laborRate'
 import { QuoteLaborEditor } from './QuoteLaborEditor'
 import { QuoteNotesEditor } from './QuoteNotesEditor'
 import { QuoteRightColumn } from './QuoteRightColumn'
@@ -215,16 +216,18 @@ export function QuotePageClient({
 
   const handleSelectPreset = useCallback(
     (preset: LaborPresetOption) => {
-      const newItems = preset.items.map((item) => ({
-        description: item.description,
-        hours: item.hours,
-        rate: item.rate > 0 ? item.rate : item.pricingType === 'service' ? 0 : defaultLaborRate,
-        total:
-          item.hours *
-          (item.rate > 0 ? item.rate : item.pricingType === 'service' ? 0 : defaultLaborRate),
-        pricingType: (item.pricingType as 'hourly' | 'service') || 'hourly',
-        excluded: false,
-      }))
+      const rates = { customer: state.laborRate, workshop: defaultLaborRate }
+      const newItems = preset.items.map((item) => {
+        const rate = presetLineRate(item, rates)
+        return {
+          description: item.description,
+          hours: item.hours,
+          rate,
+          total: item.hours * rate,
+          pricingType: (item.pricingType as 'hourly' | 'service') || 'hourly',
+          excluded: false,
+        }
+      })
       state.addLaborBulk(newItems)
 
       if (preset.parts?.length) {
@@ -248,21 +251,21 @@ export function QuotePageClient({
     [defaultLaborRate, state]
   )
 
-  // A job from the labor guide: its name and book hours at the workshop's rate.
+  // A job from the labor guide: its name and book hours at the customer's rate, or the workshop's.
   const handleAddGuideJob = useCallback(
     (job: LaborGuideJob) => {
       state.addLaborBulk([
         {
           description: job.description,
           hours: job.hours,
-          rate: defaultLaborRate,
-          total: job.hours * defaultLaborRate,
+          rate: state.laborRate,
+          total: job.hours * state.laborRate,
           pricingType: 'hourly',
           excluded: false,
         },
       ])
     },
-    [defaultLaborRate, state]
+    [state]
   )
 
   // A fluid from the labor guide: a stocked item at the quote's stock price,
@@ -323,6 +326,7 @@ export function QuotePageClient({
         currencyCode={currencyCode}
         cs={cs}
         laborSubtotal={state.laborSubtotal}
+        customer={state.selectedCustomer}
         onUpdate={state.updateLabor}
         onDelete={state.deleteLabor}
         onMove={state.moveLabor}

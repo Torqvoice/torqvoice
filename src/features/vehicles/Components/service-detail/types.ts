@@ -170,6 +170,8 @@ export interface Vehicle {
     reminderOptOut?: boolean
     /** This customer's invoices wait for a reference / PO. */
     poRequired?: boolean
+    /** The hourly rate agreed with them; null follows the workshop's. */
+    laborRate?: number | null
     notes?: string | null
     createdAt?: Date | string
   } | null

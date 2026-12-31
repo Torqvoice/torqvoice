@@ -39,6 +39,8 @@ import {
   typeKeySearch,
 } from '@/features/vehicles/Lib/typeKeySetting'
 import { vehicleName } from '@/lib/vehicle-name'
+import { recordCustomer } from '@/lib/service-record'
+import { newLineLaborRate } from '@/features/customers/Lib/laborRate.server'
 import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 
 /**
@@ -551,7 +553,7 @@ export async function createWorkOrderFromInspection(
         where: { id, organizationId },
         include: {
           vehicle: {
-            select: { id: true, customer: { select: { taxExempt: true } } },
+            select: { id: true, customer: { select: { taxExempt: true, laborRate: true } } },
           },
           template: { select: { name: true } },
           items: { orderBy: { sortOrder: 'asc' } },
@@ -561,15 +563,11 @@ export async function createWorkOrderFromInspection(
 
       const defects = options.includeDefects === false ? [] : defectsWorstFirst(inspection.items)
 
-      const [rate, timeZone, t] = await Promise.all([
-        db.appSetting.findUnique({
-          where: { organizationId_key: { organizationId, key: 'workshop.defaultLaborRate' } },
-          select: { value: true },
-        }),
+      const [laborRate, timeZone, t] = await Promise.all([
+        newLineLaborRate(organizationId, inspection.vehicle.customer),
         workshopTimeZone(organizationId),
         documentTranslator(organizationId),
       ])
-      const laborRate = Number(rate?.value) || 0
 
       // One transaction for the number, the link and the lines. The draft
       // used to be committed first, so a failure after it left a numbered,
@@ -676,7 +674,7 @@ export async function createQuoteFromInspection(id: string) {
               make: true,
               model: true,
               year: true,
-              customer: { select: { id: true } },
+              customer: { select: { id: true, laborRate: true } },
             },
           },
           template: { select: { name: true } },
@@ -691,21 +689,16 @@ export async function createQuoteFromInspection(id: string) {
       })
       if (!inspection) throw new Error('Inspection not found')
 
-      const [rate, t] = await Promise.all([
-        db.appSetting.findUnique({
-          where: { organizationId_key: { organizationId, key: 'workshop.defaultLaborRate' } },
-          select: { value: true },
-        }),
-        documentTranslator(organizationId),
-      ])
-      // The workshop's rate waits on every line, as on a job raised from an
-      // inspection: the hours are what is left to fill in.
-      const laborRate = Number(rate?.value) || 0
+      const t = await documentTranslator(organizationId)
       const vehicle = inspection.vehicle
       // Whose inspection it is, and who asked for the quote from its link.
       const customer = await inspectionCustomer(organizationId, inspection, vehicle.customer, {
         id: true,
+        laborRate: true,
       })
+      // The customer's rate, or the workshop's, waits on every line, as on a job
+      // raised from an inspection: the hours are what is left to fill in.
+      const laborRate = await newLineLaborRate(organizationId, customer)
       const request = inspection.quoteRequests?.[0] ?? null
       const requested = request
         ? inspection.items.filter((item) => request.selectedItemIds.includes(item.id))
@@ -834,6 +827,8 @@ export async function linkWorkOrderToInspection(
           startDateTime: true,
           serviceDate: true,
           laborItems: { select: { description: true } },
+          customer: { select: { laborRate: true } },
+          vehicle: { select: { customer: { select: { laborRate: true } } } },
         },
       })
       if (!job) throw new Error('Work order not found')
@@ -845,11 +840,7 @@ export async function linkWorkOrderToInspection(
       const hasInspectionLine = job.laborItems.some(
         (line) => line.description.trim() === inspection.template.name.trim()
       )
-      const rate = await db.appSetting.findUnique({
-        where: { organizationId_key: { organizationId, key: 'workshop.defaultLaborRate' } },
-        select: { value: true },
-      })
-      const laborRate = Number(rate?.value) || 0
+      const laborRate = await newLineLaborRate(organizationId, recordCustomer(job))
       // Lines for the job are a change to what it owes, so they wait for the
       // invoice's lock like any other edit; a link that adds none does not.
       if (!hasInspectionLine || defects.length > 0) {

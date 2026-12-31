@@ -49,6 +49,7 @@ import {
   savedLineFollowsTiers,
 } from '@/features/inventory/Lib/partPricing'
 import type { QuoteRecord, QuotePartInput, QuoteLaborInput } from './quote-page-types'
+import { laborRateFor } from '@/features/customers/Lib/laborRate'
 import { emptyPart, makeEmptyLabor, makeEmptyService } from './quote-page-types'
 import { useConvertTargets } from './useConvertTargets'
 import { useTypedVehicleCheck } from './TypedVehicleFields'
@@ -69,6 +70,8 @@ interface SelectedCustomer {
   id: string
   name: string
   company: string | null
+  /** The hourly rate agreed with them; null follows the workshop's. */
+  laborRate?: number | null
 }
 
 export function useQuoteFormState({
@@ -244,9 +247,17 @@ export function useQuoteFormState({
   )
   const [selectedCustomer, setSelectedCustomer] = useState<SelectedCustomer | null>(
     quote.customer
-      ? { id: quote.customer.id, name: quote.customer.name, company: quote.customer.company }
+      ? {
+          id: quote.customer.id,
+          name: quote.customer.name,
+          company: quote.customer.company,
+          laborRate: quote.customer.laborRate,
+        }
       : null
   )
+
+  // What a new labor line starts at, following the customer as picked here.
+  const laborRate = laborRateFor(selectedCustomer, defaultLaborRate)
 
   // Unsaved changes tracking & autosave
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
@@ -508,9 +519,9 @@ export function useQuoteFormState({
   }, [markDirty, partsPricing])
 
   const addLabor = useCallback(() => {
-    setLaborItems((prev) => [...prev, makeEmptyLabor(defaultLaborRate)])
+    setLaborItems((prev) => [...prev, makeEmptyLabor(laborRate)])
     markDirty()
-  }, [defaultLaborRate, markDirty])
+  }, [laborRate, markDirty])
 
   const addService = useCallback(() => {
     setLaborItems((prev) => [...prev, makeEmptyService()])
@@ -973,6 +984,7 @@ export function useQuoteFormState({
     setSelectedVehicle,
     selectedCustomer,
     setSelectedCustomer,
+    laborRate,
     // Callbacks
     markDirty,
     onCustomFieldsReady,

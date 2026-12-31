@@ -40,6 +40,8 @@
     "phoneCopied": "Numer telefonu skopiowany do schowka",
     "taxIdLabel": "NIP",
     "taxExemptBadge": "Zwolniony z podatku",
+    "laborRateBadge": "Stawka za pracę {rate}/godz.",
+    "laborRateNote": "Nowe pozycje pracy zaczynają się od własnej stawki klienta {name}: {rate}/godz.",
     "invoiceDesignBadge": "Projekt faktury: {name}",
     "invoiceDesignBadgeHint": "Faktury tego klienta są drukowane z tym projektem zamiast domyślnego warsztatu. Otwórz w projektancie.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Wyświetlany na fakturach i ofertach, gdy ten klient jest nabywcą.",
     "taxExempt": "Zwolniony z podatku",
     "taxExemptHint": "Gdy włączone, nowe faktury i oferty dla tego klienta nie będą zawierać podatku.",
+    "laborRate": "Stawka za pracę ({currency}/godz.)",
+    "laborRatePlaceholder": "Stawka warsztatu",
+    "laborRateHint": "Nowe pozycje pracy dla tego klienta zaczynają się od tej stawki. Zostaw puste, aby używać stawki warsztatu.",
     "notesPlaceholder": "Dodatkowe uwagi...",
     "customerUpdated": "Klient zaktualizowany",
     "customerCreated": "Klient utworzony",

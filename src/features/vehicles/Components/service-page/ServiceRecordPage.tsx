@@ -64,6 +64,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { zonedDayKey } from '@/lib/timezone'
 import { promiseTimesByWeekday } from '@/features/workshop-calendar/Lib/calendar'
+import { laborRateFor } from '@/features/customers/Lib/laborRate'
+import { recordCustomer } from '@/lib/service-record'
 import { editorPartRow } from '@/features/vehicles/Lib/partLines'
 
 /**
@@ -146,7 +148,9 @@ export async function ServiceRecordPage({
   const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial') as 'metric' | 'imperial'
   const taxEnabled = settings[SETTING_KEYS.TAX_ENABLED] !== 'false'
   const defaultTaxRate = taxEnabled ? Number(settings[SETTING_KEYS.DEFAULT_TAX_RATE]) || 0 : 0
-  const defaultLaborRate = Number(settings[SETTING_KEYS.DEFAULT_LABOR_RATE]) || 0
+  const workshopLaborRate = Number(settings[SETTING_KEYS.DEFAULT_LABOR_RATE]) || 0
+  // What new labor lines start at: the rate agreed with the job's customer, if any.
+  const defaultLaborRate = laborRateFor(recordCustomer(record), workshopLaborRate)
   const shopFee = readShopFee(settings)
   const lineTax = readLineTaxSettings(settings)
   // Whether this job was created under another tax than the workshop charges now.
@@ -506,6 +510,7 @@ export async function ServiceRecordPage({
         // it: the tax is still in the total, and hidden it could not be seen or removed.
         taxEnabled={taxEnabled || record.taxRate > 0}
         defaultLaborRate={defaultLaborRate}
+        workshopLaborRate={workshopLaborRate}
         shopFee={shopFee}
         lineTax={lineTax}
         taxOffer={taxOffer}

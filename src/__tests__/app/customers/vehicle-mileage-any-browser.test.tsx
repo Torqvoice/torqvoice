@@ -70,6 +70,7 @@ const page = (
       taxId: null,
       taxExempt: false,
       reminderOptOut: false,
+      laborRate: null,
       invoiceDesignId: null,
       notes: null,
       vehicles: [

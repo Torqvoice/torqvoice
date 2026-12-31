@@ -187,6 +187,7 @@ export async function getQuote(quoteId: string) {
               phone: true,
               address: true,
               company: true,
+              laborRate: true,
             },
           },
           vehicle: {

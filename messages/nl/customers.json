@@ -40,6 +40,8 @@
     "phoneCopied": "Telefoonnummer gekopieerd naar klembord",
     "taxIdLabel": "Btw-nr.",
     "taxExemptBadge": "Belastingvrijgesteld",
+    "laborRateBadge": "Uurtarief {rate}/uur",
+    "laborRateNote": "Nieuwe arbeidsregels beginnen met het eigen tarief van {name}: {rate}/uur.",
     "invoiceDesignBadge": "Factuurontwerp: {name}",
     "invoiceDesignBadgeHint": "Facturen voor deze klant worden met dit ontwerp afgedrukt in plaats van de werkplaatsstandaard. Open het in de ontwerper.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Wordt weergegeven op facturen en offertes wanneer deze klant de koper is.",
     "taxExempt": "Belastingvrijgesteld",
     "taxExemptHint": "Wanneer ingeschakeld, bevatten nieuwe facturen en offertes voor deze klant geen belasting.",
+    "laborRate": "Uurtarief ({currency}/uur)",
+    "laborRatePlaceholder": "Tarief van de werkplaats",
+    "laborRateHint": "Nieuwe arbeidsregels voor deze klant beginnen met dit tarief. Laat leeg om het tarief van de werkplaats te gebruiken.",
     "notesPlaceholder": "Aanvullende opmerkingen...",
     "customerUpdated": "Klant bijgewerkt",
     "customerCreated": "Klant aangemaakt",

@@ -40,6 +40,8 @@
     "phoneCopied": "Número de telefone copiado para a área de transferência",
     "taxIdLabel": "CNPJ",
     "taxExemptBadge": "Isento de imposto",
+    "laborRateBadge": "Mão de obra {rate}/h",
+    "laborRateNote": "As novas linhas de mão de obra começam com a taxa própria de {name}: {rate}/h.",
     "invoiceDesignBadge": "Design da fatura: {name}",
     "invoiceDesignBadgeHint": "As faturas deste cliente são impressas com este design em vez do padrão da oficina. Abra no designer.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Exibido em faturas e orçamentos quando este cliente é o comprador.",
     "taxExempt": "Isento de imposto",
     "taxExemptHint": "Quando ativado, novas faturas e orçamentos para este cliente não incluirão imposto.",
+    "laborRate": "Taxa de mão de obra ({currency}/h)",
+    "laborRatePlaceholder": "Taxa da oficina",
+    "laborRateHint": "As novas linhas de mão de obra deste cliente começam com esta taxa. Deixe em branco para usar a taxa da oficina.",
     "notesPlaceholder": "Observações adicionais...",
     "customerUpdated": "Cliente atualizado",
     "customerCreated": "Cliente cadastrado",

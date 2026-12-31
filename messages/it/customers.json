@@ -40,6 +40,8 @@
     "phoneCopied": "Numero di telefono copiato negli appunti",
     "taxIdLabel": "P. IVA",
     "taxExemptBadge": "Esente da imposta",
+    "laborRateBadge": "Manodopera {rate}/h",
+    "laborRateNote": "Le nuove righe di manodopera partono dalla tariffa propria di {name}: {rate}/h.",
     "invoiceDesignBadge": "Design fattura: {name}",
     "invoiceDesignBadgeHint": "Le fatture di questo cliente si stampano con questo design invece di quello predefinito dell'officina. Aprilo nel designer.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Mostrato su fatture e preventivi quando questo cliente è l acquirente.",
     "taxExempt": "Esente da imposta",
     "taxExemptHint": "Quando abilitato, le nuove fatture e preventivi per questo cliente non includeranno l imposta.",
+    "laborRate": "Tariffa manodopera ({currency}/h)",
+    "laborRatePlaceholder": "Tariffa dell'officina",
+    "laborRateHint": "Le nuove righe di manodopera per questo cliente partono da questa tariffa. Lascia vuoto per usare la tariffa dell'officina.",
     "notesPlaceholder": "Note aggiuntive...",
     "customerUpdated": "Cliente aggiornato",
     "customerCreated": "Cliente creato",

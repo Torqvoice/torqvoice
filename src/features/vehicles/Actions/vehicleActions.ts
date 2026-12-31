@@ -627,7 +627,7 @@ export async function searchVehicles(search?: string, limit = 20, offset = 0, cu
           licensePlate: true,
           fleetNumber: true,
           customerId: true,
-          customer: { select: { id: true, name: true } },
+          customer: { select: { id: true, name: true, laborRate: true } },
         },
         orderBy: { updatedAt: 'desc' },
         skip: offset,

@@ -81,6 +81,17 @@ describe('a work order from observations', () => {
     ])
   })
 
+  it('uses the hourly rate agreed with the customer', async () => {
+    db.vehicle.findFirst.mockResolvedValue({
+      id: 'v1',
+      customer: { taxExempt: false, laborRate: 700 },
+    })
+    await createWorkOrderFromFindings({ vehicleId: 'v1', findingIds: ['f1', 'f2'] })
+
+    const lines = db.serviceLabor.createMany.mock.calls[0][0].data
+    expect(lines.map((line: { rate: number }) => line.rate)).toEqual([700, 700])
+  })
+
   it('keeps the observations on the vehicle, pointing at the job', async () => {
     await createWorkOrderFromFindings({ vehicleId: 'v1', findingIds: ['f1', 'f2'] })
 

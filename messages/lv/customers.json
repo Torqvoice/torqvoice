@@ -40,6 +40,8 @@
     "phoneCopied": "Tālruņa numurs nokopēts starpliktuvē",
     "taxIdLabel": "Nodokļu numurs",
     "taxExemptBadge": "Atbrīvots no nodokļa",
+    "laborRateBadge": "Darba likme {rate}/h",
+    "laborRateNote": "Jaunas darba rindas sākas ar klienta {name} likmi: {rate}/h.",
     "invoiceDesignBadge": "Rēķina dizains: {name}",
     "invoiceDesignBadgeHint": "Šī klienta rēķini tiks drukāti ar šo dizainu, nevis darbnīcas noklusējumu. Atveriet to dizainerā.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Tiek rādīts rēķinos un piedāvājumos, kad šis klients ir pircējs.",
     "taxExempt": "Atbrīvots no nodokļa",
     "taxExemptHint": "Ja ieslēgts, jaunajos rēķinos un piedāvājumos šim klientam nodoklis netiks iekļauts.",
+    "laborRate": "Darba likme ({currency}/h)",
+    "laborRatePlaceholder": "Darbnīcas likme",
+    "laborRateHint": "Jaunas darba rindas šim klientam sākas ar šo likmi. Atstājiet tukšu, lai izmantotu darbnīcas likmi.",
     "notesPlaceholder": "Papildu piezīmes...",
     "customerUpdated": "Klients atjaunināts",
     "customerCreated": "Klients izveidots",

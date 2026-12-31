@@ -545,6 +545,7 @@ async function customerContext(
       taxExempt: true,
       reminderOptOut: true,
       poRequired: true,
+      laborRate: true,
       notes: true,
       createdAt: true,
       vehicles: {
@@ -627,6 +628,7 @@ async function customerContext(
         'invoices need a reference / PO',
         o.customerReference && customer.poRequired ? 'yes' : undefined,
       ],
+      ['agreed hourly labor rate', customer.laborRate ?? undefined],
       ['customer since', dayOf(customer.createdAt, o.timeZone)],
     ])
   )

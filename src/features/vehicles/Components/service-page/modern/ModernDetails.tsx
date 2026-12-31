@@ -54,6 +54,7 @@ import { MoneyBar, MoneyLine } from './MoneyBar'
 import { isCancelled, type WorkOrderStatusOption } from '@/features/work-order-statuses/Lib/stages'
 import { StatusStepper as StatusStepperBase } from './StatusStepper'
 import { vehicleName } from '@/lib/vehicle-name'
+import { recordCustomer } from '@/lib/service-record'
 
 /**
  * The sections of the page, memoized. The form's state lives at the top of
@@ -511,6 +512,7 @@ export function ModernDetails(props: ModernDetailsProps) {
                     laborSubtotal={formState.laborSubtotal}
                     currencyCode={currencyCode}
                     defaultLaborRate={props.defaultLaborRate}
+                    customer={recordCustomer(record)}
                     hasPresets={props.hasPresets}
                     onOpenPresets={props.onOpenPresets}
                     onAddFinding={props.onAddFinding}

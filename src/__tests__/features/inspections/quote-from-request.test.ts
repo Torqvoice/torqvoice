@@ -118,6 +118,15 @@ describe('a quote raised from an inspection', () => {
     expect(quoteWritten().customerId).toBe('seller')
   })
 
+  it('starts every line at the rate agreed with the customer the quote is for', async () => {
+    const inspection = inspectionWith([])
+    inspection.vehicle.customer = { id: 'cust-1', laborRate: 800 } as { id: string }
+    db.inspection.findFirst.mockResolvedValue(inspection)
+    setting('workshop.defaultLaborRate', '950')
+    await createQuoteFromInspection('insp-1')
+    expect(quoteWritten().laborItems.map((l) => l.rate)).toEqual([800, 800, 800, 800])
+  })
+
   it('starts every line at the workshop’s labor rate, with the hours left to fill in', async () => {
     db.inspection.findFirst.mockResolvedValue(inspectionWith([]))
     setting('workshop.defaultLaborRate', '950')

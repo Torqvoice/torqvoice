@@ -38,6 +38,7 @@ import { useFormatCurrency, useCurrencySettings } from '@/components/currency-se
 import { useTranslations } from 'next-intl'
 import type { ServiceLaborInput } from '@/features/vehicles/Schema/serviceSchema'
 import { AddLineBelow, LineToolbar, LineToolbarButton } from './LineToolbar'
+import { CustomerRateNote } from '@/features/customers/Components/CustomerRateNote'
 import { makeEmptyLabor, makeEmptyService } from './form-types'
 import type { FluidPartLine } from '@/features/integrations/Lib/fluid-stock'
 import type { LaborGuideStock } from '../labor-guide/FluidPartButton'
@@ -68,7 +69,10 @@ interface LaborEditorProps {
   updateLabor: (index: number, field: keyof ServiceLaborInput, value: string | number) => void
   laborSubtotal: number
   currencyCode: string
+  /** What a new line starts at: the customer's own rate, else the workshop's. */
   defaultLaborRate: number
+  /** The job's customer, named when they have an hourly rate of their own. */
+  customer?: { name: string; laborRate?: number | null } | null
   hasPresets?: boolean
   onOpenPresets?: () => void
   onAddFinding?: () => void
@@ -266,6 +270,7 @@ export function LaborEditor({
   laborSubtotal,
   currencyCode,
   defaultLaborRate,
+  customer,
   hasPresets,
   onOpenPresets,
   onAddFinding,
@@ -440,6 +445,7 @@ export function LaborEditor({
   const body = (
     <>
       {actions}
+      <CustomerRateNote customer={customer} currencyCode={currencyCode} />
       {laborItems.length > 0 && (
         <>
           <div className="hidden grid-cols-[auto_3fr_1fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">

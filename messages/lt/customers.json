@@ -40,6 +40,8 @@
     "phoneCopied": "Telefono numeris nukopijuotas į iškarpinę",
     "taxIdLabel": "PVM kodas",
     "taxExemptBadge": "Atleistas nuo mokesčio",
+    "laborRateBadge": "Darbo tarifas {rate}/val.",
+    "laborRateNote": "Naujos darbo eilutės prasideda kliento {name} tarifu: {rate}/val.",
     "invoiceDesignBadge": "Sąskaitos dizainas: {name}",
     "invoiceDesignBadgeHint": "Šio kliento sąskaitos spausdinamos šiuo dizainu vietoj dirbtuvių numatytojo. Atidaryti dizaino įrankyje.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Rodomas sąskaitose ir pasiūlymuose, kai šis klientas yra pirkėjas.",
     "taxExempt": "Atleistas nuo mokesčio",
     "taxExemptHint": "Kai įjungta, naujose sąskaitose ir pasiūlymuose šiam klientui nebus pridėtas mokestis.",
+    "laborRate": "Darbo tarifas ({currency}/val.)",
+    "laborRatePlaceholder": "Dirbtuvės tarifas",
+    "laborRateHint": "Naujos šio kliento darbo eilutės prasideda šiuo tarifu. Palikite tuščią, kad būtų naudojamas dirbtuvės tarifas.",
     "notesPlaceholder": "Papildomos pastabos...",
     "customerUpdated": "Klientas atnaujintas",
     "customerCreated": "Klientas sukurtas",

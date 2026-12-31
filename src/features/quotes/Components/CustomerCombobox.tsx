@@ -19,6 +19,8 @@ interface CustomerOption {
   id: string
   name: string
   company: string | null
+  /** The hourly rate agreed with them; null follows the workshop's. */
+  laborRate?: number | null
 }
 
 const PAGE_SIZE = 50

@@ -83,6 +83,7 @@ interface Customer {
   reminderOptOut: boolean
   invoiceDesignId: string | null
   poRequired?: boolean
+  laborRate: number | null
   notes: string | null
   _count: { vehicles: number }
 }
