@@ -136,8 +136,6 @@ describe('a reminder for a day without a time', () => {
 it('says so when a reminder could not be ticked off', async () => {
   vi.mocked(toggleReminder).mockResolvedValue({ success: false } as never)
   render(<RemindersPageClient reminders={[reminder({})]} unitSystem="metric" />)
-  // The round tick before the title.
-  const row = screen.getByText('Oil change').parentElement?.parentElement as HTMLElement
-  fireEvent.click(row.querySelector('button') as HTMLElement)
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as done' }))
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to save reminder'))
 })
