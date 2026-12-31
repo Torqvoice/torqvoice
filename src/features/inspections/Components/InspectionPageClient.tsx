@@ -273,6 +273,7 @@ export function InspectionPageClient({
   workshopAddress?: string
 }) {
   const t = useTranslations('inspections.page')
+  const tPreview = useTranslations('common.pdfPreview')
   const router = useRouter()
   const { formatDate } = useFormatDate()
   const serviceType = useServiceType()
@@ -546,14 +547,14 @@ export function InspectionPageClient({
     <div className="space-y-5">
       {/* Action bar */}
       <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-16 z-20 -mx-4 border-b px-4 py-3 backdrop-blur">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <Link
               href="/inspections"
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex h-9 items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex h-9 min-w-9 items-center gap-1.5 rounded-md text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('back')}</span>
+              <span className="sr-only sm:not-sr-only">{t('back')}</span>
             </Link>
             <div className="bg-border h-5 w-px" aria-hidden="true" />
             <div className="min-w-0">
@@ -566,7 +567,9 @@ export function InspectionPageClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* The state sits by the name; the actions get a line of their own until
+              a laptop, so each has room for its word. */}
+          <div className="flex shrink-0 items-center gap-2">
             <Badge
               variant="outline"
               className={
@@ -578,30 +581,39 @@ export function InspectionPageClient({
               {isCompleted ? t('statusCompleted') : t('statusInProgress')}
             </Badge>
             {!isCompleted && (
-              <div className="mr-1 flex items-center gap-2">
-                <p className="text-muted-foreground hidden text-xs sm:block" role="status">
-                  {savingIds.size > 0
-                    ? t('saving')
-                    : failedIds.size > 0
-                      ? t('saveFailed')
-                      : lastSavedAt
-                        ? t('savedAt', {
-                            time: lastSavedAt.toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            }),
-                          })
-                        : t('savesAsYouGo')}
-                </p>
-                <BarButton
-                  variant="outline"
-                  icon={savingIds.size > 0 ? Loader2 : Save}
-                  spinning={savingIds.size > 0}
-                  label={t('save')}
-                  onClick={handleSaveNow}
-                  disabled={savingIds.size > 0}
-                />
-              </div>
+              <p
+                className={cn(
+                  'text-muted-foreground hidden text-xs sm:block',
+                  // On a tablet the vehicle needs this room until there is news.
+                  !savingIds.size && !failedIds.size && !lastSavedAt && 'max-lg:sr-only'
+                )}
+                role="status"
+              >
+                {savingIds.size > 0
+                  ? t('saving')
+                  : failedIds.size > 0
+                    ? t('saveFailed')
+                    : lastSavedAt
+                      ? t('savedAt', {
+                          time: lastSavedAt.toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          }),
+                        })
+                      : t('savesAsYouGo')}
+              </p>
+            )}
+          </div>
+          <div className="flex w-full items-center gap-1.5 lg:w-auto lg:gap-2">
+            {!isCompleted && (
+              <BarButton
+                variant="outline"
+                icon={savingIds.size > 0 ? Loader2 : Save}
+                spinning={savingIds.size > 0}
+                label={t('save')}
+                onClick={handleSaveNow}
+                disabled={savingIds.size > 0}
+              />
             )}
             {isCompleted ? (
               <BarButton
@@ -622,6 +634,7 @@ export function InspectionPageClient({
               variant="outline"
               icon={Eye}
               label={t('preview')}
+              shortLabel={tPreview('preview')}
               onClick={() => setShowPreview(true)}
               data-testid="inspection-preview"
             />
@@ -642,8 +655,9 @@ export function InspectionPageClient({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9"
+                  className="h-9 w-9 shrink-0"
                   aria-label={t('moreActions')}
+                  title={t('moreActions')}
                 >
                   <MoreVertical className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -1242,20 +1256,22 @@ export function InspectionPageClient({
 }
 
 /**
- * One action in the bar. On a phone or a tablet the bar is icons, each with
- * its name as the accessible label and tooltip; from a laptop up the label
- * is drawn beside the icon. Same name either way, so tests and screen
- * readers find "Complete" whatever the width.
+ * One action in the bar. On a phone or a tablet the name goes under the icon,
+ * as in the bar at the bottom of the screen; from a laptop up it stands beside
+ * it. Nobody has to guess what a bare icon does.
  */
 function BarButton({
   icon: Icon,
   label,
+  shortLabel,
   spinning = false,
   className,
   ...props
 }: Omit<ComponentProps<typeof Button>, 'children'> & {
   icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>
   label: string
+  /** For under the icon, where the full name would be cut off. */
+  shortLabel?: string
   spinning?: boolean
 }) {
   return (
@@ -1263,11 +1279,15 @@ function BarButton({
       size="sm"
       aria-label={label}
       title={label}
-      className={cn('px-2.5 lg:px-3', className)}
+      className={cn(
+        'max-lg:h-12 max-lg:min-w-0 max-lg:flex-auto max-lg:flex-col max-lg:gap-0.5 max-lg:px-0.5 max-lg:text-[11px] max-lg:has-[>svg]:px-0.5',
+        className
+      )}
       {...props}
     >
       <Icon className={cn('h-4 w-4 lg:mr-1', spinning && 'animate-spin')} aria-hidden="true" />
-      <span className="hidden lg:inline">{label}</span>
+      <span className={cn('max-w-full truncate', shortLabel && 'max-lg:hidden')}>{label}</span>
+      {shortLabel && <span className="max-w-full truncate lg:hidden">{shortLabel}</span>}
     </Button>
   )
 }

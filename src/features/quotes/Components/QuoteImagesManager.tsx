@@ -232,11 +232,12 @@ export function QuoteImagesManager({ quoteId, initialImages, maxImages }: QuoteI
                   type="button"
                   variant="secondary"
                   size="icon"
-                  className="absolute right-1 top-1 h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100"
+                  className="absolute right-1 top-1 h-9 w-9 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 pointer-fine:h-7 pointer-fine:w-7 pointer-fine:opacity-0"
                   onClick={() => handleDelete(file.id)}
                   aria-label={t('page.delete')}
+                  title={t('page.delete')}
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-4 w-4" />
                 </Button>
               </div>
               <div className="space-y-1 p-1.5">
@@ -245,7 +246,7 @@ export function QuoteImagesManager({ quoteId, initialImages, maxImages }: QuoteI
                   value={file.description || ''}
                   onChange={(e) => handleDescriptionChange(file.id, e.target.value)}
                   onBlur={(e) => handleDescriptionBlur(file.id, e.target.value)}
-                  className="h-7 text-xs"
+                  className="h-9 md:h-7 md:text-xs"
                 />
                 <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Switch

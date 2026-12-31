@@ -245,7 +245,9 @@ export function QuotesClient({
     )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    // Everything below sizes itself off this box, not the screen: beside the
+    // sidebar an upright tablet leaves a list about as much room as a phone.
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Status filters: a single scrollable row on phones, wrapped above sm. */}
       <div className="-mx-1 flex shrink-0 gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {statusTabs.map((tab) => {
@@ -275,9 +277,10 @@ export function QuotesClient({
         })}
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <div className="flex flex-1 items-center gap-2">
-          <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        {/* The search gives way first; a long button name drops to its own line. */}
+        <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-2">
+          <form onSubmit={handleSearch} className="relative min-w-0 flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={t('list.searchPlaceholder')}
@@ -289,22 +292,18 @@ export function QuotesClient({
             />
           </form>
           {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-          <InfiniteListCount shown={records.length} total={list.total} />
+          <span className="hidden @md:inline-flex">
+            <InfiniteListCount shown={records.length} total={list.total} />
+          </span>
         </div>
-        <Button
-          size="sm"
-          onClick={openNewDialog}
-          aria-label={t('list.newQuote')}
-          title={t('list.newQuote')}
-          className="h-9 w-9 shrink-0 p-0 md:h-8 md:w-auto md:px-3"
-        >
-          <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-          <span className="hidden md:inline">{t('list.newQuote')}</span>
+        <Button size="sm" onClick={openNewDialog} className="h-9 shrink-0 md:h-8">
+          <Plus className="mr-1 h-3.5 w-3.5" />
+          {t('list.newQuote')}
         </Button>
       </div>
 
-      {/* Card list (phones + small tablets) - only this scrolls */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones and tablets) - only this scrolls */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto @2xl:hidden">
         {records.length === 0
           ? emptyState(false)
           : records.map((q) => (
@@ -358,9 +357,9 @@ export function QuotesClient({
         {records.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table, once there is room for it - only the rows scroll */}
       <div
-        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border @2xl:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -387,7 +386,7 @@ export function QuotesClient({
                   <SortIcon column="title" />
                 </button>
               </TableHead>
-              <TableHead className="hidden w-[18%] md:table-cell">
+              <TableHead className="hidden w-[20%] @4xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -397,7 +396,7 @@ export function QuotesClient({
                   <SortIcon column="customer" />
                 </button>
               </TableHead>
-              <TableHead className="hidden w-[18%] lg:table-cell">
+              <TableHead className="hidden w-[20%] @5xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -475,8 +474,20 @@ export function QuotesClient({
                             {q.customerReference}
                           </span>
                         )}
+                        {/* The columns that made way, so every row still says whose
+                            quote it is and for which vehicle. */}
+                        {q.customer && (
+                          <p className="truncate text-xs font-normal text-muted-foreground @4xl:hidden">
+                            {q.customer.name}
+                          </p>
+                        )}
+                        {shownVehicle(q) && (
+                          <p className="truncate text-xs font-normal text-muted-foreground @5xl:hidden">
+                            {vehicleName(shownVehicle(q) ?? {})}
+                          </p>
+                        )}
                       </TableCell>
-                      <TableCell className="hidden truncate md:table-cell text-muted-foreground">
+                      <TableCell className="hidden truncate @4xl:table-cell text-muted-foreground">
                         {q.customer ? (
                           <TableCellLink href={`/customers/${q.customer.id}`}>
                             {q.customer.name}
@@ -485,7 +496,7 @@ export function QuotesClient({
                           '-'
                         )}
                       </TableCell>
-                      <TableCell className="hidden truncate lg:table-cell text-muted-foreground">
+                      <TableCell className="hidden truncate @5xl:table-cell text-muted-foreground">
                         {q.vehicle ? (
                           <TableCellLink href={`/vehicles/${q.vehicle.id}`}>
                             {vehicleName(q.vehicle)}

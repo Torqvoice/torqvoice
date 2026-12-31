@@ -64,13 +64,13 @@ export function BillingColumnsMenu({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 shrink-0 px-2.5 sm:h-8"
+          className="h-9 shrink-0 max-md:flex-1 px-2.5 md:h-8"
           disabled={disabled}
           aria-label={t('history.columns')}
           title={t('history.columns')}
         >
           <Columns3 className="h-3.5 w-3.5" />
-          <span className="hidden lg:inline">{t('history.columns')}</span>
+          <span className="truncate">{t('history.columns')}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
@@ -117,13 +117,13 @@ export function BillingGroupMenu({
         <Button
           variant={groupBy ? 'secondary' : 'outline'}
           size="sm"
-          className="h-9 shrink-0 px-2.5 sm:h-8"
+          className="h-9 shrink-0 max-md:flex-1 px-2.5 md:h-8"
           disabled={disabled}
           aria-label={`${t('history.groupBy')}: ${current}`}
           title={`${t('history.groupBy')}: ${current}`}
         >
           <Group className="h-3.5 w-3.5" />
-          <span className="hidden lg:inline">
+          <span className="truncate">
             {groupBy ? `${t('history.groupBy')}: ${current}` : t('history.groupBy')}
           </span>
         </Button>
