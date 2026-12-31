@@ -1,6 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
+import { idMatch, vehiclesByPlate } from '@/lib/plate-phone-search.server'
 
 /**
  * The tire hotel list's query, in one place: the page's first batch and every
@@ -54,6 +55,7 @@ export async function tireSetListWhere(
       { location: { code: { contains: q, mode } } },
       { customer: { name: { contains: q, mode } } },
       { vehicle: { licensePlate: { contains: q, mode } } },
+      ...idMatch((await vehiclesByPlate(organizationId, q)).whole).map((vehicle) => ({ vehicle })),
       ...(await typeKeySearch(organizationId, q)).map((vehicle) => ({ vehicle })),
       { vehicle: { make: { contains: q, mode } } },
       { vehicle: { model: { contains: q, mode } } },

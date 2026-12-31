@@ -11,10 +11,12 @@ import {
 } from '@/features/customer-reference/Lib/referenceSetting'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { customerListWhere } from '../Lib/customerList.server'
 import { createCustomerSchema, updateCustomerSchema } from '../Schema/customerSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getFeatures, FeatureGatedError } from '@/lib/features'
+import { customersByPhone } from '@/lib/plate-phone-search.server'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
@@ -626,30 +628,12 @@ export async function createWorkOrderFromRequest(requestId: string) {
 export async function searchCustomers(search?: string, limit = 20, offset = 0) {
   return withAuth(
     async ({ organizationId }) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = { organizationId }
-      if (search) {
-        const words = search.trim().split(/\s+/).filter(Boolean)
-        if (words.length > 1) {
-          // Every word must match in at least one field
-          where.AND = words.map((word) => ({
-            OR: [
-              { name: { contains: word, mode: 'insensitive' } },
-              { email: { contains: word, mode: 'insensitive' } },
-              { phone: { contains: word, mode: 'insensitive' } },
-              { company: { contains: word, mode: 'insensitive' } },
-              { customerNumber: { contains: word, mode: 'insensitive' } },
-            ],
-          }))
-        } else {
-          where.OR = [
-            { name: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-            { phone: { contains: search, mode: 'insensitive' } },
-            { company: { contains: search, mode: 'insensitive' } },
-          ]
-        }
-      }
+      // The customer list's own search, so a picker finds what the list does.
+      const where = customerListWhere(
+        organizationId,
+        { search },
+        await customersByPhone(organizationId, search)
+      )
       return db.customer.findMany({
         where,
         select: { id: true, name: true, company: true },
