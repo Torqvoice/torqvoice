@@ -454,6 +454,7 @@
     "resendInvitation": "Einladung erneut senden",
     "invitationResent": "Einladung erneut an {email} gesendet",
     "failedResendInvitation": "Einladung konnte nicht erneut gesendet werden",
+    "sendAgain": "Erneut senden",
     "inviteErrors": {
       "alreadyInvited": "Diese Person hat bereits eine Einladung. Sie können sie unter Ausstehende Einladungen auf der Seite Team erneut senden.",
       "emailNotSetUp": "E-Mail ist noch nicht eingerichtet, daher konnte die Einladung nicht gesendet werden.",

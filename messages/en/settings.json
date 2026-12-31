@@ -454,6 +454,7 @@
     "resendInvitation": "Send the invitation again",
     "invitationResent": "Invitation sent again to {email}",
     "failedResendInvitation": "Could not send the invitation again",
+    "sendAgain": "Send again",
     "inviteErrors": {
       "alreadyInvited": "This person already has an invitation. You can send it again from Pending Invitations on the Team page.",
       "emailNotSetUp": "Email is not set up yet, so the invitation could not be sent.",

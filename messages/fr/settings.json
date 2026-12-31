@@ -454,6 +454,7 @@
     "resendInvitation": "Renvoyer l'invitation",
     "invitationResent": "Invitation renvoyée à {email}",
     "failedResendInvitation": "Échec du renvoi de l'invitation",
+    "sendAgain": "Renvoyer",
     "inviteErrors": {
       "alreadyInvited": "Cette personne a déjà une invitation. Vous pouvez la renvoyer depuis Invitations en attente sur la page Équipe.",
       "emailNotSetUp": "L'e-mail n'est pas encore configuré, l'invitation n'a donc pas pu être envoyée.",

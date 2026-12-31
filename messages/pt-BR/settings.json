@@ -454,6 +454,7 @@
     "resendInvitation": "Reenviar o convite",
     "invitationResent": "Convite reenviado para {email}",
     "failedResendInvitation": "Falha ao reenviar o convite",
+    "sendAgain": "Enviar de novo",
     "inviteErrors": {
       "alreadyInvited": "Esta pessoa já tem um convite. Você pode enviá-lo de novo em Convites pendentes, na página Equipe.",
       "emailNotSetUp": "O e-mail ainda não foi configurado, então não foi possível enviar o convite.",

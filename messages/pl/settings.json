@@ -454,6 +454,7 @@
     "resendInvitation": "Wyślij zaproszenie ponownie",
     "invitationResent": "Zaproszenie wysłano ponownie do {email}",
     "failedResendInvitation": "Nie udało się ponownie wysłać zaproszenia",
+    "sendAgain": "Wyślij ponownie",
     "inviteErrors": {
       "alreadyInvited": "Ta osoba ma już zaproszenie. Możesz wysłać je ponownie w sekcji Oczekujące zaproszenia na stronie Zespół.",
       "emailNotSetUp": "E-mail nie jest jeszcze skonfigurowany, więc nie udało się wysłać zaproszenia.",

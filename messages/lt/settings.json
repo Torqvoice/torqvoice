@@ -454,6 +454,7 @@
     "resendInvitation": "Siųsti kvietimą dar kartą",
     "invitationResent": "Kvietimas dar kartą išsiųstas {email}",
     "failedResendInvitation": "Nepavyko dar kartą išsiųsti kvietimo",
+    "sendAgain": "Siųsti dar kartą",
     "inviteErrors": {
       "alreadyInvited": "Šis žmogus jau turi kvietimą. Jį galite išsiųsti dar kartą puslapio „Komanda“ skiltyje „Laukiantys kvietimai“.",
       "emailNotSetUp": "El. paštas dar nenustatytas, todėl kvietimo išsiųsti nepavyko.",

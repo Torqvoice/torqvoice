@@ -454,6 +454,7 @@
     "resendInvitation": "Daveti yeniden gönder",
     "invitationResent": "Davet {email} adresine yeniden gönderildi",
     "failedResendInvitation": "Davet yeniden gönderilemedi",
+    "sendAgain": "Yeniden gönder",
     "inviteErrors": {
       "alreadyInvited": "Bu kişinin zaten bir daveti var. Ekip sayfasındaki Bekleyen Davetler bölümünden yeniden gönderebilirsiniz.",
       "emailNotSetUp": "E-posta henüz ayarlanmadı, bu yüzden davet gönderilemedi.",

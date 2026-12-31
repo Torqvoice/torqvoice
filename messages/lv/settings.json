@@ -454,6 +454,7 @@
     "resendInvitation": "Nosūtīt uzaicinājumu vēlreiz",
     "invitationResent": "Uzaicinājums atkārtoti nosūtīts uz {email}",
     "failedResendInvitation": "Neizdevās atkārtoti nosūtīt uzaicinājumu",
+    "sendAgain": "Nosūtīt vēlreiz",
     "inviteErrors": {
       "alreadyInvited": "Šai personai jau ir uzaicinājums. To var nosūtīt vēlreiz lapas Komanda sadaļā Gaidošie uzaicinājumi.",
       "emailNotSetUp": "E-pasts vēl nav iestatīts, tāpēc uzaicinājumu nosūtīt neizdevās.",

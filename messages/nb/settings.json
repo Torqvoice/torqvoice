@@ -454,6 +454,7 @@
     "resendInvitation": "Send invitasjonen på nytt",
     "invitationResent": "Invitasjonen er sendt på nytt til {email}",
     "failedResendInvitation": "Kunne ikke sende invitasjonen på nytt",
+    "sendAgain": "Send på nytt",
     "inviteErrors": {
       "alreadyInvited": "Denne personen har allerede en invitasjon. Du kan sende den på nytt fra Ventende invitasjoner på Team-siden.",
       "emailNotSetUp": "E-post er ikke satt opp ennå, så invitasjonen kunne ikke sendes.",

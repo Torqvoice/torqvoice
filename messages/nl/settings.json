@@ -454,6 +454,7 @@
     "resendInvitation": "Uitnodiging opnieuw versturen",
     "invitationResent": "Uitnodiging opnieuw verstuurd naar {email}",
     "failedResendInvitation": "Uitnodiging opnieuw versturen mislukt",
+    "sendAgain": "Opnieuw versturen",
     "inviteErrors": {
       "alreadyInvited": "Deze persoon heeft al een uitnodiging. Je kunt die opnieuw versturen via Openstaande uitnodigingen op de pagina Team.",
       "emailNotSetUp": "E-mail is nog niet ingesteld, dus de uitnodiging kon niet worden verstuurd.",

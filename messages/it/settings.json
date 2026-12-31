@@ -454,6 +454,7 @@
     "resendInvitation": "Invia di nuovo l'invito",
     "invitationResent": "Invito inviato di nuovo a {email}",
     "failedResendInvitation": "Nuovo invio dell'invito non riuscito",
+    "sendAgain": "Invia di nuovo",
     "inviteErrors": {
       "alreadyInvited": "Questa persona ha già un invito. Puoi inviarlo di nuovo da Inviti in sospeso nella pagina Team.",
       "emailNotSetUp": "L'email non è ancora configurata, quindi non è stato possibile inviare l'invito.",
