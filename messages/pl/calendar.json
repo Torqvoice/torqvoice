@@ -171,6 +171,7 @@
     "until": "Do {time}"
   },
   "timeOffMissing": "Ta nieobecność została w międzyczasie zmieniona lub usunięta.",
+  "loadFailed": "Nie udało się wczytać kalendarza. Może brakować wizyt.",
   "appointment": {
     "title": "Umów wizytę",
     "description": "Opis",
@@ -201,6 +202,7 @@
     "submit": "Umów wizytę",
     "booked": "Wizyta umówiona",
     "bookedNobodyFree": "Wizyta umówiona, ale o tej godzinie nie ma wolnego stanowiska ani mechanika. Sprawdź tablicę zleceń.",
+    "bookedTechnicianAway": "Wizyta umówiona, ale {name} ma wtedy wolne. Wybierz w zleceniu, kto wykona pracę.",
     "failed": "Nie udało się umówić wizyty",
     "editTitle": "Edytuj rezerwację",
     "convertTitle": "Zamień w zlecenie",

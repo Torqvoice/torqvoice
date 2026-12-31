@@ -52,6 +52,8 @@ export function MoneyBar({
   return (
     <div
       data-testid="money-bar"
+      // Toasts keep above it (globals.css), or they cover the balance and the buttons.
+      data-bottom-bar
       // Desktop only. On a phone or tablet it took a strip of a small screen
       // for things the page already has: the totals and "Record payment" in
       // the invoice card, preview and send in the header.

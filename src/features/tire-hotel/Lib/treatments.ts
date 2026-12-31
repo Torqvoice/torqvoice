@@ -151,3 +151,20 @@ export function billableTreatments(
     .filter((t) => t.price > 0)
     .sort((a, b) => (order.get(a.type) ?? 99) - (order.get(b.type) ?? 99))
 }
+
+/**
+ * The prep that belongs to the stay the set is on now.
+ *
+ * A set coming back for another season keeps its record, last season's
+ * finished work included. That work was paid for then, and must not turn up
+ * ready ticked on this season's bill. Outstanding work is always current,
+ * whichever season asked for it.
+ */
+export function treatmentsOfThisStay<T extends TreatmentLike & { completedAt: Date | null }>(
+  treatments: T[],
+  checkedInAt: Date | null
+): T[] {
+  return treatments.filter(
+    (t) => t.status === 'pending' || !t.completedAt || !checkedInAt || t.completedAt >= checkedInAt
+  )
+}

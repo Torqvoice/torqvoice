@@ -53,6 +53,11 @@ export interface StockMovementContext {
  */
 function stockUnits(quantity: number): number {
   if (!Number.isFinite(quantity) || quantity <= 0) return 0
+  return toStockPrecision(quantity)
+}
+
+/** Held to the ledger's 3 decimals, negatives too: 0.1 + 0.2 is 0.3. */
+function toStockPrecision(quantity: number): number {
   return Math.round(quantity * 1000) / 1000
 }
 
@@ -115,13 +120,17 @@ export async function reconcileInventoryForParts(
 
   const ledgerRows: Prisma.StockMovementCreateManyInput[] = []
 
-  for (const [inventoryPartId, decrement] of netDecrement) {
+  for (const [inventoryPartId, net] of netDecrement) {
+    const decrement = toStockPrecision(net)
     if (decrement === 0) continue
 
     // Atomic, org-scoped, and returns the post-write balance in one round trip.
+    // The balance is rounded here as well: 5 l less 0.9 l twice is 3.2 l, not
+    // 3.1999999999999997, which showed on screen and missed a reorder point it
+    // should have been exactly on.
     const updated = await tx.$queryRaw<{ quantity: number }[]>`
       UPDATE "public"."inventory_parts"
-      SET "quantity" = "quantity" - ${decrement}, "updatedAt" = NOW()
+      SET "quantity" = ROUND(("quantity" - ${decrement})::numeric, 3), "updatedAt" = NOW()
       WHERE "id" = ${inventoryPartId}
         AND "organizationId" = ${organizationId}
         AND "trackStock" = true
@@ -191,7 +200,7 @@ export async function recordAbsoluteStockChange(
 
   if (updated.length === 0) return false
 
-  const delta = Number(updated[0].delta)
+  const delta = toStockPrecision(Number(updated[0].delta))
   if (delta === 0 && !options.recordUnchanged) return true
 
   await tx.stockMovement.create({

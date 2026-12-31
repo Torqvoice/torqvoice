@@ -398,6 +398,21 @@ describe('the public file route', () => {
       params: Promise.resolve({ token, path: [category, file] }),
     })
 
+  it('serves a video piece by piece, without which an iPhone will not play it', async () => {
+    const piece = (range: string) =>
+      GET(
+        new NextRequest('http://localhost/api/public/files/job-token/services/job-photo.jpg', {
+          headers: { range },
+        }),
+        { params: Promise.resolve({ token: 'job-token', path: ['services', 'job-photo.jpg'] }) }
+      )
+    const first = await piece('bytes=0-2')
+    expect(first.status).toBe(206)
+    expect(first.headers.get('content-range')).toBe('bytes 0-2/9')
+    expect(await first.text()).toBe('job')
+    expect((await piece('bytes=50-')).status).toBe(416)
+  })
+
   it('serves the document’s own file, never cached, looking the token up once', async () => {
     const response = await get('job-token', 'services', 'job-photo.jpg')
     expect(response.status).toBe(200)

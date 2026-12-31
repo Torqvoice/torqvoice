@@ -106,7 +106,7 @@ export default async function CalendarPage({
   // A token for this one request, so the same link followed again while the
   // calendar is open (from search, say) goes back to the day and reopens it.
   const linkedEvent = linked
-    ? events.find((e) => e.type === 'appointment' && e.id === linked.id)
+    ? events.find((e) => e.type === 'appointment' && e.id === linked.id && e.date === linkedDay)
     : undefined
   const linkedAppointment =
     linkedEvent && linkedDay

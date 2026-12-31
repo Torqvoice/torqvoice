@@ -160,3 +160,40 @@ describe('editing a part', () => {
     ])
   })
 })
+
+describe('a part counted in parts of a unit', () => {
+  it('keeps a clean count when oil is taken a bit at a time', async () => {
+    const part = await makePart({ quantity: 5, unit: 'l' })
+    await actions.adjustInventoryStock({ id: part.id, adjustment: -0.9 })
+    const result = await actions.adjustInventoryStock({ id: part.id, adjustment: -0.9 })
+    // 5 - 0.9 - 0.9 comes to 3.1999999999999997 in floating point.
+    expect(result).toMatchObject({ success: true, data: { quantity: 3.2 } })
+    expect((await ledgerOf(part.id)).map((row) => row.quantityAfter)).toEqual([4.1, 3.2])
+  })
+
+  it('can be emptied to the last drop', async () => {
+    const part = await makePart({ quantity: 1, unit: 'l' })
+    await actions.adjustInventoryStock({ id: part.id, adjustment: -0.9 })
+    const result = await actions.adjustInventoryStock({ id: part.id, adjustment: -0.1 })
+    expect(result).toMatchObject({ success: true, data: { quantity: 0 } })
+  })
+
+  it('writes a clean change in the history when the count is corrected', async () => {
+    const part = await makePart({ quantity: 5.1, unit: 'l' })
+    await actions.updateInventoryPart({ id: part.id, quantity: 8.3 })
+    expect(await ledgerOf(part.id)).toEqual([
+      expect.objectContaining({ delta: 3.2, quantityAfter: 8.3 }),
+    ])
+  })
+})
+
+describe('Apply Markup over existing prices', () => {
+  it('leaves a part without a cost at the price it has', async () => {
+    const fee = await makePart({ name: 'Environmental fee', unitCost: 0, sellPrice: 50 })
+    const filter = await makePart({ unitCost: 40, sellPrice: 99 })
+    const result = await actions.applyMarkupToAll({ multiplier: 1.5, overrideExisting: true })
+    expect(result.success).toBe(true)
+    expect((await read(fee.id)).sellPrice).toBe(50)
+    expect((await read(filter.id)).sellPrice).toBe(60)
+  })
+})

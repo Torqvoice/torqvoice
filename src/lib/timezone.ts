@@ -153,6 +153,16 @@ export function resolveWorkshopTimeZone(
   return safeTimeZone(explicit?.trim() || detected?.trim() || null)
 }
 
+/**
+ * The zone a printed document's dates are written in, from the workshop's
+ * settings: the one it chose, else the one its browser reported while the
+ * setting was left on automatic. Undefined when neither is known, and the
+ * print then uses the server's own.
+ */
+export function printTimeZone(settings: Record<string, string>): string | undefined {
+  return settings['workshop.timezone'] || settings['workshop.timezoneDetected'] || undefined
+}
+
 /** A zone the runtime accepts, or the fallback when the setting is empty or misspelt. */
 export function safeTimeZone(value: string | null | undefined, fallback = 'UTC'): string {
   if (!value) return fallback
