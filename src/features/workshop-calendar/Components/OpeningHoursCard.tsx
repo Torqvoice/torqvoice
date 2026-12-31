@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { Clock, Copy, Loader2 } from 'lucide-react'
+import { useUnsavedSettings } from '@/app/(authenticated)/settings/unsaved-settings'
 import { AppCard } from '@/components/app-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,6 +24,7 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
   const router = useRouter()
   const [days, setDays] = useState<WeekHours>(week)
   const [saving, setSaving] = useState(false)
+  const markSaved = useUnsavedSettings(days, saving)
 
   const set = (weekday: number, patch: Partial<WeekHours[number]>) =>
     setDays((prev) => prev.map((d, i) => (i === weekday ? { ...d, ...patch } : d)))
@@ -52,6 +54,7 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
       toast.error(res.error ?? t('invalid', { day: '' }))
       return
     }
+    markSaved()
     toast.success(t('saved'))
     router.refresh()
   }

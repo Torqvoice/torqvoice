@@ -36,7 +36,9 @@ export function readEInvoiceSetup(settings: Record<string, string | undefined>):
     orgNumber: settings[SETTING_KEYS.INVOICE_ORG_NUMBER]?.trim() || null,
     vatNumber: settings[SETTING_KEYS.EINVOICE_VAT_NUMBER]?.trim() || null,
     vatRegistered: settings[SETTING_KEYS.TAX_ENABLED] !== 'false',
-    taxSplit: settings[SETTING_KEYS.TAX_MODE] === 'split',
+    // The split is kept in the settings while tax is switched off.
+    taxSplit:
+      settings[SETTING_KEYS.TAX_ENABLED] !== 'false' && settings[SETTING_KEYS.TAX_MODE] === 'split',
     foretaksregisteret: settings[SETTING_KEYS.EINVOICE_FORETAKSREGISTERET] === 'true',
     untaxedCategory: untaxed === 'E' || untaxed === 'Z' ? untaxed : null,
     bankAccount: settings[SETTING_KEYS.INVOICE_BANK_ACCOUNT]?.trim() || null,

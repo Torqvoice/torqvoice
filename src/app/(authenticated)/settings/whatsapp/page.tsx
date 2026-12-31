@@ -11,5 +11,5 @@ export function generateMetadata() {
  * providers page explains where it went.
  */
 export default function WhatsappSettingsPage() {
-  redirect('/settings/integrations')
+  redirect('/settings/integrations?category=messaging')
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { AppCard } from '@/components/app-card'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Input } from '@/components/ui/input'
@@ -35,6 +35,14 @@ import {
 } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
+import { getLastInvoiceNumber } from '@/features/settings/Actions/getLastInvoiceNumber'
+import {
+  type InvoiceNumbering,
+  type NextNumberProblem,
+  nextNumberProblem,
+  writtenPrefix,
+} from '@/features/settings/Lib/nextInvoiceNumber'
 import { cn } from '@/lib/utils'
 import { useConfirm } from '@/components/confirm-dialog'
 import {
@@ -61,6 +69,8 @@ interface FieldDef {
 
 interface InvoiceSettingsProps {
   settings: Record<string, string>
+  /** Where the invoice numbers stand today. */
+  numbering: InvoiceNumbering
   /** Fills the layout preview with this workshop's own letterhead. */
   workshop?: { name?: string; address?: string; phone?: string; email?: string; slogan?: string }
   /** Invoices that reached a customer before issuing existed, still unfrozen. */
@@ -126,6 +136,7 @@ function SwitchRow({
 
 export function InvoiceSettings({
   settings,
+  numbering,
   unfrozenInvoices = 0,
   issuedInvoices = 0,
   initialInvoiceLayout,
@@ -162,9 +173,17 @@ export function InvoiceSettings({
   const [invoicePrefix, setInvoicePrefix] = useState(
     settings[SETTING_KEYS.INVOICE_PREFIX] ?? '{year}-'
   )
-  const [invoiceStartNumber, setInvoiceStartNumber] = useState(
-    settings[SETTING_KEYS.INVOICE_START_NUMBER] || ''
-  )
+  // One that was saved but can no longer be used is not shown: the numbering
+  // passes it over, and the field said that invoice 1 was next when it was not.
+  const [invoiceStartNumber, setInvoiceStartNumber] = useState(() => {
+    const stored = settings[SETTING_KEYS.INVOICE_START_NUMBER] || ''
+    return nextNumberProblem(stored, numbering.last) ? '' : stored
+  })
+  /** The last number as the server said it when a save was refused. */
+  const [askedLast, setAskedLast] = useState<{ last: string | null } | null>(null)
+  const lastNumber = askedLast ? askedLast.last : numbering.last
+  const startNumberProblem = nextNumberProblem(invoiceStartNumber, lastNumber)
+  const startNumberInput = useRef<HTMLInputElement>(null)
   const [quotePrefix, setQuotePrefix] = useState(settings[SETTING_KEYS.QUOTE_PREFIX] ?? 'QT-')
   const [quoteValidDays, setQuoteValidDays] = useState(
     settings[SETTING_KEYS.QUOTE_VALID_DAYS] ?? '30'
@@ -211,8 +230,60 @@ export function InvoiceSettings({
   // every time somebody comes to change a due date. Folded away by default.
   const [lockDetailsOpen, setLockDetailsOpen] = useState(false)
 
+  const markSaved = useUnsavedSettings(
+    [
+      invoicePrefix,
+      invoiceStartNumber,
+      quotePrefix,
+      quoteValidDays,
+      dueDays,
+      footerNote,
+      invoiceLockEnabled,
+      invoiceLockTrigger,
+      quoteLockEnabled,
+      quoteLockTrigger,
+      attachPdf,
+      shopFeeEnabled,
+      shopFeeLabel,
+      shopFeeMode,
+      shopFeeAmount,
+      shopFeePercent,
+      shopFeeBase,
+      shopFeeCap,
+      shopFeeAppliesTo,
+    ],
+    saving
+  )
+
+  const refuseStartNumber = (problem: NextNumberProblem, last: string | null) => {
+    toast.error(
+      problem === 'used'
+        ? t('invoice.nextInvoiceNumberUsed', { last: last ?? '' })
+        : t('invoice.nextInvoiceNumberNotWhole')
+    )
+    startNumberInput.current?.focus()
+  }
+
   const handleSaveGeneral = async () => {
+    if (startNumberProblem === 'notWhole') {
+      refuseStartNumber(startNumberProblem, lastNumber)
+      return
+    }
     setSaving(true)
+    if (invoiceStartNumber.trim() !== '') {
+      // Without an answer the save below says what is wrong with the connection.
+      const answer = await getLastInvoiceNumber({ format: invoicePrefix }).catch(() => null)
+      if (answer?.success && answer.data) {
+        const { last } = answer.data
+        const problem = nextNumberProblem(invoiceStartNumber, last)
+        if (problem) {
+          setAskedLast({ last })
+          setSaving(false)
+          refuseStartNumber(problem, last)
+          return
+        }
+      }
+    }
     const saved = await saveSettings({
       [SETTING_KEYS.INVOICE_PREFIX]: invoicePrefix,
       [SETTING_KEYS.QUOTE_PREFIX]: quotePrefix,
@@ -236,6 +307,8 @@ export function InvoiceSettings({
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
+    setAskedLast(null)
     router.refresh()
     toast.success(t('invoice.saved'))
   }
@@ -314,13 +387,17 @@ export function InvoiceSettings({
     }
   }
 
-  const year = String(new Date().getFullYear())
-  const numberHint = (prefix: string, preview: string) =>
+  const nextNumber =
+    writtenPrefix(invoicePrefix, numbering) +
+    (invoiceStartNumber.trim() !== '' && !startNumberProblem
+      ? invoiceStartNumber.trim()
+      : numbering.next)
+  const numberHint = (preview: string) =>
     t.rich('invoice.invoiceNumberFormatHint', {
       code: (chunks) => <code className="rounded bg-muted px-1">{chunks}</code>,
       bold: (chunks) => <span className="font-medium">{chunks}</span>,
       year: '{year}',
-      preview: prefix.replace(/\{year\}/g, year) + preview,
+      preview,
     })
 
   return (
@@ -378,7 +455,7 @@ export function InvoiceSettings({
                   <Field
                     id="invoicePrefix"
                     label={t('invoice.invoiceNumberFormat')}
-                    hint={numberHint(invoicePrefix, invoiceStartNumber || '1001')}
+                    hint={numberHint(nextNumber)}
                   >
                     <Input
                       id="invoicePrefix"
@@ -390,15 +467,30 @@ export function InvoiceSettings({
                   <Field
                     id="invoiceStartNumber"
                     label={t('invoice.nextInvoiceNumber')}
-                    hint={t('invoice.nextInvoiceNumberHint', {
-                      example: invoicePrefix + (invoiceStartNumber || '...'),
-                    })}
+                    hint={
+                      startNumberProblem ? (
+                        <span className="text-destructive">
+                          {startNumberProblem === 'used'
+                            ? t('invoice.nextInvoiceNumberUsed', { last: lastNumber ?? '' })
+                            : t('invoice.nextInvoiceNumberNotWhole')}
+                        </span>
+                      ) : (
+                        t.rich('invoice.nextInvoiceNumberHint', {
+                          bold: (chunks) => (
+                            <span className="font-medium text-foreground">{chunks}</span>
+                          ),
+                          number: nextNumber,
+                        })
+                      )
+                    }
                   >
                     <Input
                       id="invoiceStartNumber"
+                      ref={startNumberInput}
                       type="number"
                       min="1"
-                      placeholder={t('invoice.nextInvoiceNumberPlaceholder')}
+                      placeholder={numbering.next}
+                      aria-invalid={startNumberProblem ? true : undefined}
                       value={invoiceStartNumber}
                       onChange={(e) => setInvoiceStartNumber(e.target.value)}
                       className="w-32"
@@ -409,10 +501,10 @@ export function InvoiceSettings({
                       id="dueDays"
                       type="number"
                       min="0"
-                      placeholder="14"
+                      placeholder={t('invoice.dueDaysNone')}
                       value={dueDays}
                       onChange={(e) => setDueDays(e.target.value)}
-                      className="w-24"
+                      className="w-40"
                     />
                   </Field>
                 </div>
@@ -422,7 +514,7 @@ export function InvoiceSettings({
                   <Field
                     id="quotePrefix"
                     label={t('invoice.quoteNumberFormat')}
-                    hint={numberHint(quotePrefix, '1001')}
+                    hint={numberHint(`${writtenPrefix(quotePrefix, numbering)}1001`)}
                   >
                     <Input
                       id="quotePrefix"

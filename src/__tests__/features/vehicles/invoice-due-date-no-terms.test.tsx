@@ -22,7 +22,7 @@ vi.mock('@/features/invoices/Actions/invoiceDesignActions', () => ({ setInvoiceD
 
 import { InvoiceDetailsSection } from '@/features/vehicles/Components/service-edit/InvoiceDetailsSection'
 
-const NO_TERMS_NOTE = 'No payment terms set, so there is no due date.'
+const NO_TERMS_NOTE = 'Days to pay is not set, so there is no due date.'
 
 function section(opts: {
   paymentTermsDays?: number
@@ -63,7 +63,7 @@ describe('the due date with no payment terms', () => {
     expect(screen.getByText(NO_TERMS_NOTE)).toBeInTheDocument()
     // Not today's date as an example in the empty field.
     expect(screen.getByPlaceholderText('No due date')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Set payment terms' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Set days to pay' })).toHaveAttribute(
       'href',
       '/settings/invoice#dueDays'
     )
@@ -81,7 +81,7 @@ describe('the due date with no payment terms', () => {
     section({ paymentTermsDays: 0, canEditSettings: false })
 
     expect(screen.queryByText(NO_TERMS_NOTE)).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Set payment terms' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Set days to pay' })).toBeNull()
   })
 
   it('says nothing once the invoice has a due date of its own', () => {

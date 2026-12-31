@@ -206,6 +206,12 @@ export const SETTING_KEYS = {
   /// The markup matrix: JSON bands of unit cost and their markup, read with
   /// parseMarkupTiers. Empty or unset means one markup for every part.
   PARTS_MARKUP_TIERS: 'parts.markupTiers',
+  /**
+   * The matrix of a workshop that switched it off, kept so that switching it
+   * on again brings it back. Read by the settings page alone: nothing is
+   * priced with it.
+   */
+  PARTS_MARKUP_TIERS_OFF: 'parts.markupTiersOff',
   /// Purchase tax the workshop pays suppliers and cannot reclaim, as a
   /// percentage; new part lines add it to the net price they are given.
   /// Empty or unset means none.

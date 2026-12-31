@@ -22,6 +22,13 @@ import { InvoiceSettings } from './invoice-settings'
 import { countUnfrozenInvoices } from '@/features/invoices/Actions/legacyInvoiceActions'
 import { countIssuedInvoices } from '@/features/invoices/Actions/invoiceDesignActions'
 import { settingsPageTitle } from '@/lib/page-title'
+import {
+  DEFAULT_JOB_NUMBER_FORMAT,
+  FIRST_RUNNING_NUMBER,
+  lastRunningNumber,
+} from '@/lib/job-number'
+import { zonedParts } from '@/lib/timezone'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 
 export function generateMetadata() {
   return settingsPageTitle('invoice')
@@ -51,10 +58,22 @@ export default async function InvoiceSettingsPage() {
   const settings = result.success && result.data ? result.data : {}
   const customFields =
     customFieldsResult.success && customFieldsResult.data ? customFieldsResult.data : []
-  const [unfrozenResult, issuedResult] = await Promise.all([
+  const [unfrozenResult, issuedResult, lastNumber, timeZone] = await Promise.all([
     countUnfrozenInvoices(),
     countIssuedInvoices(),
+    lastRunningNumber(
+      data.organizationId,
+      settings[SETTING_KEYS.INVOICE_PREFIX] ?? DEFAULT_JOB_NUMBER_FORMAT
+    ),
+    workshopTimeZone(data.organizationId),
   ])
+  const today = zonedParts(new Date(), timeZone)
+  const numbering = {
+    last: lastNumber === null ? null : String(lastNumber),
+    next: String(lastNumber === null ? FIRST_RUNNING_NUMBER : lastNumber + BigInt(1)),
+    year: String(today.year),
+    month: String(today.month).padStart(2, '0'),
+  }
   const unfrozenInvoices = unfrozenResult.success ? (unfrozenResult.data ?? 0) : 0
   const issuedInvoices = issuedResult.success ? (issuedResult.data ?? 0) : 0
 
@@ -82,6 +101,7 @@ export default async function InvoiceSettingsPage() {
   return (
     <InvoiceSettings
       settings={settings}
+      numbering={numbering}
       workshop={workshop}
       unfrozenInvoices={unfrozenInvoices}
       issuedInvoices={issuedInvoices}

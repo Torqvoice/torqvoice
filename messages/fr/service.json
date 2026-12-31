@@ -93,8 +93,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Selon délai",
     "invoiceDateOnIssueHint": "Laissée vide, la facture est datée du jour de son envoi et son échéance suit vos conditions de paiement.",
     "invoiceDueDateOnIssueHint": "Laissée vide, l'échéance est fixée selon vos conditions de paiement à l'envoi de la facture.",
-    "noPaymentTerms": "Aucune condition de paiement définie, donc pas d'échéance.",
-    "setPaymentTerms": "Définir les conditions de paiement",
+    "noPaymentTerms": "Le nombre de jours pour payer n'est pas défini, donc pas d'échéance.",
+    "setPaymentTerms": "Définir les jours pour payer",
     "noDueDatePlaceholder": "Pas d'échéance",
     "typeOptions": {
       "maintenance": "Maintenance",

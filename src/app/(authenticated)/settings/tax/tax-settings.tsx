@@ -31,6 +31,7 @@ import {
 } from '@/lib/tax-components'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 /** A component as it sits in the form: the rate stays text until it is saved. */
 interface ComponentRow {
@@ -137,30 +138,52 @@ export function TaxSettings({
     setSplitTax(on)
   }
 
+  const markSaved = useUnsavedSettings(
+    [
+      taxEnabled,
+      defaultTaxRate,
+      taxInclusive,
+      taxLabel,
+      lineItemsInclTax,
+      splitTax,
+      taxSelective,
+      taxOnParts,
+      taxOnLabor,
+      taxOnShopFee,
+      components,
+    ],
+    saving
+  )
+
   const handleSave = async () => {
     if (taxEnabled && splitTax && !splitDefinitions) {
       toast.error(t('tax.splitIncomplete'))
       return
     }
+    // The rate and the split are kept while tax is off, so they are there when
+    // it comes back. Nothing is charged meanwhile: whatever reads them looks at
+    // the switch first (readWorkshopTax). Rows left half filled in while tax is
+    // off are not worth stopping the save for, and are dropped.
+    const splitToSave = splitTax ? splitDefinitions : null
     setSaving(true)
     const saved = await saveSettings({
       [SETTING_KEYS.TAX_ENABLED]: String(taxEnabled),
-      [SETTING_KEYS.DEFAULT_TAX_RATE]: taxEnabled ? effectiveRate : '0',
+      [SETTING_KEYS.DEFAULT_TAX_RATE]: splitToSave ? effectiveRate : defaultTaxRate,
       [SETTING_KEYS.TAX_INCLUSIVE]: String(taxInclusive),
       [SETTING_KEYS.TAX_LABEL]: taxLabel.trim(),
       [SETTING_KEYS.INVOICE_LINE_ITEMS_INCL_TAX]: String(lineItemsInclTax),
-      [SETTING_KEYS.TAX_MODE]: taxEnabled && splitTax ? 'split' : 'single',
+      [SETTING_KEYS.TAX_MODE]: splitToSave ? 'split' : 'single',
       [SETTING_KEYS.TAX_SELECTIVE]: String(taxSelective),
       [SETTING_KEYS.TAX_APPLIES_TO_PARTS]: String(taxOnParts),
       [SETTING_KEYS.TAX_APPLIES_TO_LABOR]: String(taxOnLabor),
       [SETTING_KEYS.TAX_APPLIES_TO_SHOP_FEE]: String(taxOnShopFee),
-      [SETTING_KEYS.TAX_COMPONENTS]:
-        taxEnabled && splitTax && splitDefinitions
-          ? serializeTaxComponentDefinitions(splitDefinitions)
-          : '',
+      [SETTING_KEYS.TAX_COMPONENTS]: splitToSave
+        ? serializeTaxComponentDefinitions(splitToSave)
+        : '',
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('currency.saved'))
   }

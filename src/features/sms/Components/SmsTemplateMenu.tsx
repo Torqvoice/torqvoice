@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { interpolateSmsTemplate } from '@/lib/sms-templates'
 import { getSmsTemplates } from '../Actions/smsActions'
 
 interface SmsTemplateMenuProps {
@@ -23,7 +24,8 @@ interface SmsTemplateMenuProps {
  *
  * Only templates that read on their own are listed: the ones built around a
  * share link or an invoice total need a job to fill them in, so offering them
- * here would only paste raw {placeholders} into the message.
+ * here would only paste raw {placeholders} into the message. The names of the
+ * workshop and of whoever is writing are known here, and are filled in.
  */
 export function SmsTemplateMenu({ onPick, className }: SmsTemplateMenuProps) {
   const t = useTranslations('messages.compose')
@@ -37,8 +39,12 @@ export function SmsTemplateMenu({ onPick, className }: SmsTemplateMenuProps) {
       const result = await getSmsTemplates()
       if (cancelled) return
       if (result.success && result.data) {
+        const { companyName, currentUser } = result.data
         const usable = Object.values(result.data.templates)
           .filter((body): body is string => typeof body === 'string' && !!body.trim())
+          .map((body) =>
+            interpolateSmsTemplate(body, { company_name: companyName, current_user: currentUser })
+          )
           .filter((body) => !body.includes('{'))
         setTemplates([...new Set(usable)])
       }

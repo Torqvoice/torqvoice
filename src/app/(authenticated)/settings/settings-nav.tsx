@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Search, X } from 'lucide-react'
+import { useGuardedPush } from '@/hooks/use-guarded-push'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PlanFeatures } from '@/lib/features'
@@ -67,7 +68,7 @@ function SettingsSearch({
   const slashKey = inMenu && prefs.enabled && prefs.singleKeys
   const t = useTranslations('search.settingsSearch')
   const tSettings = useTranslations('settings')
-  const router = useRouter()
+  const push = useGuardedPush()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -84,7 +85,7 @@ function SettingsSearch({
 
   const open = (href: string, anchor?: string) => {
     setQuery('')
-    router.push(href)
+    push(href)
     if (anchor) requestSpotlight(anchor)
   }
 
@@ -270,7 +271,7 @@ export function SettingsNav({
   mobile,
 }: NavProps) {
   const pathname = usePathname()
-  const router = useRouter()
+  const push = useGuardedPush()
   const t = useTranslations('settings')
 
   const pages = visibleSettingsPages({ isCloud, supportEnabled })
@@ -319,7 +320,7 @@ export function SettingsNav({
         <SettingsSearch features={features} isCloud={isCloud} supportEnabled={supportEnabled} />
         {/* The address itself, so that on a page under Integrations choosing
             Integrations is still a change, and goes there. */}
-        <Select value={pathname} onValueChange={(value) => router.push(value)}>
+        <Select value={pathname} onValueChange={push}>
           {/* The page you are on, and in words that the rest are behind the press:
               a bare "Company" with an arrow read as a field to fill in. */}
           <SelectTrigger

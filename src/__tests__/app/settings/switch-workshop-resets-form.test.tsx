@@ -32,6 +32,7 @@ vi.mock('@/features/settings/Components/SettingsSpotlight', () => ({
   SettingsSpotlight: () => null,
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import SettingsLayout from '@/app/(authenticated)/settings/layout'
 
 /** Holds what it was first given, as the settings forms do. */
@@ -44,7 +45,7 @@ const page = (name: string) => SettingsLayout({ children: <Form name={name} /> }
 describe('a settings form', () => {
   it("shows the other workshop's values after switching to it", async () => {
     workshop.id = 'org-1'
-    const { rerender } = render(await page('Bergen Auto'))
+    const { rerender } = render(await page('Bergen Auto'), { wrapper: ConfirmProvider })
     workshop.id = 'org-2'
     rerender(await page('Oslo Auto'))
     expect(screen.getByLabelText('name')).toHaveValue('Oslo Auto')
@@ -52,7 +53,7 @@ describe('a settings form', () => {
 
   it('keeps what is being typed when the same workshop refreshes', async () => {
     workshop.id = 'org-1'
-    const { rerender } = render(await page('Bergen Auto'))
+    const { rerender } = render(await page('Bergen Auto'), { wrapper: ConfirmProvider })
     fireEvent.change(screen.getByLabelText('name'), { target: { value: 'Bergen Autoverksted' } })
     rerender(await page('Bergen Auto'))
     expect(screen.getByLabelText('name')).toHaveValue('Bergen Autoverksted')

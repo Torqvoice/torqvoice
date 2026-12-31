@@ -14,6 +14,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { Gauge, Loader2, Save } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 export function MaintenanceSettings({ settings }: { settings: Record<string, string> }) {
   const router = useRouter()
@@ -34,6 +35,8 @@ export function MaintenanceSettings({ settings }: { settings: Record<string, str
     settings[SETTING_KEYS.MAINTENANCE_APPROACHING_THRESHOLD] || '1000'
   )
 
+  const markSaved = useUnsavedSettings([enabled, serviceInterval, approachingThreshold], saving)
+
   const handleSave = async () => {
     setSaving(true)
     const saved = await saveSettings({
@@ -43,6 +46,7 @@ export function MaintenanceSettings({ settings }: { settings: Record<string, str
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('maintenance.saved'))
   }

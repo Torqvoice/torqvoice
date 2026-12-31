@@ -200,14 +200,15 @@ export function CustomFieldsManager({
     setLoading(true)
     // Sent as-is: '' clears a default, and a type without options clears
     // the list a select used to have.
+    const { name, ...form } = formData
     const payload = {
-      ...formData,
+      ...form,
       options: formData.fieldType === 'select' ? formData.options : '',
       defaultValue: formData.defaultValue,
     }
 
     const result = editing
-      ? await updateFieldDefinition({ id: editing.id, ...payload })
+      ? await updateFieldDefinition({ id: editing.id, name, ...payload })
       : await createFieldDefinition(payload)
 
     if (result.success) {
@@ -321,10 +322,6 @@ export function CustomFieldsManager({
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-muted-foreground font-mono">
-                      {field.name}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">·</span>
                     <span className="text-[11px] text-muted-foreground">
                       {entityTypeLabels[field.entityType]}
                     </span>
@@ -399,35 +396,14 @@ export function CustomFieldsManager({
           </DialogHeader>
           <DialogBody className="space-y-4">
             <div className="space-y-2">
-              <Label>{t('customFields.label')}</Label>
+              <Label htmlFor="custom-field-label">{t('customFields.label')}</Label>
               <Input
+                id="custom-field-label"
                 placeholder={t('customFields.labelPlaceholder')}
                 value={formData.label}
-                onChange={(e) => {
-                  setFormData({
-                    ...formData,
-                    label: e.target.value,
-                    name: editing
-                      ? formData.name
-                      : e.target.value
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, '_')
-                          .replace(/^_|_$/g, ''),
-                  })
-                }}
+                maxLength={100}
+                onChange={(e) => setFormData({ ...formData, label: e.target.value })}
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label>{t('customFields.fieldName')}</Label>
-              <Input
-                placeholder={t('customFields.fieldNamePlaceholder')}
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                disabled={!!editing}
-                className="font-mono"
-              />
-              <p className="text-xs text-muted-foreground">{t('customFields.fieldNameHint')}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -621,7 +597,7 @@ export function CustomFieldsManager({
             <Button
               data-save-shortcut
               onClick={handleSave}
-              disabled={loading || !formData.name || !formData.label}
+              disabled={loading || !formData.label.trim()}
             >
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {editing ? t('customFields.update') : t('customFields.create')}
