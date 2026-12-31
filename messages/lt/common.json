@@ -312,7 +312,8 @@
       "save": "Įrašyti",
       "saved": "Nuorodos galiojimas įrašytas",
       "saveFailed": "Nepavyko įrašyti nuorodos galiojimo. Bandykite dar kartą."
-    }
+    },
+    "preview": "Žiūrėti, ką mato klientas"
   },
   "searchableSelect": {
     "choose": "Pasirinkite...",

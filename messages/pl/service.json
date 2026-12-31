@@ -460,9 +460,10 @@
   },
   "share": {
     "title": "Udostępnij Fakturę",
-    "description": "Wygeneruj publiczny link, który pozwala każdemu wyświetlać i pobierać tę fakturę bez logowania.",
+    "description": "Każdy, kto ma link, może otworzyć i pobrać tę fakturę bez logowania.",
     "generateLink": "Wygeneruj Publiczny Link",
-    "copyLink": "Kopiuj link"
+    "copyLink": "Kopiuj link",
+    "followsJob": "Zmiany w zleceniu od razu widać pod linkiem, dopóki faktura nie zostanie opłacona lub zablokowana."
   },
   "sidebar": {
     "vehicle": "Pojazd",

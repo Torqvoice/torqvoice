@@ -200,6 +200,9 @@ export default async function PublicInvoicePage({
       dateFormat={assembly.invoiceSettings.dateFormat}
       timezone={assembly.invoiceSettings.timezone}
       termsOfSaleUrl={termsOfSaleUrl}
+      // The bar is there only for the workshop's own people. Their look at the
+      // page is not the customer's, and the job must not say it was.
+      countView={!designBar}
       primaryColor={assembly.template.primaryColor || '#d97706'}
       headerStyle={assembly.template.headerStyle || 'standard'}
       logoSize={assembly.template.logoSize || 100}

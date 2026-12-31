@@ -312,7 +312,8 @@
       "save": "Salvar",
       "saved": "Expiração do link salva",
       "saveFailed": "Não foi possível salvar a expiração do link. Tente novamente."
-    }
+    },
+    "preview": "Ver o que o cliente vê"
   },
   "searchableSelect": {
     "choose": "Escolher...",

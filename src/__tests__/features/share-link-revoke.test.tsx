@@ -197,6 +197,13 @@ describe('invoice share dialog', () => {
     expect(screen.getByRole('button', { name: 'Generate Public Link' })).toBeInTheDocument()
   })
 
+  it('opens the page the customer gets', () => {
+    render(dialog('tok'))
+    const look = screen.getByRole('link', { name: 'See what the customer sees' })
+    expect(look).toHaveAttribute('href', expect.stringContaining('/share/invoice/org1/tok'))
+    expect(look).toHaveAttribute('target', '_blank')
+  })
+
   it('says so when a new link cannot be created, and lets it be tried again', async () => {
     generatePublicLink.mockImplementation(DROPPED)
     render(dialog(null))

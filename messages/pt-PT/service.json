@@ -460,9 +460,10 @@
   },
   "share": {
     "title": "Partilhar fatura",
-    "description": "Gere um link público que permite a qualquer pessoa ver e transferir esta fatura sem iniciar sessão.",
+    "description": "Qualquer pessoa com o link pode abrir e transferir esta fatura sem iniciar sessão.",
     "generateLink": "Gerar link público",
-    "copyLink": "Copiar link"
+    "copyLink": "Copiar link",
+    "followsJob": "O que alterar no trabalho aparece logo no link, até a fatura estar paga ou bloqueada."
   },
   "sidebar": {
     "vehicle": "Viatura",

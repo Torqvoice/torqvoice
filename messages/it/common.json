@@ -312,7 +312,8 @@
       "save": "Salva",
       "saved": "Scadenza del link salvata",
       "saveFailed": "Impossibile salvare la scadenza del link. Riprova."
-    }
+    },
+    "preview": "Guarda cosa vede il cliente"
   },
   "searchableSelect": {
     "choose": "Scegli...",

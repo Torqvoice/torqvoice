@@ -460,9 +460,10 @@
   },
   "share": {
     "title": "Dalintis sąskaita",
-    "description": "Sugeneruokite viešą nuorodą, leidžiančią bet kam peržiūrėti ir atsisiųsti šią sąskaitą be prisijungimo.",
+    "description": "Kiekvienas, turintis nuorodą, gali atidaryti ir atsisiųsti šią sąskaitą neprisijungęs.",
     "generateLink": "Generuoti viešą nuorodą",
-    "copyLink": "Kopijuoti nuorodą"
+    "copyLink": "Kopijuoti nuorodą",
+    "followsJob": "Tai, ką pakeičiate darbe, nuorodoje matoma iš karto, kol sąskaita apmokama arba užrakinama."
   },
   "sidebar": {
     "vehicle": "Transporto priemonė",

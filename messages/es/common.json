@@ -312,7 +312,8 @@
       "save": "Guardar",
       "saved": "Caducidad del enlace guardada",
       "saveFailed": "No se pudo guardar la caducidad del enlace. Inténtalo de nuevo."
-    }
+    },
+    "preview": "Ver lo que ve el cliente"
   },
   "searchableSelect": {
     "choose": "Elegir...",

@@ -704,6 +704,20 @@ describe('InvoiceView', () => {
     expect(screen.queryByText(/diagnostic reports/i)).not.toBeInTheDocument()
   })
 
+  describe('counting views', () => {
+    const counted = () =>
+      mockFetch.mock.calls.some((c: unknown[]) => c[0] === '/api/public/track-view')
+
+    it("counts the customer's visit, not the workshop's own look", () => {
+      mockFetch.mockResolvedValue({ ok: true })
+      const { unmount } = renderView({ ...DEFAULT_PROPS, countView: false })
+      expect(counted()).toBe(false)
+      unmount()
+      renderView(DEFAULT_PROPS)
+      expect(counted()).toBe(true)
+    })
+  })
+
   describe('Download PDF', () => {
     it('says so when the PDF cannot be made', async () => {
       mockFetch.mockResolvedValue({ ok: false, status: 500 })
