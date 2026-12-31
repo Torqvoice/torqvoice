@@ -63,6 +63,7 @@ vi.mock('@/features/quotes/Actions/convertTypedQuote', () => ({
 const handleGated = vi.hoisted(() => vi.fn())
 vi.mock('@/components/upgrade-gate', () => ({ handleGated }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { PlateLookupProvider } from '@/components/plate-lookup-context'
 import { ServiceTypeProvider } from '@/components/service-type-context'
 import { ConvertTypedQuoteDialog } from '@/features/quotes/Components/ConvertTypedQuoteDialog'
@@ -101,7 +102,8 @@ const app = (ui: ReactNode, { marine = false, canCreate = true } = {}) =>
       <PlateLookupProvider value={{ available: false, canCreate, registryName: null }}>
         {ui}
       </PlateLookupProvider>
-    </ServiceTypeProvider>
+    </ServiceTypeProvider>,
+    { wrapper: ConfirmProvider }
   )
 
 const openNewQuote = async (

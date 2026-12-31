@@ -1,20 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
-import { statusMessageKeys } from '../Components/service-detail/types'
-
-/**
- * Status keys under service.basicInfo.statusOptions, by stored value. A
- * booking stores `scheduled`, and older demo data still has `in_progress`
- * from before the values were hyphenated.
- */
-const STATUS_KEYS: Record<string, string> = {
-  ...statusMessageKeys,
-  scheduled: 'scheduled',
-  in_progress: 'in_progress',
-  waiting_parts: 'waiting_parts',
-}
-
-const TYPES = new Set(['maintenance', 'repair', 'upgrade', 'inspection'])
+import { serviceWords } from './serviceWords'
 
 /**
  * A work order's status and type as the reader's language says them.
@@ -27,12 +13,5 @@ const TYPES = new Set(['maintenance', 'repair', 'upgrade', 'inspection'])
 export function useServiceLabels() {
   const t = useTranslations('service.basicInfo')
   // Stable between renders, so a list can filter and sort by them inside a memo.
-  return useMemo(
-    () => ({
-      status: (value: string) =>
-        STATUS_KEYS[value] ? t(`statusOptions.${STATUS_KEYS[value]}`) : value,
-      type: (value: string) => (TYPES.has(value) ? t(`typeOptions.${value}`) : value),
-    }),
-    [t]
-  )
+  return useMemo(() => serviceWords(t), [t])
 }
