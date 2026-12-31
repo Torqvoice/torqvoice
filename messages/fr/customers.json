@@ -40,6 +40,8 @@
     "phoneCopied": "Numéro de téléphone copié dans le presse-papiers",
     "taxIdLabel": "N° TVA",
     "taxExemptBadge": "Exonéré de taxe",
+    "laborRateBadge": "Taux horaire {rate}/h",
+    "laborRateNote": "Les nouvelles lignes de main-d'œuvre commencent au taux propre à {name} : {rate}/h.",
     "invoiceDesignBadge": "Design de facture : {name}",
     "invoiceDesignBadgeHint": "Les factures de ce client s'impriment avec ce design au lieu de celui par défaut de l'atelier. Ouvrir dans le designer.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Affiché sur les factures et devis lorsque ce client est l acheteur.",
     "taxExempt": "Exonéré de taxe",
     "taxExemptHint": "Lorsque activé, les nouvelles factures et devis pour ce client n incluront pas de taxe.",
+    "laborRate": "Taux horaire ({currency}/h)",
+    "laborRatePlaceholder": "Taux de l'atelier",
+    "laborRateHint": "Les nouvelles lignes de main-d'œuvre de ce client commencent à ce taux. Laissez vide pour utiliser le taux de l'atelier.",
     "notesPlaceholder": "Notes supplémentaires...",
     "customerUpdated": "Client mis à jour",
     "customerCreated": "Client créé",

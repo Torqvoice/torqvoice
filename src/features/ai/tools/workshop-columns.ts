@@ -228,6 +228,7 @@ export const TABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
     'taxExempt',
     'reminderOptOut',
     'poRequired',
+    'laborRate',
     'notes',
     'createdAt',
     'updatedAt',

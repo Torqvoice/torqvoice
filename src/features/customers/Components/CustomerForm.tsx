@@ -10,6 +10,7 @@ import {
   NAME_MAX_LENGTH,
   NOTES_MAX_LENGTH,
   SHORT_TEXT_MAX_LENGTH,
+  UNIT_PRICE_MAX,
 } from '@/lib/input-limits'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -39,6 +40,7 @@ import { Loader2 } from 'lucide-react'
 import { clearableInput } from '@/lib/clearable'
 import { handleGated } from '@/components/upgrade-gate'
 import { useCustomerReferenceEnabled } from '@/components/customer-reference-context'
+import { useCurrencySymbol } from '@/components/currency-settings-context'
 import { useEInvoicingEnabled } from '@/components/einvoicing-context'
 import { CountryPicker } from '@/features/team/Components/CountryPicker'
 import { openBooking, useBookingAccess } from '@/components/booking-launcher'
@@ -84,6 +86,8 @@ interface CustomerFormProps {
     reminderOptOut: boolean
     invoiceDesignId: string | null
     poRequired?: boolean
+    /** Always saved, like the switches: a caller has to have loaded it. */
+    laborRate: number | null
     notes?: string | null
   }
   /**
@@ -92,7 +96,12 @@ interface CustomerFormProps {
    * Ignored when editing an existing customer.
    */
   defaults?: { name?: string; address?: string; phone?: string }
-  onCreated?: (customer: { id: string; name: string; company: string | null }) => void
+  onCreated?: (customer: {
+    id: string
+    name: string
+    company: string | null
+    laborRate?: number | null
+  }) => void
 }
 
 export function CustomerForm({
@@ -106,6 +115,7 @@ export function CustomerForm({
   const tEInvoice = useTranslations('einvoice.customer')
   const { canBook } = useBookingAccess()
   const tc = useTranslations('common')
+  const currencySymbol = useCurrencySymbol()
   const router = useRouter()
   const modal = useGlassModal()
   const tv = useTranslations('vehicles.form')
@@ -354,6 +364,8 @@ export function CustomerForm({
     }
 
     setLoading(true)
+    // Empty follows the workshop's rate; a typed 0 is a rate.
+    const laborRate = String(formData.get('laborRate') ?? '').trim()
     // An emptied field reaches the update action as '' so it can be cleared.
     const optional = (name: string) => clearableInput(formData.get(name), Boolean(customer))
     const data = {
@@ -374,6 +386,7 @@ export function CustomerForm({
       ...(referenceEnabled && (!customer || customer.poRequired !== undefined)
         ? { poRequired }
         : {}),
+      laborRate: laborRate ? Number(laborRate) : null,
       notes: optional('notes'),
       invoiceDesignId: invoiceDesignId === FOLLOW_DEFAULT ? null : invoiceDesignId,
       ...(customFields ? { customFields } : {}),
@@ -662,6 +675,24 @@ export function CustomerForm({
                   <p className="text-xs text-muted-foreground">{t('taxExemptHint')}</p>
                 </div>
                 <Switch checked={taxExempt} onCheckedChange={setTaxExempt} />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="laborRate">{t('laborRate', { currency: currencySymbol })}</Label>
+                <Input
+                  id="laborRate"
+                  name="laborRate"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  max={UNIT_PRICE_MAX}
+                  step="any"
+                  {...fieldErrors.invalidProps('laborRate')}
+                  placeholder={t('laborRatePlaceholder')}
+                  defaultValue={customer?.laborRate ?? ''}
+                />
+                {fieldErrors.message('laborRate')}
+                <p className="text-xs text-muted-foreground">{t('laborRateHint')}</p>
               </div>
 
               {designOptions.length > 0 && (

@@ -68,7 +68,10 @@ export interface ServicePageClientProps {
   warrantyTexts: WarrantyTexts
   defaultTaxRate: number
   taxEnabled: boolean
+  /** What a new labor line starts at: the customer's own rate, else the workshop's. */
   defaultLaborRate: number
+  /** The workshop's rate, which presets are saved with. */
+  workshopLaborRate: number
   /** The workshop's shop fee, for re-pricing a percentage one as lines change. */
   shopFee?: ShopFeeConfig | null
   /** How the workshop taxes its lines; every line taxed when left out. */

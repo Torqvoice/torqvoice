@@ -40,6 +40,8 @@
     "phoneCopied": "Telefonnummer in die Zwischenablage kopiert",
     "taxIdLabel": "USt-IdNr.",
     "taxExemptBadge": "Steuerbefreit",
+    "laborRateBadge": "Stundensatz {rate}/Std.",
+    "laborRateNote": "Neue Arbeitspositionen beginnen mit dem eigenen Satz von {name}: {rate}/Std.",
     "invoiceDesignBadge": "Rechnungsdesign: {name}",
     "invoiceDesignBadgeHint": "Rechnungen für diesen Kunden werden mit diesem Design statt dem Werkstatt-Standard gedruckt. Im Designer öffnen.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Wird auf Rechnungen und Angeboten angezeigt, wenn dieser Kunde der Käufer ist.",
     "taxExempt": "Steuerbefreit",
     "taxExemptHint": "Wenn aktiviert, enthalten neue Rechnungen und Angebote für diesen Kunden keine Steuer.",
+    "laborRate": "Stundensatz ({currency}/Std.)",
+    "laborRatePlaceholder": "Satz der Werkstatt",
+    "laborRateHint": "Neue Arbeitspositionen für diesen Kunden beginnen mit diesem Satz. Leer lassen, um den Satz der Werkstatt zu verwenden.",
     "notesPlaceholder": "Weitere Anmerkungen...",
     "customerUpdated": "Kunde aktualisiert",
     "customerCreated": "Kunde angelegt",

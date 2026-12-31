@@ -40,6 +40,8 @@
     "phoneCopied": "Telefon numarası panoya kopyalandı",
     "taxIdLabel": "Vergi no",
     "taxExemptBadge": "Vergiden muaf",
+    "laborRateBadge": "İşçilik ücreti {rate}/sa",
+    "laborRateNote": "Yeni işçilik satırları {name} için geçerli ücretle başlar: {rate}/sa.",
     "invoiceDesignBadge": "Fatura tasarımı: {name}",
     "invoiceDesignBadgeHint": "Bu müşterinin faturaları atölye varsayılanı yerine bu tasarımla yazdırılır. Tasarımcıda açın.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Bu müşteri alıcı olduğunda faturalar ve tekliflerde gösterilir.",
     "taxExempt": "Vergiden muaf",
     "taxExemptHint": "Etkinleştirildiğinde, bu müşteri için yeni faturalar ve teklifler vergi içermez.",
+    "laborRate": "İşçilik ücreti ({currency}/sa)",
+    "laborRatePlaceholder": "Atölyenin ücreti",
+    "laborRateHint": "Bu müşterinin yeni işçilik satırları bu ücretle başlar. Atölyenizin ücretini kullanmak için boş bırakın.",
     "notesPlaceholder": "Ek notlar...",
     "customerUpdated": "Müşteri güncellendi",
     "customerCreated": "Müşteri oluşturuldu",

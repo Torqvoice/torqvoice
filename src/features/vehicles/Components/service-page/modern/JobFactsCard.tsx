@@ -554,7 +554,13 @@ export function JobFactsCard({
         {infoOpen && (
           <>
             <div className="order-2 border-t border-card-edge px-4 py-3 @xl:order-none @xl:border-r">
-              {customer && <CustomerDetails customer={customer} formatDate={formatDate} />}
+              {customer && (
+                <CustomerDetails
+                  customer={customer}
+                  formatDate={formatDate}
+                  formatCurrency={(amount) => formatCurrency(amount, currencyCode)}
+                />
+              )}
             </div>
             <div className="order-4 border-t border-card-edge px-4 py-3 @xl:order-none">
               {vehicle && (
@@ -757,9 +763,11 @@ type Customer = NonNullable<ServiceDetail['customer']>
 function CustomerDetails({
   customer,
   formatDate,
+  formatCurrency,
 }: {
   customer: Customer
   formatDate: (date: Date | string) => string
+  formatCurrency: (amount: number) => string
 }) {
   const t = useTranslations('service.modern.vehicleInfo')
   const tForm = useTranslations('customers.form')
@@ -800,6 +808,9 @@ function CustomerDetails({
     customer.taxExempt ? tDetail('taxExemptBadge') : null,
     customer.reminderOptOut ? tForm('reminderOptOut') : null,
     referenceEnabled && customer.poRequired ? tForm('poRequiredBadge') : null,
+    customer.laborRate != null
+      ? tDetail('laborRateBadge', { rate: formatCurrency(customer.laborRate) })
+      : null,
   ].filter((badge): badge is string => Boolean(badge))
 
   return (

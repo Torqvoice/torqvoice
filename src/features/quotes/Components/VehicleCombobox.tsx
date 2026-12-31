@@ -25,7 +25,7 @@ export interface VehicleOption {
   /** Null unless the workshop uses the fleet / unit number. */
   fleetNumber?: string | null
   customerId: string | null
-  customer: { id: string; name: string } | null
+  customer: { id: string; name: string; laborRate?: number | null } | null
 }
 
 const PAGE_SIZE = 50

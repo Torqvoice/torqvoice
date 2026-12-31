@@ -646,7 +646,7 @@ export async function searchCustomers(search?: string, limit = 20, offset = 0) {
       )
       return db.customer.findMany({
         where,
-        select: { id: true, name: true, company: true },
+        select: { id: true, name: true, company: true, laborRate: true },
         orderBy: { name: 'asc' },
         skip: offset,
         take: limit,
@@ -666,7 +666,7 @@ export async function getCustomerOption(customerId: string) {
     async ({ organizationId }) => {
       const customer = await db.customer.findFirst({
         where: { id: customerId, organizationId },
-        select: { id: true, name: true, company: true },
+        select: { id: true, name: true, company: true, laborRate: true },
       })
       if (!customer) throw new Error('Customer not found')
       return customer

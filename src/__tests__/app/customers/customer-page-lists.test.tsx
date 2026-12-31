@@ -56,6 +56,7 @@ const CUSTOMER = {
   taxId: null,
   taxExempt: false,
   reminderOptOut: false,
+  laborRate: null,
   invoiceDesignId: null,
   notes: null,
   vehicles: [vehicle('v1', 'F-150', false), vehicle('v2', 'Focus', true)],

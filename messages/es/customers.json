@@ -40,6 +40,8 @@
     "phoneCopied": "Número de teléfono copiado al portapapeles",
     "taxIdLabel": "NIF",
     "taxExemptBadge": "Exento de impuestos",
+    "laborRateBadge": "Mano de obra {rate}/h",
+    "laborRateNote": "Las nuevas líneas de mano de obra empiezan con la tarifa propia de {name}: {rate}/h.",
     "invoiceDesignBadge": "Diseño de factura: {name}",
     "invoiceDesignBadgeHint": "Las facturas de este cliente se imprimen con este diseño en lugar del predeterminado del taller. Ábrelo en el diseñador.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Se muestra en facturas y presupuestos cuando este cliente es el comprador.",
     "taxExempt": "Exento de impuestos",
     "taxExemptHint": "Cuando está activado, las nuevas facturas y presupuestos para este cliente no incluirán impuesto.",
+    "laborRate": "Tarifa de mano de obra ({currency}/h)",
+    "laborRatePlaceholder": "Tarifa del taller",
+    "laborRateHint": "Las nuevas líneas de mano de obra de este cliente empiezan con esta tarifa. Déjelo vacío para usar la tarifa del taller.",
     "notesPlaceholder": "Notas adicionales...",
     "customerUpdated": "Cliente actualizado",
     "customerCreated": "Cliente creado",

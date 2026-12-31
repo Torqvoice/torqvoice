@@ -155,6 +155,7 @@ interface CustomerDetail {
   taxExempt: boolean
   reminderOptOut: boolean
   poRequired?: boolean
+  laborRate: number | null
   notes: string | null
   invoiceDesignId: string | null
   /** The design the customer's invoices print with, when one was chosen. */
@@ -236,6 +237,7 @@ export function CustomerDetailClient({
   /** An AI vendor is connected, so the Ask AI sheet can answer about this customer. */
   aiEnabled?: boolean
 }) {
+  const formatCurrency = useFormatCurrency()
   const t = useTranslations('customers.detail')
   const format = useFormatter()
   const tVehicles = useTranslations('vehicles.list')
@@ -478,6 +480,14 @@ export function CustomerDetailClient({
                 {customer.taxExempt && (
                   <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                     {t('taxExemptBadge')}
+                  </span>
+                )}
+                {customer.laborRate !== null && (
+                  <span
+                    data-testid="labor-rate-badge"
+                    className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+                  >
+                    {t('laborRateBadge', { rate: formatCurrency(customer.laborRate) })}
                   </span>
                 )}
                 {referenceEnabled && customer.poRequired && (

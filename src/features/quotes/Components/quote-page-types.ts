@@ -93,6 +93,7 @@ export interface QuoteRecord {
     phone: string | null
     address: string | null
     company: string | null
+    laborRate?: number | null
   } | null
   vehicle: {
     id: string

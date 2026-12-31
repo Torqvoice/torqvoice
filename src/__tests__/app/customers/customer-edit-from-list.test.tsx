@@ -59,6 +59,7 @@ const PLAIN = {
   taxId: null,
   taxExempt: false,
   reminderOptOut: false,
+  laborRate: null,
   invoiceDesignId: null,
   notes: null,
   _count: { vehicles: 1 },
@@ -70,6 +71,7 @@ const EXEMPT = {
   name: 'Embassy Motors',
   taxExempt: true,
   reminderOptOut: true,
+  laborRate: 95.5,
   invoiceDesignId: 'design-1',
 }
 
@@ -134,6 +136,7 @@ describe('editing customers from the list', () => {
         notes: 'Call before noon',
         taxExempt: true,
         reminderOptOut: true,
+        laborRate: 95.5,
         invoiceDesignId: 'design-1',
       })
     )
@@ -153,8 +156,29 @@ describe('editing customers from the list', () => {
         id: 'c1',
         taxExempt: false,
         reminderOptOut: false,
+        laborRate: null,
         invoiceDesignId: null,
       })
+    )
+  })
+
+  it('saves an hourly rate typed for a customer, and clears one emptied', async () => {
+    renderList()
+    const rate = () => screen.getByLabelText(/^Labor rate/)
+    await openEdit(0)
+    expect(rate()).toHaveValue(null)
+    fireEvent.change(rate(), { target: { value: '80' } })
+    await saveForm()
+    expect(updateCustomer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'c1', laborRate: 80 })
+    )
+
+    await openEdit(1)
+    expect(rate()).toHaveValue(95.5)
+    fireEvent.change(rate(), { target: { value: '' } })
+    await saveForm()
+    expect(updateCustomer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'c2', laborRate: null })
     )
   })
 

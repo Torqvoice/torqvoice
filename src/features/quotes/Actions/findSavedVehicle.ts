@@ -22,7 +22,7 @@ export interface SavedVehicleMatch {
   make: string
   model: string
   licensePlate: string | null
-  customer: { id: string; name: string } | null
+  customer: { id: string; name: string; laborRate?: number | null } | null
   matchedBy: 'vin' | 'plate'
   /** Its jobs so far, cancelled ones left out. */
   jobs: number
@@ -82,7 +82,7 @@ export async function findSavedVehicle(input: unknown) {
           make: true,
           model: true,
           licensePlate: true,
-          customer: { select: { id: true, name: true } },
+          customer: { select: { id: true, name: true, laborRate: true } },
           _count: {
             select: { serviceRecords: { where: { status: { not: 'cancelled' } } } },
           },

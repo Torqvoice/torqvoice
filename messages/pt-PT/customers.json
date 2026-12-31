@@ -40,6 +40,8 @@
     "phoneCopied": "Número de telefone copiado para a área de transferência",
     "taxIdLabel": "NIF",
     "taxExemptBadge": "Isento de IVA",
+    "laborRateBadge": "Mão de obra {rate}/h",
+    "laborRateNote": "As novas linhas de mão de obra começam com o preço próprio de {name}: {rate}/h.",
     "invoiceDesignBadge": "Design da fatura: {name}",
     "invoiceDesignBadgeHint": "As faturas deste cliente são impressas com este design em vez do design predefinido da oficina. Abra-o no editor de design.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Apresentado nas faturas e orçamentos quando este cliente é o adquirente.",
     "taxExempt": "Isento de IVA",
     "taxExemptHint": "Quando ativado, as novas faturas e orçamentos deste cliente não incluem IVA.",
+    "laborRate": "Preço de mão de obra ({currency}/h)",
+    "laborRatePlaceholder": "Preço da oficina",
+    "laborRateHint": "As novas linhas de mão de obra deste cliente começam com este preço. Deixe vazio para usar o preço da oficina.",
     "notesPlaceholder": "Notas adicionais...",
     "customerUpdated": "Cliente atualizado",
     "customerCreated": "Cliente criado",

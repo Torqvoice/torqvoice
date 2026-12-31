@@ -258,6 +258,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                         id: vehicle.customer.id,
                         name: vehicle.customer.name,
                         company: null,
+                        laborRate: vehicle.customer.laborRate,
                       })
                     }
                   }

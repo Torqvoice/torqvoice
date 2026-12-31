@@ -27,6 +27,9 @@ model Customer {
   /// a job for them cannot be invoiced while ServiceRecord.customerReference
   /// is empty. Only enforced while the workshop has the field switched on.
   poRequired       Boolean   @default(false)
+  /// The hourly rate agreed with this customer: what their new labor lines
+  /// start at. Null follows the workshop's default labor rate.
+  laborRate        Float?
   notes            String?
   telegramChatId   String?
   createdAt        DateTime  @default(now())

@@ -5,6 +5,7 @@ import {
   NAME_MAX_LENGTH,
   NOTES_MAX_LENGTH,
   SHORT_TEXT_MAX_LENGTH,
+  UNIT_PRICE_MAX,
 } from '@/lib/input-limits'
 
 import { isPhoneNumber } from '../Lib/phoneNumber'
@@ -37,6 +38,8 @@ export const createCustomerSchema = z.object({
   reminderOptOut: z.boolean().optional(),
   /** Invoices wait for a reference / PO. Kept only by a workshop that uses the field. */
   poRequired: z.boolean().optional(),
+  /** What an hour costs this customer; null follows the workshop's rate. */
+  laborRate: z.number().min(0).max(UNIT_PRICE_MAX).nullable().optional(),
   notes: z.string().max(NOTES_MAX_LENGTH).optional(),
   /** An invoice design for this customer's invoices; null follows the default. */
   invoiceDesignId: z.string().nullable().optional(),

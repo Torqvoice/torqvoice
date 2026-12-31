@@ -103,6 +103,7 @@ import {
   NO_MARKUP_TIERS,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
+import { presetLineRate } from '@/features/customers/Lib/laborRate'
 import { findingLaborLine } from '@/features/vehicles/Lib/findingLaborLine'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useDateSettings } from '@/components/date-settings-context'
@@ -146,6 +147,7 @@ export function ServicePageClient({
   defaultTaxRate,
   taxEnabled,
   defaultLaborRate,
+  workshopLaborRate,
   shopFee = null,
   lineTax = { selective: false, applies: TAX_APPLIES_TO_ALL },
   taxOffer = null,
@@ -554,15 +556,17 @@ export function ServicePageClient({
   }
 
   const handleSelectPreset = (preset: LaborPresetOption) => {
-    const newItems = preset.items.map((item) => ({
-      description: item.description,
-      hours: item.hours,
-      rate: item.rate > 0 ? item.rate : item.pricingType === 'service' ? 0 : defaultLaborRate,
-      total:
-        item.hours *
-        (item.rate > 0 ? item.rate : item.pricingType === 'service' ? 0 : defaultLaborRate),
-      pricingType: (item.pricingType as 'hourly' | 'service') || 'hourly',
-    }))
+    const rates = { customer: defaultLaborRate, workshop: workshopLaborRate }
+    const newItems = preset.items.map((item) => {
+      const rate = presetLineRate(item, rates)
+      return {
+        description: item.description,
+        hours: item.hours,
+        rate,
+        total: item.hours * rate,
+        pricingType: (item.pricingType as 'hourly' | 'service') || 'hourly',
+      }
+    })
     formState.dirtySetLaborItems((prev) => [...newItems, ...prev])
 
     if (preset.parts?.length) {

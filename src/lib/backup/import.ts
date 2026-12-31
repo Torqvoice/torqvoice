@@ -986,6 +986,8 @@ export async function restoreBackup(
                 reminderOptOut: (c.reminderOptOut as boolean) || false,
                 // A customer whose invoices wait for a reference / PO still does.
                 poRequired: (c.poRequired as boolean) || false,
+                // The hourly rate agreed with them.
+                laborRate: typeof c.laborRate === 'number' ? c.laborRate : null,
                 // The Telegram chat the customer linked; without it their
                 // messages arrive from nobody.
                 telegramChatId: (c.telegramChatId as string) || null,

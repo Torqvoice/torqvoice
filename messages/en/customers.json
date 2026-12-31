@@ -40,6 +40,8 @@
     "phoneCopied": "Phone number copied to clipboard",
     "taxIdLabel": "Tax ID",
     "taxExemptBadge": "Tax exempt",
+    "laborRateBadge": "Labor rate {rate}/hr",
+    "laborRateNote": "New labor lines start at {name}'s own rate, {rate}/hr.",
     "invoiceDesignBadge": "Invoice design: {name}",
     "invoiceDesignBadgeHint": "Invoices for this customer print with this design instead of the workshop default. Open it in the designer.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Shown on invoices and quotes when this customer is the buyer.",
     "taxExempt": "Tax exempt",
     "taxExemptHint": "When enabled, new invoices and quotes for this customer will not include tax.",
+    "laborRate": "Labor rate ({currency}/hr)",
+    "laborRatePlaceholder": "Workshop's rate",
+    "laborRateHint": "New labor lines for this customer start at this rate. Leave empty to use your workshop's rate.",
     "notesPlaceholder": "Additional notes...",
     "customerUpdated": "Customer updated",
     "customerCreated": "Customer created",

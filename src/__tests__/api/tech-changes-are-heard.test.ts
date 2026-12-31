@@ -38,6 +38,7 @@ vi.mock('@/lib/db', () => {
     technician: { findFirst: vi.fn(async () => ({ name: 'Andy' })) },
     appSetting: {
       findFirst: vi.fn(async () => ({ value: 'false' })),
+      findUnique: vi.fn(async () => ({ value: 'false' })),
       findMany: vi.fn(async () => []),
     },
     $transaction: vi.fn(async (run: (tx: unknown) => unknown) => run(db)),

@@ -104,7 +104,9 @@ vi.mock('@/features/quotes/Components/CustomerCombobox', () => ({
   CustomerCombobox: ({ onChange }: { onChange: (id: string, customer: unknown) => void }) => (
     <button
       type="button"
-      onClick={() => onChange('c-2', { id: 'c-2', name: 'ZZ Caller', company: null })}
+      onClick={() =>
+        onChange('c-2', { id: 'c-2', name: 'ZZ Caller', company: null, laborRate: 80 })
+      }
     >
       ZZ Caller
     </button>
@@ -317,6 +319,20 @@ describe('saying who the quote is for', () => {
     await press('ZZ Caller')
     await press('Save')
     expect(saved()).toMatchObject({ customerId: 'c-2', vehicleId: 'v-1' })
+  })
+
+  it('starts new labor at that customer’s own rate, and leaves the lines already there', async () => {
+    openQuote({ customer: null })
+    expect(screen.queryByTestId('customer-rate-note')).toBeNull()
+    await press('ZZ Caller')
+    expect(screen.getByTestId('customer-rate-note')).toHaveTextContent("ZZ Caller's own rate")
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add Labor' })[0])
+    fireEvent.change(screen.getAllByPlaceholderText('Hours')[1], { target: { value: '2' } })
+    fireEvent.change(screen.getAllByPlaceholderText('Description *')[1], {
+      target: { value: 'Bleed the brakes' },
+    })
+    await press('Save')
+    expect(saved().laborItems).toMatchObject([{ total: 100 }, { rate: 80, total: 160 }])
   })
 
   it('takes off a vehicle that is another customer’s', async () => {

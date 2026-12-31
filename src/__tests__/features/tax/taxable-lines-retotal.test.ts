@@ -51,6 +51,10 @@ vi.mock('@/lib/db', () => {
         const wanted = where?.key?.in
         return wanted ? store.settings.filter((s) => wanted.includes(s.key)) : store.settings
       }),
+      findUnique: vi.fn(
+        async ({ where }: { where: { organizationId_key: { key: string } } }) =>
+          store.settings.find((s) => s.key === where.organizationId_key.key) ?? null
+      ),
       findFirst: vi.fn(
         async ({ where }: { where: { key: string } }) =>
           store.settings.find((s) => s.key === where.key) ?? null

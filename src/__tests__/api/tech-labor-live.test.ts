@@ -26,12 +26,16 @@ const state = {
     discountValue: 0,
   } as Record<string, unknown> | null,
   transactionThrows: false,
+  written: null as { rate: number; total: number } | null,
 }
 
 vi.mock('@/lib/db', () => {
   const tx = {
     serviceLabor: {
-      create: vi.fn(async () => state.labor),
+      create: vi.fn(async ({ data }: { data: { rate: number; total: number } }) => {
+        state.written = data
+        return state.labor
+      }),
       aggregate: vi.fn(async () => ({ _sum: { total: 1350 } })),
       // A percentage shop fee is re-priced before the job is re-totalled.
       findMany: vi.fn(async () => []),
@@ -43,7 +47,7 @@ vi.mock('@/lib/db', () => {
     db: {
       serviceRecord: { findFirst: vi.fn(async () => state.job) },
       appSetting: {
-        findFirst: vi.fn(async () => ({ value: '900' })),
+        findUnique: vi.fn(async () => ({ value: '900' })),
         // The workshop's tax rule for labor; none set, so the line is taxed.
         findMany: vi.fn(async () => []),
       },
@@ -119,6 +123,15 @@ describe('a technician adding a line of work', () => {
         laborId: 'lab-1',
       },
     ])
+  })
+
+  it('bills the rate agreed with the customer, and the workshop’s without one', async () => {
+    await post({ hours: 2 })
+    expect(state.written).toMatchObject({ rate: 900, total: 1800 })
+
+    state.job = { ...state.job, customer: null, vehicle: { customer: { laborRate: 750 } } }
+    await post({ hours: 2 })
+    expect(state.written).toMatchObject({ rate: 750, total: 1500 })
   })
 
   it('says nothing when the job is not this technician’s', async () => {

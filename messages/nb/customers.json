@@ -40,6 +40,8 @@
     "phoneCopied": "Telefonnummer kopiert til utklippstavlen",
     "taxIdLabel": "Org.nr",
     "taxExemptBadge": "Avgiftsfritatt",
+    "laborRateBadge": "Timesats {rate}/time",
+    "laborRateNote": "Nye arbeidslinjer starter på den egne satsen til {name}: {rate}/time.",
     "invoiceDesignBadge": "Fakturadesign: {name}",
     "invoiceDesignBadgeHint": "Fakturaer til denne kunden skrives ut med dette designet i stedet for verkstedets standard. Åpne det i designeren.",
     "tabs": {
@@ -98,6 +100,9 @@
     "taxIdHint": "Vises på fakturaer og tilbud når denne kunden er kjøper.",
     "taxExempt": "Avgiftsfritatt",
     "taxExemptHint": "Når dette er på, vil nye fakturaer og tilbud for denne kunden ikke inneholde avgift.",
+    "laborRate": "Timesats ({currency}/time)",
+    "laborRatePlaceholder": "Verkstedets sats",
+    "laborRateHint": "Nye arbeidslinjer for denne kunden starter på denne satsen. La feltet stå tomt for å bruke verkstedets sats.",
     "notesPlaceholder": "Ytterligere notater...",
     "customerUpdated": "Kunde oppdatert",
     "customerCreated": "Kunde opprettet",

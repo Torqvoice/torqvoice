@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Layers, Plus, Trash2, Wrench } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { CustomerRateNote } from '@/features/customers/Components/CustomerRateNote'
 import type { QuoteLaborInput } from './quote-page-types'
 import { SortableQuoteLines } from './SortableQuoteLines'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
@@ -194,6 +195,8 @@ interface QuoteLaborEditorProps {
   currencyCode: string
   cs: string
   laborSubtotal: number
+  /** The quote's customer, named when they have an hourly rate of their own. */
+  customer?: { name: string; laborRate?: number | null } | null
   onUpdate: (index: number, field: keyof QuoteLaborInput, value: string | number | boolean) => void
   onDelete: (index: number) => void
   /** Moves the line at `from` to `to`, as the workshop dragged it. */
@@ -218,6 +221,7 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
   currencyCode,
   cs,
   laborSubtotal,
+  customer,
   onUpdate,
   onDelete,
   onMove,
@@ -265,6 +269,7 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
             )}
           </div>
         </div>
+        <CustomerRateNote customer={customer} currencyCode={currencyCode} />
         {laborItems.length > 0 && (
           <>
             {/* Indented past the drag grip each line starts with. */}
