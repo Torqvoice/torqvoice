@@ -16,6 +16,7 @@ import { db } from '@/lib/db'
 import { type Cursor, cursorSchema, keysetAfter, keysetCursor, keysetOrderBy } from '@/lib/keyset'
 import { inIdOrder } from '@/lib/keyset-count'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { customersByPhone } from '@/lib/plate-phone-search.server'
 import { withAuth } from '@/lib/with-auth'
 
 const inputSchema = z.object({
@@ -34,7 +35,8 @@ export async function getCustomerRows(input: z.input<typeof inputSchema>) {
   return withAuth(
     async ({ organizationId }) => {
       const params = inputSchema.parse(input)
-      const where = customerListWhere(organizationId, params)
+      const phones = await customersByPhone(organizationId, params.search)
+      const where = customerListWhere(organizationId, params, phones)
       const sort = customerListSort(params.sortBy, params.sortOrder)
       const first = !params.cursor
 
@@ -63,6 +65,7 @@ export async function getCustomerRows(input: z.input<typeof inputSchema>) {
           const ordered = await customerIdsByVehicleCount(
             organizationId,
             params,
+            phones,
             sort.dir,
             params.cursor,
             CUSTOMER_BATCH_SIZE + 1

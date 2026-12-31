@@ -21,7 +21,7 @@
   "empty": {
     "noMatch": "Nenhuma peça corresponde à pesquisa.",
     "noParts": "Ainda não há peças em stock.",
-    "noLowStock": "De momento, nada está abaixo do ponto de encomenda.",
+    "noLowStock": "Nenhuma peça está na quantidade mínima ou abaixo dela.",
     "noReorderPoints": "Não há pontos de encomenda definidos, por isso nenhuma peça pode ser considerada em stock baixo.",
     "configureReorderPoints": "Definir um ponto de encomenda predefinido"
   },

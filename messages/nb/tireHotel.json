@@ -53,6 +53,7 @@
     "search": "Søk på skilt, kunde, merke eller hylle",
     "checkIn": "Ta inn dekk",
     "empty": "Ingen dekksett ennå. Ta inn et sett for å komme i gang.",
+    "noMatch": "Ingen dekksett passer.",
     "unassigned": "Uten eier",
     "reference": "Ref",
     "vehicle": "Kjøretøy",
