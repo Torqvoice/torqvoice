@@ -120,7 +120,6 @@
     "subtotal": "Teile Zwischensumme: {amount}",
     "deleteRow": "Zeile löschen",
     "reorderRow": "Ziehen zum Neuordnen",
-    "excludeFromTotal": "Von der Summe ausnehmen",
     "addFromInventory": "Aus Lager",
     "unitCost": "Kosten",
     "markupPercent": "Aufschlag %",
@@ -144,8 +143,7 @@
     "hourlyHint": "Stundenbasiert: nach geleisteten Stunden berechnet (Stunden × Satz/Std.). Zum Wechseln klicken.",
     "serviceHint": "Pauschale: als Festpreis pro Einheit berechnet. Zum Wechseln klicken.",
     "deleteRow": "Zeile löschen",
-    "reorderRow": "Ziehen zum Neuordnen",
-    "excludeFromTotal": "Von der Summe ausnehmen"
+    "reorderRow": "Ziehen zum Neuordnen"
   },
   "notes": {
     "title": "Notizen",
@@ -321,5 +319,11 @@
     "expired": "Abgelaufen",
     "converted": "Umgewandelt",
     "changes_requested": "Änderungen angefordert"
+  },
+  "lineCounts": {
+    "heading": "In Summe",
+    "label": "In der Summe mitzählen",
+    "countsHint": "Diese Zeile zählt in der Summe mit. Haken entfernen, um sie wegzulassen.",
+    "leftOutHint": "Zählt nicht in der Summe. Haken setzen, um sie mitzuzählen."
   }
 }

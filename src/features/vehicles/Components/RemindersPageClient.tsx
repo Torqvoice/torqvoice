@@ -26,7 +26,7 @@ import {
   AlertTriangle,
   Bell,
   Car,
-  CheckCircle2,
+  Check,
   Clock,
   MoreVertical,
   Pencil,
@@ -36,6 +36,7 @@ import {
   User,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useConfirm } from '@/components/confirm-dialog'
 import { toggleReminder, deleteReminder } from '../Actions/reminderActions'
 import { ReminderFormDialog } from './ReminderFormDialog'
 import { ReminderImportDialog } from './ReminderImportDialog'
@@ -89,6 +90,7 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const tc = useTranslations('common.buttons')
   const tcm = useTranslations('common.contextMenu')
   const router = useRouter()
+  const confirm = useConfirm()
   const { formatDate, formatDateTime } = useFormatDate()
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
 
@@ -105,13 +107,37 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
 
   const overdueCount = reminders.filter((r) => !r.isCompleted && getUrgency(r) === 'overdue').length
 
-  const handleToggle = async (id: string) => {
-    await toggleReminder(id)
+  // Ticking a reminder takes it off the list on screen, so say what happened
+  // and offer the way back.
+  const handleToggle = async (r: Reminder) => {
+    const result = await toggleReminder(r.id)
     router.refresh()
+    if (!result.success) {
+      toast.error(result.error)
+      return
+    }
+    toast.success(r.isCompleted ? t('reopened') : t('done'), {
+      action: {
+        label: t('undo'),
+        onClick: async () => {
+          await toggleReminder(r.id)
+          router.refresh()
+        },
+      },
+    })
   }
 
-  const handleDelete = async (id: string) => {
-    const result = await deleteReminder(id)
+  const handleDelete = async (reminder: Reminder) => {
+    const ok = await confirm({
+      title: tv('deleteTitle'),
+      subject: [{ label: reminder.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteReminder(reminder.id)
     if (result.success) {
       toast.success(t('deleted'))
       router.refresh()
@@ -133,13 +159,15 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-lg border p-1">
             {(['active', 'completed', 'all'] as const).map((f) => (
               <button
                 key={f}
+                type="button"
+                aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`h-8 rounded-md px-3 text-xs font-medium transition-colors ${
                   filter === f
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
@@ -155,15 +183,15 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
             </Badge>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">
             {t('showing', { count: filtered.length, total: reminders.length })}
           </span>
-          <Button size="sm" variant="outline" onClick={() => setShowImport(true)}>
+          <Button size="sm" variant="outline" className="h-9" onClick={() => setShowImport(true)}>
             <Upload className="mr-1 h-3.5 w-3.5" />
             {t('import.button')}
           </Button>
-          <Button size="sm" onClick={openAddForm}>
+          <Button size="sm" className="h-9" onClick={openAddForm}>
             <Plus className="mr-1 h-3.5 w-3.5" />
             {tv('addReminder')}
           </Button>
@@ -184,7 +212,7 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="gap-0 overflow-hidden py-0">
           <CardContent className="p-0">
             <TableContextMenuHint />
             <div className="divide-y">
@@ -194,86 +222,106 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
                   <ContextMenu key={r.id} modal={false}>
                     <ContextMenuTrigger asChild>
                       <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors">
+                        {/* The circle is small, the area that takes the press is not. */}
                         <button
-                          onClick={() => handleToggle(r.id)}
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                            r.isCompleted
-                              ? 'border-primary bg-primary/10'
-                              : 'border-muted-foreground/40 hover:border-primary'
-                          }`}
+                          type="button"
+                          onClick={() => handleToggle(r)}
+                          aria-label={r.isCompleted ? t('markNotDone') : t('markDone')}
+                          title={r.isCompleted ? t('markNotDone') : t('markDone')}
+                          className="group/tick -m-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                         >
-                          {r.isCompleted && <CheckCircle2 className="h-4 w-4 text-primary" />}
-                        </button>
-                        <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-3 gap-y-0.5">
                           <span
-                            className={`text-sm font-medium ${r.isCompleted ? 'line-through text-muted-foreground' : ''}`}
+                            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
+                              r.isCompleted
+                                ? 'border-primary bg-primary/10'
+                                : 'border-muted-foreground/60 group-hover/tick:border-primary'
+                            }`}
                           >
-                            {r.title}
+                            <Check
+                              className={`h-3.5 w-3.5 ${
+                                r.isCompleted
+                                  ? 'text-primary'
+                                  : 'text-transparent group-hover/tick:text-muted-foreground'
+                              }`}
+                            />
                           </span>
-                          {urgency === 'overdue' && (
-                            <Badge variant="destructive" className="text-[10px] px-1.5 py-0 h-4">
-                              <AlertTriangle className="mr-0.5 h-2.5 w-2.5" />
-                              {tv('overdue')}
-                            </Badge>
-                          )}
-                          {urgency === 'due-soon' && (
-                            <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 h-4">
-                              <Clock className="mr-0.5 h-2.5 w-2.5" />
-                              {tv('dueSoon')}
-                            </Badge>
-                          )}
-                          {r.vehicle ? (
-                            <span className="text-xs text-muted-foreground">
-                              <TableCellLink href={`/vehicles/${r.vehicle.id}?tab=reminders`}>
-                                {vehicleName(r.vehicle)}
-                                {r.vehicle.licensePlate && ` · ${r.vehicle.licensePlate}`}
-                              </TableCellLink>
+                        </button>
+                        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                          <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                            <span
+                              className={`text-sm font-medium ${r.isCompleted ? 'line-through text-muted-foreground' : ''}`}
+                            >
+                              {r.title}
                             </span>
-                          ) : r.customer ? (
-                            <span className="text-xs text-muted-foreground">
-                              <TableCellLink href={`/customers/${r.customer.id}`}>
-                                {r.customer.name}
-                              </TableCellLink>
-                            </span>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              {t('workshopReminder')}
-                            </span>
-                          )}
-                        </div>
-                        <div className="shrink-0 flex items-center gap-2 text-xs text-muted-foreground">
-                          {r.dueDate && (
-                            <span>
-                              {r.hasDueTime
-                                ? formatDateTime(new Date(r.dueDate))
-                                : formatDate(new Date(r.dueDate))}
-                            </span>
-                          )}
-                          {r.dueMileage && (
-                            <span>
-                              {format.number(r.dueMileage)} {distUnit}
-                            </span>
-                          )}
+                            {urgency === 'overdue' && (
+                              <Badge variant="destructive" className="text-[10px] px-1.5 py-0 h-4">
+                                <AlertTriangle className="mr-0.5 h-2.5 w-2.5" />
+                                {tv('overdue')}
+                              </Badge>
+                            )}
+                            {urgency === 'due-soon' && (
+                              <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20 text-[10px] px-1.5 py-0 h-4">
+                                <Clock className="mr-0.5 h-2.5 w-2.5" />
+                                {tv('dueSoon')}
+                              </Badge>
+                            )}
+                            {r.vehicle ? (
+                              <span className="text-xs text-muted-foreground">
+                                <TableCellLink href={`/vehicles/${r.vehicle.id}?tab=reminders`}>
+                                  {vehicleName(r.vehicle)}
+                                  {r.vehicle.licensePlate && ` · ${r.vehicle.licensePlate}`}
+                                </TableCellLink>
+                              </span>
+                            ) : r.customer ? (
+                              <span className="text-xs text-muted-foreground">
+                                <TableCellLink href={`/customers/${r.customer.id}`}>
+                                  {r.customer.name}
+                                </TableCellLink>
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                {t('workshopReminder')}
+                              </span>
+                            )}
+                          </div>
+                          <div className="shrink-0 flex items-center gap-2 text-xs text-muted-foreground">
+                            {r.dueDate && (
+                              <span>
+                                {r.hasDueTime
+                                  ? formatDateTime(new Date(r.dueDate))
+                                  : formatDate(new Date(r.dueDate))}
+                              </span>
+                            )}
+                            {r.dueMileage && (
+                              <span>
+                                {format.number(r.dueMileage)} {distUnit}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-6 w-6 shrink-0"
+                              className="-mr-2 h-9 w-9 shrink-0"
                               aria-label={t('openMenu')}
                             >
-                              <MoreVertical className="h-3.5 w-3.5" />
+                              <MoreVertical className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleToggle(r)}>
+                              <Check className="mr-2 h-4 w-4" />
+                              {r.isCompleted ? t('markNotDone') : t('markDone')}
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => openEditForm(r)}>
                               <Pencil className="mr-2 h-4 w-4" />
                               {tc('edit')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-destructive"
-                              onClick={() => handleDelete(r.id)}
+                              onClick={() => handleDelete(r)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
                               {tc('delete')}
@@ -300,11 +348,15 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
                         </ContextMenuItem>
                       )}
                       {(r.vehicle || r.customer) && <ContextMenuSeparator />}
+                      <ContextMenuItem onClick={() => handleToggle(r)}>
+                        <Check className="mr-2 h-4 w-4" />
+                        {r.isCompleted ? t('markNotDone') : t('markDone')}
+                      </ContextMenuItem>
                       <ContextMenuItem onClick={() => openEditForm(r)}>
                         <Pencil className="mr-2 h-4 w-4" />
                         {tc('edit')}
                       </ContextMenuItem>
-                      <ContextMenuItem variant="destructive" onClick={() => handleDelete(r.id)}>
+                      <ContextMenuItem variant="destructive" onClick={() => handleDelete(r)}>
                         <Trash2 className="mr-2 h-4 w-4" />
                         {tc('delete')}
                       </ContextMenuItem>

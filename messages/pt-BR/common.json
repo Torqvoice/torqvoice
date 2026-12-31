@@ -342,6 +342,12 @@
     "andMore": "e mais {count}",
     "typeToConfirm": "Digite <b>{text}</b> para confirmar"
   },
+  "leaveForm": {
+    "title": "Sair sem salvar?",
+    "body": "O que você digitou será perdido.",
+    "leave": "Sair",
+    "stay": "Continuar editando"
+  },
   "fieldErrors": {
     "required": "Preencha este campo.",
     "email": "Digite um e-mail como nome@exemplo.com.",

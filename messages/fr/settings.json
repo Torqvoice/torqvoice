@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nouveau"
   },
+  "notSaved": {
+    "title": "Vos modifications n'ont pas été enregistrées",
+    "signedOut": "Vous avez été déconnecté. Reconnectez-vous et enregistrez à nouveau.",
+    "connection": "Le serveur n'a pas répondu. Vérifiez la connexion internet et réessayez."
+  },
   "readOnly": {
     "banner": "Vous avez un accès en lecture seule aux paramètres. Contactez un administrateur pour effectuer des modifications."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Échéance: {date}",
     "previewAdditionalInfo": "Informations supplémentaires",
     "previewThankYou": "Merci pour votre confiance",
-    "saveInvoiceTemplate": "Enregistrer le modèle de facture",
-    "saveQuotationTemplate": "Enregistrer le modèle de devis",
-    "invoiceTemplateSaved": "Paramètres du modèle de facture enregistrés",
-    "quotationTemplateSaved": "Paramètres du modèle de devis enregistrés",
     "failedSave": "Échec de l'enregistrement des paramètres",
     "smsTemplates": "Modèles de messages SMS",
     "smsTemplatesDescription": "Personnalisez les messages texte envoyés aux clients. Utilisez des variables comme <code>'{companyName}'</code> pour inserer des valeurs dynamiques.",
@@ -1059,7 +1060,6 @@
       "rose": "Rose",
       "indigo": "Indigo"
     },
-    "goToLayout": "Disposition et sections",
     "openDesigner": "Ouvrir le concepteur",
     "designerIntro": "Choisissez un point de départ, puis ouvrez le concepteur pour tout modifier.",
     "designerHint": "Les couleurs, les polices, les espacements et toutes les sections sont dans le concepteur.",
@@ -2256,17 +2256,20 @@
     "save": "Enregistrer le planning",
     "create": "Créer un planning",
     "delete": "Supprimer le planning",
+    "deleteTitle": "Supprimer ce planning de rapports ?",
+    "deleteBody": "Plus personne ne recevra ce rapport par e-mail.",
     "created": "Planning de rapports créé",
     "updated": "Planning de rapports mis à jour",
     "deleted": "Planning de rapports supprimé",
     "toggledOn": "Planning de rapports activé",
     "toggledOff": "Planning de rapports désactivé",
     "failedSave": "Échec de l'enregistrement",
-    "failedSend": "Échec de l'envoi",
+    "failedSend": "Le rapport n'a pas pu être envoyé. Vérifiez que l'e-mail est configuré dans Paramètres, E-mail.",
     "failedToggle": "Échec de l'activation ou de la désactivation",
     "failedDelete": "Échec de la suppression",
     "noMembers": "Aucun membre trouvé",
     "addRecipient": "Ajouter un destinataire...",
+    "recipientsNeeded": "Choisissez au moins une personne à qui l'envoyer.",
     "searchMembers": "Rechercher des membres...",
     "newSchedule": "Nouveau planning",
     "editSchedule": "Modifier le planning",

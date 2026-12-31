@@ -6,6 +6,7 @@
     "addVehicle": "Voertuig toevoegen",
     "importVehicles": "Importeren",
     "emptySearch": "Geen voertuigen gevonden voor uw zoekopdracht.",
+    "foundInArchived": "Gevonden bij gearchiveerde voertuigen: {count}",
     "emptyArchived": "Geen gearchiveerde voertuigen.",
     "empty": "Nog geen voertuigen.",
     "table": {
@@ -207,6 +208,7 @@
     "due": "Vervaldatum {date}",
     "dueAt": "Vervalt bij {mileage} {unit}",
     "editTitle": "Herinnering bewerken",
+    "deleteTitle": "Deze herinnering verwijderen?",
     "addTitle": "Herinnering toevoegen",
     "titleLabel": "Titel *",
     "titlePlaceholder": "bijv. Olie verversen",
@@ -273,6 +275,7 @@
     "pin": "Vastpinnen",
     "unpin": "Losmaken",
     "delete": "Verwijderen",
+    "deleteTitle": "Deze notitie verwijderen?",
     "showing": "{start}-{end} van {total} weergegeven",
     "perPage": "per pagina",
     "page": "Pagina {page} van {totalPages}",
@@ -334,6 +337,7 @@
     "observationsNotRemoved": "De werkorder is aangemaakt, maar de observaties konden niet van het voertuig worden verwijderd.",
     "workOrderFailed": "Kon de werkorder niet aanmaken. Probeer het opnieuw.",
     "delete": "Verwijderen",
+    "deleteTitle": "Deze observatie verwijderen?",
     "findingCreated": "Observatie toegevoegd",
     "findingUpdated": "Observatie bijgewerkt",
     "findingResolved": "Observatie opgelost",
@@ -588,11 +592,16 @@
     "defaults": {
       "smsBody": "Hallo {customerName}, de periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}. Boek een tijd: {bookingLink} of bel ons op {phone}. {workshopName}",
       "emailSubject": "Keuring op {dueDate} voor {vehicle}",
-      "emailBody": "Hallo {customerName},\n\nDe periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}.\n\nBoek hier een tijd die u uitkomt: {bookingLink}\n\nOf bel ons op {phone}.\n\nMet vriendelijke groet,\n{workshopName}"
+      "emailBody": "Hallo {customerName},\n\nDe periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}.\n\nBoek hier een tijd die u uitkomt: {bookingLink}\n\nOf bel ons op {phone}.\n\nMet vriendelijke groet,\n{workshopName}",
+      "smsBodyNoPhone": "Hallo {customerName}, de periodieke keuring van uw {vehicle} ({plate}) vervalt op {dueDate}. Boek een tijd: {bookingLink}. {workshopName}"
     },
     "refresh": "Lijst vernieuwen",
     "timeZoneRequired": "De tijdzone van de werkplaats staat op automatisch, dus boekingstijden zouden de browser volgen die het laatst opsloeg (nu {zone}). Herinneringen kunnen pas worden verstuurd als een zone is gekozen.",
-    "timeZoneRequiredLink": "Kies hem onder Lokalisatie"
+    "timeZoneRequiredLink": "Kies hem onder Lokalisatie",
+    "firstBookable": "De eerste tijd die een klant nu kan kiezen is {when}.",
+    "nothingBookable": "Klanten die de link openen kunnen niet boeken: de komende {weeks} weken is er geen tijd vrij. Controleer of u een werkplek of een monteur hebt, uw openingstijden en hoeveel u vrijhoudt voor klanten zonder afspraak.",
+    "bookingSettingsLink": "Boekingsinstellingen openen",
+    "phoneMissing": "Er is geen telefoonnummer voor {phone}, dus het bericht laat daar een gat. Voeg een nummer toe of haal {phone} uit de tekst."
   },
   "plateLookup": {
     "open": "Kenteken opzoeken",

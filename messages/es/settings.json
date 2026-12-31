@@ -167,6 +167,11 @@
     "pro": "PRO",
     "new": "Nuevo"
   },
+  "notSaved": {
+    "title": "Los cambios no se han guardado",
+    "signedOut": "Se ha cerrado su sesión. Inicie sesión de nuevo y vuelva a guardar.",
+    "connection": "El servidor no respondió. Compruebe la conexión a internet e inténtelo de nuevo."
+  },
   "readOnly": {
     "banner": "Tiene acceso de solo lectura a la configuración. Contacte a un administrador para realizar cambios."
   },
@@ -1008,10 +1013,6 @@
     "previewDue": "Vencimiento: {date}",
     "previewAdditionalInfo": "Información adicional",
     "previewThankYou": "Gracias por su confianza",
-    "saveInvoiceTemplate": "Guardar plantilla de factura",
-    "saveQuotationTemplate": "Guardar plantilla de cotización",
-    "invoiceTemplateSaved": "Configuración de plantilla de factura guardada",
-    "quotationTemplateSaved": "Configuración de plantilla de cotización guardada",
     "failedSave": "Error al guardar la configuración",
     "smsTemplates": "Plantillas de mensajes SMS",
     "smsTemplatesDescription": "Personalice los mensajes de texto enviados a los clientes. Use variables como <code>'{companyName}'</code> para insertar valores dinámicos.",
@@ -1059,7 +1060,6 @@
       "rose": "Rosa",
       "indigo": "Índigo"
     },
-    "goToLayout": "Diseño y secciones",
     "openDesigner": "Abrir el diseñador",
     "designerIntro": "Elige un punto de partida y abre el diseñador para cambiar lo que quieras.",
     "designerHint": "Los colores, las fuentes, los espacios y todas las secciones están en el diseñador.",
@@ -2256,17 +2256,20 @@
     "save": "Guardar programa",
     "create": "Crear programa",
     "delete": "Eliminar programa",
+    "deleteTitle": "¿Eliminar este programa de informes?",
+    "deleteBody": "Nadie recibirá ya este informe por correo electrónico.",
     "created": "Programa de informes creado",
     "updated": "Programa de informes actualizado",
     "deleted": "Programa de informes eliminado",
     "toggledOn": "Programa de informes activado",
     "toggledOff": "Programa de informes desactivado",
     "failedSave": "Error al guardar",
-    "failedSend": "Error al enviar",
+    "failedSend": "No se pudo enviar el informe. Compruebe que el correo esté configurado en Configuración, Correo.",
     "failedToggle": "Error al cambiar el estado",
     "failedDelete": "Error al eliminar",
     "noMembers": "No se encontraron miembros del equipo",
     "addRecipient": "Agregar destinatario...",
+    "recipientsNeeded": "Elija al menos una persona a quien enviarlo.",
     "searchMembers": "Buscar miembros...",
     "newSchedule": "Nuevo programa",
     "editSchedule": "Editar programa",

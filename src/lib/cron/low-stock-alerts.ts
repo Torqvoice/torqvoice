@@ -28,7 +28,8 @@ interface OrgAlertSettings {
 
 function readSettings(rows: { key: string; value: string }[]): OrgAlertSettings {
   const map = new Map(rows.map((r) => [r.key, r.value]))
-  const parsedInterval = Number(map.get(SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS))
+  const rawInterval = map.get(SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS)
+  const parsedInterval = Number(rawInterval)
   const parsedThreshold = Number(map.get(SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD))
   const lastRaw = map.get(SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT)
   const lastEmailAt = lastRaw ? new Date(lastRaw) : null
@@ -39,7 +40,7 @@ function readSettings(rows: { key: string; value: string }[]): OrgAlertSettings 
     inApp: map.get(SETTING_KEYS.LOW_STOCK_ALERTS_IN_APP) !== 'false',
     email: map.get(SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL) === 'true',
     emailMinIntervalHours:
-      Number.isFinite(parsedInterval) && parsedInterval > 0
+      rawInterval && Number.isFinite(parsedInterval) && parsedInterval >= 0
         ? parsedInterval
         : DEFAULT_EMAIL_MIN_INTERVAL_HOURS,
     lastEmailAt: lastEmailAt && !Number.isNaN(lastEmailAt.getTime()) ? lastEmailAt : null,

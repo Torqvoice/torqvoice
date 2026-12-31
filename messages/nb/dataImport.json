@@ -1,6 +1,7 @@
 {
   "title": "Importer {entity}",
   "cancel": "Avbryt",
+  "leaveBody": "Ingenting er importert ennå. Du må velge filen og kolonnene på nytt.",
   "done": "Ferdig",
   "entities": {
     "customers": "kunder",

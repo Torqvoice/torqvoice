@@ -3,6 +3,7 @@ import {
   addZonedDays,
   atZonedTime,
   isZonedWeekend,
+  printTimeZone,
   safeTimeZone,
   startOfZonedDay,
   zoneOffsetMinutes,
@@ -186,5 +187,18 @@ describe('zonedDate around every change of the clocks', () => {
       }
     }
     expect(gaps).toBeGreaterThan(100)
+  })
+})
+
+describe('the zone a printed document is dated in', () => {
+  it('is the one the workshop chose, else the one its browser reported', () => {
+    const chosen = 'workshop.timezone'
+    const detected = 'workshop.timezoneDetected'
+    expect(printTimeZone({ [chosen]: 'Pacific/Auckland', [detected]: 'Europe/Oslo' })).toBe(
+      'Pacific/Auckland'
+    )
+    // Left on automatic, which is stored as an empty choice.
+    expect(printTimeZone({ [chosen]: '', [detected]: 'Pacific/Auckland' })).toBe('Pacific/Auckland')
+    expect(printTimeZone({})).toBeUndefined()
   })
 })

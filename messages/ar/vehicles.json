@@ -6,6 +6,7 @@
     "addVehicle": "إضافة مركبة",
     "importVehicles": "استيراد",
     "emptySearch": "لا توجد مركبات تطابق بحثك.",
+    "foundInArchived": "موجودة ضمن المركبات المؤرشفة: {count}",
     "emptyArchived": "لا توجد مركبات مؤرشفة.",
     "empty": "لا توجد مركبات بعد.",
     "table": {
@@ -207,6 +208,7 @@
     "due": "الاستحقاق {date}",
     "dueAt": "الاستحقاق عند {mileage} {unit}",
     "editTitle": "تعديل التذكير",
+    "deleteTitle": "هل تريد حذف هذا التذكير؟",
     "addTitle": "إضافة تذكير",
     "titleLabel": "العنوان *",
     "titlePlaceholder": "مثال: تغيير الزيت",
@@ -273,6 +275,7 @@
     "pin": "تثبيت",
     "unpin": "إلغاء التثبيت",
     "delete": "حذف",
+    "deleteTitle": "هل تريد حذف هذه الملاحظة؟",
     "showing": "عرض {start}-{end} من {total}",
     "perPage": "في الصفحة",
     "page": "الصفحة {page} من {totalPages}",
@@ -334,6 +337,7 @@
     "observationsNotRemoved": "تم إنشاء أمر العمل، لكن تعذّر إزالة الملاحظات من المركبة.",
     "workOrderFailed": "تعذّر إنشاء أمر العمل. حاول مرة أخرى.",
     "delete": "حذف",
+    "deleteTitle": "هل تريد حذف هذه الملاحظة؟",
     "findingCreated": "تمت إضافة الملاحظة",
     "findingUpdated": "تم تحديث الملاحظة",
     "findingResolved": "تم حل الملاحظة",
@@ -588,11 +592,16 @@
     "defaults": {
       "smsBody": "مرحباً {customerName}، موعد الفحص الدوري لـ {vehicle} ({plate}) في {dueDate}. احجز موعداً: {bookingLink} أو اتصل بنا على {phone}. {workshopName}",
       "emailSubject": "موعد الفحص الدوري {dueDate} لـ {vehicle}",
-      "emailBody": "مرحباً {customerName}،\n\nموعد الفحص الدوري لـ {vehicle} ({plate}) في {dueDate}.\n\nاحجز الوقت الذي يناسبك هنا: {bookingLink}\n\nأو اتصل بنا على {phone}.\n\nمع أطيب التحيات،\n{workshopName}"
+      "emailBody": "مرحباً {customerName}،\n\nموعد الفحص الدوري لـ {vehicle} ({plate}) في {dueDate}.\n\nاحجز الوقت الذي يناسبك هنا: {bookingLink}\n\nأو اتصل بنا على {phone}.\n\nمع أطيب التحيات،\n{workshopName}",
+      "smsBodyNoPhone": "مرحباً {customerName}، موعد الفحص الدوري لـ {vehicle} ({plate}) في {dueDate}. احجز موعداً: {bookingLink}. {workshopName}"
     },
     "refresh": "تحديث القائمة",
     "timeZoneRequired": "المنطقة الزمنية للورشة على الوضع التلقائي، لذلك ستتبع أوقات الحجز آخر متصفح حفظ الإعدادات ({zone} حالياً). لا يمكن إرسال التذكيرات حتى تُختار منطقة.",
-    "timeZoneRequiredLink": "اخترها ضمن التوطين"
+    "timeZoneRequiredLink": "اخترها ضمن التوطين",
+    "firstBookable": "أول وقت يمكن للزبون اختياره الآن هو {when}.",
+    "nothingBookable": "لن يتمكن الزبائن الذين يفتحون الرابط من الحجز: لا يوجد وقت متاح خلال الأسابيع القادمة وعددها {weeks}. تأكد من وجود موقع عمل أو فني، ومن ساعات العمل، ومن عدد المواقع التي تبقيها للزبائن بدون موعد.",
+    "bookingSettingsLink": "افتح إعدادات الحجز",
+    "phoneMissing": "لا يوجد رقم هاتف لوضعه مكان {phone}، لذلك يبقى فراغ في الرسالة. أضف رقماً أو احذف {phone} من النص."
   },
   "plateLookup": {
     "open": "البحث بلوحة التسجيل",

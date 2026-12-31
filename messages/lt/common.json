@@ -342,6 +342,12 @@
     "andMore": "ir dar {count}",
     "typeToConfirm": "Įveskite <b>{text}</b>, kad patvirtintumėte"
   },
+  "leaveForm": {
+    "title": "Išeiti neišsaugojus?",
+    "body": "Tai, ką įvedėte, bus prarasta.",
+    "leave": "Išeiti",
+    "stay": "Toliau redaguoti"
+  },
   "fieldErrors": {
     "required": "Užpildykite šį lauką.",
     "email": "Įveskite el. pašto adresą, pvz., vardas@pavyzdys.lt.",

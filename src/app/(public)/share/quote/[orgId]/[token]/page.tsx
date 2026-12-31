@@ -9,6 +9,7 @@ import { shareFileUrl } from '@/lib/share-file-url'
 import { shareDesignBar } from '@/features/invoice-designer/Lib/shareDesignBar.server'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { notFound } from 'next/navigation'
 import { QuoteView } from './quote-view'
 import { getFeatures } from '@/lib/features'
@@ -125,6 +126,7 @@ export default async function PublicQuotePage({
             'workshop.currencyFormat',
             'workshop.dateFormat',
             'workshop.timezone',
+            'workshop.timezoneDetected',
             'workshop.unitSystem',
             SETTING_KEYS.VEHICLE_TYPE_KEY_ENABLED,
             SETTING_KEYS.CUSTOMER_REFERENCE_ENABLED,
@@ -274,7 +276,7 @@ export default async function PublicQuotePage({
     signer,
     torqvoiceLogoDataUri,
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
+    timezone: printTimeZone(settingsMap),
     unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
     template: {
       primaryColor,
@@ -321,7 +323,7 @@ export default async function PublicQuotePage({
       logoUrl={logoUrl}
       showTorqvoiceBranding={!features.brandingRemoved}
       dateFormat={settingsMap['workshop.dateFormat'] || undefined}
-      timezone={settingsMap['workshop.timezone'] || undefined}
+      timezone={printTimeZone(settingsMap)}
       primaryColor={primaryColor}
       headerStyle={headerStyle}
       logoSize={Number(settingsMap['quote.logoSize']) || 100}

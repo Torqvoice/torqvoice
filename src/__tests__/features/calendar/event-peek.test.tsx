@@ -151,6 +151,28 @@ function press(el: HTMLElement, detail: number) {
 }
 
 describe('the card a click on an event opens', () => {
+  it('says when all of a booking over several days begins and ends', async () => {
+    // Its last day: still running from the night before, not started at midnight.
+    const lastDay: CalendarEvent = {
+      ...bookedJob,
+      time: '00:00',
+      endTime: '16:00',
+      stretch: {
+        startDate: '2026-08-31',
+        startTime: '09:00',
+        endDate: '2026-09-03',
+        endTime: '16:00',
+      },
+    }
+    render(<Month events={[lastDay]} />)
+    expect(screen.queryByText('00:00')).not.toBeInTheDocument()
+
+    fireEvent.click(chip('Brake job'))
+    expect(
+      await screen.findByText('Monday, August 31, 09:00 – Thursday, September 3, 16:00')
+    ).toBeInTheDocument()
+  })
+
   it("shows a job's conditions where an appointment shows its description", async () => {
     render(<Month events={[bookedJob, appointment]} />)
 

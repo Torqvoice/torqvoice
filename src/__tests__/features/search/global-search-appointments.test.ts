@@ -50,6 +50,7 @@ vi.mock('@/lib/db', () => ({
     inspection: { findMany: vi.fn() },
     tireSet: { findMany: vi.fn() },
     appointment: { findMany: vi.fn() },
+    $queryRaw: vi.fn(),
   },
 }))
 
@@ -71,6 +72,7 @@ function matches(row: unknown, where: unknown): boolean {
     const value = (row as Row | null)?.[key]
     if (cond && typeof cond === 'object' && !(cond instanceof Date)) {
       const c = cond as Record<string, unknown>
+      if ('in' in c) return (c.in as unknown[]).includes(value)
       if ('contains' in c) {
         return (
           typeof value === 'string' &&
@@ -156,6 +158,7 @@ beforeEach(() => {
   ]) {
     vi.mocked(model.findMany).mockResolvedValue([] as never)
   }
+  vi.mocked(db.$queryRaw).mockResolvedValue([])
   vi.mocked(db.appointment.findMany).mockImplementation((async (args: {
     where: unknown
     orderBy: { startAt: 'asc' | 'desc' }
@@ -176,6 +179,17 @@ describe('appointments in the search palette', () => {
     const result = await globalSearch('ek12345')
     expect(result.success).toBe(true)
     expect(result.data?.appointments.map((a) => a.id)).toEqual(['appt-next', 'appt-past'])
+  })
+
+  it('finds an appointment by a plate typed with other spaces than it was saved with', async () => {
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ id: 'car-1', key: 'EK12345' }])
+    for (const typed of ['ek 12345', 'EK-12345', 'e k 123 45']) {
+      const result = await globalSearch(typed)
+      expect(
+        result.data?.appointments.map((a) => a.id),
+        typed
+      ).toEqual(['appt-next', 'appt-past'])
+    }
   })
 
   it('finds an appointment by its title and shows it on the workshop clock', async () => {

@@ -26,12 +26,13 @@ const jobAnalytics: JobAnalyticsReport = {
   dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(
     (day, count) => ({ day, count })
   ),
-  monthlyTrend: [],
+  monthlyTrend: [{ month: '2026-12', count: 3, revenue: 0 }],
 }
 
 function Report() {
   const { serviceData, jobAnalyticsData } = useReadableReports({
     revenue: null,
+    tax: null,
     service,
     jobAnalytics,
     vehicle: null,
@@ -41,6 +42,7 @@ function Report() {
       <p>{serviceData?.byStatus.map((row) => row.status).join(', ')}</p>
       <p>{serviceData?.byType.map((row) => row.type).join(', ')}</p>
       <p>{jobAnalyticsData?.dayOfWeek.map((row) => `${row.day} ${row.count}`).join(', ')}</p>
+      <p>{jobAnalyticsData?.monthlyTrend.map((row) => row.monthName).join(', ')}</p>
     </>
   )
 }
@@ -79,5 +81,12 @@ describe('the words on the reports', () => {
     show('nb', nbService, 0)
     expect(screen.getByText(/^søndag 0, mandag 1/)).toBeInTheDocument()
     expect(screen.queryByText(/in-progress|maintenance/)).not.toBeInTheDocument()
+  })
+
+  it('names the month in the language of the reader', () => {
+    show('en', enService, 1)
+    expect(screen.getByText('Dec 2026')).toBeInTheDocument()
+    show('nb', nbService, 1)
+    expect(screen.getByText('des. 2026')).toBeInTheDocument()
   })
 })

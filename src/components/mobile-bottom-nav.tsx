@@ -18,16 +18,21 @@ import {
   Headset,
   History,
   Layers,
+  LayoutDashboard,
   Loader2,
+  type LucideIcon,
   Menu,
+  MessageSquare,
   Package,
   Pencil,
   Plus,
   Receipt,
   ScanBarcode,
+  ScanSearch,
   Settings,
   ShieldCheck,
   Ship,
+  Sparkles,
   Users,
 } from 'lucide-react'
 import { useServiceType } from '@/components/service-type-context'
@@ -49,61 +54,116 @@ import {
 } from '@/features/inventory/Actions/inventoryActions'
 import { Separator } from '@/components/ui/separator'
 import { openSupport } from '@/features/support/Lib/supportVisibility'
+import type { PlanFeatures } from '@/lib/features'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 
-const vehiclesItem = { href: '/vehicles', icon: Car, labelKey: 'vehicles' } as const
+type NavItem = {
+  href: string
+  icon: LucideIcon
+  labelKey: string
+  /** What a role must be able to read to open it, as in the computer's menu. */
+  subject: string
+}
+
+const vehiclesItem: NavItem = {
+  href: '/vehicles',
+  icon: Car,
+  labelKey: 'vehicles',
+  subject: 'vehicles',
+}
 /** A marine workshop services vessels, as the sidebar already says. */
-const vesselsItem = { href: '/vehicles', icon: Ship, labelKey: 'vessels' } as const
+const vesselsItem: NavItem = { ...vehiclesItem, icon: Ship, labelKey: 'vessels' }
 
-const primaryItems = [
-  { href: '/work-orders', icon: ClipboardList, labelKey: 'workOrders' },
-  { href: '/customers', icon: Users, labelKey: 'customers' },
-  { href: '/inventory', icon: Package, labelKey: 'inventory' },
-] as const
-
-const workshopItems = [
-  { href: '/calendar', icon: CalendarDays, labelKey: 'calendar' },
-  { href: '/work-board', icon: Columns3, labelKey: 'workBoard' },
-  { href: '/inspections', icon: ClipboardCheck, labelKey: 'inspections' },
-  { href: '/reminders', icon: Bell, labelKey: 'reminders' },
-] as const
-
-/** Opt-in module, appended to the workshop group only when it is switched on. */
-const tireHotelItem = { href: '/tire-hotel', icon: Disc3, labelKey: 'tireHotel' } as const
-
-const businessItems = [
-  { href: '/quotes', icon: FileText, labelKey: 'quotes' },
-  { href: '/billing', icon: Receipt, labelKey: 'billing' },
-  { href: '/labor-presets', icon: Layers, labelKey: 'laborPresets' },
-  { href: '/reports', icon: BarChart3, labelKey: 'reports' },
-  { href: '/timesheets', icon: Timer, labelKey: 'timesheets' },
-  { href: '/audit-log', icon: History, labelKey: 'auditLog' },
-] as const
-
-const allDrawerItems = [
-  ...workshopItems,
-  tireHotelItem,
-  ...businessItems,
-  { href: '/settings', icon: Settings, labelKey: 'settings' },
-  { href: '/admin', icon: ShieldCheck, labelKey: 'adminPanel' },
-] as const
+const primaryItems: NavItem[] = [
+  { href: '/work-orders', icon: ClipboardList, labelKey: 'workOrders', subject: 'work_orders' },
+  { href: '/customers', icon: Users, labelKey: 'customers', subject: 'customers' },
+  { href: '/inventory', icon: Package, labelKey: 'inventory', subject: 'inventory' },
+]
 
 export function MobileBottomNav({
   isSuperAdmin,
   tireHotelEnabled,
   supportEnabled,
+  visibleSubjects,
+  features,
+  aiEnabled,
+  faultCodesEnabled,
+  isTechnician,
 }: {
   isSuperAdmin?: boolean
   tireHotelEnabled?: boolean
   supportEnabled?: boolean
+  /** What this person's role may open. Left out, everything is listed. */
+  visibleSubjects?: string[]
+  features?: Pick<PlanFeatures, 'reports'>
+  aiEnabled?: boolean
+  faultCodesEnabled?: boolean
+  /** Linked to a technician row: the dashboard is their job list even without the figures. */
+  isTechnician?: boolean
 }) {
   const pathname = usePathname()
   const isMarine = useServiceType() === 'marine'
-  const visiblePrimaryItems = [isMarine ? vesselsItem : vehiclesItem, ...primaryItems]
-  const visibleWorkshopItems = tireHotelEnabled
-    ? [...workshopItems, tireHotelItem]
-    : [...workshopItems]
+  // The same rules as the computer's menu (app-sidebar.tsx), so a phone never
+  // offers a page that then says no, or leaves one out that is there.
+  const canAccess = (subject: string) => !visibleSubjects || visibleSubjects.includes(subject)
+  const allowed = (items: (NavItem | false | undefined)[]) =>
+    items.filter((item): item is NavItem => !!item && canAccess(item.subject))
+
+  const visiblePrimaryItems = allowed([isMarine ? vesselsItem : vehiclesItem, ...primaryItems])
+  const dashboardItem: NavItem = {
+    href: '/',
+    icon: LayoutDashboard,
+    labelKey: 'dashboard',
+    subject: 'dashboard',
+  }
+  const visibleWorkshopItems = [
+    ...(canAccess('dashboard') || isTechnician ? [dashboardItem] : []),
+    ...allowed([
+      { href: '/calendar', icon: CalendarDays, labelKey: 'calendar', subject: 'work_orders' },
+      { href: '/work-board', icon: Columns3, labelKey: 'workBoard', subject: 'work_board' },
+      { href: '/messages', icon: MessageSquare, labelKey: 'messages', subject: 'customers' },
+      {
+        href: '/inspections',
+        icon: ClipboardCheck,
+        labelKey: 'inspections',
+        subject: 'inspections',
+      },
+      { href: '/reminders', icon: Bell, labelKey: 'reminders', subject: 'vehicles' },
+      faultCodesEnabled && {
+        href: '/fault-codes',
+        icon: ScanSearch,
+        labelKey: 'faultCodes',
+        subject: 'vehicles',
+      },
+      // Opt-in module, listed only once it is switched on.
+      tireHotelEnabled && {
+        href: '/tire-hotel',
+        icon: Disc3,
+        labelKey: 'tireHotel',
+        subject: 'tire_hotel',
+      },
+    ]),
+  ]
+  const visibleBusinessItems = allowed([
+    { href: '/quotes', icon: FileText, labelKey: 'quotes', subject: 'quotes' },
+    { href: '/billing', icon: Receipt, labelKey: 'billing', subject: 'billing' },
+    { href: '/labor-presets', icon: Layers, labelKey: 'laborPresets', subject: 'labor_presets' },
+    features?.reports !== false && {
+      href: '/reports',
+      icon: BarChart3,
+      labelKey: 'reports',
+      subject: 'reports',
+    },
+    { href: '/timesheets', icon: Timer, labelKey: 'timesheets', subject: 'time_tracking' },
+    aiEnabled && {
+      href: '/ai',
+      icon: Sparkles,
+      labelKey: 'aiAssistant',
+      subject: 'ai_assistant',
+    },
+    { href: '/audit-log', icon: History, labelKey: 'auditLog', subject: 'settings' },
+  ])
   const router = useRouter()
   const t = useTranslations('navigation.sidebar')
   const tScan = useTranslations('inventory.barcodeScan')
@@ -129,8 +189,30 @@ export function MobileBottomNav({
   const [addQty, setAddQty] = useState(1)
   const [addingStock, setAddingStock] = useState(false)
 
-  const isMoreActive = allDrawerItems.some(
-    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+  const isActive = (href: string) =>
+    pathname === href || (href !== '/' && pathname.startsWith(`${href}/`))
+  const isMoreActive =
+    [...visibleWorkshopItems, ...visibleBusinessItems].some((item) => isActive(item.href)) ||
+    isActive('/settings') ||
+    isActive('/admin')
+
+  /** A page in the More drawer: icon over its name, two lines when it is long. */
+  const drawerLink = ({ href, icon: Icon, labelKey }: Omit<NavItem, 'subject'>) => (
+    <Link
+      key={href}
+      href={href}
+      onClick={() => setDrawerOpen(false)}
+      aria-current={isActive(href) ? 'page' : undefined}
+      className={cn(
+        'flex min-w-0 flex-col items-center gap-1.5 rounded-lg px-0.5 py-3 text-center text-xs leading-tight transition-colors',
+        isActive(href)
+          ? 'bg-primary/10 font-semibold text-foreground'
+          : 'text-foreground/80 hover:bg-accent'
+      )}
+    >
+      <Icon className={cn('h-5 w-5 shrink-0', isActive(href) && 'text-primary')} />
+      <span className="max-w-full hyphens-auto break-words">{t(labelKey)}</span>
+    </Link>
   )
 
   const handleBarcodeScan = useCallback(async (barcode: string) => {
@@ -151,26 +233,23 @@ export function MobileBottomNav({
         aria-label={ta('mainNavigation')}
         className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <div className="grid grid-cols-5">
-          {visiblePrimaryItems.map(({ href, icon: Icon, labelKey }) => {
-            const isActive = pathname === href || pathname.startsWith(`${href}/`)
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'flex flex-col items-center gap-0.5 py-2 text-[10px]',
-                  // Weight as well as colour, so the current tab does not
-                  // depend on telling amber from grey.
-                  isActive ? 'font-semibold text-primary' : 'text-muted-foreground'
-                )}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{t(labelKey)}</span>
-              </Link>
-            )
-          })}
+        <div className="flex">
+          {visiblePrimaryItems.map(({ href, icon: Icon, labelKey }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive(href) ? 'page' : undefined}
+              className={cn(
+                'flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-2 text-[11px]',
+                // Weight as well as colour, so the current tab does not
+                // depend on telling amber from grey.
+                isActive(href) ? 'font-semibold text-primary' : 'text-muted-foreground'
+              )}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="max-w-full truncate">{t(labelKey)}</span>
+            </Link>
+          ))}
           <button
             type="button"
             onClick={(e) => {
@@ -178,12 +257,12 @@ export function MobileBottomNav({
               setDrawerOpen(true)
             }}
             className={cn(
-              'flex flex-col items-center gap-0.5 py-2 text-[10px]',
-              isMoreActive ? 'text-primary' : 'text-muted-foreground'
+              'flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-2 text-[11px]',
+              isMoreActive ? 'font-semibold text-primary' : 'text-muted-foreground'
             )}
           >
             <Menu className="h-5 w-5" />
-            <span>{t('more')}</span>
+            <span className="max-w-full truncate">{t('more')}</span>
           </button>
         </div>
       </nav>
@@ -193,46 +272,28 @@ export function MobileBottomNav({
           <DrawerHeader className="sr-only">
             <DrawerTitle>{t('more')}</DrawerTitle>
           </DrawerHeader>
-          <div className="px-4 pb-4 space-y-4">
+          <div className="min-h-0 space-y-4 overflow-y-auto px-4 pb-4">
             {/* Quick action */}
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false)
-                setTimeout(() => setScannerOpen(true), 200)
-              }}
-              className="flex w-full items-center gap-3 rounded-lg bg-primary/5 px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-            >
-              <ScanBarcode className="h-5 w-5" />
-              {tScan('scanParts')}
-            </button>
+            {canAccess('inventory') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false)
+                  setTimeout(() => setScannerOpen(true), 200)
+                }}
+                className="flex w-full items-center gap-3 rounded-lg bg-primary/5 px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <ScanBarcode className="h-5 w-5" />
+                {tScan('scanParts')}
+              </button>
+            )}
 
             {/* Workshop */}
             <div>
               <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
                 {t('workshop')}
               </p>
-              <nav className="grid grid-cols-4 gap-2">
-                {visibleWorkshopItems.map(({ href, icon: Icon, labelKey }) => {
-                  const isActive = pathname === href || pathname.startsWith(`${href}/`)
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setDrawerOpen(false)}
-                      className={cn(
-                        'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
-                        isActive
-                          ? 'bg-primary/10 text-primary'
-                          : 'text-muted-foreground hover:bg-accent'
-                      )}
-                    >
-                      <Icon className="h-5 w-5" />
-                      <span>{t(labelKey)}</span>
-                    </Link>
-                  )
-                })}
-              </nav>
+              <nav className="grid grid-cols-4 gap-2">{visibleWorkshopItems.map(drawerLink)}</nav>
             </div>
 
             {/* Business */}
@@ -240,46 +301,14 @@ export function MobileBottomNav({
               <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 px-1">
                 {t('business')}
               </p>
-              <nav className="grid grid-cols-4 gap-2">
-                {businessItems.map(({ href, icon: Icon, labelKey }) => {
-                  const isActive = pathname === href || pathname.startsWith(`${href}/`)
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setDrawerOpen(false)}
-                      className={cn(
-                        'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
-                        isActive
-                          ? 'bg-primary/10 text-primary'
-                          : 'text-muted-foreground hover:bg-accent'
-                      )}
-                    >
-                      <Icon className="h-5 w-5" />
-                      <span>{t(labelKey)}</span>
-                    </Link>
-                  )
-                })}
-              </nav>
+              <nav className="grid grid-cols-4 gap-2">{visibleBusinessItems.map(drawerLink)}</nav>
             </div>
 
             <Separator />
 
             {/* Settings & Admin */}
             <nav className="grid grid-cols-4 gap-2">
-              <Link
-                href="/settings"
-                onClick={() => setDrawerOpen(false)}
-                className={cn(
-                  'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
-                  pathname.startsWith('/settings')
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-accent'
-                )}
-              >
-                <Settings className="h-5 w-5" />
-                <span>{t('settings')}</span>
-              </Link>
+              {drawerLink({ href: '/settings', icon: Settings, labelKey: 'settings' })}
               {/* A phone has no floating support button, and the settings
                   page that opens the form turns away a role without settings
                   access. This is the way in for everyone. */}
@@ -292,27 +321,14 @@ export function MobileBottomNav({
                     // the focus back from the form.
                     setTimeout(() => openSupport(), 200)
                   }}
-                  className="flex flex-col items-center gap-1.5 rounded-lg py-3 text-center text-xs text-muted-foreground transition-colors hover:bg-accent"
+                  className="flex flex-col items-center gap-1.5 rounded-lg py-3 text-center text-xs leading-tight text-foreground/80 transition-colors hover:bg-accent"
                 >
                   <Headset className="h-5 w-5" />
                   <span>{tSupport('open')}</span>
                 </button>
               )}
-              {isSuperAdmin && (
-                <Link
-                  href="/admin"
-                  onClick={() => setDrawerOpen(false)}
-                  className={cn(
-                    'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
-                    pathname.startsWith('/admin')
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-muted-foreground hover:bg-accent'
-                  )}
-                >
-                  <ShieldCheck className="h-5 w-5" />
-                  <span>{t('adminPanel')}</span>
-                </Link>
-              )}
+              {isSuperAdmin &&
+                drawerLink({ href: '/admin', icon: ShieldCheck, labelKey: 'adminPanel' })}
             </nav>
           </div>
         </DrawerContent>
