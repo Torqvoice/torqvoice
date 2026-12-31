@@ -83,6 +83,7 @@ vi.mock('@/features/quotes/Actions/quoteActions', () => ({ createQuote }))
 vi.mock('@/features/quotes/Components/VehicleCombobox', () => ({ VehicleCombobox: nothing }))
 vi.mock('@/features/quotes/Components/CustomerCombobox', () => ({ CustomerCombobox: nothing }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import CalendarClient from '@/features/calendar/Components/CalendarClient'
 
 const job = {
@@ -106,7 +107,8 @@ async function show(props: Partial<Parameters<typeof CalendarClient>[0]> = {}) {
         currencyCode="USD"
         messageChannels={['email']}
         {...props}
-      />
+      />,
+      { wrapper: ConfirmProvider }
     )
   })
 }
