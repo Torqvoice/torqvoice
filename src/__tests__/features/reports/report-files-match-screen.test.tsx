@@ -113,7 +113,7 @@ async function open(query: string) {
   })
 }
 const press = (name: string) =>
-  act(async () => void fireEvent.click(screen.getByLabelText(name, { selector: 'button' })))
+  act(async () => void fireEvent.click(screen.getByRole('button', { name })))
 /** The rows of the CSV file that was saved, headings left out. */
 const csvRows = () => files[0].trim().split('\r\n').slice(1)
 /** What the PDF was drawn from. */
@@ -142,7 +142,10 @@ describe('the services report', () => {
 describe('the past due invoices', () => {
   it('leave out of the files what was filtered out of the list', async () => {
     await open('tab=financial&subtab=past-due-invoices')
-    await act(async () => void fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' }))
+    const age = screen
+      .getAllByRole('combobox')
+      .find((box) => /Past Due$/.test(box.textContent ?? ''))
+    await act(async () => void fireEvent.keyDown(age as HTMLElement, { key: 'Enter' }))
     await act(async () => {
       fireEvent.keyDown(screen.getByRole('option', { name: '90+ Days' }), { key: 'Enter' })
     })
