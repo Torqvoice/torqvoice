@@ -158,38 +158,40 @@ export function TreatmentCard({
             return (
               <div
                 key={treatment.id}
-                className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3"
               >
                 {Icon && <Icon className="h-5 w-5 shrink-0 text-amber-600" />}
-                <span className="min-w-0 flex-1 font-medium">
+                <span className="min-w-32 flex-1 font-medium">
                   {t(`treatments.types.${treatment.type}`)}
                 </span>
                 {/* Deciding against a job is a real outcome, not the same as
                     leaving it undone: skipped work is never billed, while
                     pending work stays on the technician's list forever. */}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 w-8 shrink-0 p-0"
-                  onClick={() => handleMark(treatment.id, 'skipped')}
-                  disabled={busyId === treatment.id}
-                  aria-label={t('treatments.skip')}
-                  title={t('treatments.skip')}
-                >
-                  <Ban className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => handleMark(treatment.id, 'done')}
-                  disabled={busyId === treatment.id}
-                >
-                  {busyId === treatment.id ? (
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Check className="mr-1.5 h-3.5 w-3.5" />
-                  )}
-                  {t('treatments.markDone')}
-                </Button>
+                <div className="ml-auto flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-9"
+                    onClick={() => handleMark(treatment.id, 'skipped')}
+                    disabled={busyId === treatment.id}
+                  >
+                    <Ban className="h-3.5 w-3.5" />
+                    {t('treatments.skip')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-9"
+                    onClick={() => handleMark(treatment.id, 'done')}
+                    disabled={busyId === treatment.id}
+                  >
+                    {busyId === treatment.id ? (
+                      <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Check className="mr-1.5 h-3.5 w-3.5" />
+                    )}
+                    {t('treatments.markDone')}
+                  </Button>
+                </div>
               </div>
             )
           })}

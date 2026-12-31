@@ -171,6 +171,7 @@
     "until": "Until {time}"
   },
   "timeOffMissing": "That leave was changed or removed in the meantime.",
+  "loadFailed": "The calendar could not be loaded. Bookings may be missing.",
   "appointment": {
     "title": "Book appointment",
     "description": "Description",
@@ -201,6 +202,7 @@
     "submit": "Book appointment",
     "booked": "Appointment booked",
     "bookedNobodyFree": "Appointment booked, but no bay or technician is free at that time. Check the work board.",
+    "bookedTechnicianAway": "Booked, but {name} is away at that time. Choose who does the job on the work order.",
     "failed": "Could not book the appointment",
     "editTitle": "Edit booking",
     "convertTitle": "Make it a work order",

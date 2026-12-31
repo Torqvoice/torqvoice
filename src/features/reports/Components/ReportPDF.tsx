@@ -946,7 +946,10 @@ export function ReportPDF({
             s={s}
             items={[
               { label: l.totalParts || 'Total Parts', value: String(inventoryData.totalParts) },
-              { label: l.totalItems || 'Total Items', value: String(inventoryData.totalItems) },
+              {
+                label: l.totalItems || 'Total Items',
+                value: formatQuantity(inventoryData.totalItems),
+              },
               { label: l.totalValue || 'Total Value', value: fmt(inventoryData.totalValue) },
               { label: l.totalSellValue || 'Sell Value', value: fmt(inventoryData.totalSellValue) },
             ]}
