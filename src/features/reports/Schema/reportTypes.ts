@@ -1,5 +1,7 @@
 export interface MonthlyRevenue {
   month: string
+  /** The month in words, for a reader. */
+  monthName?: string
   revenue: number
   collected: number
   count: number
@@ -138,15 +140,20 @@ export interface PartsUsageReport {
   totalPartsCost: number
   totalPartsNetProfit: number
   totalPartsUsed: number
+  /** Some were used on cancelled jobs: counted as used, not as money. */
+  includesCancelled?: boolean
 }
 
 export interface DayOfWeekDistribution {
   day: string
+  /** The day as a chart has room for it, set where the days are translated. */
+  shortDay?: string
   count: number
 }
 
 export interface MonthlyTrend {
   month: string
+  monthName?: string
   count: number
   revenue: number
 }
@@ -210,6 +217,7 @@ export interface PastDueInvoicesReport {
 
 export interface MonthlyTax {
   month: string
+  monthName?: string
   taxCollected: number
   invoiceCount: number
   taxableAmount: number
@@ -255,6 +263,7 @@ export interface VehicleReportSummary {
 
 export interface VehicleMonthlyCost {
   month: string
+  monthName?: string
   partsCost: number
   laborCost: number
   totalCost: number

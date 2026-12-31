@@ -318,7 +318,8 @@
       "save": "Enregistrer",
       "saved": "Expiration du lien enregistrée",
       "saveFailed": "Impossible d'enregistrer l'expiration du lien. Réessayez."
-    }
+    },
+    "preview": "Voir ce que voit le client"
   },
   "searchableSelect": {
     "choose": "Choisir...",
@@ -346,6 +347,12 @@
     "irreversible": "Cette action est irréversible.",
     "andMore": "et {count} de plus",
     "typeToConfirm": "Saisissez <b>{text}</b> pour confirmer"
+  },
+  "leaveForm": {
+    "title": "Quitter sans enregistrer ?",
+    "body": "Ce que vous avez saisi sera perdu.",
+    "leave": "Quitter",
+    "stay": "Continuer à modifier"
   },
   "fieldErrors": {
     "required": "Remplissez ce champ.",

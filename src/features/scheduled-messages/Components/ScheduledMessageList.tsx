@@ -57,19 +57,22 @@ interface ScheduledMessageListProps {
   messages: ScheduledMessageListItem[]
   availableChannels: MessageChannel[]
   onChanged: () => void
+  /** What the list starts on */
+  initialFilter?: StatusFilter
 }
 
 export function ScheduledMessageList({
   messages,
   availableChannels,
   onChanged,
+  initialFilter = 'upcoming',
 }: ScheduledMessageListProps) {
   const t = useTranslations('scheduledMessages.list')
   const td = useTranslations('scheduledMessages.dialog')
   const tc = useTranslations('common.buttons')
   const { formatDate, formatTime } = useFormatDate()
 
-  const [filter, setFilter] = useState<StatusFilter>('upcoming')
+  const [filter, setFilter] = useState<StatusFilter>(initialFilter)
   const [editing, setEditing] = useState<ScheduledMessageListItem | undefined>()
   const [showDialog, setShowDialog] = useState(false)
   const confirm = useConfirm()
@@ -219,7 +222,7 @@ export function ScheduledMessageList({
                       <span className="truncate">
                         {message.customer?.name || message.recipient || t('noRecipient')}
                       </span>
-                      {message.runCount > 0 && (
+                      {message.runCount > 0 && message.sentAt && (
                         <span>{t('sentCount', { count: message.runCount })}</span>
                       )}
                     </div>

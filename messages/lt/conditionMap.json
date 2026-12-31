@@ -16,7 +16,7 @@
   "edit": "Redaguoti žymą",
   "remove": "Pašalinti žymą",
   "removeTitle": "Pašalinti šią žymą?",
-  "removeBody": "Žyma {n} ant {area} ir jos pastaba bus pašalintos.",
+  "removeBody": "Žyma {n} ant {area} bus pašalinta kartu su pastaba ir nuotraukomis.",
   "kind": "Tipas",
   "severity": "Sunkumas",
   "note": "Pastaba",

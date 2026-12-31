@@ -143,7 +143,9 @@ function SortableQuoteLine({
       data-testid="sortable-line"
       style={dragEnabled ? { transform: CSS.Transform.toString(transform), transition } : undefined}
       className={cn(
-        'flex items-start gap-1',
+        // A box round each line while its fields are stacked, so it is plain
+        // which figures belong together. The editors are the container.
+        'flex items-start gap-1 rounded-lg border p-2 pl-0 @3xl:rounded-none @3xl:border-0 @3xl:p-0',
         isDragging && dragEnabled && 'relative z-10 opacity-75'
       )}
     >
@@ -160,7 +162,10 @@ function SortableQuoteLine({
 /** A line without a grip, lined up with the ones that have one. */
 function PinnedQuoteLine({ children }: { children: ReactNode }) {
   return (
-    <div data-testid="sortable-line" className="flex items-start gap-1">
+    <div
+      data-testid="sortable-line"
+      className="flex items-start gap-1 rounded-lg border p-2 pl-0 @3xl:rounded-none @3xl:border-0 @3xl:p-0"
+    >
       <span aria-hidden className="w-6 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

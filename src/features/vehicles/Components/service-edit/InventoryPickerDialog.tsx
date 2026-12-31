@@ -190,7 +190,7 @@ export function InventoryPickerDialog({
                   {formatCurrency(priceOf(ip).unitPrice, currencyCode)}
                 </span>
                 {ip.unitCost > 0 && (
-                  <span>
+                  <span className="hidden sm:inline">
                     {t('unitCost')} {formatCurrency(ip.unitCost, currencyCode)}
                   </span>
                 )}

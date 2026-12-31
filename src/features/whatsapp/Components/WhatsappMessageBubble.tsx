@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { AlertCircle, FileText, Trash2 } from 'lucide-react'
+import { useFormatWhen } from '@/features/messaging/Lib/useFormatWhen'
 import { MessageText } from '@/features/messaging/Components/MessageText'
 
 export interface WhatsappMessageView {
@@ -39,9 +40,8 @@ export function WhatsappMessageBubble({
   const isOutbound = message.direction === 'outbound'
   const failed = message.status === 'failed'
 
-  const time = mounted
-    ? new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : ''
+  const formatWhen = useFormatWhen()
+  const time = mounted ? formatWhen(message.createdAt) : ''
 
   const mediaSrc = isOutbound ? message.mediaUrl : `/api/protected/whatsapp/media/${message.id}`
 

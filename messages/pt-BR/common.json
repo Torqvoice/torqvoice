@@ -318,7 +318,8 @@
       "save": "Salvar",
       "saved": "Expiração do link salva",
       "saveFailed": "Não foi possível salvar a expiração do link. Tente novamente."
-    }
+    },
+    "preview": "Ver o que o cliente vê"
   },
   "searchableSelect": {
     "choose": "Escolher...",
@@ -346,6 +347,12 @@
     "irreversible": "Esta ação não pode ser desfeita.",
     "andMore": "e mais {count}",
     "typeToConfirm": "Digite <b>{text}</b> para confirmar"
+  },
+  "leaveForm": {
+    "title": "Sair sem salvar?",
+    "body": "O que você digitou será perdido.",
+    "leave": "Sair",
+    "stay": "Continuar editando"
   },
   "fieldErrors": {
     "required": "Preencha este campo.",

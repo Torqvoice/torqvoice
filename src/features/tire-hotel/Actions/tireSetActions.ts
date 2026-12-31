@@ -312,6 +312,10 @@ export async function getTireSet(id: string) {
               year: true,
               licensePlate: true,
               vin: true,
+              customerId: true,
+              // The owner travels with the car: the edit form reads the
+              // customer from it and has to be able to show who it is.
+              customer: { select: { id: true, name: true } },
             },
           },
           customer: { select: { id: true, name: true, phone: true, email: true } },
@@ -604,7 +608,18 @@ export async function getReturningSets(input: {
           checkedOutAt: true,
           vehicleId: true,
           customerId: true,
-          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+          vehicle: {
+            select: {
+              id: true,
+              make: true,
+              model: true,
+              year: true,
+              licensePlate: true,
+              customerId: true,
+              customer: { select: { id: true, name: true } },
+            },
+          },
+          customer: { select: { id: true, name: true } },
           measurements: {
             orderBy: { measuredAt: 'desc' },
             take: 8,
@@ -1078,12 +1093,9 @@ export async function deleteTireSet(id: string) {
 
       const set = await db.tireSet.findFirst({
         where: { id, organizationId },
-        select: { id: true, reference: true, status: true },
+        select: { id: true, reference: true },
       })
       if (!set) throw new Error('Tire set not found')
-      if (set.status === 'stored') {
-        throw new Error('Check the set out before deleting it, so the shelf count stays right')
-      }
 
       // Its photos and documents go with it, except any a work order still
       // shows: those were copied onto the job and the file manager keeps them.

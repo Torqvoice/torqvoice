@@ -10,13 +10,14 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { setSettings, setSetting } from '@/features/settings/Actions/settingsActions'
+import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { renameOrganization } from '@/features/team/Actions/renameOrganization'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Building2, ImageIcon, Loader2, Plus, Save, Trash2, Upload } from 'lucide-react'
 import { createNewOrganization } from '@/features/team/Actions/createNewOrganization'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 import { handleGated } from '@/components/upgrade-gate'
 
 export function CompanySettings({
@@ -28,6 +29,7 @@ export function CompanySettings({
 }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [workshopName, setWorkshopName] = useState(organizationName)
   const [workshopAddress, setWorkshopAddress] = useState(
@@ -88,7 +90,11 @@ export function CompanySettings({
         return
       }
       const data = await res.json()
-      await setSetting(SETTING_KEYS.COMPANY_LOGO, data.url)
+      if (!(await saveSettings({ [SETTING_KEYS.COMPANY_LOGO]: data.url }))) {
+        toast.dismiss(toastId)
+        setUploadingLogo(false)
+        return
+      }
       setLogoUrl(data.url)
       router.refresh()
       toast.success(t('company.logoUpdated'), { id: toastId })
@@ -112,7 +118,7 @@ export function CompanySettings({
     }
   }
   const handleRemoveLogo = async () => {
-    await setSetting(SETTING_KEYS.COMPANY_LOGO, '')
+    if (!(await saveSettings({ [SETTING_KEYS.COMPANY_LOGO]: '' }))) return
     setLogoUrl('')
     router.refresh()
   }
@@ -304,7 +310,7 @@ export function CompanySettings({
           </div>
         </AppCard>
         <SaveButton>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Button data-save-shortcut size="sm" onClick={handleSave} disabled={saving}>
               {saving ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />

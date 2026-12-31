@@ -2,6 +2,7 @@ import { customerForNumber, customerPhoneVariants } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
 import { normalizePortalPhone } from '@/lib/portal-phone'
+import { type ReceivedItem, receivedText } from '@/lib/received-content'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
 /**
@@ -44,6 +45,8 @@ export type InboundSms = {
   from: string
   to: string
   body: string
+  /** Photos and files sent along, which a text conversation can only name. */
+  attached?: ReceivedItem[]
   providerMsgId?: string | null
 }
 
@@ -54,6 +57,7 @@ export async function recordInboundSms(organizationId: string, sms: InboundSms) 
   const from = normalizePortalPhone(sms.from, countryCode) ?? sms.from.trim()
 
   const customer = await customerForNumber(organizationId, from, countryCode)
+  const body = await receivedText(organizationId, sms.body, sms.attached ?? [])
 
   // Texts this number sent before it was stored in one form (Vonage's came
   // without the `+`) join it, so one sender stays one thread.
@@ -69,7 +73,7 @@ export async function recordInboundSms(organizationId: string, sms: InboundSms) 
       direction: 'inbound',
       fromNumber: from,
       toNumber: sms.to || '',
-      body: sms.body,
+      body,
       status: 'received',
       providerMsgId: sms.providerMsgId || undefined,
       organizationId,
@@ -81,7 +85,7 @@ export async function recordInboundSms(organizationId: string, sms: InboundSms) 
     organizationId,
     type: 'sms_inbound',
     title: 'New SMS received',
-    message: `${customer?.name ?? from}: ${sms.body.slice(0, 100)}`,
+    message: `${customer?.name ?? from}: ${body.slice(0, 100)}`,
     entityType: 'sms_message',
     entityId: message.id,
     entityUrl: smsThreadUrl(customer?.id, from),

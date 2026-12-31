@@ -462,9 +462,10 @@
   },
   "share": {
     "title": "Partager la Facture",
-    "description": "Générer un lien public qui permet à n'importe qui de consulter et télécharger cette facture sans se connecter.",
+    "description": "Toute personne qui a le lien peut ouvrir et télécharger cette facture sans se connecter.",
     "generateLink": "Générer un Lien Public",
-    "copyLink": "Copier le lien"
+    "copyLink": "Copier le lien",
+    "followsJob": "Ce que vous modifiez dans le travail apparaît tout de suite sur le lien, jusqu’à ce que la facture soit payée ou verrouillée."
   },
   "sidebar": {
     "vehicle": "Véhicule",

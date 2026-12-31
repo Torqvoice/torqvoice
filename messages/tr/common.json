@@ -318,7 +318,8 @@
       "save": "Kaydet",
       "saved": "Bağlantı süresi kaydedildi",
       "saveFailed": "Bağlantı süresi kaydedilemedi. Tekrar deneyin."
-    }
+    },
+    "preview": "Müşterinin ne gördüğüne bak"
   },
   "searchableSelect": {
     "choose": "Seçin...",
@@ -346,6 +347,12 @@
     "irreversible": "Bu işlem geri alınamaz.",
     "andMore": "ve {count} tane daha",
     "typeToConfirm": "Onaylamak için <b>{text}</b> yazın"
+  },
+  "leaveForm": {
+    "title": "Kaydetmeden çıkılsın mı?",
+    "body": "Yazdıklarınız kaybolacak.",
+    "leave": "Çık",
+    "stay": "Düzenlemeye devam et"
   },
   "fieldErrors": {
     "required": "Bu alanı doldurun.",

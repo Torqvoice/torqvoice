@@ -31,6 +31,7 @@
     "unsavedChanges": "Unsaved changes",
     "saveFirst": "Please save your changes first",
     "failedSave": "Failed to save quote",
+    "titleMissing": "The quote needs a title before it can be saved.",
     "failedDelete": "Failed to delete",
     "failedPdf": "Failed to generate PDF",
     "selectVehicle": "Please select a vehicle",
@@ -119,7 +120,6 @@
     "subtotal": "Parts Subtotal: {amount}",
     "deleteRow": "Delete row",
     "reorderRow": "Drag to reorder",
-    "excludeFromTotal": "Exclude from total",
     "addFromInventory": "From stock",
     "unitCost": "Cost",
     "markupPercent": "Markup %",
@@ -143,8 +143,7 @@
     "hourlyHint": "Hourly: priced by hours worked (hours × rate/hr). Click to switch.",
     "serviceHint": "Service: priced as a flat fee per unit. Click to switch.",
     "deleteRow": "Delete row",
-    "reorderRow": "Drag to reorder",
-    "excludeFromTotal": "Exclude from total"
+    "reorderRow": "Drag to reorder"
   },
   "notes": {
     "title": "Notes",
@@ -320,5 +319,11 @@
     "expired": "Expired",
     "converted": "Converted",
     "changes_requested": "Changes Requested"
+  },
+  "lineCounts": {
+    "heading": "In total",
+    "label": "Count in the total",
+    "countsHint": "This line counts in the total. Untick it to leave it out.",
+    "leftOutHint": "Left out of the total. Tick it to count it."
   }
 }

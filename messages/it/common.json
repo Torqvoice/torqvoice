@@ -318,7 +318,8 @@
       "save": "Salva",
       "saved": "Scadenza del link salvata",
       "saveFailed": "Impossibile salvare la scadenza del link. Riprova."
-    }
+    },
+    "preview": "Guarda cosa vede il cliente"
   },
   "searchableSelect": {
     "choose": "Scegli...",
@@ -346,6 +347,12 @@
     "irreversible": "Questa azione non può essere annullata.",
     "andMore": "e altri {count}",
     "typeToConfirm": "Digita <b>{text}</b> per confermare"
+  },
+  "leaveForm": {
+    "title": "Uscire senza salvare?",
+    "body": "Quanto inserito andrà perso.",
+    "leave": "Esci",
+    "stay": "Continua a modificare"
   },
   "fieldErrors": {
     "required": "Compila questo campo.",

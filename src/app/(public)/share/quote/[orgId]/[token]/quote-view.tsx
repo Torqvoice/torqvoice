@@ -1,19 +1,27 @@
 'use client'
 
 import {
+  ArrowDown,
+  Ban,
   Camera,
   Check,
   ChevronLeft,
   ChevronRight,
+  ClockAlert,
   Download,
   FileText,
   Loader2,
+  Mail,
   MessageSquare,
+  Phone,
+  Wrench,
   X,
   FileCheck2,
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { type CustomerQuoteState, customerQuoteState } from '@/features/portal/Lib/quoteVisibility'
 import { formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
 import {
   isCustomFieldId,
@@ -111,6 +119,9 @@ export function QuoteView({
   logoUrl,
   showTorqvoiceBranding,
   stillValid = true,
+  version,
+  totalText,
+  validUntilText,
   expiryNote,
   dateFormat,
   timezone,
@@ -138,6 +149,11 @@ export function QuoteView({
   showTorqvoiceBranding?: boolean
   /** False once the quote's last valid day has passed at the workshop: it can be read, not answered. */
   stillValid?: boolean
+  /** The quote as this page shows it. The answer brings it back, so a quote changed since is not accepted unseen. */
+  version?: string
+  /** What the quote comes to and its last valid day, written by the server as the workshop writes them. */
+  totalText?: string
+  validUntilText?: string
   /** The line saying when this link closes. Page chrome, never part of the sheet. */
   expiryNote?: React.ReactNode
   dateFormat?: string
@@ -155,20 +171,19 @@ export function QuoteView({
   const t = useTranslations('share.quote')
   const tc = useTranslations('share.common')
 
-  const statusLabels: Record<string, string> = {
-    draft: t('status.draft'),
-    sent: t('status.sent'),
-    accepted: t('status.accepted'),
-    rejected: t('status.rejected'),
-    expired: t('status.expired'),
-    converted: t('status.converted'),
-    changes_requested: t('status.changes_requested'),
-  }
-
   const [downloading, setDownloading] = useState(false)
-  const [status, setStatus] = useState(quote.status)
+  const [pdfFailed, setPdfFailed] = useState(false)
+  const router = useRouter()
+  const tAnswer = useTranslations('portal.quoteDetail')
+  const [answered, setAnswered] = useState<'accepted' | 'changes_requested' | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [showChangesForm, setShowChangesForm] = useState(false)
+  // Accepting tells the workshop to go ahead, so the first press only asks.
+  const [mode, setMode] = useState<'idle' | 'confirming' | 'asking'>('idle')
+  const [problem, setProblem] = useState<'failed' | 'changed' | null>(null)
+  const state = customerQuoteState(answered ?? quote.status, stillValid)
+  // Where a quote stands is the first thing on a page opened to see it. An
+  // answer given just now is confirmed where it was given, under the quote.
+  const [settledOnOpening] = useState(state !== 'waiting')
   const [changeMessage, setChangeMessage] = useState('')
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null)
 
@@ -246,6 +261,7 @@ export function QuoteView({
 
   const handleDownloadPDF = async () => {
     setDownloading(true)
+    setPdfFailed(false)
     try {
       const res = await fetch(`/api/public/share/quote/${orgId}/${token}/pdf`)
       if (!res.ok) throw new Error('Failed')
@@ -257,7 +273,7 @@ export function QuoteView({
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      // silent
+      setPdfFailed(true)
     }
     setDownloading(false)
   }
@@ -267,25 +283,185 @@ export function QuoteView({
     message?: string
   ) => {
     setSubmitting(true)
+    setProblem(null)
     try {
       const res = await fetch('/api/public/forms/quote-response', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quoteId: quote.id, publicToken: token, action, message }),
+        body: JSON.stringify({ quoteId: quote.id, publicToken: token, action, message, version }),
       })
       const data = await res.json()
       if (data.success) {
-        setStatus(action)
-        setShowChangesForm(false)
+        setAnswered(action)
+        setMode('idle')
         setChangeMessage('')
+      } else {
+        // Changed, answered in another tab, made into a job or withdrawn
+        // since this page was opened: read it again, so the page shows where
+        // the quote stands now. The server's reason is English; the customer
+        // reads their own language.
+        setProblem(data.changed ? 'changed' : 'failed')
+        if (action === 'accepted') setMode('idle')
+        router.refresh()
       }
     } catch {
-      // silent
+      setProblem('failed')
     }
     setSubmitting(false)
   }
 
-  const canRespond = stillValid && (status === 'draft' || status === 'sent')
+  const problemNote = problem && (
+    <p
+      role="alert"
+      className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+    >
+      {problem === 'changed' ? t('changedMeanwhile') : tAnswer('answerFailed')}
+    </p>
+  )
+
+  const confirmAccept = (
+    <div>
+      <p className="font-medium">{tAnswer('confirmAcceptTitle')}</p>
+      <p className="mt-1 text-sm text-gray-600">{tAnswer('confirmAcceptBody')}</p>
+      {totalText && (
+        <p className="mt-2 text-sm">
+          {t('total')}: <bdi className="text-lg font-bold">{totalText}</bdi>
+        </p>
+      )}
+      <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={() => setMode('idle')}
+          disabled={submitting}
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+        >
+          {t('cancel')}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleQuoteResponse('accepted')}
+          disabled={submitting}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          style={{ backgroundColor: primaryColor }}
+        >
+          {submitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Check className="h-4 w-4" />
+          )}
+          {tAnswer('confirmAcceptYes')}
+        </button>
+      </div>
+    </div>
+  )
+
+  const settled: Record<
+    Exclude<CustomerQuoteState, 'waiting'>,
+    { icon: typeof Check; look: string; title: string; body: string }
+  > = {
+    accepted: {
+      icon: Check,
+      look: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+      title: t('quoteAccepted'),
+      body: t('quoteAcceptedMessage'),
+    },
+    changes_requested: {
+      icon: MessageSquare,
+      look: 'border-orange-200 bg-orange-50 text-orange-800',
+      title: t('changesRequested'),
+      body: t('changesRequestedMessage'),
+    },
+    rejected: {
+      icon: Ban,
+      look: 'border-gray-300 bg-gray-50 text-gray-800',
+      title: t('rejectedTitle'),
+      body: t('rejectedBody'),
+    },
+    expired: {
+      icon: ClockAlert,
+      look: 'border-amber-300 bg-amber-50 text-amber-900',
+      title: t('expiredTitle'),
+      // A quote the workshop closed early has a last day still to come.
+      body:
+        validUntilText && !stillValid
+          ? t('expiredBody', { date: validUntilText })
+          : t('expiredBodyNoDate'),
+    },
+    converted: {
+      icon: Wrench,
+      look: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+      title: t('convertedTitle'),
+      body: t('convertedBody'),
+    },
+  }
+
+  /** Where a quote that no longer waits stands, and who to ask about it. */
+  const settledNotice = () => {
+    if (state === 'waiting') return null
+    const { icon: Icon, look, title, body } = settled[state]
+    return (
+      <div role="status" className={`rounded-lg border p-4 ${look}`}>
+        <div className="flex items-center gap-2">
+          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <p className="font-medium">{title}</p>
+        </div>
+        <p className="mt-1 text-sm">{body}</p>
+        {state === 'changes_requested' && stillValid && !answered && (
+          <div className="mt-4 space-y-3 rounded-lg border bg-white p-4 text-gray-900">
+            {problemNote}
+            {mode === 'confirming' ? (
+              confirmAccept
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm">{t('acceptAnyway')}</p>
+                {acceptButton}
+              </div>
+            )}
+          </div>
+        )}
+        {workshop.name && (workshop.phone || workshop.email) && (
+          <div className="mt-3 border-t border-current/20 pt-2 text-sm">
+            <p>{t('contact', { workshop: workshop.name })}</p>
+            <div className="flex flex-wrap gap-x-5">
+              {workshop.phone && (
+                <a
+                  href={`tel:${workshop.phone.replace(/\s+/g, '')}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-medium underline underline-offset-2"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  <span dir="ltr">{workshop.phone}</span>
+                </a>
+              )}
+              {workshop.email && (
+                <a
+                  href={`mailto:${workshop.email}`}
+                  className="inline-flex min-h-11 items-center gap-2 font-medium break-all underline underline-offset-2"
+                >
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {workshop.email}
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const acceptButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setProblem(null)
+        setMode('confirming')
+      }}
+      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white"
+      style={{ backgroundColor: primaryColor }}
+    >
+      <Check className="h-4 w-4" />
+      {t('acceptQuote')}
+    </button>
+  )
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
@@ -318,6 +494,40 @@ export function QuoteView({
           </button>
         </div>
       </div>
+
+      {pdfFailed && (
+        <p role="alert" className="mb-4 text-sm font-medium text-red-700">
+          {t('pdfFailed')}
+        </p>
+      )}
+
+      {settledOnOpening && state !== 'waiting' && <div className="mb-6">{settledNotice()}</div>}
+
+      {/* What the quote comes to and that it waits for an answer, before the
+          sheet: on a phone the sheet is a printed page made small, and the
+          buttons are a long way below it. */}
+      {state === 'waiting' && (
+        <div className="mb-6 rounded-lg border bg-white p-4 shadow-sm print:hidden">
+          <p className="font-medium">{tAnswer('answerTitle')}</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            {totalText && (
+              <p className="text-sm">
+                {t('total')}: <bdi className="text-lg font-bold">{totalText}</bdi>
+              </p>
+            )}
+            {validUntilText && (
+              <p className="text-sm text-gray-600">{t('validUntil', { date: validUntilText })}</p>
+            )}
+          </div>
+          <a
+            href="#quote-answer"
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline underline-offset-2"
+          >
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            {t('answerBelow')}
+          </a>
+        </div>
+      )}
 
       {/* The saved design, drawn by the same engine as the designer and the
           printed PDF. The sheet is its own paper, so it stands on the page
@@ -379,99 +589,78 @@ export function QuoteView({
         )}
 
         {/* Customer Actions */}
-        {canRespond && !showChangesForm && (
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-end">
-            <button
-              onClick={() => setShowChangesForm(true)}
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-            >
-              <MessageSquare className="h-4 w-4" />
-              {t('requestChanges')}
-            </button>
-            <button
-              onClick={() => handleQuoteResponse('accepted')}
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-              style={{ backgroundColor: primaryColor }}
-            >
-              {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" />
-              )}
-              {t('acceptQuote')}
-            </button>
-          </div>
-        )}
-
-        {canRespond && showChangesForm && (
-          <div className="mt-8 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-            <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              {t('whatChanges')}
-            </label>
-            <textarea
-              value={changeMessage}
-              onChange={(e) => setChangeMessage(e.target.value)}
-              rows={3}
-              className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
-              placeholder={t('changePlaceholder')}
-            />
-            <div className="mt-3 flex gap-3 justify-end">
-              <button
-                onClick={() => {
-                  setShowChangesForm(false)
-                  setChangeMessage('')
-                }}
-                disabled={submitting}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
-              >
-                {t('cancel')}
-              </button>
-              <button
-                onClick={() => handleQuoteResponse('changes_requested', changeMessage)}
-                disabled={submitting || !changeMessage.trim()}
-                className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                style={{ backgroundColor: primaryColor }}
-              >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
+        {state === 'waiting' && (
+          <div id="quote-answer" className="mt-8 scroll-mt-4 space-y-4">
+            {problemNote}
+            {mode === 'confirming' && confirmAccept}
+            {mode === 'idle' && (
+              <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProblem(null)
+                    setMode('asking')
+                  }}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
                   <MessageSquare className="h-4 w-4" />
-                )}
-                {t('submitRequest')}
-              </button>
-            </div>
+                  {t('requestChanges')}
+                </button>
+                {acceptButton}
+              </div>
+            )}
+            {mode === 'asking' && (
+              <div className="rounded-lg border border-gray-200 p-4">
+                <label
+                  htmlFor="quote-changes"
+                  className="mb-2 block text-sm font-medium text-gray-700"
+                >
+                  {t('whatChanges')}
+                </label>
+                <textarea
+                  id="quote-changes"
+                  value={changeMessage}
+                  onChange={(e) => setChangeMessage(e.target.value)}
+                  rows={3}
+                  maxLength={2000}
+                  // 16px on a phone: Safari zooms the page into a smaller field.
+                  className="w-full rounded-lg border border-gray-300 p-3 text-base focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm"
+                  placeholder={t('changePlaceholder')}
+                />
+                <div className="mt-3 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('idle')
+                      setChangeMessage('')
+                      setProblem(null)
+                    }}
+                    disabled={submitting}
+                    className="min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    {t('cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuoteResponse('changes_requested', changeMessage)}
+                    disabled={submitting || !changeMessage.trim()}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    {submitting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <MessageSquare className="h-4 w-4" />
+                    )}
+                    {t('submitRequest')}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {status === 'accepted' && (
-          <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-900/20">
-            <div className="flex items-center gap-2">
-              <Check className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <p className="font-medium text-emerald-700 dark:text-emerald-400">
-                {t('quoteAccepted')}
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-500">
-              {t('quoteAcceptedMessage')}
-            </p>
-          </div>
-        )}
-
-        {status === 'changes_requested' && (
-          <div className="mt-8 rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-800 dark:bg-orange-900/20">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-              <p className="font-medium text-orange-700 dark:text-orange-400">
-                {t('changesRequested')}
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-orange-600 dark:text-orange-500">
-              {t('changesRequestedMessage')}
-            </p>
-          </div>
-        )}
+        {!settledOnOpening && state !== 'waiting' && <div className="mt-8">{settledNotice()}</div>}
 
         {/* Torqvoice branding near totals */}
         {showTorqvoiceBranding && (

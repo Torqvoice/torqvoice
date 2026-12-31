@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  DEFAULT_INTERVAL_MONTHS,
   TEST_INTERVALS,
   addInterval,
   dueDateInstant,
@@ -9,9 +8,8 @@ import {
 } from '@/features/inspections/Lib/testIntervals'
 
 describe('test intervals', () => {
-  it('proposes two years, the Union baseline for cars and light goods vehicles', () => {
-    expect(DEFAULT_INTERVAL_MONTHS).toBe(24)
-    expect(addInterval(new Date(2026, 7, 15), DEFAULT_INTERVAL_MONTHS)).toBe('2028-08-15')
+  it('counts whole years from the day of the test', () => {
+    expect(addInterval(new Date(2026, 7, 15), 24)).toBe('2028-08-15')
   })
 
   it('offers the intervals a member state might apply instead', () => {

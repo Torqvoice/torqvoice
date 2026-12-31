@@ -585,7 +585,7 @@ export function planImport(
 
   // Rows seen earlier in this file, so the same customer or vehicle in ten
   // rows is created once.
-  const seenCustomers = new Map<string, number>()
+  const seenCustomers = new Map<string, { row: number; name: string | null }[]>()
   const seenVehicles = new Map<string, number>()
   const seenInvoiceNumbers = new Set<string>()
 
@@ -668,8 +668,17 @@ export function planImport(
         customerId = match.id
       } else {
         const key = customerFileKey(plan.customer)
-        if (key && seenCustomers.has(key)) plan.customerSameAs = seenCustomers.get(key)
-        else if (key) seenCustomers.set(key, i)
+        if (key) {
+          const seen = seenCustomers.get(key) ?? []
+          const name = customerKeys(plan.customer).name
+          // A couple shares a phone and a firm one address: a row with another
+          // name is another customer. A customer number belongs to one only.
+          const same = seen.find(
+            (known) => key.startsWith('n:') || !name || !known.name || known.name === name
+          )
+          if (same) plan.customerSameAs = same.row
+          else seenCustomers.set(key, [...seen, { row: i, name }])
+        }
       }
     }
     if (plan.vehicle) {
@@ -677,7 +686,7 @@ export function planImport(
       if (match) {
         plan.vehicleMatch = match
       } else {
-        const ownerKey = plan.customer ? customerFileKey(plan.customer) : null
+        const ownerKey = plan.customer ? (customerId ?? `#${plan.customerSameAs ?? i}`) : null
         const key = vehicleFileKey(plan.vehicle, ownerKey)
         if (key && seenVehicles.has(key)) plan.vehicleSameAs = seenVehicles.get(key)
         else if (key) seenVehicles.set(key, i)
@@ -719,6 +728,11 @@ export function planImport(
         if (entity === 'customers') plan.customerMatch = undefined
         if (entity === 'vehicles') plan.vehicleMatch = undefined
       }
+      // Chosen by hand, it also means: not the same as the earlier row.
+      if (override === 'create') {
+        if (entity === 'customers') plan.customerSameAs = undefined
+        if (entity === 'vehicles') plan.vehicleSameAs = undefined
+      }
     }
 
     if (plan.action === 'create' || plan.action === 'update') {
@@ -732,6 +746,23 @@ export function planImport(
 
     plans.push(plan)
   })
+
+  // The same customer or vehicle again adds nothing, so the preview and the
+  // result say it is skipped rather than count it as created. When the row it
+  // repeats is not running, the first of the repeats takes its place below.
+  if (entity !== 'services') {
+    const written = new Set<number>()
+    for (const plan of plans) {
+      const sameAs = entity === 'customers' ? plan.customerSameAs : plan.vehicleSameAs
+      if (sameAs == null || plan.action !== 'create') continue
+      const origin = plans[sameAs].action
+      if (origin === 'create' || origin === 'update' || written.has(sameAs)) {
+        plan.action = 'skip'
+        plan.createsCustomer = false
+        plan.createsVehicle = false
+      } else written.add(sameAs)
+    }
+  }
 
   // A row that shares its customer with an earlier row that ended up skipped
   // or in error still needs that customer; hand creation to the first row

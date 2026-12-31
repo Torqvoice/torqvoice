@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "In deposito",
     "released": "Restituiti",
-    "disposed": "Smaltiti"
+    "disposed": "Dismessi"
   },
   "conditions": {
     "good": "Buono",
@@ -53,6 +53,7 @@
     "search": "Cerca per targa, cliente, marca o scaffale",
     "checkIn": "Accettare pneumatici",
     "empty": "Nessun treno di pneumatici. Accetta un treno per iniziare.",
+    "noMatch": "Nessun treno di pneumatici corrisponde.",
     "unassigned": "Non assegnato",
     "reference": "Rif",
     "vehicle": "Veicolo",
@@ -112,6 +113,7 @@
     "success": "Treno {reference} riposto in {code}",
     "failed": "Impossibile accettare il treno",
     "noVehiclesForCustomer": "Questo cliente non ha ancora veicoli. Aggiungine uno dalla sua scheda cliente.",
+    "noVehiclesFound": "Nessun veicolo trovato.",
     "treatmentsHint": "Cosa fare su questo treno prima del deposito o del rimontaggio.",
     "storedBefore": "Già in deposito qui",
     "storedBeforeHint": "Tornano gli stessi pneumatici? Scegli il treno e la stagione entra nel suo storico.",
@@ -129,17 +131,18 @@
     "title": "Scaffali",
     "description": "Configura il deposito una volta e vedi a colpo d'occhio cosa entra dove.",
     "addWarehouse": "Aggiungi sede",
+    "editWarehouse": "Modifica sede",
     "addShelves": "Aggiungi scaffali",
     "warehouseName": "Nome",
     "warehouseNamePlaceholder": "Capannone principale, Container 2, Retro",
     "warehouseAddress": "Indirizzo",
     "warehouseCreated": "Sede di deposito aggiunta",
+    "warehouseUpdated": "Sede di deposito aggiornata",
     "warehouseDeleted": "{name} eliminata",
-    "warehouseArchived": "{name} archiviata",
     "deleteWarehouse": "Elimina sede",
     "deleteWarehouseTitle": "Eliminare {name}?",
     "deleteWarehouseBody": "Questo rimuove la sede e tutti i suoi scaffali.",
-    "deleteWarehouseBodyOccupied": "Questa sede contiene ancora {count} pneumatici, quindi verrà archiviata anziché eliminata.",
+    "stillHoldsTires": "{count, plural, one {Qui c'è ancora # pneumatico. Prima spostalo o restituiscilo.} other {Qui ci sono ancora # pneumatici. Prima spostali o restituiscili.}}",
     "totalCapacity": "Capacità totale",
     "totalStored": "In deposito ora",
     "totalFree": "Spazio libero",
@@ -189,7 +192,7 @@
     "check_in": "Accettato",
     "check_out": "Restituito",
     "relocate": "Spostato",
-    "dispose": "Smaltito",
+    "dispose": "Dismesso",
     "measure": "Misurato"
   },
   "detail": {
@@ -210,6 +213,7 @@
     "phone": "Telefono",
     "deleteTitle": "Eliminare questo treno di pneumatici?",
     "deleteBody": "Il treno e tutta la sua cronologia vengono rimossi. L’operazione non è reversibile.",
+    "deleteBodyStored": "Il treno e tutta la sua cronologia vengono rimossi. L’operazione non è reversibile. Se il cliente ritira i pneumatici, usa invece «Restituisci».",
     "deleted": "Treno di pneumatici eliminato",
     "deleteFailed": "Impossibile eliminare il treno",
     "belowLimit": "{count} pneumatico/i al limite di sostituzione o sotto.",

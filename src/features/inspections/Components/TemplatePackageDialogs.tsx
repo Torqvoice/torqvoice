@@ -68,9 +68,9 @@ export function TemplateExportDialog({
       const result = await exportTemplatePackage(template.id, {
         includeCustomWording: includeWording,
         author,
-      })
-      if (!result.success || !result.data) {
-        toast.error(result.error || t('exportFailed'))
+      }).catch(() => null)
+      if (!result?.success || !result.data) {
+        toast.error(result?.error || t('exportFailed'))
         return
       }
 
@@ -200,13 +200,13 @@ export function TemplateImportDialog({
   const handleImport = () => {
     if (!preview) return
     startTransition(async () => {
-      const result = await importTemplatePackage(preview.raw)
-      if (result.success && result.data) {
+      const result = await importTemplatePackage(preview.raw).catch(() => null)
+      if (result?.success && result.data) {
         toast.success(t('imported', { count: result.data.templates.length }))
         onOpenChange(false)
         router.refresh()
       } else {
-        toast.error(result.error || t('importFailed'))
+        toast.error(result?.error || t('importFailed'))
       }
     })
   }

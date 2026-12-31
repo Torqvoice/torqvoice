@@ -318,7 +318,8 @@
       "save": "Zapisz",
       "saved": "Zapisano wygaśnięcie linku",
       "saveFailed": "Nie udało się zapisać wygaśnięcia linku. Spróbuj ponownie."
-    }
+    },
+    "preview": "Zobacz, co widzi klient"
   },
   "searchableSelect": {
     "choose": "Wybierz...",
@@ -346,6 +347,12 @@
     "irreversible": "Tej operacji nie można cofnąć.",
     "andMore": "i jeszcze {count}",
     "typeToConfirm": "Wpisz <b>{text}</b>, aby potwierdzić"
+  },
+  "leaveForm": {
+    "title": "Wyjść bez zapisywania?",
+    "body": "To, co wpisano, zostanie utracone.",
+    "leave": "Wyjdź",
+    "stay": "Kontynuuj edycję"
   },
   "fieldErrors": {
     "required": "Wypełnij to pole.",

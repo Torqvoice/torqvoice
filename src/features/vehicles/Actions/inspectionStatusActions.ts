@@ -2,7 +2,9 @@
 
 import { db } from '@/lib/db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { startOfZonedDay } from '@/lib/timezone'
 import { withAuth } from '@/lib/with-auth'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { vehicleName } from '@/lib/vehicle-name'
 
 const DAY_MS = 86_400_000
@@ -38,7 +40,8 @@ export async function getInspectionsDueSummary() {
       })
       if (!any) return null
 
-      const now = new Date()
+      // A car due today is not overdue until tomorrow (inspectionTone).
+      const now = startOfZonedDay(new Date(), await workshopTimeZone(organizationId))
       const live = { organizationId, vehicle: { isArchived: false } }
       const [overdue, dueWithin30, dueWithin90, rows] = await Promise.all([
         db.vehicleInspectionStatus.count({ where: { ...live, dueAt: { lt: now } } }),

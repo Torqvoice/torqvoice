@@ -2,12 +2,13 @@
   "panel": {
     "title": "Varsler",
     "markAllRead": "Merk alle som lest",
+    "markAllReadHint": "Merker dem som lest for alle i verkstedet",
     "clearAll": "Fjern alle",
-    "confirmClearAll": "Fjerne alle varsler?",
+    "confirmClearAll": "Fjerne alle varsler? De blir fjernet for alle i verkstedet.",
     "clearAllFailed": "Kunne ikke fjerne varslene",
     "deleteFailed": "Kunne ikke slette varselet",
     "empty": "Ingen varsler ennå",
-    "confirmDelete": "Er du sikker?",
+    "confirmDelete": "Fjerne det for alle i verkstedet?",
     "delete": "Slett",
     "cancel": "Avbryt"
   },

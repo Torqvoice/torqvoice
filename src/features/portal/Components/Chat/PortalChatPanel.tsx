@@ -16,6 +16,7 @@ import {
   PORTAL_VIDEO_MAX_BYTES,
   megabytes,
 } from '../../Lib/portalUploads'
+import { PortalSignedOut } from '../PortalSignedOut'
 import { PortalIconButton } from '../Ui'
 import {
   ChatAttachments,
@@ -253,18 +254,20 @@ export function PortalChatPanel({
   }
 
   const uploadProblem =
-    tray.problem === 'tooMany'
-      ? t('upload.tooMany', { count: PORTAL_MESSAGE_MAX_PHOTOS })
-      : tray.problem === 'tooLarge'
-        ? t('upload.tooLarge', {
-            photo: megabytes(PORTAL_PHOTO_MAX_BYTES),
-            video: megabytes(PORTAL_VIDEO_MAX_BYTES),
-          })
-        : tray.problem === 'type'
-          ? t('upload.type')
-          : tray.problem === 'failed'
-            ? t('upload.failed')
-            : null
+    tray.problem === 'tooMany' ? (
+      t('upload.tooMany', { count: PORTAL_MESSAGE_MAX_PHOTOS })
+    ) : tray.problem === 'tooLarge' ? (
+      t('upload.tooLarge', {
+        photo: megabytes(PORTAL_PHOTO_MAX_BYTES),
+        video: megabytes(PORTAL_VIDEO_MAX_BYTES),
+      })
+    ) : tray.problem === 'type' ? (
+      t('upload.type')
+    ) : tray.problem === 'signedOut' ? (
+      <PortalSignedOut orgParam={orgParam} />
+    ) : tray.problem === 'failed' ? (
+      t('upload.failed')
+    ) : null
 
   // The newest of the customer's own messages the workshop has opened.
   const seenId = useMemo(() => {
@@ -378,6 +381,7 @@ export function PortalChatPanel({
                     <ChatOutgoing
                       key={item.key}
                       outgoing={item.outgoing}
+                      orgParam={orgParam}
                       t={t}
                       onOpen={setViewing}
                       onRetry={() => retry(item.outgoing.localId)}

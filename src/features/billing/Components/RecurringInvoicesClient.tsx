@@ -5,7 +5,7 @@ import { workshopTodayKey } from '@/lib/workshop-datetime'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SearchableSelect } from '@/components/ui/searchable-select'
+import { StackedField } from '@/components/stacked-field'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -48,9 +49,16 @@ import {
 import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { TableCellLink } from '@/components/table-cell-link'
 import { Car, Loader2, Plus, Pause, Play, Trash2, User, Zap, X } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-dialog'
 import { useFormatCurrency } from '@/components/currency-settings-context'
-import { calculateTotals } from '@/lib/tax'
-import { recurringTaxableSubtotal, TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { LINE_TOTAL_MAX, QUANTITY_MAX, READING_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
+import {
+  findServiceFormProblem,
+  laborRowHasContent,
+  partRowHasContent,
+} from '@/features/vehicles/Lib/validateServiceForm'
+import { recurringTotals } from '../Lib/recurringTotals'
 import {
   createRecurringInvoice,
   toggleRecurringInvoice,
@@ -65,7 +73,7 @@ interface Vehicle {
   make: string
   model: string
   year: number
-  customer: { id: string; name: string } | null
+  customer: { id: string; name: string; taxExempt?: boolean } | null
 }
 
 interface TemplatePart {
@@ -99,6 +107,8 @@ interface RecurringInvoice {
   cost: number
   taxRate: number
   taxInclusive: boolean
+  /** The split a workshop with several taxes charges, copied onto each invoice. */
+  taxComponents?: unknown
   invoiceNotes: string | null
   vehicleId: string
   vehicle: {
@@ -106,7 +116,7 @@ interface RecurringInvoice {
     make: string
     model: string
     year: number
-    customer: { id: string; name: string } | null
+    customer: { id: string; name: string; taxExempt?: boolean } | null
   }
   templateParts: TemplatePart[]
   templateLabor: TemplateLabor[]
@@ -122,6 +132,10 @@ interface RecurringInvoicesClientProps {
    * come to under today's rule.
    */
   taxApplies?: TaxApplies
+  /** The workshop's own rate, which a new template starts from like any new job. */
+  defaultTaxRate?: number
+  /** Whether prices are typed with the tax in them (Settings, Tax). */
+  taxInclusive?: boolean
 }
 
 const SERVICE_TYPES = [
@@ -131,17 +145,21 @@ const SERVICE_TYPES = [
   { value: 'upgrade', titleKey: 'recurring.serviceTypeUpgrade' },
 ] as const
 
+/**
+ * Figures are held as typed and read when the invoice is created: read on every
+ * key, a quantity of 0.5 was 1 at the "0" and came out as 1.5.
+ */
 interface PartRow {
   name: string
   partNumber: string
-  quantity: number
-  unitPrice: number
+  quantity: string | number
+  unitPrice: string | number
 }
 
 interface LaborRow {
   description: string
-  hours: number
-  rate: number
+  hours: string | number
+  rate: string | number
 }
 
 export default function RecurringInvoicesClient({
@@ -149,13 +167,21 @@ export default function RecurringInvoicesClient({
   vehicles,
   currencyCode,
   taxApplies = TAX_APPLIES_TO_ALL,
+  defaultTaxRate = 0,
+  taxInclusive = false,
 }: RecurringInvoicesClientProps) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
   const t = useTranslations('billing')
+  const tCustomer = useTranslations('customers.detail')
+  const tService = useTranslations('service')
+  const { number: formatNumber } = useFormatter()
+  const tTotals = useTranslations('service.totals')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
   const { timezone } = useDateSettings()
+  const tParts = useTranslations('service.parts')
+  const confirm = useConfirm()
   const [isPending, startTransition] = useTransition()
   const [showCreate, setShowCreate] = useState(false)
 
@@ -178,11 +204,15 @@ export default function RecurringInvoicesClient({
   const [vehicleId, setVehicleId] = useState('')
   const [serviceType, setServiceType] = useState('maintenance')
   const [cost, setCost] = useState('0')
-  const [taxRate, setTaxRate] = useState('0')
-  const [taxInclusive, setTaxInclusive] = useState(false)
+  const [taxRate, setTaxRate] = useState(String(defaultTaxRate))
   const [invoiceNotes, setInvoiceNotes] = useState('')
   const [parts, setParts] = useState<PartRow[]>([])
   const [labor, setLabor] = useState<LaborRow[]>([])
+
+  // Tax exempt is the customer's (Customers, Tax exempt), so the rate is not asked for.
+  const customerExempt = Boolean(
+    vehicles.find((vehicle) => vehicle.id === vehicleId)?.customer?.taxExempt
+  )
 
   const resetForm = () => {
     setTitle('')
@@ -193,8 +223,7 @@ export default function RecurringInvoicesClient({
     setVehicleId('')
     setServiceType('maintenance')
     setCost('0')
-    setTaxRate('0')
-    setTaxInclusive(false)
+    setTaxRate(String(defaultTaxRate))
     setInvoiceNotes('')
     setParts([])
     setLabor([])
@@ -203,6 +232,24 @@ export default function RecurringInvoicesClient({
   const handleCreate = () => {
     if (!title.trim() || !vehicleId) {
       toast.error(t('recurring.requiredFields'))
+      return
+    }
+    if (endDate && endDate < nextRunDate) {
+      toast.error(t('recurring.endBeforeStart'))
+      return
+    }
+    // The work order's own checks, in its own words: a line with a price and no
+    // name was left off the invoice without a word.
+    const problem = findServiceFormProblem({ title, partItems: parts, laborItems: labor })
+    if (problem) {
+      toast.error(
+        tService(`page.problems.${problem}`, {
+          quantity: formatNumber(QUANTITY_MAX),
+          price: formatNumber(UNIT_PRICE_MAX),
+          total: formatNumber(LINE_TOTAL_MAX),
+          reading: formatNumber(READING_MAX),
+        })
+      )
       return
     }
 
@@ -218,23 +265,22 @@ export default function RecurringInvoicesClient({
         vehicleId,
         type: serviceType,
         cost: parseFloat(cost) || 0,
-        taxRate: parseFloat(taxRate) || 0,
-        taxInclusive,
+        taxRate: customerExempt ? 0 : parseFloat(taxRate) || 0,
         invoiceNotes: invoiceNotes.trim() || undefined,
         templateParts: parts
           .filter((p) => p.name.trim())
           .map((p) => ({
             name: p.name,
             partNumber: p.partNumber || undefined,
-            quantity: p.quantity,
-            unitPrice: p.unitPrice,
+            quantity: Number(p.quantity) || 0,
+            unitPrice: Number(p.unitPrice) || 0,
           })),
         templateLabor: labor
           .filter((l) => l.description.trim())
           .map((l) => ({
             description: l.description,
-            hours: l.hours,
-            rate: l.rate,
+            hours: Number(l.hours) || 0,
+            rate: Number(l.rate) || 0,
           })),
       }).catch(() => null)
 
@@ -261,7 +307,17 @@ export default function RecurringInvoicesClient({
     })
   }
 
-  const handleDelete = (id: string) => {
+  // Delete sits right beside Pause, so a slip of the finger is asked about
+  // before the agreement is gone.
+  const handleDelete = async ({ id, title }: { id: string; title: string }) => {
+    const ok = await confirm({
+      title: t('recurring.deleteTitle'),
+      description: t('recurring.deleteDescription', { title }),
+      confirmLabel: t('recurring.delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     startTransition(async () => {
       const result = await deleteRecurringInvoice(id).catch(() => null)
       if (result?.success) {
@@ -307,7 +363,9 @@ export default function RecurringInvoicesClient({
   const fmt = (n: number) => formatCurrency(n, currencyCode)
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    // Everything below sizes itself off this box, not the screen: beside the
+    // sidebar an upright tablet leaves a list about as much room as a phone.
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Header */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
@@ -320,33 +378,29 @@ export default function RecurringInvoicesClient({
             {t('recurring.title')}
           </Button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             variant="outline"
             onClick={handleProcessNow}
             disabled={isPending}
-            aria-label={t('recurring.processNow')}
-            title={t('recurring.processNow')}
-            className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 md:h-8"
           >
             {isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin md:mr-1.5" />
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
             ) : (
-              <Zap className="h-4 w-4 md:mr-1.5" />
+              <Zap className="mr-1.5 h-4 w-4" />
             )}
-            <span className="hidden md:inline">{t('recurring.processNow')}</span>
+            {t('recurring.processNow')}
           </Button>
           <Button
             size="sm"
             onClick={() => setShowCreate(true)}
             disabled={isPending}
-            aria-label={t('recurring.newRecurring')}
-            title={t('recurring.newRecurring')}
-            className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 md:h-8"
           >
-            <Plus className="h-4 w-4 md:mr-1.5" />
-            <span className="hidden md:inline">{t('recurring.newRecurring')}</span>
+            <Plus className="mr-1.5 h-4 w-4" />
+            {t('recurring.newRecurring')}
           </Button>
         </div>
       </div>
@@ -359,25 +413,12 @@ export default function RecurringInvoicesClient({
           </CardContent>
         </Card>
       ) : (
-        <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
           <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-            {/* Card list (phones + small tablets) - only this scrolls */}
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 md:hidden">
+            {/* Card list (phones and tablets) - only this scrolls */}
+            <div className="min-h-0 grid flex-1 auto-rows-max grid-cols-1 content-start gap-2 overflow-y-auto p-3 @2xl:grid-cols-2 @5xl:hidden">
               {invoices.map((inv) => {
-                const partsTotal = inv.templateParts.reduce(
-                  (s, p) => s + p.quantity * p.unitPrice,
-                  0
-                )
-                const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                const subtotal = inv.cost + partsTotal + laborTotal
-                const { totalAmount: total } = calculateTotals({
-                  subtotal,
-                  discountAmount: 0,
-                  taxRate: inv.taxRate,
-                  taxInclusive: inv.taxInclusive,
-                  // The same rule the generated invoice is totalled by.
-                  taxableSubtotal: recurringTaxableSubtotal(inv, taxApplies),
-                })
+                const { totalAmount: total } = recurringTotals(inv, taxApplies)
                 return (
                   <div key={inv.id} className="rounded-lg border bg-card p-3">
                     <div className="flex items-start justify-between gap-3">
@@ -398,30 +439,30 @@ export default function RecurringInvoicesClient({
                         {t('recurring.columnRuns')}: {inv.runCount}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-end gap-1">
+                    <div className="mt-2 flex items-center justify-end gap-2">
                       <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-9 w-9"
+                        size="sm"
+                        variant="outline"
+                        className="h-9"
                         onClick={() => handleToggle(inv.id)}
                         disabled={isPending}
-                        aria-label={inv.isActive ? t('recurring.pause') : t('recurring.resume')}
                       >
                         {inv.isActive ? (
-                          <Pause className="h-4 w-4" />
+                          <Pause className="mr-1 h-4 w-4" />
                         ) : (
-                          <Play className="h-4 w-4" />
+                          <Play className="mr-1 h-4 w-4" />
                         )}
+                        {inv.isActive ? t('recurring.pause') : t('recurring.resume')}
                       </Button>
                       <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-9 w-9 text-destructive"
-                        onClick={() => handleDelete(inv.id)}
+                        size="sm"
+                        variant="outline"
+                        className="h-9 text-destructive"
+                        onClick={() => handleDelete(inv)}
                         disabled={isPending}
-                        aria-label={t('recurring.delete')}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="mr-1 h-4 w-4" />
+                        {t('recurring.delete')}
                       </Button>
                     </div>
                   </div>
@@ -429,8 +470,8 @@ export default function RecurringInvoicesClient({
               })}
             </div>
 
-            {/* Table (md and up) - only the rows scroll */}
-            <div className="hidden min-h-0 flex-1 flex-col md:flex">
+            {/* Table, once there is room for it - only the rows scroll */}
+            <div className="hidden min-h-0 flex-1 flex-col @5xl:flex">
               <TableContextMenuHint />
               <Table containerClassName="min-h-0 flex-1">
                 {/* Inside a Card, so the pinned header takes the card surface. */}
@@ -449,32 +490,24 @@ export default function RecurringInvoicesClient({
                 </TableHeader>
                 <TableBody>
                   {invoices.map((inv) => {
-                    const partsTotal = inv.templateParts.reduce(
-                      (s, p) => s + p.quantity * p.unitPrice,
-                      0
-                    )
-                    const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                    const subtotal = inv.cost + partsTotal + laborTotal
-                    const { totalAmount: total } = calculateTotals({
-                      subtotal,
-                      discountAmount: 0,
-                      taxRate: inv.taxRate,
-                      taxInclusive: inv.taxInclusive,
-                      // The same rule the generated invoice is totalled by.
-                      taxableSubtotal: recurringTaxableSubtotal(inv, taxApplies),
-                    })
+                    const { totalAmount: total } = recurringTotals(inv, taxApplies)
 
                     return (
                       <ContextMenu key={inv.id} modal={false}>
                         <ContextMenuTrigger asChild>
                           <TableRow>
-                            <TableCell className="text-sm font-medium">{inv.title}</TableCell>
-                            <TableCell className="text-sm">
+                            <TableCell
+                              className="max-w-48 truncate @7xl:max-w-none text-sm font-medium"
+                              title={inv.title}
+                            >
+                              {inv.title}
+                            </TableCell>
+                            <TableCell className="max-w-40 truncate @7xl:max-w-none text-sm">
                               <TableCellLink href={`/vehicles/${inv.vehicle.id}`}>
                                 {vehicleName(inv.vehicle)}
                               </TableCellLink>
                             </TableCell>
-                            <TableCell className="text-sm">
+                            <TableCell className="max-w-36 truncate text-sm @7xl:max-w-none">
                               {inv.vehicle.customer ? (
                                 <TableCellLink href={`/customers/${inv.vehicle.customer.id}`}>
                                   {inv.vehicle.customer.name}
@@ -503,10 +536,13 @@ export default function RecurringInvoicesClient({
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  className="h-7 w-7"
+                                  className="h-8 w-8"
                                   onClick={() => handleToggle(inv.id)}
                                   disabled={isPending}
                                   aria-label={
+                                    inv.isActive ? t('recurring.pause') : t('recurring.resume')
+                                  }
+                                  title={
                                     inv.isActive ? t('recurring.pause') : t('recurring.resume')
                                   }
                                 >
@@ -519,10 +555,11 @@ export default function RecurringInvoicesClient({
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  className="h-7 w-7 text-destructive"
-                                  onClick={() => handleDelete(inv.id)}
+                                  className="h-8 w-8 text-destructive"
+                                  onClick={() => handleDelete(inv)}
                                   disabled={isPending}
                                   aria-label={t('recurring.delete')}
+                                  title={t('recurring.delete')}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -559,7 +596,7 @@ export default function RecurringInvoicesClient({
                           </ContextMenuItem>
                           <ContextMenuItem
                             variant="destructive"
-                            onClick={() => handleDelete(inv.id)}
+                            onClick={() => handleDelete(inv)}
                             disabled={isPending}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
@@ -678,17 +715,26 @@ export default function RecurringInvoicesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('recurring.taxRate')}</Label>
+                <Label htmlFor="recurring-tax-rate">{t('recurring.taxRate')}</Label>
                 <Input
                   type="number"
                   step="0.01"
                   min="0"
                   max="100"
-                  value={taxRate}
+                  id="recurring-tax-rate"
+                  value={customerExempt ? '0' : taxRate}
+                  disabled={customerExempt}
                   onChange={(e) => setTaxRate(e.target.value)}
                 />
+                {customerExempt && (
+                  <p className="text-xs text-muted-foreground">{tCustomer('taxExemptBadge')}</p>
+                )}
               </div>
             </div>
+
+            {taxInclusive && !customerExempt && Number(taxRate) > 0 && (
+              <p className="text-xs text-muted-foreground">{tTotals('inclusiveModeHint')}</p>
+            )}
 
             <div className="space-y-1.5">
               <Label>{t('recurring.invoiceNotes')}</Label>
@@ -714,48 +760,59 @@ export default function RecurringInvoicesClient({
               {parts.length > 0 && (
                 <CardContent className="px-3 pb-3 space-y-2">
                   {parts.map((p, i) => (
+                    // The name leads on a line of its own on a phone, where all
+                    // of these side by side left it no width at all.
                     <div
                       key={i}
-                      className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-2 items-end"
+                      className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2 max-sm:pb-3 max-sm:not-last:border-b sm:grid-cols-[1fr_6rem_4.5rem_6.5rem_auto]"
                     >
-                      <Input
-                        placeholder={t('recurring.partName')}
-                        value={p.name}
-                        onChange={(e) => updatePart(i, 'name', e.target.value)}
-                        className="text-sm h-8"
-                      />
-                      <Input
-                        placeholder={t('recurring.partNumber')}
-                        value={p.partNumber}
-                        onChange={(e) => updatePart(i, 'partNumber', e.target.value)}
-                        className="text-sm h-8 w-24"
-                      />
-                      <Input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={p.quantity}
-                        onChange={(e) => updatePart(i, 'quantity', parseFloat(e.target.value) || 1)}
-                        className="text-sm h-8 w-16"
-                      />
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={p.unitPrice}
-                        onChange={(e) =>
-                          updatePart(i, 'unitPrice', parseFloat(e.target.value) || 0)
-                        }
-                        className="text-sm h-8 w-20"
-                      />
+                      <StackedField
+                        label={t('recurring.partName')}
+                        className="col-span-3 sm:col-span-1"
+                      >
+                        <Input
+                          aria-label={t('recurring.partName')}
+                          value={p.name}
+                          aria-invalid={partRowHasContent(p) && !p.name.trim()}
+                          onChange={(e) => updatePart(i, 'name', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={t('recurring.partNumber')} className="max-sm:order-1">
+                        <Input
+                          aria-label={t('recurring.partNumber')}
+                          value={p.partNumber}
+                          onChange={(e) => updatePart(i, 'partNumber', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={tParts('qty')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          min="0"
+                          step="any"
+                          aria-label={tParts('qty')}
+                          value={p.quantity}
+                          onChange={(e) => updatePart(i, 'quantity', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={tParts('unitPrice')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          aria-label={tParts('unitPrice')}
+                          value={p.unitPrice}
+                          onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
+                        />
+                      </StackedField>
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8"
+                        className="h-9 w-9"
                         onClick={() => removePart(i)}
                         aria-label={t('recurring.removeRow')}
+                        title={t('recurring.removeRow')}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
                   ))}
@@ -778,39 +835,50 @@ export default function RecurringInvoicesClient({
               {labor.length > 0 && (
                 <CardContent className="px-3 pb-3 space-y-2">
                   {labor.map((l, i) => (
-                    <div key={i} className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-end">
-                      <Input
-                        placeholder={t('recurring.description')}
-                        value={l.description}
-                        onChange={(e) => updateLabor(i, 'description', e.target.value)}
-                        className="text-sm h-8"
-                      />
-                      <Input
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        placeholder={t('recurring.hours')}
-                        value={l.hours}
-                        onChange={(e) => updateLabor(i, 'hours', parseFloat(e.target.value) || 0)}
-                        className="text-sm h-8 w-20"
-                      />
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder={t('recurring.rate')}
-                        value={l.rate}
-                        onChange={(e) => updateLabor(i, 'rate', parseFloat(e.target.value) || 0)}
-                        className="text-sm h-8 w-20"
-                      />
+                    <div
+                      key={i}
+                      className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 max-sm:pb-3 max-sm:not-last:border-b sm:grid-cols-[1fr_6rem_6.5rem_auto]"
+                    >
+                      <StackedField
+                        label={t('recurring.description')}
+                        className="col-span-2 sm:col-span-1"
+                      >
+                        <Input
+                          aria-label={t('recurring.description')}
+                          value={l.description}
+                          aria-invalid={laborRowHasContent(l) && !l.description.trim()}
+                          onChange={(e) => updateLabor(i, 'description', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={t('recurring.hours')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          aria-label={t('recurring.hours')}
+                          value={l.hours}
+                          onChange={(e) => updateLabor(i, 'hours', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={t('recurring.rate')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          aria-label={t('recurring.rate')}
+                          value={l.rate}
+                          onChange={(e) => updateLabor(i, 'rate', e.target.value)}
+                        />
+                      </StackedField>
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8"
+                        className="h-9 w-9"
                         onClick={() => removeLabor(i)}
                         aria-label={t('recurring.removeRow')}
+                        title={t('recurring.removeRow')}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
                   ))}

@@ -355,20 +355,21 @@ export function CustomFieldsManager({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7"
                     onClick={() => openEdit(field)}
                     aria-label={t('customFields.edit')}
+                    title={t('customFields.edit')}
                   >
-                    <Pencil className="h-3 w-3" />
+                    <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive"
                     onClick={() => handleDelete(field)}
                     aria-label={t('customFields.delete')}
+                    title={t('customFields.delete')}
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>

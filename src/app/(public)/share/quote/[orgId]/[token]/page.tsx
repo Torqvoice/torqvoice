@@ -9,6 +9,7 @@ import { shareFileUrl } from '@/lib/share-file-url'
 import { shareDesignBar } from '@/features/invoice-designer/Lib/shareDesignBar.server'
 import { documentLogoPath } from '@/features/invoice-designer/Lib/documentLogo'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { notFound } from 'next/navigation'
 import { QuoteView } from './quote-view'
 import { getFeatures } from '@/lib/features'
@@ -36,6 +37,8 @@ import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
 import { PUBLIC_QUOTE_SELECT, publicAttachment, publicQuoteRecord } from '@/lib/public-payload'
 import { lookUpShareLink } from '@/lib/share-link.server'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
+import { DEFAULT_DATE_FORMAT, formatCurrency, formatDate } from '@/lib/format'
+import { quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { documentSigner } from '@/features/signatures/Lib/memberSignature.server'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
@@ -125,6 +128,7 @@ export default async function PublicQuotePage({
             'workshop.currencyFormat',
             'workshop.dateFormat',
             'workshop.timezone',
+            'workshop.timezoneDetected',
             'workshop.unitSystem',
             SETTING_KEYS.VEHICLE_TYPE_KEY_ENABLED,
             SETTING_KEYS.CUSTOMER_REFERENCE_ENABLED,
@@ -274,7 +278,7 @@ export default async function PublicQuotePage({
     signer,
     torqvoiceLogoDataUri,
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
+    timezone: printTimeZone(settingsMap),
     unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
     template: {
       primaryColor,
@@ -309,6 +313,7 @@ export default async function PublicQuotePage({
     locked: null,
   }))
 
+  const timeZone = await workshopTimeZone(orgId)
   const view = (
     <QuoteView
       spec={spec}
@@ -321,7 +326,7 @@ export default async function PublicQuotePage({
       logoUrl={logoUrl}
       showTorqvoiceBranding={!features.brandingRemoved}
       dateFormat={settingsMap['workshop.dateFormat'] || undefined}
-      timezone={settingsMap['workshop.timezone'] || undefined}
+      timezone={printTimeZone(settingsMap)}
       primaryColor={primaryColor}
       headerStyle={headerStyle}
       logoSize={Number(settingsMap['quote.logoSize']) || 100}
@@ -331,7 +336,19 @@ export default async function PublicQuotePage({
       layoutConfig={layoutConfig}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
       taxLabel={settingsMap['workshop.taxLabel']?.trim() || undefined}
-      stillValid={quoteStillValid(quote.validUntil, await workshopTimeZone(orgId))}
+      stillValid={quoteStillValid(quote.validUntil, timeZone)}
+      version={quoteVersion(quote)}
+      totalText={formatCurrency(quote.totalAmount, currencyCode, currencyFormat)}
+      validUntilText={
+        quote.validUntil
+          ? formatDate(
+              quote.validUntil,
+              settingsMap['workshop.dateFormat'] || DEFAULT_DATE_FORMAT,
+              timeZone,
+              locale
+            )
+          : undefined
+      }
       expiryNote={<ShareLinkOpenUntil organizationId={orgId} expiry={shared.expiry} />}
       certificateUrl={
         certificateInspection

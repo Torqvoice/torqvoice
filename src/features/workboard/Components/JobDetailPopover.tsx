@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
-import { Wrench, ClipboardCheck, ExternalLink, Trash2 } from 'lucide-react'
+import { Wrench, ClipboardCheck, ExternalLink } from 'lucide-react'
 import type { WorkBoardJob } from '../Actions/boardActions'
 import {
   addJobHelper,
@@ -21,8 +21,9 @@ import { DateTimePicker } from '@/components/ui/datetime-picker'
 import { useDateSettings } from '@/components/date-settings-context'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { getJobDateRange } from '../utils/datetime'
+import { endForNewStart, getJobDateRange } from '../utils/datetime'
 import { vehicleName } from '@/lib/vehicle-name'
+import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
 
 export function JobDetailPopover({
   job,
@@ -37,6 +38,7 @@ export function JobDetailPopover({
 }) {
   const t = useTranslations('workBoard.jobDetail')
   const tJob = useTranslations('workBoard.job')
+  const serviceLabel = useServiceLabels()
   // The board's own clock: the workshop's, not the viewer's browser.
   const { timezone } = useDateSettings()
   const store = useWorkBoardStore()
@@ -55,9 +57,12 @@ export function JobDetailPopover({
 
   const isServiceRecord = liveJob.type === 'serviceRecord'
 
-  const detailUrl = isServiceRecord
-    ? `/vehicles/${liveJob.vehicle?.id}/service/${liveJob.id}`
-    : `/inspections/${liveJob.id}`
+  // A counter sale has no vehicle and a page of its own.
+  const detailUrl = !isServiceRecord
+    ? `/inspections/${liveJob.id}`
+    : liveJob.vehicle
+      ? `/vehicles/${liveJob.vehicle.id}/service/${liveJob.id}`
+      : `/sales/${liveJob.id}`
 
   const saveTimes = useCallback(
     async (start: Date | undefined, end: Date | undefined) => {
@@ -112,12 +117,11 @@ export function JobDetailPopover({
     }
   }
 
-  const handleDurationChange = (hours: number | null) => {
-    if (hours && startDate) {
-      const newEnd = new Date(startDate.getTime() + hours * 3600000)
-      setEndDate(newEnd)
-      saveTimes(startDate, newEnd)
-    }
+  const handleDurationChange = (hours: number) => {
+    if (!startDate) return
+    const newEnd = new Date(startDate.getTime() + hours * 3600000)
+    setEndDate(newEnd)
+    saveTimes(startDate, newEnd)
   }
 
   const currentHours =
@@ -145,9 +149,7 @@ export function JobDetailPopover({
           )}
 
           {liveJob.status && (
-            <Badge variant="secondary" className="capitalize">
-              {liveJob.status.replace(/_/g, ' ')}
-            </Badge>
+            <Badge variant="secondary">{serviceLabel.status(liveJob.status)}</Badge>
           )}
 
           {/* Who else is on the job. A work order with a technician only: an
@@ -173,7 +175,7 @@ export function JobDetailPopover({
                       aria-pressed={helping}
                       onClick={() => void toggleHelper(tech.id)}
                       className={cn(
-                        'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                        'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors pointer-coarse:min-h-9',
                         helping
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-background text-foreground hover:bg-muted'
@@ -187,7 +189,11 @@ export function JobDetailPopover({
             </div>
           )}
 
-          <DurationPicker value={currentHours} onChange={handleDurationChange} />
+          <DurationPicker
+            value={currentHours}
+            onChange={handleDurationChange}
+            disabled={!startDate}
+          />
 
           <div className="space-y-1.5">
             <Label className="text-xs">{t('startTime')}</Label>
@@ -195,7 +201,7 @@ export function JobDetailPopover({
               value={startDate}
               onChange={(d) => {
                 setStartDate(d)
-                const newEnd = d ? new Date(d.getTime() + 3600000) : endDate
+                const newEnd = d ? endForNewStart(d, startDate, endDate) : endDate
                 setEndDate(newEnd)
                 saveTimes(d, newEnd)
               }}
@@ -221,15 +227,14 @@ export function JobDetailPopover({
             />
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm" className="flex-1">
               <Link href={detailUrl}>
                 <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
                 {t('viewDetails')}
               </Link>
             </Button>
-            <Button variant="destructive" size="sm" onClick={onRemove}>
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+            <Button variant="outline" size="sm" className="flex-1" onClick={onRemove}>
               {t('remove')}
             </Button>
           </div>

@@ -163,6 +163,7 @@
     "netProfit": "Grynasis pelnas",
     "topPartsByUsage": "Populiariausios dalys pagal naudojimą",
     "partsUsage": "Dalių naudojimas",
+    "cancelledNote": "Atšauktų darbų dalys skaičiuojamos kaip panaudotos, bet ne kaip pajamos ar išlaidos.",
     "tableHeaders": {
       "partName": "Dalies pavadinimas",
       "partNumber": "Dalies Nr.",
@@ -427,7 +428,8 @@
     "partsCostLabel": "Dalių savikaina",
     "laborCostLabel": "Darbo savikaina",
     "date": "Data",
-    "title": "Pavadinimas"
+    "title": "Pavadinimas",
+    "day": "Diena"
   },
   "empty": "Duomenys dar neįkelti. Spustelėkite \"Atnaujinti\", kad įkeltumėte ataskaitą.",
   "pagination": {
@@ -435,5 +437,12 @@
     "nextPage": "Kitas puslapis"
   },
   "completedOnly": "Tik užbaigti",
-  "completedOnlyHint": "Rodyti tik užsakymus, pažymėtus kaip užbaigti. Įsimenama kitam kartui."
+  "completedOnlyHint": "Rodyti tik užsakymus, pažymėtus kaip užbaigti. Įsimenama kitam kartui.",
+  "scheduledEmail": {
+    "greeting": "Sveiki, {name},",
+    "greetingNoName": "Sveiki,",
+    "intro": "{workshop} ataskaita pridėta PDF formatu.",
+    "period": "Laikotarpis: {range}",
+    "automatic": "Šis laiškas siunčiamas automatiškai. Norėdami jį pakeisti arba sustabdyti, nustatymuose atidarykite {page}."
+  }
 }

@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Questa installazione ha già la sua officina",
-    "description": "Torqvoice qui gestisce un'unica officina, già configurata. Per lavorarci, chiedi al proprietario di invitare {email} da Impostazioni, poi Team.",
+    "description": "Torqvoice qui gestisce un'unica officina, già configurata. Se sei stato invitato, apri il link nell'email di invito. Altrimenti chiedi al proprietario di invitare {email} da Impostazioni, poi Team.",
     "signOut": "Esci"
   },
   "setup": {

@@ -2,8 +2,9 @@ import { getTranslations } from 'next-intl/server'
 import { closedShareLinkTitle, ShareLinkClosed } from '@/components/share-link-expired'
 import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
 import { publicInspection } from '@/lib/public-payload'
-import { lookUpShareLink } from '@/lib/share-link.server'
+import { findSharedDocument, lookUpShareLink } from '@/lib/share-link.server'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { notFound } from 'next/navigation'
 import { InspectionView } from './inspection-view'
 import { getFeatures } from '@/lib/features'
@@ -117,10 +118,11 @@ export default async function PublicInspectionPage({
           includeInReport: true,
         },
       },
+      // The newest first: an inspection quoted twice leads to the quote that
+      // counts now.
       quotes: {
-        where: { publicToken: { not: null } },
-        select: { publicToken: true },
-        take: 1,
+        select: { status: true, publicToken: true },
+        orderBy: { createdAt: 'desc' },
       },
     },
   })
@@ -133,7 +135,7 @@ export default async function PublicInspectionPage({
   // own keys and falls back to the invoice's, and which of those a saved
   // design needs is not known until it is parsed. Only the values picked
   // below reach the customer's browser.
-  const [settings, org, features, existingRequest] = await Promise.all([
+  const [settings, org, features, latestRequest] = await Promise.all([
     db.appSetting.findMany({ where: { organizationId: orgId } }),
     db.organization.findUnique({
       where: { id: orgId },
@@ -141,8 +143,9 @@ export default async function PublicInspectionPage({
     }),
     getFeatures(orgId),
     db.inspectionQuoteRequest.findFirst({
-      where: { inspectionId: inspection.id, status: 'pending' },
-      select: { id: true },
+      where: { inspectionId: inspection.id },
+      select: { status: true },
+      orderBy: { createdAt: 'desc' },
     }),
   ])
 
@@ -192,10 +195,23 @@ export default async function PublicInspectionPage({
     toPublic
   )
 
-  const linkedQuote = inspection.quotes?.[0]
-  const quoteShareUrl = linkedQuote?.publicToken
-    ? `/share/quote/${orgId}/${linkedQuote.publicToken}`
-    : undefined
+  // Only a quote whose own link still opens: a button that leads to "This
+  // link has expired" is worse than none.
+  let linkedQuote: (typeof inspection.quotes)[number] | undefined
+  for (const quote of inspection.quotes) {
+    if (!quote.publicToken) continue
+    if ((await findSharedDocument('quote', quote.publicToken, orgId))?.open) {
+      linkedQuote = quote
+      break
+    }
+  }
+  const quoteShareUrl = linkedQuote ? `/share/quote/${orgId}/${linkedQuote.publicToken}` : undefined
+  // Asked for, and being written: the workshop's draft is on the inspection
+  // and has not been sent. Without this the page offered "Request a Quote"
+  // again the moment the workshop started on it, as if nobody had asked.
+  const quotePreparing =
+    latestRequest?.status === 'quoted' &&
+    inspection.quotes.some((quote) => quote.status === 'draft' && !quote.publicToken)
 
   // The certificate the workshop designed, built from the real inspection so
   // the page a customer opens is the sheet the designer shows and the PDF
@@ -238,7 +254,7 @@ export default async function PublicInspectionPage({
       signatureDataUri: await certificateSignatureDataUri(orgId, inspection),
       torqvoiceLogoDataUri: features.brandingRemoved ? undefined : await getTorqvoiceLogoDataUri(),
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-      timezone: settingsMap['workshop.timezone'] || undefined,
+      timezone: printTimeZone(settingsMap),
       template: design,
       layoutConfig: design.layoutConfig,
       portalUrl,
@@ -268,10 +284,15 @@ export default async function PublicInspectionPage({
       primaryColor={primaryColor}
       showTorqvoiceBranding={!features.brandingRemoved}
       dateFormat={settingsMap['workshop.dateFormat'] || undefined}
-      timezone={settingsMap['workshop.timezone'] || undefined}
+      timezone={printTimeZone(settingsMap) ?? 'UTC'}
       publicToken={token}
       orgId={orgId}
-      hasExistingQuoteRequest={!!existingRequest}
+      hasExistingQuoteRequest={latestRequest?.status === 'pending'}
+      quotePreparing={quotePreparing}
+      quoteWaiting={
+        !!linkedQuote && ['draft', 'sent', 'changes_requested'].includes(linkedQuote.status)
+      }
+      stillWorking={inspection.status !== 'completed'}
       quoteShareUrl={quoteShareUrl}
       portalUrl={portalUrl}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}

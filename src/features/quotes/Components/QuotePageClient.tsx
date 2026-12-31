@@ -44,6 +44,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { getCurrencySymbol } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { typedVehicleOf } from '../Lib/typedVehicle'
 import { ConvertTargetChoice } from './ConvertTargetChoice'
 import { ConvertTypedQuoteDialog } from './ConvertTypedQuoteDialog'
@@ -63,17 +64,25 @@ import { QuoteNotesEditor } from './QuoteNotesEditor'
 import { QuoteRightColumn } from './QuoteRightColumn'
 import { QuoteCustomerResponse } from './QuoteCustomerResponse'
 import { VehicleCombobox } from './VehicleCombobox'
+import { AddFromSearch } from '@/components/add-from-search'
+import { usePlateLookupAccess } from '@/components/plate-lookup-context'
+import { useServiceType } from '@/components/service-type-context'
+import type { BookingVehicle } from '@/components/booking-launcher'
+import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
+import { plateFromSearch } from '@/features/vehicles/Lib/plate'
 import { costFieldsForPrice, lineTotal } from '@/features/inventory/Lib/partPricing'
 import type { LaborGuideJob } from '@/features/vehicles/Components/labor-guide/LaborGuideDialog'
 import type { FluidPartLine } from '@/features/integrations/Lib/fluid-stock'
 import type { WarrantyTexts } from '@/lib/warranty'
 
-const LG_BREAKPOINT = 1024
+/** Below this the sidebar leaves too little for the lines and the totals side by
+ *  side: the figures in both were cut off, so one goes under the other. */
+const TWO_COLUMN_MIN_WIDTH = 1280
 
 function useIsLargeScreen() {
   const [isLarge, setIsLarge] = useState(false)
   useEffect(() => {
-    const mql = window.matchMedia(`(min-width: ${LG_BREAKPOINT}px)`)
+    const mql = window.matchMedia(`(min-width: ${TWO_COLUMN_MIN_WIDTH}px)`)
     const onChange = () => setIsLarge(mql.matches)
     mql.addEventListener('change', onChange)
     setIsLarge(mql.matches)
@@ -81,6 +90,14 @@ function useIsLargeScreen() {
   }, [])
   return isLarge
 }
+
+/**
+ * One action in the bar over the quote. On a phone the word goes under the icon,
+ * as in the bar at the bottom of the screen, so all six fit and each says what
+ * it does; from a small tablet up the two stand side by side.
+ */
+const BAR_BUTTON =
+  'max-sm:h-12 max-sm:min-w-0 max-sm:flex-auto max-sm:flex-col max-sm:gap-0.5 max-sm:px-0.5 max-sm:text-[11px] max-sm:has-[>svg]:px-0.5'
 
 /** No markup: a quote page rendered without the workshop's pricing settings. */
 const NO_PARTS_PRICING: PricingSettings = {}
@@ -175,6 +192,17 @@ export function QuotePageClient({
 
   const [showPresetPicker, setShowPresetPicker] = useState(false)
   const [showPdfPreview, setShowPdfPreview] = useState(false)
+  // The vehicle being added from the conversion: its plate as typed in the
+  // search, or an empty string; null while the form is closed.
+  const [newVehicle, setNewVehicle] = useState<string | null>(null)
+  const [addedVehicle, setAddedVehicle] = useState<BookingVehicle | null>(null)
+  const { canCreate: canAddVehicle } = usePlateLookupAccess()
+  const isMarine = useServiceType() === 'marine'
+  const tBooking = useTranslations('calendar.appointment')
+  const newVehicleLabel = (plate: string) =>
+    plate
+      ? tBooking(isMarine ? 'newVehicleNamedMarine' : 'newVehicleNamed', { plate })
+      : tBooking(isMarine ? 'newVehicleMarine' : 'newVehicle')
 
   const handleSelectPreset = useCallback(
     (preset: LaborPresetOption) => {
@@ -397,19 +425,20 @@ export function QuotePageClient({
                     size="sm"
                     disabled={state.saving}
                     variant={state.hasUnsavedChanges ? 'default' : 'outline'}
-                    className={state.hasUnsavedChanges ? 'animate-pulse' : ''}
+                    className={cn(BAR_BUTTON, state.hasUnsavedChanges && 'animate-pulse')}
                   >
                     {state.saving ? (
-                      <Loader2 className="h-3.5 w-3.5 sm:mr-1 animate-spin" />
+                      <Loader2 className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5 animate-spin" />
                     ) : (
-                      <Save className="h-3.5 w-3.5 sm:mr-1" />
+                      <Save className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
                     )}
-                    <span className="sr-only sm:not-sr-only">{t('page.save')}</span>
+                    <span className="max-w-full truncate">{t('page.save')}</span>
                   </Button>
-                  <ButtonGroup>
+                  <ButtonGroup className="max-sm:min-w-0 max-sm:flex-[5]">
                     <Button
                       variant="outline"
                       size="sm"
+                      className={BAR_BUTTON}
                       disabled={state.saving}
                       onClick={async () => {
                         if (state.saving) return
@@ -417,25 +446,27 @@ export function QuotePageClient({
                         setShowPdfPreview(true)
                       }}
                     >
-                      <Eye className="h-3.5 w-3.5 sm:mr-1" />
-                      <span className="sr-only sm:not-sr-only">{tPreview('preview')}</span>
+                      <Eye className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
+                      <span className="max-w-full truncate">{tPreview('preview')}</span>
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
+                      className={BAR_BUTTON}
                       onClick={state.handleDownloadPDF}
                       disabled={state.downloading}
                     >
                       {state.downloading ? (
-                        <Loader2 className="h-3.5 w-3.5 sm:mr-1 animate-spin" />
+                        <Loader2 className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5 animate-spin" />
                       ) : (
-                        <Download className="h-3.5 w-3.5 sm:mr-1" />
+                        <Download className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
                       )}
-                      <span className="sr-only sm:not-sr-only">{t('page.pdf')}</span>
+                      <span className="max-w-full truncate">{t('page.pdf')}</span>
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
+                      className={BAR_BUTTON}
                       disabled={state.saving}
                       onClick={async () => {
                         if (state.saving) return
@@ -444,15 +475,16 @@ export function QuotePageClient({
                       }}
                     >
                       {state.saving ? (
-                        <Loader2 className="h-3.5 w-3.5 sm:mr-1 animate-spin" />
+                        <Loader2 className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5 animate-spin" />
                       ) : (
-                        <Send className="h-3.5 w-3.5 sm:mr-1" />
+                        <Send className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
                       )}
-                      <span className="sr-only sm:not-sr-only">{t('page.send')}</span>
+                      <span className="max-w-full truncate">{t('page.send')}</span>
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
+                      className={BAR_BUTTON}
                       disabled={state.saving}
                       onClick={async () => {
                         if (state.saving) return
@@ -461,20 +493,20 @@ export function QuotePageClient({
                       }}
                     >
                       {state.saving ? (
-                        <Loader2 className="h-3.5 w-3.5 sm:mr-1 animate-spin" />
+                        <Loader2 className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5 animate-spin" />
                       ) : (
-                        <Globe className="h-3.5 w-3.5 sm:mr-1" />
+                        <Globe className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
                       )}
-                      <span className="sr-only sm:not-sr-only">{t('page.share')}</span>
+                      <span className="max-w-full truncate">{t('page.share')}</span>
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-destructive hover:bg-destructive/10"
+                      className={cn(BAR_BUTTON, 'text-destructive hover:bg-destructive/10')}
                       onClick={state.handleDelete}
                     >
-                      <Trash2 className="h-3.5 w-3.5 sm:mr-1" />
-                      <span className="sr-only sm:not-sr-only">{t('page.delete')}</span>
+                      <Trash2 className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
+                      <span className="max-w-full truncate">{t('page.delete')}</span>
                     </Button>
                   </ButtonGroup>
                 </div>
@@ -534,37 +566,47 @@ export function QuotePageClient({
             )}
 
             {/* Tab Content */}
-            {state.activeTab === 'details' && (
-              <form
-                id="quote-form"
-                ref={state.formRef}
-                onSubmit={state.handleSubmit}
-                className="flex min-h-0 flex-1 flex-col overflow-hidden"
-              >
-                {isLarge ? (
-                  <ResizablePanelGroup orientation="horizontal" className="flex-1 overflow-hidden">
-                    <ResizablePanel defaultSize={75} minSize={40}>
-                      <div className="h-full overflow-y-auto overscroll-contain p-4 pr-2">
-                        <div className="space-y-3 pb-40">{leftColumn}</div>
-                      </div>
-                    </ResizablePanel>
-                    <ResizableHandle withHandle />
-                    <ResizablePanel defaultSize={25} minSize={15}>
-                      <div className="h-full overflow-y-auto overscroll-contain p-4 pl-2">
-                        <div className="space-y-3 pb-40">{rightColumn}</div>
-                      </div>
-                    </ResizablePanel>
-                  </ResizablePanelGroup>
-                ) : (
-                  <div className="flex-1 overflow-y-auto overscroll-contain p-4">
-                    <div className="space-y-3 pb-40">
-                      {leftColumn}
-                      {rightColumn}
+            {/* Kept in place, only out of sight, while another tab is shown: the
+                form is what a save reads, and taking it down lost the edits
+                made just before and left Save, Send and PDF doing nothing.
+                noValidate, and the rules checked in handleSubmit instead: the
+                browser refused 1.25 hours for not being a tenth, and stopped
+                the autosave without a word. */}
+            <form
+              id="quote-form"
+              ref={state.formRef}
+              onSubmit={state.handleSubmit}
+              noValidate
+              className={cn(
+                'flex min-h-0 flex-1 flex-col overflow-hidden',
+                state.activeTab !== 'details' && 'hidden'
+              )}
+            >
+              {isLarge ? (
+                <ResizablePanelGroup orientation="horizontal" className="flex-1 overflow-hidden">
+                  <ResizablePanel defaultSize="70%" minSize="400px">
+                    <div className="h-full overflow-y-auto overscroll-contain p-4 pr-2">
+                      <div className="space-y-3 pb-40">{leftColumn}</div>
                     </div>
+                  </ResizablePanel>
+                  <ResizableHandle withHandle />
+                  {/* Wide enough for an amount: narrower, the totals broke
+                      over several lines, a digit or two on each. */}
+                  <ResizablePanel defaultSize="30%" minSize="330px">
+                    <div className="h-full overflow-y-auto overscroll-contain p-4 pl-2">
+                      <div className="space-y-3 pb-40">{rightColumn}</div>
+                    </div>
+                  </ResizablePanel>
+                </ResizablePanelGroup>
+              ) : (
+                <div className="flex-1 overflow-y-auto overscroll-contain p-4">
+                  <div className="space-y-3 pb-40">
+                    {leftColumn}
+                    {rightColumn}
                   </div>
-                )}
-              </form>
-            )}
+                </div>
+              )}
+            </form>
 
             {state.activeTab === 'images' && (
               <div className="flex-1 overflow-y-auto overscroll-contain p-4">
@@ -648,7 +690,7 @@ export function QuotePageClient({
               open={state.showConvertDialog && !typedVehicle}
               onOpenChange={state.setShowConvertDialog}
             >
-              <DialogContent className="max-w-md" aria-describedby={undefined}>
+              <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
                 <DialogHeader>
                   <DialogTitle>{t('page.convertTitle')}</DialogTitle>
                 </DialogHeader>
@@ -658,10 +700,27 @@ export function QuotePageClient({
                   </p>
                   <VehicleCombobox
                     value={state.convertVehicleId}
-                    initialVehicle={state.selectedVehicle}
+                    initialVehicle={
+                      addedVehicle?.id === state.convertVehicleId
+                        ? addedVehicle
+                        : state.selectedVehicle
+                    }
                     placeholder={t('details.selectVehicle')}
                     noneLabel={t('details.none')}
                     onChange={(id) => state.setConvertVehicleId(id)}
+                    footer={
+                      canAddVehicle
+                        ? (close, search) => (
+                            <AddFromSearch
+                              label={newVehicleLabel(plateFromSearch(search))}
+                              onClick={() => {
+                                close()
+                                setNewVehicle(plateFromSearch(search))
+                              }}
+                            />
+                          )
+                        : undefined
+                    }
                   />
                   <ConvertTargetChoice
                     state={state.targets}
@@ -698,6 +757,23 @@ export function QuotePageClient({
                 </div>
               </DialogContent>
             </Dialog>
+
+            {/* A quote is often the first thing a new customer gets, before
+                their car is on file. It is added from the conversion, which
+                cannot go on without one. */}
+            <VehicleForm
+              open={newVehicle !== null}
+              onOpenChange={(next) => {
+                if (!next) setNewVehicle(null)
+              }}
+              defaultCustomerId={state.selectedCustomer?.id}
+              defaultCustomer={state.selectedCustomer}
+              initialPlate={newVehicle ?? ''}
+              onCreated={(created) => {
+                setAddedVehicle(created)
+                state.setConvertVehicleId(created.id)
+              }}
+            />
 
             <LeaveUnsavedDialog
               open={state.blockedLeave !== null}

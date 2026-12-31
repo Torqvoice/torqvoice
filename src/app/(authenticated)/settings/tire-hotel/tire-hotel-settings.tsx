@@ -11,11 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { Loader2, Save, Warehouse } from 'lucide-react'
 import { DocsLink } from '@/components/docs-link'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 import { mmToThirtySeconds, thirtySecondsToMm } from '@/features/tire-hotel/Lib/tireConstants'
 import {
   TREATMENT_TYPES,
@@ -34,6 +34,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
   const router = useRouter()
   const t = useTranslations('settings')
   const tTire = useTranslations('tireHotel')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
 
   const imperial = settings[SETTING_KEYS.UNIT_SYSTEM] === 'imperial'
@@ -79,7 +80,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
 
   const handleSave = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.TIRE_HOTEL_ENABLED]: enabled ? 'true' : 'false',
       [SETTING_KEYS.TIRE_HOTEL_SUMMER_REPLACE_MM]: toStored(summerLimit, 1.6),
       [SETTING_KEYS.TIRE_HOTEL_WINTER_REPLACE_MM]: toStored(winterLimit, 4),
@@ -99,6 +100,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
       ),
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('tireHotel.saved'))
   }
@@ -122,7 +124,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
           title={t('tireHotel.cardTitle')}
           contentClassName="space-y-6"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="space-y-0.5 pr-4">
               <Label htmlFor="tireHotelEnabled">{t('tireHotel.enable')}</Label>
               <p className="text-xs text-muted-foreground">{t('tireHotel.enableHint')}</p>
@@ -230,10 +232,10 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
                 <p className="text-xs text-muted-foreground">{t('tireHotel.prepHint')}</p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
                 {TREATMENT_TYPES.map((type) => (
                   <div key={type} className="flex items-center gap-3">
-                    <Label htmlFor={`prep-${type}`} className="min-w-0 flex-1 truncate font-normal">
+                    <Label htmlFor={`prep-${type}`} className="min-w-0 flex-1 font-normal">
                       {tTire(`treatments.types.${type}`)}
                     </Label>
                     <Input

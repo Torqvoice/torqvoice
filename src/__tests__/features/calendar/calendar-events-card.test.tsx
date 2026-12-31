@@ -104,6 +104,17 @@ describe('calendar events card', () => {
     expect(days.map((d) => d.textContent?.slice(0, 2))).toEqual(['16', '18', '20'])
   })
 
+  it('counts a booking over three days as one', () => {
+    renderCard([
+      event({ id: 'job-1', title: 'Gearbox out', time: '09:30' }),
+      event({ id: 'job-1', title: 'Gearbox out', date: '2026-11-17' }),
+      event({ id: 'job-1', title: 'Gearbox out', date: '2026-11-18' }),
+      event({ id: 'job-2', title: 'Oil change', time: '08:00' }),
+    ])
+    expect(screen.getAllByText('Gearbox out')).toHaveLength(3)
+    expect(screen.getByText('2')).toBeInTheDocument()
+  })
+
   it('opens the calendar on a day, and on the whole schedule', () => {
     renderCard([event({ id: 'job-1', title: 'Brake service', time: '09:30' })])
 

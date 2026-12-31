@@ -45,6 +45,7 @@ import { createServiceSchema, updateServiceSchema } from '../Schema/serviceSchem
 import { revalidatePath } from 'next/cache'
 import {
   CANCELLED,
+  endsClocks,
   isCancelled,
   isSystemStatus,
   slotOnCompletion,
@@ -66,6 +67,7 @@ import { deleteCustomFieldValuesOf } from '@/features/custom-fields/Lib/deleteCu
 import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
 import { applyJobReading, jobReadingDate } from '@/features/vehicles/Lib/vehicleReading'
 import { writeServiceRecordUpdate } from '@/features/vehicles/Lib/writeServiceRecordUpdate.server'
+import { stopJobClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { ACTIVE_HELPERS } from '@/features/workboard/Lib/jobTeam'
 import { FRESH_SHARE_LINK } from '@/lib/share-expiry'
 
@@ -808,6 +810,12 @@ export async function updateServiceStatus(
       })
       if (moved.count === 0) throw new Error(CANCELLED_JOB_REFUSAL)
 
+      // Finished, or parked for parts: every clock still running on the job
+      // stops, as when a technician says so on the phone.
+      if (status !== record.status && endsClocks(status)) {
+        await stopJobClocks({ organizationId, serviceRecordId: recordId })
+      }
+
       notificationBus.emit('workboard', {
         type: 'job_status_changed',
         organizationId,
@@ -817,6 +825,8 @@ export async function updateServiceStatus(
           id: record.id,
           title: record.title,
           status,
+          startDateTime: record.startDateTime,
+          endDateTime: record.endDateTime,
           vehicle: record.vehicle,
         },
       })
@@ -1122,7 +1132,9 @@ export async function generatePublicLink(serviceRecordId: string) {
       // now, before the stamp below locks it.
       await issueInvoice(serviceRecordId, organizationId, 'sent')
 
-      const token = randomUUID()
+      // A link the customer already has stays the one that works. A page
+      // opened before it was emailed or texted still offers to make one.
+      const token = record.publicToken ?? randomUUID()
       await db.serviceRecord.update({
         where: { id: serviceRecordId },
         data: {

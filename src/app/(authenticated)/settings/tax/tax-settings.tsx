@@ -18,7 +18,6 @@ import {
 } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { Loader2, Percent, Plus, Save, X } from 'lucide-react'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { applyTaxRateToExisting } from '@/features/settings/Actions/applyTaxRateToExisting'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { useConfirm } from '@/components/confirm-dialog'
@@ -31,6 +30,7 @@ import {
   TAX_COMPONENT_PRESETS,
 } from '@/lib/tax-components'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 
 /** A component as it sits in the form: the rate stays text until it is saved. */
 interface ComponentRow {
@@ -74,6 +74,7 @@ export function TaxSettings({
   const t = useTranslations('settings')
   const confirm = useConfirm()
 
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [applyingTax, setApplyingTax] = useState(false)
   const [taxEnabled, setTaxEnabled] = useState(settings[SETTING_KEYS.TAX_ENABLED] !== 'false')
@@ -142,7 +143,7 @@ export function TaxSettings({
       return
     }
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.TAX_ENABLED]: String(taxEnabled),
       [SETTING_KEYS.DEFAULT_TAX_RATE]: taxEnabled ? effectiveRate : '0',
       [SETTING_KEYS.TAX_INCLUSIVE]: String(taxInclusive),
@@ -159,6 +160,7 @@ export function TaxSettings({
           : '',
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('currency.saved'))
   }
@@ -208,10 +210,10 @@ export function TaxSettings({
           <div className="space-y-6">
             <div id="tax-enabled" className="flex items-center justify-between gap-4">
               <div className="space-y-1">
-                <Label>{t('currency.enableTax')}</Label>
+                <Label htmlFor="taxEnabled">{t('currency.enableTax')}</Label>
                 <p className="text-xs text-muted-foreground">{t('currency.enableTaxHint')}</p>
               </div>
-              <Switch checked={taxEnabled} onCheckedChange={setTaxEnabled} />
+              <Switch id="taxEnabled" checked={taxEnabled} onCheckedChange={setTaxEnabled} />
             </div>
 
             {taxEnabled && !splitTax && (
@@ -252,7 +254,7 @@ export function TaxSettings({
                   placeholder={t('tax.labelPlaceholder')}
                   value={taxLabel}
                   onChange={(e) => setTaxLabel(e.target.value)}
-                  className="w-40"
+                  className="w-28 shrink-0 sm:w-40"
                 />
               </div>
             )}

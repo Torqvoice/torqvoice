@@ -117,12 +117,21 @@ export function normalizePortalPhone(
  * typed, so a number typed the way it is dialled at home arrives as
  * `+4901711234567`. The 0 is left out first, unless it belongs to the number
  * there; the number as it came is tried too, for a customer saved that way.
+ * A country code written twice is tried without the second one, last.
  */
 export function portalPhoneCandidates(input: string, defaultCountryCode: string | null): string[] {
   const e164 = normalizePortalPhone(input, defaultCountryCode)
   if (!e164) return []
   const cc = normalizeCountryCode(defaultCountryCode)
-  if (!cc || ZERO_BELONGS.has(cc) || !e164.startsWith(`${cc}0`)) return [e164]
+  if (!cc) return [e164]
+  // The country code typed into a field that already has it in front:
+  // `+47 47 91 23 45 67`. A number may begin with the same digits, so it is
+  // read as it came first.
+  if (e164.startsWith(`${cc}${cc.slice(1)}`)) {
+    const once = normalizePortalPhone(`+${e164.slice(cc.length)}`, cc)
+    return once ? [e164, once] : [e164]
+  }
+  if (ZERO_BELONGS.has(cc) || !e164.startsWith(`${cc}0`)) return [e164]
   const withoutTrunk = normalizePortalPhone(e164.slice(cc.length), cc)
   return withoutTrunk ? [withoutTrunk, e164] : [e164]
 }

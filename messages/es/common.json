@@ -318,7 +318,8 @@
       "save": "Guardar",
       "saved": "Caducidad del enlace guardada",
       "saveFailed": "No se pudo guardar la caducidad del enlace. Inténtalo de nuevo."
-    }
+    },
+    "preview": "Ver lo que ve el cliente"
   },
   "searchableSelect": {
     "choose": "Elegir...",
@@ -346,6 +347,12 @@
     "irreversible": "Esta acción no se puede deshacer.",
     "andMore": "y {count} más",
     "typeToConfirm": "Escriba <b>{text}</b> para confirmar"
+  },
+  "leaveForm": {
+    "title": "¿Salir sin guardar?",
+    "body": "Lo que ha escrito se perderá.",
+    "leave": "Salir",
+    "stay": "Seguir editando"
   },
   "fieldErrors": {
     "required": "Rellena este campo.",

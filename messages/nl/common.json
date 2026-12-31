@@ -318,7 +318,8 @@
       "save": "Opslaan",
       "saved": "Vervaldatum van de link opgeslagen",
       "saveFailed": "Kon de vervaldatum van de link niet opslaan. Probeer het opnieuw."
-    }
+    },
+    "preview": "Bekijk wat de klant ziet"
   },
   "searchableSelect": {
     "choose": "Kiezen...",
@@ -346,6 +347,12 @@
     "irreversible": "Dit kan niet ongedaan worden gemaakt.",
     "andMore": "en {count} meer",
     "typeToConfirm": "Typ <b>{text}</b> om te bevestigen"
+  },
+  "leaveForm": {
+    "title": "Verlaten zonder op te slaan?",
+    "body": "Wat u hebt ingevuld, gaat verloren.",
+    "leave": "Verlaten",
+    "stay": "Verder bewerken"
   },
   "fieldErrors": {
     "required": "Vul dit in.",

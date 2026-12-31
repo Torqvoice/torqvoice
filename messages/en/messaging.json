@@ -76,5 +76,15 @@
     "off": "Messages in the customer portal are turned off, so this conversation can be read but not answered.",
     "offSettings": "Customer portal settings",
     "deleteDescription": "Removes the whole conversation with {name}, for them too: it disappears from their portal."
+  },
+  "received": {
+    "photo": "(The customer sent a photo that cannot be shown here)",
+    "video": "(The customer sent a video that cannot be shown here)",
+    "voice": "(The customer sent a voice message that cannot be played here)",
+    "file": "(The customer sent a file that cannot be opened here)",
+    "namedFile": "(The customer sent a file that cannot be opened here: {name})",
+    "location": "Location: {place}",
+    "contact": "Contact: {contact}",
+    "other": "(The customer sent something that cannot be shown here)"
   }
 }

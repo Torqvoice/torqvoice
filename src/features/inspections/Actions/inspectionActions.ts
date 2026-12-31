@@ -52,6 +52,17 @@ async function documentTranslator(organizationId: string) {
   })
 }
 
+/**
+ * A completed inspection is what its certificate was issued on. A page still
+ * open on another computer does not know that, so what it sends is refused
+ * here, saying what to do instead.
+ */
+async function assertInspectionOpen(inspection: { status: string }) {
+  if (inspection.status !== 'completed') return
+  const t = await getTranslations('inspections.page')
+  throw new Error(t('completedLocked'))
+}
+
 export async function getInspectionsPaginated(params: {
   page?: number
   pageSize?: number
@@ -233,6 +244,15 @@ export async function getVehicleInspections(vehicleId: string) {
   )
 }
 
+async function invoiceIsEditable(serviceRecordId: string, organizationId: string) {
+  try {
+    await assertInvoiceEditable(serviceRecordId, organizationId)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function createInspection(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
@@ -251,6 +271,9 @@ export async function createInspection(input: unknown) {
         technicianId: technician?.id ?? null,
         mileage: data.mileage,
         serviceRecordId: data.serviceRecordId,
+        // Not onto an invoice that is locked: the customer has that one.
+        readingToJob:
+          !!data.serviceRecordId && (await invoiceIsEditable(data.serviceRecordId, organizationId)),
       })
 
       revalidatePath('/inspections')
@@ -282,8 +305,10 @@ export async function updateInspectionItem(itemId: string, input: unknown) {
 
       const item = await db.inspectionItem.findFirst({
         where: { id: itemId, inspection: { organizationId } },
+        select: { id: true, inspection: { select: { status: true } } },
       })
       if (!item) throw new Error('Inspection item not found')
+      await assertInspectionOpen(item.inspection)
 
       const updated = await db.inspectionItem.update({
         where: { id: itemId },
@@ -323,9 +348,10 @@ export async function updateInspectionDetails(id: string, input: unknown) {
 
       const inspection = await db.inspection.findFirst({
         where: { id, organizationId },
-        select: { id: true },
+        select: { id: true, status: true },
       })
       if (!inspection) throw new Error('Inspection not found')
+      await assertInspectionOpen(inspection)
 
       // The inspector is chosen from the roster, so the name on the certificate
       // is snapshotted from the technician record rather than trusted from the
@@ -425,6 +451,9 @@ export async function deleteInspection(id: string) {
     async ({ organizationId }) => {
       const inspection = await db.inspection.findFirst({
         where: { id, organizationId },
+        include: {
+          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+        },
       })
       if (!inspection) throw new Error('Inspection not found')
 
@@ -434,7 +463,9 @@ export async function deleteInspection(id: string) {
       await releaseFiles(files, { organizationId, reason: 'inspection deleted' })
       revalidatePath('/inspections')
       revalidatePath(`/vehicles/${inspection.vehicleId}`)
-      return { inspectionId: id }
+      const { vehicle } = inspection
+      const name = `${vehicleName(vehicle)}${vehicle.licensePlate ? ` (${vehicle.licensePlate})` : ''}`
+      return { inspectionId: id, name }
     },
     {
       requiredPermissions: [
@@ -444,7 +475,7 @@ export async function deleteInspection(id: string) {
         action: 'inspection.delete',
         entity: 'Inspection',
         entityId: result.inspectionId,
-        details: { key: 'inspection_delete', params: { id: result.inspectionId } },
+        details: { key: 'inspection_delete', params: { name: result.name } },
         metadata: { inspectionId: result.inspectionId },
       }),
     }
@@ -642,7 +673,16 @@ export async function createQuoteFromInspection(id: string) {
       })
       if (!inspection) throw new Error('Inspection not found')
 
-      const t = await documentTranslator(organizationId)
+      const [rate, t] = await Promise.all([
+        db.appSetting.findUnique({
+          where: { organizationId_key: { organizationId, key: 'workshop.defaultLaborRate' } },
+          select: { value: true },
+        }),
+        documentTranslator(organizationId),
+      ])
+      // The workshop's rate waits on every line, as on a job raised from an
+      // inspection: the hours are what is left to fill in.
+      const laborRate = Number(rate?.value) || 0
       const vehicle = inspection.vehicle
       const request = inspection.quoteRequests?.[0] ?? null
       const requested = request
@@ -667,7 +707,7 @@ export async function createQuoteFromInspection(id: string) {
                 .join('\n')
             : undefined,
           laborItems: [inspection.template.name, ...lines.map(defectLineText)].map(
-            (description) => ({ description, hours: 0, rate: 0, total: 0 })
+            (description) => ({ description, hours: 0, rate: laborRate, total: 0 })
           ),
         })
       )

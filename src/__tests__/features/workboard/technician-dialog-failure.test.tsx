@@ -51,10 +51,10 @@ function renderDialog() {
 }
 
 async function deleteAndConfirm() {
-  fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
   const question = await screen.findByRole('alertdialog')
   await act(async () => {
-    fireEvent.click(within(question).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(question).getByRole('button', { name: 'Remove' }))
   })
 }
 
@@ -85,9 +85,9 @@ describe('technician dialog failures', () => {
 
     await deleteAndConfirm()
 
-    expect(toast.error).toHaveBeenCalledWith("Couldn't delete the technician. Try again.")
+    expect(toast.error).toHaveBeenCalledWith("Couldn't remove the technician. Try again.")
     expect(useWorkBoardStore.getState().technicians.map((t) => t.id)).toEqual(['t1'])
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeEnabled()
   })
 
   it('says saving failed when the connection drops, and keeps what was typed', async () => {

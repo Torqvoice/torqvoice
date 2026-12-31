@@ -1,6 +1,7 @@
 import { observationStatusFilter } from '@/features/vehicles/Lib/observationFilters'
 import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
+import { idMatch, vehiclesByPlate } from '@/lib/plate-phone-search.server'
 
 /**
  * The observations list's query, in one place: the page's first batch and
@@ -34,6 +35,9 @@ export async function observationListWhere(organizationId: string, params: Obser
             { description: { contains: search, mode } },
             { notes: { contains: search, mode } },
             { vehicle: { licensePlate: { contains: search, mode } } },
+            ...idMatch((await vehiclesByPlate(organizationId, search)).whole).map((vehicle) => ({
+              vehicle,
+            })),
             ...(await typeKeySearch(organizationId, search)).map((vehicle) => ({ vehicle })),
             { vehicle: { make: { contains: search, mode } } },
             { vehicle: { model: { contains: search, mode } } },

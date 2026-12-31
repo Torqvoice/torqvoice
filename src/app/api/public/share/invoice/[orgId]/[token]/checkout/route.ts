@@ -16,6 +16,13 @@ import { balanceAfterPayments } from '@/lib/money'
 import { getFeatures } from '@/lib/features'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
+/**
+ * The invoice is no longer what the customer's open page shows: paid,
+ * cancelled, another balance, or a vendor no longer offered. The page reads
+ * itself again and says so in the customer's language.
+ */
+const CHANGED = 'changed'
+
 const checkoutSchema = z.object({
   provider: z.enum(PAYMENT_CONNECTOR_IDS as [string, ...string[]]),
   amount: z.number().positive(),
@@ -56,7 +63,10 @@ export async function POST(
     }
     // A cancelled invoice is owed nothing and takes no payment.
     if (record.status === 'cancelled') {
-      return NextResponse.json({ error: 'This invoice has been cancelled' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'This invoice has been cancelled', code: CHANGED },
+        { status: 400 }
+      )
     }
     // A connected provider outlives a downgrade; the plan decides, not the row.
     const features = await getFeatures(orgId)
@@ -82,12 +92,15 @@ export async function POST(
     const balanceDue = balanceAfterPayments(displayTotal, totalPaid)
 
     if (balanceDue <= 0) {
-      return NextResponse.json({ error: 'Invoice is already paid in full' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Invoice is already paid in full', code: CHANGED },
+        { status: 400 }
+      )
     }
 
     if (amount < 0.01 || amount > balanceDue + 0.01) {
       return NextResponse.json(
-        { error: `Amount must be between 0.01 and ${balanceDue.toFixed(2)}` },
+        { error: `Amount must be between 0.01 and ${balanceDue.toFixed(2)}`, code: CHANGED },
         { status: 400 }
       )
     }
@@ -98,7 +111,7 @@ export async function POST(
     const connected = await paymentProviderFor(orgId, provider)
     if (!connected || !isOffered(connected.setup)) {
       return NextResponse.json(
-        { error: `Payment provider "${provider}" is not enabled` },
+        { error: `Payment provider "${provider}" is not enabled`, code: CHANGED },
         { status: 400 }
       )
     }

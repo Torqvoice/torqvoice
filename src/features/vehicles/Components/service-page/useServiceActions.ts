@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react'
+import { canReachCustomer } from '@/features/messaging/Lib/canReachCustomer'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -446,6 +447,9 @@ export function useServiceActions({
   }
 
   const buildPaymentNotifyMessage = async (amount: string) => {
+    // Nobody asked for this message, so it is offered only when it can go.
+    const customer = record.customer ?? record.vehicle?.customer
+    if (!canReachCustomer(customer)) return
     const invoiceNum = record.invoiceNumber || `#${record.id.slice(-8).toUpperCase()}`
     // Templates that cannot be read fall back to the default wording: the
     // payment is already recorded by the time this runs.

@@ -462,9 +462,10 @@
   },
   "share": {
     "title": "Del faktura",
-    "description": "Generer en offentlig lenke som lar hvem som helst se og laste ned denne fakturaen uten å logge inn.",
+    "description": "Alle som har lenken, kan åpne og laste ned denne fakturaen uten å logge inn.",
     "generateLink": "Generer offentlig lenke",
-    "copyLink": "Kopier lenke"
+    "copyLink": "Kopier lenke",
+    "followsJob": "Det du endrer på jobben, vises på lenken med en gang, til fakturaen er betalt eller låst."
   },
   "sidebar": {
     "vehicle": "Kjøretøy",

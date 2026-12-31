@@ -1167,7 +1167,7 @@ export function InvoiceDesigner({
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
-      <div className="flex h-[52px] flex-none items-center gap-4 border-b border-[#e3e5e9] bg-white px-3.5">
+      <div className="flex min-h-[52px] flex-none flex-wrap items-center gap-x-3 gap-y-1.5 whitespace-nowrap border-b border-[#e3e5e9] bg-white px-3.5 py-1.5">
         <button
           type="button"
           onClick={() => setView('gallery')}
@@ -1314,7 +1314,7 @@ export function InvoiceDesigner({
           type="button"
           onClick={() => void save()}
           disabled={saving || !dirty[docType]}
-          className="rounded-[7px] bg-[#2563eb] px-4 py-[7px] text-[13px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
+          className="ml-auto rounded-[7px] bg-[#2563eb] px-4 py-[7px] text-[13px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
         >
           {saving ? t('saving') : dirty[docType] ? `♡ ${t('saveDesign')}` : t('saved')}
         </button>

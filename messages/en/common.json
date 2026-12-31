@@ -318,7 +318,8 @@
       "save": "Save",
       "saved": "Link expiry saved",
       "saveFailed": "Couldn't save the link expiry. Try again."
-    }
+    },
+    "preview": "See what the customer sees"
   },
   "searchableSelect": {
     "choose": "Choose...",
@@ -346,6 +347,12 @@
     "irreversible": "This cannot be undone.",
     "andMore": "and {count} more",
     "typeToConfirm": "Type <b>{text}</b> to confirm"
+  },
+  "leaveForm": {
+    "title": "Leave without saving?",
+    "body": "What you typed will be lost.",
+    "leave": "Leave",
+    "stay": "Keep editing"
   },
   "fieldErrors": {
     "required": "Fill this in.",

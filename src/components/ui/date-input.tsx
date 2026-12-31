@@ -26,6 +26,7 @@ export function DateInput({
   onChange,
   className,
   placeholder,
+  disabled,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
 }: {
@@ -35,6 +36,7 @@ export function DateInput({
   onChange: (value: string) => void
   className?: string
   placeholder?: string
+  disabled?: boolean
   'aria-invalid'?: boolean
   /** The id of the message that explains why the value is refused. */
   'aria-describedby'?: string
@@ -104,6 +106,7 @@ export function DateInput({
           }
         }}
         className={cn('pr-9', className)}
+        disabled={disabled}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
       />
@@ -113,6 +116,7 @@ export function DateInput({
             type="button"
             variant="ghost"
             size="icon"
+            disabled={disabled}
             className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <CalendarIcon className="h-4 w-4" />

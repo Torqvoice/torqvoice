@@ -14,7 +14,9 @@ const state = { status: 'pending' as string, current: null as string | null }
 
 vi.mock('@/lib/db', () => {
   const tx = {
+    $queryRaw: vi.fn(async () => []),
     timeEntry: {
+      findFirst: vi.fn(async () => null),
       update: vi.fn(),
       create: vi.fn(async () => ({
         id: 'entry-1',
@@ -58,7 +60,6 @@ vi.mock('@/lib/db', () => {
           },
         })),
       },
-      timeEntry: { findFirst: vi.fn(async () => null) },
       $transaction: vi.fn(async (run: (t: typeof tx) => Promise<unknown>) => run(tx)),
       __tx: tx,
     },

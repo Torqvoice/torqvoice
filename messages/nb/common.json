@@ -318,7 +318,8 @@
       "save": "Lagre",
       "saved": "Utløp for lenken er lagret",
       "saveFailed": "Kunne ikke lagre utløpet for lenken. Prøv igjen."
-    }
+    },
+    "preview": "Se hva kunden ser"
   },
   "searchableSelect": {
     "choose": "Velg...",
@@ -346,6 +347,12 @@
     "irreversible": "Dette kan ikke angres.",
     "andMore": "og {count} til",
     "typeToConfirm": "Skriv <b>{text}</b> for å bekrefte"
+  },
+  "leaveForm": {
+    "title": "Forlate uten å lagre?",
+    "body": "Det du har skrevet, går tapt.",
+    "leave": "Forlat",
+    "stay": "Fortsett å redigere"
   },
   "fieldErrors": {
     "required": "Fyll ut dette feltet.",

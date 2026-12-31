@@ -47,6 +47,10 @@ export function NewInspectionDialog({
   serviceRecordId?: string
 }) {
   const t = useTranslations('inspections.new')
+  const tTemplates = useTranslations('inspections.templates')
+  const tCertificate = useTranslations('inspections.certificate')
+  const tVehicle = useTranslations('customers.detail.vehicleTable')
+  const tDetails = useTranslations('quotes.details')
   const go = useGuardedPush()
   const serviceType = useServiceType()
   const [isPending, startTransition] = useTransition()
@@ -98,14 +102,14 @@ export function NewInspectionDialog({
         templateId,
         mileage: mileage ? parseInt(mileage, 10) : undefined,
         serviceRecordId,
-      })
+      }).catch(() => null)
 
-      if (result.success && result.data) {
-        toast.success('Inspection created')
+      if (result?.success && result.data) {
+        toast.success(t('created'))
         onOpenChange(false)
         go(`/inspections/${result.data.id}`)
       } else {
-        toast.error(result.error || 'Failed to create inspection')
+        toast.error(result?.error || t('createFailed'))
       }
     })
   }
@@ -117,13 +121,14 @@ export function NewInspectionDialog({
           <DialogTitle>{t('title')}</DialogTitle>
           <DocsLink href="/docs/features/inspections" variant="hint" className="self-start" />
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* min-w-0, or a long checklist name widens the form past the dialog's edge. */}
+        <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
           <div className="space-y-2">
             <Label>{t('vehicle')}</Label>
             <VehicleCombobox
               value={vehicleId}
               initialVehicle={initialVehicle}
-              placeholder="Select vehicle"
+              placeholder={tDetails('selectVehicle')}
               searchPlaceholder={t('searchVehicles')}
               emptyLabel={t('noVehicles')}
               allowNone={false}
@@ -132,7 +137,7 @@ export function NewInspectionDialog({
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label>{t('template')}</Label>
               <Link
                 href="/settings/templates?tab=inspections"
@@ -149,23 +154,26 @@ export function NewInspectionDialog({
               placeholder={t('selectTemplate')}
               options={templates.map((template) => ({
                 value: template.id,
-                label: `${template.name}${template.isDefault ? ' (Default)' : ''}`,
+                label: `${template.name}${template.isDefault ? ` (${tTemplates('default')})` : ''}`,
               }))}
             />
           </div>
 
           <div className="space-y-2">
-            <Label>{serviceType === 'marine' ? 'Engine Hours' : 'Mileage'} (optional)</Label>
+            <Label htmlFor="inspection-mileage">
+              {serviceType === 'marine' ? tVehicle('mileageMarine') : tVehicle('mileage')}
+            </Label>
             <Input
+              id="inspection-mileage"
               type="number"
               value={mileage}
               onChange={(e) => setMileage(e.target.value)}
-              placeholder={serviceType === 'marine' ? 'Current engine hours' : 'Current mileage'}
+              placeholder={tCertificate('optional')}
               min={0}
             />
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t('cancel')}
             </Button>
@@ -175,7 +183,7 @@ export function NewInspectionDialog({
               disabled={isPending || !vehicleId || !templateId}
             >
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Start Inspection
+              {t('create')}
             </Button>
           </div>
         </form>

@@ -2,12 +2,13 @@
   "panel": {
     "title": "Benachrichtigungen",
     "markAllRead": "Alle als gelesen markieren",
+    "markAllReadHint": "Markiert sie für alle in der Werkstatt als gelesen",
     "clearAll": "Alle entfernen",
-    "confirmClearAll": "Alle Benachrichtigungen entfernen?",
+    "confirmClearAll": "Alle Benachrichtigungen entfernen? Sie werden für alle in der Werkstatt entfernt.",
     "clearAllFailed": "Benachrichtigungen konnten nicht entfernt werden",
     "deleteFailed": "Benachrichtigung konnte nicht gelöscht werden",
     "empty": "Noch keine Benachrichtigungen",
-    "confirmDelete": "Sind Sie sicher?",
+    "confirmDelete": "Für alle in der Werkstatt entfernen?",
     "delete": "Löschen",
     "cancel": "Abbrechen"
   },

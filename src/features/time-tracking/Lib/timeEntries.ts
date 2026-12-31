@@ -1,5 +1,6 @@
+import { Prisma } from '@/generated/prisma/client'
 import { logAudit } from '@/lib/audit'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { announceJobStatusChanged } from '@/features/vehicles/Lib/jobEvents'
 import { isCancelled, statusColumns } from '@/features/work-order-statuses/Lib/stages'
@@ -81,9 +82,13 @@ export function durationMinutes(startedAt: Date, endedAt: Date): number {
  * Takes every technician row the user owns, because the person is the one
  * holding the phone even when the shop has given them several board lanes.
  */
-export async function getOpenEntry(organizationId: string, technicianIds: string[]) {
+export async function getOpenEntry(
+  organizationId: string,
+  technicianIds: string[],
+  client: Pick<TxClient, 'timeEntry'> = db
+) {
   if (technicianIds.length === 0) return null
-  return db.timeEntry.findFirst({
+  return client.timeEntry.findFirst({
     where: { organizationId, technicianId: { in: technicianIds }, endedAt: null },
     orderBy: { startedAt: 'desc' },
     select: {
@@ -154,18 +159,24 @@ export async function startEntry(args: {
     throw new TimeEntryError('job_cancelled', CANCELLED_JOB_REFUSAL)
   }
 
-  const open = await getOpenEntry(organizationId, technicianIds)
-
-  // Tapping start on the job already running is a no-op, not a restart. The
-  // alternative loses the elapsed time to a double tap on a cold morning.
-  if (open?.serviceRecordId === serviceRecordId) {
-    return { entry: open, closed: null }
-  }
-
-  const now = new Date()
-
   return db
     .$transaction(async (tx) => {
+      // One person's starts take turns. Two taps in the same moment (a phone
+      // sending again on a bad signal, a phone and a browser) both saw no
+      // clock running and started one each, and every minute counted twice.
+      await tx.$queryRaw`
+        SELECT id FROM "public"."technicians"
+        WHERE id IN (${Prisma.join(technicianIds)}) ORDER BY id FOR UPDATE`
+
+      const open = await getOpenEntry(organizationId, technicianIds, tx)
+
+      // Tapping start on the job already running is a no-op, not a restart. The
+      // alternative loses the elapsed time to a double tap on a cold morning.
+      if (open?.serviceRecordId === serviceRecordId) {
+        return { entry: open, open, closed: null, started: false, already: true }
+      }
+
+      const now = new Date()
       let closed = null
       if (open) {
         closed = await tx.timeEntry.update({
@@ -205,16 +216,17 @@ export async function startEntry(args: {
         },
       })
 
-      return { entry, closed, started }
+      return { entry, open, closed, started, already: false }
     })
     .then((result) => {
+      if (result.already) return { entry: result.entry, closed: null }
       // After the commit, never inside it: a listener that refetches on the
       // event must find the rows already there.
-      if (result.closed && open) {
+      if (result.closed && result.open) {
         announce({
           type: 'clock_stopped',
           organizationId,
-          technicianId: open.technicianId,
+          technicianId: result.open.technicianId,
           serviceRecordId: result.closed.serviceRecordId,
           entryId: result.closed.id,
         })
@@ -273,7 +285,8 @@ export async function stopEntry(args: {
     data: {
       endedAt: now,
       durationMinutes: durationMinutes(open.startedAt, now),
-      note: args.note?.trim() || null,
+      // A stop that says nothing leaves the note the desk wrote while it ran.
+      note: args.note?.trim() || undefined,
     },
     select: {
       id: true,
@@ -305,10 +318,32 @@ export async function stopEntry(args: {
  * their own clock in the same second is not stopped twice.
  */
 export async function stopJobClocks(args: { organizationId: string; serviceRecordId: string }) {
-  const { organizationId, serviceRecordId } = args
+  return stopRunning(args.organizationId, { serviceRecordId: args.serviceRecordId })
+}
+
+/**
+ * Stop the clock of somebody taken off the technicians.
+ *
+ * Their app is signed out and the browser no longer offers them a clock, so
+ * nobody is left who would stop it, and it would count hours for a person who
+ * no longer works here.
+ */
+export async function stopTechnicianClocks(args: { organizationId: string; technicianId: string }) {
+  try {
+    await stopRunning(args.organizationId, { technicianId: args.technicianId })
+  } catch (error) {
+    // Signing their phone out comes next, and must happen whatever this does.
+    console.error('[time-tracking] could not stop the clock of a removed technician', error)
+  }
+}
+
+async function stopRunning(
+  organizationId: string,
+  whose: { serviceRecordId: string } | { technicianId: string }
+) {
   const running = await db.timeEntry.findMany({
-    where: { organizationId, serviceRecordId, endedAt: null },
-    select: { id: true, startedAt: true, technicianId: true },
+    where: { organizationId, ...whose, endedAt: null },
+    select: { id: true, startedAt: true, technicianId: true, serviceRecordId: true },
   })
 
   const now = new Date()
@@ -325,7 +360,7 @@ export async function stopJobClocks(args: { organizationId: string; serviceRecor
       type: 'clock_stopped',
       organizationId,
       technicianId: entry.technicianId,
-      serviceRecordId,
+      serviceRecordId: entry.serviceRecordId,
       entryId: entry.id,
     })
   }
@@ -384,7 +419,9 @@ export const entrySelect = {
   editedAt: true,
   editedByUserId: true,
   technicianId: true,
-  technician: { select: { id: true, name: true, color: true } },
+  technician: {
+    select: { id: true, name: true, color: true, user: { select: { name: true } } },
+  },
   serviceRecord: {
     select: {
       id: true,
@@ -535,7 +572,8 @@ export async function updateEntry(args: {
       startedAt: args.startedAt,
       endedAt: args.endedAt,
       durationMinutes: args.endedAt ? durationMinutes(args.startedAt, args.endedAt) : null,
-      note: args.note?.trim() || null,
+      // Left out, the note stays: stopping a clock is not a word about its note.
+      note: args.note === undefined ? undefined : args.note?.trim() || null,
       editedAt: new Date(),
       editedByUserId: args.editedByUserId,
     },
@@ -556,7 +594,15 @@ export async function updateEntry(args: {
 export async function deleteEntry(organizationId: string, id: string) {
   const existing = await db.timeEntry.findFirst({
     where: { id, organizationId },
-    select: { id: true, technicianId: true, serviceRecordId: true, endedAt: true },
+    select: {
+      id: true,
+      technicianId: true,
+      serviceRecordId: true,
+      endedAt: true,
+      durationMinutes: true,
+      technician: { select: { name: true } },
+      serviceRecord: { select: { title: true } },
+    },
   })
   if (!existing) {
     throw new TimeEntryError('job_not_found', 'That entry no longer exists.')

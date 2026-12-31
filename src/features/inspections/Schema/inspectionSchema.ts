@@ -9,12 +9,13 @@ export const createInspectionSchema = z.object({
   serviceRecordId: z.string().min(1).optional(),
 })
 
+/** Only what is named is changed: somebody else may be on the same check. */
 export const updateInspectionItemSchema = z.object({
   // "attention" is the EU minor category and "fail" the major one; see
   // Lib/conditions.ts for why the stored names differ from the EU wording.
   condition: z
     .enum(['pass', 'fail', 'attention', 'dangerous', 'not_applicable', 'not_inspected'])
-    .default('not_inspected'),
+    .optional(),
   notes: z.string().optional(),
   imageUrls: z.array(z.string()).optional(),
   measuredValue: z.number().nullable().optional(),

@@ -121,13 +121,19 @@ export function CalendarDayCell({
             {dayLabel}
           </button>
         </div>
-        <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-0.5 px-1 pb-1">
+        {/* On a phone the whole day is one target that opens its list: the
+            chips in it are too small to hit one by one. */}
+        <div
+          ref={listRef}
+          className="flex min-h-0 flex-1 flex-col gap-0.5 px-1 pb-1 max-md:pointer-events-none max-md:px-0.5"
+        >
           {events.slice(0, visibleCount).map((event) => (
             <EventChip
               key={eventKey(event)}
               event={event}
               variant={event.time ? 'timed' : 'chip'}
               compact
+              className="max-md:gap-0.5 max-md:px-0.5 max-md:text-[10px] max-md:[&_.truncate]:text-clip"
             />
           ))}
           {hidden > 0 && (
@@ -136,9 +142,11 @@ export function CalendarDayCell({
                 <button
                   type="button"
                   onClick={(e) => e.stopPropagation()}
-                  className="h-5 shrink-0 rounded px-1.5 text-left text-[11px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label={t('more', { count: hidden })}
+                  className="h-5 shrink-0 truncate rounded px-1.5 text-left text-[11px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground max-md:px-0 max-md:text-center"
                 >
-                  {t('more', { count: hidden })}
+                  <span className="md:hidden">+{hidden}</span>
+                  <span className="hidden md:inline">{t('more', { count: hidden })}</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent

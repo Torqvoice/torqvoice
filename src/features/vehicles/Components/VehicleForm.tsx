@@ -23,6 +23,7 @@ import { toast } from 'sonner'
 import { useFieldErrors } from '@/components/field-errors'
 import { useGlassModal } from '@/components/glass-modal'
 import { useDateSettings } from '@/components/date-settings-context'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { inspectionDueInput } from '../Lib/inspectionDueInput'
 import { VEHICLE_YEAR_MIN, vehicleYearMax } from '../Lib/vehicleYear'
 import type { RegistryLookup } from '../Lib/registryLookup'
@@ -35,7 +36,9 @@ import type { VehicleLookup } from '@/features/integrations/Actions/vehicleLooku
 import { nameSimilarity } from '@/lib/name-similarity'
 import { Camera, Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { compressImage } from '@/lib/compress-image'
+import { AddFromSearch } from '@/components/add-from-search'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { newCustomerFromSearch } from '@/features/customers/Lib/newCustomerFromSearch'
 import {
   createCustomer,
   findOwnerCandidates,
@@ -188,6 +191,7 @@ export function VehicleForm({
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.form')
+  const tBooking = useTranslations('calendar.appointment')
   const tCustom = useTranslations('settings.customFields')
   const tDetail = useTranslations('vehicles.detail')
   const { timezone } = useDateSettings()
@@ -208,6 +212,9 @@ export function VehicleForm({
     vehicle?.customerId || defaultCustomerId || 'none'
   )
   const [showCustomerForm, setShowCustomerForm] = useState(false)
+  // What the owner search was for when a new customer was asked for from it:
+  // their form starts from it, not from an empty name.
+  const [typedOwner, setTypedOwner] = useState('')
   // The customer list is searched on the server: a workshop can have tens of
   // thousands, and loading them all slowed every page that offers this form.
   const initialCustomer =
@@ -215,8 +222,12 @@ export function VehicleForm({
     (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
     null
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(initialCustomer)
-  const [fuelType, setFuelType] = useState(vehicle?.fuelType ?? 'gasoline')
-  const defaultTransmission = vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic')
+  // Neither is guessed for a car: a gasoline automatic nobody chose was saved
+  // on every diesel whose fuel was overlooked, and on any vehicle without one
+  // the next time something else about it was changed.
+  const defaultFuelType = vehicle?.fuelType ?? ''
+  const defaultTransmission = vehicle?.transmission ?? (isMarine && !vehicle ? 'outboard' : '')
+  const [fuelType, setFuelType] = useState(defaultFuelType)
   const [transmission, setTransmission] = useState(defaultTransmission)
   /** What the registry said about the plate, kept under the field until the dialog closes. */
   const [lookupNote, setLookupNote] = useState<VehicleLookup | null>(null)
@@ -348,8 +359,8 @@ export function VehicleForm({
     setPreview(vehicle?.imageUrl ?? null)
     setImageFile(null)
     resetDrafts()
-    setFuelType(vehicle?.fuelType ?? 'gasoline')
-    setTransmission(vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic'))
+    setFuelType(defaultFuelType)
+    setTransmission(defaultTransmission)
     setLookupNote(null)
     setScannedOwner(null)
     setOwnerMatches([])
@@ -450,9 +461,8 @@ export function VehicleForm({
     setIfEmpty('tsn', data.tsn)
     readDrafts()
 
-    // A select has no empty state, so only fill it while it still holds the
-    // value the form opened with.
-    if (data.fuelType && fuelType === (vehicle?.fuelType ?? 'gasoline')) {
+    // Only while it still holds the value the form opened with.
+    if (data.fuelType && fuelType === defaultFuelType) {
       setFuelType(data.fuelType)
     }
 
@@ -598,7 +608,7 @@ export function VehicleForm({
       // Closed without saving: opened again, it shows what is saved, not
       // what was picked last time.
       resetDrafts()
-      setFuelType(vehicle?.fuelType ?? 'gasoline')
+      setFuelType(defaultFuelType)
       setTransmission(defaultTransmission)
       setLookupNote(null)
       setImageFile(null)
@@ -843,6 +853,22 @@ export function VehicleForm({
     }
   }
 
+  // The text fields keep their own values, so typing in them is what counts;
+  // the rest, and the mileage changed in the header, is compared.
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    within: formRef,
+    values: () => [
+      selectedCustomerId,
+      fuelType,
+      transmission,
+      mileageDraft,
+      imageFile?.name,
+      Boolean(vehicle?.imageUrl) && !preview,
+    ],
+  })
+
   // A label for a stored value: the words for the ones this form offers, the
   // value itself for anything a registry or an import wrote.
   const optionLabel = (value: string) => {
@@ -897,9 +923,10 @@ export function VehicleForm({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={guard.onOpenChange}>
         <DialogContent
           className="max-h-[90vh] sm:max-w-5xl"
+          onInteractOutside={guard.onInteractOutside}
           // Escape in the mileage being changed puts the reading back; it must
           // not throw the whole form away with it.
           onEscapeKeyDown={(e) => {
@@ -1014,7 +1041,7 @@ export function VehicleForm({
                           type="button"
                           onClick={clearImage}
                           aria-label={t('removePhoto')}
-                          className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                          className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-fine:h-7 pointer-fine:w-7 pointer-fine:opacity-0"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -1065,20 +1092,19 @@ export function VehicleForm({
                         setSelectedCustomerId(id || 'none')
                         setSelectedCustomer(customer)
                       }}
-                      footer={(close) => (
-                        <div className="border-t p-1">
-                          <button
-                            type="button"
-                            className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                            onClick={() => {
-                              close()
-                              setShowCustomerForm(true)
-                            }}
-                          >
-                            <Plus className="h-4 w-4" />
-                            {t('addCustomer')}
-                          </button>
-                        </div>
+                      footer={(close, search) => (
+                        <AddFromSearch
+                          label={
+                            search.trim()
+                              ? tBooking('newCustomerNamed', { name: search.trim() })
+                              : t('addCustomer')
+                          }
+                          onClick={() => {
+                            close()
+                            setTypedOwner(search)
+                            setShowCustomerForm(true)
+                          }}
+                        />
                       )}
                     />
                   </div>
@@ -1198,7 +1224,13 @@ export function VehicleForm({
                 </div>
 
                 <div className="border-t pt-3 sm:col-span-2 lg:col-span-1 lg:self-center lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
-                  <ScanDocumentButton onScanned={applyScan} stacked />
+                  <ScanDocumentButton
+                    onScanned={(data) => {
+                      guard.markEdited()
+                      applyScan(data)
+                    }}
+                    stacked
+                  />
                 </div>
 
                 {/* Keeper read off the papers who matches no customer yet */}
@@ -1278,9 +1310,10 @@ export function VehicleForm({
                           by="plate"
                           text={t('lookupShort')}
                           getValue={() => fieldValue('licensePlate')}
-                          onFound={(data, asked) =>
+                          onFound={(data, asked) => {
+                            guard.markEdited()
                             applyLookup(data, { by: 'plate', value: asked })
-                          }
+                          }}
                           vehicleId={vehicle?.id}
                         />
                       )}
@@ -1342,7 +1375,10 @@ export function VehicleForm({
                           by="vin"
                           text={t('decodeShort')}
                           getValue={() => fieldValue('vin')}
-                          onFound={(data, asked) => applyLookup(data, { by: 'vin', value: asked })}
+                          onFound={(data, asked) => {
+                            guard.markEdited()
+                            applyLookup(data, { by: 'vin', value: asked })
+                          }}
                           vehicleId={vehicle?.id}
                         />
                       )}
@@ -1631,7 +1667,7 @@ export function VehicleForm({
                   {isMarine ? t('deleteVehicleMarine') : t('deleteVehicle')}
                 </Button>
               )}
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
                 {tc('cancel')}
               </Button>
               <Button data-save-shortcut type="submit" disabled={loading || ownerLookupPending}>
@@ -1689,6 +1725,7 @@ export function VehicleForm({
               type="button"
               onClick={() => {
                 setShowOwnerMatch(false)
+                setTypedOwner('')
                 setShowCustomerForm(true)
               }}
             >
@@ -1702,7 +1739,7 @@ export function VehicleForm({
       <CustomerForm
         open={showCustomerForm}
         onOpenChange={setShowCustomerForm}
-        defaults={scannedOwner ?? undefined}
+        defaults={newCustomerFromSearch(typedOwner) ?? scannedOwner ?? undefined}
         onCreated={(created) => {
           setSelectedCustomer(created)
           setSelectedCustomerId(created.id)
@@ -1809,7 +1846,9 @@ function Segmented({
   const groupRef = useRef<HTMLDivElement>(null)
   const move = (step: number) => {
     const at = options.findIndex((o) => o.value === value)
-    const next = options[(at + step + options.length) % options.length]
+    // With nothing chosen yet, back goes to the last one and on to the first.
+    const from = at < 0 && step < 0 ? 0 : at
+    const next = options[(from + step + options.length) % options.length]
     onChange(next.value)
     // Focus follows the choice, so the next arrow press moves on from it.
     requestAnimationFrame(() =>
