@@ -5,7 +5,7 @@
  * that never reached the server told the workshop the link was gone while the
  * customer's copy still opened the document.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Component, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,13 +60,14 @@ vi.mock('@/features/email/Actions/emailPreferenceActions', () => ({
   getAttachPdfDefault: async () => ({ success: true, data: { attachPdf: true } }),
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { QuoteShareDialog } from '@/features/quotes/Components/QuoteShareDialog'
 import { ShareDialog } from '@/features/vehicles/Components/service-detail/ShareDialog'
 import { InspectionShareDialog } from '@/features/inspections/Components/InspectionShareDialog'
 import { SharedLinkCard } from '@/components/shared-link-card'
 
 const REVOKE_FAILED =
-  "Couldn't confirm the link was revoked. It may still work for anyone who has it."
+  "Couldn't confirm the link was turned off. It may still work for anyone who has it."
 const GENERATE_FAILED = "Couldn't create the link. Try again."
 const DROPPED = () => {
   throw new TypeError('Failed to fetch')
@@ -86,6 +87,13 @@ class ErrorPage extends Component<{ children: ReactNode }, { failed: boolean }> 
 async function click(name: string) {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name }))
+  })
+}
+
+/** Presses a button of the question that is open. */
+async function answer(name: string) {
+  await act(async () => {
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name }))
   })
 }
 
@@ -138,8 +146,8 @@ describe('quote share dialog', () => {
 })
 
 describe('invoice share dialog', () => {
-  function renderDialog(token: string | null) {
-    render(
+  const dialog = (token: string | null) => (
+    <ConfirmProvider>
       <ShareDialog
         open
         onOpenChange={vi.fn()}
@@ -147,32 +155,61 @@ describe('invoice share dialog', () => {
         organizationId="org1"
         initialToken={token}
       />
-    )
-  }
+    </ConfirmProvider>
+  )
 
-  it('keeps the link and says so when the server refuses the revoke', async () => {
-    revokePublicLink.mockResolvedValue({ success: false, error: 'Forbidden' })
-    renderDialog('tok')
-    await click('Revoke Link')
+  it('asks before the link is turned off, and keeps it when the answer is no', async () => {
+    render(dialog('tok'))
+    await click('Turn off link')
+    expect(screen.getByRole('alertdialog', { name: 'Turn off this link?' })).toHaveTextContent(
+      'The customer can no longer open the link you sent.'
+    )
+    await answer('Cancel')
+    expect(revokePublicLink).not.toHaveBeenCalled()
     expect(linkField()).toBeInTheDocument()
-    expect(toast.error).toHaveBeenCalledWith(REVOKE_FAILED)
-    expect(screen.getByRole('button', { name: 'Revoke Link' })).toBeEnabled()
   })
 
-  it('keeps the link when the revoke never reached the server', async () => {
-    revokePublicLink.mockImplementation(DROPPED)
-    renderDialog('tok')
-    await click('Revoke Link')
+  it('keeps the link and says so when the server refuses', async () => {
+    revokePublicLink.mockResolvedValue({ success: false, error: 'Forbidden' })
+    render(dialog('tok'))
+    await click('Turn off link')
+    await answer('Turn off link')
     expect(linkField()).toBeInTheDocument()
     expect(toast.error).toHaveBeenCalledWith(REVOKE_FAILED)
+    expect(screen.getByRole('button', { name: 'Turn off link' })).toBeEnabled()
+  })
+
+  it('keeps the link when the request never reached the server', async () => {
+    revokePublicLink.mockImplementation(DROPPED)
+    render(dialog('tok'))
+    await click('Turn off link')
+    await answer('Turn off link')
+    expect(linkField()).toBeInTheDocument()
+    expect(toast.error).toHaveBeenCalledWith(REVOKE_FAILED)
+  })
+
+  // The Shared Link card turns the link off on the same page; the dialog went
+  // on showing the dead address, with a copy button.
+  it('no longer shows a link that was turned off elsewhere on the page', () => {
+    const { rerender } = render(dialog('tok'))
+    rerender(dialog(null))
+    expect(linkField()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Generate Public Link' })).toBeInTheDocument()
   })
 
   it('says so when a new link cannot be created, and lets it be tried again', async () => {
     generatePublicLink.mockImplementation(DROPPED)
-    renderDialog(null)
+    render(dialog(null))
     await click('Generate Public Link')
     expect(toast.error).toHaveBeenCalledWith(GENERATE_FAILED)
     expect(screen.getByRole('button', { name: 'Generate Public Link' })).toBeEnabled()
+  })
+
+  it('gives the reason when the server says what is missing', async () => {
+    generatePublicLink.mockResolvedValue({ success: false, error: 'Fill in the reference first.' })
+    render(dialog(null))
+    await click('Generate Public Link')
+    expect(toast.error).toHaveBeenCalledWith('Fill in the reference first.')
   })
 })
 
@@ -212,42 +249,49 @@ describe('inspection share dialog', () => {
 describe('shared link card', () => {
   function renderCard(onRevoke: () => Promise<boolean>) {
     render(
-      <SharedLinkCard
-        publicToken="tok"
-        organizationId="org1"
-        type="invoice"
-        sharedAt={null}
-        viewCount={0}
-        lastViewedAt={null}
-        onRevoke={onRevoke}
-      />
+      <ConfirmProvider>
+        <SharedLinkCard
+          publicToken="tok"
+          organizationId="org1"
+          type="invoice"
+          sharedAt={null}
+          viewCount={0}
+          lastViewedAt={null}
+          onRevoke={onRevoke}
+        />
+      </ConfirmProvider>
     )
-    // The revoke button is the one without a label of its own.
-    return screen.getAllByRole('button').find((b) => !b.getAttribute('aria-label'))!
   }
 
-  it('says the link still works when the revoke was refused', async () => {
-    const button = renderCard(async () => false)
-    await act(async () => {
-      fireEvent.click(button)
-    })
-    expect(toast.error).toHaveBeenCalledWith(REVOKE_FAILED)
-    expect(button).toBeEnabled()
+  it('asks first, and leaves the link alone when the answer is no', async () => {
+    const onRevoke = vi.fn(async () => true)
+    renderCard(onRevoke)
+    await click('Turn off link')
+    await answer('Cancel')
+    expect(onRevoke).not.toHaveBeenCalled()
   })
 
-  it('says the link still works when the revoke never reached the server', async () => {
-    const button = renderCard(async () => DROPPED())
-    await act(async () => {
-      fireEvent.click(button)
-    })
+  it('says the link still works when the server refused', async () => {
+    renderCard(async () => false)
+    await click('Turn off link')
+    await answer('Turn off link')
+    expect(toast.error).toHaveBeenCalledWith(REVOKE_FAILED)
+    expect(screen.getByRole('button', { name: 'Turn off link' })).toBeEnabled()
+  })
+
+  it('says the link still works when the request never reached the server', async () => {
+    renderCard(async () => DROPPED())
+    await click('Turn off link')
+    await answer('Turn off link')
     expect(toast.error).toHaveBeenCalledWith(REVOKE_FAILED)
   })
 
-  it('stays quiet when the revoke went through', async () => {
-    const button = renderCard(async () => true)
-    await act(async () => {
-      fireEvent.click(button)
-    })
+  it('stays quiet when the link was turned off', async () => {
+    const onRevoke = vi.fn(async () => true)
+    renderCard(onRevoke)
+    await click('Turn off link')
+    await answer('Turn off link')
+    expect(onRevoke).toHaveBeenCalled()
     expect(toast.error).not.toHaveBeenCalled()
   })
 })
