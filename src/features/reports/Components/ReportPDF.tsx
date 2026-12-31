@@ -394,7 +394,7 @@ export function ReportPDF({
               ]}
               widths={[16, 14, 14, 12, 12, 12, 12, 8]}
               rows={revenueData.monthly.map((m) => [
-                m.month,
+                m.monthName ?? m.month,
                 fmt(m.revenue),
                 fmt(m.collected),
                 fmt(m.partsCost),
@@ -469,7 +469,7 @@ export function ReportPDF({
               ]}
               widths={[30, 25, 25, 20]}
               rows={taxData.monthly.map((m) => [
-                m.month,
+                m.monthName ?? m.month,
                 fmt(m.taxCollected),
                 fmt(m.taxableAmount),
                 String(m.invoiceCount),
@@ -860,7 +860,7 @@ export function ReportPDF({
                 headers={[l.month || 'Month', l.count || 'Jobs', l.revenue || 'Revenue']}
                 widths={[40, 25, 35]}
                 rows={jobAnalyticsData.monthlyTrend.map((m) => [
-                  m.month,
+                  m.monthName ?? m.month,
                   String(m.count),
                   fmt(m.revenue),
                 ])}
@@ -1059,7 +1059,7 @@ export function ReportPDF({
                 ]}
                 widths={[24, 22, 22, 22, 10]}
                 rows={vehicleData.monthlyCosts.map((m) => [
-                  m.month,
+                  m.monthName ?? m.month,
                   fmt(m.partsCost),
                   fmt(m.laborCost),
                   fmt(m.totalCost),
