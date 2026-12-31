@@ -249,6 +249,7 @@ export function InspectionItemRow({
   onUnsaved?: (itemId: string, reason: string | null) => void
 }) {
   const t = useTranslations('inspections.item')
+  const tVehicle = useTranslations('vehicles.detail')
   const tField = useTranslations('common.fieldErrors')
   const locale = useLocale()
   const router = useRouter()
@@ -675,8 +676,8 @@ export function InspectionItemRow({
             <Button
               type="button"
               variant="ghost"
-              size="icon"
-              className="h-9 w-9"
+              size="sm"
+              className="h-9"
               disabled={isCompleted || isUploading}
               onClick={() => fileInputRef.current?.click()}
               aria-label={t('addPhoto', { name: item.name })}
@@ -686,6 +687,7 @@ export function InspectionItemRow({
               ) : (
                 <Camera className="h-4 w-4" aria-hidden="true" />
               )}
+              {tVehicle('addPhoto')}
             </Button>
             <input
               ref={fileInputRef}
@@ -698,14 +700,17 @@ export function InspectionItemRow({
             />
             {/* The same photo from a phone out at the car: a code that opens on this check. */}
             {inspectionId && (
-              <PhotoHandoffButton
-                inspectionId={inspectionId}
-                inspectionItemId={item.id}
-                inspectionItemLabel={item.name}
-                variant="link"
-                disabled={isCompleted}
-                disabledReason={t('reopenToChange')}
-              />
+              // On the phone itself the button beside this one already does it.
+              <div className="max-sm:hidden">
+                <PhotoHandoffButton
+                  inspectionId={inspectionId}
+                  inspectionItemId={item.id}
+                  inspectionItemLabel={item.name}
+                  variant="link"
+                  disabled={isCompleted}
+                  disabledReason={t('reopenToChange')}
+                />
+              </div>
             )}
           </div>
         </div>
@@ -732,7 +737,7 @@ export function InspectionItemRow({
             disabled={isCompleted}
             aria-invalid={readingInvalid}
             aria-describedby={describedBy || undefined}
-            className="h-8 w-24 px-2 text-sm tabular-nums"
+            className="h-9 w-24 px-2 text-base md:h-8 md:text-sm tabular-nums"
           />
           {range && (
             <p className="text-muted-foreground text-xs">
@@ -759,7 +764,7 @@ export function InspectionItemRow({
             onBlur={handleTextBlur}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             disabled={isCompleted}
-            className="h-8 w-full px-2 text-sm sm:w-72"
+            className="h-9 w-full px-2 text-base md:h-8 md:text-sm sm:w-72"
           />
         </div>
       )}
@@ -814,7 +819,7 @@ export function InspectionItemRow({
             aria-invalid={notesRequired}
             aria-describedby={describedBy || undefined}
             placeholder={notesRequired ? t('describeDefect') : t('optionalNote')}
-            className={`min-h-[68px] text-sm ${
+            className={`min-h-[68px] text-base md:text-sm ${
               notesRequired ? 'border-destructive focus-visible:ring-destructive' : ''
             }`}
           />
@@ -874,7 +879,7 @@ export function InspectionItemRow({
                   type="button"
                   variant="destructive"
                   size="icon"
-                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                  className="absolute -top-2 -right-2 h-8 w-8 rounded-full md:h-6 md:w-6"
                   onClick={() => void handleRemoveFile(index)}
                   aria-label={t('removePhoto', { index: index + 1, name: item.name })}
                 >

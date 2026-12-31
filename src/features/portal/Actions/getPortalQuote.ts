@@ -19,7 +19,12 @@ import {
 } from '@/features/invoice-designer/Pdf/buildQuotePrint'
 import { loadPrintLabels } from '@/features/invoice-designer/Pdf/printLabels'
 import { withPortalAuth } from '@/features/portal/Lib/portalAuth'
-import { SENT_TO_CUSTOMER, quoteAwaitsAnswer } from '@/features/portal/Lib/quoteVisibility'
+import {
+  SENT_TO_CUSTOMER,
+  customerQuoteState,
+  quoteStillValid,
+} from '@/features/portal/Lib/quoteVisibility'
+import { quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { documentSigner } from '@/features/signatures/Lib/memberSignature.server'
@@ -189,6 +194,14 @@ export async function getPortalQuote(quoteId: string) {
       inspectionResults,
     })
 
+    const stillValid = quoteStillValid(
+      quote.validUntil,
+      resolveWorkshopTimeZone(
+        settingsMap[SETTING_KEYS.TIMEZONE],
+        settingsMap[SETTING_KEYS.TIMEZONE_DETECTED]
+      )
+    )
+
     return {
       id: quote.id,
       title: quote.title,
@@ -202,14 +215,12 @@ export async function getPortalQuote(quoteId: string) {
       vehicle: quote.vehicle
         ? { make: quote.vehicle.make, model: quote.vehicle.model, year: quote.vehicle.year }
         : null,
-      /** Sent, unanswered and still valid on the workshop's day: the customer may answer it. */
-      awaitsAnswer: quoteAwaitsAnswer(
-        quote,
-        resolveWorkshopTimeZone(
-          settingsMap[SETTING_KEYS.TIMEZONE],
-          settingsMap[SETTING_KEYS.TIMEZONE_DETECTED]
-        )
-      ),
+      /** Where it stands for the customer: waiting for them, answered, run out, or a job by now. */
+      state: customerQuoteState(quote.status, stillValid),
+      /** Its last valid day has not passed at the workshop, so it can be answered. */
+      stillValid,
+      /** The quote as it reads here; an answer brings it back. */
+      version: quoteVersion(quote),
       spec,
     }
   })

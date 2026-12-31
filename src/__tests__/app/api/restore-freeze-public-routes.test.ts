@@ -219,6 +219,7 @@ describe('customer forms during a restore', () => {
     vi.mocked(db.quote.findFirst).mockResolvedValue({
       id: 'q-1',
       organizationId: 'org-live',
+      updatedAt: new Date('2026-11-10T09:00:00Z'),
     } as never)
     vi.mocked(db.quote.update).mockResolvedValue({} as never)
     const liveRes = await trackViewPost(
@@ -226,5 +227,10 @@ describe('customer forms during a restore', () => {
     )
     expect(liveRes.status).toBe(200)
     expect(db.quote.update).toHaveBeenCalledTimes(1)
+    // A look is not a change: the workshop reads this date as when the customer answered.
+    expect(vi.mocked(db.quote.update).mock.calls[0][0].data).toMatchObject({
+      updatedAt: new Date('2026-11-10T09:00:00Z'),
+      lastViewedAt: expect.any(Date),
+    })
   })
 })

@@ -8,14 +8,13 @@ import {
   PortalFacts,
   PortalLoadFailed,
   PortalPageHead,
-  PortalStatus,
 } from '@/features/portal/Components/Detail/PortalPageParts'
 import { PortalQuoteAnswer } from '@/features/portal/Components/Detail/PortalQuoteAnswer'
+import { PortalQuoteStatus } from '@/features/portal/Components/Detail/PortalQuoteStatus'
 import { PortalSheetScroll } from '@/features/portal/Components/Detail/PortalSheetScroll'
 import { PortalShell } from '@/features/portal/Components/PortalShell'
 import { PortalPanel, PortalSectionLabel } from '@/features/portal/Components/Ui'
 import { portalFormat } from '@/features/portal/Lib/portalFormat'
-import { quoteStatusLabel } from '@/features/quotes/Lib/quoteStatus'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { titleFrom } from '@/lib/page-title'
 
@@ -39,7 +38,6 @@ export default async function PortalQuotePage({
 }) {
   const { orgId, quoteId } = await params
   const t = await getTranslations('portal.quoteDetail')
-  const tStatus = await getTranslations('quotes.statusLabels')
   const result = await getPortalQuote(quoteId)
   const back = { href: `/portal/${orgId}/quotes`, label: t('back') }
 
@@ -80,11 +78,7 @@ export default async function PortalQuotePage({
       <PortalPageHead
         back={back}
         title={quote.title}
-        badge={
-          <PortalStatus kind="quote" status={quote.status}>
-            {quoteStatusLabel(quote.status, tStatus)}
-          </PortalStatus>
-        }
+        badge={<PortalQuoteStatus state={quote.state} />}
       />
 
       <PortalDetailLayout
@@ -99,8 +93,10 @@ export default async function PortalQuotePage({
             </PortalPanel>
             <PortalQuoteAnswer
               quoteId={quote.id}
-              status={quote.status}
-              awaitsAnswer={quote.awaitsAnswer}
+              state={quote.state}
+              stillValid={quote.stillValid}
+              version={quote.version}
+              validUntil={quote.validUntil ? fmt.day(quote.validUntil) : null}
             />
           </>
         }

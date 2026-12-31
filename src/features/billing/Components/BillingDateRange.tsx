@@ -140,7 +140,7 @@ export function BillingDateRange({
                   key={preset.key}
                   variant="ghost"
                   size="sm"
-                  className="h-7 justify-start px-2 text-xs"
+                  className="h-9 justify-start px-2 text-xs sm:h-7"
                   onClick={() => apply(preset.range)}
                 >
                   {tRange(`presets.${preset.key}`)}

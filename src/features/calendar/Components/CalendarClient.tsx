@@ -663,7 +663,7 @@ export default function CalendarClient({
       <Sheet open={daySheetOpen} onOpenChange={setDaySheetOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[80vh] overflow-y-auto"
+          className="max-h-[80vh] overflow-y-auto p-4"
           aria-describedby={undefined}
         >
           <SheetHeader className="sr-only">

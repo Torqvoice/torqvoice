@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SearchableSelect } from '@/components/ui/searchable-select'
+import { StackedField } from '@/components/stacked-field'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -171,7 +172,6 @@ export default function RecurringInvoicesClient({
 }: RecurringInvoicesClientProps) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
-  const confirm = useConfirm()
   const t = useTranslations('billing')
   const tCustomer = useTranslations('customers.detail')
   const tService = useTranslations('service')
@@ -180,6 +180,8 @@ export default function RecurringInvoicesClient({
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
   const { timezone } = useDateSettings()
+  const tParts = useTranslations('service.parts')
+  const confirm = useConfirm()
   const [isPending, startTransition] = useTransition()
   const [showCreate, setShowCreate] = useState(false)
 
@@ -305,6 +307,8 @@ export default function RecurringInvoicesClient({
     })
   }
 
+  // Delete sits right beside Pause, so a slip of the finger is asked about
+  // before the agreement is gone.
   const handleDelete = async ({ id, title }: { id: string; title: string }) => {
     const ok = await confirm({
       title: t('recurring.deleteTitle'),
@@ -359,7 +363,9 @@ export default function RecurringInvoicesClient({
   const fmt = (n: number) => formatCurrency(n, currencyCode)
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    // Everything below sizes itself off this box, not the screen: beside the
+    // sidebar an upright tablet leaves a list about as much room as a phone.
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Header */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
@@ -372,33 +378,29 @@ export default function RecurringInvoicesClient({
             {t('recurring.title')}
           </Button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             variant="outline"
             onClick={handleProcessNow}
             disabled={isPending}
-            aria-label={t('recurring.processNow')}
-            title={t('recurring.processNow')}
-            className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 md:h-8"
           >
             {isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin md:mr-1.5" />
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
             ) : (
-              <Zap className="h-4 w-4 md:mr-1.5" />
+              <Zap className="mr-1.5 h-4 w-4" />
             )}
-            <span className="hidden md:inline">{t('recurring.processNow')}</span>
+            {t('recurring.processNow')}
           </Button>
           <Button
             size="sm"
             onClick={() => setShowCreate(true)}
             disabled={isPending}
-            aria-label={t('recurring.newRecurring')}
-            title={t('recurring.newRecurring')}
-            className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 md:h-8"
           >
-            <Plus className="h-4 w-4 md:mr-1.5" />
-            <span className="hidden md:inline">{t('recurring.newRecurring')}</span>
+            <Plus className="mr-1.5 h-4 w-4" />
+            {t('recurring.newRecurring')}
           </Button>
         </div>
       </div>
@@ -411,10 +413,10 @@ export default function RecurringInvoicesClient({
           </CardContent>
         </Card>
       ) : (
-        <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
           <CardContent className="flex min-h-0 flex-1 flex-col p-0">
-            {/* Card list (phones + small tablets) - only this scrolls */}
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 md:hidden">
+            {/* Card list (phones and tablets) - only this scrolls */}
+            <div className="min-h-0 grid flex-1 auto-rows-max grid-cols-1 content-start gap-2 overflow-y-auto p-3 @2xl:grid-cols-2 @5xl:hidden">
               {invoices.map((inv) => {
                 const { totalAmount: total } = recurringTotals(inv, taxApplies)
                 return (
@@ -437,30 +439,30 @@ export default function RecurringInvoicesClient({
                         {t('recurring.columnRuns')}: {inv.runCount}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-end gap-1">
+                    <div className="mt-2 flex items-center justify-end gap-2">
                       <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-9 w-9"
+                        size="sm"
+                        variant="outline"
+                        className="h-9"
                         onClick={() => handleToggle(inv.id)}
                         disabled={isPending}
-                        aria-label={inv.isActive ? t('recurring.pause') : t('recurring.resume')}
                       >
                         {inv.isActive ? (
-                          <Pause className="h-4 w-4" />
+                          <Pause className="mr-1 h-4 w-4" />
                         ) : (
-                          <Play className="h-4 w-4" />
+                          <Play className="mr-1 h-4 w-4" />
                         )}
+                        {inv.isActive ? t('recurring.pause') : t('recurring.resume')}
                       </Button>
                       <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-9 w-9 text-destructive"
+                        size="sm"
+                        variant="outline"
+                        className="h-9 text-destructive"
                         onClick={() => handleDelete(inv)}
                         disabled={isPending}
-                        aria-label={t('recurring.delete')}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="mr-1 h-4 w-4" />
+                        {t('recurring.delete')}
                       </Button>
                     </div>
                   </div>
@@ -468,8 +470,8 @@ export default function RecurringInvoicesClient({
               })}
             </div>
 
-            {/* Table (md and up) - only the rows scroll */}
-            <div className="hidden min-h-0 flex-1 flex-col md:flex">
+            {/* Table, once there is room for it - only the rows scroll */}
+            <div className="hidden min-h-0 flex-1 flex-col @5xl:flex">
               <TableContextMenuHint />
               <Table containerClassName="min-h-0 flex-1">
                 {/* Inside a Card, so the pinned header takes the card surface. */}
@@ -494,13 +496,18 @@ export default function RecurringInvoicesClient({
                       <ContextMenu key={inv.id} modal={false}>
                         <ContextMenuTrigger asChild>
                           <TableRow>
-                            <TableCell className="text-sm font-medium">{inv.title}</TableCell>
-                            <TableCell className="text-sm">
+                            <TableCell
+                              className="max-w-48 truncate @7xl:max-w-none text-sm font-medium"
+                              title={inv.title}
+                            >
+                              {inv.title}
+                            </TableCell>
+                            <TableCell className="max-w-40 truncate @7xl:max-w-none text-sm">
                               <TableCellLink href={`/vehicles/${inv.vehicle.id}`}>
                                 {vehicleName(inv.vehicle)}
                               </TableCellLink>
                             </TableCell>
-                            <TableCell className="text-sm">
+                            <TableCell className="max-w-36 truncate text-sm @7xl:max-w-none">
                               {inv.vehicle.customer ? (
                                 <TableCellLink href={`/customers/${inv.vehicle.customer.id}`}>
                                   {inv.vehicle.customer.name}
@@ -529,10 +536,13 @@ export default function RecurringInvoicesClient({
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  className="h-7 w-7"
+                                  className="h-8 w-8"
                                   onClick={() => handleToggle(inv.id)}
                                   disabled={isPending}
                                   aria-label={
+                                    inv.isActive ? t('recurring.pause') : t('recurring.resume')
+                                  }
+                                  title={
                                     inv.isActive ? t('recurring.pause') : t('recurring.resume')
                                   }
                                 >
@@ -545,10 +555,11 @@ export default function RecurringInvoicesClient({
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  className="h-7 w-7 text-destructive"
+                                  className="h-8 w-8 text-destructive"
                                   onClick={() => handleDelete(inv)}
                                   disabled={isPending}
                                   aria-label={t('recurring.delete')}
+                                  title={t('recurring.delete')}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -745,47 +756,59 @@ export default function RecurringInvoicesClient({
               {parts.length > 0 && (
                 <CardContent className="px-3 pb-3 space-y-2">
                   {parts.map((p, i) => (
+                    // The name leads on a line of its own on a phone, where all
+                    // of these side by side left it no width at all.
                     <div
                       key={i}
-                      className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-2 items-end"
+                      className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2 max-sm:pb-3 max-sm:not-last:border-b sm:grid-cols-[1fr_6rem_4.5rem_6.5rem_auto]"
                     >
-                      <Input
-                        placeholder={t('recurring.partName')}
-                        value={p.name}
-                        aria-invalid={partRowHasContent(p) && !p.name.trim()}
-                        onChange={(e) => updatePart(i, 'name', e.target.value)}
-                        className="text-sm h-8"
-                      />
-                      <Input
-                        placeholder={t('recurring.partNumber')}
-                        value={p.partNumber}
-                        onChange={(e) => updatePart(i, 'partNumber', e.target.value)}
-                        className="text-sm h-8 w-24"
-                      />
-                      <Input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={p.quantity}
-                        onChange={(e) => updatePart(i, 'quantity', e.target.value)}
-                        className="text-sm h-8 w-16"
-                      />
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={p.unitPrice}
-                        onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
-                        className="text-sm h-8 w-20"
-                      />
+                      <StackedField
+                        label={t('recurring.partName')}
+                        className="col-span-3 sm:col-span-1"
+                      >
+                        <Input
+                          aria-label={t('recurring.partName')}
+                          value={p.name}
+                          aria-invalid={partRowHasContent(p) && !p.name.trim()}
+                          onChange={(e) => updatePart(i, 'name', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={t('recurring.partNumber')} className="max-sm:order-1">
+                        <Input
+                          aria-label={t('recurring.partNumber')}
+                          value={p.partNumber}
+                          onChange={(e) => updatePart(i, 'partNumber', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={tParts('qty')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          min="0"
+                          step="any"
+                          aria-label={tParts('qty')}
+                          value={p.quantity}
+                          onChange={(e) => updatePart(i, 'quantity', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={tParts('unitPrice')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          aria-label={tParts('unitPrice')}
+                          value={p.unitPrice}
+                          onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
+                        />
+                      </StackedField>
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8"
+                        className="h-9 w-9"
                         onClick={() => removePart(i)}
                         aria-label={t('recurring.removeRow')}
+                        title={t('recurring.removeRow')}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
                   ))}
@@ -808,40 +831,50 @@ export default function RecurringInvoicesClient({
               {labor.length > 0 && (
                 <CardContent className="px-3 pb-3 space-y-2">
                   {labor.map((l, i) => (
-                    <div key={i} className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-end">
-                      <Input
-                        placeholder={t('recurring.description')}
-                        value={l.description}
-                        aria-invalid={laborRowHasContent(l) && !l.description.trim()}
-                        onChange={(e) => updateLabor(i, 'description', e.target.value)}
-                        className="text-sm h-8"
-                      />
-                      <Input
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        placeholder={t('recurring.hours')}
-                        value={l.hours}
-                        onChange={(e) => updateLabor(i, 'hours', e.target.value)}
-                        className="text-sm h-8 w-20"
-                      />
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        placeholder={t('recurring.rate')}
-                        value={l.rate}
-                        onChange={(e) => updateLabor(i, 'rate', e.target.value)}
-                        className="text-sm h-8 w-20"
-                      />
+                    <div
+                      key={i}
+                      className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 max-sm:pb-3 max-sm:not-last:border-b sm:grid-cols-[1fr_6rem_6.5rem_auto]"
+                    >
+                      <StackedField
+                        label={t('recurring.description')}
+                        className="col-span-2 sm:col-span-1"
+                      >
+                        <Input
+                          aria-label={t('recurring.description')}
+                          value={l.description}
+                          aria-invalid={laborRowHasContent(l) && !l.description.trim()}
+                          onChange={(e) => updateLabor(i, 'description', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={t('recurring.hours')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          aria-label={t('recurring.hours')}
+                          value={l.hours}
+                          onChange={(e) => updateLabor(i, 'hours', e.target.value)}
+                        />
+                      </StackedField>
+                      <StackedField label={t('recurring.rate')} className="max-sm:order-1">
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          aria-label={t('recurring.rate')}
+                          value={l.rate}
+                          onChange={(e) => updateLabor(i, 'rate', e.target.value)}
+                        />
+                      </StackedField>
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8"
+                        className="h-9 w-9"
                         onClick={() => removeLabor(i)}
                         aria-label={t('recurring.removeRow')}
+                        title={t('recurring.removeRow')}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
                   ))}
