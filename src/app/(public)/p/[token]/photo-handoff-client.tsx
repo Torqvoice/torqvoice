@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import {
   Camera,
   Check,
+  Eye,
   FileText,
   ImagePlus,
   Loader2,
@@ -279,7 +280,7 @@ export function PhotoHandoffClient({
                         data-slot={slot}
                         data-state={state ?? 'todo'}
                         className={cn(
-                          'flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-4 text-left text-base font-medium transition-colors active:bg-muted',
+                          'flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-4 text-start text-base font-medium transition-colors active:bg-muted',
                           done ? 'border-emerald-600/40 bg-emerald-600/10' : 'bg-background',
                           slot === 'other' && 'border-dashed'
                         )}
@@ -461,10 +462,18 @@ export function PhotoHandoffClient({
           </section>
         )}
 
-        <p className="mt-auto flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {t('privacy')}
-        </p>
+        {/* Who sees it: a drop-off photo stays in the workshop, any other photo
+            is marked for the customer as it is stored (the upload route). */}
+        {!problem && (
+          <p className="mt-auto flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+            {dropoff ? (
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            {t(dropoff ? 'privacy' : 'customerSees')}
+          </p>
+        )}
       </main>
     </div>
   )

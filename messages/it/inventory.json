@@ -4,6 +4,7 @@
   "allCategories": "Tutte le categorie",
   "applyMarkup": "Applica ricarico",
   "addPart": "Aggiungi ricambio",
+  "lowStockFilter": "Scorte basse",
   "table": {
     "partNumber": "N. ricambio",
     "name": "Nome",
@@ -55,8 +56,12 @@
     "cancel": "Annulla",
     "apply": "Applica",
     "overrideExisting": "Sovrascrivi prezzi di vendita esistenti",
-    "overrideExistingHint": "Tutti i ricambi verranno aggiornati, inclusi quelli con un prezzo di vendita esistente.",
+    "overrideExistingHint": "Tutti i ricambi verranno aggiornati, inclusi quelli con un prezzo di vendita esistente. I ricambi senza costo mantengono il prezzo che hanno.",
     "skipExistingHint": "Verranno aggiornati solo i ricambi senza prezzo di vendita.",
+    "confirmTitle": "{count, plural, one {Cambiare il prezzo di vendita di # ricambio?} other {Cambiare il prezzo di vendita di # ricambi?}}",
+    "confirmBody": "I prezzi impostati a mano vengono sostituiti.",
+    "confirmAction": "Cambia i prezzi",
+    "updated": "{count, plural, =0 {Nessun prezzo di vendita cambiato} one {# prezzo di vendita aggiornato} other {# prezzi di vendita aggiornati}}",
     "newPartsNote": "Per i nuovi ricambi, {sellPrice} viene compilato con questo ricarico quando inserisci {unitCost}.",
     "settingsNote": "{setting} in {settings} > {workshop} è un'impostazione separata, applicata quando i ricambi vengono aggiunti a un lavoro."
   },
@@ -68,6 +73,7 @@
   },
   "scanBarcode": "Scansiona",
   "barcodeScan": {
+    "lookupFailed": "Impossibile cercare il ricambio. Controlla la connessione e riprova.",
     "title": "Pezzo scansionato",
     "notFound": "Nessun pezzo trovato per il codice \"{barcode}\"",
     "createNew": "Crea nuovo pezzo",

@@ -66,3 +66,15 @@ it('does not offer one that was sent', async () => {
   expect(await screen.findByRole('menuitem', { name: 'Delete' })).toBeVisible()
   expect(screen.queryByRole('menuitem', { name: 'Send now' })).toBeNull()
 })
+
+it('opens on the failed ones when the bell led there', () => {
+  render(
+    <ScheduledMessageList
+      messages={[message('failed')]}
+      availableChannels={['email']}
+      onChanged={vi.fn()}
+      initialFilter="failed"
+    />
+  )
+  expect(screen.getByText('The address was refused')).toBeVisible()
+})

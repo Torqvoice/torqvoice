@@ -275,7 +275,10 @@
   },
   "shareLink": {
     "generateFailed": "Link konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
-    "revokeFailed": "Der Widerruf des Links konnte nicht bestätigt werden. Er funktioniert möglicherweise noch für alle, die ihn haben.",
+    "revokeFailed": "Es konnte nicht bestätigt werden, dass der Link abgeschaltet ist. Er funktioniert möglicherweise noch für alle, die ihn haben.",
+    "turnOff": "Link abschalten",
+    "turnOffTitle": "Diesen Link abschalten?",
+    "turnOffDescription": "Der Kunde kann den gesendeten Link nicht mehr öffnen. Wenn Sie erneut teilen, braucht er den neuen Link.",
     "channelNotConnected": "Verbinden Sie {channel} unter Integrationen, um auf diesem Weg zu senden.",
     "openIntegrations": "Integrationen öffnen",
     "channelNotInPlan": "{channel} ist in Ihrem Tarif nicht enthalten.",
@@ -309,7 +312,8 @@
       "save": "Speichern",
       "saved": "Ablauf des Links gespeichert",
       "saveFailed": "Der Ablauf des Links konnte nicht gespeichert werden. Versuchen Sie es erneut."
-    }
+    },
+    "preview": "Ansehen, was der Kunde sieht"
   },
   "searchableSelect": {
     "choose": "Auswählen...",
@@ -337,6 +341,12 @@
     "irreversible": "Dies kann nicht rückgängig gemacht werden.",
     "andMore": "und {count} weitere",
     "typeToConfirm": "Geben Sie <b>{text}</b> zur Bestätigung ein"
+  },
+  "leaveForm": {
+    "title": "Ohne Speichern verlassen?",
+    "body": "Ihre Eingaben gehen verloren.",
+    "leave": "Verlassen",
+    "stay": "Weiter bearbeiten"
   },
   "fieldErrors": {
     "required": "Bitte ausfüllen.",

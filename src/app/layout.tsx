@@ -193,6 +193,8 @@ export default async function RootLayout({
                       globals.css, tinted by kind, instead of pastel fills. */}
                     <Toaster
                       position="bottom-center"
+                      // Raised by globals.css on a page with a bar along its bottom.
+                      offset={{ bottom: 'var(--toast-bottom, 24px)' }}
                       mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}
                     />
                     <PWAServiceWorker />

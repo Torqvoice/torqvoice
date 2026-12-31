@@ -66,7 +66,7 @@
     "noPlate": "Sin placa",
     "noPlateMarine": "Sin matrícula",
     "customer": "Cliente",
-    "selectCustomer": "Seleccionar un cliente (opcional)",
+    "selectCustomer": "Seleccionar un cliente",
     "createNewCustomer": "Crear nuevo cliente",
     "newCustomer": "Nuevo Cliente",
     "customerName": "Nombre *",
@@ -81,6 +81,7 @@
     "partsSaleDescription": "Crea una factura sin vehículo, para ventas de piezas en mostrador.",
     "partsSaleDescriptionMarine": "Crea una factura sin embarcación, para ventas de piezas en mostrador.",
     "createSale": "Crear venta",
+    "saleTitle": "Venta de piezas",
     "none": "Ninguno"
   },
   "notify": {

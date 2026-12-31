@@ -4,6 +4,7 @@
   "allCategories": "Alle kategorier",
   "applyMarkup": "Bruk påslag",
   "addPart": "Legg til del",
+  "lowStockFilter": "Lavt lager",
   "table": {
     "partNumber": "Delenr.",
     "name": "Navn",
@@ -55,8 +56,12 @@
     "cancel": "Avbryt",
     "apply": "Bruk",
     "overrideExisting": "Overskriv eksisterende salgspriser",
-    "overrideExistingHint": "Alle deler vil bli oppdatert, inkludert de med eksisterende salgspris.",
+    "overrideExistingHint": "Alle deler vil bli oppdatert, inkludert de med eksisterende salgspris. Deler uten kostpris beholder prisen de har.",
     "skipExistingHint": "Kun deler uten salgspris vil bli oppdatert.",
+    "confirmTitle": "{count, plural, one {Endre salgsprisen på # del?} other {Endre salgsprisen på # deler?}}",
+    "confirmBody": "Priser du har satt selv, blir erstattet.",
+    "confirmAction": "Endre prisene",
+    "updated": "{count, plural, =0 {Ingen salgspriser ble endret} one {# salgspris oppdatert} other {# salgspriser oppdatert}}",
     "newPartsNote": "Nye deler får {sellPrice} fylt ut med dette påslaget når du skriver inn {unitCost}.",
     "settingsNote": "{setting} under {settings} > {workshop} er en egen innstilling, som brukes når deler legges på en arbeidsordre."
   },
@@ -68,6 +73,7 @@
   },
   "scanBarcode": "Skann",
   "barcodeScan": {
+    "lookupFailed": "Fikk ikke hentet delen. Sjekk nettet og prøv igjen.",
     "title": "Skannet del",
     "notFound": "Ingen del funnet for strekkode \"{barcode}\"",
     "createNew": "Opprett ny del",

@@ -5,6 +5,7 @@ import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
 import { publicInspection } from '@/lib/public-payload'
 import { lookUpShareLink } from '@/lib/share-link.server'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { notFound } from 'next/navigation'
 import { InspectionView } from './inspection-view'
 import { getFeatures } from '@/lib/features'
@@ -246,7 +247,7 @@ export default async function PublicInspectionPage({
       signatureDataUri: await certificateSignatureDataUri(orgId, inspection),
       torqvoiceLogoDataUri: features.brandingRemoved ? undefined : await getTorqvoiceLogoDataUri(),
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-      timezone: settingsMap['workshop.timezone'] || undefined,
+      timezone: printTimeZone(settingsMap),
       template: design,
       layoutConfig: design.layoutConfig,
       portalUrl,
@@ -276,7 +277,7 @@ export default async function PublicInspectionPage({
       primaryColor={primaryColor}
       showTorqvoiceBranding={!features.brandingRemoved}
       dateFormat={settingsMap['workshop.dateFormat'] || undefined}
-      timezone={settingsMap['workshop.timezone'] || undefined}
+      timezone={printTimeZone(settingsMap)}
       publicToken={token}
       orgId={orgId}
       hasExistingQuoteRequest={!!existingRequest}

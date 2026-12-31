@@ -40,6 +40,7 @@ export function PresetPartsEditor({
 }: PresetPartsEditorProps) {
   const t = useTranslations('laborPresets')
   const [pickerOpen, setPickerOpen] = useState(false)
+  const labelClass = 'text-xs text-muted-foreground sm:sr-only'
 
   const updatePart = (index: number, field: keyof PresetPartItem, value: string | number) => {
     const updated = [...parts]
@@ -98,28 +99,14 @@ export function PresetPartsEditor({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Label className="flex items-center gap-1.5">
-          <Package className="h-3.5 w-3.5" />
-          {t('form.partsTitle')}
-        </Label>
-        <div className="flex gap-1.5">
-          {inventoryParts && inventoryParts.length > 0 && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setPickerOpen(true)}>
-              <Search className="mr-1 h-3.5 w-3.5" />
-              {t('form.importFromInventory')}
-            </Button>
-          )}
-          <Button type="button" variant="outline" size="sm" onClick={addPart}>
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            {t('form.addPart')}
-          </Button>
-        </div>
-      </div>
+      <Label className="flex items-center gap-1.5 pt-2">
+        <Package className="h-3.5 w-3.5" />
+        {t('form.partsTitle')}
+      </Label>
 
       {parts.length > 0 && (
         <>
-          <div className="hidden grid-cols-[2fr_1fr_0.5fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground sm:grid">
+          <div className="hidden gap-2 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_5rem_6.5rem_2.25rem]">
             <span>{t('form.partName')}</span>
             <span>{t('form.partNumber')}</span>
             <span>{t('form.partQty')}</span>
@@ -128,9 +115,13 @@ export function PresetPartsEditor({
           </div>
 
           {parts.map((part, i) => (
-            <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_0.5fr_1fr_auto]">
+            <div
+              key={i}
+              className="grid grid-cols-2 items-end gap-2 rounded-lg border p-3 sm:rounded-none sm:border-0 sm:p-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_5rem_6.5rem_2.25rem]"
+            >
               <div className="relative col-span-2 sm:col-span-1">
                 <Input
+                  aria-label={t('form.partName')}
                   placeholder={t('form.partName')}
                   value={part.name}
                   onChange={(e) => updatePart(i, 'name', e.target.value)}
@@ -144,39 +135,51 @@ export function PresetPartsEditor({
                 />
               </div>
               <Input
+                aria-label={t('form.partNumber')}
                 placeholder={t('form.partNumber')}
                 value={part.partNumber}
                 onChange={(e) => updatePart(i, 'partNumber', e.target.value)}
+                className="order-1 sm:order-none"
               />
-              <div className="relative">
+              <div className="order-3 min-w-0 space-y-1 sm:order-none sm:space-y-0">
+                <Label htmlFor={`preset-part-qty-${i}`} className={labelClass}>
+                  {t('form.partQty')}
+                </Label>
+                <div className="relative">
+                  <Input
+                    id={`preset-part-qty-${i}`}
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={part.quantity}
+                    onChange={(e) => updatePart(i, 'quantity', e.target.value)}
+                    className={part.unit ? 'pr-9' : undefined}
+                  />
+                  {part.unit && (
+                    <span className="pointer-events-none absolute right-2 top-1/2 max-w-8 -translate-y-1/2 truncate text-xs text-muted-foreground">
+                      {part.unit}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="order-4 min-w-0 space-y-1 sm:order-none sm:space-y-0">
+                <Label htmlFor={`preset-part-price-${i}`} className={labelClass}>
+                  {t('form.partPrice')}
+                </Label>
                 <Input
+                  id={`preset-part-price-${i}`}
                   type="number"
                   min="0"
-                  step="any"
-                  placeholder={t('form.partQty')}
-                  value={part.quantity}
-                  onChange={(e) => updatePart(i, 'quantity', e.target.value)}
-                  className={part.unit ? 'pr-9' : undefined}
+                  step="0.01"
+                  value={part.unitPrice}
+                  onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
                 />
-                {part.unit && (
-                  <span className="pointer-events-none absolute right-2 top-1/2 max-w-8 -translate-y-1/2 truncate text-xs text-muted-foreground">
-                    {part.unit}
-                  </span>
-                )}
               </div>
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder={t('form.partPrice')}
-                value={part.unitPrice}
-                onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
-              />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                className="order-2 h-9 w-9 justify-self-end text-muted-foreground hover:text-destructive sm:order-none"
                 onClick={() => removePart(i)}
                 aria-label={t('actions.delete')}
               >
@@ -187,13 +190,25 @@ export function PresetPartsEditor({
         </>
       )}
 
-      <button
-        type="button"
-        className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-        onClick={addPart}
-      >
-        <Plus className="h-4 w-4" />
-      </button>
+      {/* Under the list, where the next part goes, and in words. */}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" className="h-9" onClick={addPart}>
+          <Plus className="mr-1 h-3.5 w-3.5" />
+          {t('form.addPart')}
+        </Button>
+        {inventoryParts && inventoryParts.length > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-9"
+            onClick={() => setPickerOpen(true)}
+          >
+            <Search className="mr-1 h-3.5 w-3.5" />
+            {t('form.importFromInventory')}
+          </Button>
+        )}
+      </div>
 
       {inventoryParts && (
         <InventorySearchDialog

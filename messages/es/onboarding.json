@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Esta instalación ya tiene su taller",
-    "description": "Torqvoice aquí gestiona un taller, y ya está configurado. Para trabajar en él, pide a su propietario que invite a {email} desde Configuración, luego Equipo.",
+    "description": "Torqvoice aquí gestiona un taller, y ya está configurado. Si te han invitado, abre el enlace del correo de invitación. Si no, pide a su propietario que invite a {email} desde Configuración, luego Equipo.",
     "signOut": "Cerrar sesión"
   },
   "setup": {

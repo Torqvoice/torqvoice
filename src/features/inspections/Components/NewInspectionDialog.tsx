@@ -98,14 +98,14 @@ export function NewInspectionDialog({
         templateId,
         mileage: mileage ? parseInt(mileage, 10) : undefined,
         serviceRecordId,
-      })
+      }).catch(() => null)
 
-      if (result.success && result.data) {
+      if (result?.success && result.data) {
         toast.success('Inspection created')
         onOpenChange(false)
         go(`/inspections/${result.data.id}`)
       } else {
-        toast.error(result.error || 'Failed to create inspection')
+        toast.error(result?.error || 'Failed to create inspection')
       }
     })
   }

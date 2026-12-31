@@ -51,6 +51,7 @@ vi.mock('@/features/inspections/Actions/attachmentActions', () => ({
   createInspectionHandoffLink: vi.fn(),
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 
@@ -69,31 +70,33 @@ const LINE = 'Earlier jobs and invoices stay with Ola Seller.'
 
 const renderForm = (jobs: number) =>
   render(
-    <TooltipProvider>
-      <VehicleForm
-        open
-        onOpenChange={vi.fn()}
-        distanceUnit="km"
-        vehicle={{
-          id: 'veh-1',
-          make: 'Volvo',
-          model: 'V70',
-          year: 2015,
-          vin: null,
-          licensePlate: 'ZZ 20002',
-          color: null,
-          mileage: 120000,
-          fuelType: 'diesel',
-          transmission: 'automatic',
-          engineSize: null,
-          imageUrl: null,
-          customerId: 'cust-old',
-          customer: { id: 'cust-old', name: 'Ola Seller' } as never,
-          inspectionStatus: null,
-          _count: { serviceRecords: jobs },
-        }}
-      />
-    </TooltipProvider>
+    <ConfirmProvider>
+      <TooltipProvider>
+        <VehicleForm
+          open
+          onOpenChange={vi.fn()}
+          distanceUnit="km"
+          vehicle={{
+            id: 'veh-1',
+            make: 'Volvo',
+            model: 'V70',
+            year: 2015,
+            vin: null,
+            licensePlate: 'ZZ 20002',
+            color: null,
+            mileage: 120000,
+            fuelType: 'diesel',
+            transmission: 'automatic',
+            engineSize: null,
+            imageUrl: null,
+            customerId: 'cust-old',
+            customer: { id: 'cust-old', name: 'Ola Seller' } as never,
+            inspectionStatus: null,
+            _count: { serviceRecords: jobs },
+          }}
+        />
+      </TooltipProvider>
+    </ConfirmProvider>
   )
 
 async function chooseOwner(name: string) {

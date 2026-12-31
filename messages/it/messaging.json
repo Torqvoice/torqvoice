@@ -76,5 +76,15 @@
     "off": "I messaggi nel portale clienti sono disattivati: questa conversazione si può leggere, ma non è possibile rispondere.",
     "offSettings": "Impostazioni portale clienti",
     "deleteDescription": "Elimina l'intera conversazione con {name}, anche per il cliente: sparisce dal suo portale."
+  },
+  "received": {
+    "photo": "(Il cliente ha inviato una foto che non può essere mostrata qui)",
+    "video": "(Il cliente ha inviato un video che non può essere mostrato qui)",
+    "voice": "(Il cliente ha inviato un messaggio vocale che non può essere ascoltato qui)",
+    "file": "(Il cliente ha inviato un file che non può essere aperto qui)",
+    "namedFile": "(Il cliente ha inviato un file che non può essere aperto qui: {name})",
+    "location": "Posizione: {place}",
+    "contact": "Contatto: {contact}",
+    "other": "(Il cliente ha inviato qualcosa che non può essere mostrato qui)"
   }
 }

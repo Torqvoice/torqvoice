@@ -3,6 +3,7 @@ import { restoringResponse } from '@/lib/backup/freeze-response'
 import { isRestoring } from '@/lib/backup/freeze'
 import { channelSetup, organizationForWebhookSecret } from '@/features/integrations/Lib/messaging'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
+import { receivedItemForType } from '@/lib/received-content'
 import { recordInboundSms } from '@/lib/sms-inbound'
 import { publicRequestUrl, verifyTwilioSignature, warnOnce } from '@/lib/webhook-signatures'
 
@@ -63,13 +64,18 @@ export async function POST(request: Request) {
     const body = formData.get('Body') ?? ''
     const messageSid = formData.get('MessageSid') ?? ''
 
-    if (!from || !body) {
+    // A photo sent as a text arrives with no words of its own.
+    const attached = Array.from({ length: Number(formData.get('NumMedia')) || 0 }, (_, i) =>
+      receivedItemForType(formData.get(`MediaContentType${i}`))
+    )
+
+    if (!from || (!body && attached.length === 0)) {
       return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
         headers: { 'Content-Type': 'text/xml' },
       })
     }
 
-    await recordInboundSms(organizationId, { from, to, body, providerMsgId: messageSid })
+    await recordInboundSms(organizationId, { from, to, body, attached, providerMsgId: messageSid })
 
     // Return TwiML empty response
     return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {

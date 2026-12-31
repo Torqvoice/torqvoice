@@ -210,6 +210,7 @@
     "due": "Срок {date}",
     "dueAt": "Срок при {mileage} {unit}",
     "editTitle": "Редактировать напоминание",
+    "deleteTitle": "Удалить это напоминание?",
     "addTitle": "Добавить напоминание",
     "titleLabel": "Название *",
     "titlePlaceholder": "напр. Замена масла",
@@ -224,7 +225,7 @@
     "saveError": "Не удалось сохранить напоминание",
     "notifyLabel": "Уведомить при наступлении срока",
     "notifyInApp": "Уведомление в приложении",
-    "notifyEmail": "Эл. почта"
+    "notifyEmail": "Письмо владельцу и администраторам"
   },
   "services": {
     "searchPlaceholder": "Поиск записей...",
@@ -276,6 +277,7 @@
     "pin": "Закрепить",
     "unpin": "Открепить",
     "delete": "Удалить",
+    "deleteTitle": "Удалить эту заметку?",
     "showing": "Показано {start}-{end} из {total}",
     "perPage": "на странице",
     "page": "Страница {page} из {totalPages}",
@@ -337,6 +339,7 @@
     "observationsNotRemoved": "Заказ-наряд создан, но не удалось убрать наблюдения с транспортного средства.",
     "workOrderFailed": "Не удалось создать заказ-наряд. Попробуйте ещё раз.",
     "delete": "Удалить",
+    "deleteTitle": "Удалить это наблюдение?",
     "findingCreated": "Наблюдение добавлено",
     "findingUpdated": "Наблюдение обновлено",
     "findingResolved": "Наблюдение решено",
@@ -592,11 +595,16 @@
     "defaults": {
       "smsBody": "Здравствуйте, {customerName}! Срок техосмотра вашего {vehicle} ({plate}) — {dueDate}. Запишитесь: {bookingLink} или позвоните {phone}. {workshopName}",
       "emailSubject": "Техосмотр {dueDate}: {vehicle}",
-      "emailBody": "Здравствуйте, {customerName}!\n\nСрок техосмотра вашего {vehicle} ({plate}) наступает {dueDate}.\n\nЗапишитесь на удобное время здесь: {bookingLink}\n\nИли позвоните нам: {phone}.\n\nС уважением,\n{workshopName}"
+      "emailBody": "Здравствуйте, {customerName}!\n\nСрок техосмотра вашего {vehicle} ({plate}) наступает {dueDate}.\n\nЗапишитесь на удобное время здесь: {bookingLink}\n\nИли позвоните нам: {phone}.\n\nС уважением,\n{workshopName}",
+      "smsBodyNoPhone": "Здравствуйте, {customerName}! Срок техосмотра вашего {vehicle} ({plate}): {dueDate}. Запишитесь: {bookingLink}. {workshopName}"
     },
     "refresh": "Обновить список",
     "timeZoneRequired": "Часовой пояс мастерской стоит на автоматическом, поэтому время записи зависело бы от браузера, сохранившего настройки последним (сейчас {zone}). Напоминания нельзя отправить, пока пояс не выбран.",
-    "timeZoneRequiredLink": "Выберите в Локализации"
+    "timeZoneRequiredLink": "Выберите в Локализации",
+    "firstBookable": "Первое время, которое клиент может выбрать сейчас: {when}.",
+    "nothingBookable": "Клиенты, открывшие ссылку, не смогут записаться: в ближайшие {weeks} нед. нет свободного времени. Проверьте, есть ли у вас пост или механик, часы работы и сколько мест вы оставляете для клиентов без записи.",
+    "bookingSettingsLink": "Открыть настройки записи",
+    "phoneMissing": "Нет номера телефона для {phone}, поэтому в сообщении останется пустое место. Добавьте номер или уберите {phone} из текста."
   },
   "plateLookup": {
     "open": "Поиск по номеру",

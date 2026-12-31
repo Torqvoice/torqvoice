@@ -5,6 +5,7 @@ import { resolveDocumentLocale } from '@/i18n/locale-from-request'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { InspectionPDF } from '@/features/inspections/Components/InspectionPDF'
 import React from 'react'
 import { readFile } from 'fs/promises'
@@ -19,6 +20,7 @@ import {
 } from '@/features/inspections/Lib/certificateDocuments'
 import { inspectionPrintLabels } from '@/features/inspections/Lib/inspectionLabels'
 import { getFeatures } from '@/lib/features'
+import { printableLogo } from '@/lib/pdf-image.server'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { buildCertificatePdfBuffer } from '@/features/inspections/Pdf/buildCertificatePdfBuffer'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
@@ -184,10 +186,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         phone: settingsMap['workshop.phone'] || '',
         email: settingsMap['workshop.email'] || '',
       },
-      logoDataUri,
+      logoDataUri: await printableLogo(logoDataUri),
       torqvoiceLogoDataUri,
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-      timezone: settingsMap['workshop.timezone'] || undefined,
+      timezone: printTimeZone(settingsMap),
       locale,
       template,
       labels,

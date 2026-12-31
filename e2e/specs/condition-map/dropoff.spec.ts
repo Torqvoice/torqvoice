@@ -117,6 +117,10 @@ test('a mark removed is gone from the job and from the vehicle', async ({ page }
   const editor = markEditor(page)
   await expect(editor).toBeVisible()
   await editor.getByRole('button', { name: 'Remove mark' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Remove this mark?' })
+    .getByRole('button', { name: /^Remove mark/ })
+    .click()
   await expect(editor).toBeHidden()
   await expect(ownMarks(map)).toHaveCount(1)
 
@@ -294,6 +298,10 @@ test.describe('the photos on a mark, on disk', () => {
     const { job, editor, urls } = await markWithPhotos(page, 'E2E mark off', 2)
 
     await editor.getByRole('button', { name: 'Remove mark' }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Remove this mark?' })
+      .getByRole('button', { name: /^Remove mark/ })
+      .click()
     await expect(editor).toBeHidden()
     await expect.poll(() => conditionMarksOf(job.vehicleId)).toHaveLength(0)
     for (const url of urls) {

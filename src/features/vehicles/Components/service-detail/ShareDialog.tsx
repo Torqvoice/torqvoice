@@ -1,11 +1,13 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useConfirm } from '@/components/confirm-dialog'
+import { useCopy } from '@/components/copy-value'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Check, Copy, Link2, Loader2 } from 'lucide-react'
+import { Check, Copy, ExternalLink, Link2, Link2Off, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   canRevealRequiredMeters,
@@ -33,10 +35,13 @@ export function ShareDialog({
 }: ShareDialogProps) {
   const t = useTranslations('service.share')
   const tc = useTranslations('common')
+  const confirm = useConfirm()
   const [publicToken, setPublicToken] = useState<string | null>(initialToken)
+  // The link can be turned off or replaced elsewhere on the page (the Shared
+  // Link card, the pay code), and the dialog must not hand out the dead one.
+  useEffect(() => setPublicToken(initialToken), [initialToken])
   const [generatingLink, setGeneratingLink] = useState(false)
   const [revoking, setRevoking] = useState(false)
-  const [copied, setCopied] = useState(false)
   // The boxes a refusal named, shown once the dialog has closed for them.
   const metersToReveal = useRef<{ vehicleMeterId: string }[] | null>(null)
   // Read when the answer comes back: the person may have closed it meanwhile.
@@ -47,6 +52,7 @@ export function ShareDialog({
     publicToken && organizationId
       ? `${typeof window !== 'undefined' ? window.location.origin : ''}/share/invoice/${organizationId}/${publicToken}`
       : null
+  const { copied, copy } = useCopy(publicUrl ?? '')
 
   // An action that cannot reach the server throws instead of answering, so
   // both of these catch it and say the same thing a refusal does.
@@ -72,7 +78,8 @@ export function ShareDialog({
         onOpenChange(false)
       }
     } else {
-      toast.error(tc('shareLink.generateFailed'))
+      // The server knows what is missing; trying again would change nothing.
+      toast.error(result?.error || tc('shareLink.generateFailed'))
     }
     setGeneratingLink(false)
   }
@@ -82,6 +89,14 @@ export function ShareDialog({
   // still opens the invoice.
   const handleRevoke = async () => {
     if (revoking) return
+    const ok = await confirm({
+      title: tc('shareLink.turnOffTitle'),
+      description: tc('shareLink.turnOffDescription'),
+      confirmLabel: tc('shareLink.turnOff'),
+      icon: Link2Off,
+      destructive: true,
+    })
+    if (!ok) return
     setRevoking(true)
     const result = await revokePublicLink(recordId).catch(() => null)
     if (result?.success) {
@@ -90,14 +105,6 @@ export function ShareDialog({
       toast.error(tc('shareLink.revokeFailed'))
     }
     setRevoking(false)
-  }
-
-  const handleCopy = () => {
-    if (publicUrl) {
-      navigator.clipboard.writeText(publicUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
   }
 
   return (
@@ -121,17 +128,15 @@ export function ShareDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">{t('description')}</p>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>{t('description')}</p>
+            <p>{t('followsJob')}</p>
+          </div>
           {publicUrl ? (
             <>
               <div className="flex items-center gap-2">
                 <Input value={publicUrl} readOnly className="text-xs font-mono" />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleCopy}
-                  aria-label={t('copyLink')}
-                >
+                <Button variant="outline" size="icon" onClick={copy} aria-label={t('copyLink')}>
                   {copied ? (
                     <Check className="h-4 w-4 text-emerald-500" />
                   ) : (
@@ -140,16 +145,24 @@ export function ShareDialog({
                 </Button>
               </div>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:text-destructive"
-                onClick={handleRevoke}
-                disabled={revoking}
-              >
-                {revoking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('revokeLink')}
-              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <a href={publicUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-4 w-4" />
+                    {tc('shareLink.preview')}
+                  </a>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:text-destructive"
+                  onClick={handleRevoke}
+                  disabled={revoking}
+                >
+                  {revoking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {tc('shareLink.turnOff')}
+                </Button>
+              </div>
             </>
           ) : (
             <Button onClick={handleGenerate} disabled={generatingLink}>

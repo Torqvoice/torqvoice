@@ -66,7 +66,7 @@
     "noPlate": "No plate",
     "noPlateMarine": "No registration",
     "customer": "Customer",
-    "selectCustomer": "Select a customer (optional)",
+    "selectCustomer": "Select a customer",
     "createNewCustomer": "Create new customer",
     "newCustomer": "New Customer",
     "customerName": "Name *",
@@ -81,6 +81,7 @@
     "partsSaleDescription": "Create an invoice without a vehicle, for over-the-counter parts sales.",
     "partsSaleDescriptionMarine": "Create an invoice without a vessel, for over-the-counter parts sales.",
     "createSale": "Create Sale",
+    "saleTitle": "Parts Sale",
     "none": "None"
   },
   "notify": {

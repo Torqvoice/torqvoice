@@ -15,6 +15,7 @@ import { getManifest } from '@/integrations/registry'
 import { accessFor } from '@/lib/viewer-access'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import { descriptionLines } from '../Lib/appointment'
+import { type EventStretch, eventDays } from '../Lib/event-days'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { addZonedDays, zonedDate, zonedDayKey, zonedParts } from '@/lib/timezone'
 import { loadWorkshopCalendar } from '@/features/workshop-calendar/Lib/loadCalendar.server'
@@ -41,6 +42,11 @@ export type CalendarEvent = {
   time: string | null // HH:MM in the workshop's timezone, or null for an all-day item
   /** HH:MM when the record knows when it ends; the views pick a default otherwise. */
   endTime?: string | null
+  /**
+   * Only on something that runs over several days, which is one entry a day:
+   * where the whole of it begins and ends.
+   */
+  stretch?: EventStretch
   type: CalendarEventType
   status: string
   /** Only on scheduled-message events: email | sms | telegram | in_app */
@@ -119,6 +125,8 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
               organizationId,
               OR: [
                 { startDateTime: inRange },
+                // Started before the first day shown and still running into it.
+                { startDateTime: { lt: start }, endDateTime: { gt: start } },
                 // A job entered with only a service date, never put on the
                 // board, still belongs on its day.
                 { startDateTime: null, serviceDate: inRange },
@@ -242,7 +250,10 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
             orderBy: { startAt: 'asc' },
           }),
           db.appointment.findMany({
-            where: { organizationId, startAt: inRange },
+            where: {
+              organizationId,
+              OR: [{ startAt: inRange }, { startAt: { lt: start }, endAt: { gt: start } }],
+            },
             select: {
               id: true,
               title: true,
@@ -352,39 +363,25 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
       const ti = await getTranslations('integrations')
       const externalEvents: CalendarEvent[] = []
       for (const e of external) {
-        // One entry per day the event covers, capped so a year-long block
-        // does not flood the month. The last instant belongs to the day it
-        // falls on, so an event ending at midnight stops the day before.
-        const firstKey = zonedDayKey(e.startAt, timeZone)
-        const lastKey = zonedDayKey(new Date(e.endAt.getTime() - 1), timeZone)
         const sourceManifest = getManifest(e.connection.connectorId)
         const source = sourceManifest ? connectorName(ti, sourceManifest) : null
-        let day = e.startAt
-        for (let n = 0; n < 31; n++) {
-          const key = zonedDayKey(day, timeZone)
-          if (key > lastKey) break
-          const isFirst = key === firstKey
-          const isLast = key === lastKey
-          if (key >= params.start && key <= params.end) {
-            externalEvents.push({
-              id: `${e.id}:${n}`,
-              title: e.title,
-              date: key,
-              time: e.allDay ? null : isFirst ? toTimeStr(e.startAt, timeZone) : '00:00',
-              endTime: e.allDay ? null : isLast ? toTimeStr(e.endAt, timeZone) : '23:59',
-              type: 'external',
-              status: 'busy',
-              vehicleId: null,
-              vehicleLabel: '',
-              customerName: null,
-              invoiceNumber: null,
-              amount: null,
-              allDay: e.allDay,
-              source,
-              externalUrl: e.remoteUrl,
-            })
-          }
-          day = addZonedDays(day, 1, timeZone)
+        for (const day of eventDays(e.startAt, e.endAt, timeZone, params)) {
+          externalEvents.push({
+            id: `${e.id}:${day.date}`,
+            title: e.title,
+            type: 'external',
+            status: 'busy',
+            vehicleId: null,
+            vehicleLabel: '',
+            customerName: null,
+            invoiceNumber: null,
+            amount: null,
+            allDay: e.allDay,
+            source,
+            externalUrl: e.remoteUrl,
+            ...day,
+            ...(e.allDay ? { time: null, endTime: null, stretch: undefined } : {}),
+          })
         }
       }
 
@@ -392,17 +389,10 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
         ...closureEvents,
         ...absenceEvents,
         ...externalEvents,
-        ...services.map((s) => {
-          const startsAt = s.startDateTime
-          const date = zonedDayKey(startsAt ?? s.serviceDate, timeZone)
-          // An end on a later day is drawn to the end of this one; the
-          // calendar shows single-day blocks.
-          const endTime =
-            startsAt && s.endDateTime && s.endDateTime > startsAt
-              ? zonedDayKey(s.endDateTime, timeZone) === date
-                ? toTimeStr(s.endDateTime, timeZone)
-                : '23:59'
-              : null
+        ...services.flatMap((s) => {
+          const days = s.startDateTime
+            ? eventDays(s.startDateTime, s.endDateTime, timeZone, params)
+            : [{ date: zonedDayKey(s.serviceDate, timeZone), time: null, endTime: null }]
           // A job booked with nothing to say has its title as its one
           // condition, which the card already shows as the title.
           const conditions = s.concerns
@@ -411,12 +401,10 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
           // A description from before the conditions were the one copy is
           // still shown, unless it only repeats them.
           const legacy = descriptionLines(s.description).some((line) => !conditions.includes(line))
-          return {
+          return days.map((day) => ({
             id: s.id,
             title: s.title,
-            date,
-            time: startsAt ? toTimeStr(startsAt, timeZone) : null,
-            endTime,
+            ...day,
             type: 'service' as const,
             status: s.status,
             vehicleId: s.vehicleId,
@@ -427,21 +415,13 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
             conditions,
             description: legacy && s.description ? sanitizeHtml(s.description) : null,
             notificationCount: s._count.appointmentNotifications,
-          }
+          }))
         }),
-        ...appointments.map((a) => {
-          const date = zonedDayKey(a.startAt, timeZone)
-          return {
+        ...appointments.flatMap((a) =>
+          eventDays(a.startAt, a.endAt, timeZone, params).map((day) => ({
             id: a.id,
             title: a.title,
-            date,
-            time: toTimeStr(a.startAt, timeZone),
-            endTime:
-              a.endAt > a.startAt
-                ? zonedDayKey(a.endAt, timeZone) === date
-                  ? toTimeStr(a.endAt, timeZone)
-                  : '23:59'
-                : null,
+            ...day,
             type: 'appointment' as const,
             status: 'booked',
             vehicleId: a.vehicleId,
@@ -451,8 +431,8 @@ export async function getCalendarEvents(params: { start: string; end: string }) 
             amount: null,
             description: a.description ? sanitizeHtml(a.description) : null,
             notificationCount: a._count.notifications,
-          }
-        }),
+          }))
+        ),
         ...reminders
           .filter((r) => r.dueDate !== null)
           .map((r) => ({

@@ -171,6 +171,7 @@
     "until": "Tot {time}"
   },
   "timeOffMissing": "Die afwezigheid is intussen gewijzigd of verwijderd.",
+  "loadFailed": "De agenda kon niet worden geladen. Er kunnen afspraken ontbreken.",
   "appointment": {
     "title": "Afspraak inplannen",
     "description": "Beschrijving",
@@ -201,6 +202,7 @@
     "submit": "Afspraak inplannen",
     "booked": "Afspraak ingepland",
     "bookedNobodyFree": "Afspraak ingepland, maar er is op dat moment geen werkplek of monteur vrij. Kijk op het werkbord.",
+    "bookedTechnicianAway": "Afspraak ingepland, maar {name} is op dat moment afwezig. Kies op de werkorder wie het werk doet.",
     "failed": "Kon de afspraak niet inplannen",
     "editTitle": "Boeking bewerken",
     "convertTitle": "Omzetten naar werkorder",
@@ -286,6 +288,8 @@
     "emailSubject": "Binnenkort: {title}, {when}",
     "emailFooter": "Je hebt deze melding ingesteld in de werkplaatskalender in Torqvoice.",
     "customerSubject": "Uw afspraak bij {workshop}",
-    "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!"
+    "customerBody": "Hallo {name}, graag herinneren we u aan uw afspraak bij {workshop} op {when}. Tot dan!",
+    "customerFailedTitle": "De klant heeft geen herinnering gekregen: {title}",
+    "failedTitle": "Herinnering niet verstuurd: {title}"
   }
 }

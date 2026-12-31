@@ -6,10 +6,11 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { setActiveConversation } from '@/features/messaging/activeConversation'
-import { useNotificationStore } from '@/features/notifications/store/notificationStore'
+import { useConfirm } from '@/components/confirm-dialog'
+import { onNewNotification } from '@/features/notifications/store/notificationStore'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Clock, ImagePlus, Loader2, Send, X } from 'lucide-react'
+import { Clock, ImagePlus, Loader2, Send, Trash2, X } from 'lucide-react'
 import { compressImage } from '@/lib/compress-image'
 import {
   getWhatsappConversation,
@@ -18,6 +19,7 @@ import {
   sendWhatsappToCustomer,
   deleteWhatsappMessage,
 } from '../Actions/whatsappActions'
+import { whatsappThreadUrl } from '../Lib/threadUrl'
 import { WhatsappMessageBubble, type WhatsappMessageView } from './WhatsappMessageBubble'
 import { cn } from '@/lib/utils'
 
@@ -48,7 +50,11 @@ export function WhatsappConversation({
   className?: string
 }) {
   const t = useTranslations('whatsapp.messages')
+  const tm = useTranslations('messages.conversation')
+  const tc = useTranslations('common.buttons')
+  const confirm = useConfirm()
   const router = useRouter()
+  const threadUrl = whatsappThreadUrl(thread.customerId, thread.phone)
   const [messages, setMessages] = useState<WhatsappMessageView[]>([])
   const [loading, setLoading] = useState(true)
   const [body, setBody] = useState('')
@@ -70,10 +76,9 @@ export function WhatsappConversation({
   useEffect(() => setMounted(true), [])
 
   useEffect(() => {
-    if (!thread.customerId) return
-    setActiveConversation([`/messages?tab=whatsapp&customerId=${thread.customerId}`])
+    setActiveConversation([threadUrl])
     return () => setActiveConversation(null)
-  }, [thread.customerId])
+  }, [threadUrl])
 
   // A read that cannot reach the server throws instead of answering. It is
   // caught and treated the way a refusal is, so the spinner stops and a send
@@ -117,18 +122,10 @@ export function WhatsappConversation({
   // feed is quiet about it (the registration above), so the thread itself
   // has to show it.
   useEffect(() => {
-    if (!thread.customerId) return
-    const link = `/messages?tab=whatsapp&customerId=${thread.customerId}`
-    let lastCount = useNotificationStore.getState().notifications.length
-    return useNotificationStore.subscribe((state) => {
-      const { notifications } = state
-      const grew = notifications.length > lastCount
-      lastCount = notifications.length
-      if (!grew) return
-      const latest = notifications[0]
-      if (latest?.type === 'whatsapp_inbound' && latest.entityUrl === link) void load()
+    return onNewNotification((latest) => {
+      if (latest.type === 'whatsapp_inbound' && latest.entityUrl === threadUrl) void load()
     })
-  }, [thread.customerId, load])
+  }, [threadUrl, load])
 
   // Opening a thread should land on the newest message. Scrolling once on
   // mount ran before the messages had loaded, so it scrolled an empty list and
@@ -227,7 +224,15 @@ export function WhatsappConversation({
     })
   }
 
-  const handleDelete = (message: WhatsappMessageView) => {
+  const handleDelete = async (message: WhatsappMessageView) => {
+    const ok = await confirm({
+      title: tm('deleteTitle'),
+      description: tm('deleteDescription'),
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
     startSending(async () => {
       const result = await deleteWhatsappMessage(message.id).catch(() => null)
       if (result?.success) {

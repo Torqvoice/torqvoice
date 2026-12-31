@@ -75,13 +75,20 @@ const inspectionWith = (quoteRequests: unknown[]) => ({
 
 const quoteWritten = () =>
   vi.mocked(createQuoteRecord).mock.calls[0][1] as {
-    laborItems: { description: string }[]
+    laborItems: { description: string; hours: number; rate: number }[]
     notes?: string
     customerId?: string
   }
 
+/** One stored setting, by how its key begins; every other one is unset. */
+const setting = (startsWith: string, value: string) =>
+  db.appSetting.findUnique.mockImplementation(async ({ where }) => {
+    return where.organizationId_key.key.startsWith(startsWith) ? { value } : null
+  })
+
 beforeEach(() => {
   vi.clearAllMocks()
+  db.appSetting.findUnique.mockResolvedValue(null)
   languages.length = 0
 })
 
@@ -105,10 +112,22 @@ describe('a quote raised from an inspection', () => {
     expect(quoteWritten().customerId).toBe('cust-1')
 
     vi.mocked(createQuoteRecord).mockClear()
-    db.appSetting.findUnique.mockResolvedValueOnce({ value: '{"insp-1":"seller"}' })
+    setting('vehicle.keptInspections.', '{"insp-1":"seller"}')
     db.customer.findFirst.mockResolvedValueOnce({ id: 'seller' })
     await createQuoteFromInspection('insp-1')
     expect(quoteWritten().customerId).toBe('seller')
+  })
+
+  it('starts every line at the workshop’s labor rate, with the hours left to fill in', async () => {
+    db.inspection.findFirst.mockResolvedValue(inspectionWith([]))
+    setting('workshop.defaultLaborRate', '950')
+    await createQuoteFromInspection('insp-1')
+    expect(quoteWritten().laborItems.map((l) => [l.hours, l.rate])).toEqual([
+      [0, 950],
+      [0, 950],
+      [0, 950],
+      [0, 950],
+    ])
   })
 
   it('prices only what the customer ticked, and carries their message', async () => {

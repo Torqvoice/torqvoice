@@ -4,6 +4,7 @@
   "allCategories": "Toutes les catégories",
   "applyMarkup": "Appliquer la marge",
   "addPart": "Ajouter une pièce",
+  "lowStockFilter": "Stock faible",
   "table": {
     "partNumber": "N° pièce",
     "name": "Nom",
@@ -55,8 +56,12 @@
     "cancel": "Annuler",
     "apply": "Appliquer",
     "overrideExisting": "Remplacer les prix de vente existants",
-    "overrideExistingHint": "Toutes les pièces seront mises à jour, y compris celles ayant déjà un prix de vente.",
+    "overrideExistingHint": "Toutes les pièces seront mises à jour, y compris celles ayant déjà un prix de vente. Les pièces sans coût gardent leur prix actuel.",
     "skipExistingHint": "Seules les pièces sans prix de vente seront mises à jour.",
+    "confirmTitle": "{count, plural, one {Modifier le prix de vente de # pièce ?} other {Modifier le prix de vente de # pièces ?}}",
+    "confirmBody": "Les prix que vous avez fixés à la main sont remplacés.",
+    "confirmAction": "Modifier les prix",
+    "updated": "{count, plural, =0 {Aucun prix de vente modifié} one {# prix de vente mis à jour} other {# prix de vente mis à jour}}",
     "newPartsNote": "Pour les nouvelles pièces, {sellPrice} est rempli avec cette marge dès la saisie de {unitCost}.",
     "settingsNote": "{setting} dans {settings} > {workshop} est un réglage distinct, appliqué quand les pièces sont ajoutées à une intervention."
   },
@@ -68,6 +73,7 @@
   },
   "scanBarcode": "Scanner",
   "barcodeScan": {
+    "lookupFailed": "Impossible de retrouver la pièce. Vérifiez la connexion et réessayez.",
     "title": "Pièce scannée",
     "notFound": "Aucune pièce trouvée pour le code-barres \"{barcode}\"",
     "createNew": "Créer une nouvelle pièce",

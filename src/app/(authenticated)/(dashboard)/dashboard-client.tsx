@@ -1294,18 +1294,6 @@ export function DashboardClient({
                 badge={serviceRequests?.length || undefined}
                 description={t('serviceRequests.description')}
                 contentClassName="p-0"
-                footer={
-                  !serviceRequests || serviceRequests.length === 0 ? undefined : (
-                    <button
-                      type="button"
-                      onClick={() => router.push('/customers')}
-                      className="flex w-full items-center justify-between font-medium transition-colors hover:text-foreground"
-                    >
-                      {t('viewAll')}
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
-                  )
-                }
               >
                 {!serviceRequests || serviceRequests.length === 0 ? (
                   <CardEmpty icon={CalendarClock} title={t('serviceRequests.noData')} />

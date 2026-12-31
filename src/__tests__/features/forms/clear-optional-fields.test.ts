@@ -229,7 +229,10 @@ describe('updateQuote', () => {
 
 describe('updateInspectionItem', () => {
   it('clears the notes and the text reading', async () => {
-    vi.mocked(db.inspectionItem.findFirst).mockResolvedValue({ id: 'item-a' } as any)
+    vi.mocked(db.inspectionItem.findFirst).mockResolvedValue({
+      id: 'item-a',
+      inspection: { status: 'in_progress' },
+    } as any)
     vi.mocked(db.inspectionItem.update).mockResolvedValue({ id: 'item-a' } as any)
 
     await updateInspectionItem('item-a', { condition: 'pass', notes: '', textValue: '' })

@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils'
 import { useGlassModal } from '@/components/glass-modal'
 import { createReminder, updateReminder } from '../Actions/reminderActions'
 import { searchVehicles } from '../Actions/vehicleActions'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { clearableInput } from '@/lib/clearable'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -136,6 +137,21 @@ export function ReminderFormDialog({
   const [calendarOpen, setCalendarOpen] = useState(false)
 
   const isEdit = !!reminder
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    values: () => [
+      formVehicleId,
+      formCustomerId,
+      formTitle,
+      formDescription,
+      formDueDate,
+      formDueTime,
+      formDueMileage,
+      formNotifyInApp,
+      formNotifyEmail,
+    ],
+  })
 
   // Re-seed on every open so the last session's values never leak in
   useEffect(() => {
@@ -276,8 +292,12 @@ export function ReminderFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="sm:max-w-md"
+        aria-describedby={undefined}
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? tv('editTitle') : tv('addTitle')}</DialogTitle>
           <DocsLink href="/docs/features/reminders" variant="hint" className="self-start" />
@@ -501,7 +521,7 @@ export function ReminderFormDialog({
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
               {tc('cancel')}
             </Button>
             <Button data-save-shortcut type="submit" disabled={formLoading}>

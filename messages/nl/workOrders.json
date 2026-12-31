@@ -66,7 +66,7 @@
     "noPlate": "Geen kenteken",
     "noPlateMarine": "Geen registratienummer",
     "customer": "Klant",
-    "selectCustomer": "Selecteer een klant (optioneel)",
+    "selectCustomer": "Selecteer een klant",
     "createNewCustomer": "Nieuwe klant maken",
     "newCustomer": "Nieuwe klant",
     "customerName": "Naam *",
@@ -81,6 +81,7 @@
     "partsSaleDescription": "Maak een factuur zonder voertuig, voor verkoop van onderdelen aan de balie.",
     "partsSaleDescriptionMarine": "Maak een factuur zonder vaartuig, voor verkoop van onderdelen aan de balie.",
     "createSale": "Verkoop aanmaken",
+    "saleTitle": "Onderdelenverkoop",
     "none": "Geen"
   },
   "notify": {

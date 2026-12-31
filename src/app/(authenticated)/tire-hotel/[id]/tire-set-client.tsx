@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useConfirm } from '@/components/confirm-dialog'
+import { CheckInDialog, type ReturningSet } from '@/features/tire-hotel/Components/CheckInDialog'
 import { CheckOutDialog } from '@/features/tire-hotel/Components/CheckOutDialog'
 import { EditTireSetDialog } from '@/features/tire-hotel/Components/EditTireSetDialog'
 import { RelocateDialog } from '@/features/tire-hotel/Components/RelocateDialog'
@@ -59,6 +60,7 @@ import { vehicleName } from '@/lib/vehicle-name'
 
 type Measurement = {
   id: string
+  movementId: string | null
   position: string
   treadDepthMm: number | null
   pressureBar: number | null
@@ -97,6 +99,8 @@ type TireSet = {
   notes: string | null
   checkedInAt: Date | null
   checkedOutAt: Date | null
+  vehicleId: string | null
+  customerId: string | null
   location: { id: string; code: string; warehouse: { id: string; name: string } } | null
   vehicle: {
     id: string
@@ -104,6 +108,8 @@ type TireSet = {
     model: string
     year: number
     licensePlate: string | null
+    customerId: string | null
+    customer: { id: string; name: string } | null
   } | null
   customer: { id: string; name: string; phone: string | null; email: string | null } | null
   measurements: Measurement[]
@@ -119,7 +125,6 @@ type TireSet = {
 export function TireSetClient({
   set,
   locations,
-  vehicles,
   jobs,
   attachments,
   billing,
@@ -139,14 +144,6 @@ export function TireSetClient({
   thresholds: { summerReplace: number; winterReplace: number }
   /** Whether to offer a way into the settings behind these numbers. */
   canEditSettings: boolean
-  vehicles: {
-    id: string
-    make: string
-    model: string
-    year: number
-    licensePlate: string | null
-    customerId: string | null
-  }[]
   imperial: boolean
 }) {
   const t = useTranslations('tireHotel')
@@ -159,6 +156,8 @@ export function TireSetClient({
   const [showMessage, setShowMessage] = useState(false)
   const [jobMode, setJobMode] = useState<'quote' | 'workOrder' | null>(null)
   const [showLabels, setShowLabels] = useState(false)
+  // The set as it was when "Store again" was pressed; null while closed.
+  const [storeAgain, setStoreAgain] = useState<ReturningSet | null>(null)
 
   // Arriving straight from check-in, with the tires still in hand.
   const searchParams = useSearchParams()
@@ -177,12 +176,13 @@ export function TireSetClient({
   const [deleting, setDeleting] = useState(false)
   const [disposing, setDisposing] = useState(false)
 
-  // Deleting is only offered once the set is off the shelf: the action
-  // refuses a stored set, so the shelf count can never drift from reality.
+  // Offered on a shelf too, for a set typed in by mistake: what a shelf holds
+  // is counted from the sets stored on it, so the count follows. A customer
+  // taking the tires is a check-out, which the question says.
   const handleDelete = async () => {
     const ok = await confirm({
       title: t('detail.deleteTitle'),
-      description: t('detail.deleteBody'),
+      description: t(isStored ? 'detail.deleteBodyStored' : 'detail.deleteBody'),
       confirmLabel: t('common.delete'),
       icon: Trash2,
       destructive: true,
@@ -298,7 +298,7 @@ export function TireSetClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-wrap gap-2 *:h-9 *:flex-auto sm:w-auto sm:*:flex-none">
           {/* Nothing to stick a label on once the set is in a skip. */}
           {!isDisposed && (
             <Button variant="outline" size="sm" onClick={() => setShowLabels(true)}>
@@ -323,7 +323,21 @@ export function TireSetClient({
               {t('detail.dispose')}
             </Button>
           )}
-          {isStored ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="text-destructive hover:text-destructive"
+          >
+            {deleting ? (
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+            )}
+            {t('common.delete')}
+          </Button>
+          {isStored && (
             <>
               <Button variant="outline" size="sm" onClick={() => setShowRelocate(true)}>
                 <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5" />
@@ -334,26 +348,17 @@ export function TireSetClient({
                 {t('detail.checkOut')}
               </Button>
             </>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDelete}
-              disabled={deleting}
-              className="text-destructive hover:text-destructive"
-            >
-              {deleting ? (
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              )}
-              {t('common.delete')}
+          )}
+          {set.status === 'released' && (
+            <Button size="sm" onClick={() => setStoreAgain(set)}>
+              <Warehouse className="mr-1.5 h-3.5 w-3.5" />
+              {t('checkIn.submitReturn')}
             </Button>
           )}
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {/* Prep work leads: the tire department opens this page to find out
               what is left to do, and everything else is reference. */}
@@ -540,6 +545,15 @@ export function TireSetClient({
         </div>
       </div>
 
+      <CheckInDialog
+        thresholds={{ ...thresholds, warnMargin: 1 }}
+        open={storeAgain !== null}
+        onOpenChange={(open) => !open && setStoreAgain(null)}
+        returningSet={storeAgain}
+        locations={locations}
+        imperial={imperial}
+      />
+
       <CheckOutDialog
         thresholds={{ ...thresholds, warnMargin: 1 }}
         open={showCheckOut}
@@ -596,7 +610,6 @@ export function TireSetClient({
         open={showEdit}
         onOpenChange={setShowEdit}
         set={set}
-        vehicles={vehicles}
         imperial={imperial}
         thresholds={{ ...thresholds, warnMargin: 1 }}
       />
@@ -673,7 +686,7 @@ function MeasurementHistory({
                 <span className="text-xs text-muted-foreground">{rows[0].measuredBy.name}</span>
               )}
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 xl:grid-cols-2">
               {rows.map((m) => {
                 const pressure = formatPressure(m.pressureBar)
                 const worn = round.worn[m.position]

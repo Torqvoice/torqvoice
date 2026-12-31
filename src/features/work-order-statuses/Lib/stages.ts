@@ -148,6 +148,11 @@ export function statusColumns(
   }
 }
 
+/** Whether the work on a job is over, or parked, at this status: no clock runs on past it. */
+export function endsClocks(status: string): boolean {
+  return status === 'completed' || status === WAITING_PARTS
+}
+
 /**
  * What a job's booked time becomes when it is completed: a slot that has not
  * ended yet ends now, and one that has not started yet starts now too, so a

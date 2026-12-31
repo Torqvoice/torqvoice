@@ -41,6 +41,7 @@
       "lastMonth": "Geçen ay"
     },
     "customRange": "Özel aralık",
+    "cutShort": "Seçtiğiniz dönemin yalnızca ilk {days} günü gösteriliyor. Kalanını görmek için daha kısa bir dönem seçin.",
     "apply": "Uygula",
     "allTechnicians": "Tüm teknisyenler",
     "export": "CSV dışa aktar",

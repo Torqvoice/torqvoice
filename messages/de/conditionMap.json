@@ -16,7 +16,7 @@
   "edit": "Markierung bearbeiten",
   "remove": "Markierung entfernen",
   "removeTitle": "Diese Markierung entfernen?",
-  "removeBody": "Markierung {n} an {area} und ihre Notiz werden entfernt.",
+  "removeBody": "Markierung {n} an {area} wird mit ihrer Notiz und ihren Fotos entfernt.",
   "kind": "Art",
   "severity": "Schwere",
   "note": "Notiz",

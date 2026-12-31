@@ -24,6 +24,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { DocsLink } from '@/components/docs-link'
 import { CustomerCombobox } from '@/features/quotes/Components/CustomerCombobox'
 import { createScheduledMessage, updateScheduledMessage } from '../Actions/scheduledMessageActions'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { clearableInput } from '@/lib/clearable'
 import {
   MESSAGE_FREQUENCIES,
@@ -162,12 +163,24 @@ export function ScheduleMessageDialog({
     }
   }, [channel, whatsappTemplateReady])
 
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    values: () => [channel, customerId, recipient, subject, body, date, time, frequency, endDate],
+  })
+
   const needsRecipient = channel !== 'in_app' && !customerId
   const recipientLabel = useMemo(() => {
-    if (channel === 'sms') return t('recipientPhone')
+    if (channel === 'sms' || channel === 'whatsapp') return t('recipientPhone')
     if (channel === 'telegram') return t('recipientChat')
     return t('recipientEmail')
   }, [channel, t])
+
+  // Shown by name in the picker, which otherwise knows only the ones picked in it.
+  const knownCustomer = useMemo(
+    () => (message?.customer ? { ...message.customer, company: null } : defaultCustomer),
+    [message, defaultCustomer]
+  )
 
   const canSave =
     !!body.trim() &&
@@ -216,8 +229,12 @@ export function ScheduleMessageDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="sm:max-w-lg"
+        aria-describedby={undefined}
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? t('editTitle') : t('title')}</DialogTitle>
           <DocsLink href="/docs/features/messages" variant="hint" className="self-start" />
@@ -275,7 +292,7 @@ export function ScheduleMessageDialog({
               <Label>{t('customerLabel')}</Label>
               <CustomerCombobox
                 value={customerId}
-                initialCustomer={customerId === defaultCustomer?.id ? defaultCustomer : null}
+                initialCustomer={customerId === knownCustomer?.id ? knownCustomer : null}
                 placeholder={t('selectCustomer')}
                 noneLabel={t('none')}
                 onChange={(id) => setCustomerId(id)}
@@ -349,7 +366,7 @@ export function ScheduleMessageDialog({
           )}
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
               {tc('cancel')}
             </Button>
             <Button type="submit" disabled={saving || !canSave || inPast}>

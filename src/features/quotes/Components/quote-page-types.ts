@@ -102,6 +102,8 @@ export interface QuoteRecord {
     hsn?: string | null
     tsn?: string | null
     mileage: number
+    /** Whose vehicle it is; null for one that is nobody's yet. */
+    customerId: string | null
   } | null
   /** A vehicle that is only on this quote; see Lib/typedVehicle.ts. */
   typedVehicleYear?: number | null

@@ -364,7 +364,6 @@
     "partsNetProfit": "Nettowinst Onderdelen",
     "laborRevenue": "Arbeid",
     "netProfit": "Nettowinst",
-    "day": "Dag",
     "month": "Maand",
     "count": "Aantal",
     "type": "Type",
@@ -429,7 +428,8 @@
     "partsCostLabel": "Onderdeelkosten",
     "laborCostLabel": "Arbeidskosten",
     "date": "Datum",
-    "title": "Titel"
+    "title": "Titel",
+    "day": "Dag"
   },
   "empty": "Nog geen gegevens geladen. Klik op Vernieuwen om het rapport te laden.",
   "pagination": {
@@ -437,5 +437,12 @@
     "nextPage": "Volgende pagina"
   },
   "completedOnly": "Alleen afgerond",
-  "completedOnlyHint": "Toon alleen werkorders die als afgerond zijn gemarkeerd. Wordt onthouden voor de volgende keer."
+  "completedOnlyHint": "Toon alleen werkorders die als afgerond zijn gemarkeerd. Wordt onthouden voor de volgende keer.",
+  "scheduledEmail": {
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "intro": "Het rapport voor {workshop} is bijgevoegd als pdf.",
+    "period": "Periode: {range}",
+    "automatic": "Deze e-mail wordt automatisch verstuurd. Open {page} in de instellingen om dit te wijzigen of te stoppen."
+  }
 }

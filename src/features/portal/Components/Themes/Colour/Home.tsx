@@ -16,16 +16,17 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import type {
-  PortalHomeCar,
-  PortalHomeData,
-  PortalHomeFormat,
-  PortalHomeJob,
-  PortalHomeQuote,
-  PortalHomeTireSet,
-  PortalHomeUpdate,
-  PortalHomeVisit,
-  PortalWorkshop,
+import {
+  noVisitBooked,
+  type PortalHomeCar,
+  type PortalHomeData,
+  type PortalHomeFormat,
+  type PortalHomeJob,
+  type PortalHomeQuote,
+  type PortalHomeTireSet,
+  type PortalHomeUpdate,
+  type PortalHomeVisit,
+  type PortalWorkshop,
 } from '../../../Lib/homeTypes'
 import { PortalAcceptQuoteButton } from '../../Home/PortalAcceptQuoteButton'
 import { PortalRequestText } from '../../Home/PortalRequestText'
@@ -184,7 +185,7 @@ export async function Home({ orgParam, data, format, chat }: PortalHomeProps) {
                 )}
               </PortalPanel>
 
-              {!visitOnField && (
+              {!visitOnField && (data.nextVisit !== null || noVisitBooked(data)) && (
                 <VisitPanel
                   visit={data.nextVisit}
                   workshop={data.workshop}
@@ -349,7 +350,9 @@ function FieldVisit({
             className={`flex items-start gap-2 text-sm font-semibold leading-snug ${SOFT_ON_DEEP}`}
           >
             <MapPin className="mt-px h-[18px] w-[18px] shrink-0" aria-hidden />
-            <span className="min-w-0 whitespace-pre-line">{workshop.address}</span>
+            <span className="min-w-0 whitespace-pre-line">
+              <bdi>{workshop.address}</bdi>
+            </span>
           </p>
           {workshop.directionsUrl && (
             <PortalLinkButton variant="hero" href={workshop.directionsUrl} external>
@@ -704,7 +707,9 @@ function VisitPanel({
           {workshop.address && (
             <p className="p-muted mt-auto flex items-start gap-2 pt-4 text-sm font-semibold leading-5">
               <MapPin className="mt-px h-[18px] w-[18px] shrink-0" aria-hidden />
-              <span className="min-w-0 whitespace-pre-line">{workshop.address}</span>
+              <span className="min-w-0 whitespace-pre-line">
+                <bdi>{workshop.address}</bdi>
+              </span>
             </p>
           )}
           {workshop.directionsUrl && (

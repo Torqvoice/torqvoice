@@ -405,6 +405,7 @@ function paymentSummaryOf(
     payments: record.payments.map((p) => ({
       amount: p.amount,
       date: formatDateForPdf(p.date, dateFormat, timezone),
+      paidAt: p.date,
       method: p.method,
     })),
   }

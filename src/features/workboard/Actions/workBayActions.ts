@@ -134,6 +134,11 @@ export async function deleteWorkBay(input: unknown) {
     async ({ organizationId }) => {
       const { id } = deleteWorkBaySchema.parse(input)
 
+      // Read first: the audit log has to say which one it was.
+      const bay = await db.workBay.findFirst({
+        where: { id, organizationId },
+        select: { name: true },
+      })
       const deleted = await db.workBay.deleteMany({ where: { id, organizationId } })
       if (deleted.count === 0) throw new Error('Work bay not found')
 
@@ -144,7 +149,7 @@ export async function deleteWorkBay(input: unknown) {
       })
 
       revalidatePath('/work-board')
-      return { success: true, workBayId: id }
+      return { success: true, workBayId: id, name: bay?.name ?? id }
     },
     {
       requiredPermissions: [
@@ -154,7 +159,7 @@ export async function deleteWorkBay(input: unknown) {
         action: 'work_bay.delete',
         entity: 'WorkBay',
         entityId: result.workBayId,
-        details: { key: 'work_bay_delete', params: { id: result.workBayId } },
+        details: { key: 'work_bay_delete', params: { name: result.name } },
         metadata: { workBayId: result.workBayId },
       }),
     }

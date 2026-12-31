@@ -5,6 +5,7 @@ import { isRestoring } from '@/lib/backup/freeze'
 import { getOrgTelegramWebhookSecret, sendTelegramMessage } from '@/lib/telegram'
 import { organizationTranslator } from '@/i18n/organization-translator'
 import { notify } from '@/lib/notify'
+import { type ReceivedItem, receivedText } from '@/lib/received-content'
 import { safeEqual } from '@/lib/webhook-signatures'
 
 interface TelegramUpdate {
@@ -13,7 +14,44 @@ interface TelegramUpdate {
     chat: { id: number; first_name?: string; username?: string }
     from?: { id: number; first_name?: string; username?: string }
     text?: string
+    /** What was written under a photo, a video or a file. */
+    caption?: string
+    photo?: unknown[]
+    video?: unknown
+    video_note?: unknown
+    animation?: unknown
+    voice?: unknown
+    audio?: unknown
+    document?: { file_name?: string }
+    sticker?: { emoji?: string }
+    location?: { latitude: number; longitude: number }
+    venue?: { title?: string }
+    contact?: { phone_number?: string; first_name?: string; last_name?: string }
   }
+}
+
+/**
+ * What a message carries besides text. Telegram also reports things nobody
+ * sent (a pinned message, a changed setting); those are not named here and
+ * stay out of the inbox.
+ */
+function sentAlong(msg: NonNullable<TelegramUpdate['message']>): ReceivedItem[] {
+  if (msg.photo) return [{ kind: 'photo' }]
+  if (msg.video || msg.video_note || msg.animation) return [{ kind: 'video' }]
+  if (msg.voice || msg.audio) return [{ kind: 'voice' }]
+  if (msg.document) return [{ kind: 'file', name: msg.document.file_name }]
+  if (msg.location) return [{ kind: 'location', ...msg.location, name: msg.venue?.title }]
+  if (msg.contact) {
+    const { first_name, last_name, phone_number } = msg.contact
+    return [
+      {
+        kind: 'contact',
+        name: [first_name, last_name].filter(Boolean).join(' '),
+        phone: phone_number,
+      },
+    ]
+  }
+  return []
 }
 
 export async function POST(
@@ -54,12 +92,20 @@ export async function POST(
     const update = (await request.json()) as TelegramUpdate
     const msg = update.message
 
-    if (!msg?.text || !msg.chat?.id) {
+    if (!msg?.chat?.id) {
+      return NextResponse.json({ ok: true })
+    }
+    // A sticker stands for its emoji, which is all it says.
+    const text = await receivedText(
+      organizationId,
+      msg.text ?? msg.caption ?? msg.sticker?.emoji,
+      sentAlong(msg)
+    )
+    if (!text) {
       return NextResponse.json({ ok: true })
     }
 
     const chatId = String(msg.chat.id)
-    const text = msg.text
     const telegramMessageId = String(msg.message_id)
 
     // Handle /start deep-link command: /start {customerId}

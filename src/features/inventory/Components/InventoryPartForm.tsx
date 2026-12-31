@@ -61,6 +61,7 @@ import {
   costFromNetAndTax,
   priceFromCostAndMultiplier,
 } from '@/features/inventory/Lib/partPricing'
+import { PartPictureDialog } from '@/features/inventory/Components/PartPictureDialog'
 import { PartCostInput } from '@/features/inventory/Components/PartCostInput'
 import { usePurchaseTaxRate } from '@/components/purchase-tax-context'
 import { UnitCombobox } from '@/features/inventory/Components/UnitCombobox'
@@ -88,7 +89,6 @@ interface InventoryPartFormProps {
   categories?: string[]
   /** Tags the workshop's parts already carry, suggested in the tag field. */
   tagSuggestions?: string[]
-  onViewImages?: (urls: string[], startIndex: number) => void
   part?: {
     id: string
     partNumber: string | null
@@ -155,7 +155,6 @@ export function InventoryPartForm({
   initialBarcode,
   categories = [],
   tagSuggestions = [],
-  onViewImages,
 }: InventoryPartFormProps) {
   const router = useRouter()
   const modal = useGlassModal()
@@ -190,6 +189,8 @@ export function InventoryPartForm({
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [categorySearch, setCategorySearch] = useState('')
   const [tags, setTags] = useState<string[]>(part?.tags ?? [])
+  // Without the decimal noise a count stored before stock was rounded can carry.
+  const loadedQuantity = Math.round((part?.quantity ?? 0) * 1000) / 1000
   const sellPriceManualRef = useRef(false)
   const [gallery, setGallery] = useState<
     {
@@ -204,6 +205,7 @@ export function InventoryPartForm({
     if (part?.imageUrl) return [{ url: part.imageUrl, sortOrder: 0 }]
     return []
   })
+  const [pictureIndex, setPictureIndex] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -577,75 +579,14 @@ export function InventoryPartForm({
 
         <form ref={formRef} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <DialogBody className="space-y-4">
-            {/* Supplier Link */}
-            <div className="space-y-2">
-              <Label htmlFor="supplierUrl">{t('form.supplierLink')}</Label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Input
-                    id="supplierUrl"
-                    placeholder={t('form.supplierLinkPlaceholder')}
-                    value={supplierUrl}
-                    aria-describedby={shownIssue ? 'supplierUrl-note' : undefined}
-                    onChange={(e) => {
-                      setSupplierUrl(e.target.value)
-                      setFetchIssue(null)
-                    }}
-                  />
-                  {supplierUrl &&
-                    (() => {
-                      try {
-                        new URL(supplierUrl)
-                        return true
-                      } catch {
-                        return false
-                      }
-                    })() && (
-                      <a
-                        href={supplierUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    )}
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  // A site that turns the lookup away answers the same for the
-                  // same link, so Fetch waits for the link to change.
-                  disabled={fetching || !supplierUrl || shownIssue === 'blocked'}
-                  onClick={() => handleFetchMetadata()}
-                >
-                  {fetching ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
-                  {t('form.fetch')}
-                </Button>
-              </div>
-              {shownIssue && (
-                <p
-                  id="supplierUrl-note"
-                  role="status"
-                  className="flex items-start gap-1.5 text-sm text-muted-foreground"
-                >
-                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    {shownIssue === 'blocked'
-                      ? t('form.fetchBlocked')
-                      : shownIssue === 'timedOut'
-                        ? t('form.fetchTimedOut')
-                        : t('form.fetchUnreadable')}
-                  </span>
-                </p>
-              )}
-            </div>
-
-            {/* Image + fields: stacked on mobile, side-by-side on sm+ */}
+            {/* Image + fields: side-by-side on sm+. On a phone the photo comes
+                after the fields: the name is the one thing a part must have,
+                and it was the fifth box down, under a link and the photo. */}
             <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
               {/* Image area */}
-              <div className={`flex-shrink-0 ${gallery.length > 0 ? 'sm:w-52' : 'sm:w-44'}`}>
+              <div
+                className={`order-last flex-shrink-0 sm:order-none ${gallery.length > 0 ? 'sm:w-52' : 'sm:w-44'}`}
+              >
                 <Label className="mb-2 block">{t('form.image')}</Label>
                 {gallery.length > 0 ? (
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-2">
@@ -653,13 +594,7 @@ export function InventoryPartForm({
                       <div
                         key={g.url}
                         className="relative aspect-square overflow-hidden rounded-lg border bg-muted cursor-pointer"
-                        {...interactiveRow(() => {
-                          onOpenChange(false)
-                          onViewImages?.(
-                            gallery.map((img) => img.url),
-                            i
-                          )
-                        })}
+                        {...interactiveRow(() => setPictureIndex(i))}
                       >
                         <img
                           src={g.url}
@@ -768,6 +703,11 @@ export function InventoryPartForm({
                     {t('form.upload')}
                   </Button>
                 </div>
+                <PartPictureDialog
+                  urls={gallery.map((img) => img.url)}
+                  index={pictureIndex}
+                  onIndexChange={setPictureIndex}
+                />
                 <CameraPhotoDialog
                   open={cameraOpen}
                   onOpenChange={setCameraOpen}
@@ -800,7 +740,18 @@ export function InventoryPartForm({
                   column really has (a container), not the window's: beside
                   the photo it is far narrower than the dialog. */}
               <div className="@container min-w-0 flex-1 space-y-4">
-                <div className="grid grid-cols-1 items-end gap-3 @md:grid-cols-3 sm:gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">{t('form.nameLabel')}</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    placeholder={t('form.namePlaceholder')}
+                    defaultValue={part?.name}
+                    autoFocus={!part}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-1 items-end gap-3 @md:grid-cols-2 sm:gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="partNumber">{t('form.partNumber')}</Label>
                     <Input
@@ -817,16 +768,6 @@ export function InventoryPartForm({
                       name="barcode"
                       placeholder={t('form.barcodePlaceholder')}
                       defaultValue={part?.barcode ?? initialBarcode ?? ''}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="name">{t('form.nameLabel')}</Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      placeholder={t('form.namePlaceholder')}
-                      defaultValue={part?.name}
-                      required
                     />
                   </div>
                 </div>
@@ -970,9 +911,9 @@ export function InventoryPartForm({
                         id="quantity"
                         name="quantity"
                         type="number"
-                        min={Math.min(0, part?.quantity ?? 0)}
+                        min={Math.min(0, loadedQuantity)}
                         step="any"
-                        defaultValue={part ? (part.trackStock === false ? 0 : part.quantity) : 1}
+                        defaultValue={part ? (part.trackStock === false ? 0 : loadedQuantity) : 1}
                       />
                     </div>
                   )}
@@ -1042,6 +983,71 @@ export function InventoryPartForm({
                   </p>
                 )}
               </div>
+            </div>
+
+            {/* Supplier Link */}
+            <div className="space-y-2">
+              <Label htmlFor="supplierUrl">{t('form.supplierLink')}</Label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Input
+                    id="supplierUrl"
+                    placeholder={t('form.supplierLinkPlaceholder')}
+                    value={supplierUrl}
+                    aria-describedby={shownIssue ? 'supplierUrl-note' : undefined}
+                    onChange={(e) => {
+                      setSupplierUrl(e.target.value)
+                      setFetchIssue(null)
+                    }}
+                  />
+                  {supplierUrl &&
+                    (() => {
+                      try {
+                        new URL(supplierUrl)
+                        return true
+                      } catch {
+                        return false
+                      }
+                    })() && (
+                      <a
+                        href={supplierUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  // A site that turns the lookup away answers the same for the
+                  // same link, so Fetch waits for the link to change.
+                  disabled={fetching || !supplierUrl || shownIssue === 'blocked'}
+                  onClick={() => handleFetchMetadata()}
+                >
+                  {fetching ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
+                  {t('form.fetch')}
+                </Button>
+              </div>
+              {shownIssue && (
+                <p
+                  id="supplierUrl-note"
+                  role="status"
+                  className="flex items-start gap-1.5 text-sm text-muted-foreground"
+                >
+                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {shownIssue === 'blocked'
+                      ? t('form.fetchBlocked')
+                      : shownIssue === 'timedOut'
+                        ? t('form.fetchTimedOut')
+                        : t('form.fetchUnreadable')}
+                  </span>
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">

@@ -216,8 +216,8 @@ export function LaborPresetsClient({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       {/* Toolbar */}
-      <div className="flex shrink-0 items-center justify-between gap-3">
-        <div className="flex flex-1 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex basis-full items-center gap-2 sm:flex-1 sm:basis-0">
           <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -235,12 +235,10 @@ export function LaborPresetsClient({
         <Button
           size="sm"
           onClick={() => setShowForm(true)}
-          aria-label={t('addPackage')}
-          title={t('addPackage')}
-          className="h-9 w-9 shrink-0 p-0 md:h-8 md:w-auto md:px-3"
+          className="h-9 w-full shrink-0 sm:w-auto"
         >
-          <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-          <span className="hidden md:inline">{t('addPackage')}</span>
+          <Plus className="mr-1 h-3.5 w-3.5" />
+          {t('addPackage')}
         </Button>
       </div>
 
@@ -260,7 +258,7 @@ export function LaborPresetsClient({
                   className="min-w-0 flex-1 text-left"
                   onClick={() => handleEdit(preset.id)}
                 >
-                  <p className="truncate font-medium">{preset.name}</p>
+                  <p className="line-clamp-2 font-medium">{preset.name}</p>
                   {preset.description && (
                     <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                       {preset.description}
@@ -271,12 +269,12 @@ export function LaborPresetsClient({
                       {t('table.itemCount')}: {preset._count.items}
                     </span>
                     {totalHours > 0 && (
-                      <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                      <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
                         {t('table.hoursCount', { hours: totalHours })}
                       </span>
                     )}
                     {totalUnits > 0 && (
-                      <span className="inline-flex items-center rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-600">
+                      <span className="inline-flex items-center rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:text-blue-400">
                         {t('table.unitsCount', { units: totalUnits })}
                       </span>
                     )}
@@ -316,7 +314,7 @@ export function LaborPresetsClient({
 
       {/* Table (md and up) - only the rows scroll */}
       <div
-        className="hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -333,7 +331,7 @@ export function LaborPresetsClient({
                   <SortIcon column="name" />
                 </button>
               </TableHead>
-              <TableHead className="hidden sm:table-cell">
+              <TableHead className="hidden @3xl:table-cell">
                 <button
                   type="button"
                   className="flex items-center hover:text-foreground"
@@ -363,8 +361,15 @@ export function LaborPresetsClient({
                       className="cursor-pointer"
                       {...interactiveRow(() => handleEdit(preset.id))}
                     >
-                      <TableCell className="font-medium">{preset.name}</TableCell>
-                      <TableCell className="hidden sm:table-cell text-muted-foreground">
+                      <TableCell className="whitespace-normal font-medium">
+                        {preset.name}
+                        {preset.description && (
+                          <p className="text-xs font-normal text-muted-foreground @3xl:hidden">
+                            {preset.description}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell className="hidden whitespace-normal text-muted-foreground @3xl:table-cell">
                         {preset.description || '-'}
                       </TableCell>
                       <TableCell>{preset._count.items}</TableCell>
@@ -374,12 +379,12 @@ export function LaborPresetsClient({
                           return (
                             <div className="flex gap-1.5">
                               {totalHours > 0 && (
-                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-600">
+                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                                   {t('table.hoursCount', { hours: totalHours })}
                                 </span>
                               )}
                               {totalUnits > 0 && (
-                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-blue-500/30 bg-blue-500/10 text-blue-600">
+                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400">
                                   {t('table.unitsCount', { units: totalUnits })}
                                 </span>
                               )}

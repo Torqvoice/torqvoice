@@ -195,20 +195,6 @@ describe('reading the vehicle list batch by batch', () => {
     expect(dues.every((due) => due < now + 90 * DAY)).toBe(true)
   })
 
-  it('counts the archived vehicles a search finds, when it finds no active one', async () => {
-    const archived = state.rows.filter((row) => row.organizationId === 'org-1' && row.isArchived)
-    archived[0].make = 'Lancia'
-    expect((await getVehicleRows({ search: 'lancia' })).data?.archivedMatches).toBe(1)
-    // Nothing to say in the archive itself, without a search, or with a hit.
-    expect((await getVehicleRows({ search: 'lancia', archived: true })).data).toMatchObject({
-      total: 1,
-      archivedMatches: undefined,
-    })
-    expect((await getVehicleRows({})).data?.archivedMatches).toBeUndefined()
-    state.rows = [...state.rows, { ...archived[0], id: 'active', isArchived: false }]
-    expect((await getVehicleRows({ search: 'lancia' })).data?.archivedMatches).toBeUndefined()
-  })
-
   it('leaves a car that is due today out of the overdue ones until tomorrow', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-15T05:00:00Z') })
     try {
@@ -230,6 +216,20 @@ describe('reading the vehicle list batch by batch', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('counts the archived vehicles a search finds, when it finds no active one', async () => {
+    const archived = state.rows.filter((row) => row.organizationId === 'org-1' && row.isArchived)
+    archived[0].make = 'Lancia'
+    expect((await getVehicleRows({ search: 'lancia' })).data?.archivedMatches).toBe(1)
+    // Nothing to say in the archive itself, without a search, or with a hit.
+    expect((await getVehicleRows({ search: 'lancia', archived: true })).data).toMatchObject({
+      total: 1,
+      archivedMatches: undefined,
+    })
+    expect((await getVehicleRows({})).data?.archivedMatches).toBeUndefined()
+    state.rows = [...state.rows, { ...archived[0], id: 'active', isArchived: false }]
+    expect((await getVehicleRows({ search: 'lancia' })).data?.archivedMatches).toBeUndefined()
   })
 
   it('keeps the archived and search filters on every batch', async () => {

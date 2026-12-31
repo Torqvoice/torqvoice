@@ -104,6 +104,8 @@ export async function getUnassignedJobs() {
             id: true,
             title: true,
             status: true,
+            startDateTime: true,
+            endDateTime: true,
             vehicle: { select: VEHICLE_SELECT },
           },
           orderBy: { createdAt: 'desc' },
@@ -119,6 +121,8 @@ export async function getUnassignedJobs() {
           select: {
             id: true,
             status: true,
+            startDateTime: true,
+            endDateTime: true,
             vehicle: { select: VEHICLE_SELECT },
             template: { select: { name: true } },
           },

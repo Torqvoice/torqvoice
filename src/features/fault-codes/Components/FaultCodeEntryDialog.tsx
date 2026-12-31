@@ -109,13 +109,19 @@ export function FaultCodeEntryDialog({
     const timer = setTimeout(() => {
       for (const code of fresh) asked.current.add(code)
       setPending((prev) => new Set([...prev, ...fresh]))
-      lookupFaultCodes({ codes: fresh, vehicleId, language: 'document' }).then((result) => {
+      // Without a connection it throws; the code is then shown as not available.
+      const reply = lookupFaultCodes({
+        codes: fresh,
+        vehicleId,
+        language: 'document',
+      }).catch(() => null)
+      reply.then((result) => {
         setPending((prev) => {
           const next = new Set(prev)
           for (const code of fresh) next.delete(code)
           return next
         })
-        if (!result.success || !result.data) {
+        if (!result?.success || !result.data) {
           // Shown as not available, and asked again on the next keystroke.
           for (const code of fresh) asked.current.delete(code)
           setViews((prev) => {
@@ -149,10 +155,10 @@ export function FaultCodeEntryDialog({
       serviceRecordId,
       codes: codes.map((c) => ({ code: c.code, status: c.status ?? null })),
       concernId: concernId === 'none' ? null : concernId,
-    })
+    }).catch(() => null)
     setSaving(false)
-    if (!result.success || !result.data) {
-      toast.error(result.error || t('failed'))
+    if (!result?.success || !result.data) {
+      toast.error(result?.error || t('failed'))
       return
     }
     const { added, skipped } = result.data

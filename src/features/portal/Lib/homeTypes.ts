@@ -238,6 +238,17 @@ export interface PortalHomeData {
 }
 
 /**
+ * Whether a Home may say that no visit is booked. A visit the workshop has
+ * booked is told as a job (on top, or among the other jobs) and not as the
+ * next visit, so an empty `nextVisit` alone does not mean there is none: a
+ * customer with one booked visit read "Your visit is booked" and "No visit
+ * booked" on the same page.
+ */
+export function noVisitBooked(data: Pick<PortalHomeData, 'jobs' | 'nextVisit'>): boolean {
+  return data.nextVisit === null && !data.jobs.some((job) => job.stage === 'booked')
+}
+
+/**
  * How the home prints dates, times and money: the workshop's time zone and
  * currency in the portal's language. Built once on the server
  * (`portalFormat`) and handed to the Home, which is a server component too:

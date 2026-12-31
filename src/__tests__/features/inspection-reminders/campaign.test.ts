@@ -176,6 +176,27 @@ describe('reminder candidates', () => {
     expect(byId['v-recent'].excluded).toBe('cooldown')
   })
 
+  it('does not call a car booked once the customer has cancelled the booking', async () => {
+    vehicleInspectionStatus.findMany.mockResolvedValue([row()])
+    inspectionReminderSend.findMany.mockResolvedValue([
+      {
+        vehicleId: 'v-1',
+        customerId: 'cust-1',
+        dueAt: new Date(now.getTime() + 20 * DAY),
+        createdAt: new Date(now.getTime() - 5 * DAY),
+        bookedAt: new Date(now.getTime() - 4 * DAY),
+        cancelledAt: new Date(now.getTime() - 3 * DAY),
+      },
+    ])
+    const [car] = await reminderCandidates({
+      organizationId: 'org-a',
+      windowDays: 90,
+      channel: 'sms',
+      now,
+    })
+    expect(car.excluded).toBe('alreadyReminded')
+  })
+
   it('picks the recipient by channel', async () => {
     vehicleInspectionStatus.findMany.mockResolvedValue([row()])
     const email = await reminderCandidates({

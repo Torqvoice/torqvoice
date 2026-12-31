@@ -16,7 +16,7 @@
   "edit": "Rediger merke",
   "remove": "Fjern merke",
   "removeTitle": "Fjerne dette merket?",
-  "removeBody": "Merke {n} på {area} og notatet fjernes.",
+  "removeBody": "Merke {n} på {area} fjernes, med notat og bilder.",
   "kind": "Type",
   "severity": "Alvorlighet",
   "note": "Notat",

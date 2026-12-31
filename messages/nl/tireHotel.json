@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "In opslag",
     "released": "Teruggegeven",
-    "disposed": "Afgevoerd"
+    "disposed": "Afgeschreven"
   },
   "conditions": {
     "good": "Goed",
@@ -113,6 +113,7 @@
     "success": "Set {reference} opgeslagen op {code}",
     "failed": "Innemen mislukt",
     "noVehiclesForCustomer": "Deze klant heeft nog geen voertuigen. Voeg er eerst een toe op de klantpagina.",
+    "noVehiclesFound": "Geen voertuigen gevonden.",
     "treatmentsHint": "Wat er met deze set moet gebeuren voor opslag of montage.",
     "storedBefore": "Eerder hier opgeslagen",
     "storedBeforeHint": "Komen dezelfde banden terug? Kies de set, dan hoort dit seizoen bij de historie.",
@@ -130,17 +131,18 @@
     "title": "Stellingen",
     "description": "Richt uw opslag één keer in en zie meteen wat waar past.",
     "addWarehouse": "Opslaglocatie toevoegen",
+    "editWarehouse": "Opslaglocatie bewerken",
     "addShelves": "Stellingen toevoegen",
     "warehouseName": "Naam",
     "warehouseNamePlaceholder": "Hoofdgebouw, Container 2, Achterruimte",
     "warehouseAddress": "Adres",
     "warehouseCreated": "Opslaglocatie toegevoegd",
+    "warehouseUpdated": "Opslaglocatie bijgewerkt",
     "warehouseDeleted": "{name} verwijderd",
-    "warehouseArchived": "{name} gearchiveerd",
     "deleteWarehouse": "Opslaglocatie verwijderen",
     "deleteWarehouseTitle": "{name} verwijderen?",
     "deleteWarehouseBody": "Dit verwijdert de locatie en al haar stellingen.",
-    "deleteWarehouseBodyOccupied": "Deze locatie bevat nog {count} banden en wordt daarom gearchiveerd in plaats van verwijderd.",
+    "stillHoldsTires": "{count, plural, one {Hier ligt nog # band. Verplaats deze eerst of geef deze terug.} other {Hier liggen nog # banden. Verplaats ze eerst of geef ze terug.}}",
     "totalCapacity": "Totale capaciteit",
     "totalStored": "Nu opgeslagen",
     "totalFree": "Vrije ruimte",
@@ -190,7 +192,7 @@
     "check_in": "Ingenomen",
     "check_out": "Teruggegeven",
     "relocate": "Verplaatst",
-    "dispose": "Afgevoerd",
+    "dispose": "Afgeschreven",
     "measure": "Gemeten"
   },
   "detail": {
@@ -211,6 +213,7 @@
     "phone": "Telefoon",
     "deleteTitle": "Deze bandenset verwijderen?",
     "deleteBody": "De set en de volledige geschiedenis worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+    "deleteBodyStored": "De set en de volledige geschiedenis worden verwijderd. Dit kan niet ongedaan worden gemaakt. Neemt de klant de banden mee, gebruik dan 'Teruggeven'.",
     "deleted": "Bandenset verwijderd",
     "deleteFailed": "Kon de set niet verwijderen",
     "belowLimit": "{count} band(en) op of onder uw vervangingsgrens.",

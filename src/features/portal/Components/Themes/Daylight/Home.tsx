@@ -1,11 +1,12 @@
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import type {
-  PortalHomeData,
-  PortalHomeFormat,
-  PortalHomeQuote,
-  PortalHomeTireSet,
+import {
+  noVisitBooked,
+  type PortalHomeData,
+  type PortalHomeFormat,
+  type PortalHomeQuote,
+  type PortalHomeTireSet,
 } from '../../../Lib/homeTypes'
 import { PortalAcceptQuoteButton } from '../../Home/PortalAcceptQuoteButton'
 import { PortalRequestText } from '../../Home/PortalRequestText'
@@ -95,7 +96,7 @@ export async function Home({ orgParam, data, format, chat }: PortalHomeProps) {
                     key={car.id}
                     as="li"
                     href={car.url}
-                    title={<span className="whitespace-nowrap">{car.label}</span>}
+                    title={car.label}
                     meta={
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         {car.inWorkshop && <PortalBadge>{t('carInWorkshop')}</PortalBadge>}
@@ -115,50 +116,52 @@ export async function Home({ orgParam, data, format, chat }: PortalHomeProps) {
             )}
           </PortalPanel>
 
-          <PortalPanel aria-labelledby="home-visit" className="flex flex-col gap-2.5">
-            <PortalSectionLabel id="home-visit">{t('nextVisit')}</PortalSectionLabel>
-            {data.nextVisit ? (
-              <>
-                <p className="p-display text-xl">
-                  {t('visitWhen', {
-                    day: format.dayLong(data.nextVisit.startAt),
-                    time: format.time(data.nextVisit.startAt),
-                  })}
-                </p>
-                <p className="p-muted text-sm">
-                  {joined([data.nextVisit.vehicle?.label, data.nextVisit.title])}
-                </p>
-                {data.workshop.address && data.workshop.directionsUrl && (
-                  <p className="p-muted mt-auto flex items-start gap-2.5 pt-3 text-sm">
-                    <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden />
-                    <span className="min-w-0">
-                      {data.workshop.address}
-                      {' · '}
-                      <a
-                        href={data.workshop.directionsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-link whitespace-nowrap"
-                      >
-                        {t('directions')}
-                      </a>
-                    </span>
+          {(data.nextVisit !== null || noVisitBooked(data)) && (
+            <PortalPanel aria-labelledby="home-visit" className="flex flex-col gap-2.5">
+              <PortalSectionLabel id="home-visit">{t('nextVisit')}</PortalSectionLabel>
+              {data.nextVisit ? (
+                <>
+                  <p className="p-display text-xl">
+                    {t('visitWhen', {
+                      day: format.dayLong(data.nextVisit.startAt),
+                      time: format.time(data.nextVisit.startAt),
+                    })}
                   </p>
-                )}
-              </>
-            ) : (
-              <PortalEmptyState
-                title={t('nextVisitEmptyTitle')}
-                action={
-                  <PortalLinkButton variant="outline" href={`${base}/request-service`}>
-                    {t('bookVisit')}
-                  </PortalLinkButton>
-                }
-              >
-                {word('nextVisitEmptyBody')}
-              </PortalEmptyState>
-            )}
-          </PortalPanel>
+                  <p className="p-muted text-sm">
+                    {joined([data.nextVisit.vehicle?.label, data.nextVisit.title])}
+                  </p>
+                  {data.workshop.address && data.workshop.directionsUrl && (
+                    <p className="p-muted mt-auto flex items-start gap-2.5 pt-3 text-sm">
+                      <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0" aria-hidden />
+                      <span className="min-w-0">
+                        <bdi>{data.workshop.address}</bdi>
+                        {' · '}
+                        <a
+                          href={data.workshop.directionsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-link whitespace-nowrap"
+                        >
+                          {t('directions')}
+                        </a>
+                      </span>
+                    </p>
+                  )}
+                </>
+              ) : (
+                <PortalEmptyState
+                  title={t('nextVisitEmptyTitle')}
+                  action={
+                    <PortalLinkButton variant="outline" href={`${base}/request-service`}>
+                      {t('bookVisit')}
+                    </PortalLinkButton>
+                  }
+                >
+                  {word('nextVisitEmptyBody')}
+                </PortalEmptyState>
+              )}
+            </PortalPanel>
+          )}
 
           {otherJobs.length > 0 && (
             <PortalPanel aria-labelledby="home-jobs" className="flex flex-col">
@@ -402,7 +405,7 @@ function WorkshopNow({ data, t }: { data: PortalHomeData; t: T }) {
       </p>
       {workshop.phone && workshop.phoneHref && (
         <a href={workshop.phoneHref} className="p-link p-link--block text-[15px]">
-          {workshop.phone}
+          <span dir="ltr">{workshop.phone}</span>
         </a>
       )}
       {!workshop.phone && workshop.address && workshop.directionsUrl && (
