@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { useFormatDate } from '@/lib/use-format-date'
 import { concernSteps } from '@/features/vehicles/Lib/concernStory'
 import type { ConcernRow } from './form-types'
+import { concernAction } from './concern-action'
 import { ConcernMedia, type ConcernMediaFile } from './ConcernMedia'
 import { DictateButton } from './DictateButton'
 
@@ -161,7 +162,7 @@ export function ConcernStoryRows({
                   size="icon"
                   onClick={() => void remove(index, concern, linked.length + files.length)}
                   aria-label={t('remove')}
-                  className="ml-auto h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+                  className="ml-auto h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
                 >
                   <X className="h-3.5 w-3.5" />
                 </Button>
@@ -244,7 +245,7 @@ export function ConcernStoryRows({
                 className="field-sizing-content min-h-28 w-full resize-y text-sm"
               />
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <DictateButton
                   key={fieldId}
                   value={text}
@@ -296,14 +297,17 @@ export function ConcernStoryRows({
                     title={concern.id ? undefined : t('saveFirst')}
                     onClick={() => concern.id && onAddFinding(concern.id)}
                     data-testid="concern-add-observation"
-                    className="flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50 disabled:hover:text-muted-foreground"
+                    className={concernAction}
                   >
-                    <Plus className="h-3 w-3" />
+                    <Plus className="h-3.5 w-3.5" />
                     {t('addFinding')}
                   </button>
                 )}
-                {!concern.id && !unwritten && (
-                  <span className="text-[11px] text-muted-foreground">{t('saveFirst')}</span>
+                {/* Why the buttons are grey: a finger never sees their tooltip. */}
+                {!concern.id && (serviceRecordId || onAddFinding) && (
+                  <span className="text-xs text-muted-foreground">
+                    {t(unwritten ? 'writeFirst' : 'saveFirst')}
+                  </span>
                 )}
 
                 {open === 'confirm' && (
@@ -344,7 +348,7 @@ export function ConcernStoryRows({
         size="sm"
         onClick={onAdd}
         disabled={hasBlankRow}
-        className="h-7 px-2 text-xs text-muted-foreground"
+        className="h-9 px-2 text-xs text-muted-foreground md:h-8"
       >
         <Plus className="mr-1 h-3.5 w-3.5" />
         {t('add')}

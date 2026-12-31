@@ -235,7 +235,13 @@
     "underline": "Pasvītrojums",
     "strikethrough": "Pārsvītrojums",
     "bulletList": "Aizzīmju saraksts",
-    "numberedList": "Numurēts saraksts"
+    "numberedList": "Numurēts saraksts",
+    "link": "Saite",
+    "heading": "Virsraksts",
+    "subheading": "Apakšvirsraksts",
+    "quote": "Citāts",
+    "undo": "Atsaukt",
+    "redo": "Atcelt atsaukšanu"
   },
   "appUpdated": {
     "title": "Ir pieejama jauna versija",

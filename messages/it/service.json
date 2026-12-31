@@ -199,6 +199,8 @@
     "qtyOrHours": "Unità / Ore",
     "hourlyTag": "HR",
     "serviceTag": "SVC",
+    "byTheHour": "A ore",
+    "fixedPrice": "Prezzo fisso",
     "hourlyHint": "A ore: calcolato sulle ore lavorate (ore × tariffa/h). Clicca per cambiare.",
     "serviceHint": "Servizio: addebitato come importo fisso per unità. Clicca per cambiare.",
     "deleteRow": "Elimina riga",
@@ -597,6 +599,7 @@
     "lead": "Responsabile",
     "alsoOnJob": "Anche su questo lavoro",
     "helperAdd": "Aggiungi {name} a questo lavoro",
+    "helperHint": "Premi + per aggiungere altre persone al lavoro.",
     "helperRemove": "Togli {name} da questo lavoro",
     "failedHelper": "Impossibile aggiornare chi lavora a questo lavoro",
     "clashPeople": "{count, plural, one {{names} è occupato} other {{names} sono occupati}}"
@@ -701,6 +704,7 @@
       "liveFellBack": "Scrittura a blocchi di qualche secondo invece che parola per parola."
     },
     "stepEmpty": "Non ancora scritto",
+    "writeFirst": "Scrivi prima il problema, poi aggiungi foto e osservazioni.",
     "removeTitle": "Rimuovere questa segnalazione?",
     "removeBody": "Sintomo, causa, intervento e verifica vengono rimossi insieme a essa quando salvi l'ordine di lavoro.",
     "removeAttached": "Le sue osservazioni e i file restano sul lavoro, non più collegati a una segnalazione.",
