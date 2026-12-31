@@ -14,6 +14,10 @@ model InspectionTemplate {
   standard      String? @default("custom")
   severityScale String  @default("eu")
 
+  /// Months from the test to the next one, filled in on every inspection
+  /// started from this checklist. Null leaves the date for somebody to pick.
+  nextTestMonths Int?
+
   /// Provenance, for templates that came from a package rather than being
   /// written here. `packageId` is namespaced and stable across renames
   /// ("torqvoice/eu-roadworthiness"), which is what lets the library tell an

@@ -3404,6 +3404,21 @@
       "hex": "Esagono"
     }
   },
+  "vehicleCategories": {
+    "title": "Categorie di veicoli",
+    "description": "Le categorie che puoi scegliere in un'ispezione.",
+    "usingEu": "Ora scegli tra le categorie UE: {codes}. Aggiungi le tue per usarle al loro posto.",
+    "usingOwn": "Le ispezioni mostrano solo questo elenco. Rimuovi tutte le righe per tornare alle categorie UE.",
+    "placeholder": "ad es. Classe 2 veicolo pesante",
+    "add": "Aggiungi categoria",
+    "rowLabel": "Categoria {number}",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "remove": "Rimuovi",
+    "save": "Salva",
+    "saved": "Salvato",
+    "saveFailed": "Impossibile salvare"
+  },
   "openingHours": {
     "search": {
       "hours": "Orari di apertura",

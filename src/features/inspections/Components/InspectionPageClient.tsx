@@ -87,6 +87,7 @@ import {
 } from '../Lib/conditions'
 import { useConditionLabels } from '../Lib/useConditionLabels'
 import { findCompletionBlockers } from '../Lib/completion'
+import { isEuChecklist } from '../Lib/euChecklist'
 import { vehicleName } from '@/lib/vehicle-name'
 
 export interface InspectionData {
@@ -252,6 +253,7 @@ export function InspectionPageClient({
   defectHistory = {},
   technicians = [],
   workshopAddress = '',
+  vehicleCategories = [],
   conditionMarks = [],
   markTypes = [],
 }: {
@@ -271,6 +273,8 @@ export function InspectionPageClient({
   defectHistory?: Record<string, { text: string; severity: string }[]>
   technicians?: TechnicianOption[]
   workshopAddress?: string
+  /** The workshop's own vehicle categories. Empty: the EU's. */
+  vehicleCategories?: string[]
 }) {
   const t = useTranslations('inspections.page')
   const tPreview = useTranslations('common.pdfPreview')
@@ -322,6 +326,11 @@ export function InspectionPageClient({
   const storedScale = inspection.severityScale ?? inspection.template.severityScale
   const scale: SeverityScale = storedScale === 'basic' ? 'basic' : 'eu'
   const country = inspection.country ?? inspection.template.country ?? null
+  const euChecklist = isEuChecklist({
+    standard: inspection.template.standard,
+    country,
+    severityScale: scale,
+  })
   const {
     label: gradeLabel,
     graded,
@@ -801,6 +810,8 @@ export function InspectionPageClient({
             workshopAddress={workshopAddress}
             mileageLabel={mileageLabel}
             isCompleted={isCompleted}
+            vehicleCategories={vehicleCategories}
+            euChecklist={euChecklist}
           />
 
           {/* Checks: one card per section, drawn like a stamped page of the
@@ -863,6 +874,7 @@ export function InspectionPageClient({
                       scale={scale}
                       country={country}
                       standard={inspection.template.standard ?? null}
+                      euChecklist={euChecklist}
                       isCompleted={isCompleted}
                       history={defectHistory[item.name]}
                       quoteRequested={requestedIds.has(item.id)}
@@ -1121,7 +1133,7 @@ export function InspectionPageClient({
             </div>
             <p className="mt-1 text-sm">{inspection.template.name}</p>
             <p className="text-muted-foreground mt-1 text-xs">
-              {scale === 'eu' ? t('scaleEu') : t('scaleBasic')}
+              {scale !== 'eu' ? t('scaleBasic') : euChecklist ? t('scaleEu') : t('scaleEuPlain')}
               {country ? ` ${t('country', { code: country })}` : ''}
             </p>
             <Link

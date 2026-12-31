@@ -134,6 +134,7 @@ export async function createTemplate(input: unknown) {
             country: data.country ?? null,
             standard: data.standard ?? 'custom',
             severityScale: data.severityScale,
+            nextTestMonths: data.nextTestMonths,
             organizationId,
             sections: { create: buildSectionCreates(data.sections) },
           },
@@ -196,6 +197,7 @@ export async function updateTemplate(input: unknown) {
             country: data.country ?? null,
             standard: data.standard ?? 'custom',
             severityScale: data.severityScale,
+            nextTestMonths: data.nextTestMonths,
             sections: { create: buildSectionCreates(data.sections) },
           },
           include: {
@@ -323,6 +325,7 @@ export async function duplicateTemplate(id: string) {
           country: source.country,
           standard: source.standard,
           severityScale: source.severityScale,
+          nextTestMonths: source.nextTestMonths,
           organizationId,
           sections: {
             create: source.sections.map((section, sIdx) => ({

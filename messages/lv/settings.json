@@ -3404,6 +3404,21 @@
       "hex": "Sešstūris"
     }
   },
+  "vehicleCategories": {
+    "title": "Transportlīdzekļu kategorijas",
+    "description": "Kategorijas, ko varat izvēlēties apskatē.",
+    "usingEu": "Pašlaik izvēlaties no ES kategorijām: {codes}. Pievienojiet savas, lai to vietā izmantotu tās.",
+    "usingOwn": "Apskatēs tiek rādīts tikai šis saraksts. Noņemiet visas rindas, lai atgrieztos pie ES kategorijām.",
+    "placeholder": "piem., 2. klase, smagais transportlīdzeklis",
+    "add": "Pievienot kategoriju",
+    "rowLabel": "Kategorija {number}",
+    "moveUp": "Pārvietot augšup",
+    "moveDown": "Pārvietot lejup",
+    "remove": "Noņemt",
+    "save": "Saglabāt",
+    "saved": "Saglabāts",
+    "saveFailed": "Nevarēja saglabāt"
+  },
   "openingHours": {
     "search": {
       "hours": "Darba laiks",

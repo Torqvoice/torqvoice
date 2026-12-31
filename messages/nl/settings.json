@@ -3404,6 +3404,21 @@
       "hex": "Zeshoek"
     }
   },
+  "vehicleCategories": {
+    "title": "Voertuigcategorieën",
+    "description": "De categorieën die u bij een inspectie kunt kiezen.",
+    "usingEu": "Nu kiest u uit de EU-categorieën: {codes}. Voeg uw eigen categorieën toe om die te gebruiken.",
+    "usingOwn": "Inspecties tonen alleen deze lijst. Verwijder alle regels om terug te gaan naar de EU-categorieën.",
+    "placeholder": "bijv. Klasse 2 zwaar voertuig",
+    "add": "Categorie toevoegen",
+    "rowLabel": "Categorie {number}",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "remove": "Verwijderen",
+    "save": "Opslaan",
+    "saved": "Opgeslagen",
+    "saveFailed": "Kon niet opslaan"
+  },
   "openingHours": {
     "search": {
       "hours": "Openingstijden",

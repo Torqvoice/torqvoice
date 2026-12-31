@@ -30,13 +30,28 @@ vi.mock('@/features/team/Components/AddPersonDialog', () => ({
 import { updateInspectionDetails } from '@/features/inspections/Actions/inspectionActions'
 import { InspectionCertificateCard } from '@/features/inspections/Components/InspectionCertificateCard'
 
-const renderCard = (isCompleted = false) =>
+// What the open list needs and jsdom does not have.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = vi.fn()
+    unobserve = vi.fn()
+    disconnect = vi.fn()
+  }
+)
+Element.prototype.scrollIntoView = vi.fn()
+
+const renderCard = (
+  isCompleted = false,
+  props: { vehicleCategories?: string[]; euChecklist?: boolean } = {},
+  vehicleCategory: string | null = null
+) =>
   render(
     <InspectionCertificateCard
       inspection={{
         id: 'insp',
         mileage: 1000,
-        vehicleCategory: null,
+        vehicleCategory,
         certificateNumber: null,
         technicianId: null,
         inspectorName: null,
@@ -49,6 +64,7 @@ const renderCard = (isCompleted = false) =>
       workshopAddress="12 Harbour Road"
       mileageLabel="Odometer"
       isCompleted={isCompleted}
+      {...props}
     />
   )
 
@@ -82,5 +98,47 @@ describe('an inspector added from the card', () => {
     renderCard()
     fireEvent.click(screen.getByRole('button', { name: 'Person added' }))
     await waitFor(() => expect(patches()).toEqual([{ technicianId: 'new' }]))
+  })
+})
+
+describe('the vehicle category', () => {
+  const options = () => {
+    fireEvent.click(screen.getByLabelText('Vehicle category'))
+    return screen.getAllByRole('option').map((option) => option.textContent)
+  }
+
+  it("is picked from the EU's list when the workshop has none of its own", () => {
+    renderCard()
+    expect(options()).toContain('N2 Goods vehicle, 3.5 t to 12 t')
+  })
+
+  it("is picked from the workshop's own list and saved as it is written", async () => {
+    renderCard(false, { vehicleCategories: ['Class 1 light vehicle', 'Class 2 heavy vehicle'] })
+    expect(options()).toEqual(['Not recorded', 'Class 1 light vehicle', 'Class 2 heavy vehicle'])
+    await act(
+      async () =>
+        void fireEvent.click(screen.getByRole('option', { name: 'Class 2 heavy vehicle' }))
+    )
+    expect(patches()).toEqual([{ vehicleCategory: 'Class 2 heavy vehicle' }])
+  })
+
+  it('still shows one that is no longer on the list', () => {
+    renderCard(true, { vehicleCategories: ['Class 1 light vehicle'] }, 'M1')
+    expect(screen.getByLabelText('Vehicle category')).toHaveTextContent(
+      'M1 Passenger car, up to 8 seats'
+    )
+  })
+})
+
+describe('the EU directive', () => {
+  it('is cited on an EU roadworthiness test', () => {
+    renderCard(false, { euChecklist: true })
+    expect(screen.getByText(/Directive 2014\/45\/EU/)).toBeInTheDocument()
+  })
+
+  it('is not mentioned on any other checklist', () => {
+    renderCard()
+    expect(screen.queryByText(/Directive|Union/)).not.toBeInTheDocument()
+    expect(screen.getByText('Printed on the inspection report.')).toBeInTheDocument()
   })
 })

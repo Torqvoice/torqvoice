@@ -3404,6 +3404,21 @@
       "hex": "Sekskant"
     }
   },
+  "vehicleCategories": {
+    "title": "Kjøretøygrupper",
+    "description": "Gruppene du kan velge på en inspeksjon.",
+    "usingEu": "Nå velger du blant EU-gruppene: {codes}. Legg til dine egne for å bruke dem i stedet.",
+    "usingOwn": "Inspeksjoner viser bare denne listen. Fjern alle linjene for å gå tilbake til EU-gruppene.",
+    "placeholder": "f.eks. Klasse 2 tungt kjøretøy",
+    "add": "Legg til gruppe",
+    "rowLabel": "Gruppe {number}",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "remove": "Fjern",
+    "save": "Lagre",
+    "saved": "Lagret",
+    "saveFailed": "Kunne ikke lagre"
+  },
   "openingHours": {
     "search": {
       "hours": "Åpningstider",

@@ -3404,6 +3404,21 @@
       "hex": "Šešiakampis"
     }
   },
+  "vehicleCategories": {
+    "title": "Transporto priemonių kategorijos",
+    "description": "Kategorijos, kurias galite pasirinkti apžiūroje.",
+    "usingEu": "Dabar renkatės iš ES kategorijų: {codes}. Pridėkite savo, kad vietoj jų būtų naudojamos jos.",
+    "usingOwn": "Apžiūrose rodomas tik šis sąrašas. Pašalinkite visas eilutes, kad grįžtumėte prie ES kategorijų.",
+    "placeholder": "pvz., 2 klasė, sunkioji transporto priemonė",
+    "add": "Pridėti kategoriją",
+    "rowLabel": "Kategorija {number}",
+    "moveUp": "Aukštyn",
+    "moveDown": "Žemyn",
+    "remove": "Pašalinti",
+    "save": "Išsaugoti",
+    "saved": "Išsaugota",
+    "saveFailed": "Nepavyko išsaugoti"
+  },
   "openingHours": {
     "search": {
       "hours": "Darbo laikas",

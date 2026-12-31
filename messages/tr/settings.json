@@ -3404,6 +3404,21 @@
       "hex": "Altıgen"
     }
   },
+  "vehicleCategories": {
+    "title": "Araç sınıfları",
+    "description": "Bir muayenede seçebileceğiniz sınıflar.",
+    "usingEu": "Şu anda AB sınıflarından seçiyorsunuz: {codes}. Bunların yerine kullanmak için kendi sınıflarınızı ekleyin.",
+    "usingOwn": "Muayenelerde yalnızca bu liste görünür. AB sınıflarına dönmek için tüm satırları kaldırın.",
+    "placeholder": "örn. Sınıf 2 ağır araç",
+    "add": "Sınıf ekle",
+    "rowLabel": "Sınıf {number}",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "remove": "Kaldır",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "saveFailed": "Kaydedilemedi"
+  },
   "openingHours": {
     "search": {
       "hours": "Çalışma saatleri",

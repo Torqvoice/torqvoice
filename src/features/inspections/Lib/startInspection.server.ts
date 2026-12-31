@@ -5,6 +5,8 @@ import {
   jobReadingDate,
   lockJobReading,
 } from '@/features/vehicles/Lib/vehicleReading'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
+import { addInterval, dueDateInstant } from './testIntervals'
 
 /**
  * Starting an inspection: the checklist's checks copied onto a new one, and
@@ -71,6 +73,17 @@ export async function startInspection(input: StartInspection) {
     if (job.inspectionId) throw new JobHasInspectionError(job.inspectionId)
   }
 
+  // The checklist's own interval, counted on the workshop's calendar. Saved
+  // from the start, so the date on screen is always the one on the report.
+  let nextTestDue: Date | null = null
+  if (template.nextTestMonths) {
+    const timeZone = await workshopTimeZone(organizationId)
+    nextTestDue = dueDateInstant(
+      addInterval(new Date(), template.nextTestMonths, timeZone),
+      timeZone
+    )
+  }
+
   return db.$transaction(async (tx) => {
     const created = await tx.inspection.create({
       data: {
@@ -82,6 +95,7 @@ export async function startInspection(input: StartInspection) {
         // certificate that has already been issued from this inspection.
         severityScale: template.severityScale,
         country: template.country,
+        nextTestDue,
         organizationId,
       },
     })
