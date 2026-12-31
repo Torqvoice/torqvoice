@@ -326,12 +326,12 @@ export function WorkBoardPresenter({
 
   return (
     <div className="flex h-screen flex-col bg-background">
-      <header className="flex shrink-0 items-center justify-between border-b px-4 py-2">
-        <div className="flex items-center gap-3">
-          <h1 className="text-lg font-bold">{t('title')}</h1>
-          <span className="min-w-[240px] text-sm text-muted-foreground">{dateLabel}</span>
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2">
+        <div className="flex flex-wrap items-center gap-x-3">
+          <h1 className="whitespace-nowrap text-lg font-bold">{t('title')}</h1>
+          <span className="text-sm xl:min-w-[240px] text-muted-foreground">{dateLabel}</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {/* Period, then how to draw it, then what the lanes are: the same
               three questions the board asks, in the same order. */}
           <div className="flex rounded-md border">
