@@ -5,7 +5,6 @@
  */
 import { render as renderBare, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { ConfirmProvider } from '@/components/confirm-dialog'
 import { expect, it, vi } from 'vitest'
 
 vi.mock('@/features/scheduled-messages/Actions/scheduledMessageActions', () => ({}))
