@@ -127,7 +127,11 @@ export function MonthlyTrendChart({ data, formatCurrency, labels }: MonthlyTrend
     <ResponsiveContainer width="100%" height={300}>
       <LineChart data={data} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-        <XAxis dataKey="month" className="text-xs fill-muted-foreground" tick={{ fontSize: 12 }} />
+        <XAxis
+          dataKey="monthName"
+          className="text-xs fill-muted-foreground"
+          tick={{ fontSize: 12 }}
+        />
         <YAxis
           yAxisId="left"
           allowDecimals={false}

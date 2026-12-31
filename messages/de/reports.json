@@ -364,7 +364,6 @@
     "partsNetProfit": "Teile-Nettogewinn",
     "laborRevenue": "Arbeit",
     "netProfit": "Nettogewinn",
-    "day": "Tag",
     "month": "Monat",
     "count": "Anzahl",
     "type": "Typ",
@@ -429,7 +428,8 @@
     "partsCostLabel": "Teilekosten",
     "laborCostLabel": "Arbeitskosten",
     "date": "Datum",
-    "title": "Titel"
+    "title": "Titel",
+    "day": "Tag"
   },
   "empty": "Noch keine Daten geladen. Klicken Sie auf Aktualisieren, um den Bericht zu laden.",
   "pagination": {
@@ -437,5 +437,12 @@
     "nextPage": "Nächste Seite"
   },
   "completedOnly": "Nur abgeschlossene",
-  "completedOnlyHint": "Nur als abgeschlossen markierte Aufträge anzeigen. Wird für das nächste Mal gespeichert."
+  "completedOnlyHint": "Nur als abgeschlossen markierte Aufträge anzeigen. Wird für das nächste Mal gespeichert.",
+  "scheduledEmail": {
+    "greeting": "Hallo {name},",
+    "greetingNoName": "Hallo,",
+    "intro": "Der Bericht für {workshop} ist als PDF angehängt.",
+    "period": "Zeitraum: {range}",
+    "automatic": "Diese E-Mail wird automatisch gesendet. Zum Ändern oder Beenden öffnen Sie {page} in den Einstellungen."
+  }
 }

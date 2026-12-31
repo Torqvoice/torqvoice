@@ -1,5 +1,6 @@
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { CronJob } from 'cron'
+import { createTranslator } from 'next-intl'
 import { db } from '@/lib/db'
 import { DEFAULT_DATE_FORMAT, formatDate, formatDayKey } from '@/lib/format'
 import { renderToBuffer } from '@react-pdf/renderer'
@@ -29,6 +30,20 @@ import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { isRestoring } from '@/lib/backup/freeze'
 import { WENT_OUT_WHERE } from '@/features/invoices/Lib/issuedInvoice'
 import { createLogger } from '@/lib/logger'
+import { escapeHtml } from '@/lib/account-mail'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
+import { serviceWords } from '@/features/vehicles/Lib/serviceWords'
+import {
+  readableJobAnalytics,
+  readableRevenue,
+  readableServices,
+  readableTax,
+} from '@/features/reports/Lib/readableReports'
+import {
+  purchaseTaxNote,
+  reportPdfLabels,
+  type ReportsTranslator,
+} from '@/features/reports/Lib/reportPdfLabels'
 import { createTickSummary } from './tick-summary'
 
 const log = createLogger('cron')
@@ -477,6 +492,27 @@ async function fetchPastDue(orgId: string, timeZone: string) {
 
 // --------------- process a single schedule ---------------
 
+/**
+ * The report's words in the workshop's language. There is no reader here to
+ * ask: one PDF goes to everybody on the schedule.
+ */
+async function reportWords(locale: string) {
+  const [reports, service, settings] = await Promise.all([
+    import(`../../../messages/${locale}/reports.json`),
+    import(`../../../messages/${locale}/service.json`),
+    import(`../../../messages/${locale}/settings.json`),
+  ])
+  const translator = (messages: object, namespace: string) =>
+    createTranslator({ locale, messages, namespace } as Parameters<
+      typeof createTranslator
+    >[0]) as unknown as ReportsTranslator
+  return {
+    t: translator({ reports: reports.default }, 'reports'),
+    words: serviceWords(translator({ service: service.default }, 'service.basicInfo')),
+    settingsPage: settings.default.reportSchedule.title as string,
+  }
+}
+
 type ScheduleToRun = {
   id: string
   name: string
@@ -505,6 +541,7 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
           SETTING_KEYS.CURRENCY_FORMAT,
           SETTING_KEYS.INVOICE_PRIMARY_COLOR,
           SETTING_KEYS.DATE_FORMAT,
+          SETTING_KEYS.WORKBOARD_WEEK_START_DAY,
         ],
       },
     },
@@ -519,6 +556,9 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
   // The range and the days in the report read in the workshop's date format.
   const dateFormat = settingsMap[SETTING_KEYS.DATE_FORMAT] || DEFAULT_DATE_FORMAT
   const dateRangeStr = formatDateRange(start, end, timeZone, dateFormat)
+  const locale = await resolveDocumentLocale(schedule.organizationId)
+  const { t, words, settingsPage } = await reportWords(locale)
+  const weekStart = Number.parseInt(settingsMap[SETTING_KEYS.WORKBOARD_WEEK_START_DAY] || '1', 10)
 
   // Fetch report data for selected sections
   const [
@@ -561,9 +601,12 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
     currencyCode,
     currencyFormat,
     primaryColor,
-    labels: {},
-    revenueData,
-    taxData,
+    labels: reportPdfLabels(
+      t,
+      purchaseTaxNote(t, taxData?.summary.partLinesWithoutPurchaseTax ?? 0)
+    ),
+    revenueData: revenueData && readableRevenue(revenueData, words, locale),
+    taxData: taxData && readableTax(taxData, locale),
     pastDueData: pastDueData && {
       ...pastDueData,
       invoices: pastDueData.invoices.map((inv) => ({
@@ -571,11 +614,12 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
         dueDate: formatDayKey(inv.dueDate, dateFormat),
       })),
     },
-    serviceData,
+    serviceData: serviceData && readableServices(serviceData, words),
     customerData,
     technicianData,
     partsData,
-    jobAnalyticsData,
+    jobAnalyticsData:
+      jobAnalyticsData && readableJobAnalytics(jobAnalyticsData, words, locale, weekStart),
     retentionData,
     inventoryData,
   })
@@ -607,7 +651,16 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
       await sendOrgMail(schedule.organizationId, {
         to: recipient.email,
         subject: `${schedule.name} – ${dateRangeStr}`,
-        html: `<p>Hi ${recipient.name || ''},</p><p>Please find attached your scheduled business report from <strong>${org?.name || 'your organization'}</strong>.</p><p>Report period: ${dateRangeStr}<br/>Frequency: ${schedule.frequency}</p><p>This is an automated report.</p>`,
+        html: [
+          recipient.name
+            ? t('scheduledEmail.greeting', { name: recipient.name })
+            : t('scheduledEmail.greetingNoName'),
+          t('scheduledEmail.intro', { workshop: org?.name || 'Torqvoice' }),
+          t('scheduledEmail.period', { range: dateRangeStr }),
+          t('scheduledEmail.automatic', { page: settingsPage }),
+        ]
+          .map((line) => `<p>${escapeHtml(line)}</p>`)
+          .join(''),
         from: fromAddress,
         attachments: [
           {

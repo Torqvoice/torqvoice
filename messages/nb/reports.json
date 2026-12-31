@@ -364,7 +364,6 @@
     "partsNetProfit": "Netto fortjeneste deler",
     "laborRevenue": "Arbeid",
     "netProfit": "Netto fortjeneste",
-    "day": "Dag",
     "month": "Måned",
     "count": "Antall",
     "type": "Type",
@@ -429,7 +428,8 @@
     "partsCostLabel": "Delekostnad",
     "laborCostLabel": "Arbeidskostnad",
     "date": "Dato",
-    "title": "Tittel"
+    "title": "Tittel",
+    "day": "Dag"
   },
   "empty": "Ingen data lastet ennå. Klikk Oppdater for å laste rapporten.",
   "pagination": {
@@ -437,5 +437,12 @@
     "nextPage": "Neste side"
   },
   "completedOnly": "Kun fullførte",
-  "completedOnlyHint": "Vis bare arbeidsordrer som er merket som fullført. Huskes til neste gang."
+  "completedOnlyHint": "Vis bare arbeidsordrer som er merket som fullført. Huskes til neste gang.",
+  "scheduledEmail": {
+    "greeting": "Hei {name},",
+    "greetingNoName": "Hei,",
+    "intro": "Rapporten for {workshop} ligger vedlagt som PDF.",
+    "period": "Periode: {range}",
+    "automatic": "Denne e-posten sendes automatisk. Åpne {page} i innstillingene for å endre eller stoppe den."
+  }
 }

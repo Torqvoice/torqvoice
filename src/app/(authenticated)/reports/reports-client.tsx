@@ -127,6 +127,7 @@ import {
 } from '@/features/reports/Components/csv-export'
 import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { pdf } from '@react-pdf/renderer'
+import { purchaseTaxNote, reportPdfLabels } from '@/features/reports/Lib/reportPdfLabels'
 import { useReadableReports } from '@/features/reports/Lib/useReadableReports'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -250,11 +251,12 @@ export default function ReportsClient({
   const [partsData, setPartsData] = useState<PartsUsageReport | null>(null)
   const [storedJobAnalytics, setJobAnalyticsData] = useState<JobAnalyticsReport | null>(null)
   const [retentionData, setRetentionData] = useState<CustomerRetentionReport | null>(null)
-  const [taxData, setTaxData] = useState<TaxReport | null>(null)
+  const [storedTax, setTaxData] = useState<TaxReport | null>(null)
   const [pastDueData, setPastDueData] = useState<PastDueInvoicesReport | null>(null)
   const [storedVehicle, setVehicleData] = useState<VehicleReportData | null>(null)
-  const { revenueData, serviceData, jobAnalyticsData, vehicleData } = useReadableReports({
+  const { revenueData, taxData, serviceData, jobAnalyticsData, vehicleData } = useReadableReports({
     revenue: storedRevenue,
+    tax: storedTax,
     service: storedService,
     jobAnalytics: storedJobAnalytics,
     vehicle: storedVehicle,
@@ -618,129 +620,10 @@ export default function ReportsClient({
       // Stock and overdue invoices are as they stand now, not over the period.
       const dateRangeStr = showDateRange ? period : formatDay(workshopToday)
 
-      const labels: Record<string, string> = {
-        reportTitle: t('pdf.reportTitle'),
-        revenueSection: t('pdf.revenueSection'),
-        taxSection: t('pdf.taxSection'),
-        // A list cut to one age says so, or it reads as everything overdue.
-        pastDueSection:
-          pastDueFilter === 'all'
-            ? t('pdf.pastDueSection')
-            : `${t('pdf.pastDueSection')} · ${t(`pastDueInvoices.${pastDueFilter}plus`)}`,
-        servicesSection: t('pdf.servicesSection'),
-        customersSection: t('pdf.customersSection'),
-        techniciansSection: t('pdf.techniciansSection'),
-        partsSection: t('pdf.partsSection'),
-        jobAnalyticsSection: t('pdf.jobAnalyticsSection'),
-        retentionSection: t('pdf.retentionSection'),
-        inventorySection: t('pdf.inventorySection'),
-        monthlyBreakdown: t('pdf.monthlyBreakdown'),
-        revenueByType: t('pdf.revenueByType'),
-        taxByRate: t('pdf.taxByRate'),
-        servicesByStatus: t('pdf.servicesByStatus'),
-        servicesByType: t('pdf.servicesByType'),
-        topCustomers: t('pdf.topCustomers'),
-        topServiceTypes: t('pdf.topServiceTypes'),
-        topReturning: t('pdf.topReturning'),
-        dayOfWeek: t('pdf.dayOfWeek'),
-        monthlyTrend: t('pdf.monthlyTrend'),
-        lowStock: t('pdf.lowStock'),
-        // common labels
-        revenue: t('pdf.revenue'),
-        collected: t('pdf.collected'),
-        outstanding: t('pdf.outstanding'),
-        services: t('pdf.services'),
-        partsCost: t('pdf.partsCost'),
-        partsNetProfit: t('pdf.partsNetProfit'),
-        laborRevenue: t('pdf.laborRevenue'),
-        netProfit: t('pdf.netProfit'),
-        month: t('pdf.month'),
-        count: t('pdf.count'),
-        type: t('pdf.type'),
-        status: t('pdf.status'),
-        name: t('pdf.name'),
-        company: t('pdf.company'),
-        totalSpent: t('pdf.totalSpent'),
-        customer: t('pdf.customer'),
-        invoiceNumber: t('pdf.invoiceNumber'),
-        totalAmount: t('pdf.totalAmount'),
-        amountDue: t('pdf.amountDue'),
-        dueDate: t('pdf.dueDate'),
-        daysPastDue: t('pdf.daysPastDue'),
-        totalPastDue: t('pdf.totalPastDue'),
-        totalAmountDue: t('pdf.totalAmountDue'),
-        over30: t('pdf.over30'),
-        over60: t('pdf.over60'),
-        over90: t('pdf.over90'),
-        taxCollected: t('pdf.taxCollected'),
-        purchaseTaxOnParts: t('tax.purchaseTaxOnParts'),
-        purchaseTaxNote,
-        taxableAmount: t('pdf.taxableAmount'),
-        taxRate: t('pdf.taxRate'),
-        invoiceCount: t('pdf.invoiceCount'),
-        invoices: t('pdf.invoices'),
-        totalServices: t('pdf.totalServices'),
-        totalCustomers: t('pdf.totalCustomers'),
-        activeCustomers: t('pdf.activeCustomers'),
-        technician: t('pdf.technician'),
-        jobs: t('pdf.jobs'),
-        totalRevenue: t('pdf.totalRevenue'),
-        avgRevenue: t('pdf.avgRevenue'),
-        totalHours: t('pdf.totalHours'),
-        avgHours: t('pdf.avgHours'),
-        totalJobs: t('pdf.totalJobs'),
-        clockedTimeSection: t('tabs.clockedTime'),
-        clockedTimeTable: t('technicians.time.tableTitle'),
-        clockedTimeHint: t('technicians.time.hint'),
-        clockedHours: t('technicians.time.clockedHours'),
-        billedHours: t('technicians.time.billedHours'),
-        techniciansClocked: t('technicians.time.techniciansClocked'),
-        clocked: t('technicians.time.clocked'),
-        billed: t('technicians.time.billed'),
-        efficiency: t('technicians.time.efficiency'),
-        jobsClocked: t('technicians.time.jobsClocked'),
-        noClock: t('technicians.time.noClock'),
-        partName: t('pdf.partName'),
-        partNumber: t('pdf.partNumber'),
-        usageCount: t('pdf.usageCount'),
-        totalQty: t('pdf.totalQty'),
-        totalPartsRevenue: t('pdf.totalPartsRevenue'),
-        totalPartsCost: t('pdf.totalPartsCost'),
-        totalPartsNetProfit: t('pdf.totalPartsNetProfit'),
-        totalPartsUsed: t('pdf.totalPartsUsed'),
-        cancelledPartsNote: t('parts.cancelledNote'),
-        serviceType: t('pdf.serviceType'),
-        avgValue: t('pdf.avgValue'),
-        avgJobValue: t('pdf.avgJobValue'),
-        returningCustomers: t('pdf.returningCustomers'),
-        newCustomers: t('pdf.newCustomers'),
-        totalActive: t('pdf.totalActive'),
-        avgTimeBetweenVisits: t('pdf.avgTimeBetweenVisits'),
-        avgDaysBetweenVisits: t('pdf.avgDaysBetweenVisits'),
-        visits: t('pdf.visits'),
-        days: t('pdf.days'),
-        totalParts: t('pdf.totalParts'),
-        totalItems: t('pdf.totalItems'),
-        totalValue: t('pdf.totalValue'),
-        totalSellValue: t('pdf.totalSellValue'),
-        quantity: t('pdf.quantity'),
-        minQuantity: t('pdf.minQuantity'),
-        unitCost: t('pdf.unitCost'),
-        vehiclesSection: t('pdf.vehiclesSection'),
-        vehicleLabel: t('pdf.vehicleLabel'),
-        totalCost: t('pdf.totalCost'),
-        partsCostLabel: t('pdf.partsCostLabel'),
-        laborCostLabel: t('pdf.laborCostLabel'),
-        date: t('pdf.date'),
-        title: t('pdf.title'),
-        day: t('pdf.day'),
-        repairs: t('vehicles.repairs'),
-        maintenance: t('vehicles.maintenance'),
-        upgrades: t('vehicles.upgrades'),
-        inspections: t('vehicles.inspections'),
-        totalLaborHours: t('vehicles.totalLaborHours'),
-        serviceHistory: t('vehicles.serviceHistory'),
-        serviceTypeBreakdown: t('vehicles.serviceTypeBreakdown'),
+      const labels = reportPdfLabels(t, taxNote)
+      // A list cut to one age says so, or it reads as everything overdue.
+      if (pastDueFilter !== 'all') {
+        labels.pastDueSection += ` · ${t(`pastDueInvoices.${pastDueFilter}plus`)}`
       }
 
       // Only include data for the current tab
@@ -820,12 +703,7 @@ export default function ReportsClient({
   // on its part lines, and a zero here would only raise a question.
   const showPurchaseTax = (taxData?.summary.purchaseTaxOnParts ?? 0) > 0
   const linesWithoutTax = taxData?.summary.partLinesWithoutPurchaseTax ?? 0
-  const purchaseTaxNote = [
-    t('tax.purchaseTaxHint'),
-    linesWithoutTax > 0 ? t('tax.purchaseTaxUnknown', { count: linesWithoutTax }) : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
+  const taxNote = purchaseTaxNote(t, linesWithoutTax)
 
   // Determine if we have data for the current view
   const hasData = (() => {
@@ -1310,7 +1188,7 @@ export default function ReportsClient({
                       <TableBody>
                         {revenueData.monthly.map((row) => (
                           <TableRow key={row.month}>
-                            <TableCell className="text-sm">{row.month}</TableCell>
+                            <TableCell className="text-sm">{row.monthName}</TableCell>
                             <TableCell className="text-right text-sm">
                               {fmtCurrency(row.revenue)}
                             </TableCell>
@@ -1630,9 +1508,7 @@ export default function ReportsClient({
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">{t('revenue.dateBasisHint')}</p>
-                {showPurchaseTax && (
-                  <p className="text-xs text-muted-foreground">{purchaseTaxNote}</p>
-                )}
+                {showPurchaseTax && <p className="text-xs text-muted-foreground">{taxNote}</p>}
 
                 {taxData.monthly.length > 0 && (
                   <AppCard title={t('tax.monthlyTaxCollected')}>
@@ -1695,7 +1571,7 @@ export default function ReportsClient({
                       <TableBody>
                         {taxData.monthly.map((row) => (
                           <TableRow key={row.month}>
-                            <TableCell className="text-sm">{row.month}</TableCell>
+                            <TableCell className="text-sm">{row.monthName}</TableCell>
                             <TableCell className="text-right text-sm">
                               {fmtCurrency(row.taxCollected)}
                             </TableCell>

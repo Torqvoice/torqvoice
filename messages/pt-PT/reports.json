@@ -364,7 +364,6 @@
     "partsNetProfit": "Lucro líquido das peças",
     "laborRevenue": "Mão de obra",
     "netProfit": "Lucro líquido",
-    "day": "Dia",
     "month": "Mês",
     "count": "Quantidade",
     "type": "Tipo",
@@ -429,7 +428,8 @@
     "partsCostLabel": "Custo das peças",
     "laborCostLabel": "Custo de mão de obra",
     "date": "Data",
-    "title": "Título"
+    "title": "Título",
+    "day": "Dia"
   },
   "empty": "Ainda não há dados carregados. Clique em Atualizar para carregar o relatório.",
   "pagination": {
@@ -437,5 +437,12 @@
     "nextPage": "Página seguinte"
   },
   "completedOnly": "Só concluídas",
-  "completedOnlyHint": "Mostra só as ordens de reparação marcadas como concluídas. Fica guardado para a próxima vez."
+  "completedOnlyHint": "Mostra só as ordens de reparação marcadas como concluídas. Fica guardado para a próxima vez.",
+  "scheduledEmail": {
+    "greeting": "Olá, {name},",
+    "greetingNoName": "Olá,",
+    "intro": "O relatório de {workshop} segue em anexo em PDF.",
+    "period": "Período: {range}",
+    "automatic": "Este e-mail é enviado automaticamente. Para o alterar ou parar, abra {page} nas definições."
+  }
 }
