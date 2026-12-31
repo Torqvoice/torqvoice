@@ -17,6 +17,7 @@ import { Loader2, Mail, MessageSquare, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { sendSmsToCustomer } from '@/features/sms/Actions/smsActions'
 import { sendNotificationEmail } from '@/features/email/Actions/emailActions'
+import { useShareChannels } from '@/features/messaging/Lib/useShareChannels'
 import { useTranslations } from 'next-intl'
 
 interface NotifyCustomerDialogProps {
@@ -68,40 +69,50 @@ export function NotifyCustomerDialog({
   const hasPhone = !!customer.phone
   const hasEmail = !!customer.email
 
-  // Sync message when defaultMessage prop changes (e.g. async template load)
-  useEffect(() => {
-    if (defaultMessage) setMessage(defaultMessage)
-  }, [defaultMessage])
+  // smsEnabled and emailEnabled are what the plan includes; this is what the
+  // workshop has set up. Undefined until the answer is in.
+  const channels = useShareChannels(open)
+  const smsUsable = smsEnabled && (!channels || channels.sms === 'ready')
+  const emailUsable = emailEnabled && (!channels || channels.email === 'ready')
+  const canSms = smsUsable && hasPhone
+  const canEmail = emailUsable && hasEmail
 
-  // Reset state when dialog opens with new message
-  const handleOpenChange = (next: boolean) => {
-    if (next) {
-      setMessage(defaultMessage)
-      setSendSms(false)
-      setSendEmail(false)
-    }
-    onOpenChange(next)
-  }
+  // Opened from outside, so the message starts afresh here and not in
+  // onOpenChange. It is empty for a status without a text of its own.
+  useEffect(() => {
+    if (open) setMessage(defaultMessage)
+  }, [open, defaultMessage])
+
+  // A way to send it is ticked already, so Send is not grey without a reason.
+  const channelsKnown = Boolean(channels)
+  useEffect(() => {
+    if (!open) return
+    setSendSms(channelsKnown && canSms)
+    setSendEmail(channelsKnown && !canSms && canEmail)
+  }, [open, channelsKnown, canSms, canEmail])
 
   const handleSend = async () => {
     if (!sendSms && !sendEmail) return
     setSending(true)
 
     const results: string[] = []
-    // Set when the plan refused the text: the upgrade prompt is up, and the
-    // dialog stays open behind it so the message is still there to send.
-    let smsGated = false
+    // Closed only when everything ticked was sent: what was typed is still
+    // there to send again, or behind the upgrade prompt when the plan refused.
+    let smsLeft = sendSms
+    let emailLeft = sendEmail
 
+    // A request that never reaches the server throws instead of answering.
     if (sendSms && hasPhone) {
       const res = await sendSmsToCustomer({
         customerId: customer.id,
         body: message,
         relatedEntityType,
         relatedEntityId,
-      })
-      if (res.success) results.push(t('smsSent'))
-      else if (handleGated(res)) smsGated = true
-      else toast.error(res.error || t('failedSms'))
+      }).catch(() => null)
+      if (res?.success) {
+        results.push(t('smsSent'))
+        smsLeft = false
+      } else if (!res || !handleGated(res)) toast.error(res?.error || t('failedSms'))
     }
 
     if (sendEmail && hasEmail) {
@@ -119,12 +130,11 @@ export function NotifyCustomerDialog({
               mileage: vehicle.mileage,
             }
           : null,
-      })
-      if (res.success) {
+      }).catch(() => null)
+      if (res?.success) {
         results.push(t('emailSent'))
-        // Gone already, so trying the text again does not mail it twice.
-        if (smsGated) setSendEmail(false)
-      } else if (!handleGated(res)) toast.error(res.error || t('failedEmail'))
+        emailLeft = false
+      } else if (!res || !handleGated(res)) toast.error(res?.error || t('failedEmail'))
     }
 
     if (results.length > 0) {
@@ -132,13 +142,19 @@ export function NotifyCustomerDialog({
     }
 
     setSending(false)
-    if (!smsGated) onOpenChange(false)
+    if (!smsLeft && !emailLeft) {
+      onOpenChange(false)
+      return
+    }
+    // What went out is unticked, so sending again does not send it twice.
+    setSendSms(smsLeft)
+    setSendEmail(emailLeft)
   }
 
   const canSend = (sendSms || sendEmail) && message.trim()
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('title', { name: customer.name })}</DialogTitle>
@@ -159,16 +175,16 @@ export function NotifyCustomerDialog({
                 id="notify-sms"
                 checked={sendSms}
                 onCheckedChange={(v) => setSendSms(v === true)}
-                disabled={!smsEnabled || !hasPhone}
+                disabled={!canSms}
               />
               <Label
                 htmlFor="notify-sms"
-                className={`flex items-center gap-1.5 text-sm ${!smsEnabled || !hasPhone ? 'text-muted-foreground/50' : ''}`}
+                className={`flex items-center gap-1.5 text-sm ${!canSms ? 'text-muted-foreground/50' : ''}`}
               >
                 <MessageSquare className="h-3.5 w-3.5" />
                 {t('sms')}
                 {!hasPhone && <span className="text-xs">{t('noPhone')}</span>}
-                {hasPhone && !smsEnabled && <span className="text-xs">{t('notAvailable')}</span>}
+                {hasPhone && !smsUsable && <span className="text-xs">{t('notAvailable')}</span>}
               </Label>
             </div>
             <div className="flex items-center gap-2">
@@ -176,16 +192,16 @@ export function NotifyCustomerDialog({
                 id="notify-email"
                 checked={sendEmail}
                 onCheckedChange={(v) => setSendEmail(v === true)}
-                disabled={!emailEnabled || !hasEmail}
+                disabled={!canEmail}
               />
               <Label
                 htmlFor="notify-email"
-                className={`flex items-center gap-1.5 text-sm ${!emailEnabled || !hasEmail ? 'text-muted-foreground/50' : ''}`}
+                className={`flex items-center gap-1.5 text-sm ${!canEmail ? 'text-muted-foreground/50' : ''}`}
               >
                 <Mail className="h-3.5 w-3.5" />
                 {t('email')}
                 {!hasEmail && <span className="text-xs">{t('noEmail')}</span>}
-                {hasEmail && !emailEnabled && <span className="text-xs">{t('notAvailable')}</span>}
+                {hasEmail && !emailUsable && <span className="text-xs">{t('notAvailable')}</span>}
               </Label>
             </div>
           </div>
