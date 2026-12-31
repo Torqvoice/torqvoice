@@ -5,7 +5,7 @@ import {
   type CampaignListItem,
 } from '@/features/inspection-reminders/Components/CampaignList'
 
-import { useCallback, useState, useTransition } from 'react'
+import { useCallback, useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -64,15 +64,20 @@ export function MessagesPageClient({
 
   const [scheduled, setScheduled] = useState(initialScheduled)
   const [showScheduleDialog, setShowScheduleDialog] = useState(false)
+  // The page's data was read again, as when a link leads back to it.
+  useEffect(() => setScheduled(initialScheduled), [initialScheduled])
 
   const tabParam = searchParams.get('tab')
   const tab: Tab =
     tabParam === 'scheduled' ? 'scheduled' : tabParam === 'campaigns' ? 'campaigns' : 'inbox'
 
+  const showFailed = searchParams.get('show') === 'failed'
+
   /** The tab lives in the URL, so the queue and the inbox can be linked to. */
   const setTab = useCallback(
     (next: Tab) => {
       const params = new URLSearchParams(searchParams.toString())
+      params.delete('show')
       if (next === 'inbox') params.delete('tab')
       else params.set('tab', next)
       const query = params.toString()
@@ -138,6 +143,9 @@ export function MessagesPageClient({
         ) : tab === 'scheduled' ? (
           <div className="min-w-0 flex-1">
             <ScheduledMessageList
+              // The bell's note about messages that did not go out leads to them.
+              key={showFailed ? 'failed' : 'upcoming'}
+              initialFilter={showFailed ? 'failed' : 'upcoming'}
               messages={scheduled}
               availableChannels={availableChannels}
               onChanged={refreshScheduled}

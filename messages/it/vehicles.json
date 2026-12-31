@@ -6,8 +6,11 @@
     "addVehicle": "Aggiungi Veicolo",
     "importVehicles": "Importa",
     "emptySearch": "Nessun veicolo corrisponde alla ricerca.",
+    "foundInArchived": "Trovati tra i veicoli archiviati: {count}",
     "emptyArchived": "Nessun veicolo archiviato.",
     "empty": "Nessun veicolo ancora.",
+    "emptyInspectionOverdue": "Nessun veicolo ha la revisione scaduta.",
+    "emptyInspectionDue": "Nessuna revisione in scadenza in questo periodo.",
     "table": {
       "plate": "Targa",
       "vehicle": "Veicolo",
@@ -207,6 +210,7 @@
     "due": "Scadenza {date}",
     "dueAt": "Scadenza a {mileage} {unit}",
     "editTitle": "Modifica Promemoria",
+    "deleteTitle": "Eliminare questo promemoria?",
     "addTitle": "Aggiungi Promemoria",
     "titleLabel": "Titolo *",
     "titlePlaceholder": "es. Cambio Olio",
@@ -219,9 +223,9 @@
     "reminderUpdated": "Promemoria aggiornato",
     "reminderCreated": "Promemoria creato",
     "saveError": "Impossibile salvare il promemoria",
-    "notifyLabel": "Avvisami alla scadenza",
+    "notifyLabel": "Avvisa alla scadenza",
     "notifyInApp": "Notifica in app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail al titolare e agli amministratori"
   },
   "services": {
     "searchPlaceholder": "Cerca interventi...",
@@ -273,6 +277,7 @@
     "pin": "Fissa",
     "unpin": "Rimuovi",
     "delete": "Elimina",
+    "deleteTitle": "Eliminare questa nota?",
     "showing": "Visualizzando {start}-{end} di {total}",
     "perPage": "per pagina",
     "page": "Pagina {page} di {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "L'ordine di lavoro è stato creato, ma non è stato possibile rimuovere le osservazioni dal veicolo.",
     "workOrderFailed": "Impossibile creare l'ordine di lavoro. Riprova.",
     "delete": "Elimina",
+    "deleteTitle": "Eliminare questa osservazione?",
     "findingCreated": "Osservazione aggiunta",
     "findingUpdated": "Osservazione aggiornata",
     "findingResolved": "Osservazione risolta",

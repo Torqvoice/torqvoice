@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Šai instalācijai jau ir sava darbnīca",
-    "description": "Šeit Torqvoice darbojas ar vienu darbnīcu, un tā jau ir iestatīta. Lai tajā strādātu, lūdziet tās īpašniekam uzaicināt {email} no iestatījumiem: Iestatījumi, pēc tam Komanda.",
+    "description": "Šeit Torqvoice darbojas ar vienu darbnīcu, un tā jau ir iestatīta. Ja esat tajā uzaicināts, atveriet saiti uzaicinājuma e-pastā. Ja ne, lūdziet tās īpašniekam uzaicināt {email} no iestatījumiem: Iestatījumi, pēc tam Komanda.",
     "signOut": "Iziet"
   },
   "setup": {

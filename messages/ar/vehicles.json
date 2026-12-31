@@ -6,8 +6,11 @@
     "addVehicle": "إضافة مركبة",
     "importVehicles": "استيراد",
     "emptySearch": "لا توجد مركبات تطابق بحثك.",
+    "foundInArchived": "موجودة ضمن المركبات المؤرشفة: {count}",
     "emptyArchived": "لا توجد مركبات مؤرشفة.",
     "empty": "لا توجد مركبات بعد.",
+    "emptyInspectionOverdue": "لا توجد مركبات تأخر موعد فحصها.",
+    "emptyInspectionDue": "لا توجد فحوصات مستحقة في هذه الفترة.",
     "table": {
       "plate": "لوحة الترخيص",
       "vehicle": "المركبة",
@@ -207,6 +210,7 @@
     "due": "الاستحقاق {date}",
     "dueAt": "الاستحقاق عند {mileage} {unit}",
     "editTitle": "تعديل التذكير",
+    "deleteTitle": "هل تريد حذف هذا التذكير؟",
     "addTitle": "إضافة تذكير",
     "titleLabel": "العنوان *",
     "titlePlaceholder": "مثال: تغيير الزيت",
@@ -219,9 +223,9 @@
     "reminderUpdated": "تم تحديث التذكير",
     "reminderCreated": "تم إنشاء التذكير",
     "saveError": "تعذّر حفظ التذكير",
-    "notifyLabel": "نبّهني عند الاستحقاق",
+    "notifyLabel": "التنبيه عند الاستحقاق",
     "notifyInApp": "إشعار داخل التطبيق",
-    "notifyEmail": "البريد الإلكتروني"
+    "notifyEmail": "بريد إلكتروني إلى المالك والمسؤولين"
   },
   "services": {
     "searchPlaceholder": "ابحث في السجلات...",
@@ -273,6 +277,7 @@
     "pin": "تثبيت",
     "unpin": "إلغاء التثبيت",
     "delete": "حذف",
+    "deleteTitle": "هل تريد حذف هذه الملاحظة؟",
     "showing": "عرض {start}-{end} من {total}",
     "perPage": "في الصفحة",
     "page": "الصفحة {page} من {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "تم إنشاء أمر العمل، لكن تعذّر إزالة الملاحظات من المركبة.",
     "workOrderFailed": "تعذّر إنشاء أمر العمل. حاول مرة أخرى.",
     "delete": "حذف",
+    "deleteTitle": "هل تريد حذف هذه الملاحظة؟",
     "findingCreated": "تمت إضافة الملاحظة",
     "findingUpdated": "تم تحديث الملاحظة",
     "findingResolved": "تم حل الملاحظة",

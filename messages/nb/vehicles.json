@@ -6,8 +6,11 @@
     "addVehicle": "Legg til kjøretøy",
     "importVehicles": "Importer",
     "emptySearch": "Ingen kjøretøy samsvarer med søket ditt.",
+    "foundInArchived": "Funnet blant arkiverte kjøretøy: {count}",
     "emptyArchived": "Ingen arkiverte kjøretøy.",
     "empty": "Ingen kjøretøy ennå.",
+    "emptyInspectionOverdue": "Ingen kjøretøy har forfalt EU-kontroll.",
+    "emptyInspectionDue": "Ingen EU-kontroller forfaller i denne perioden.",
     "table": {
       "plate": "Skilt",
       "vehicle": "Kjøretøy",
@@ -207,6 +210,7 @@
     "due": "Forfaller {date}",
     "dueAt": "Forfaller ved {mileage} {unit}",
     "editTitle": "Rediger påminnelse",
+    "deleteTitle": "Slette denne påminnelsen?",
     "addTitle": "Legg til påminnelse",
     "titleLabel": "Tittel *",
     "titlePlaceholder": "f.eks. Oljeskift",
@@ -219,9 +223,9 @@
     "reminderUpdated": "Påminnelse oppdatert",
     "reminderCreated": "Påminnelse opprettet",
     "saveError": "Kunne ikke lagre påminnelse",
-    "notifyLabel": "Varsle meg ved forfall",
+    "notifyLabel": "Varsle ved forfall",
     "notifyInApp": "Varsel i appen",
-    "notifyEmail": "E-post"
+    "notifyEmail": "E-post til eier og administratorer"
   },
   "services": {
     "searchPlaceholder": "Søk i oppføringer...",
@@ -273,6 +277,7 @@
     "pin": "Fest",
     "unpin": "Løsne",
     "delete": "Slett",
+    "deleteTitle": "Slette dette notatet?",
     "showing": "Viser {start}-{end} av {total}",
     "perPage": "per side",
     "page": "Side {page} av {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "Arbeidsordren ble opprettet, men observasjonene kunne ikke fjernes fra kjøretøyet.",
     "workOrderFailed": "Kunne ikke opprette arbeidsordren. Prøv igjen.",
     "delete": "Slett",
+    "deleteTitle": "Slette denne observasjonen?",
     "findingCreated": "Observasjon lagt til",
     "findingUpdated": "Observasjon oppdatert",
     "findingResolved": "Observasjon løst",

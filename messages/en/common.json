@@ -275,7 +275,10 @@
   },
   "shareLink": {
     "generateFailed": "Couldn't create the link. Try again.",
-    "revokeFailed": "Couldn't confirm the link was revoked. It may still work for anyone who has it.",
+    "revokeFailed": "Couldn't confirm the link was turned off. It may still work for anyone who has it.",
+    "turnOff": "Turn off link",
+    "turnOffTitle": "Turn off this link?",
+    "turnOffDescription": "The customer can no longer open the link you sent. If you share again, they need the new link.",
     "channelNotConnected": "Connect {channel} under Integrations to send this way.",
     "openIntegrations": "Open Integrations",
     "channelNotInPlan": "{channel} is not included in your plan.",
@@ -309,7 +312,8 @@
       "save": "Save",
       "saved": "Link expiry saved",
       "saveFailed": "Couldn't save the link expiry. Try again."
-    }
+    },
+    "preview": "See what the customer sees"
   },
   "searchableSelect": {
     "choose": "Choose...",
@@ -337,6 +341,12 @@
     "irreversible": "This cannot be undone.",
     "andMore": "and {count} more",
     "typeToConfirm": "Type <b>{text}</b> to confirm"
+  },
+  "leaveForm": {
+    "title": "Leave without saving?",
+    "body": "What you typed will be lost.",
+    "leave": "Leave",
+    "stay": "Keep editing"
   },
   "fieldErrors": {
     "required": "Fill this in.",

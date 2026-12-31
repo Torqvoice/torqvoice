@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "W magazynie",
     "released": "Wydane",
-    "disposed": "Zutylizowane"
+    "disposed": "Spisane"
   },
   "conditions": {
     "good": "Dobry",
@@ -53,6 +53,7 @@
     "search": "Szukaj po rejestracji, kliencie, marce lub półce",
     "checkIn": "Przyjmij opony",
     "empty": "Brak kompletów opon. Przyjmij komplet, aby zacząć.",
+    "noMatch": "Brak pasujących kompletów opon.",
     "unassigned": "Nieprzypisane",
     "reference": "Nr",
     "vehicle": "Pojazd",
@@ -112,6 +113,7 @@
     "success": "Komplet {reference} odłożony na {code}",
     "failed": "Nie udało się przyjąć kompletu",
     "noVehiclesForCustomer": "Ten klient nie ma jeszcze pojazdów. Najpierw dodaj pojazd na jego stronie klienta.",
+    "noVehiclesFound": "Nie znaleziono pojazdów.",
     "treatmentsHint": "Co należy zrobić z tym kompletem przed magazynowaniem lub montażem.",
     "storedBefore": "Już tu przechowywane",
     "storedBeforeHint": "Wracają te same opony? Wybierz komplet, a sezon dołączy do jego historii.",
@@ -129,17 +131,18 @@
     "title": "Półki",
     "description": "Skonfiguruj magazyn raz, a potem od razu widzisz, co i gdzie się zmieści.",
     "addWarehouse": "Dodaj lokalizację",
+    "editWarehouse": "Edytuj lokalizację",
     "addShelves": "Dodaj półki",
     "warehouseName": "Nazwa",
     "warehouseNamePlaceholder": "Budynek główny, Kontener 2, Zaplecze",
     "warehouseAddress": "Adres",
     "warehouseCreated": "Dodano lokalizację magazynową",
+    "warehouseUpdated": "Zaktualizowano lokalizację magazynową",
     "warehouseDeleted": "Usunięto {name}",
-    "warehouseArchived": "Zarchiwizowano {name}",
     "deleteWarehouse": "Usuń lokalizację",
     "deleteWarehouseTitle": "Usunąć {name}?",
     "deleteWarehouseBody": "Spowoduje to usunięcie lokalizacji i wszystkich jej półek.",
-    "deleteWarehouseBodyOccupied": "Ta lokalizacja nadal zawiera {count} opon, więc zostanie zarchiwizowana zamiast usunięta.",
+    "stillHoldsTires": "{count, plural, one {Jest tu jeszcze # opona. Najpierw ją przenieś lub wydaj.} few {Są tu jeszcze # opony. Najpierw je przenieś lub wydaj.} many {Jest tu jeszcze # opon. Najpierw je przenieś lub wydaj.} other {Jest tu jeszcze # opony. Najpierw je przenieś lub wydaj.}}",
     "totalCapacity": "Łączna pojemność",
     "totalStored": "Obecnie w magazynie",
     "totalFree": "Wolne miejsce",
@@ -189,7 +192,7 @@
     "check_in": "Przyjęto",
     "check_out": "Wydano",
     "relocate": "Przeniesiono",
-    "dispose": "Zutylizowano",
+    "dispose": "Spisano",
     "measure": "Zmierzono"
   },
   "detail": {
@@ -210,6 +213,7 @@
     "phone": "Telefon",
     "deleteTitle": "Usunąć ten komplet opon?",
     "deleteBody": "Komplet i cała jego historia zostaną usunięte. Tej operacji nie można cofnąć.",
+    "deleteBodyStored": "Komplet i cała jego historia zostaną usunięte. Tej operacji nie można cofnąć. Jeśli klient zabiera opony, użyj zamiast tego „Wydaj”.",
     "deleted": "Usunięto komplet opon",
     "deleteFailed": "Nie udało się usunąć kompletu",
     "belowLimit": "{count} opon(y) na granicy wymiany lub poniżej.",

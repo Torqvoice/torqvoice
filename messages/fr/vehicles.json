@@ -6,8 +6,11 @@
     "addVehicle": "Ajouter un véhicule",
     "importVehicles": "Importer",
     "emptySearch": "Aucun véhicule ne correspond à votre recherche.",
+    "foundInArchived": "Trouvés dans les véhicules archivés : {count}",
     "emptyArchived": "Aucun véhicule archivé.",
     "empty": "Aucun véhicule pour le moment.",
+    "emptyInspectionOverdue": "Aucun véhicule n'a de contrôle en retard.",
+    "emptyInspectionDue": "Aucun contrôle à faire sur cette période.",
     "table": {
       "plate": "Plaque",
       "vehicle": "Véhicule",
@@ -207,6 +210,7 @@
     "due": "Échéance le {date}",
     "dueAt": "Échéance à {mileage} {unit}",
     "editTitle": "Modifier le rappel",
+    "deleteTitle": "Supprimer ce rappel ?",
     "addTitle": "Ajouter un rappel",
     "titleLabel": "Titre *",
     "titlePlaceholder": "ex. Vidange d'huile",
@@ -219,9 +223,9 @@
     "reminderUpdated": "Rappel mis à jour",
     "reminderCreated": "Rappel créé",
     "saveError": "Échec de l'enregistrement du rappel",
-    "notifyLabel": "Me notifier à l'échéance",
+    "notifyLabel": "Notifier à l'échéance",
     "notifyInApp": "Notification dans l'app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail au propriétaire et aux administrateurs"
   },
   "services": {
     "searchPlaceholder": "Rechercher des dossiers...",
@@ -273,6 +277,7 @@
     "pin": "Épingler",
     "unpin": "Désépingler",
     "delete": "Supprimer",
+    "deleteTitle": "Supprimer cette note ?",
     "showing": "Affichage de {start}-{end} sur {total}",
     "perPage": "par page",
     "page": "Page {page} sur {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "L'ordre de travail a été créé, mais les observations n'ont pas pu être retirées du véhicule.",
     "workOrderFailed": "Impossible de créer l'ordre de travail. Veuillez réessayer.",
     "delete": "Supprimer",
+    "deleteTitle": "Supprimer cette observation ?",
     "findingCreated": "Observation ajoutée",
     "findingUpdated": "Observation mise à jour",
     "findingResolved": "Observation résolue",

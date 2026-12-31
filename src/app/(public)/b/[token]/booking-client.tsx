@@ -1,16 +1,27 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { CalendarCheck, CalendarX, Loader2, Phone } from 'lucide-react'
+import { CalendarCheck, CalendarX, Clock, Loader2, MapPin, Phone } from 'lucide-react'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { isolateLtr } from '@/i18n/config'
 import { formatDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import {
   type BookingPage,
-  cancelBooking,
-  confirmBooking,
+  bookInspectionTime,
+  cancelInspectionBooking,
   getBookingPage,
 } from '@/features/inspection-reminders/Actions/bookingActions'
 
@@ -28,6 +39,14 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
   const [start, setStart] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const times = useRef<HTMLDivElement>(null)
+
+  // The times open under the days, which on a phone can be below the screen: a
+  // tap on a day then looked like it did nothing.
+  useEffect(() => {
+    if (day) times.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+  }, [day])
 
   // Times on the workshop's clock: next-intl would format in the server's
   // zone, which put a 07:00 opening in Oslo at "6:00 AM".
@@ -49,39 +68,48 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
 
   const openDays = useMemo(() => page.days.filter((d) => d.status !== 'closed'), [page.days])
   const chosenDay = day ? page.days.find((d) => d.date === day) : null
+  const needsLegend = openDays.some((d) => d.status !== 'open')
 
+  /** The page as the workshop has it now; null when it could not be read. */
   const refresh = async () => {
     const next = await getBookingPage(token).catch(() => null)
     if (next) setPage(next)
+    return next
   }
 
   const book = async (iso: string) => {
     setBusy(true)
-    try {
-      await confirmBooking({ token, start: iso, note: note || undefined })
-      toast.success(t('bookedToast'))
-      await refresh()
+    const result = await bookInspectionTime({
+      token,
+      start: iso,
+      note: note.trim() || undefined,
+    }).catch(() => null)
+    // What the page says now decides, not the answer: one that was lost on a
+    // weak signal, or a second tap, is booked all the same.
+    const next = await refresh()
+    if (result?.ok || next?.state === 'booked') {
+      toast.success(
+        (next ?? page).bookingMode === 'request' && next?.booking?.pendingApproval !== false
+          ? t('requestedToast')
+          : t('bookedToast')
+      )
       setDay(null)
       setStart(null)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('bookFailed'))
-      await refresh()
-    } finally {
-      setBusy(false)
+    } else {
+      setStart(null)
+      toast.error(result?.reason === 'taken' ? t('taken') : t('bookFailed'))
     }
+    setBusy(false)
   }
 
   const cancel = async () => {
     setBusy(true)
-    try {
-      await cancelBooking(token)
-      toast.success(t('cancelledToast'))
-      await refresh()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('cancelFailed'))
-    } finally {
-      setBusy(false)
-    }
+    const result = await cancelInspectionBooking(token).catch(() => null)
+    const next = await refresh()
+    if (result?.ok || (next && !next.booking)) toast.success(t('cancelledToast'))
+    else toast.error(t('cancelFailed'))
+    setAsking(false)
+    setBusy(false)
   }
 
   const header = (
@@ -99,9 +127,13 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
   const vehicle = (
     <div className="rounded-lg border bg-muted/30 p-3 text-sm">
       <p className="font-medium">
-        {page.vehicle.label}
+        <bdi>{page.vehicle.label}</bdi>
         {page.vehicle.licensePlate && (
-          <span className="ml-2 font-mono text-muted-foreground">{page.vehicle.licensePlate}</span>
+          // The gap on the span: a bdi reads left to right by itself, so its own
+          // "start" is the wrong side on an Arabic page.
+          <span className="ms-2 font-mono text-muted-foreground">
+            <bdi>{page.vehicle.licensePlate}</bdi>
+          </span>
         )}
       </p>
       <p className="text-muted-foreground">
@@ -115,19 +147,32 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
   const phone = page.workshop.phone ? (
     <a
       href={`tel:${page.workshop.phone.replace(/\s+/g, '')}`}
-      className="inline-flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"
+      className="flex min-h-11 w-fit items-center gap-2 text-sm text-primary underline-offset-4 hover:underline"
     >
-      <Phone className="h-4 w-4" />
-      {t('callUs', { phone: page.workshop.phone })}
+      <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {t('callUs', { phone: isolateLtr(page.workshop.phone, locale) })}
     </a>
   ) : null
+
+  const address = page.workshop.address ? (
+    <p className="flex items-start gap-2 text-sm">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span className="whitespace-pre-line">{page.workshop.address}</span>
+    </p>
+  ) : null
+
+  const calendarIcon = busy ? (
+    <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />
+  ) : (
+    <CalendarCheck className="me-2 h-4 w-4" aria-hidden="true" />
+  )
 
   let body: React.ReactNode
   if (page.state === 'booked' && page.booking) {
     body = (
       <div className="space-y-4">
         <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
-          <CalendarCheck className="mt-0.5 h-5 w-5 text-emerald-600" />
+          <CalendarCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
           <div>
             <p className="font-medium">
               {page.booking.pendingApproval
@@ -135,18 +180,62 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
                 : t('booked', { when: when(page.booking.start) })}
             </p>
             <p className="text-sm text-muted-foreground">
-              {page.booking.pendingApproval ? t('pendingHint') : t('bookedHint')}
+              {page.booking.pendingApproval
+                ? t('pendingHint')
+                : page.booking.canCancel
+                  ? t('bookedHint')
+                  : t('startedHint')}
             </p>
           </div>
         </div>
-        <Button variant="outline" onClick={cancel} disabled={busy}>
-          {busy ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <CalendarX className="mr-2 h-4 w-4" />
-          )}
-          {t('changeOrCancel')}
-        </Button>
+        {address}
+        {phone}
+        {page.booking.canCancel && (
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => setAsking(true)}
+            disabled={busy}
+          >
+            <CalendarX className="me-2 h-4 w-4" aria-hidden="true" />
+            {t('changeOrCancel')}
+          </Button>
+        )}
+        {/* "Change" is on the button too, so nobody loses a time by looking. */}
+        <AlertDialog open={asking} onOpenChange={(open) => !busy && setAsking(open)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('cancelAsk')}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {when(page.booking.start)}
+                <br />
+                {page.canRebook ? t('cancelAskRebook') : t('cancelAskCall')}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="h-11" disabled={busy}>
+                {t('cancelNo')}
+              </AlertDialogCancel>
+              <Button variant="destructive" className="h-11" onClick={cancel} disabled={busy}>
+                {busy && <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+                {t('cancelYes')}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    )
+  } else if (page.state === 'past' && page.booking) {
+    body = (
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-4">
+          <Clock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div>
+            <p className="font-medium">{t('past', { when: when(page.booking.start) })}</p>
+            <p className="text-sm text-muted-foreground">{t('pastHint')}</p>
+          </div>
+        </div>
+        {address}
         {phone}
       </div>
     )
@@ -169,68 +258,75 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
   } else {
     body = (
       <div className="space-y-5">
+        {page.lostBooking && (
+          <p className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+            <CalendarX className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            {t('noBooking')}
+          </p>
+        )}
         {!day && (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">{t('firstSlot')}</p>
             <Button
               size="lg"
-              className="w-full justify-start text-left"
+              className="h-auto min-h-12 w-full justify-start whitespace-normal py-2.5 text-start"
               onClick={() => book(page.firstStart as string)}
               disabled={busy}
             >
-              {busy ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <CalendarCheck className="mr-2 h-4 w-4" />
-              )}
+              {calendarIcon}
               {t('bookThis', { when: when(page.firstStart) })}
             </Button>
           </div>
         )}
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">{day ? t('pickTime') : t('pickAnother')}</p>
-          <div className="flex flex-wrap gap-1.5">
+          <p className="text-sm font-medium">{t('pickAnother')}</p>
+          <div className="flex flex-wrap gap-2">
             {openDays.map((d) => (
               <button
                 key={d.date}
                 type="button"
-                disabled={d.status === 'full'}
+                disabled={d.status === 'full' || busy}
+                aria-pressed={day === d.date}
                 onClick={() => {
                   setDay(d.date)
                   setStart(null)
                 }}
-                className={`rounded-md border px-2.5 py-1.5 text-xs transition-colors ${
+                className={cn(
+                  'min-h-11 rounded-md border px-3 text-sm transition-colors',
                   day === d.date
                     ? 'border-primary bg-primary text-primary-foreground'
                     : d.status === 'full'
                       ? 'cursor-not-allowed border-border text-muted-foreground/50 line-through'
                       : d.status === 'limited'
-                        ? 'border-amber-500/40 hover:bg-amber-500/10'
+                        ? 'border-amber-500/40 bg-amber-500/10'
                         : 'hover:bg-muted'
-                }`}
+                )}
                 title={t(`day.${d.status}`)}
               >
                 {dayLabel(d.date)}
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">{t('legend')}</p>
+          {needsLegend && <p className="text-xs text-muted-foreground">{t('legend')}</p>}
         </div>
 
         {chosenDay && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-1.5">
+          <div ref={times} className="scroll-my-4 space-y-3">
+            <p className="text-sm font-medium">{t('pickTime')}</p>
+            <div className="flex flex-wrap gap-2">
               {chosenDay.starts.map((iso) => (
                 <button
                   key={iso}
                   type="button"
+                  aria-pressed={start === iso}
                   onClick={() => setStart(iso)}
-                  className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                  className={cn(
+                    'min-h-11 rounded-md border px-3 text-sm transition-colors',
                     start === iso
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'hover:bg-muted'
-                  }`}
+                  )}
                 >
                   {time(iso)}
                 </button>
@@ -239,20 +335,17 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
             <Textarea
               rows={2}
               placeholder={t('notePlaceholder')}
+              aria-label={t('notePlaceholder')}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={500}
             />
             <Button
-              className="w-full"
+              className="h-auto min-h-12 w-full whitespace-normal py-2.5"
               disabled={!start || busy}
               onClick={() => start && book(start)}
             >
-              {busy ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <CalendarCheck className="mr-2 h-4 w-4" />
-              )}
+              {calendarIcon}
               {start ? t('confirmFor', { when: when(start) }) : t('pickTimeFirst')}
             </Button>
           </div>
@@ -263,6 +356,7 @@ export function BookingClient({ token, initial }: { token: string; initial: Book
             ? t('modeRequestNote')
             : t('modeDirectNote', { minutes: page.durationMinutes })}
         </p>
+        {address}
         {phone}
       </div>
     )

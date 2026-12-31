@@ -8,6 +8,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { AppCard } from '@/components/app-card'
 import type { InspectionsDueSummary } from '@/features/vehicles/Actions/inspectionStatusActions'
 import { CardEmpty } from '@/components/card-empty'
@@ -148,6 +151,7 @@ interface ReminderItem {
   title: string
   description: string | null
   dueDate: Date | null
+  hasDueTime?: boolean
   dueMileage: number | null
   customer: { id: string; name: string } | null
   vehicle: {
@@ -156,6 +160,7 @@ interface ReminderItem {
     model: string
     year: number
     licensePlate: string | null
+    mileage?: number
   } | null
 }
 
@@ -407,6 +412,7 @@ export function DashboardClient({
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
   const router = useRouter()
   const { formatDate } = useFormatDate()
+  const { timezone } = useDateSettings()
   const [navigatingId, setNavigatingId] = useState<string | null>(null)
   const recentNav = useTableKeyboardNav()
   const activeNav = useTableKeyboardNav()
@@ -611,47 +617,50 @@ export function DashboardClient({
   return (
     <TooltipProvider>
       <div className="space-y-4">
-        {/* Quick stats row */}
-        <div
-          className={`grid grid-cols-2 gap-2 ${stats.isAdmin ? (stats.lowStockParts > 0 ? 'sm:grid-cols-5' : 'sm:grid-cols-4') : 'sm:grid-cols-2'}`}
-        >
-          <StatTile
-            href="/work-orders?status=active"
-            label={t('stats.activeJobs')}
-            value={stats.activeJobs}
-            icon={ClipboardList}
-          />
-          <StatTile
-            href="/work-orders?status=pending"
-            label={t('stats.pending')}
-            value={stats.pendingJobs}
-            icon={Clock}
-          />
-          {stats.isAdmin && (
+        {/* Quick stats row. Side by side only where the numbers fit: a tablet
+            with the menu open has less room than its screen suggests. */}
+        <div className="@container">
+          <div
+            className={`grid grid-cols-2 gap-2 ${stats.isAdmin ? (stats.lowStockParts > 0 ? '@md:grid-cols-3 @2xl:grid-cols-5' : '@2xl:grid-cols-4') : ''}`}
+          >
             <StatTile
-              href="/inventory"
-              label={t('stats.totalParts')}
-              value={stats.totalParts}
-              icon={Package}
+              href="/work-orders?status=active"
+              label={t('stats.activeJobs')}
+              value={stats.activeJobs}
+              icon={ClipboardList}
             />
-          )}
-          {stats.isAdmin && stats.lowStockParts > 0 && (
             <StatTile
-              href="/inventory?lowStock=1"
-              label={t('stats.lowStock')}
-              value={stats.lowStockParts}
-              icon={AlertTriangle}
-              tone="warning"
+              href="/work-orders?status=pending"
+              label={t('stats.pending')}
+              value={stats.pendingJobs}
+              icon={Clock}
             />
-          )}
-          {stats.isAdmin && (
-            <StatTile
-              href="/customers"
-              label={t('stats.totalCustomers')}
-              value={stats.totalCustomers}
-              icon={Users}
-            />
-          )}
+            {stats.isAdmin && (
+              <StatTile
+                href="/inventory"
+                label={t('stats.totalParts')}
+                value={stats.totalParts}
+                icon={Package}
+              />
+            )}
+            {stats.isAdmin && stats.lowStockParts > 0 && (
+              <StatTile
+                href="/inventory?lowStock=1"
+                label={t('stats.lowStock')}
+                value={stats.lowStockParts}
+                icon={AlertTriangle}
+                tone="warning"
+              />
+            )}
+            {stats.isAdmin && (
+              <StatTile
+                href="/customers"
+                label={t('stats.totalCustomers')}
+                value={stats.totalCustomers}
+                icon={Users}
+              />
+            )}
+          </div>
         </div>
 
         {/* Dashboard controls, sitting above the grid they act on. */}
@@ -973,12 +982,9 @@ export function DashboardClient({
                 ) : (
                   <div className="divide-y">
                     {upcomingReminders.map((r) => {
-                      const now = new Date()
-                      const sevenDaysFromNow = new Date(now)
-                      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7)
-                      const isOverdue = r.dueDate && new Date(r.dueDate) < now
-                      const isDueSoon =
-                        r.dueDate && !isOverdue && new Date(r.dueDate) <= sevenDaysFromNow
+                      const urgency = reminderUrgency(r, r.vehicle?.mileage, timezone)
+                      const isOverdue = urgency === 'overdue'
+                      const isDueSoon = urgency === 'due-soon'
 
                       return (
                         <div
@@ -1291,18 +1297,6 @@ export function DashboardClient({
                 badge={serviceRequests?.length || undefined}
                 description={t('serviceRequests.description')}
                 contentClassName="p-0"
-                footer={
-                  !serviceRequests || serviceRequests.length === 0 ? undefined : (
-                    <button
-                      type="button"
-                      onClick={() => router.push('/customers')}
-                      className="flex w-full items-center justify-between font-medium transition-colors hover:text-foreground"
-                    >
-                      {t('viewAll')}
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
-                  )
-                }
               >
                 {!serviceRequests || serviceRequests.length === 0 ? (
                   <CardEmpty icon={CalendarClock} title={t('serviceRequests.noData')} />
@@ -2268,8 +2262,9 @@ export function DashboardClient({
                   <div className="divide-y">
                     {inspectionsDue.items.map((item) => {
                       const due = new Date(item.dueAt)
-                      const isOverdue = due.getTime() < Date.now()
-                      const isSoon = !isOverdue && due.getTime() - Date.now() < 30 * 86_400_000
+                      const tone = inspectionTone(due, timezone)
+                      const isOverdue = tone === 'overdue'
+                      const isSoon = tone === 'soon'
                       return (
                         <div
                           key={item.vehicleId}

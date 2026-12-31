@@ -6,8 +6,11 @@
     "addVehicle": "Araç Ekle",
     "importVehicles": "İçe Aktar",
     "emptySearch": "Aramanızla eşleşen araç bulunamadı.",
+    "foundInArchived": "Arşivlenmiş araçlarda bulundu: {count}",
     "emptyArchived": "Arşivlenmiş araç yok.",
     "empty": "Henüz araç yok.",
+    "emptyInspectionOverdue": "Muayenesi gecikmiş araç yok.",
+    "emptyInspectionDue": "Bu dönemde muayenesi gelen araç yok.",
     "table": {
       "plate": "Plaka",
       "vehicle": "Araç",
@@ -207,6 +210,7 @@
     "due": "Son tarih: {date}",
     "dueAt": "{mileage} {unit} kilometrede",
     "editTitle": "Hatırlatıcıyı Düzenle",
+    "deleteTitle": "Bu hatırlatıcı silinsin mi?",
     "addTitle": "Hatırlatıcı Ekle",
     "titleLabel": "Başlık *",
     "titlePlaceholder": "örn. Yağ Değişimi",
@@ -221,7 +225,7 @@
     "saveError": "Hatırlatıcı kaydedilemedi",
     "notifyLabel": "Vadesi geldiğinde bildir",
     "notifyInApp": "Uygulama içi bildirim",
-    "notifyEmail": "E-posta"
+    "notifyEmail": "Sahibe ve yöneticilere e-posta"
   },
   "services": {
     "searchPlaceholder": "Kayıtlarda ara...",
@@ -273,6 +277,7 @@
     "pin": "Sabitle",
     "unpin": "Sabitlemeyi Kaldır",
     "delete": "Sil",
+    "deleteTitle": "Bu not silinsin mi?",
     "showing": "{start}-{end} / {total} gösteriliyor",
     "perPage": "sayfa başına",
     "page": "Sayfa {page} / {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "İş emri oluşturuldu, ancak gözlemler araçtan kaldırılamadı.",
     "workOrderFailed": "İş emri oluşturulamadı. Tekrar deneyin.",
     "delete": "Sil",
+    "deleteTitle": "Bu gözlem silinsin mi?",
     "findingCreated": "Gözlem eklendi",
     "findingUpdated": "Gözlem güncellendi",
     "findingResolved": "Gözlem çözüldü",

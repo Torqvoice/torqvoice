@@ -4,6 +4,7 @@
   "allCategories": "Alle Kategorien",
   "applyMarkup": "Aufschlag anwenden",
   "addPart": "Teil hinzufügen",
+  "lowStockFilter": "Geringer Bestand",
   "table": {
     "partNumber": "Teilenr.",
     "name": "Name",
@@ -20,7 +21,7 @@
   "empty": {
     "noMatch": "Keine Teile entsprechen Ihrer Suche.",
     "noParts": "Noch keine Teile im Lager.",
-    "noLowStock": "Derzeit liegt nichts unter dem Meldebestand.",
+    "noLowStock": "Kein Teil hat seine Mindestmenge erreicht oder unterschritten.",
     "noReorderPoints": "Es sind keine Meldebestände gesetzt, daher kann kein Teil als knapp gelten.",
     "configureReorderPoints": "Standard-Meldebestand festlegen"
   },
@@ -55,8 +56,12 @@
     "cancel": "Abbrechen",
     "apply": "Anwenden",
     "overrideExisting": "Bestehende Verkaufspreise überschreiben",
-    "overrideExistingHint": "Alle Teile werden aktualisiert, auch solche mit einem bestehenden Verkaufspreis.",
+    "overrideExistingHint": "Alle Teile werden aktualisiert, auch solche mit einem bestehenden Verkaufspreis. Teile ohne Einkaufspreis behalten ihren Preis.",
     "skipExistingHint": "Nur Teile ohne Verkaufspreis werden aktualisiert.",
+    "confirmTitle": "{count, plural, one {Verkaufspreis von # Teil ändern?} other {Verkaufspreis von # Teilen ändern?}}",
+    "confirmBody": "Von Hand festgelegte Preise werden ersetzt.",
+    "confirmAction": "Preise ändern",
+    "updated": "{count, plural, =0 {Keine Verkaufspreise geändert} one {# Verkaufspreis aktualisiert} other {# Verkaufspreise aktualisiert}}",
     "newPartsNote": "Bei neuen Teilen wird {sellPrice} mit diesem Aufschlag ausgefüllt, sobald {unitCost} eingegeben wird.",
     "settingsNote": "{setting} unter {settings} > {workshop} ist eine separate Einstellung. Sie gilt, wenn Teile in einen Auftrag kommen."
   },
@@ -68,6 +73,7 @@
   },
   "scanBarcode": "Scannen",
   "barcodeScan": {
+    "lookupFailed": "Das Teil konnte nicht abgerufen werden. Verbindung prüfen und erneut versuchen.",
     "title": "Gescanntes Teil",
     "notFound": "Kein Teil für Barcode \"{barcode}\" gefunden",
     "createNew": "Neues Teil anlegen",

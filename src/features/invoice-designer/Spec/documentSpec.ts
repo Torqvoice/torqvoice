@@ -82,6 +82,12 @@ export type Node =
       id?: string
       text: string
       style?: TextStyle
+      /**
+       * Set when a word is wider than the box the text prints in, which is a
+       * long email address more often than not: the room there is, in points.
+       * The word then wraps inside itself instead of running out of the box.
+       */
+      breakWordsAt?: number
       anchor?: Anchor
     }
   /** A fragment from the rich-text editor: notes are written in it. */
@@ -98,7 +104,20 @@ export type Node =
   | {
       kind: 'table'
       id?: string
-      columns: { key: string; label: string; width: number | 'flex'; align?: 'left' | 'right' }[]
+      columns: {
+        key: string
+        label: string
+        width: number | 'flex'
+        align?: 'left' | 'right'
+        /** Room kept clear at the column's right edge, in points. */
+        gap?: number
+        /**
+         * Set when a word in the column is wider than the column: the room
+         * its text has, in points. A word wider than this wraps inside itself
+         * instead of printing across the next column. See fitColumns.
+         */
+        breakWordsAt?: number
+      }[]
       rows: Record<string, string>[]
       /** A second line under a cell, for a part number under its description. */
       subKey?: string

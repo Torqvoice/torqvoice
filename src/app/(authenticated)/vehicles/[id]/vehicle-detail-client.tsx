@@ -23,6 +23,9 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup, ButtonGroupSeparator } from '@/components/ui/button-group'
@@ -249,11 +252,10 @@ function findingTone(severity: string): LampTone {
 }
 
 /** Overdue is red, inside thirty days amber, further out a plain grey. */
-function inspectionTone(dueAt: Date): LampTone {
-  const left = new Date(dueAt).getTime() - Date.now()
-  if (left < 0) return 'red'
-  if (left < 30 * 86_400_000) return 'amber'
-  return 'slate'
+const INSPECTION_LAMP: Record<ReturnType<typeof inspectionTone>, LampTone> = {
+  overdue: 'red',
+  soon: 'amber',
+  later: 'slate',
 }
 
 /** A note's text without its markup, for a short preview. */
@@ -604,20 +606,10 @@ export function VehicleDetailClient({
     })
   }
 
-  const now = new Date()
-  const sevenDaysFromNow = new Date(now)
-  sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7)
-
-  const getUrgency = (r: VehicleDetail['reminders'][number]) => {
-    if (r.isCompleted) return 'completed'
-    if (r.dueDate && new Date(r.dueDate) < now) return 'overdue'
-    if (r.dueDate && new Date(r.dueDate) <= sevenDaysFromNow) return 'due-soon'
-    return 'normal'
-  }
-
-  const overdueCount = vehicle.reminders.filter(
-    (r) => !r.isCompleted && r.dueDate && new Date(r.dueDate) < now
-  ).length
+  const { timezone } = useDateSettings()
+  const getUrgency = (r: VehicleDetail['reminders'][number]) =>
+    reminderUrgency(r, vehicle.mileage, timezone)
+  const overdueCount = vehicle.reminders.filter((r) => getUrgency(r) === 'overdue').length
 
   const filteredReminders = vehicle.reminders.filter((r) => {
     if (reminderFilter === 'active') return !r.isCompleted
@@ -687,7 +679,11 @@ export function VehicleDetailClient({
     vehicle.serviceRecords.reduce((sum, s) => sum + (s.totalAmount > 0 ? s.totalAmount : s.cost), 0)
 
   const openFindings = findingBatch.rows.filter((f) => f.status === 'open')
-  const activeReminders = vehicle.reminders.filter((r) => !r.isCompleted)
+  // Three of these fit at the top of the page, so the overdue ones go first: one
+  // that is due by mileage has no date and would otherwise come last.
+  const activeReminders = vehicle.reminders
+    .filter((r) => !r.isCompleted)
+    .sort((a, b) => Number(getUrgency(b) === 'overdue') - Number(getUrgency(a) === 'overdue'))
   // An appointment with no job behind it is a booking too: "Next booking"
   // shows it when it comes before the next booked work order.
   const firstAppointment = appointments.find((a) => a.upcoming)
@@ -831,28 +827,50 @@ export function VehicleDetailClient({
     return t('severityRare')
   }
 
-  const handleDeleteNote = async (id: string) => {
-    const result = await deleteNote(id)
+  /** Asks first; the answer says whether the note is gone. */
+  const handleDeleteNote = async (note: Pick<NoteRow, 'id' | 'title'>) => {
+    const ok = await confirm({
+      title: tNotes('deleteTitle'),
+      subject: [{ label: note.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return false
+    const result = await deleteNote(note.id)
     if (result.success) {
       toast.success(t('noteDeleted'))
       router.refresh()
     } else {
       modal.open('error', tErr('error'), result.error || t('noteDeleteError'))
     }
+    return result.success
   }
 
   const handleTogglePin = async (id: string) => {
     const result = await toggleNotePin(id)
     if (result.success) router.refresh()
+    else toast.error(result.error || tNotes('saveError'))
   }
 
   const handleToggleReminder = async (id: string) => {
     const result = await toggleReminder(id)
     if (result.success) router.refresh()
+    else toast.error(result.error || tr('saveError'))
   }
 
-  const handleDeleteReminder = async (id: string) => {
-    const result = await deleteReminder(id)
+  const handleDeleteReminder = async (reminder: { id: string; title: string }) => {
+    const ok = await confirm({
+      title: tr('deleteTitle'),
+      subject: [{ label: reminder.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteReminder(reminder.id)
     if (result.success) {
       toast.success(t('reminderDeleted'))
       router.refresh()
@@ -861,8 +879,17 @@ export function VehicleDetailClient({
     }
   }
 
-  const handleDeleteFinding = async (id: string) => {
-    const result = await deleteFinding(id)
+  const handleDeleteFinding = async (finding: Pick<FindingRow, 'id' | 'description'>) => {
+    const ok = await confirm({
+      title: tf('deleteTitle'),
+      subject: [{ label: finding.description }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteFinding(finding.id)
     if (result.success) {
       toast.success(tf('findingDeleted'))
       router.refresh()
@@ -1332,7 +1359,9 @@ export function VehicleDetailClient({
                       }
                     >
                       <StatusLamp
-                        tone={inspectionTone(vehicle.inspectionStatus.dueAt)}
+                        tone={
+                          INSPECTION_LAMP[inspectionTone(vehicle.inspectionStatus.dueAt, timezone)]
+                        }
                         className="text-[13px] font-normal text-foreground"
                       >
                         <span className="tabular-nums">
@@ -2498,7 +2527,7 @@ export function VehicleDetailClient({
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                   className="text-destructive"
-                                  onClick={() => handleDeleteReminder(r.id)}
+                                  onClick={() => handleDeleteReminder(r)}
                                 >
                                   <Trash2 className="mr-2 h-4 w-4" />
                                   {tc('delete')}
@@ -2587,9 +2616,8 @@ export function VehicleDetailClient({
               size="sm"
               variant="ghost"
               className="mr-auto text-muted-foreground hover:text-destructive"
-              onClick={() => {
-                if (selectedNote) {
-                  handleDeleteNote(selectedNote.id)
+              onClick={async () => {
+                if (selectedNote && (await handleDeleteNote(selectedNote))) {
                   setSelectedNote(null)
                 }
               }}

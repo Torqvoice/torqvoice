@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getCachedMembership } from '@/lib/cached-session'
 import { mayUseDesigner } from '@/features/invoice-designer/Lib/designerAccess'
+import { DesignerNeedsRoom } from '@/features/invoice-designer/Components/DesignerNeedsRoom'
 import { ServiceTypeProvider } from '@/components/service-type-context'
 import { TypeKeyProvider } from '@/components/type-key-context'
 import { CustomerReferenceProvider } from '@/components/customer-reference-context'
@@ -49,7 +50,12 @@ export default async function DesignerLayout({ children }: { children: React.Rea
           >
             <ConfirmProvider>
               <SaveShortcutListener />
-              <div className="h-screen overflow-hidden bg-[#eceef1] text-[#1a1d21]">{children}</div>
+              <div className="relative h-screen overflow-hidden bg-[#eceef1] text-[#1a1d21]">
+                {/* Unseen rather than unmounted: turning the tablet brings it
+                    back with the work still in it. */}
+                <div className="h-full max-lg:invisible">{children}</div>
+                <DesignerNeedsRoom />
+              </div>
             </ConfirmProvider>
           </CurrencySettingsProvider>
         </DateSettingsProvider>

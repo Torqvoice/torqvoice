@@ -7,7 +7,16 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render as renderBare,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
@@ -55,6 +64,10 @@ import { BOOKING_EVENT, BookingAccessProvider } from '@/components/booking-launc
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 import { ServiceTypeProvider } from '@/components/service-type-context'
 import { createVehicle, updateVehicle } from '@/features/vehicles/Actions/vehicleActions'
+
+// The forms ask before closing through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const VEHICLE = {
   id: 'veh-1',
@@ -185,6 +198,21 @@ describe('edit vehicle dialog', () => {
     renderForm({ onDelete })
     fireEvent.click(await screen.findByRole('button', { name: /Delete vehicle/ }))
     expect(onDelete).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves fuel and gearbox open until someone picks them', async () => {
+    renderForm({ vehicle: { ...VEHICLE, fuelType: null, transmission: null } })
+    const dialog = await screen.findByRole('dialog')
+    for (const name of ['Fuel Type', 'Transmission']) {
+      const group = within(dialog).getByRole('radiogroup', { name })
+      expect(within(group).queryByRole('radio', { checked: true })).not.toBeInTheDocument()
+    }
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Save/ }))
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalled())
+    const sent = vi.mocked(updateVehicle).mock.calls[0][0] as Record<string, unknown>
+    expect(sent.fuelType).toBeUndefined()
+    expect(sent.transmission).toBeUndefined()
   })
 
   it('offers no delete where the page gives none, nor when adding', async () => {

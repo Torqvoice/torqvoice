@@ -21,6 +21,7 @@ vi.mock('@/lib/notify', () => ({
 }))
 
 import { respondToQuote } from '@/features/quotes/Actions/quoteResponseActions'
+import { quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
 
@@ -32,6 +33,14 @@ const SENT_QUOTE = {
   id: 'quote-1',
   quoteNumber: 'QT-0001',
   title: 'Oil Change',
+  description: null,
+  subtotal: 100,
+  discountAmount: 0,
+  taxRate: 0,
+  taxAmount: 0,
+  totalAmount: 100,
+  partItems: [{ name: 'Oil filter', quantity: 1, unitPrice: 100, total: 100, excluded: false }],
+  laborItems: [],
   status: 'sent',
   organizationId: 'org-1',
   customer: { name: 'John Doe' },
@@ -126,7 +135,11 @@ describe('respondToQuote', () => {
     expect(result).toEqual({ success: true })
     expect(mockUpdate).toHaveBeenCalledWith({
       // One statement: the answer is written only while the quote can still take one.
-      where: { id: 'quote-1', organizationId: 'org-1', status: { in: ['draft', 'sent'] } },
+      where: {
+        id: 'quote-1',
+        organizationId: 'org-1',
+        status: { in: ['draft', 'sent', 'changes_requested'] },
+      },
       data: { status: 'accepted', customerMessage: null, responseDismissedAt: null },
     })
   })
@@ -232,6 +245,44 @@ describe('respondToQuote', () => {
     expect(mockNotify).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('A customer') })
     )
+  })
+})
+
+describe('a page the customer opened earlier', () => {
+  const answer = (action: 'accepted' | 'changes_requested', more: object = {}) =>
+    respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action, ...more })
+
+  it('takes the answer when the quote still reads as it did', async () => {
+    mockFindFirst.mockResolvedValue(SENT_QUOTE as any)
+    expect(await answer('accepted', { version: quoteVersion(SENT_QUOTE) })).toEqual({
+      success: true,
+    })
+  })
+
+  it.each([
+    ['the total', { totalAmount: 120 }],
+    [
+      'a line',
+      {
+        partItems: [
+          { name: 'Oil filter (OEM)', quantity: 1, unitPrice: 100, total: 100, excluded: false },
+        ],
+      },
+    ],
+  ])('takes no answer once the workshop has changed %s', async (_what, change) => {
+    mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, ...change } as any)
+    expect(await answer('accepted', { version: quoteVersion(SENT_QUOTE) })).toMatchObject({
+      success: false,
+      changed: true,
+    })
+    expect(mockUpdate).not.toHaveBeenCalled()
+    expect(mockNotify).not.toHaveBeenCalled()
+  })
+
+  it('lets a customer who asked for changes accept, but not ask twice', async () => {
+    mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'changes_requested' } as any)
+    expect((await answer('accepted')).success).toBe(true)
+    expect((await answer('changes_requested', { message: 'And this' })).success).toBe(false)
   })
 })
 

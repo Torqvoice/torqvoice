@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
 import { auth } from './auth'
 import { db } from './db'
+import { everyPermission } from './permissions'
 import { SCOPED_SESSION_MESSAGE, sessionOrganizationScope } from './session-scope'
 
 /**
@@ -56,6 +57,23 @@ const MEMBERSHIP_SELECT = {
   },
 } as const
 
+type CustomRole = { isAdmin: boolean; permissions: { action: string; subject: string }[] }
+
+/**
+ * A role with "Full admin access" holds every permission.
+ *
+ * It is saved with none, because the role form hides the list once full
+ * access is ticked. Filled in here, so that whoever reads the list to decide
+ * what to show gives the same answer as the actions, which read `isAdmin`.
+ */
+function withFullAdminRights<T extends { customRole: CustomRole | null } | null>(membership: T): T {
+  if (!membership?.customRole?.isAdmin) return membership
+  return {
+    ...membership,
+    customRole: { ...membership.customRole, permissions: everyPermission() },
+  }
+}
+
 /**
  * The workshop a person is acting in: the one they named when they belong to
  * it, otherwise one they do belong to.
@@ -80,13 +98,15 @@ export async function resolveMembership(
       where: { userId, organizationId: preferredOrganizationId },
       select: MEMBERSHIP_SELECT,
     })
-    if (preferred) return preferred
+    if (preferred) return withFullAdminRights(preferred)
   }
   // A session bound to a workshop has no other to fall back to. If the person
   // has left it, the session is good for nothing, and saying so is better
   // than quietly placing them in a workshop that never vouched for it.
   if (options.bound) return null
-  return db.organizationMember.findFirst({ where: { userId }, select: MEMBERSHIP_SELECT })
+  return withFullAdminRights(
+    await db.organizationMember.findFirst({ where: { userId }, select: MEMBERSHIP_SELECT })
+  )
 }
 
 /**

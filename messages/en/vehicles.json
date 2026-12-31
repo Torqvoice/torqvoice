@@ -6,8 +6,11 @@
     "addVehicle": "Add Vehicle",
     "importVehicles": "Import",
     "emptySearch": "No vehicles match your search.",
+    "foundInArchived": "Found in archived vehicles: {count}",
     "emptyArchived": "No archived vehicles.",
     "empty": "No vehicles yet.",
+    "emptyInspectionOverdue": "No vehicles have an overdue inspection.",
+    "emptyInspectionDue": "No inspections are due in this period.",
     "table": {
       "plate": "Plate",
       "vehicle": "Vehicle",
@@ -207,6 +210,7 @@
     "due": "Due {date}",
     "dueAt": "Due at {mileage} {unit}",
     "editTitle": "Edit Reminder",
+    "deleteTitle": "Delete this reminder?",
     "addTitle": "Add Reminder",
     "titleLabel": "Title *",
     "titlePlaceholder": "e.g. Oil Change",
@@ -219,9 +223,9 @@
     "reminderUpdated": "Reminder updated",
     "reminderCreated": "Reminder created",
     "saveError": "Failed to save reminder",
-    "notifyLabel": "Notify me when due",
+    "notifyLabel": "Notify when due",
     "notifyInApp": "In-app notification",
-    "notifyEmail": "Email"
+    "notifyEmail": "Email to the owner and admins"
   },
   "services": {
     "searchPlaceholder": "Search records...",
@@ -273,6 +277,7 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "delete": "Delete",
+    "deleteTitle": "Delete this note?",
     "showing": "Showing {start}-{end} of {total}",
     "perPage": "per page",
     "page": "Page {page} of {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "The work order was created, but the observations could not be removed from the vehicle.",
     "workOrderFailed": "Couldn't create the work order. Try again.",
     "delete": "Delete",
+    "deleteTitle": "Delete this observation?",
     "findingCreated": "Observation added",
     "findingUpdated": "Observation updated",
     "findingResolved": "Observation resolved",

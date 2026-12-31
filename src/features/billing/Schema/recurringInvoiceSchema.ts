@@ -33,5 +33,5 @@ export const updateRecurringInvoiceSchema = createRecurringInvoiceSchema.partial
   id: z.string().min(1),
 })
 
-export type CreateRecurringInvoiceInput = z.infer<typeof createRecurringInvoiceSchema>
+export type CreateRecurringInvoiceInput = z.input<typeof createRecurringInvoiceSchema>
 export type UpdateRecurringInvoiceInput = z.infer<typeof updateRecurringInvoiceSchema>

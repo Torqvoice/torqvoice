@@ -31,6 +31,7 @@ export function QuoteRequestDialog({
   items,
   inspectionId,
   publicToken,
+  gradeLabel,
   onSuccess,
 }: {
   open: boolean
@@ -38,6 +39,8 @@ export function QuoteRequestDialog({
   items: InspectionItem[]
   inspectionId: string
   publicToken: string
+  /** A grade as the report behind this dialog words it, so the two say the same. */
+  gradeLabel: (condition: string) => string
   onSuccess: () => void
 }) {
   const t = useTranslations('share.quoteRequest')
@@ -82,12 +85,15 @@ export function QuoteRequestDialog({
         }),
       })
       const data = await res.json()
-      if (data.success) {
+      // Already asked, from another tab or by a second tap: the workshop has
+      // the request, which is what the customer wanted to know.
+      if (data.success || data.alreadyRequested) {
         toast.success(t('submitSuccess'))
         onOpenChange(false)
         onSuccess()
       } else {
-        toast.error(data.error || t('submitError'))
+        // The server's reason is English; the customer reads their own language.
+        toast.error(t('submitError'))
       }
     } catch {
       toast.error(t('submitError'))
@@ -146,11 +152,11 @@ export function QuoteRequestDialog({
                         <span className="text-sm font-medium">{item.name}</span>
                         {isFailingDefect(item.condition) ? (
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-red-600 bg-red-100 rounded-full px-1.5 py-0.5">
-                            <X className="h-2.5 w-2.5" /> {t('fail')}
+                            <X className="h-2.5 w-2.5" /> {gradeLabel(item.condition)}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 bg-amber-100 rounded-full px-1.5 py-0.5">
-                            <AlertTriangle className="h-2.5 w-2.5" /> {t('attention')}
+                            <AlertTriangle className="h-2.5 w-2.5" /> {gradeLabel(item.condition)}
                           </span>
                         )}
                       </div>

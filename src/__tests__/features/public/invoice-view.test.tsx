@@ -2,21 +2,19 @@ import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-vi.mock('lucide-react', () => ({
-  Camera: () => <span data-testid="icon-camera" />,
-  ChevronLeft: () => <span data-testid="icon-chevron-left" />,
-  ChevronRight: () => <span data-testid="icon-chevron-right" />,
-  CreditCard: () => <span data-testid="icon-credit-card" />,
-  Download: () => <span data-testid="icon-download" />,
-  FileText: () => <span data-testid="icon-file-text" />,
-  Film: () => <span data-testid="icon-film" />,
-  Loader2: () => <span data-testid="icon-loader" />,
-  Paperclip: () => <span data-testid="icon-paperclip" />,
-  X: () => <span data-testid="icon-x" />,
+// One router for every render, as the app's is.
+const router = vi.hoisted(() => ({ refresh: vi.fn() }))
+const { refresh } = router
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useRouter: () => router,
 }))
 
+import share from '../../../../messages/en/share.json'
 import { InvoiceView } from '@/app/(public)/share/invoice/[orgId]/[token]/invoice-view'
 import { buildInvoicePrintSpec } from '@/features/invoice-designer/Pdf/buildInvoicePrint'
+
+const messages = share.invoice
 
 const WORKSHOP = {
   name: 'Speed Shop',
@@ -90,7 +88,7 @@ const DEFAULT_PROPS = {
  * The sheet is built server-side in production; the tests build it the same
  * way from the record, so what they assert on is what a customer sees.
  */
-function renderView(props: any) {
+function sheetOf(props: any) {
   const record = props.record
   const paid = (record.payments ?? []).reduce(
     (sum: number, p: { amount: number }) => sum + p.amount,
@@ -110,13 +108,16 @@ function renderView(props: any) {
           ),
         }
       : undefined
-  const spec = buildInvoicePrintSpec({
+  return buildInvoicePrintSpec({
     data: record,
     workshop: WORKSHOP,
     invoiceSettings: { currencyCode: props.currencyCode },
     paymentSummary,
   })
-  return render(<InvoiceView spec={spec} {...props} />)
+}
+
+function renderView(props: any) {
+  return render(<InvoiceView spec={sheetOf(props)} {...props} />)
 }
 
 /**
@@ -405,9 +406,10 @@ describe('InvoiceView', () => {
       renderView({ ...DEFAULT_PROPS, enabledProviders: ['stripe'] })
       await userEvent.click(screen.getByRole('button', { name: /pay with stripe/i }))
 
-      await waitFor(() => {
-        expect(screen.getByText('Provider unavailable')).toBeInTheDocument()
-      })
+      // One line in the customer's language, never the server's own words.
+      expect(await screen.findByRole('alert')).toHaveTextContent(messages.errorCheckoutFailed)
+      expect(screen.queryByText('Provider unavailable')).not.toBeInTheDocument()
+      expect(refresh).not.toHaveBeenCalled()
     })
 
     it('shows payment success banner after verifying payment from URL params', async () => {
@@ -484,6 +486,95 @@ describe('InvoiceView', () => {
       expect(JSON.parse(call![1].body)).toEqual({ provider: 'paystack', externalId: 'inv-sr-1' })
     })
 
+    it('reads the page again once a payment is in, so the balance is the new one', async () => {
+      vi.stubGlobal('location', {
+        search: '?session_id=stripe-session-123',
+        pathname: '/share/invoice/org-1/tok-xyz',
+        href: 'http://localhost/share/invoice/org-1/tok-xyz?session_id=stripe-session-123',
+      })
+      vi.stubGlobal('history', { replaceState: vi.fn() })
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ verified: true, amount: 50 }),
+      })
+      const { rerender } = renderView({ ...DEFAULT_PROPS, enabledProviders: ['stripe'] })
+      await waitFor(() => expect(refresh).toHaveBeenCalled())
+
+      const paid = {
+        ...DEFAULT_PROPS,
+        enabledProviders: ['stripe'],
+        record: { ...BASE_RECORD, payments: [{ amount: 50, date: new Date(), method: 'card' }] },
+      }
+      rerender(<InvoiceView {...(paid as any)} spec={sheetOf(paid)} />)
+      // What is left can be paid straight away, and is what the button asks for.
+      expect(screen.getByTestId('invoice-balance')).toHaveTextContent('$150.00')
+      expect(screen.getByRole('button', { name: /pay with stripe.*150\.00/i })).toBeInTheDocument()
+    })
+
+    it('warns against paying twice when the payment cannot be confirmed', async () => {
+      vi.stubGlobal('location', {
+        search: '?session_id=stripe-session-123',
+        pathname: '/share/invoice/org-1/tok-xyz',
+        href: 'http://localhost/share/invoice/org-1/tok-xyz?session_id=stripe-session-123',
+      })
+      vi.stubGlobal('history', { replaceState: vi.fn() })
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ verified: false }),
+      })
+      renderView({ ...DEFAULT_PROPS, enabledProviders: ['stripe'] })
+      expect(await screen.findByRole('alert')).toHaveTextContent(messages.unconfirmedTitle)
+
+      mockFetch.mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ verified: true, amount: 200 }),
+      })
+      await userEvent.click(screen.getByRole('button', { name: messages.checkAgain }))
+      expect(await screen.findByText(/payment received/i)).toBeInTheDocument()
+      expect(screen.queryByText(messages.unconfirmedTitle)).not.toBeInTheDocument()
+    })
+
+    it('reads the page again when the invoice changed while it stood open', async () => {
+      mockFetch.mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: () =>
+          Promise.resolve({ error: 'Amount must be between 0.01 and 90.00', code: 'changed' }),
+      })
+      renderView({ ...DEFAULT_PROPS, enabledProviders: ['stripe'] })
+      await userEvent.click(screen.getByRole('button', { name: /pay with stripe/i }))
+      expect(await screen.findByText(messages.errorInvoiceChanged)).toBeInTheDocument()
+      expect(screen.queryByText(/must be between/i)).not.toBeInTheDocument()
+      expect(refresh).toHaveBeenCalled()
+    })
+
+    it('says what is owed and by when, also without online payment', () => {
+      renderView({ ...DEFAULT_PROPS, dueDate: '24 March 2024' })
+      const balance = screen.getByTestId('invoice-balance')
+      expect(balance).toHaveTextContent('$200.00')
+      expect(balance).toHaveTextContent('24 March 2024')
+      expect(screen.queryByRole('button', { name: /partial payment/i })).not.toBeInTheDocument()
+      expect(screen.queryByTestId('invoice-paid')).not.toBeInTheDocument()
+    })
+
+    it('says a settled invoice is paid, and asks a cancelled one for nothing', () => {
+      const { unmount } = renderView({
+        ...DEFAULT_PROPS,
+        record: { ...BASE_RECORD, manuallyPaid: true },
+      })
+      expect(screen.getByTestId('invoice-paid')).toHaveTextContent(messages.paidTitle)
+      expect(screen.queryByTestId('invoice-balance')).not.toBeInTheDocument()
+      unmount()
+
+      renderView({
+        ...DEFAULT_PROPS,
+        enabledProviders: ['stripe'],
+        record: { ...BASE_RECORD, cancelled: true },
+      })
+      expect(screen.queryByTestId('invoice-balance')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('invoice-paid')).not.toBeInTheDocument()
+    })
+
     it('shows PAID IN FULL when balance is zero', () => {
       const props = {
         ...DEFAULT_PROPS,
@@ -537,7 +628,7 @@ describe('InvoiceView', () => {
       }
       renderView(props)
       await userEvent.click(screen.getByAltText('Before photo').closest('button')!)
-      const closeBtn = screen.getByTestId('icon-x').closest('button')!
+      const closeBtn = screen.getByRole('button', { name: 'Close image viewer' })
       await userEvent.click(closeBtn)
       // After closing, only one image remains (the thumbnail)
       expect(screen.getAllByAltText('Before photo').length).toBe(1)
@@ -591,7 +682,50 @@ describe('InvoiceView', () => {
     })
   })
 
+  it('lists a video once, not among the reports as well', () => {
+    const { container } = renderView({
+      ...DEFAULT_PROPS,
+      record: {
+        ...BASE_RECORD,
+        attachments: [
+          {
+            id: 'att-v',
+            fileName: 'noise.mp4',
+            fileUrl: '/api/public/files/tok-xyz/services/noise.mp4',
+            fileType: 'video/mp4',
+            fileSize: 20000,
+            category: 'services',
+            description: null,
+          },
+        ],
+      },
+    })
+    expect(container.querySelectorAll('video')).toHaveLength(1)
+    expect(screen.queryByText(/diagnostic reports/i)).not.toBeInTheDocument()
+  })
+
+  describe('counting views', () => {
+    const counted = () =>
+      mockFetch.mock.calls.some((c: unknown[]) => c[0] === '/api/public/track-view')
+
+    it("counts the customer's visit, not the workshop's own look", () => {
+      mockFetch.mockResolvedValue({ ok: true })
+      const { unmount } = renderView({ ...DEFAULT_PROPS, countView: false })
+      expect(counted()).toBe(false)
+      unmount()
+      renderView(DEFAULT_PROPS)
+      expect(counted()).toBe(true)
+    })
+  })
+
   describe('Download PDF', () => {
+    it('says so when the PDF cannot be made', async () => {
+      mockFetch.mockResolvedValue({ ok: false, status: 500 })
+      renderView(DEFAULT_PROPS)
+      await userEvent.click(screen.getByRole('button', { name: /download pdf/i }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(messages.pdfFailed)
+    })
+
     it('fetches the PDF from the correct API URL', async () => {
       const mockBlob = new Blob(['pdf'], { type: 'application/pdf' })
       mockFetch.mockResolvedValue({ ok: true, blob: () => Promise.resolve(mockBlob) })

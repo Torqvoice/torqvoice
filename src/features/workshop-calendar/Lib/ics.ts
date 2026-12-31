@@ -109,8 +109,10 @@ function lastDayOf(event: RawEvent, startDate: string): string | null {
   if (event.end) {
     const end = dateOf(event.end.value)
     if (!end) return null
-    // An all-day end is the day after the last one; a timed end is the day it ends.
-    const last = isDateOnly(event.end) ? addDays(end, -1) : end
+    // An all-day end is the day after the last one; a timed end is the day it
+    // ends, and one at midnight ends with the day before.
+    const midnight = /^\d{8}T0000(00)?Z?$/.test(event.end.value.trim())
+    const last = isDateOnly(event.end) || midnight ? addDays(end, -1) : end
     return last < startDate ? startDate : last
   }
   if (event.duration) {

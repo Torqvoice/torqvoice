@@ -37,6 +37,7 @@ import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { TableCellLink } from '@/components/table-cell-link'
 import { CheckInDialog } from '@/features/tire-hotel/Components/CheckInDialog'
 import { TreatmentChips } from '@/features/tire-hotel/Components/TreatmentChips'
+import { pendingTreatments } from '@/features/tire-hotel/Lib/treatments'
 import type { PickerLocation } from '@/features/tire-hotel/Components/LocationPicker'
 import {
   CONDITION_TOKENS,
@@ -107,7 +108,6 @@ export function TireHotelClient({
   data,
   listScope = '',
   locations,
-  vehicles,
   imperial,
   thresholds,
   search,
@@ -121,14 +121,6 @@ export function TireHotelClient({
   /** The workshop, so one workshop's cached rows never show in another's. */
   listScope?: string
   locations: PickerLocation[]
-  vehicles: {
-    id: string
-    make: string
-    model: string
-    year: number
-    licensePlate: string | null
-    customerId: string | null
-  }[]
   imperial: boolean
   /** The workshop's own replacement limits, so grading matches settings. */
   thresholds: { summerReplace: number; winterReplace: number; warnMargin: number }
@@ -186,6 +178,13 @@ export function TireHotelClient({
     [router, pathname, searchParams]
   )
 
+  // Tires nobody has checked in yet, or none under this search or tab.
+  const emptyMessage = !hasShelves
+    ? t('list.emptyNoShelves')
+    : search || (statusFilter && statusFilter !== 'all')
+      ? t('list.noMatch')
+      : t('list.empty')
+
   const {
     value: searchInput,
     setValue: setSearchInput,
@@ -194,7 +193,9 @@ export function TireHotelClient({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="-mx-1 flex shrink-0 gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+      {/* Wraps rather than slides on a phone: what slid out of sight there was
+          the way to the shelves and to next season. */}
+      <div className="flex shrink-0 flex-wrap gap-2">
         {statusTabs.map((tab) => {
           const isActive = statusFilter === tab.key
           const count = tab.key === 'all' ? undefined : statusCounts[tab.key] || 0
@@ -219,16 +220,16 @@ export function TireHotelClient({
             number staff glance at before answering a customer on the phone.
             It doubles as the way into the shelf layout, since "how much room
             is left" and "where are the shelves" are the same errand. */}
-        <div className="ml-auto flex shrink-0 items-center gap-2 self-center">
+        <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto sm:self-center">
           {/* Purchasing's question rather than the counter's, so it sits
               beside the shelf count instead of competing with the filters. */}
-          <Button asChild variant="outline" size="sm" className="h-9 sm:h-8">
+          <Button asChild variant="outline" size="sm" className="h-9 flex-1 sm:h-8 sm:flex-none">
             <Link href="/tire-hotel/forecast">
               <TrendingUp className="mr-1.5 h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t('forecast.title')}</span>
+              {t('forecast.title')}
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm" className="h-9 sm:h-8">
+          <Button asChild variant="outline" size="sm" className="h-9 flex-1 sm:h-8 sm:flex-none">
             <Link href="/tire-hotel/storage">
               <Warehouse className="mr-1.5 h-3.5 w-3.5" />
               <span className="tabular-nums">{t('list.roomLeft', { count: totalFree })}</span>
@@ -237,8 +238,8 @@ export function TireHotelClient({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <div className="flex flex-1 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <div className="flex basis-full items-center gap-2 sm:flex-1 sm:basis-0">
           <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -257,15 +258,13 @@ export function TireHotelClient({
           <Button
             size="sm"
             onClick={() => setShowCheckIn(true)}
-            aria-label={t('list.checkIn')}
-            title={t('list.checkIn')}
-            className="h-9 w-9 shrink-0 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 w-full shrink-0 sm:w-auto"
           >
-            <Plus className="h-4 w-4 md:mr-1 md:h-3.5 md:w-3.5" />
-            <span className="hidden md:inline">{t('list.checkIn')}</span>
+            <Plus className="mr-1 h-3.5 w-3.5" />
+            {t('list.checkIn')}
           </Button>
         ) : (
-          <Button asChild size="sm" className="h-9 shrink-0 md:h-8">
+          <Button asChild size="sm" className="h-9 w-full shrink-0 sm:w-auto">
             <Link href="/tire-hotel/storage">
               <Warehouse className="mr-1.5 h-3.5 w-3.5" />
               {t('list.setUpShelves')}
@@ -277,7 +276,7 @@ export function TireHotelClient({
       {/* Card list (phones and small tablets) */}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
         {records.length === 0 ? (
-          <EmptyState message={hasShelves ? t('list.empty') : t('list.emptyNoShelves')} />
+          <EmptyState message={emptyMessage} />
         ) : (
           records.map((set) => (
             <button
@@ -316,12 +315,14 @@ export function TireHotelClient({
                 <span className="text-muted-foreground tabular-nums">
                   {t('list.tireCount', { count: set.quantity })}
                 </span>
-                <ConditionDot
-                  season={set.season}
-                  thresholds={thresholds}
-                  measurements={set.measurements}
-                />
-                <TreatmentChips treatments={set.treatments} />
+                {set.measurements.length > 0 && (
+                  <ConditionDot
+                    season={set.season}
+                    thresholds={thresholds}
+                    measurements={set.measurements}
+                  />
+                )}
+                {set.treatments.length > 0 && <TreatmentChips treatments={set.treatments} named />}
               </div>
             </button>
           ))
@@ -338,8 +339,12 @@ export function TireHotelClient({
         <Table containerClassName="min-h-0 flex-1" className="table-fixed">
           <TableHeader sticky>
             <TableRow>
-              {/* Wide enough for a whole reference such as "ZZS-T001". */}
-              <TableHead className="w-20">{t('list.reference')}</TableHead>
+              {/* Wide enough for a whole reference such as "ZZS-T001". On an
+                  upright tablet it gives way: with it there was no width left
+                  for the vehicle, and its name lay across the shelf. The prep
+                  column needs a wide screen; before that the work is written
+                  out under the vehicle. */}
+              <TableHead className="hidden w-20 @2xl:table-cell">{t('list.reference')}</TableHead>
               {/* Vehicle takes what is left rather than a share of the table:
                   a plate and a model need far less room than an even split
                   gives them, and the shelf code needs more than it got. A
@@ -350,18 +355,18 @@ export function TireHotelClient({
               {/* Shelf codes are workshop-defined and can run long
                   ("Room B-Rack 04-Shelf 2"), so the cell truncates and carries
                   the full code as its title. */}
-              <TableHead className="w-32">{t('list.location')}</TableHead>
-              <TableHead className="w-20">{t('list.prep')}</TableHead>
+              <TableHead className="w-24 @2xl:w-32">{t('list.location')}</TableHead>
+              <TableHead className="hidden w-20 @6xl:table-cell">{t('list.prep')}</TableHead>
               <TableHead className="w-24">{t('list.condition')}</TableHead>
               <TableHead className="w-24">{t('list.status')}</TableHead>
-              <TableHead className="hidden w-24 @4xl:table-cell">{t('list.storedSince')}</TableHead>
+              <TableHead className="hidden w-28 @4xl:table-cell">{t('list.storedSince')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {records.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
-                  {hasShelves ? t('list.empty') : t('list.emptyNoShelves')}
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             ) : (
@@ -372,13 +377,15 @@ export function TireHotelClient({
                       className="cursor-pointer"
                       {...interactiveRow(() => router.push(`/tire-hotel/${set.id}`))}
                     >
-                      <TableCell className="truncate font-mono text-xs text-muted-foreground">
+                      <TableCell className="hidden truncate font-mono text-xs text-muted-foreground @2xl:table-cell">
                         {set.reference ?? '-'}
                       </TableCell>
                       <TableCell>
                         {set.vehicle ? (
                           <TableCellLink href={`/vehicles/${set.vehicle.id}`} block>
-                            <p className="truncate font-medium">{vehicleName(set.vehicle)}</p>
+                            <p className="line-clamp-2 whitespace-normal font-medium">
+                              {vehicleName(set.vehicle)}
+                            </p>
                             {set.vehicle.licensePlate && (
                               <p className="font-mono text-xs text-muted-foreground">
                                 {set.vehicle.licensePlate}
@@ -387,10 +394,17 @@ export function TireHotelClient({
                           </TableCellLink>
                         ) : (
                           <div>
-                            <p className="truncate font-medium">
+                            <p className="line-clamp-2 whitespace-normal font-medium">
                               {set.customer?.name ?? t('list.unassigned')}
                             </p>
                           </div>
+                        )}
+                        {pendingTreatments(set.treatments).length > 0 && (
+                          <TreatmentChips
+                            treatments={set.treatments}
+                            named
+                            className="block whitespace-normal @6xl:hidden"
+                          />
                         )}
                       </TableCell>
                       <TableCell className="hidden truncate text-muted-foreground @4xl:table-cell">
@@ -409,7 +423,7 @@ export function TireHotelClient({
                           <span className="text-xs text-muted-foreground">-</span>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden @6xl:table-cell">
                         <TreatmentChips treatments={set.treatments} />
                       </TableCell>
                       <TableCell>
@@ -457,7 +471,6 @@ export function TireHotelClient({
         open={showCheckIn}
         onOpenChange={setShowCheckIn}
         locations={locations}
-        vehicles={vehicles}
         imperial={imperial}
       />
     </div>

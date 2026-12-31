@@ -38,12 +38,14 @@ import {
   CancelledInvoiceError,
   issuedInvoiceDeleteRefusal,
 } from '@/features/invoices/Lib/cancelInvoice'
+import { auditDetails } from '@/lib/audit'
 import { withAuth } from '@/lib/with-auth'
 import { parseSentFields, sentId } from '@/lib/parse-sent-fields'
 import { createServiceSchema, updateServiceSchema } from '../Schema/serviceSchema'
 import { revalidatePath } from 'next/cache'
 import {
   CANCELLED,
+  endsClocks,
   isCancelled,
   isSystemStatus,
   slotOnCompletion,
@@ -65,6 +67,7 @@ import { deleteCustomFieldValuesOf } from '@/features/custom-fields/Lib/deleteCu
 import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
 import { applyJobReading, jobReadingDate } from '@/features/vehicles/Lib/vehicleReading'
 import { writeServiceRecordUpdate } from '@/features/vehicles/Lib/writeServiceRecordUpdate.server'
+import { stopJobClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { ACTIVE_HELPERS } from '@/features/workboard/Lib/jobTeam'
 import { FRESH_SHARE_LINK } from '@/lib/share-expiry'
 
@@ -807,6 +810,12 @@ export async function updateServiceStatus(
       })
       if (moved.count === 0) throw new Error(CANCELLED_JOB_REFUSAL)
 
+      // Finished, or parked for parts: every clock still running on the job
+      // stops, as when a technician says so on the phone.
+      if (status !== record.status && endsClocks(status)) {
+        await stopJobClocks({ organizationId, serviceRecordId: recordId })
+      }
+
       notificationBus.emit('workboard', {
         type: 'job_status_changed',
         organizationId,
@@ -816,6 +825,8 @@ export async function updateServiceStatus(
           id: record.id,
           title: record.title,
           status,
+          startDateTime: record.startDateTime,
+          endDateTime: record.endDateTime,
           vehicle: record.vehicle,
         },
       })
@@ -978,12 +989,28 @@ export async function toggleManuallyPaid(recordId: string) {
       } else {
         revalidatePath(`/sales/${recordId}`)
       }
-      return { success: true, manuallyPaid: !record.manuallyPaid }
+      return {
+        success: true,
+        manuallyPaid: !record.manuallyPaid,
+        jobRef: record.invoiceNumber || record.title || recordId,
+      }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
       ],
+      // The bookkeeping connectors listen for this event too. Issuing an
+      // invoice announces it on its own, but one already sent is not issued
+      // again when it is marked as paid, and stayed unpaid in the books.
+      audit: ({ result }) => ({
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: recordId,
+        details: auditDetails(result.manuallyPaid ? 'service_markPaid' : 'service_markUnpaid', {
+          ref: result.jobRef,
+        }),
+        metadata: { serviceRecordId: recordId, manuallyPaid: result.manuallyPaid },
+      }),
     }
   )
 }
@@ -1037,7 +1064,7 @@ export async function deleteServiceRecord(recordId: string) {
       revalidatePath('/services')
       // Deleting the record restocked its linked parts.
       await onInventoryChanged(organizationId)
-      return { recordId }
+      return { recordId, ref: record.invoiceNumber || record.title }
     },
     {
       requiredPermissions: [
@@ -1047,7 +1074,7 @@ export async function deleteServiceRecord(recordId: string) {
         action: 'service.delete',
         entity: 'ServiceRecord',
         entityId: result.recordId,
-        details: { key: 'service_delete', params: { ref: result.recordId } },
+        details: { key: 'service_delete', params: { ref: result.ref } },
         metadata: { serviceRecordId: result.recordId },
       }),
     }
@@ -1100,7 +1127,9 @@ export async function generatePublicLink(serviceRecordId: string) {
       // now, before the stamp below locks it.
       await issueInvoice(serviceRecordId, organizationId, 'sent')
 
-      const token = randomUUID()
+      // A link the customer already has stays the one that works. A page
+      // opened before it was emailed or texted still offers to make one.
+      const token = record.publicToken ?? randomUUID()
       await db.serviceRecord.update({
         where: { id: serviceRecordId },
         data: {
@@ -1152,7 +1181,11 @@ export async function revokePublicLink(serviceRecordId: string) {
         },
       })
 
-      revalidatePath(`/vehicles/${record.vehicleId}/service/${serviceRecordId}`)
+      revalidatePath(
+        record.vehicleId
+          ? `/vehicles/${record.vehicleId}/service/${serviceRecordId}`
+          : `/sales/${serviceRecordId}`
+      )
       return { revoked: true }
     },
     {

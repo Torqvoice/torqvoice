@@ -34,15 +34,28 @@ const matching = (where: Record<string, unknown>) =>
     Object.entries(where).every(([key, value]) =>
       key === 'sendAt' && !(value instanceof Date)
         ? row.sendAt <= (value as { lte: Date }).lte
-        : same(row[key], value)
+        : value && typeof value === 'object' && 'not' in value
+          ? !same(row[key], value.not)
+          : same(row[key], value)
     )
   )
 
 vi.mock('@/lib/db', () => ({
   db: {
     scheduledMessage: {
-      findMany: async ({ where }: { where: Record<string, unknown> }) =>
-        matching(where).map((row) => ({ ...row })),
+      findMany: async (query: {
+        where: Record<string, unknown>
+        orderBy?: { sendAt: 'asc' | 'desc' }
+        take?: number
+      }) =>
+        matching(query.where)
+          .sort(
+            (a, b) =>
+              (a.sendAt.getTime() - b.sendAt.getTime()) *
+              (query.orderBy?.sendAt === 'desc' ? -1 : 1)
+          )
+          .slice(0, query.take)
+          .map((row) => ({ ...row })),
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         const [row] = matching(where)
         return row ? { ...row } : null
@@ -250,7 +263,26 @@ it('records why a send failed', async () => {
   expect(row('a')).toMatchObject({
     status: 'failed',
     errorMessage: 'No email address for this message',
+    // The list reads this as "sent 1x", beside "Failed".
+    runCount: 0,
   })
+})
+
+it('lists the next one first, then the latest of what is done', async () => {
+  const day = (n: number) => new Date(Date.UTC(2026, 0, n))
+  queue('next month', { sendAt: day(60) })
+  queue('tomorrow', { sendAt: day(30) })
+  // More than the list holds: the oldest are the ones to leave out.
+  for (let i = 0; i < 510; i++) {
+    queue(`sent ${i}`, { status: 'sent', sendAt: new Date(day(1).getTime() + i * 60_000) })
+  }
+  const { data } = (await getScheduledMessages()) as unknown as { data: { id: string }[] }
+  expect(data.slice(0, 4).map((m) => m.id)).toEqual([
+    'tomorrow',
+    'next month',
+    'sent 509',
+    'sent 508',
+  ])
 })
 
 describe('Send now', () => {

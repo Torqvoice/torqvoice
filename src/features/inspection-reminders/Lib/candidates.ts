@@ -1,4 +1,6 @@
 import { db } from '@/lib/db'
+import { startOfZonedDay } from '@/lib/timezone'
+import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { vehicleName } from '@/lib/vehicle-name'
 
 /**
@@ -95,6 +97,7 @@ export async function reminderCandidates(input: {
     },
   })
   if (rows.length === 0) return []
+  const today = startOfZonedDay(now, await workshopTimeZone(input.organizationId))
 
   const vehicleIds = rows.map((r) => r.vehicle.id)
   const sends = await db.inspectionReminderSend.findMany({
@@ -152,7 +155,7 @@ export async function reminderCandidates(input: {
         licensePlate: v.licensePlate,
         dueAt: r.dueAt.toISOString(),
         recipient,
-        overdue: r.dueAt.getTime() < now.getTime(),
+        overdue: r.dueAt.getTime() < today.getTime(),
         excluded,
         lastRemindedAt: (sameDeadline ?? recent)?.createdAt.toISOString() ?? null,
       },

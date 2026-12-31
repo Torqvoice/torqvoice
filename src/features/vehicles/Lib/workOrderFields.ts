@@ -1,5 +1,5 @@
 import { normalizeWarranty, WARRANTY_NONE } from '@/lib/warranty'
-import type { ConcernRowLike } from './concernStory'
+import { cleaned, type ConcernRowLike } from './concernStory'
 
 /**
  * The fields of a work order a save writes one by one, as the page sends them.
@@ -70,7 +70,11 @@ export function richText(html: string): string {
   return html === '<p></p>' ? '' : html
 }
 
-/** Blank rows are somebody halfway through typing, not a concern. */
+/**
+ * Blank rows are somebody halfway through typing, not a concern. The texts go
+ * trimmed, as the server stores them: a space left at the end came back
+ * without it, and read as somebody else's change of the field.
+ */
 export function concernsForSave(rows: readonly ConcernRowLike[]): ConcernForSave[] {
   return rows
     .filter((c) => c.description.trim())
@@ -78,9 +82,9 @@ export function concernsForSave(rows: readonly ConcernRowLike[]): ConcernForSave
       id: c.id,
       description: c.description.trim(),
       sortOrder: index,
-      cause: c.cause ?? null,
-      correction: c.correction ?? null,
-      confirmation: c.confirmation ?? null,
+      cause: cleaned(c.cause),
+      correction: cleaned(c.correction),
+      confirmation: cleaned(c.confirmation),
       confirmed: c.confirmed ?? false,
     }))
 }
@@ -90,7 +94,7 @@ export function discountForSave(type: string | null | undefined, value: number |
   return { discountType, discountValue: discountType === 'none' ? 0 : (value ?? 0) }
 }
 
-/** Cleared fields go as 'none', 0 and '' so the action clears them. */
+/** Cleared fields go as 'none', 0 and '' so the action clears them; the terms trimmed, as stored. */
 export function warrantyForSave(input: {
   warrantyStatus?: string | null
   warrantyMonths?: number | null
@@ -101,7 +105,7 @@ export function warrantyForSave(input: {
     warrantyStatus: input.warrantyStatus ?? WARRANTY_NONE,
     warrantyMonths: input.warrantyMonths ?? 0,
     warrantyMileage: input.warrantyMileage ?? 0,
-    warrantyNotes: input.warrantyNotes ?? '',
+    warrantyNotes: input.warrantyNotes?.trim() ?? '',
   }
 }
 

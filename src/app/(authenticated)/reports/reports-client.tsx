@@ -9,7 +9,7 @@ import { rememberCompletedOnly } from '@/lib/completed-only-preference'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
+import { RangeCalendar } from '@/components/range-calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
@@ -76,7 +76,7 @@ import {
   getVehicleReport,
   getTechnicianTimeReport,
 } from '@/features/reports/Actions/reportActions'
-import { useFormatCurrency } from '@/components/currency-settings-context'
+import { useCurrencySettings, useFormatCurrency } from '@/components/currency-settings-context'
 import { useDateSettings } from '@/components/date-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { dayKeyToLocalDate, workshopTodayKey } from '@/lib/workshop-datetime'
@@ -127,7 +127,8 @@ import {
 } from '@/features/reports/Components/csv-export'
 import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { pdf } from '@react-pdf/renderer'
-import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
+import { purchaseTaxNote, reportPdfLabels } from '@/features/reports/Lib/reportPdfLabels'
+import { useReadableReports } from '@/features/reports/Lib/useReadableReports'
 import { vehicleName } from '@/lib/vehicle-name'
 
 type ReportTab =
@@ -153,17 +154,21 @@ interface ReportsClientProps {
   initialCompletedOnly?: boolean
 }
 
-const VALID_TABS: ReportTab[] = [
-  'financial',
-  'services',
-  'customers',
-  'inventory',
-  'technicians',
-  'parts',
-  'job-analytics',
-  'retention',
-  'vehicles',
-]
+const PARTS_PAGE_SIZE = 20
+
+/** The reports, in the order they are offered. */
+const REPORT_TABS = [
+  { value: 'financial', labelKey: 'financial', icon: Landmark },
+  { value: 'services', labelKey: 'services', icon: BarChart3 },
+  { value: 'vehicles', labelKey: 'vehicles', icon: Car },
+  { value: 'customers', labelKey: 'customers', icon: Users },
+  { value: 'inventory', labelKey: 'inventory', icon: Package },
+  { value: 'technicians', labelKey: 'technicians', icon: Wrench },
+  { value: 'parts', labelKey: 'parts', icon: Cog },
+  { value: 'job-analytics', labelKey: 'jobAnalytics', icon: CalendarDays },
+  { value: 'retention', labelKey: 'retention', icon: UserCheck },
+] as const satisfies readonly { value: ReportTab; labelKey: string; icon: unknown }[]
+const VALID_TABS: ReportTab[] = REPORT_TABS.map((tab) => tab.value)
 const VALID_SUB_TABS: FinancialSubTab[] = ['revenue', 'past-due-invoices', 'tax']
 const VALID_TECH_SUB_TABS: TechnicianSubTab[] = ['overview', 'clocked-time']
 
@@ -174,8 +179,8 @@ export default function ReportsClient({
   initialCompletedOnly = false,
 }: ReportsClientProps) {
   const formatCurrency = useFormatCurrency()
+  const { currencyFormat } = useCurrencySettings()
   const t = useTranslations('reports')
-  const serviceLabel = useServiceLabels()
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -238,19 +243,27 @@ export default function ReportsClient({
   const [pastDueSortKey, setPastDueSortKey] = useState<PastDueSortKey>('daysPastDue')
   const [pastDueSortDir, setPastDueSortDir] = useState<PastDueSortDir>('desc')
 
-  const [revenueData, setRevenueData] = useState<RevenueReport | null>(null)
-  const [serviceData, setServiceData] = useState<ServiceReport | null>(null)
+  const [storedRevenue, setRevenueData] = useState<RevenueReport | null>(null)
+  const [storedService, setServiceData] = useState<ServiceReport | null>(null)
   const [customerData, setCustomerData] = useState<CustomerReport | null>(null)
   const [inventoryData, setInventoryData] = useState<InventoryReport | null>(null)
   const [technicianData, setTechnicianData] = useState<TechnicianReport | null>(null)
   const [partsData, setPartsData] = useState<PartsUsageReport | null>(null)
-  const [jobAnalyticsData, setJobAnalyticsData] = useState<JobAnalyticsReport | null>(null)
+  const [storedJobAnalytics, setJobAnalyticsData] = useState<JobAnalyticsReport | null>(null)
   const [retentionData, setRetentionData] = useState<CustomerRetentionReport | null>(null)
-  const [taxData, setTaxData] = useState<TaxReport | null>(null)
+  const [storedTax, setTaxData] = useState<TaxReport | null>(null)
   const [pastDueData, setPastDueData] = useState<PastDueInvoicesReport | null>(null)
-  const [vehicleData, setVehicleData] = useState<VehicleReportData | null>(null)
+  const [storedVehicle, setVehicleData] = useState<VehicleReportData | null>(null)
+  const { revenueData, taxData, serviceData, jobAnalyticsData, vehicleData } = useReadableReports({
+    revenue: storedRevenue,
+    tax: storedTax,
+    service: storedService,
+    jobAnalytics: storedJobAnalytics,
+    vehicle: storedVehicle,
+  })
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('')
   const [historyPage, setHistoryPage] = useState(0)
+  const [partsPage, setPartsPage] = useState(0)
 
   const fmtCurrency = useCallback(
     (value: number) => formatCurrency(value, currencyCode),
@@ -262,9 +275,38 @@ export default function ReportsClient({
   const technicianFetchKey = (sub: TechnicianSubTab): FetchableReport =>
     sub === 'clocked-time' ? 'clocked-time' : 'technicians'
 
+  // The newest request for each report. An older one that answers late is
+  // dropped, so a slow report for last year never lands under this month.
+  const latestRequest = useRef<Partial<Record<FetchableReport, number>>>({})
+  const requestCount = useRef(0)
+  const inFlight = useRef(0)
+
+  /** Every report counted over the period goes when the period does; its tab reads it again. */
+  const clearPeriodReports = () => {
+    latestRequest.current = {}
+    setRevenueData(null)
+    setTaxData(null)
+    setServiceData(null)
+    setCustomerData(null)
+    setTechnicianData(null)
+    setTechnicianTimeData(null)
+    setPartsData(null)
+    setPartsPage(0)
+    setJobAnalyticsData(null)
+    setRetentionData(null)
+    setVehicleData(null)
+  }
+
   const fetchReport = useCallback(
     async (type: FetchableReport, overrideDateRange?: DateRange, overrideVehicleId?: string) => {
       const range = overrideDateRange ?? dateRange
+      const request = ++requestCount.current
+      latestRequest.current[type] = request
+      const keep = <T,>(result: { success: boolean; data?: T }, set: (data: T) => void) => {
+        if (latestRequest.current[type] !== request) return
+        if (result.success && result.data) set(result.data)
+      }
+      inFlight.current += 1
       setLoading(true)
       try {
         const dateParams = {
@@ -274,72 +316,61 @@ export default function ReportsClient({
         }
         switch (type) {
           case 'revenue': {
-            const result = await getRevenueReport(dateParams)
-            if (result.success && result.data) setRevenueData(result.data)
+            keep(await getRevenueReport(dateParams), setRevenueData)
             break
           }
           case 'past-due-invoices': {
-            const result = await getPastDueInvoicesReport()
-            if (result.success && result.data) setPastDueData(result.data)
+            keep(await getPastDueInvoicesReport(), setPastDueData)
             break
           }
           case 'tax': {
-            const result = await getTaxReport(dateParams)
-            if (result.success && result.data) setTaxData(result.data)
+            keep(await getTaxReport(dateParams), setTaxData)
             break
           }
           case 'services': {
-            const result = await getServiceReport(dateParams)
-            if (result.success && result.data) setServiceData(result.data)
+            keep(await getServiceReport(dateParams), setServiceData)
             break
           }
           case 'customers': {
-            const result = await getCustomerReport(dateParams)
-            if (result.success && result.data) setCustomerData(result.data)
+            keep(await getCustomerReport(dateParams), setCustomerData)
             break
           }
           case 'inventory': {
-            const result = await getInventoryReport()
-            if (result.success && result.data) setInventoryData(result.data)
+            keep(await getInventoryReport(), setInventoryData)
             break
           }
           case 'technicians': {
-            const result = await getTechnicianReport(dateParams)
-            if (result.success && result.data) setTechnicianData(result.data)
+            keep(await getTechnicianReport(dateParams), setTechnicianData)
             break
           }
           case 'clocked-time': {
-            const result = await getTechnicianTimeReport(dateParams)
-            if (result.success && result.data) setTechnicianTimeData(result.data)
+            keep(await getTechnicianTimeReport(dateParams), setTechnicianTimeData)
             break
           }
           case 'parts': {
-            const result = await getPartsUsageReport(dateParams)
-            if (result.success && result.data) setPartsData(result.data)
+            keep(await getPartsUsageReport(dateParams), setPartsData)
             break
           }
           case 'job-analytics': {
-            const result = await getJobAnalyticsReport(dateParams)
-            if (result.success && result.data) setJobAnalyticsData(result.data)
+            keep(await getJobAnalyticsReport(dateParams), setJobAnalyticsData)
             break
           }
           case 'retention': {
-            const result = await getCustomerRetentionReport(dateParams)
-            if (result.success && result.data) setRetentionData(result.data)
+            keep(await getCustomerRetentionReport(dateParams), setRetentionData)
             break
           }
           case 'vehicles': {
             const vid = overrideVehicleId ?? selectedVehicleId
             if (!vid) break
-            const result = await getVehicleReport({ ...dateParams, vehicleId: vid })
-            if (result.success && result.data) setVehicleData(result.data)
+            keep(await getVehicleReport({ ...dateParams, vehicleId: vid }), setVehicleData)
             break
           }
         }
       } catch (error) {
         console.error('Failed to fetch report:', error)
       } finally {
-        setLoading(false)
+        inFlight.current -= 1
+        setLoading(inFlight.current > 0)
       }
     },
     [dateRange, selectedVehicleId]
@@ -361,6 +392,7 @@ export default function ReportsClient({
     completedOnlyRef.current = next
     setCompletedOnly(next)
     rememberCompletedOnly('reports', next)
+    clearPeriodReports()
     if (activeTab === 'financial') fetchReport(financialSubTab)
     else if (activeTab === 'technicians') fetchReport(technicianFetchKey(technicianSubTab))
     else fetchReport(activeTab)
@@ -446,7 +478,7 @@ export default function ReportsClient({
       switch (financialSubTab) {
         case 'revenue':
           if (revenueData)
-            exportRevenueCsv(revenueData, currencyCode, [
+            exportRevenueCsv(revenueData, [
               h('month'),
               h('revenue'),
               h('collected'),
@@ -459,7 +491,7 @@ export default function ReportsClient({
           break
         case 'past-due-invoices':
           if (pastDueData)
-            exportPastDueInvoicesCsv(pastDueData, currencyCode, [
+            exportPastDueInvoicesCsv({ ...pastDueData, invoices: sortedFilteredPastDue }, [
               h('customer'),
               h('company'),
               h('invoiceNumber'),
@@ -472,7 +504,7 @@ export default function ReportsClient({
           break
         case 'tax':
           if (taxData)
-            exportTaxCsv(taxData, currencyCode, [
+            exportTaxCsv(taxData, [
               h('month'),
               h('taxCollected'),
               h('taxableAmount'),
@@ -483,11 +515,15 @@ export default function ReportsClient({
     } else {
       switch (activeTab) {
         case 'services':
-          if (serviceData) exportServicesCsv(serviceData, [h('category'), h('label'), h('count')])
+          if (serviceData)
+            exportServicesCsv(serviceData, [h('category'), h('label'), h('count')], {
+              status: h('status'),
+              type: h('type'),
+            })
           break
         case 'customers':
           if (customerData)
-            exportCustomersCsv(customerData, currencyCode, [
+            exportCustomersCsv(customerData, [
               h('name'),
               h('company'),
               h('services'),
@@ -496,7 +532,7 @@ export default function ReportsClient({
           break
         case 'inventory':
           if (inventoryData)
-            exportInventoryCsv(inventoryData, currencyCode, [
+            exportInventoryCsv(inventoryData, [
               h('name'),
               h('partNumber'),
               h('quantity'),
@@ -517,7 +553,7 @@ export default function ReportsClient({
             break
           }
           if (technicianData)
-            exportTechniciansCsv(technicianData, currencyCode, [
+            exportTechniciansCsv(technicianData, [
               h('technician'),
               h('jobs'),
               h('totalRevenue'),
@@ -528,7 +564,7 @@ export default function ReportsClient({
           break
         case 'parts':
           if (partsData)
-            exportPartsCsv(partsData, currencyCode, [
+            exportPartsCsv(partsData, [
               h('partName'),
               h('partNumber'),
               h('usageCount'),
@@ -540,7 +576,7 @@ export default function ReportsClient({
           break
         case 'job-analytics':
           if (jobAnalyticsData)
-            exportJobAnalyticsCsv(jobAnalyticsData, currencyCode, [
+            exportJobAnalyticsCsv(jobAnalyticsData, [
               h('serviceType'),
               h('count'),
               h('avgValue'),
@@ -549,7 +585,7 @@ export default function ReportsClient({
           break
         case 'retention':
           if (retentionData)
-            exportRetentionCsv(retentionData, currencyCode, [
+            exportRetentionCsv(retentionData, [
               h('customer'),
               h('company'),
               h('visits'),
@@ -559,7 +595,7 @@ export default function ReportsClient({
           break
         case 'vehicles':
           if (vehicleData)
-            exportVehicleReportCsv(vehicleData, currencyCode, [
+            exportVehicleReportCsv(vehicleData, [
               h('date'),
               h('title'),
               h('type'),
@@ -580,124 +616,14 @@ export default function ReportsClient({
     try {
       const from = dateRange.from ? formatDay(dateRange.from) : ''
       const to = dateRange.to ? formatDay(dateRange.to) : ''
-      const dateRangeStr = from && to ? `${from} – ${to}` : from || to
+      const period = from && to ? `${from} – ${to}` : from || to
+      // Stock and overdue invoices are as they stand now, not over the period.
+      const dateRangeStr = showDateRange ? period : formatDay(workshopToday)
 
-      const labels: Record<string, string> = {
-        reportTitle: t('pdf.reportTitle'),
-        revenueSection: t('pdf.revenueSection'),
-        taxSection: t('pdf.taxSection'),
-        pastDueSection: t('pdf.pastDueSection'),
-        servicesSection: t('pdf.servicesSection'),
-        customersSection: t('pdf.customersSection'),
-        techniciansSection: t('pdf.techniciansSection'),
-        partsSection: t('pdf.partsSection'),
-        jobAnalyticsSection: t('pdf.jobAnalyticsSection'),
-        retentionSection: t('pdf.retentionSection'),
-        inventorySection: t('pdf.inventorySection'),
-        monthlyBreakdown: t('pdf.monthlyBreakdown'),
-        revenueByType: t('pdf.revenueByType'),
-        taxByRate: t('pdf.taxByRate'),
-        servicesByStatus: t('pdf.servicesByStatus'),
-        servicesByType: t('pdf.servicesByType'),
-        topCustomers: t('pdf.topCustomers'),
-        topServiceTypes: t('pdf.topServiceTypes'),
-        topReturning: t('pdf.topReturning'),
-        dayOfWeek: t('pdf.dayOfWeek'),
-        monthlyTrend: t('pdf.monthlyTrend'),
-        lowStock: t('pdf.lowStock'),
-        // common labels
-        revenue: t('pdf.revenue'),
-        collected: t('pdf.collected'),
-        outstanding: t('pdf.outstanding'),
-        services: t('pdf.services'),
-        partsCost: t('pdf.partsCost'),
-        partsNetProfit: t('pdf.partsNetProfit'),
-        laborRevenue: t('pdf.laborRevenue'),
-        netProfit: t('pdf.netProfit'),
-        month: t('pdf.month'),
-        count: t('pdf.count'),
-        type: t('pdf.type'),
-        status: t('pdf.status'),
-        name: t('pdf.name'),
-        company: t('pdf.company'),
-        totalSpent: t('pdf.totalSpent'),
-        customer: t('pdf.customer'),
-        invoiceNumber: t('pdf.invoiceNumber'),
-        totalAmount: t('pdf.totalAmount'),
-        amountDue: t('pdf.amountDue'),
-        dueDate: t('pdf.dueDate'),
-        daysPastDue: t('pdf.daysPastDue'),
-        totalPastDue: t('pdf.totalPastDue'),
-        totalAmountDue: t('pdf.totalAmountDue'),
-        over30: t('pdf.over30'),
-        over60: t('pdf.over60'),
-        over90: t('pdf.over90'),
-        taxCollected: t('pdf.taxCollected'),
-        purchaseTaxOnParts: t('tax.purchaseTaxOnParts'),
-        purchaseTaxNote,
-        taxableAmount: t('pdf.taxableAmount'),
-        taxRate: t('pdf.taxRate'),
-        invoiceCount: t('pdf.invoiceCount'),
-        invoices: t('pdf.invoices'),
-        totalServices: t('pdf.totalServices'),
-        totalCustomers: t('pdf.totalCustomers'),
-        activeCustomers: t('pdf.activeCustomers'),
-        technician: t('pdf.technician'),
-        jobs: t('pdf.jobs'),
-        totalRevenue: t('pdf.totalRevenue'),
-        avgRevenue: t('pdf.avgRevenue'),
-        totalHours: t('pdf.totalHours'),
-        avgHours: t('pdf.avgHours'),
-        totalJobs: t('pdf.totalJobs'),
-        clockedTimeSection: t('tabs.clockedTime'),
-        clockedTimeTable: t('technicians.time.tableTitle'),
-        clockedTimeHint: t('technicians.time.hint'),
-        clockedHours: t('technicians.time.clockedHours'),
-        billedHours: t('technicians.time.billedHours'),
-        techniciansClocked: t('technicians.time.techniciansClocked'),
-        clocked: t('technicians.time.clocked'),
-        billed: t('technicians.time.billed'),
-        efficiency: t('technicians.time.efficiency'),
-        jobsClocked: t('technicians.time.jobsClocked'),
-        noClock: t('technicians.time.noClock'),
-        partName: t('pdf.partName'),
-        partNumber: t('pdf.partNumber'),
-        usageCount: t('pdf.usageCount'),
-        totalQty: t('pdf.totalQty'),
-        totalPartsRevenue: t('pdf.totalPartsRevenue'),
-        totalPartsCost: t('pdf.totalPartsCost'),
-        totalPartsNetProfit: t('pdf.totalPartsNetProfit'),
-        totalPartsUsed: t('pdf.totalPartsUsed'),
-        serviceType: t('pdf.serviceType'),
-        avgValue: t('pdf.avgValue'),
-        avgJobValue: t('pdf.avgJobValue'),
-        returningCustomers: t('pdf.returningCustomers'),
-        newCustomers: t('pdf.newCustomers'),
-        totalActive: t('pdf.totalActive'),
-        avgTimeBetweenVisits: t('pdf.avgTimeBetweenVisits'),
-        avgDaysBetweenVisits: t('pdf.avgDaysBetweenVisits'),
-        visits: t('pdf.visits'),
-        days: t('pdf.days'),
-        totalParts: t('pdf.totalParts'),
-        totalItems: t('pdf.totalItems'),
-        totalValue: t('pdf.totalValue'),
-        totalSellValue: t('pdf.totalSellValue'),
-        quantity: t('pdf.quantity'),
-        minQuantity: t('pdf.minQuantity'),
-        unitCost: t('pdf.unitCost'),
-        vehiclesSection: t('pdf.vehiclesSection'),
-        vehicleLabel: t('pdf.vehicleLabel'),
-        totalCost: t('pdf.totalCost'),
-        partsCostLabel: t('pdf.partsCostLabel'),
-        laborCostLabel: t('pdf.laborCostLabel'),
-        date: t('pdf.date'),
-        repairs: t('vehicles.repairs'),
-        maintenance: t('vehicles.maintenance'),
-        upgrades: t('vehicles.upgrades'),
-        inspections: t('vehicles.inspections'),
-        totalLaborHours: t('vehicles.totalLaborHours'),
-        serviceHistory: t('vehicles.serviceHistory'),
-        serviceTypeBreakdown: t('vehicles.serviceTypeBreakdown'),
+      const labels = reportPdfLabels(t, taxNote)
+      // A list cut to one age says so, or it reads as everything overdue.
+      if (pastDueFilter !== 'all') {
+        labels.pastDueSection += ` · ${t(`pastDueInvoices.${pastDueFilter}plus`)}`
       }
 
       // Only include data for the current tab
@@ -713,7 +639,7 @@ export default function ReportsClient({
         } else if (financialSubTab === 'past-due-invoices') {
           pdfProps.pastDueData = pastDueData && {
             ...pastDueData,
-            invoices: pastDueData.invoices.map((inv) => ({
+            invoices: sortedFilteredPastDue.map((inv) => ({
               ...inv,
               dueDate: formatDay(inv.dueDate),
             })),
@@ -752,6 +678,7 @@ export default function ReportsClient({
         <ReportPDF
           dateRange={dateRangeStr}
           currencyCode={currencyCode}
+          currencyFormat={currencyFormat}
           primaryColor={primaryColor}
           organizationName={organizationName}
           labels={labels}
@@ -776,12 +703,7 @@ export default function ReportsClient({
   // on its part lines, and a zero here would only raise a question.
   const showPurchaseTax = (taxData?.summary.purchaseTaxOnParts ?? 0) > 0
   const linesWithoutTax = taxData?.summary.partLinesWithoutPurchaseTax ?? 0
-  const purchaseTaxNote = [
-    t('tax.purchaseTaxHint'),
-    linesWithoutTax > 0 ? t('tax.purchaseTaxUnknown', { count: linesWithoutTax }) : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
+  const taxNote = purchaseTaxNote(t, linesWithoutTax)
 
   // Determine if we have data for the current view
   const hasData = (() => {
@@ -805,6 +727,17 @@ export default function ReportsClient({
     }
     return !!dataMap[activeTab]
   })()
+
+  // Every part used, a page at a time. A refresh may bring fewer of them.
+  const partsShownPage = Math.min(
+    partsPage,
+    Math.max(0, Math.ceil((partsData?.parts.length ?? 0) / PARTS_PAGE_SIZE) - 1)
+  )
+  const partsShown =
+    partsData?.parts.slice(
+      partsShownPage * PARTS_PAGE_SIZE,
+      (partsShownPage + 1) * PARTS_PAGE_SIZE
+    ) ?? []
 
   const showDateRange =
     activeTab !== 'inventory' &&
@@ -841,47 +774,33 @@ export default function ReportsClient({
     <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
       {/* Tab bar */}
       <div className="space-y-3">
-        <TabsList className="h-auto max-w-full justify-start overflow-x-auto md:flex-wrap">
-          <TabsTrigger value="financial" className="gap-1.5">
-            <Landmark className="h-4 w-4" />
-            {t('tabs.financial')}
-          </TabsTrigger>
-          <TabsTrigger value="services" className="gap-1.5">
-            <BarChart3 className="h-4 w-4" />
-            {t('tabs.services')}
-          </TabsTrigger>
-          <TabsTrigger value="vehicles" className="gap-1.5">
-            <Car className="h-4 w-4" />
-            {t('tabs.vehicles')}
-          </TabsTrigger>
-          <TabsTrigger value="customers" className="gap-1.5">
-            <Users className="h-4 w-4" />
-            {t('tabs.customers')}
-          </TabsTrigger>
-          <TabsTrigger value="inventory" className="gap-1.5">
-            <Package className="h-4 w-4" />
-            {t('tabs.inventory')}
-          </TabsTrigger>
-          <TabsTrigger value="technicians" className="gap-1.5">
-            <Wrench className="h-4 w-4" />
-            {t('tabs.technicians')}
-          </TabsTrigger>
-          <TabsTrigger value="parts" className="gap-1.5">
-            <Cog className="h-4 w-4" />
-            {t('tabs.parts')}
-          </TabsTrigger>
-          <TabsTrigger value="job-analytics" className="gap-1.5">
-            <CalendarDays className="h-4 w-4" />
-            {t('tabs.jobAnalytics')}
-          </TabsTrigger>
-          <TabsTrigger value="retention" className="gap-1.5">
-            <UserCheck className="h-4 w-4" />
-            {t('tabs.retention')}
-          </TabsTrigger>
+        {/* Nine reports do not fit a phone, and a strip that slides sideways
+            hides that there are more of them: one list to pick from there, all
+            of them on as many lines as it takes from md up. */}
+        <Select value={activeTab} onValueChange={handleTabChange}>
+          <SelectTrigger className="h-10 w-full md:hidden" aria-label={t('title')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {REPORT_TABS.map(({ value, labelKey, icon: Icon }) => (
+              <SelectItem key={value} value={value}>
+                <Icon className="h-4 w-4" />
+                {t(`tabs.${labelKey}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <TabsList className="hidden max-w-full flex-wrap justify-start group-data-[orientation=horizontal]/tabs:h-auto md:inline-flex">
+          {REPORT_TABS.map(({ value, labelKey, icon: Icon }) => (
+            <TabsTrigger key={value} value={value} className="h-8 flex-none gap-1.5">
+              <Icon className="h-4 w-4" />
+              {t(`tabs.${labelKey}`)}
+            </TabsTrigger>
+          ))}
         </TabsList>
 
         {/* Date range and actions */}
-        <div className="flex items-center gap-2 flex-wrap justify-end">
+        <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {showDateRange && (
             <Button
               variant={completedOnly ? 'default' : 'outline'}
@@ -932,18 +851,16 @@ export default function ReportsClient({
                   )}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <div className="flex">
-                  <Calendar
-                    mode="range"
-                    defaultMonth={
-                      dateRange.to
-                        ? new Date(dateRange.to.getFullYear(), dateRange.to.getMonth() - 1)
-                        : dateRange.from
-                    }
+              <PopoverContent
+                className="max-h-(--radix-popover-content-available-height) w-auto overflow-y-auto p-0"
+                align="end"
+                collisionPadding={8}
+              >
+                <div className="flex flex-col-reverse sm:flex-row">
+                  <RangeCalendar
+                    endMonthShown={dateRange.to ?? dateRange.from}
                     selected={pendingDateRange}
                     onSelect={(range) => range && setPendingDateRange(range)}
-                    numberOfMonths={2}
                     // Month and year as dropdowns: reports often span a
                     // financial year, and stepping back to last July one
                     // arrow click at a time is what people rage-clicked.
@@ -951,7 +868,7 @@ export default function ReportsClient({
                     startMonth={new Date(2000, 0)}
                     endMonth={new Date(currentYear, workshopToday.getMonth())}
                   />
-                  <div className="border-l p-2 flex flex-col gap-0.5 min-w-[130px]">
+                  <div className="grid grid-cols-2 gap-0.5 border-b p-2 sm:flex sm:min-w-[130px] sm:flex-col sm:border-b-0 sm:border-l">
                     {(() => {
                       const now = workshopToday
                       const today = workshopToday
@@ -1029,10 +946,11 @@ export default function ReportsClient({
                           key={p.label}
                           variant="ghost"
                           size="sm"
-                          className="justify-start text-xs h-7 px-2"
+                          className="h-9 justify-start px-2 text-xs sm:h-7"
                           onClick={() => {
                             const range = { from: p.from, to: p.to }
                             setDateRange(range)
+                            clearPeriodReports()
                             setDatePickerOpen(false)
                             if (activeTab === 'financial') {
                               fetchReport(financialSubTab, range)
@@ -1055,6 +973,7 @@ export default function ReportsClient({
                     disabled={!pendingDateRange.from || !pendingDateRange.to}
                     onClick={() => {
                       setDateRange(pendingDateRange)
+                      clearPeriodReports()
                       setDatePickerOpen(false)
                       if (activeTab === 'financial') {
                         fetchReport(financialSubTab, pendingDateRange)
@@ -1076,47 +995,34 @@ export default function ReportsClient({
             variant="outline"
             onClick={handleRefresh}
             disabled={loading}
-            aria-label={t('actions.refresh')}
-            title={t('actions.refresh')}
-            className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+            className="h-9 md:h-8"
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
             ) : (
-              <>
-                <RefreshCw className="h-4 w-4 md:hidden" />
-                <span className="hidden md:inline">{t('actions.refresh')}</span>
-              </>
+              <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
             )}
+            {t('actions.refresh')}
           </Button>
           {hasData && (
             <>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleExport}
-                aria-label={t('actions.csv')}
-                title={t('actions.csv')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
-              >
-                <Download className="h-4 w-4 md:mr-1.5 md:h-3.5 md:w-3.5" />
-                <span className="hidden md:inline">{t('actions.csv')}</span>
+              <Button size="sm" variant="outline" onClick={handleExport} className="h-9 md:h-8">
+                <Download className="mr-1.5 h-3.5 w-3.5" />
+                {t('actions.csv')}
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={handlePdfExport}
                 disabled={pdfLoading}
-                aria-label={t('actions.pdf')}
-                title={t('actions.pdf')}
-                className="h-9 w-9 p-0 md:h-8 md:w-auto md:px-3"
+                className="h-9 md:h-8"
               >
                 {pdfLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin md:mr-1.5 md:h-3.5 md:w-3.5" />
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <FileText className="h-4 w-4 md:mr-1.5 md:h-3.5 md:w-3.5" />
+                  <FileText className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                <span className="hidden md:inline">{t('actions.pdf')}</span>
+                {t('actions.pdf')}
               </Button>
             </>
           )}
@@ -1146,7 +1052,10 @@ export default function ReportsClient({
           onValueChange={handleFinancialSubTabChange}
           className="space-y-4"
         >
-          <TabsList variant="line">
+          <TabsList
+            variant="line"
+            className="max-w-full flex-wrap justify-start gap-y-2 group-data-[orientation=horizontal]/tabs:h-auto *:flex-none *:min-h-8"
+          >
             <TabsTrigger value="revenue" className="gap-1.5">
               <DollarSign className="h-4 w-4" />
               {t('tabs.revenue')}
@@ -1243,13 +1152,7 @@ export default function ReportsClient({
                     />
                   </AppCard>
                   <AppCard title={t('revenue.revenueByType')} className="lg:col-span-2">
-                    <RevenueTypeDonut
-                      data={revenueData.byType.map((row) => ({
-                        ...row,
-                        type: serviceLabel.type(row.type),
-                      }))}
-                      formatCurrency={fmtCurrency}
-                    />
+                    <RevenueTypeDonut data={revenueData.byType} formatCurrency={fmtCurrency} />
                   </AppCard>
                 </div>
 
@@ -1285,7 +1188,7 @@ export default function ReportsClient({
                       <TableBody>
                         {revenueData.monthly.map((row) => (
                           <TableRow key={row.month}>
-                            <TableCell className="text-sm">{row.month}</TableCell>
+                            <TableCell className="text-sm">{row.monthName}</TableCell>
                             <TableCell className="text-right text-sm">
                               {fmtCurrency(row.revenue)}
                             </TableCell>
@@ -1605,9 +1508,7 @@ export default function ReportsClient({
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">{t('revenue.dateBasisHint')}</p>
-                {showPurchaseTax && (
-                  <p className="text-xs text-muted-foreground">{purchaseTaxNote}</p>
-                )}
+                {showPurchaseTax && <p className="text-xs text-muted-foreground">{taxNote}</p>}
 
                 {taxData.monthly.length > 0 && (
                   <AppCard title={t('tax.monthlyTaxCollected')}>
@@ -1670,7 +1571,7 @@ export default function ReportsClient({
                       <TableBody>
                         {taxData.monthly.map((row) => (
                           <TableRow key={row.month}>
-                            <TableCell className="text-sm">{row.month}</TableCell>
+                            <TableCell className="text-sm">{row.monthName}</TableCell>
                             <TableCell className="text-right text-sm">
                               {fmtCurrency(row.taxCollected)}
                             </TableCell>
@@ -1719,12 +1620,7 @@ export default function ReportsClient({
               )}
               {serviceData.byType.length > 0 && (
                 <AppCard title={t('services.byType')}>
-                  <ServiceTypeDonut
-                    data={serviceData.byType.map((row) => ({
-                      ...row,
-                      type: serviceLabel.type(row.type),
-                    }))}
-                  />
+                  <ServiceTypeDonut data={serviceData.byType} />
                 </AppCard>
               )}
             </div>
@@ -1828,7 +1724,9 @@ export default function ReportsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('inventory.items')}</p>
-                    <p className="text-lg font-semibold">{inventoryData.totalItems}</p>
+                    <p className="text-lg font-semibold">
+                      {formatQuantity(inventoryData.totalItems)}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -1928,7 +1826,10 @@ export default function ReportsClient({
           onValueChange={handleTechnicianSubTabChange}
           className="space-y-4"
         >
-          <TabsList variant="line">
+          <TabsList
+            variant="line"
+            className="max-w-full flex-wrap justify-start gap-y-2 group-data-[orientation=horizontal]/tabs:h-auto *:flex-none *:min-h-8"
+          >
             <TabsTrigger value="overview" className="gap-1.5">
               <UserCheck className="h-4 w-4" />
               {t('tabs.techniciansOverview')}
@@ -2192,7 +2093,9 @@ export default function ReportsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.partsUsed')}</p>
-                    <p className="text-lg font-semibold">{partsData.totalPartsUsed}</p>
+                    <p className="text-lg font-semibold">
+                      {formatQuantity(partsData.totalPartsUsed)}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -2236,13 +2139,26 @@ export default function ReportsClient({
                 </CardContent>
               </Card>
             </div>
+            {partsData.includesCancelled && (
+              <p className="text-xs text-muted-foreground">{t('parts.cancelledNote')}</p>
+            )}
             {partsData.parts.length > 0 && (
               <AppCard title={t('parts.topPartsByUsage')}>
                 <PartsDonut data={partsData.parts} />
               </AppCard>
             )}
             {partsData.parts.length > 0 && (
-              <AppCard title={t('parts.partsUsage')}>
+              <AppCard
+                title={t('parts.partsUsage')}
+                action={
+                  <Pager
+                    page={partsShownPage}
+                    pageSize={PARTS_PAGE_SIZE}
+                    total={partsData.parts.length}
+                    onPage={setPartsPage}
+                  />
+                }
+              >
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -2264,12 +2180,14 @@ export default function ReportsClient({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {partsData.parts.map((row) => (
+                    {partsShown.map((row) => (
                       <TableRow key={row.name}>
                         <TableCell className="text-sm font-medium">{row.name}</TableCell>
                         <TableCell className="text-sm">{row.partNumber ?? '-'}</TableCell>
                         <TableCell className="text-right text-sm">{row.usageCount}</TableCell>
-                        <TableCell className="text-right text-sm">{row.totalQuantity}</TableCell>
+                        <TableCell className="text-right text-sm">
+                          {formatQuantity(row.totalQuantity)}
+                        </TableCell>
                         <TableCell className="text-right text-sm">
                           {fmtCurrency(row.totalRevenue)}
                         </TableCell>
@@ -2362,9 +2280,7 @@ export default function ReportsClient({
                   <TableBody>
                     {jobAnalyticsData.topServiceTypes.map((row) => (
                       <TableRow key={row.type}>
-                        <TableCell className="text-sm font-medium">
-                          {serviceLabel.type(row.type)}
-                        </TableCell>
+                        <TableCell className="text-sm font-medium">{row.type}</TableCell>
                         <TableCell className="text-right text-sm">{row.count}</TableCell>
                         <TableCell className="text-right text-sm">
                           {fmtCurrency(row.avgValue)}
@@ -2492,6 +2408,7 @@ export default function ReportsClient({
             value={selectedVehicleId}
             onChange={(id) => {
               setSelectedVehicleId(id)
+              delete latestRequest.current.vehicles
               setVehicleData(null)
               setHistoryPage(0)
               if (id) {
@@ -2554,7 +2471,9 @@ export default function ReportsClient({
                     </span>
                     <span>
                       <span className="text-muted-foreground">{t('vehicles.totalPartsUsed')}:</span>{' '}
-                      <span className="font-medium">{vehicleData.summary.totalPartsUsed}</span>
+                      <span className="font-medium">
+                        {formatQuantity(vehicleData.summary.totalPartsUsed)}
+                      </span>
                     </span>
                     <span>
                       <span className="text-muted-foreground">
@@ -2588,7 +2507,7 @@ export default function ReportsClient({
                     return (
                       <div key={item.type}>
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm">{serviceLabel.type(item.type)}</span>
+                          <span className="text-sm">{item.type}</span>
                           <span className="text-sm font-medium tabular-nums">
                             {fmtCurrency(item.totalCost)}
                           </span>
@@ -2680,35 +2599,12 @@ export default function ReportsClient({
                           <CardTitle className="text-sm font-medium">
                             {t('vehicles.serviceHistory')}
                           </CardTitle>
-                          {totalPages > 1 && (
-                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                              <span>
-                                {page * pageSize + 1}–
-                                {Math.min((page + 1) * pageSize, vehicleData.serviceHistory.length)}{' '}
-                                / {vehicleData.serviceHistory.length}
-                              </span>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                disabled={page === 0}
-                                onClick={() => setHistoryPage(page - 1)}
-                                aria-label={t('pagination.previousPage')}
-                              >
-                                <ChevronLeft className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                disabled={page >= totalPages - 1}
-                                onClick={() => setHistoryPage(page + 1)}
-                                aria-label={t('pagination.nextPage')}
-                              >
-                                <ChevronRight className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          )}
+                          <Pager
+                            page={page}
+                            pageSize={pageSize}
+                            total={vehicleData.serviceHistory.length}
+                            onPage={setHistoryPage}
+                          />
                         </div>
                       </CardHeader>
                       <CardContent>
@@ -2745,7 +2641,7 @@ export default function ReportsClient({
                                 </TableCell>
                                 <TableCell className="text-sm font-medium">{row.title}</TableCell>
                                 <TableCell className="text-sm">
-                                  <Badge variant="secondary">{serviceLabel.type(row.type)}</Badge>
+                                  <Badge variant="secondary">{row.type}</Badge>
                                 </TableCell>
                                 <TableCell className="text-right text-sm">
                                   {fmtCurrency(row.totalAmount)}
@@ -2773,6 +2669,50 @@ export default function ReportsClient({
         {!loading && !vehicleData && selectedVehicleId && <EmptyState message={t('empty')} />}
       </TabsContent>
     </Tabs>
+  )
+}
+
+/** "1–20 / 57" with a button either way, for a table longer than one page. */
+function Pager({
+  page,
+  pageSize,
+  total,
+  onPage,
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onPage: (page: number) => void
+}) {
+  const t = useTranslations('reports.pagination')
+  if (total <= pageSize) return null
+  const last = Math.ceil(total / pageSize) - 1
+  return (
+    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+      <span>
+        {page * pageSize + 1}–{Math.min((page + 1) * pageSize, total)} / {total}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6"
+        disabled={page === 0}
+        onClick={() => onPage(page - 1)}
+        aria-label={t('previousPage')}
+      >
+        <ChevronLeft className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6"
+        disabled={page >= last}
+        onClick={() => onPage(page + 1)}
+        aria-label={t('nextPage')}
+      >
+        <ChevronRight className="h-3.5 w-3.5" />
+      </Button>
+    </div>
   )
 }
 

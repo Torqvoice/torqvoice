@@ -6,8 +6,11 @@
     "addVehicle": "Dodaj pojazd",
     "importVehicles": "Importuj",
     "emptySearch": "Brak pojazdów pasujących do wyszukiwania.",
+    "foundInArchived": "Znaleziono wśród zarchiwizowanych pojazdów: {count}",
     "emptyArchived": "Brak zarchiwizowanych pojazdów.",
     "empty": "Brak pojazdów.",
+    "emptyInspectionOverdue": "Żaden pojazd nie ma przeterminowanego przeglądu.",
+    "emptyInspectionDue": "W tym okresie nie wypada żaden przegląd.",
     "table": {
       "plate": "Tablica",
       "vehicle": "Pojazd",
@@ -207,6 +210,7 @@
     "due": "Termin {date}",
     "dueAt": "Termin przy {mileage} {unit}",
     "editTitle": "Edytuj przypomnienie",
+    "deleteTitle": "Usunąć to przypomnienie?",
     "addTitle": "Dodaj przypomnienie",
     "titleLabel": "Tytuł *",
     "titlePlaceholder": "np. Wymiana oleju",
@@ -219,9 +223,9 @@
     "reminderUpdated": "Przypomnienie zaktualizowane",
     "reminderCreated": "Przypomnienie utworzone",
     "saveError": "Nie udało się zapisać przypomnienia",
-    "notifyLabel": "Powiadom mnie w terminie",
+    "notifyLabel": "Powiadom w terminie",
     "notifyInApp": "Powiadomienie w aplikacji",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail do właściciela i administratorów"
   },
   "services": {
     "searchPlaceholder": "Szukaj rekordów...",
@@ -273,6 +277,7 @@
     "pin": "Przypnij",
     "unpin": "Odepnij",
     "delete": "Usuń",
+    "deleteTitle": "Usunąć tę notatkę?",
     "showing": "Wyświetlanie {start}-{end} z {total}",
     "perPage": "na stronę",
     "page": "Strona {page} z {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "Zlecenie zostało utworzone, ale nie udało się usunąć obserwacji z pojazdu.",
     "workOrderFailed": "Nie udało się utworzyć zlecenia. Spróbuj ponownie.",
     "delete": "Usuń",
+    "deleteTitle": "Usunąć tę obserwację?",
     "findingCreated": "Obserwacja dodana",
     "findingUpdated": "Obserwacja zaktualizowana",
     "findingResolved": "Obserwacja rozwiązana",

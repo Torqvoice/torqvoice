@@ -33,6 +33,7 @@ const stamp = randomUUID().slice(0, 8)
 let db: typeof import('@/lib/db')['db']
 let customers: typeof import('@/features/customers/Lib/customerList.server')
 let vehicles: typeof import('@/features/vehicles/Lib/vehicleList.server')
+let spacing: typeof import('@/lib/plate-phone-search.server')
 let organizationId = ''
 let otherOrganizationId = ''
 let userId = ''
@@ -148,6 +149,7 @@ beforeAll(async () => {
   ;({ db } = await import('@/lib/db'))
   customers = await import('@/features/customers/Lib/customerList.server')
   vehicles = await import('@/features/vehicles/Lib/vehicleList.server')
+  spacing = await import('@/lib/plate-phone-search.server')
   const user = await db.user.create({
     data: { name: `Count sort ${stamp}`, email: `count-sort-${stamp}@example.com` },
   })
@@ -183,6 +185,9 @@ const CUSTOMER_FILTERS: CustomerListFilters[] = [
   { search: '_' },
   { search: 'Back\\' },
   { search: '+47 91' },
+  { search: '479100' },
+  { search: '47 9 100' },
+  { search: 'volvo 4791' },
   { search: 'nobody at all' },
 ]
 
@@ -190,13 +195,14 @@ describe('the customer list by vehicle count', () => {
   for (const filters of CUSTOMER_FILTERS) {
     for (const dir of ['asc', 'desc'] as const) {
       it(`finds what Prisma finds, in its order: ${JSON.stringify(filters)} ${dir}`, async () => {
+        const phones = await spacing.customersByPhone(organizationId, filters.search)
         const expected = await db.customer.findMany({
-          where: customers.customerListWhere(organizationId, filters),
+          where: customers.customerListWhere(organizationId, filters, phones),
           orderBy: [{ vehicles: { _count: dir } }, { id: 'asc' }],
           select: { id: true },
         })
         const ids = await walk((cursor, take) =>
-          customers.customerIdsByVehicleCount(organizationId, filters, dir, cursor, take)
+          customers.customerIdsByVehicleCount(organizationId, filters, phones, dir, cursor, take)
         )
         expect(ids).toEqual(expected.map((row) => row.id))
       })
@@ -209,10 +215,37 @@ describe('the customer list by vehicle count', () => {
     })
     expect(found).toBeGreaterThan(0)
   })
+
+  it('finds a phone number however it is spaced, in this workshop only', async () => {
+    // Saved as "+47 910 00".
+    const saved = await db.customer.findMany({
+      where: { organizationId, phone: '+47 910 00' },
+      select: { id: true },
+    })
+    expect(saved.length).toBeGreaterThan(0)
+    for (const search of ['4791000', '91000', '91 000', '+47 91-000', '(47) 910.00']) {
+      const phones = await spacing.customersByPhone(organizationId, search)
+      const found = await db.customer.findMany({
+        where: customers.customerListWhere(organizationId, { search }, phones),
+        select: { id: true },
+      })
+      expect(found.map((c) => c.id).sort(), search).toEqual(saved.map((c) => c.id).sort())
+    }
+  })
 })
 
-const OFF: VehicleSearchOptions = { typeKeyOn: false, fleetNumberOn: false, equipmentOn: false }
-const ON: VehicleSearchOptions = { typeKeyOn: true, fleetNumberOn: true, equipmentOn: true }
+const OFF: VehicleSearchOptions = {
+  typeKeyOn: false,
+  fleetNumberOn: false,
+  equipmentOn: false,
+  plates: { whole: [], byWord: {} },
+}
+const ON: VehicleSearchOptions = {
+  ...OFF,
+  typeKeyOn: true,
+  fleetNumberOn: true,
+  equipmentOn: true,
+}
 
 const VEHICLE_FILTERS: [VehicleListFilters, VehicleSearchOptions][] = [
   [{}, OFF],
@@ -223,6 +256,10 @@ const VEHICLE_FILTERS: [VehicleListFilters, VehicleSearchOptions][] = [
   [{ search: '50%' }, OFF],
   [{ search: 'golf_' }, OFF],
   [{ search: 'yv1' }, OFF],
+  [{ search: 'ab10012' }, OFF],
+  [{ search: 'volvo ab-10010' }, OFF],
+  [{ search: 'a b100 12' }, OFF],
+  [{ search: 'fjord' }, OFF],
   [{ search: '0603' }, { ...OFF, typeKeyOn: true }],
   [{ search: 'bfq' }, { ...OFF, typeKeyOn: true }],
   [{ search: '0603/BFQ' }, ON],
@@ -236,10 +273,14 @@ const VEHICLE_FILTERS: [VehicleListFilters, VehicleSearchOptions][] = [
 ]
 
 describe('the vehicle list by job count', () => {
-  for (const [filters, options] of VEHICLE_FILTERS) {
+  for (const [filters, settings] of VEHICLE_FILTERS) {
     for (const sortOrder of ['asc', 'desc'] as const) {
-      it(`finds what Prisma finds, in its order: ${JSON.stringify({ ...filters, ...options })} ${sortOrder}`, async () => {
+      it(`finds what Prisma finds, in its order: ${JSON.stringify({ ...filters, ...settings })} ${sortOrder}`, async () => {
         const params = { ...filters, sortBy: 'services', sortOrder }
+        const options = {
+          ...settings,
+          plates: await spacing.vehiclesByPlate(organizationId, filters.search),
+        }
         const expected = await db.vehicle.findMany({
           where: vehicles.vehicleListWhereWith(organizationId, params, options, NOW),
           orderBy: [{ serviceRecords: { _count: sortOrder } }, { id: 'asc' }],
@@ -253,12 +294,24 @@ describe('the vehicle list by job count', () => {
     }
   }
 
+  it('finds a plate however it is spaced, in this workshop only', async () => {
+    // Saved as "AB 10012".
+    for (const search of ['ab10012', 'AB-10012', 'ab.100-12', 'a b 100 12', 'AB 10012']) {
+      const plates = await spacing.vehiclesByPlate(organizationId, search)
+      const found = await db.vehicle.findMany({
+        where: vehicles.vehicleListWhereWith(organizationId, { search }, { ...OFF, plates }, NOW),
+        select: { licensePlate: true, organizationId: true },
+      })
+      expect(found, search).toEqual([{ licensePlate: 'AB 10012', organizationId }])
+    }
+  })
+
   it('finds something for each widening setting', async () => {
     const count = (filters: VehicleListFilters, options: VehicleSearchOptions) =>
       db.vehicle.count({
         where: vehicles.vehicleListWhereWith(organizationId, filters, options, NOW),
       })
-    for (const [filters, options] of VEHICLE_FILTERS.slice(8, 13)) {
+    for (const [filters, options] of VEHICLE_FILTERS.slice(12, 17)) {
       expect(await count(filters, options), JSON.stringify(filters)).toBeGreaterThan(0)
     }
     // The only item with that serial was taken off its vehicle.

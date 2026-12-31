@@ -22,6 +22,12 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useConfirm } from '@/components/confirm-dialog'
 import { CapacityBar } from '@/features/tire-hotel/Components/CapacityBar'
 import {
@@ -32,10 +38,11 @@ import {
   createWarehouse,
   deleteLocation,
   deleteWarehouse,
+  updateWarehouse,
 } from '@/features/tire-hotel/Actions/storageActions'
 import { OCCUPANCY_TOKENS } from '@/features/tire-hotel/Lib/tireConstants'
 import { cn } from '@/lib/utils'
-import { Building2, Loader2, Pencil, Plus, Trash2, Warehouse } from 'lucide-react'
+import { Building2, Loader2, MoreVertical, Pencil, Plus, Trash2, Warehouse } from 'lucide-react'
 import { DocsLink } from '@/components/docs-link'
 
 type LocationRow = EditableLocation & {
@@ -77,9 +84,12 @@ export function StorageClient({
 }) {
   const router = useRouter()
   const t = useTranslations('tireHotel')
+  const tc = useTranslations('common.a11y')
   const confirm = useConfirm()
 
   const [showWarehouse, setShowWarehouse] = useState(false)
+  // The location being edited; null while a new one is added.
+  const [editedWarehouse, setEditedWarehouse] = useState<WarehouseRow | null>(null)
   const [warehouseName, setWarehouseName] = useState('')
   const [warehouseAddress, setWarehouseAddress] = useState('')
   const [savingWarehouse, setSavingWarehouse] = useState(false)
@@ -100,26 +110,35 @@ export function StorageClient({
     { capacity: 0, used: 0, free: 0, locations: 0 }
   )
 
-  const handleCreateWarehouse = async () => {
+  const openWarehouse = (warehouse: WarehouseRow | null) => {
+    setEditedWarehouse(warehouse)
+    setWarehouseName(warehouse?.name ?? '')
+    setWarehouseAddress(warehouse?.address ?? '')
+    setShowWarehouse(true)
+  }
+
+  const handleSaveWarehouse = async () => {
     if (!warehouseName.trim()) return
     setSavingWarehouse(true)
-    const result = await createWarehouse({
-      name: warehouseName.trim(),
-      address: warehouseAddress.trim(),
-    })
+    const fields = { name: warehouseName.trim(), address: warehouseAddress.trim() }
+    const result = editedWarehouse
+      ? await updateWarehouse({ id: editedWarehouse.id, ...fields })
+      : await createWarehouse(fields)
     setSavingWarehouse(false)
     if (!result.success) {
       toast.error(result.error ?? t('storage.saveFailed'))
       return
     }
-    toast.success(t('storage.warehouseCreated'))
+    toast.success(t(editedWarehouse ? 'storage.warehouseUpdated' : 'storage.warehouseCreated'))
     setShowWarehouse(false)
-    setWarehouseName('')
-    setWarehouseAddress('')
     router.refresh()
   }
 
   const handleDeleteLocation = async (location: LocationRow) => {
+    if (location.used > 0) {
+      toast.error(t('storage.stillHoldsTires', { count: location.used }))
+      return
+    }
     const ok = await confirm({
       title: t('storage.deleteLocationTitle', { code: location.code }),
       description: t('storage.deleteLocationBody'),
@@ -138,12 +157,13 @@ export function StorageClient({
   }
 
   const handleDeleteWarehouse = async (warehouse: WarehouseRow) => {
+    if (warehouse.summary.used > 0) {
+      toast.error(t('storage.stillHoldsTires', { count: warehouse.summary.used }))
+      return
+    }
     const ok = await confirm({
       title: t('storage.deleteWarehouseTitle', { name: warehouse.name }),
-      description:
-        warehouse.summary.used > 0
-          ? t('storage.deleteWarehouseBodyOccupied', { count: warehouse.summary.used })
-          : t('storage.deleteWarehouseBody'),
+      description: t('storage.deleteWarehouseBody'),
       confirmLabel: t('common.delete'),
       icon: Trash2,
       destructive: true,
@@ -154,20 +174,57 @@ export function StorageClient({
       toast.error(result.error ?? t('storage.deleteFailed'))
       return
     }
-    toast.success(
-      result.data?.archived
-        ? t('storage.warehouseArchived', { name: warehouse.name })
-        : t('storage.warehouseDeleted', { name: warehouse.name })
-    )
+    toast.success(t('storage.warehouseDeleted', { name: warehouse.name }))
     router.refresh()
   }
+
+  const editLocation = (warehouse: WarehouseRow, location: LocationRow) =>
+    setLocationDialog({ warehouseId: warehouse.id, warehouseName: warehouse.name, location })
+
+  const warehouseActions = (warehouse: WarehouseRow) => (
+    <div className="flex items-center gap-1">
+      <Button
+        size="sm"
+        className="h-9"
+        variant="outline"
+        onClick={() =>
+          setLocationDialog({
+            warehouseId: warehouse.id,
+            warehouseName: warehouse.name,
+          })
+        }
+      >
+        <Plus className="mr-1 h-3.5 w-3.5" />
+        {t('storage.addShelves')}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-9"
+        onClick={() => openWarehouse(warehouse)}
+        aria-label={`${t('storage.editWarehouse')}: ${warehouse.name}`}
+      >
+        <Pencil className="mr-1 h-3.5 w-3.5" />
+        {t('common.edit')}
+      </Button>
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-9 w-9"
+        onClick={() => handleDeleteWarehouse(warehouse)}
+        aria-label={t('storage.deleteWarehouse')}
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  )
 
   return (
     <div className="space-y-6">
       {/* Whole-operation totals: the one number an owner checks before saying
           yes to another storage customer. */}
       {warehouses.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <SummaryStat label={t('storage.totalCapacity')} value={totals.capacity} />
           <SummaryStat label={t('storage.totalStored')} value={totals.used} />
           <SummaryStat label={t('storage.totalFree')} value={totals.free} accent />
@@ -175,12 +232,12 @@ export function StorageClient({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 basis-56">
           <h2 className="text-lg font-semibold">{t('storage.title')}</h2>
           <p className="text-sm text-muted-foreground">{t('storage.description')}</p>
         </div>
-        <Button size="sm" onClick={() => setShowWarehouse(true)}>
+        <Button size="sm" className="h-9" onClick={() => openWarehouse(null)}>
           <Plus className="mr-1 h-4 w-4" />
           {t('storage.addWarehouse')}
         </Button>
@@ -191,7 +248,7 @@ export function StorageClient({
           <Warehouse className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-3 font-medium">{t('storage.emptyTitle')}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t('storage.emptyBody')}</p>
-          <Button className="mt-4" onClick={() => setShowWarehouse(true)}>
+          <Button className="mt-4" onClick={() => openWarehouse(null)}>
             <Plus className="mr-1 h-4 w-4" />
             {t('storage.addWarehouse')}
           </Button>
@@ -208,8 +265,8 @@ export function StorageClient({
               key={warehouse.id}
               icon={Building2}
               title={
-                <span className="flex items-center gap-2">
-                  {warehouse.name}
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate">{warehouse.name}</span>
                   {warehouse.isDefault && (
                     <Badge variant="secondary" className="text-[10px]">
                       {t('storage.default')}
@@ -218,34 +275,12 @@ export function StorageClient({
                 </span>
               }
               description={warehouse.address ?? undefined}
-              action={
-                <div className="flex items-center gap-1">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() =>
-                      setLocationDialog({
-                        warehouseId: warehouse.id,
-                        warehouseName: warehouse.name,
-                      })
-                    }
-                  >
-                    <Plus className="mr-1 h-3.5 w-3.5" />
-                    {t('storage.addShelves')}
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-8 w-8"
-                    onClick={() => handleDeleteWarehouse(warehouse)}
-                    aria-label={t('storage.deleteWarehouse')}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              }
+              // Beside the name there is no room for these on a phone; they go
+              // under it there.
+              action={<div className="hidden sm:block">{warehouseActions(warehouse)}</div>}
               contentClassName="space-y-4"
             >
+              <div className="sm:hidden">{warehouseActions(warehouse)}</div>
               <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                 <CapacityBar
                   used={warehouse.summary.used}
@@ -276,14 +311,48 @@ export function StorageClient({
                           )}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <span className="font-mono text-sm font-medium">{location.code}</span>
-                            <span
-                              className={cn(
-                                'shrink-0 text-xs font-medium tabular-nums',
-                                OCCUPANCY_TOKENS[location.band].text
-                              )}
-                            >
-                              {t('capacity.freeShort', { count: location.free })}
+                            <span className="min-w-0 self-center break-words font-mono text-sm font-medium">
+                              {location.code}
+                            </span>
+                            <span className="-my-1 -mr-1.5 flex shrink-0 items-center gap-1">
+                              <span
+                                className={cn(
+                                  'text-xs font-medium tabular-nums',
+                                  OCCUPANCY_TOKENS[location.band].text
+                                )}
+                              >
+                                {t('capacity.freeShort', { count: location.free })}
+                              </span>
+                              {/* The same actions as the right click, which a
+                                  touch screen does not have and nothing on
+                                  this page mentions. */}
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-9 w-9"
+                                    aria-label={`${tc('more')}: ${location.code}`}
+                                  >
+                                    <MoreVertical className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    onClick={() => editLocation(warehouse, location)}
+                                  >
+                                    <Pencil className="mr-2 h-4 w-4" />
+                                    {t('storage.editLocation')}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => handleDeleteLocation(location)}
+                                  >
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    {t('common.delete')}
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </span>
                           </div>
                           <CapacityBar
@@ -303,15 +372,7 @@ export function StorageClient({
                         </div>
                       </ContextMenuTrigger>
                       <ContextMenuContent className="min-w-48">
-                        <ContextMenuItem
-                          onClick={() =>
-                            setLocationDialog({
-                              warehouseId: warehouse.id,
-                              warehouseName: warehouse.name,
-                              location,
-                            })
-                          }
-                        >
+                        <ContextMenuItem onClick={() => editLocation(warehouse, location)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           {t('storage.editLocation')}
                         </ContextMenuItem>
@@ -335,7 +396,9 @@ export function StorageClient({
       <Dialog open={showWarehouse} onOpenChange={setShowWarehouse}>
         <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle>{t('storage.addWarehouse')}</DialogTitle>
+            <DialogTitle>
+              {t(editedWarehouse ? 'storage.editWarehouse' : 'storage.addWarehouse')}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -363,11 +426,11 @@ export function StorageClient({
             </Button>
             <Button
               data-save-shortcut
-              onClick={handleCreateWarehouse}
+              onClick={handleSaveWarehouse}
               disabled={savingWarehouse || !warehouseName.trim()}
             >
               {savingWarehouse && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('common.create')}
+              {t(editedWarehouse ? 'common.save' : 'common.create')}
             </Button>
           </DialogFooter>
         </DialogContent>

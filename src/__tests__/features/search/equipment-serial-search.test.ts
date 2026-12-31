@@ -49,6 +49,7 @@ vi.mock('@/lib/db', () => ({
     inspection: { findMany: vi.fn() },
     tireSet: { findMany: vi.fn() },
     appointment: { findMany: vi.fn() },
+    $queryRaw: vi.fn(),
   },
 }))
 
@@ -99,6 +100,7 @@ beforeEach(() => {
     vi.mocked(model.findMany).mockResolvedValue([] as never)
   }
   vi.mocked(db.vehicle.count).mockResolvedValue(0 as never)
+  vi.mocked(db.$queryRaw).mockResolvedValue([])
   vi.mocked(db.vehicleInspectionStatus.count).mockResolvedValue(0 as never)
 })
 
@@ -155,7 +157,12 @@ describe('a serial number of equipment', () => {
     const { off, on } = await vehicleQueries(() => getVehicleRows({ search: 'SN-4471' }))
     expect(JSON.stringify(off)).not.toContain('equipment')
     const before = (off?.where?.OR ?? []) as unknown[]
-    expect(on?.where?.OR).toEqual([...before.slice(0, -1), serialOn('SN-4471'), before.at(-1)])
+    // Ahead of the customer's name and company, which come last.
+    expect(on?.where?.OR).toEqual([
+      ...before.slice(0, -2),
+      serialOn('SN-4471'),
+      ...before.slice(-2),
+    ])
   })
 
   it('finds its vehicle in the vehicle picker', async () => {

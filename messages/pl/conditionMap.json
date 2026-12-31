@@ -16,7 +16,7 @@
   "edit": "Edytuj oznaczenie",
   "remove": "Usuń oznaczenie",
   "removeTitle": "Usunąć to oznaczenie?",
-  "removeBody": "Oznaczenie {n} na {area} i jego notatka zostaną usunięte.",
+  "removeBody": "Oznaczenie {n} na {area} zostanie usunięte razem z notatką i zdjęciami.",
   "kind": "Typ",
   "severity": "Stopień",
   "note": "Notatka",

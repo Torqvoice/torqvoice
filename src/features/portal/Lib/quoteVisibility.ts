@@ -19,8 +19,36 @@ export const SENT_TO_CUSTOMER = {
   ],
 } satisfies Prisma.QuoteWhereInput
 
-/** The one status a quote in the portal can be answered from. */
+/** The one status a quote in the portal waits for an answer in. */
 export const PORTAL_ANSWERABLE_FROM: readonly string[] = ['sent']
+
+/**
+ * Where a quote stands, as its customer sees it: on the shared link and in
+ * the portal alike, so the two never tell a different story.
+ *
+ * A quote past its last valid day keeps the status "sent" at the workshop.
+ * To the customer that is not a quote that waits, it is one that has run out.
+ */
+export type CustomerQuoteState =
+  | 'waiting'
+  | 'accepted'
+  | 'changes_requested'
+  | 'rejected'
+  | 'expired'
+  | 'converted'
+
+export function customerQuoteState(status: string, stillValid: boolean): CustomerQuoteState {
+  switch (status) {
+    case 'accepted':
+    case 'changes_requested':
+    case 'rejected':
+    case 'expired':
+    case 'converted':
+      return status
+    default:
+      return stillValid ? 'waiting' : 'expired'
+  }
+}
 
 /**
  * Whether the quote's last valid day has not passed. That day is the

@@ -123,7 +123,7 @@
     "manage": "Leave and out of office",
     "upcoming": "Upcoming and recent leave",
     "disabled": "Leave is switched off for this workshop. Turn it on under Settings, Opening hours and holidays.",
-    "button": "Leave",
+    "button": "Time off",
     "setForTechnician": "Set {name} on leave or out of office"
   },
   "reasons": {

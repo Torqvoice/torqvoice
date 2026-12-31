@@ -41,6 +41,18 @@ describe('toSheetEntries', () => {
     vi.mocked(db.user.findMany).mockResolvedValue([])
   })
 
+  it('names somebody as their account does, like the list of technicians', async () => {
+    // Kari married; the board's own copy of the name is the old one.
+    const technician = {
+      id: 't1',
+      name: 'Kari Moen',
+      color: '#3b82f6',
+      user: { name: 'Kari Berg' },
+    }
+    const [entry] = await toSheetEntries([entryRow({ technician })])
+    expect(entry.technicianName).toBe('Kari Berg')
+  })
+
   it('uses the vehicle customer instead of the direct customer and serializes dates', async () => {
     const row = entryRow()
 

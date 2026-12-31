@@ -9,17 +9,30 @@ import { withAuth } from '@/lib/with-auth'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { recordQuoteResponse } from '@/features/quotes/Lib/recordQuoteResponse'
+import { QUOTE_VERSION_SELECT, quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { z } from 'zod'
 
 const respondToQuoteSchema = z.object({
   quoteId: z.string().min(1),
   publicToken: z.string().min(1),
   action: z.enum(['accepted', 'changes_requested']),
-  message: z.string().optional(),
+  message: z
+    .string()
+    .transform((text) => text.trim().slice(0, 2000))
+    .optional(),
+  /** The quote as the customer's page showed it. A page opened before this was sent has none. */
+  version: z.string().optional(),
 })
 
-/** The statuses a shared quote can be answered from. */
-const ANSWERABLE_FROM: readonly string[] = ['draft', 'sent']
+/**
+ * The statuses a shared quote can be answered from. A customer who asked for
+ * changes can still accept: they may have settled it by phone, or the
+ * workshop has changed the quote and pointed them back at the same link.
+ */
+const ANSWERABLE_FROM: Record<'accepted' | 'changes_requested', readonly string[]> = {
+  accepted: ['draft', 'sent', 'changes_requested'],
+  changes_requested: ['draft', 'sent'],
+}
 
 /**
  * Public action — no auth required.
@@ -31,7 +44,15 @@ export async function respondToQuote(input: unknown) {
   // Verify the quote exists and the token matches
   const quote = await db.quote.findFirst({
     where: { id: data.quoteId, publicToken: data.publicToken },
-    include: { customer: { select: { name: true } } },
+    select: {
+      id: true,
+      organizationId: true,
+      quoteNumber: true,
+      status: true,
+      validUntil: true,
+      customer: { select: { name: true } },
+      ...QUOTE_VERSION_SELECT,
+    },
   })
   if (!quote) {
     return { success: false, error: 'Quote not found' }
@@ -42,8 +63,7 @@ export async function respondToQuote(input: unknown) {
     return { success: false, error: 'This link has expired' }
   }
 
-  // Only allow response on quotes that are draft or sent
-  if (!ANSWERABLE_FROM.includes(quote.status)) {
+  if (!ANSWERABLE_FROM[data.action].includes(quote.status)) {
     return { success: false, error: 'This quote can no longer be updated' }
   }
   // Nor past its last valid day, which the portal refuses too.
@@ -54,12 +74,18 @@ export async function respondToQuote(input: unknown) {
     return { success: false, error: 'This quote can no longer be updated' }
   }
 
+  // The workshop changed the lines or the price after the customer opened the
+  // page: they have to read it again, not agree to something they never saw.
+  if (data.version && data.version !== quoteVersion(quote)) {
+    return { success: false, error: 'This quote has changed', changed: true }
+  }
+
   // Shared with the customer portal, which finds the quote by who is signed in.
   // The write checks the status again, in the same statement: a quote the
   // workshop converted since the read above, or answered in another tab, is
   // left as it is.
   const recorded = await recordQuoteResponse(quote, data.action, data.message, {
-    from: ANSWERABLE_FROM,
+    from: ANSWERABLE_FROM[data.action],
   })
   if (!recorded) return { success: false, error: 'This quote can no longer be updated' }
 

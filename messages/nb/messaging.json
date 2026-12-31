@@ -76,5 +76,15 @@
     "off": "Meldinger i kundeportalen er slått av, så denne samtalen kan leses, men ikke besvares.",
     "offSettings": "Innstillinger for kundeportalen",
     "deleteDescription": "Fjerner hele samtalen med {name}, også for kunden: den forsvinner fra portalen deres."
+  },
+  "received": {
+    "photo": "(Kunden sendte et bilde som ikke kan vises her)",
+    "video": "(Kunden sendte en video som ikke kan vises her)",
+    "voice": "(Kunden sendte en talemelding som ikke kan spilles av her)",
+    "file": "(Kunden sendte en fil som ikke kan åpnes her)",
+    "namedFile": "(Kunden sendte en fil som ikke kan åpnes her: {name})",
+    "location": "Sted: {place}",
+    "contact": "Kontakt: {contact}",
+    "other": "(Kunden sendte noe som ikke kan vises her)"
   }
 }

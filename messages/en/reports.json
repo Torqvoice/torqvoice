@@ -163,6 +163,7 @@
     "netProfit": "Net Profit",
     "topPartsByUsage": "Top Parts by Usage",
     "partsUsage": "Parts Usage",
+    "cancelledNote": "Parts on cancelled jobs count as used, but not as revenue or cost.",
     "tableHeaders": {
       "partName": "Part Name",
       "partNumber": "Part #",
@@ -427,7 +428,8 @@
     "partsCostLabel": "Parts Cost",
     "laborCostLabel": "Labor Cost",
     "date": "Date",
-    "title": "Title"
+    "title": "Title",
+    "day": "Day"
   },
   "empty": "No data loaded yet. Click Refresh to load the report.",
   "pagination": {
@@ -435,5 +437,12 @@
     "nextPage": "Next page"
   },
   "completedOnly": "Completed only",
-  "completedOnlyHint": "Show only work orders marked completed. Remembered for next time."
+  "completedOnlyHint": "Show only work orders marked completed. Remembered for next time.",
+  "scheduledEmail": {
+    "greeting": "Hi {name},",
+    "greetingNoName": "Hi,",
+    "intro": "Your report for {workshop} is attached as a PDF.",
+    "period": "Period: {range}",
+    "automatic": "This email is sent automatically. To change or stop it, open {page} in the settings."
+  }
 }

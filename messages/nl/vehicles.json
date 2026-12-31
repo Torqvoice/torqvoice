@@ -6,8 +6,11 @@
     "addVehicle": "Voertuig toevoegen",
     "importVehicles": "Importeren",
     "emptySearch": "Geen voertuigen gevonden voor uw zoekopdracht.",
+    "foundInArchived": "Gevonden bij gearchiveerde voertuigen: {count}",
     "emptyArchived": "Geen gearchiveerde voertuigen.",
     "empty": "Nog geen voertuigen.",
+    "emptyInspectionOverdue": "Bij geen enkel voertuig is de APK verlopen.",
+    "emptyInspectionDue": "In deze periode verloopt geen enkele APK.",
     "table": {
       "plate": "Kenteken",
       "vehicle": "Voertuig",
@@ -207,6 +210,7 @@
     "due": "Vervaldatum {date}",
     "dueAt": "Vervalt bij {mileage} {unit}",
     "editTitle": "Herinnering bewerken",
+    "deleteTitle": "Deze herinnering verwijderen?",
     "addTitle": "Herinnering toevoegen",
     "titleLabel": "Titel *",
     "titlePlaceholder": "bijv. Olie verversen",
@@ -219,9 +223,9 @@
     "reminderUpdated": "Herinnering bijgewerkt",
     "reminderCreated": "Herinnering aangemaakt",
     "saveError": "Kan herinnering niet opslaan",
-    "notifyLabel": "Waarschuw mij bij vervaldatum",
+    "notifyLabel": "Waarschuwen bij vervaldatum",
     "notifyInApp": "In-app melding",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail naar de eigenaar en beheerders"
   },
   "services": {
     "searchPlaceholder": "Zoek in records...",
@@ -273,6 +277,7 @@
     "pin": "Vastpinnen",
     "unpin": "Losmaken",
     "delete": "Verwijderen",
+    "deleteTitle": "Deze notitie verwijderen?",
     "showing": "{start}-{end} van {total} weergegeven",
     "perPage": "per pagina",
     "page": "Pagina {page} van {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "De werkorder is aangemaakt, maar de observaties konden niet van het voertuig worden verwijderd.",
     "workOrderFailed": "Kon de werkorder niet aanmaken. Probeer het opnieuw.",
     "delete": "Verwijderen",
+    "deleteTitle": "Deze observatie verwijderen?",
     "findingCreated": "Observatie toegevoegd",
     "findingUpdated": "Observatie bijgewerkt",
     "findingResolved": "Observatie opgelost",

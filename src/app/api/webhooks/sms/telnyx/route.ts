@@ -3,6 +3,7 @@ import { restoringResponse } from '@/lib/backup/freeze-response'
 import { isRestoring } from '@/lib/backup/freeze'
 import { channelSetup, organizationForWebhookSecret } from '@/features/integrations/Lib/messaging'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
+import { receivedItemForType } from '@/lib/received-content'
 import { recordInboundSms } from '@/lib/sms-inbound'
 import { verifyTelnyxSignature, warnOnce } from '@/lib/webhook-signatures'
 
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
           from?: { phone_number?: string }
           to?: { phone_number?: string }[] | string
           text?: string
+          media?: { content_type?: string }[]
           id?: string
         }
       }
@@ -88,11 +90,14 @@ export async function POST(request: Request) {
     const body = msgPayload?.text || ''
     const messageId = msgPayload?.id
 
-    if (!from || !body) {
+    // A photo sent as a text arrives with no words of its own.
+    const attached = (msgPayload?.media ?? []).map((item) => receivedItemForType(item.content_type))
+
+    if (!from || (!body && attached.length === 0)) {
       return NextResponse.json({ received: true })
     }
 
-    await recordInboundSms(organizationId, { from, to, body, providerMsgId: messageId })
+    await recordInboundSms(organizationId, { from, to, body, attached, providerMsgId: messageId })
 
     return NextResponse.json({ received: true })
   } catch (error) {

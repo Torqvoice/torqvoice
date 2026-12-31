@@ -3,7 +3,8 @@
  * to let go of its button so it can be pressed again: some span until the page
  * was reloaded, and others took the page down with what had been typed.
  */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render as renderBare, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }))
@@ -26,6 +27,7 @@ vi.mock('@/features/fault-codes/Actions/addFaultCodeFindings', () => ({
 }))
 
 import { toast } from 'sonner'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import {
   createWorkOrderFromInspection,
   getLinkableWorkOrders,
@@ -48,6 +50,10 @@ vi.stubGlobal(
   }
 )
 vi.setConfig({ testTimeout: 30000 })
+
+// Leaving a form asks first through the shared confirm dialog, so every render
+// sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const lost = () => Promise.reject(new TypeError('Failed to fetch'))
 const write = async (field: HTMLElement, value: string) => {

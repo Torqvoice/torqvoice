@@ -13,7 +13,8 @@ jobs:
   ci:
     name: Lint & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The unit tests take 9 to 18 minutes depending on the runner, the build about 5 more.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 

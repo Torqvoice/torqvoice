@@ -21,8 +21,7 @@ export function QuoteLineCounts({
   const t = useTranslations('quotes.lineCounts')
   const id = useId()
   return (
-    // As tall as the bin beside it, so the two stand on one line.
-    <div className="flex min-h-9 shrink-0 items-center gap-1.5">
+    <>
       <Checkbox
         id={id}
         checked={!excluded}
@@ -30,9 +29,9 @@ export function QuoteLineCounts({
         aria-label={t('label')}
         title={excluded ? t('leftOutHint') : t('countsHint')}
       />
-      <label htmlFor={id} className="whitespace-nowrap text-xs text-muted-foreground @3xl:hidden">
+      <label htmlFor={id} className="inline-block text-xs text-muted-foreground @2xl:hidden">
         {t('heading')}
       </label>
-    </div>
+    </>
   )
 }

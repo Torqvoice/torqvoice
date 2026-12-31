@@ -372,7 +372,8 @@ export function quoteDocumentData(
     })),
     ...data.partItems.map((p, i) => ({
       n: String(data.laborItems.length + i + 1),
-      qty: nums.quantity(p.quantity, p.unit),
+      // The list has a column of its own for the unit.
+      qty: nums.count(p.quantity),
       unit: p.unit || '',
       desc: p.name,
       sub: p.partNumber || undefined,
@@ -422,11 +423,14 @@ export function quoteDocumentData(
   // Totals from the lines the customer kept; excluded ones do not count.
   const subtotal = figures.laborTotal + figures.partsTotal
   const discount = discountAmountFor(subtotal, data.discountType, data.discountValue)
-  const { taxAmount, totalAmount } = calculateTotals({
+  const { taxAmount, totalAmount, components } = calculateTotals({
     subtotal,
     discountAmount: discount,
     taxRate,
     taxInclusive,
+    // Each tax of a split is charged and rounded on its own, so the total is
+    // the one saved on the quote and the sum of the lines above it.
+    components: parseTaxComponents(data.taxComponents),
     taxableSubtotal: figures.taxableSubtotal,
   })
 
@@ -454,8 +458,8 @@ export function quoteDocumentData(
       label:
         data.discountType === 'percentage'
           ? labels.discountPercent
-            ? fillTemplate(labels.discountPercent, { percent: String(data.discountValue) })
-            : `Discount (${data.discountValue}%)`
+            ? fillTemplate(labels.discountPercent, { percent: nums.count(data.discountValue ?? 0) })
+            : `Discount (${nums.count(data.discountValue ?? 0)}%)`
           : L('discount', 'Discount'),
       value: money(-displayDiscount),
       kind: 'discount',
@@ -465,10 +469,11 @@ export function quoteDocumentData(
     ...taxLines({
       taxRate,
       taxAmount,
-      components: parseTaxComponents(data.taxComponents),
+      components,
       linesInclTax,
       labels,
       money,
+      percent: nums.count,
       taxableAmount: figures.taxableAmount(subtotal, discount),
     })
   )

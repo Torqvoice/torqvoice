@@ -42,7 +42,10 @@
     "updated": "Suplanuota žinutė atnaujinta",
     "saveError": "Nepavyko išsaugoti žinutės",
     "inPast": "Šis laikas jau praėjo. Pasirinkite laiką ateityje.",
-    "whatsappNeedsTemplate": "Ši žinutė iškeliaus gerokai užsidarius 24 valandų langui, o „WhatsApp“ teksto šablonas nenustatytas, todėl siuntimas nepavyktų. Nustatykite jį: Nustatymai > Tiekėjai > WhatsApp."
+    "whatsappNeedsTemplate": "Ši žinutė iškeliaus gerokai užsidarius 24 valandų langui, o „WhatsApp“ teksto šablonas nenustatytas, todėl siuntimas nepavyktų. Nustatykite jį: Nustatymai > Tiekėjai > WhatsApp.",
+    "noEmail": "{name} neturi el. pašto adreso. Pridėkite jį prie kliento arba įrašykite, kur siųsti žinutę.",
+    "noPhone": "{name} neturi telefono numerio. Pridėkite jį prie kliento arba įrašykite, kur siųsti žinutę.",
+    "noTelegram": "{name} nėra susietas su Telegram. Pasirinkite kitą siuntimo būdą."
   },
   "list": {
     "scheduleMessage": "Suplanuoti žinutę",
@@ -76,5 +79,8 @@
     "deleteError": "Nepavyko ištrinti žinutės",
     "deleteTitle": "Ištrinti šią žinutę?",
     "deleteDescription": "Suplanuota žinutė pašalinama visam laikui. Kas jau išsiųsta, lieka pokalbyje."
+  },
+  "failed": {
+    "title": "{count, plural, =1 {Žinutė neišsiųsta} one {Neišsiųsta # žinutė} few {Neišsiųstos # žinutės} many {Neišsiųsta # žinutės} other {Neišsiųsta # žinučių}}"
   }
 }

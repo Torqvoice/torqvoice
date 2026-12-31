@@ -220,6 +220,35 @@ export async function findSharedDocumentOfAnyKind(
 }
 
 /**
+ * Of these invoices, the ones whose link can be opened now. Asked before a
+ * page offers a customer the link to pay through: one that is past its date
+ * leads only to "this link has expired".
+ */
+export async function openInvoiceLinkIds(
+  organizationId: string,
+  invoiceIds: string[]
+): Promise<Set<string>> {
+  if (invoiceIds.length === 0) return new Set()
+  const [rows, context] = await Promise.all([
+    db.serviceRecord.findMany({
+      where: { id: { in: invoiceIds }, organizationId, publicToken: { not: null } },
+      select: { id: true, ...SHARE_FACT_COLUMNS, ...INVOICE_PAYMENT_COLUMNS },
+    }),
+    loadShareExpiryContext(organizationId),
+  ])
+  return new Set(
+    rows
+      .filter(
+        (row) =>
+          !isShareExpired(
+            shareExpiry(shareFacts(row, row), context.rules.invoice, context.timeZone)
+          )
+      )
+      .map((row) => row.id)
+  )
+}
+
+/**
  * What a share page finds at its address.
  *
  * - `unknownWorkshop`: nothing answers to the workshop part of the address.

@@ -6,8 +6,11 @@
     "addVehicle": "Fahrzeug hinzufügen",
     "importVehicles": "Importieren",
     "emptySearch": "Keine Fahrzeuge entsprechen Ihrer Suche.",
+    "foundInArchived": "Bei den archivierten Fahrzeugen gefunden: {count}",
     "emptyArchived": "Keine archivierten Fahrzeuge.",
     "empty": "Noch keine Fahrzeuge.",
+    "emptyInspectionOverdue": "Bei keinem Fahrzeug ist die HU überfällig.",
+    "emptyInspectionDue": "In diesem Zeitraum ist keine HU fällig.",
     "table": {
       "plate": "Kennzeichen",
       "vehicle": "Fahrzeug",
@@ -207,6 +210,7 @@
     "due": "Fällig am {date}",
     "dueAt": "Fällig bei {mileage} {unit}",
     "editTitle": "Erinnerung bearbeiten",
+    "deleteTitle": "Diese Erinnerung löschen?",
     "addTitle": "Erinnerung hinzufügen",
     "titleLabel": "Titel *",
     "titlePlaceholder": "z.B. Ölwechsel",
@@ -221,7 +225,7 @@
     "saveError": "Erinnerung konnte nicht gespeichert werden",
     "notifyLabel": "Bei Fälligkeit benachrichtigen",
     "notifyInApp": "In-App-Benachrichtigung",
-    "notifyEmail": "E-Mail"
+    "notifyEmail": "E-Mail an Inhaber und Administratoren"
   },
   "services": {
     "searchPlaceholder": "Einträge durchsuchen...",
@@ -273,6 +277,7 @@
     "pin": "Anheften",
     "unpin": "Lösen",
     "delete": "Löschen",
+    "deleteTitle": "Diese Notiz löschen?",
     "showing": "Zeige {start}-{end} von {total}",
     "perPage": "pro Seite",
     "page": "Seite {page} von {totalPages}",
@@ -334,6 +339,7 @@
     "observationsNotRemoved": "Der Arbeitsauftrag wurde erstellt, aber die Beobachtungen konnten nicht vom Fahrzeug entfernt werden.",
     "workOrderFailed": "Arbeitsauftrag konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
     "delete": "Löschen",
+    "deleteTitle": "Diese Beobachtung löschen?",
     "findingCreated": "Beobachtung hinzugefügt",
     "findingUpdated": "Beobachtung aktualisiert",
     "findingResolved": "Beobachtung erledigt",

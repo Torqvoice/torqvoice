@@ -12,7 +12,7 @@ export interface EntryRow {
   editedAt: Date | null
   editedByUserId: string | null
   technicianId: string
-  technician: { id: string; name: string; color: string }
+  technician: { id: string; name: string; color: string; user?: { name: string } | null }
   serviceRecord: {
     id: string
     title: string
@@ -59,7 +59,8 @@ export async function toSheetEntries(rows: EntryRow[]): Promise<SheetEntry[]> {
       editedAt: r.editedAt ? r.editedAt.toISOString() : null,
       editedByName: r.editedByUserId ? (editorName.get(r.editedByUserId) ?? null) : null,
       technicianId: r.technicianId,
-      technicianName: r.technician.name,
+      // The account's name wins over the row's copy, as on the work board.
+      technicianName: r.technician.user?.name || r.technician.name,
       technicianColor: r.technician.color,
       job: {
         id: r.serviceRecord.id,

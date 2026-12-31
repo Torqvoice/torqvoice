@@ -7,6 +7,10 @@
     "newWorkOrder": "Nova ordem de serviço",
     "selectVehicle": "Selecionar viatura",
     "empty": "Nenhuma ordem de serviço encontrada.",
+    "emptyUnder": "Nada em \"{tab}\".",
+    "emptySearchUnder": "Nada corresponde à sua pesquisa em \"{tab}\".",
+    "showAll": "Mostrar todas as ordens de serviço",
+    "searchAll": "Pesquisar em todas as ordens de serviço",
     "statusUpdated": "Estado atualizado",
     "statusTabs": {
       "all": "Todas",
@@ -62,7 +66,7 @@
     "noPlate": "Sem matrícula",
     "noPlateMarine": "Sem registo",
     "customer": "Cliente",
-    "selectCustomer": "Selecionar um cliente (opcional)",
+    "selectCustomer": "Selecionar um cliente",
     "createNewCustomer": "Criar novo cliente",
     "newCustomer": "Novo cliente",
     "customerName": "Nome *",
@@ -77,6 +81,7 @@
     "partsSaleDescription": "Crie uma fatura sem viatura, para vendas de peças ao balcão.",
     "partsSaleDescriptionMarine": "Crie uma fatura sem embarcação, para vendas de peças ao balcão.",
     "createSale": "Criar venda",
+    "saleTitle": "Venda de peças",
     "none": "Nenhuma"
   },
   "notify": {

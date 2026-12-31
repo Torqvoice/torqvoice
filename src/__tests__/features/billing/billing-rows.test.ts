@@ -259,6 +259,15 @@ describe('the billing batch action', () => {
     expect(query?.sql).toContain('sub.id >')
   })
 
+  it('finds invoices by the customer, the company and the plate, however it is spaced', async () => {
+    await getBillingRows({ search: 'hu-12345' })
+    const query = batchQuery()
+    for (const column of ['c.name', 'c.company', 'v."licensePlate"']) {
+      expect(query?.sql).toContain(`${column} ILIKE`)
+    }
+    expect(query?.values).toEqual(expect.arrayContaining(['%hu-12345%', '%HU12345%']))
+  })
+
   it('counts and sums only this workshop on the first batch', async () => {
     await getBillingRows({})
     expect(queries.calls).toHaveLength(3)

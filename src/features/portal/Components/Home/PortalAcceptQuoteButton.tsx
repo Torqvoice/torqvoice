@@ -19,28 +19,38 @@ import { PortalButton, type PortalButtonVariant, PortalNotice } from '../Ui'
  */
 export function PortalAcceptQuoteButton({
   quoteId,
+  total,
   variant = 'accent',
   children,
 }: {
   quoteId: string
+  /** What the home says it comes to; accepting it at another price is refused. */
+  total: number
   variant?: PortalButtonVariant
   children?: React.ReactNode
 }) {
   const t = useTranslations('portal.quoteDetail')
   const router = useRouter()
   const [state, setState] = useState<'idle' | 'asking' | 'sending' | 'accepted'>('idle')
-  const [failed, setFailed] = useState(false)
+  const tShare = useTranslations('share.quote')
+  const [problem, setProblem] = useState<'failed' | 'changed' | null>(null)
 
   const accept = async () => {
     setState('sending')
-    setFailed(false)
-    const result = await respondToPortalQuote({ quoteId, answer: 'accepted' }).catch(() => ({
-      success: false as const,
-    }))
-    if (!result.success) {
+    setProblem(null)
+    const result = await respondToPortalQuote({
+      quoteId,
+      answer: 'accepted',
+      seenTotal: total,
+    }).catch(() => ({ success: false as const, data: undefined }))
+    const changed = !!result.data && 'changed' in result.data
+    if (!result.success || changed) {
       // The server's reason is English; the customer reads their own language.
-      setFailed(true)
+      // The home is read again: a quote answered elsewhere, run out or made
+      // into a job leaves it, and one that changed shows its new price.
+      setProblem(changed ? 'changed' : 'failed')
       setState('asking')
+      router.refresh()
       return
     }
     setState('accepted')
@@ -73,9 +83,9 @@ export function PortalAcceptQuoteButton({
         <span className="font-semibold">{t('confirmAcceptTitle')}</span>{' '}
         <span className="p-muted">{t('confirmAcceptBody')}</span>
       </p>
-      {failed && (
+      {problem && (
         <PortalNotice tone="danger" role="alert">
-          {t('answerFailed')}
+          {problem === 'changed' ? tShare('changedMeanwhile') : t('answerFailed')}
         </PortalNotice>
       )}
       <div className="flex flex-wrap gap-2.5">

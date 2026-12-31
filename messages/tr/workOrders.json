@@ -7,6 +7,10 @@
     "newWorkOrder": "Yeni İş Emri",
     "selectVehicle": "Araç Seç",
     "empty": "İş emri bulunamadı.",
+    "emptyUnder": "\"{tab}\" altında hiçbir şey yok.",
+    "emptySearchUnder": "\"{tab}\" altında aramanızla eşleşen bir şey yok.",
+    "showAll": "Tüm iş emirlerini göster",
+    "searchAll": "Tüm iş emirlerinde ara",
     "statusUpdated": "Durum güncellendi",
     "statusTabs": {
       "all": "Tümü",
@@ -62,7 +66,7 @@
     "noPlate": "Plaka yok",
     "noPlateMarine": "Tescil numarası yok",
     "customer": "Müşteri",
-    "selectCustomer": "Müşteri seç (isteğe bağlı)",
+    "selectCustomer": "Müşteri seç",
     "createNewCustomer": "Yeni müşteri oluştur",
     "newCustomer": "Yeni Müşteri",
     "customerName": "Ad *",
@@ -77,6 +81,7 @@
     "partsSaleDescription": "Tezgahtan parça satışları için araçsız bir fatura oluşturun.",
     "partsSaleDescriptionMarine": "Tezgahtan parça satışları için teknesiz bir fatura oluşturun.",
     "createSale": "Satış oluştur",
+    "saleTitle": "Parça satışı",
     "none": "Yok"
   },
   "notify": {

@@ -14,6 +14,7 @@ const db = {
   $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
 }
 vi.mock('@/lib/db', () => ({ db }))
+vi.mock('@/lib/workshop-timezone', () => ({ workshopTimeZone: async () => 'Europe/Oslo' }))
 
 const { reminderCandidates, COOLDOWN_DAYS } = await import(
   '@/features/inspection-reminders/Lib/candidates'
@@ -98,6 +99,25 @@ describe('reminder candidates', () => {
     expect(where.organizationId).toBe('org-a')
     expect(where.vehicle).toEqual({ isArchived: false })
     expect(where.dueAt.lte).toEqual(new Date(now.getTime() + 90 * DAY))
+  })
+
+  it('calls a car due today due, and overdue from tomorrow', async () => {
+    // Midnight in Oslo on the 3rd (today, 12:00 there) and on the 2nd.
+    vehicleInspectionStatus.findMany.mockResolvedValue([
+      { ...row({ id: 'v-today' }), dueAt: new Date('2026-09-02T22:00:00Z') },
+      { ...row({ id: 'v-yesterday' }), dueAt: new Date('2026-09-01T22:00:00Z') },
+    ])
+    inspectionReminderSend.findMany.mockResolvedValue([])
+    const list = await reminderCandidates({
+      organizationId: 'org-a',
+      windowDays: 30,
+      channel: 'sms',
+      now,
+    })
+    expect(list.map((c) => [c.vehicleId, c.overdue])).toEqual([
+      ['v-today', false],
+      ['v-yesterday', true],
+    ])
   })
 
   it('includes a reachable customer and names every reason for leaving one out', async () => {

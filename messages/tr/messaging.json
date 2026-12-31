@@ -76,5 +76,15 @@
     "off": "Müşteri portalında mesajlar kapalı, bu yüzden bu görüşme okunabilir ama yanıtlanamaz.",
     "offSettings": "Müşteri portalı ayarları",
     "deleteDescription": "{name} ile olan tüm görüşmeyi onun için de kaldırır: görüşme portalından kaybolur."
+  },
+  "received": {
+    "photo": "(Müşteri burada gösterilemeyen bir fotoğraf gönderdi)",
+    "video": "(Müşteri burada gösterilemeyen bir video gönderdi)",
+    "voice": "(Müşteri burada dinlenemeyen bir sesli mesaj gönderdi)",
+    "file": "(Müşteri burada açılamayan bir dosya gönderdi)",
+    "namedFile": "(Müşteri burada açılamayan bir dosya gönderdi: {name})",
+    "location": "Konum: {place}",
+    "contact": "Kişi: {contact}",
+    "other": "(Müşteri burada gösterilemeyen bir şey gönderdi)"
   }
 }

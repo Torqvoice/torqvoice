@@ -24,10 +24,10 @@ import {
   CONDITION_TOKENS,
   TIRE_ROAD_POSITIONS,
   mmToThirtySeconds,
-  thirtySecondsToMm,
   shownCondition,
   worstCondition,
 } from '../Lib/tireConstants'
+import { measurementsFromRows } from '../Lib/treadRows'
 import { pendingTreatments } from '../Lib/treatments'
 
 /**
@@ -99,17 +99,7 @@ export function CheckOutDialog({
 
   const handleSubmit = async () => {
     setSaving(true)
-    const measurements = treads
-      .filter((row) => row.tread.trim() !== '' || row.condition !== 'good')
-      .map((row) => {
-        const entered = Number(row.tread)
-        const treadDepthMm = Number.isFinite(entered)
-          ? imperial
-            ? Number(thirtySecondsToMm(entered).toFixed(2))
-            : entered
-          : null
-        return { position: row.position, treadDepthMm, condition: row.condition }
-      })
+    const measurements = measurementsFromRows(treads, imperial)
 
     const result = await checkOutTireSet({ id: tireSetId, note, measurements })
     setSaving(false)

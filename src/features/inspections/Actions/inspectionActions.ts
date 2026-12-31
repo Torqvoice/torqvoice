@@ -451,6 +451,9 @@ export async function deleteInspection(id: string) {
     async ({ organizationId }) => {
       const inspection = await db.inspection.findFirst({
         where: { id, organizationId },
+        include: {
+          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+        },
       })
       if (!inspection) throw new Error('Inspection not found')
 
@@ -460,7 +463,9 @@ export async function deleteInspection(id: string) {
       await releaseFiles(files, { organizationId, reason: 'inspection deleted' })
       revalidatePath('/inspections')
       revalidatePath(`/vehicles/${inspection.vehicleId}`)
-      return { inspectionId: id }
+      const { vehicle } = inspection
+      const name = `${vehicleName(vehicle)}${vehicle.licensePlate ? ` (${vehicle.licensePlate})` : ''}`
+      return { inspectionId: id, name }
     },
     {
       requiredPermissions: [
@@ -470,7 +475,7 @@ export async function deleteInspection(id: string) {
         action: 'inspection.delete',
         entity: 'Inspection',
         entityId: result.inspectionId,
-        details: { key: 'inspection_delete', params: { id: result.inspectionId } },
+        details: { key: 'inspection_delete', params: { name: result.name } },
         metadata: { inspectionId: result.inspectionId },
       }),
     }
@@ -611,7 +616,12 @@ export async function createWorkOrderFromInspection(
       revalidatePath('/work-board')
       revalidatePath(`/inspections/${id}`)
       revalidatePath(`/vehicles/${inspection.vehicle.id}`)
-      return { id: record.id, vehicleId: inspection.vehicle.id, defectCount: defects.length }
+      return {
+        id: record.id,
+        invoiceNumber: record.invoiceNumber,
+        vehicleId: inspection.vehicle.id,
+        defectCount: defects.length,
+      }
     },
     {
       requiredPermissions: [
@@ -621,7 +631,10 @@ export async function createWorkOrderFromInspection(
         action: 'service.create',
         entity: 'ServiceRecord',
         entityId: result.id,
-        details: { key: 'service_createFromInspection', params: { ref: result.id } },
+        details: {
+          key: 'service_createFromInspection',
+          params: { ref: result.invoiceNumber || result.id },
+        },
         metadata: { serviceRecordId: result.id, vehicleId: result.vehicleId },
       }),
     }

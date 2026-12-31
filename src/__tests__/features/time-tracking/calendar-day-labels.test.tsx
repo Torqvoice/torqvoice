@@ -49,6 +49,7 @@ describe('days in Auckland in summer', () => {
           to: '2026-01-18T11:00:00.000Z',
           fromKey: '2026-01-12',
           toKey: '2026-01-18',
+          askedToKey: '2026-01-18',
           technicians: [{ id: 'tech-1', name: 'Kari', color: '#336699' }],
           entries: [
             {

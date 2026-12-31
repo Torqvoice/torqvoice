@@ -62,6 +62,8 @@ import {
   type SeverityScale,
 } from '../Lib/conditions'
 import { templateCountries } from '../Lib/templatePresets'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
+import { useConfirm } from '@/components/confirm-dialog'
 import { clearableInput } from '@/lib/clearable'
 
 /**
@@ -688,6 +690,7 @@ export function TemplateForm({
   const t = useTranslations('inspections.builder')
   const locale = useLocale()
   const router = useRouter()
+  const confirm = useConfirm()
   const [isPending, startTransition] = useTransition()
   const isEdit = !!template
 
@@ -699,11 +702,33 @@ export function TemplateForm({
     (template?.severityScale as SeverityScale) || 'eu'
   )
   const [sections, setSections] = useState<EditorSection[]>(() => toEditorState(template))
+  const guard = useDialogGuard({
+    open,
+    onOpenChange,
+    values: () => [name, description, isDefault, country, severityScale, sections],
+  })
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
+
+  const removeSection = async (section: EditorSection) => {
+    // An empty section holds nothing to lose; one with checks does.
+    const checks = section.items.filter((item) => item.name.trim()).length
+    if (checks > 0) {
+      const ok = await confirm({
+        title: t('removeSectionTitle'),
+        description: t('removeSectionBody', { count: checks }),
+        subject: section.name.trim() ? [{ label: section.name }] : undefined,
+        confirmLabel: t('removeSectionConfirm'),
+        icon: Trash2,
+        destructive: true,
+      })
+      if (!ok) return
+    }
+    setSections((prev) => prev.filter((s) => s.key !== section.key))
+  }
 
   const patchSection = (index: number, patch: Partial<EditorSection>) =>
     setSections((prev) => prev.map((s, i) => (i === index ? { ...s, ...patch } : s)))
@@ -796,11 +821,12 @@ export function TemplateForm({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={guard.onOpenChange}>
       <SheetContent
         side="right"
         className="flex w-full flex-col gap-0 p-0 sm:max-w-5xl"
         aria-describedby="template-builder-description"
+        onInteractOutside={guard.onInteractOutside}
       >
         <SheetHeader className="border-b px-6 py-4">
           <SheetTitle>{isEdit ? t('editTitle') : t('newTitle')}</SheetTitle>
@@ -927,7 +953,7 @@ export function TemplateForm({
                         index={index}
                         canDelete={sections.length > 1}
                         onChange={(patch) => patchSection(index, patch)}
-                        onDelete={() => setSections((prev) => prev.filter((_, i) => i !== index))}
+                        onDelete={() => removeSection(section)}
                         onAddItem={() =>
                           patchSection(index, {
                             items: [
@@ -977,7 +1003,7 @@ export function TemplateForm({
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t px-6 py-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => guard.onOpenChange(false)}>
               {t('cancel')}
             </Button>
             <Button data-save-shortcut type="submit" disabled={isPending}>
