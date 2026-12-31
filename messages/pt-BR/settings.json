@@ -2938,7 +2938,7 @@
     "bookingMode": "O que um agendamento cria",
     "bookingModeDirect": "Uma ordem de serviço agendada no quadro",
     "bookingModeRequest": "Uma solicitação que o balcão confirma antes",
-    "bookingModeHint": "O agendamento direto é o que faz o link valer o clique. Escolha solicitação se quiser aprovar sempre.",
+    "bookingModeHint": "O agendamento direto é o que faz o link valer o clique. Escolha solicitação se quiser aprovar sempre. O horário fica reservado para o cliente até você responder.",
     "phone": "Telefone nas mensagens",
     "phoneHint": "Mostrado como alternativa ao link. Padrão: o telefone da oficina.",
     "save": "Salvar",

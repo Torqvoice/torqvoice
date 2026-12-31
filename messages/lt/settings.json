@@ -2938,7 +2938,7 @@
     "bookingMode": "Ką sukuria rezervacija",
     "bookingModeDirect": "Suplanuotą užsakymą lentoje",
     "bookingModeRequest": "Užklausą, kurią biuras pirmiausia patvirtina",
-    "bookingModeHint": "Tiesioginė rezervacija ir yra nuorodos vertė. Rinkitės užklausą, jei norite tvirtinti kiekvieną kartą.",
+    "bookingModeHint": "Tiesioginė rezervacija ir yra nuorodos vertė. Rinkitės užklausą, jei norite tvirtinti kiekvieną kartą. Laikas klientui laikomas, kol atsakysite.",
     "phone": "Telefono numeris žinutėse",
     "phoneHint": "Rodomas kaip alternatyva nuorodai. Numatytasis – dirbtuvių numeris.",
     "save": "Išsaugoti",

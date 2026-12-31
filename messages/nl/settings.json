@@ -2938,7 +2938,7 @@
     "bookingMode": "Wat een boeking aanmaakt",
     "bookingModeDirect": "Een geplande werkorder op het bord",
     "bookingModeRequest": "Een verzoek dat de balie eerst bevestigt",
-    "bookingModeHint": "Direct boeken maakt de link de moeite waard. Kies verzoek als u elke keer wilt goedkeuren.",
+    "bookingModeHint": "Direct boeken maakt de link de moeite waard. Kies verzoek als u elke keer wilt goedkeuren. De tijd blijft voor de klant gereserveerd tot u antwoordt.",
     "phone": "Telefoonnummer in berichten",
     "phoneHint": "Getoond als alternatief voor de link. Standaard het nummer van de werkplaats.",
     "save": "Opslaan",

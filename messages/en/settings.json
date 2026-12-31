@@ -2938,7 +2938,7 @@
     "bookingMode": "What a booking creates",
     "bookingModeDirect": "A scheduled work order on the board",
     "bookingModeRequest": "A request the office confirms first",
-    "bookingModeHint": "Direct booking is what makes the link worth clicking. Choose the request if you want to approve every time.",
+    "bookingModeHint": "Direct booking is what makes the link worth clicking. Choose the request if you want to approve every time. The time is held for the customer until you answer.",
     "phone": "Phone number in messages",
     "phoneHint": "Shown as the alternative to the link. Defaults to the workshop phone number.",
     "save": "Save",

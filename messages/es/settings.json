@@ -2938,7 +2938,7 @@
     "bookingMode": "Qué crea una reserva",
     "bookingModeDirect": "Una orden de trabajo programada en el tablero",
     "bookingModeRequest": "Una solicitud que la oficina confirma primero",
-    "bookingModeHint": "La reserva directa es lo que hace que merezca la pena pulsar el enlace. Elige solicitud si quieres aprobar cada vez.",
+    "bookingModeHint": "La reserva directa es lo que hace que merezca la pena pulsar el enlace. Elige solicitud si quieres aprobar cada vez. La hora queda reservada para el cliente hasta que respondas.",
     "phone": "Teléfono en los mensajes",
     "phoneHint": "Se muestra como alternativa al enlace. Por defecto, el teléfono del taller.",
     "save": "Guardar",
