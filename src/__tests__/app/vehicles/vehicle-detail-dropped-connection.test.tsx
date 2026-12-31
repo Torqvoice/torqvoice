@@ -5,10 +5,8 @@
  * transition, so a dropped connection went to the error boundary and the
  * whole vehicle page was replaced by the error page.
  *
- * Making a work order from observations deleted the observations after the
- * work order was made and never read the answers: one the server kept stayed
- * open on the vehicle with nothing said, and a work order that could not be
- * made on a dropped connection left the button busy.
+ * A work order that could not be made from observations on a dropped
+ * connection left the button busy.
  */
 import { Component, type ReactNode } from 'react'
 import type { ReactElement } from 'react'
@@ -24,8 +22,7 @@ const offline = async () => {
 }
 
 const dismissMaintenance = vi.fn()
-const createServiceRecord = vi.fn()
-const deleteFinding = vi.fn()
+const createWorkOrderFromFindings = vi.fn()
 const router = { push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }
 
 vi.mock('next/navigation', () => ({
@@ -38,11 +35,12 @@ vi.mock('@/features/vehicles/Actions/dismissMaintenance', () => ({
   dismissMaintenance: (id: string) => dismissMaintenance(id),
   undismissMaintenance: vi.fn(),
 }))
-vi.mock('@/features/vehicles/Actions/serviceActions', () => ({
-  createServiceRecord: (input: unknown) => createServiceRecord(input),
+vi.mock('@/features/vehicles/Actions/createWorkOrderFromFindings', () => ({
+  createWorkOrderFromFindings: (input: unknown) => createWorkOrderFromFindings(input),
 }))
 vi.mock('@/features/vehicles/Actions/findingActions', () => ({
-  deleteFinding: (id: string) => deleteFinding(id),
+  deleteFinding: vi.fn(),
+  reopenFinding: vi.fn(),
 }))
 vi.mock('@/features/vehicles/Actions/noteActions', () => ({
   deleteNote: vi.fn(),
@@ -195,8 +193,7 @@ function renderPage() {
 describe('vehicle page on a dropped connection', () => {
   beforeEach(() => {
     dismissMaintenance.mockReset()
-    createServiceRecord.mockReset()
-    deleteFinding.mockReset()
+    createWorkOrderFromFindings.mockReset()
     router.push.mockClear()
     vi.mocked(toast.error).mockClear()
     act(() => useGlassModal.getState().close())
@@ -219,43 +216,24 @@ describe('vehicle page on a dropped connection', () => {
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeEnabled()
   })
 
-  it('opens the new work order and says the observations it took are still open', async () => {
-    createServiceRecord.mockResolvedValue({ success: true, data: { id: 'job1' } })
-    deleteFinding.mockImplementation(async (id: string) =>
-      id === 'f1' ? { success: true, data: { findingId: id } } : offline()
-    )
+  it('makes the work order from the ticked observations and opens it', async () => {
+    createWorkOrderFromFindings.mockResolvedValue({ success: true, data: { id: 'job1' } })
     renderPage()
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Create Work Order (2)' }))
     })
 
-    expect(deleteFinding).toHaveBeenCalledWith('f1')
-    expect(deleteFinding).toHaveBeenCalledWith('f2')
-    expect(toast.error).toHaveBeenCalledWith(
-      'The work order was created, but the observations could not be removed from the vehicle.'
-    )
-    expect(router.push).toHaveBeenCalledWith('/vehicles/v1/service/job1')
-  })
-
-  it('opens the new work order without a word when every observation was removed', async () => {
-    createServiceRecord.mockResolvedValue({ success: true, data: { id: 'job1' } })
-    deleteFinding.mockImplementation(async (id: string) => ({
-      success: true,
-      data: { findingId: id },
-    }))
-    renderPage()
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Create Work Order (2)' }))
+    expect(createWorkOrderFromFindings).toHaveBeenCalledWith({
+      vehicleId: 'v1',
+      findingIds: ['f1', 'f2'],
     })
-
     expect(router.push).toHaveBeenCalledWith('/vehicles/v1/service/job1')
     expect(toast.error).not.toHaveBeenCalled()
   })
 
   it('says the work order could not be made and leaves the button usable', async () => {
-    createServiceRecord.mockImplementation(offline)
+    createWorkOrderFromFindings.mockImplementation(offline)
     renderPage()
 
     await act(async () => {
@@ -265,7 +243,6 @@ describe('vehicle page on a dropped connection', () => {
     expect(
       await screen.findByText("Couldn't create the work order. Try again.")
     ).toBeInTheDocument()
-    expect(deleteFinding).not.toHaveBeenCalled()
     expect(router.push).not.toHaveBeenCalled()
     expect(
       screen.getByRole('button', { name: 'Create Work Order (2)', hidden: true })

@@ -30,6 +30,7 @@ const { updateVehicle, searchCustomers } = vi.hoisted(() => ({
   searchCustomers: vi.fn(),
 }))
 
+vi.mock('@/components/confirm-dialog', () => ({ useConfirm: () => vi.fn() }))
 vi.mock('@/features/quotes/Components/VehicleCombobox', () => ({ VehicleCombobox: () => null }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/features/vehicles/Actions/vehicleActions', () => ({ updateVehicle }))

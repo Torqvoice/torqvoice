@@ -76,6 +76,7 @@
     "frequencyLabel": "التكرار",
     "startDate": "تاريخ البداية *",
     "endDate": "تاريخ النهاية",
+    "noEndDate": "حتى الإيقاف",
     "serviceType": "نوع الخدمة",
     "baseCost": "التكلفة الأساسية",
     "taxRate": "نسبة الضريبة (%)",

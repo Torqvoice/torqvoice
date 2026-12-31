@@ -140,6 +140,11 @@ export function ObservationsClient({
     fetchPage: (cursor) => getObservationRows({ ...filters, cursor }),
   })
   const records = list.rows
+  // Closed because it is on a job, which may not be done yet, so it says that.
+  const statusLabel = (obs: (typeof records)[number]) =>
+    obs.resolvedServiceRecord
+      ? tf('status.onWorkOrder')
+      : tf(`status.${obs.status}` as 'status.open' | 'status.quoted' | 'status.resolved')
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -171,7 +176,7 @@ export function ObservationsClient({
             <SelectContent>
               <SelectItem value="all">{t('allStatuses')}</SelectItem>
               <SelectItem value="open">{tf('status.open')}</SelectItem>
-              <SelectItem value="resolved">{tf('status.resolved')}</SelectItem>
+              <SelectItem value="resolved">{tf('status.onWorkOrder')}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={severityFilter} onValueChange={(v) => navigate({ severity: v })}>
@@ -233,9 +238,7 @@ export function ObservationsClient({
                   )}
                 </Badge>
                 <Badge variant="outline" className={`text-xs ${statusColors[obs.status] || ''}`}>
-                  {tf(
-                    `status.${obs.status}` as 'status.open' | 'status.quoted' | 'status.resolved'
-                  )}
+                  {statusLabel(obs)}
                 </Badge>
                 <span className="font-mono text-xs text-muted-foreground">
                   {formatDate(new Date(obs.createdAt))}
@@ -301,12 +304,7 @@ export function ObservationsClient({
                             variant="outline"
                             className={`text-xs ${statusColors[obs.status] || ''}`}
                           >
-                            {tf(
-                              `status.${obs.status}` as
-                                | 'status.open'
-                                | 'status.quoted'
-                                | 'status.resolved'
-                            )}
+                            {statusLabel(obs)}
                           </Badge>
                         </TableCell>
                         <TableCell>

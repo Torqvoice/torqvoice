@@ -121,6 +121,7 @@ export async function getServiceFindings(serviceRecordId: string) {
           serviceRecordId,
           vehicle: { organizationId },
         },
+        include: { resolvedServiceRecord: { select: { id: true, title: true } } },
         orderBy: { createdAt: 'desc' },
       })
     },
@@ -297,6 +298,10 @@ export async function updateFinding(input: unknown) {
   )
 }
 
+/**
+ * The observation is on a work order now: it leaves the open ones and stays on
+ * the vehicle with a link to that job.
+ */
 export async function resolveFinding(input: unknown) {
   return withAuth(
     async ({ organizationId }) => {
@@ -330,6 +335,45 @@ export async function resolveFinding(input: unknown) {
         entity: 'VehicleFinding',
         entityId: result.id,
         details: { key: 'finding_resolve', params: { description: result.description } },
+        metadata: {
+          findingId: result.id,
+          vehicleId: result.vehicleId,
+          ...findingWebhookFields(result),
+        },
+      }),
+    }
+  )
+}
+
+/** Puts an observation back among the open ones: the customer said no, or the work was not done. */
+export async function reopenFinding(findingId: string) {
+  return withAuth(
+    async ({ organizationId }) => {
+      const finding = await db.vehicleFinding.findFirst({
+        where: { id: findingId, vehicle: { organizationId } },
+      })
+      if (!finding) throw new Error('Finding not found')
+
+      const updated = await db.vehicleFinding.update({
+        where: { id: findingId },
+        data: { status: 'open', resolvedServiceRecordId: null },
+      })
+      revalidatePath(`/vehicles/${finding.vehicleId}`)
+      revalidatePath('/')
+      return updated
+    },
+    {
+      requiredPermissions: [
+        {
+          action: PermissionAction.UPDATE,
+          subject: PermissionSubject.VEHICLES,
+        },
+      ],
+      audit: ({ result }) => ({
+        action: 'finding.update',
+        entity: 'VehicleFinding',
+        entityId: result.id,
+        details: { key: 'finding_update', params: { description: result.description } },
         metadata: {
           findingId: result.id,
           vehicleId: result.vehicleId,

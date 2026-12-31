@@ -76,6 +76,7 @@
     "frequencyLabel": "Частота",
     "startDate": "Дата начала *",
     "endDate": "Дата окончания",
+    "noEndDate": "До остановки",
     "serviceType": "Тип обслуживания",
     "baseCost": "Базовая стоимость",
     "taxRate": "Ставка налога (%)",

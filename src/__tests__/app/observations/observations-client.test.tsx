@@ -24,11 +24,18 @@ vi.mock('@/features/vehicles/Actions/getObservationRows', () => ({
 
 import { ObservationsClient } from '@/app/(authenticated)/observations/observations-client'
 
-function renderList(statusFilter: string) {
+function renderList(statusFilter: string, rows: unknown[] = []) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ObservationsClient
-        data={{ rows: [], nextCursor: null, total: 0, renderId: 'render-1' }}
+        data={
+          {
+            rows,
+            nextCursor: null,
+            total: rows.length,
+            renderId: 'render-1',
+          } as unknown as Parameters<typeof ObservationsClient>[0]['data']
+        }
         search=""
         statusFilter={statusFilter}
         severityFilter="all"
@@ -70,5 +77,25 @@ describe('the observations status filter', () => {
 
     await pickStatus('Open')
     expect(router.push).toHaveBeenCalledWith('/observations?')
+  })
+})
+
+describe('an observation that was put on a work order', () => {
+  it('says that, not that it is resolved: the job may not be done', () => {
+    renderList('all', [
+      {
+        id: 'o1',
+        description: 'Tyres worn',
+        severity: 'needs_work',
+        status: 'resolved',
+        notes: null,
+        createdAt: new Date('2026-11-02T10:00:00Z'),
+        vehicle: { id: 'v1', make: 'Volvo', model: 'V70', year: 2019, licensePlate: 'AB123' },
+        resolvedServiceRecord: { id: 'job-7', title: '#1007' },
+      },
+    ])
+
+    expect(screen.getAllByText('On a work order').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Resolved')).not.toBeInTheDocument()
   })
 })

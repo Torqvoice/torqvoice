@@ -76,6 +76,7 @@
     "frequencyLabel": "Fréquence",
     "startDate": "Date de début *",
     "endDate": "Date de fin",
+    "noEndDate": "Jusqu'à l'arrêt",
     "serviceType": "Type de service",
     "baseCost": "Coût de base",
     "taxRate": "Taux de taxe (%)",

@@ -25,7 +25,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/vehicles/v1/service/job1',
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-vi.mock('@/features/vehicles/Actions/findingActions', () => ({ deleteFinding: vi.fn() }))
+vi.mock('@/features/vehicles/Actions/findingActions', () => ({ resolveFinding: vi.fn() }))
 const updateServiceRecordTitle = vi.fn()
 vi.mock('@/features/vehicles/Actions/serviceActions', () => ({
   updateServiceRecordTitle: (id: string, title: string) => updateServiceRecordTitle(id, title),

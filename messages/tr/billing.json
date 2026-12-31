@@ -76,6 +76,7 @@
     "frequencyLabel": "Sıklık",
     "startDate": "Başlangıç Tarihi *",
     "endDate": "Bitiş Tarihi",
+    "noEndDate": "Durdurulana kadar",
     "serviceType": "Hizmet Türü",
     "baseCost": "Temel Maliyet",
     "taxRate": "Vergi Oranı (%)",

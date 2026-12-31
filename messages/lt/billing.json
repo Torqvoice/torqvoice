@@ -76,6 +76,7 @@
     "frequencyLabel": "Dažnumas",
     "startDate": "Pradžios data *",
     "endDate": "Pabaigos data",
+    "noEndDate": "Kol sustabdysite",
     "serviceType": "Paslaugos tipas",
     "baseCost": "Bazinė kaina",
     "taxRate": "Mokesčių tarifas (%)",

@@ -52,7 +52,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { CalendarIcon, AlertTriangle, Loader2 } from 'lucide-react'
-import { deleteFinding } from '@/features/vehicles/Actions/findingActions'
+import { resolveFinding } from '@/features/vehicles/Actions/findingActions'
 import { updateServiceRecord } from '@/features/vehicles/Actions/serviceActions'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
 import {
@@ -103,6 +103,7 @@ import {
   NO_MARKUP_TIERS,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
+import { findingLaborLine } from '@/features/vehicles/Lib/findingLaborLine'
 import { vehicleName } from '@/lib/vehicle-name'
 import { useDateSettings } from '@/components/date-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
@@ -514,23 +515,20 @@ export function ServicePageClient({
     const selected = openObservations.filter((o) => selectedIds.includes(o.id))
     if (selected.length === 0) return
     setAddingObservations(true)
-    // The lines go on the work order before anything leaves the vehicle, so
-    // the form counts as changed from the start and no observation is lost:
-    // not when the person leaves while the removals are out, and not when a
-    // removal went through but its answer never arrived.
-    const newItems = selected.map((o) => ({
-      description: `${o.description}${o.notes ? ` - ${o.notes}` : ''}`,
-      hours: 0,
-      rate: 0,
-      total: 0,
-      pricingType: 'hourly' as const,
-    }))
+    // The lines go on the work order first, so the form counts as changed from
+    // the start and the person is asked before leaving with them unsaved. The
+    // observations stay on the vehicle, marked as being on this job.
+    const newItems = selected.map((o) => findingLaborLine(o, defaultLaborRate))
     formState.dirtySetLaborItems((prev) => [...newItems, ...prev])
     // An action that cannot reach the server throws instead of answering.
-    const results = await Promise.all(selected.map((o) => deleteFinding(o.id).catch(() => null)))
-    // A refusal is certain: the vehicle kept the observation, so its line
-    // comes off again. A removal that was never answered may have happened,
-    // so its line stays and the person is told to look at the vehicle.
+    const results = await Promise.all(
+      selected.map((o) =>
+        resolveFinding({ id: o.id, resolvedServiceRecordId: record.id }).catch(() => null)
+      )
+    )
+    // A refusal is certain: the observation is still open, so its line comes
+    // off again. One that was never answered may be on the job already, so its
+    // line stays and the person is told to look at the vehicle.
     const refused = new Set<object>(
       newItems.filter((_, i) => {
         const r = results[i]

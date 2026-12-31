@@ -76,6 +76,7 @@
     "frequencyLabel": "Периодичност",
     "startDate": "Начална дата *",
     "endDate": "Крайна дата",
+    "noEndDate": "До спиране",
     "serviceType": "Тип услуга",
     "baseCost": "Базова цена",
     "taxRate": "Данъчна ставка (%)",

@@ -3,11 +3,12 @@
 import { AppCard } from '@/components/app-card'
 import { useModernWorkOrder } from '@/components/work-order-layout-context'
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { AlertTriangle, Pencil, Plus, ScanLine, Trash2 } from 'lucide-react'
+import { AlertTriangle, ExternalLink, Pencil, Plus, ScanLine, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   FaultCodeFindingLine,
@@ -28,6 +29,8 @@ interface Finding {
   faultModule?: string | null
   faultMeaning?: string | null
   faultMeaningSource?: string | null
+  /** The work order it was put on since. */
+  resolvedServiceRecord?: { id: string; title: string } | null
 }
 
 interface ServiceFindingsSectionProps {
@@ -45,6 +48,7 @@ const severityColors: Record<string, string> = {
 }
 
 export const ServiceFindingsSection = React.memo(function ServiceFindingsSection({
+  vehicleId,
   findings,
   onAddFinding,
   onEditFinding,
@@ -137,6 +141,15 @@ export const ServiceFindingsSection = React.memo(function ServiceFindingsSection
               <p className="mt-0.5 text-sm">{f.description}</p>
             )}
             {f.notes && <p className="mt-0.5 text-xs text-muted-foreground">{f.notes}</p>}
+            {f.resolvedServiceRecord && (
+              <Link
+                href={`/vehicles/${vehicleId}/service/${f.resolvedServiceRecord.id}`}
+                className="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 underline decoration-blue-600/30 dark:text-blue-400 dark:decoration-blue-400/30"
+              >
+                <ExternalLink className="h-3 w-3" />
+                {t('resolvedIn')}: {f.resolvedServiceRecord.title}
+              </Link>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
             <Button

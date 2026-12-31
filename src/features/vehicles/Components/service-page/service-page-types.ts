@@ -192,6 +192,7 @@ export interface ServicePageClientProps {
     faultModule?: string | null
     faultMeaning?: string | null
     faultMeaningSource?: string | null
+    resolvedServiceRecord?: { id: string; title: string } | null
   }[]
   /** Fault codes on this job: whether codes can be typed in, and which were read before. */
   faultCodes?: FaultCodesJobInfo

@@ -22,8 +22,13 @@ vi.mock('@/features/vehicles/Actions/dismissMaintenance', () => ({
   dismissMaintenance: vi.fn(),
   undismissMaintenance: vi.fn(),
 }))
-vi.mock('@/features/vehicles/Actions/serviceActions', () => ({ createServiceRecord: vi.fn() }))
-vi.mock('@/features/vehicles/Actions/findingActions', () => ({ deleteFinding: vi.fn() }))
+vi.mock('@/features/vehicles/Actions/createWorkOrderFromFindings', () => ({
+  createWorkOrderFromFindings: vi.fn(),
+}))
+vi.mock('@/features/vehicles/Actions/findingActions', () => ({
+  deleteFinding: vi.fn(),
+  reopenFinding: vi.fn(),
+}))
 vi.mock('@/features/vehicles/Actions/noteActions', () => ({
   deleteNote: vi.fn(),
   toggleNotePin: vi.fn(),

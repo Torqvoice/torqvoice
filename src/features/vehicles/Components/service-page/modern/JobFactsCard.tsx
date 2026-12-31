@@ -2,7 +2,7 @@
 
 import { JobMeters } from '@/features/meters/Components/JobMeters'
 import { WorkOnPicker } from '@/features/equipment/Components/WorkOnPicker'
-import { useEffect, useRef, useState } from 'react'
+import { type ComponentProps, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { READING_MAX } from '@/lib/input-limits'
@@ -14,6 +14,7 @@ import { useFormatDate } from '@/lib/use-format-date'
 import { inspectionDisplayDate } from '@/features/vehicles/Lib/inspectionDueInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useConfirm } from '@/components/confirm-dialog'
 import { cn } from '@/lib/utils'
 import { useServiceType } from '@/components/service-type-context'
 import { VehicleCombobox } from '@/features/quotes/Components/VehicleCombobox'
@@ -29,6 +30,8 @@ import { ReadingNotice, useReadingNotice } from '../../ReadingNotice'
 import { ReadingQuestion } from '../../ReadingQuestion'
 import { readingNeedsAnswer } from '../../../Lib/vehicleReading'
 import { AddJobCustomer, type AddedCustomer } from './AddJobCustomer'
+
+type PickedVehicle = NonNullable<Parameters<ComponentProps<typeof VehicleCombobox>['onChange']>[1]>
 
 interface JobFactsCardProps {
   record: ServiceDetail
@@ -173,7 +176,12 @@ export function JobFactsCard({
   const { formatDate } = useFormatDate()
   const formatCurrency = useFormatCurrency()
   const { timezone } = useDateSettings()
+  const confirm = useConfirm()
   const [changingVehicle, setChangingVehicle] = useState(false)
+  // The vehicle picked here, and how many picks were taken back: the picker
+  // names what was clicked, so it starts over when the answer is no.
+  const [picked, setPicked] = useState<PickedVehicle | null>(null)
+  const [refusedPicks, setRefusedPicks] = useState(0)
   // What was typed in the reading field since the page loaded; null until then.
   const [readingTyped, setReadingTyped] = useState<string | null>(null)
   const readingInput = useRef<HTMLInputElement>(null)
@@ -218,6 +226,34 @@ export function JobFactsCard({
   // The picker can point the job at another vehicle before the save; the facts
   // on this card describe the saved one, so say which is which while they differ.
   const vehicleChanged = Boolean(vehicle && selectedVehicleId && selectedVehicleId !== vehicle.id)
+  // The page saves by itself within seconds, so moving the job, and with it
+  // perhaps the customer, is asked about when the vehicle is picked.
+  const pickVehicle = async (next: PickedVehicle) => {
+    if (next.id === selectedVehicleId) return
+    const newOwner = customer && next.customer?.id !== customer.id
+    // Nothing to ask when it goes back to the vehicle it is saved on, or when a
+    // sale gets the car of the customer it is already for.
+    if (next.id !== vehicle?.id && (vehicle || newOwner)) {
+      const ok = await confirm({
+        title: t('modern.moveJobTitle', { vehicle: vehicleNameOf(next) }),
+        description: !newOwner
+          ? t('modern.moveJobText')
+          : next.customer
+            ? t('modern.moveJobCustomer', { from: customer.name, to: next.customer.name })
+            : t('modern.moveJobNoCustomer', {
+                from: customer.name,
+                vehicle: vehicleNameOf(next),
+              }),
+        confirmLabel: t('modern.moveJobConfirm'),
+      })
+      if (!ok) {
+        setRefusedPicks((n) => n + 1)
+        return
+      }
+    }
+    setPicked(next)
+    setSelectedVehicleId(next.id)
+  }
   // With "Work on" or meter rows under the mileage, the labels share one
   // width so the fields line up. Without them the mileage row is as it was.
   const extraRows =
@@ -424,24 +460,20 @@ export function JobFactsCard({
 
           <fieldset disabled={locked} className="contents">
             {(!vehicle || changingVehicle) && (
-              <div className="space-y-1">
-                <VehicleCombobox
-                  value={selectedVehicleId ?? ''}
-                  initialVehicle={
-                    initialVehicle ? { ...initialVehicle, customerId: null, customer: null } : null
-                  }
-                  placeholder={vehicleName || t('basicInfo.searchVehicles')}
-                  noneLabel={t('basicInfo.noVehicleFound')}
-                  onChange={(id) => {
-                    if (id) setSelectedVehicleId(id)
-                  }}
-                />
-                {vehicleChanged && (
-                  <p className="text-xs text-amber-600 dark:text-amber-500">
-                    {t('modern.vehicleChangesOnSave')}
-                  </p>
-                )}
-              </div>
+              <VehicleCombobox
+                key={refusedPicks}
+                value={selectedVehicleId ?? ''}
+                initialVehicle={
+                  picked ??
+                  (initialVehicle ? { ...initialVehicle, customerId: null, customer: null } : null)
+                }
+                placeholder={vehicleName || t('basicInfo.searchVehicles')}
+                allowNone={false}
+                emptyLabel={t('basicInfo.noVehicleFound')}
+                onChange={(_, next) => {
+                  if (next) void pickVehicle(next)
+                }}
+              />
             )}
 
             {selectedVehicleId && (

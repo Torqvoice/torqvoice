@@ -679,7 +679,11 @@ export default function RecurringInvoicesClient({
               </div>
               <div className="space-y-1.5">
                 <Label>{t('recurring.endDate')}</Label>
-                <DateInput value={endDate} onChange={setEndDate} />
+                <DateInput
+                  value={endDate}
+                  onChange={setEndDate}
+                  placeholder={t('recurring.noEndDate')}
+                />
               </div>
             </div>
 

@@ -76,6 +76,7 @@
     "frequencyLabel": "Frekvens",
     "startDate": "Startdato *",
     "endDate": "Sluttdato",
+    "noEndDate": "Til den stoppes",
     "serviceType": "Tjenestetype",
     "baseCost": "Grunnkostnad",
     "taxRate": "Skattesats (%)",
