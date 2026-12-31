@@ -2,12 +2,13 @@
   "panel": {
     "title": "Notificaciones",
     "markAllRead": "Marcar todo como leído",
+    "markAllReadHint": "Las marca como leídas para todo el taller",
     "clearAll": "Borrar todo",
-    "confirmClearAll": "¿Eliminar todas las notificaciones?",
+    "confirmClearAll": "¿Eliminar todas las notificaciones? Se eliminan para todo el taller.",
     "clearAllFailed": "No se pudieron borrar las notificaciones",
     "deleteFailed": "No se pudo eliminar la notificación",
     "empty": "Aún no hay notificaciones",
-    "confirmDelete": "¿Estás seguro?",
+    "confirmDelete": "¿Eliminarla para todo el taller?",
     "delete": "Eliminar",
     "cancel": "Cancelar"
   },

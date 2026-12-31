@@ -2,6 +2,7 @@ import 'server-only'
 
 import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { db } from '@/lib/db'
+import { INVOICE_DISPLAY_TOTAL_COLUMNS, withDisplayTotal } from '@/lib/invoice-display-total'
 import { effectiveInvoiceDate } from '@/lib/invoice-utils'
 import { zonedDayKey } from '@/lib/timezone'
 import { parseUploadUrl } from '@/lib/upload-url'
@@ -288,7 +289,7 @@ export async function getPortalThreadEvents(
           id: true,
           title: true,
           invoiceNumber: true,
-          totalAmount: true,
+          ...INVOICE_DISPLAY_TOTAL_COLUMNS,
           issuedAt: true,
           sentAt: true,
           invoiceDate: true,
@@ -356,7 +357,8 @@ export async function getPortalThreadEvents(
       })
     }
     const today = zonedDayKey(now, timeZone)
-    for (const invoice of invoices) {
+    for (const row of invoices) {
+      const invoice = withDisplayTotal(row)
       const { at, dayOnly } = invoiceEventTime(invoice)
       if (at < since) continue
       // Overdue is owed money past its due day, and that day is the workshop's.

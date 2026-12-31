@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { useDateSettings } from '@/components/date-settings-context'
 import type { WorkBoardJob } from '../../Actions/boardActions'
 import { ZOOM_STEP, clampZoom } from '../../hooks/useBoardPreferences'
-import { timeToMinutes } from '../../utils/datetime'
+import { bookedLength, timeToMinutes } from '../../utils/datetime'
 import { boardNow } from '../../utils/board-time'
 import { formatClock } from '../../utils/clock'
 import {
@@ -25,25 +25,17 @@ import {
   laneIdForJob,
 } from '../../utils/lanes'
 import {
-  MINUTES_IN_DAY,
   bookedMinutesOnDay,
   dayLoad,
   computeTimeWindow,
   hourMarks,
   isUnscheduled,
-  resolveJobOnDay,
 } from '../../utils/layout'
 import { DayLoadBar, DayLoadSpoken } from '../DayLoad'
 import { LaneHeaderTooltip } from '../LaneHeaderTooltip'
-import { UnscheduledStrip } from './UnscheduledStrip'
+import { OffGridJobs } from './OffGridJobs'
 import { WeekLaneColumn } from './WeekLaneColumn'
-import {
-  DEFAULT_JOB_MINUTES,
-  columnKey,
-  percentForMinutes,
-  pointerFromDndEvent,
-  windowMinutes,
-} from './geometry'
+import { columnKey, percentForMinutes, pointerFromDndEvent, windowMinutes } from './geometry'
 import { useDragToPan } from './useDragToPan'
 import { type WeekDropTarget, useWeekDrag } from './useWeekDrag'
 
@@ -80,6 +72,7 @@ export function WeekTimeline({
   days,
   hiddenDays,
   lanes,
+  knownLaneIds: allLaneIds,
   jobs,
   grouping,
   zoom,
@@ -103,6 +96,11 @@ export function WeekTimeline({
   /** Days left out of the grid, so work on them can still be accounted for. */
   hiddenDays?: string[]
   lanes: BoardLane[]
+  /**
+   * Every lane the shop has, when some are hidden: a hidden lane's jobs are
+   * hidden too, rather than shown as nobody's.
+   */
+  knownLaneIds?: ReadonlySet<string>
   jobs: WorkBoardJob[]
   grouping: LaneGrouping
   /** 1 fits the day to the board; above that the hours grow and it scrolls. */
@@ -145,7 +143,6 @@ export function WeekTimeline({
   const dayEndMins = timeToMinutes(workDayEnd)
 
   const scheduled = useMemo(() => jobs.filter((job) => !isUnscheduled(job)), [jobs])
-  const unscheduled = useMemo(() => jobs.filter(isUnscheduled), [jobs])
 
   const timeWindow = useMemo(
     () => computeTimeWindow(scheduled, days, dayStartMins, dayEndMins),
@@ -170,11 +167,11 @@ export function WeekTimeline({
     return `minmax(max(${floorPx}px, ${Math.round(scale * 100)}%), 1fr)`
   }, [timeWindow, zoom])
 
-  /** Lane ids the board is actually showing, minus the catch-all itself. */
-  const knownLaneIds = useMemo(
+  const shownLaneIds = useMemo(
     () => new Set(lanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id)),
     [lanes]
   )
+  const knownLaneIds = allLaneIds ?? shownLaneIds
 
   const laneIdOf = useCallback(
     (job: WorkBoardJob) => laneIdForJob(job, grouping, knownLaneIds),
@@ -207,14 +204,22 @@ export function WeekTimeline({
   } | null>(null)
 
   const trackDropGhost = useCallback(
-    (event: { activatorEvent: Event; delta: { x: number; y: number } }) => {
+    (event: {
+      active: { data: { current?: Record<string, unknown> } }
+      activatorEvent: Event
+      delta: { x: number; y: number }
+    }) => {
       const point = pointerFromDndEvent(event)
       const target = point ? drag.resolvePoint(point.x, point.y) : null
       if (!target || target.laneId === UNLANED) {
         setDropGhost(null)
         return
       }
-      const endMins = Math.min(target.startMins + DEFAULT_JOB_MINUTES, timeWindow.endMins)
+      const job = event.active.data.current?.job as
+        | Pick<WorkBoardJob, 'startDateTime' | 'endDateTime'>
+        | undefined
+      const minutes = bookedLength(job?.startDateTime, job?.endDateTime) / 60_000
+      const endMins = Math.min(target.startMins + minutes, timeWindow.endMins)
       setDropGhost({
         key: columnKey(target.date, target.laneId),
         startMins: target.startMins,
@@ -261,15 +266,6 @@ export function WeekTimeline({
   const now = useWorkshopNow(timezone)
   const todayStr = now?.dayKey ?? ''
   const nowMinutes = now?.minutes ?? null
-
-  // Work booked on a day the board is not showing would otherwise vanish
-  // without a word, which is worse than showing the day.
-  const hiddenCount = useMemo(() => {
-    if (!hiddenDays?.length) return 0
-    return scheduled.filter((job) =>
-      hiddenDays.some((day) => resolveJobOnDay(job, day, { startMins: 0, endMins: MINUTES_IN_DAY }))
-    ).length
-  }, [scheduled, hiddenDays])
 
   const slotMinutes = zoom >= FINE_SLOT_FROM_ZOOM ? 15 : 30
   const pan = useDragToPan(scrollRef)
@@ -346,17 +342,12 @@ export function WeekTimeline({
     // weighed against the app's top bar (z-10), and once the page scrolled the
     // board under it the gutter and the fades painted over its title.
     <div className="isolate flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-      <UnscheduledStrip jobs={unscheduled} onOpenJob={onOpenJob} />
-
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          onClick={onShowHiddenDays}
-          className="self-start rounded-md border border-dashed px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
-        >
-          {t('hiddenDays', { count: hiddenCount })}
-        </button>
-      )}
+      <OffGridJobs
+        jobs={jobs}
+        hiddenDays={hiddenDays}
+        onOpenJob={onOpenJob}
+        onShowHiddenDays={onShowHiddenDays}
+      />
 
       <div className="relative min-h-0 flex-1">
         {pan.overflow.left && (

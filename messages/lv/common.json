@@ -277,7 +277,10 @@
   },
   "shareLink": {
     "generateFailed": "Nevarēja izveidot saiti. Mēģiniet vēlreiz.",
-    "revokeFailed": "Nevarēja apstiprināt, ka saite ir atsaukta. Tā, iespējams, joprojām darbojas ikvienam, kam tā ir.",
+    "revokeFailed": "Nevarēja apstiprināt, ka saite ir izslēgta. Tā, iespējams, joprojām darbojas ikvienam, kam tā ir.",
+    "turnOff": "Izslēgt saiti",
+    "turnOffTitle": "Izslēgt šo saiti?",
+    "turnOffDescription": "Klients vairs nevarēs atvērt jūsu nosūtīto saiti. Ja kopīgosiet vēlreiz, klientam būs vajadzīga jaunā saite.",
     "channelNotConnected": "Lai sūtītu šādā veidā, pieslēdziet {channel} sadaļā Integrācijas.",
     "openIntegrations": "Atvērt integrācijas",
     "channelNotInPlan": "{channel} nav iekļauts jūsu plānā.",
@@ -311,7 +314,8 @@
       "save": "Saglabāt",
       "saved": "Saites derīguma termiņš saglabāts",
       "saveFailed": "Nevarēja saglabāt saites derīguma termiņu. Mēģiniet vēlreiz."
-    }
+    },
+    "preview": "Skatīt, ko redz klients"
   },
   "searchableSelect": {
     "choose": "Izvēlieties...",

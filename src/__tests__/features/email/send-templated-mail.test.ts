@@ -32,7 +32,9 @@ vi.mock('@/i18n/locale-from-request', () => ({
   resolveDocumentLocale: (...args: unknown[]) => resolveDocumentLocale(...args),
 }))
 
-const { sendTemplatedMail } = await import('@/features/email/Lib/sendTemplatedMail')
+const { buildTemplatedMail, sendTemplatedMail } = await import(
+  '@/features/email/Lib/sendTemplatedMail'
+)
 
 type SentMail = {
   from: string
@@ -122,5 +124,64 @@ describe('sendTemplatedMail', () => {
       context: { message: 'Hi' },
     })
     expect(resolveDocumentLocale).toHaveBeenCalledWith('org')
+  })
+
+  const sent = async (message: string, locale?: string) => {
+    await sendTemplatedMail('org', {
+      kind: 'message',
+      to: 'ola@example.com',
+      locale: locale as never,
+      context: { message, customerName: 'Ola Nordmann' },
+    })
+    return lastMail()
+  }
+
+  it('greets the customer once, whoever does the greeting', async () => {
+    const greeted = await sent('Hi Ola Nordmann,\n\nYour car is due for its inspection.')
+    expect(greeted.text?.match(/Ola Nordmann/g)).toHaveLength(1)
+    // Once in the hidden line an inbox shows beside the subject, once to read.
+    expect(greeted.html.match(/Ola Nordmann/g)).toHaveLength(2)
+
+    const plain = await sent('Your car is ready.')
+    expect(plain.text).toContain('Hi Ola Nordmann,')
+    // Named further in is not a greeting.
+    const named = await sent('Your car is ready and can be picked up by Ola Nordmann today.')
+    expect(named.text).toContain('Hi Ola Nordmann,')
+  })
+
+  it('makes an address in the message something to tap, without the full stop', async () => {
+    const { html } = await sent('Book here: https://app.test/b/abc?a=1&b=2. Thank you')
+    expect(html).toContain('<a href="https://app.test/b/abc?a=1&amp;b=2"')
+    expect(html).toContain('</a>. Thank you')
+    expect((await sent('javascript:alert(1)')).html).not.toContain('href="javascript')
+  })
+
+  it('reads from right to left in Arabic', async () => {
+    const arabic = (await sent('مرحبا', 'ar')).html
+    expect(arabic).toContain('<html lang="ar" dir="rtl">')
+    expect(arabic).not.toMatch(/text-align:left/)
+    expect((await sent('Hei', 'nb')).html).not.toContain('dir="rtl"')
+  })
+
+  it("writes the month in the mail's own language", async () => {
+    appSetting.findMany.mockResolvedValue([{ key: 'workshop.dateFormat', value: 'd MMMM yyyy' }])
+    try {
+      const mail = await buildTemplatedMail('org', {
+        kind: 'invoice_sent',
+        locale: 'nb',
+        context: {
+          customerName: 'Ola',
+          document: {
+            number: 'INV-1',
+            total: 100,
+            currencyCode: 'NOK',
+            dueDate: new Date('2026-10-15T10:00:00Z'),
+          },
+        },
+      } as never)
+      expect(mail.html).toContain('15 oktober 2026')
+    } finally {
+      appSetting.findMany.mockResolvedValue([])
+    }
   })
 })

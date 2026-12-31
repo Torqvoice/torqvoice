@@ -6,12 +6,16 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   Globe,
   ImagePlus,
   Loader2,
+  type LucideIcon,
   Palette,
   SlidersHorizontal,
   Trash2,
+  TriangleAlert,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -21,6 +25,7 @@ import { toast } from 'sonner'
 import { ReadOnlyBanner, ReadOnlyWrapper } from '@/app/(authenticated)/settings/read-only-guard'
 import { useSettingsPermission } from '@/app/(authenticated)/settings/settings-permission-context'
 import { AppCard } from '@/components/app-card'
+import { useCopy } from '@/components/copy-value'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -85,6 +90,40 @@ const SLUG_PROBLEM = {
   slugTaken: 'slugTaken',
 } as const
 
+/** What the portal shows of a workshop's records, and what it leaves out. */
+const SEES = [
+  'sees.jobs',
+  'sees.invoices',
+  'sees.quotes',
+  'sees.inspections',
+  'sees.updates',
+] as const
+const NEVER_SEES = ['sees.drafts', 'sees.prices', 'sees.notes', 'sees.cost'] as const
+
+function SeesList({
+  title,
+  icon: Icon,
+  items,
+}: {
+  title: string
+  icon: LucideIcon
+  items: string[]
+}) {
+  return (
+    <div>
+      <h3 className="text-sm font-medium">{title}</h3>
+      <ul className="mt-2 space-y-2">
+        {items.map((item) => (
+          <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
+            <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /** Below this a colour is hard to tell from the page it sits on (WCAG, graphics). */
 const FAINT_BELOW = 3
 
@@ -117,6 +156,7 @@ export function CustomerPortalSettings({
   appUrl,
   initial,
   tireHotel,
+  mailSetUp = true,
   typedHours,
 }: {
   orgId: string
@@ -125,6 +165,8 @@ export function CustomerPortalSettings({
   initial: CustomerPortalSettingsValues
   /** The workshop runs a tyre hotel: only then is the tyres switch offered. */
   tireHotel: boolean
+  /** False when sign-in links cannot be sent, because no email is set up. */
+  mailSetUp?: boolean
   /**
    * Hours typed on the old version of this page that the sign-in page still
    * shows, because the workshop has not set its hours in the calendar. Null
@@ -141,7 +183,6 @@ export function CustomerPortalSettings({
   const [values, setValues] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [slugProblem, setSlugProblem] = useState<PortalSlugProblem | null>(null)
   const slugInput = useRef<HTMLInputElement>(null)
   const hexInput = useRef<HTMLInputElement>(null)
@@ -175,12 +216,12 @@ export function CustomerPortalSettings({
   const livePortalUrl = `${appUrl}/portal/${saved.slug || orgId}`
   const slugChanged = values.slug.trim() !== saved.slug
 
-  const copyUrl = async () => {
-    await navigator.clipboard.writeText(portalUrl)
-    setCopied(true)
-    toast.success(tp('urlCopied'))
-    setTimeout(() => setCopied(false), 2000)
-  }
+  // Works on a self-hosted install without https too, where the browser has
+  // no clipboard for the page to write to.
+  const { copied, copy: copyUrl } = useCopy(portalUrl)
+  useEffect(() => {
+    if (copied) toast.success(tp('urlCopied'))
+  }, [copied, tp])
 
   const uploadCover = async (file: File) => {
     setUploading(true)
@@ -280,6 +321,27 @@ export function CustomerPortalSettings({
               />
             </div>
 
+            {mailSetUp ? null : (
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+              >
+                <TriangleAlert
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                  aria-hidden="true"
+                />
+                <p>
+                  {t('noEmail')}{' '}
+                  <Link
+                    href="/settings/integrations"
+                    className="font-medium underline underline-offset-2"
+                  >
+                    {t('noEmailLink')}
+                  </Link>
+                </p>
+              </div>
+            )}
+
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="portal-slug">{tp('customSlug')}</Label>
@@ -323,9 +385,15 @@ export function CustomerPortalSettings({
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {slugChanged ? t('slugUnsaved') : tp('shareHint')}
-                </p>
+                {/* Never "share this link" about a link that shows nothing yet. */}
+                {saved.enabled ? (
+                  <p className="text-xs text-muted-foreground">
+                    {slugChanged ? t('slugUnsaved') : tp('shareHint')}
+                  </p>
+                ) : (
+                  <p className="text-xs text-amber-700 dark:text-amber-400">{t('linkOff')}</p>
+                )}
+                <p className="text-xs text-muted-foreground">{t('openHow')}</p>
               </div>
             </div>
 
@@ -379,6 +447,11 @@ export function CustomerPortalSettings({
                 </p>
               </div>
             </div>
+          </AppCard>
+
+          <AppCard icon={Eye} title={t('sees.title')} contentClassName="grid gap-6 lg:grid-cols-2">
+            <SeesList title={t('sees.yes')} icon={Check} items={SEES.map((key) => t(key))} />
+            <SeesList title={t('sees.no')} icon={EyeOff} items={NEVER_SEES.map((key) => t(key))} />
           </AppCard>
 
           <AppCard icon={Palette} title={t('look.title')} contentClassName="space-y-6">

@@ -100,6 +100,7 @@ vi.mock('@/features/custom-fields/Components/CustomFieldsManager', () => ({
 }))
 vi.mock('@/features/workboard/Actions/technicianActions', () => ({
   assignTechToUnassignedWorkOrders: vi.fn(),
+  countUnassignedWorkOrders: vi.fn(),
   createTechnician: vi.fn(),
 }))
 

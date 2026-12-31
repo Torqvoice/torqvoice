@@ -41,6 +41,7 @@
       "lastMonth": "Letzter Monat"
     },
     "customRange": "Eigener Zeitraum",
+    "cutShort": "Es werden nur die ersten {days} Tage Ihres Zeitraums gezeigt. Wählen Sie einen kürzeren Zeitraum, um den Rest zu sehen.",
     "apply": "Anwenden",
     "allTechnicians": "Alle Techniker",
     "export": "CSV exportieren",

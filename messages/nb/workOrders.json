@@ -7,6 +7,10 @@
     "newWorkOrder": "Ny arbeidsordre",
     "selectVehicle": "Velg kjøretøy",
     "empty": "Ingen arbeidsordrer funnet.",
+    "emptyUnder": "Ingenting under «{tab}».",
+    "emptySearchUnder": "Ingen treff på søket ditt under «{tab}».",
+    "showAll": "Vis alle arbeidsordrer",
+    "searchAll": "Søk i alle arbeidsordrer",
     "statusUpdated": "Status oppdatert",
     "statusTabs": {
       "all": "Alle",
@@ -62,7 +66,7 @@
     "noPlate": "Ingen registreringsskilt",
     "noPlateMarine": "Ingen registreringsnummer",
     "customer": "Kunde",
-    "selectCustomer": "Velg en kunde (valgfritt)",
+    "selectCustomer": "Velg en kunde",
     "createNewCustomer": "Opprett ny kunde",
     "newCustomer": "Ny kunde",
     "customerName": "Navn *",
@@ -77,6 +81,7 @@
     "partsSaleDescription": "Opprett en faktura uten kjøretøy, for salg av deler over disk.",
     "partsSaleDescriptionMarine": "Opprett en faktura uten fartøy, for salg av deler over disk.",
     "createSale": "Opprett salg",
+    "saleTitle": "Delesalg",
     "none": "Ingen"
   },
   "notify": {

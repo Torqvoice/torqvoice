@@ -10,15 +10,21 @@
 
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const applyMarkupToAll = vi.fn()
+const countMarkupParts = vi.fn()
+const toastSuccess = vi.fn()
 const setSetting = vi.fn()
 const openModal = vi.fn()
 
 vi.mock('@/features/inventory/Actions/inventoryActions', () => ({
   applyMarkupToAll: (...args: unknown[]) => applyMarkupToAll(...args),
+  countMarkupParts: () => countMarkupParts(),
+}))
+vi.mock('sonner', () => ({
+  toast: { success: (...args: unknown[]) => toastSuccess(...args) },
 }))
 vi.mock('@/features/settings/Actions/settingsActions', () => ({
   setSetting: (...args: unknown[]) => setSetting(...args),
@@ -27,6 +33,7 @@ vi.mock('@/components/glass-modal', () => ({
   useGlassModal: () => ({ open: openModal }),
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { ApplyMarkupDialog } from '@/features/inventory/Components/ApplyMarkupDialog'
 
 const noop = vi.fn()
@@ -40,7 +47,7 @@ function Harness({
 }) {
   const [open, setOpen] = useState(true)
   return (
-    <>
+    <ConfirmProvider>
       <button type="button" onClick={() => setOpen(true)}>
         open dialog
       </button>
@@ -50,7 +57,7 @@ function Harness({
         initialPercent={initialPercent}
         onApplied={onApplied}
       />
-    </>
+    </ConfirmProvider>
   )
 }
 
@@ -63,6 +70,8 @@ async function typePercent(user: ReturnType<typeof userEvent.setup>, value: stri
 
 beforeEach(() => {
   applyMarkupToAll.mockReset().mockResolvedValue({ success: true, data: { updated: 3 } })
+  countMarkupParts.mockReset().mockResolvedValue({ success: true, data: 214 })
+  toastSuccess.mockReset()
   setSetting.mockReset().mockResolvedValue({ success: true })
   openModal.mockReset()
 })
@@ -114,11 +123,44 @@ describe('ApplyMarkupDialog', () => {
 
     await user.click(screen.getByRole('switch'))
     expect(
-      screen.getByText('All parts will be updated, including those with an existing sell price.')
+      screen.getByText(
+        'All parts will be updated, including those with an existing sell price. Parts without a cost keep the price they have.'
+      )
     ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Apply' }))
+    await user.click(await screen.findByRole('button', { name: 'Change prices' }))
     expect(applyMarkupToAll).toHaveBeenCalledWith({ multiplier: 1.25, overrideExisting: true })
+  })
+
+  it('says how many prices go before replacing them, and changes nothing on a no', async () => {
+    const user = userEvent.setup()
+    render(<Harness initialPercent={25} />)
+
+    await user.click(screen.getByRole('switch'))
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+
+    expect(await screen.findByText('Change the sell price of 214 parts?')).toBeInTheDocument()
+    expect(screen.getByText('Prices you set by hand are replaced.')).toBeInTheDocument()
+    expect(screen.getByText('This cannot be undone.')).toBeInTheDocument()
+    await user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: /Cancel/ })
+    )
+
+    expect(applyMarkupToAll).not.toHaveBeenCalled()
+    expect(setSetting).not.toHaveBeenCalled()
+    // Back in the form, with what was typed.
+    expect(percentField().value).toBe('25')
+  })
+
+  it('says how many prices it changed', async () => {
+    const user = userEvent.setup()
+    render(<Harness initialPercent={30} />)
+
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+
+    expect(countMarkupParts).not.toHaveBeenCalled()
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('3 sell prices updated'))
   })
 
   it('cannot be applied with the field empty', async () => {

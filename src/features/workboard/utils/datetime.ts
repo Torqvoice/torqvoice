@@ -67,6 +67,26 @@ export function getDurationMinutes(start: Date, end: Date): number {
   return Math.round((end.getTime() - start.getTime()) / 60000)
 }
 
+/** How long a job is booked for when nobody has said: one hour. */
+export const DEFAULT_JOB_MS = 60 * 60_000
+
+type Moment = Date | string | null | undefined
+
+/** How long a job is booked for, in milliseconds: one hour when it has no usable times. */
+export function bookedLength(start: Moment, end: Moment): number {
+  if (!start || !end) return DEFAULT_JOB_MS
+  const length = new Date(end).getTime() - new Date(start).getTime()
+  return length > 0 ? length : DEFAULT_JOB_MS
+}
+
+/**
+ * Where a job ends once its start moves: it keeps the length it was booked
+ * for. Moving a four hour job to tomorrow moves four hours, not one.
+ */
+export function endForNewStart(newStart: Date, start: Moment, end: Moment): Date {
+  return new Date(newStart.getTime() + bookedLength(start, end))
+}
+
 /** Check if a job overlaps with a given date string (YYYY-MM-DD) */
 export function jobOverlapsDate(job: WorkBoardJob, dateStr: string): boolean {
   const { start, end } = getJobDateRange(job)

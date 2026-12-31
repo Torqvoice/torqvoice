@@ -200,6 +200,21 @@ describe('edit vehicle dialog', () => {
     expect(onDelete).toHaveBeenCalledTimes(1)
   })
 
+  it('leaves fuel and gearbox open until someone picks them', async () => {
+    renderForm({ vehicle: { ...VEHICLE, fuelType: null, transmission: null } })
+    const dialog = await screen.findByRole('dialog')
+    for (const name of ['Fuel Type', 'Transmission']) {
+      const group = within(dialog).getByRole('radiogroup', { name })
+      expect(within(group).queryByRole('radio', { checked: true })).not.toBeInTheDocument()
+    }
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Save/ }))
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalled())
+    const sent = vi.mocked(updateVehicle).mock.calls[0][0] as Record<string, unknown>
+    expect(sent.fuelType).toBeUndefined()
+    expect(sent.transmission).toBeUndefined()
+  })
+
   it('offers no delete where the page gives none, nor when adding', async () => {
     renderForm({ onDelete: undefined })
     await screen.findByRole('dialog')

@@ -805,13 +805,17 @@ export function TemplateForm({
     }
 
     startTransition(async () => {
-      const result = isEdit ? await updateTemplate(payload) : await createTemplate(payload)
-      if (result.success) {
+      // Without a connection this throws, and what throws in here takes the
+      // whole page down with the checklist that was being written.
+      const result = await (isEdit ? updateTemplate(payload) : createTemplate(payload)).catch(
+        () => null
+      )
+      if (result?.success) {
         toast.success(isEdit ? t('updated') : t('created'))
         onOpenChange(false)
         router.refresh()
       } else {
-        toast.error(result.error || t('saveFailed'))
+        toast.error(result?.error || t('saveFailed'))
       }
     })
   }

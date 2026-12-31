@@ -36,7 +36,9 @@ import type { VehicleLookup } from '@/features/integrations/Actions/vehicleLooku
 import { nameSimilarity } from '@/lib/name-similarity'
 import { Camera, Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { compressImage } from '@/lib/compress-image'
+import { AddFromSearch } from '@/components/add-from-search'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { newCustomerFromSearch } from '@/features/customers/Lib/newCustomerFromSearch'
 import {
   createCustomer,
   findOwnerCandidates,
@@ -189,6 +191,7 @@ export function VehicleForm({
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.form')
+  const tBooking = useTranslations('calendar.appointment')
   const tCustom = useTranslations('settings.customFields')
   const tDetail = useTranslations('vehicles.detail')
   const { timezone } = useDateSettings()
@@ -209,6 +212,9 @@ export function VehicleForm({
     vehicle?.customerId || defaultCustomerId || 'none'
   )
   const [showCustomerForm, setShowCustomerForm] = useState(false)
+  // What the owner search was for when a new customer was asked for from it:
+  // their form starts from it, not from an empty name.
+  const [typedOwner, setTypedOwner] = useState('')
   // The customer list is searched on the server: a workshop can have tens of
   // thousands, and loading them all slowed every page that offers this form.
   const initialCustomer =
@@ -216,8 +222,12 @@ export function VehicleForm({
     (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
     null
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(initialCustomer)
-  const [fuelType, setFuelType] = useState(vehicle?.fuelType ?? 'gasoline')
-  const defaultTransmission = vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic')
+  // Neither is guessed for a car: a gasoline automatic nobody chose was saved
+  // on every diesel whose fuel was overlooked, and on any vehicle without one
+  // the next time something else about it was changed.
+  const defaultFuelType = vehicle?.fuelType ?? ''
+  const defaultTransmission = vehicle?.transmission ?? (isMarine && !vehicle ? 'outboard' : '')
+  const [fuelType, setFuelType] = useState(defaultFuelType)
   const [transmission, setTransmission] = useState(defaultTransmission)
   /** What the registry said about the plate, kept under the field until the dialog closes. */
   const [lookupNote, setLookupNote] = useState<VehicleLookup | null>(null)
@@ -349,8 +359,8 @@ export function VehicleForm({
     setPreview(vehicle?.imageUrl ?? null)
     setImageFile(null)
     resetDrafts()
-    setFuelType(vehicle?.fuelType ?? 'gasoline')
-    setTransmission(vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic'))
+    setFuelType(defaultFuelType)
+    setTransmission(defaultTransmission)
     setLookupNote(null)
     setScannedOwner(null)
     setOwnerMatches([])
@@ -451,9 +461,8 @@ export function VehicleForm({
     setIfEmpty('tsn', data.tsn)
     readDrafts()
 
-    // A select has no empty state, so only fill it while it still holds the
-    // value the form opened with.
-    if (data.fuelType && fuelType === (vehicle?.fuelType ?? 'gasoline')) {
+    // Only while it still holds the value the form opened with.
+    if (data.fuelType && fuelType === defaultFuelType) {
       setFuelType(data.fuelType)
     }
 
@@ -599,7 +608,7 @@ export function VehicleForm({
       // Closed without saving: opened again, it shows what is saved, not
       // what was picked last time.
       resetDrafts()
-      setFuelType(vehicle?.fuelType ?? 'gasoline')
+      setFuelType(defaultFuelType)
       setTransmission(defaultTransmission)
       setLookupNote(null)
       setImageFile(null)
@@ -1083,20 +1092,19 @@ export function VehicleForm({
                         setSelectedCustomerId(id || 'none')
                         setSelectedCustomer(customer)
                       }}
-                      footer={(close) => (
-                        <div className="border-t p-1">
-                          <button
-                            type="button"
-                            className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                            onClick={() => {
-                              close()
-                              setShowCustomerForm(true)
-                            }}
-                          >
-                            <Plus className="h-4 w-4" />
-                            {t('addCustomer')}
-                          </button>
-                        </div>
+                      footer={(close, search) => (
+                        <AddFromSearch
+                          label={
+                            search.trim()
+                              ? tBooking('newCustomerNamed', { name: search.trim() })
+                              : t('addCustomer')
+                          }
+                          onClick={() => {
+                            close()
+                            setTypedOwner(search)
+                            setShowCustomerForm(true)
+                          }}
+                        />
                       )}
                     />
                   </div>
@@ -1717,6 +1725,7 @@ export function VehicleForm({
               type="button"
               onClick={() => {
                 setShowOwnerMatch(false)
+                setTypedOwner('')
                 setShowCustomerForm(true)
               }}
             >
@@ -1730,7 +1739,7 @@ export function VehicleForm({
       <CustomerForm
         open={showCustomerForm}
         onOpenChange={setShowCustomerForm}
-        defaults={scannedOwner ?? undefined}
+        defaults={newCustomerFromSearch(typedOwner) ?? scannedOwner ?? undefined}
         onCreated={(created) => {
           setSelectedCustomer(created)
           setSelectedCustomerId(created.id)
@@ -1837,7 +1846,9 @@ function Segmented({
   const groupRef = useRef<HTMLDivElement>(null)
   const move = (step: number) => {
     const at = options.findIndex((o) => o.value === value)
-    const next = options[(at + step + options.length) % options.length]
+    // With nothing chosen yet, back goes to the last one and on to the first.
+    const from = at < 0 && step < 0 ? 0 : at
+    const next = options[(from + step + options.length) % options.length]
     onChange(next.value)
     // Focus follows the choice, so the next arrow press moves on from it.
     requestAnimationFrame(() =>

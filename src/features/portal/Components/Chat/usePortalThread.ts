@@ -13,6 +13,7 @@ import {
   portalChatMessageSchema,
   portalThreadSchema,
 } from '../../Lib/chatTypes'
+import { isSignedOut } from '../../Lib/signedOut'
 import { portalThreadKey, portalUnreadKey, usePortalQueryClient } from './chatQuery'
 import type { PortalOutgoing } from './chatThread'
 import { usePortalLive } from './portalLive'
@@ -143,9 +144,11 @@ export function usePortalThread({
         return
       }
 
-      const problem = (PORTAL_CHAT_ERRORS as readonly string[]).includes(result?.error ?? '')
-        ? (result?.error ?? null)
-        : null
+      const problem = isSignedOut(result)
+        ? 'signed_out'
+        : (PORTAL_CHAT_ERRORS as readonly string[]).includes(result?.error ?? '')
+          ? (result?.error ?? null)
+          : null
       if (problem === 'chat_off') {
         client.setQueryData<PortalThread>(queryKey, (old) =>
           old ? { ...old, enabled: false } : old

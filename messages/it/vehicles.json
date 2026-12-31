@@ -6,8 +6,11 @@
     "addVehicle": "Aggiungi Veicolo",
     "importVehicles": "Importa",
     "emptySearch": "Nessun veicolo corrisponde alla ricerca.",
+    "foundInArchived": "Trovati tra i veicoli archiviati: {count}",
     "emptyArchived": "Nessun veicolo archiviato.",
     "empty": "Nessun veicolo ancora.",
+    "emptyInspectionOverdue": "Nessun veicolo ha la revisione scaduta.",
+    "emptyInspectionDue": "Nessuna revisione in scadenza in questo periodo.",
     "table": {
       "plate": "Targa",
       "vehicle": "Veicolo",
@@ -220,9 +223,9 @@
     "reminderUpdated": "Promemoria aggiornato",
     "reminderCreated": "Promemoria creato",
     "saveError": "Impossibile salvare il promemoria",
-    "notifyLabel": "Avvisami alla scadenza",
+    "notifyLabel": "Avvisa alla scadenza",
     "notifyInApp": "Notifica in app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail al titolare e agli amministratori"
   },
   "services": {
     "searchPlaceholder": "Cerca interventi...",
@@ -591,11 +594,16 @@
     "defaults": {
       "smsBody": "Ciao {customerName}, la revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}. Prenota qui: {bookingLink} o chiamaci al {phone}. {workshopName}",
       "emailSubject": "Revisione il {dueDate} per {vehicle}",
-      "emailBody": "Ciao {customerName},\n\nla revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}.\n\nPrenota qui l'orario che preferisci: {bookingLink}\n\nOppure chiamaci al {phone}.\n\nCordiali saluti,\n{workshopName}"
+      "emailBody": "Ciao {customerName},\n\nla revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}.\n\nPrenota qui l'orario che preferisci: {bookingLink}\n\nOppure chiamaci al {phone}.\n\nCordiali saluti,\n{workshopName}",
+      "smsBodyNoPhone": "Ciao {customerName}, la revisione periodica della tua {vehicle} ({plate}) scade il {dueDate}. Prenota qui: {bookingLink}. {workshopName}"
     },
     "refresh": "Aggiorna elenco",
     "timeZoneRequired": "Il fuso orario dell'officina è su automatico, quindi gli orari di prenotazione seguirebbero l'ultimo browser che ha salvato le impostazioni (ora {zone}). Non si possono inviare promemoria finché non scegli un fuso.",
-    "timeZoneRequiredLink": "Scegli in Localizzazione"
+    "timeZoneRequiredLink": "Scegli in Localizzazione",
+    "firstBookable": "Il primo orario che un cliente può scegliere ora è {when}.",
+    "nothingBookable": "I clienti che aprono il link non possono prenotare: nessun orario è libero nelle prossime {weeks} settimane. Controlla di avere una postazione o un tecnico, gli orari di apertura e quanto tieni libero per chi arriva senza appuntamento.",
+    "bookingSettingsLink": "Apri le impostazioni di prenotazione",
+    "phoneMissing": "Non c'è un numero di telefono per {phone}, quindi nel messaggio resta un vuoto. Aggiungi un numero o togli {phone} dal testo."
   },
   "plateLookup": {
     "open": "Ricerca targa",

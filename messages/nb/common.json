@@ -277,7 +277,10 @@
   },
   "shareLink": {
     "generateFailed": "Kunne ikke opprette lenken. Prøv igjen.",
-    "revokeFailed": "Kunne ikke bekrefte at lenken ble tilbakekalt. Den kan fortsatt virke for alle som har den.",
+    "revokeFailed": "Kunne ikke bekrefte at lenken ble slått av. Den kan fortsatt virke for alle som har den.",
+    "turnOff": "Slå av lenken",
+    "turnOffTitle": "Slå av denne lenken?",
+    "turnOffDescription": "Kunden kan ikke lenger åpne lenken du sendte. Deler du på nytt, trenger de den nye lenken.",
     "channelNotConnected": "Koble til {channel} under Integrasjoner for å sende på denne måten.",
     "openIntegrations": "Åpne Integrasjoner",
     "channelNotInPlan": "{channel} er ikke inkludert i planen din.",
@@ -311,7 +314,8 @@
       "save": "Lagre",
       "saved": "Utløp for lenken er lagret",
       "saveFailed": "Kunne ikke lagre utløpet for lenken. Prøv igjen."
-    }
+    },
+    "preview": "Se hva kunden ser"
   },
   "searchableSelect": {
     "choose": "Velg...",

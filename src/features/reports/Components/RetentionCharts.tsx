@@ -28,7 +28,12 @@ export function RetentionBarChart({ data, formatCurrency, labels }: RetentionBar
         margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
       >
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-        <XAxis type="number" className="text-xs fill-muted-foreground" tick={{ fontSize: 12 }} />
+        <XAxis
+          type="number"
+          allowDecimals={false}
+          className="text-xs fill-muted-foreground"
+          tick={{ fontSize: 12 }}
+        />
         <YAxis
           type="category"
           dataKey="name"

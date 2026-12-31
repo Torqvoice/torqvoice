@@ -163,6 +163,7 @@
     "netProfit": "Zysk Netto",
     "topPartsByUsage": "Najczęściej Używane Części",
     "partsUsage": "Użycie Części",
+    "cancelledNote": "Części z anulowanych zleceń liczą się jako zużyte, ale nie jako przychód ani koszt.",
     "tableHeaders": {
       "partName": "Nazwa Części",
       "partNumber": "Nr Części",
@@ -427,7 +428,8 @@
     "partsCostLabel": "Koszt Części",
     "laborCostLabel": "Koszt Robocizny",
     "date": "Data",
-    "title": "Tytuł"
+    "title": "Tytuł",
+    "day": "Dzień"
   },
   "empty": "Nie załadowano jeszcze danych. Kliknij Odśwież, aby załadować raport.",
   "pagination": {
@@ -435,5 +437,12 @@
     "nextPage": "Następna strona"
   },
   "completedOnly": "Tylko zakończone",
-  "completedOnlyHint": "Pokazuj tylko zlecenia oznaczone jako zakończone. Zapamiętywane na następny raz."
+  "completedOnlyHint": "Pokazuj tylko zlecenia oznaczone jako zakończone. Zapamiętywane na następny raz.",
+  "scheduledEmail": {
+    "greeting": "Cześć {name},",
+    "greetingNoName": "Cześć,",
+    "intro": "Raport dla {workshop} jest w załączniku jako PDF.",
+    "period": "Okres: {range}",
+    "automatic": "Ta wiadomość jest wysyłana automatycznie. Aby ją zmienić lub wyłączyć, otwórz {page} w ustawieniach."
+  }
 }

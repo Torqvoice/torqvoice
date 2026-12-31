@@ -3,7 +3,9 @@
  * message that has one, so it looked as if the message went to nobody, and
  * WhatsApp asked for an email address.
  */
-import { render, screen } from '@testing-library/react'
+import { render as renderBare, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { expect, it, vi } from 'vitest'
 
 vi.mock('@/features/scheduled-messages/Actions/scheduledMessageActions', () => ({}))
@@ -16,6 +18,10 @@ vi.mock('@/features/customers/Actions/customerActions', () => ({
 
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { ScheduleMessageDialog } from '@/features/scheduled-messages/Components/ScheduleMessageDialog'
+
+// Deleting and leaving ask first through the shared confirm dialog, so every
+// render sits inside its provider, as the app's layout does.
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: ConfirmProvider })
 
 const message = {
   id: 'm1',

@@ -48,6 +48,7 @@ vi.mock('@/features/customers/Lib/customerList.server', async (original) => {
       async (
         organizationId: string,
         params: { search?: string },
+        phones: Parameters<typeof real.customerListWhere>[2],
         dir: 'asc' | 'desc',
         cursor: { v: (string | number | null)[]; id: string } | null | undefined,
         take: number
@@ -57,7 +58,7 @@ vi.mock('@/features/customers/Lib/customerList.server', async (original) => {
         // pinned and walked against Postgres on its own.
         const { inMemoryTable } = await import('@/__tests__/helpers/in-memory-table')
         const matching = await inMemoryTable(() => customers).findMany({
-          where: real.customerListWhere(organizationId, params),
+          where: real.customerListWhere(organizationId, params, phones),
         })
         const ids = matching.map((c: { id: string }) => c.id)
         return countKeysetIds(customers, (c) => c.vehicles.length, {

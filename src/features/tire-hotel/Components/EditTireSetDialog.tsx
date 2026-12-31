@@ -29,12 +29,8 @@ import { Loader2 } from 'lucide-react'
 import { OwnerVehicleFields, type VehicleOption } from './OwnerVehicleFields'
 import { TreadEntry, type TreadRow } from './TreadEntry'
 import { updateTireSet } from '../Actions/tireSetActions'
-import {
-  TIRE_ROAD_POSITIONS,
-  TIRE_SEASONS,
-  mmToThirtySeconds,
-  thirtySecondsToMm,
-} from '../Lib/tireConstants'
+import { TIRE_ROAD_POSITIONS, TIRE_SEASONS, mmToThirtySeconds } from '../Lib/tireConstants'
+import { measurementsFromRows } from '../Lib/treadRows'
 
 export type EditableTireSet = {
   id: string
@@ -53,7 +49,7 @@ export type EditableTireSet = {
   quantity: number
   notes: string | null
   customer: { id: string; name: string } | null
-  vehicle: { id: string } | null
+  vehicle: VehicleOption | null
 }
 
 /**
@@ -69,14 +65,12 @@ export function EditTireSetDialog({
   open,
   onOpenChange,
   set,
-  vehicles,
   imperial = false,
   thresholds,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   set: EditableTireSet
-  vehicles: VehicleOption[]
   imperial?: boolean
   /** The workshop's own limits, so a corrected reading grades correctly. */
   thresholds?: { summerReplace: number; winterReplace: number; warnMargin: number }
@@ -161,20 +155,7 @@ export function EditTireSetDialog({
       hasTpms,
       quantity: Math.max(1, Number(quantity) || 1),
       notes,
-      measurements: treads
-        .filter((row) => row.tread.trim() !== '' || row.condition !== 'good')
-        .map((row) => {
-          const entered = Number(row.tread)
-          return {
-            position: row.position,
-            treadDepthMm: Number.isFinite(entered)
-              ? imperial
-                ? Number(thirtySecondsToMm(entered).toFixed(2))
-                : entered
-              : null,
-            condition: row.condition,
-          }
-        }),
+      measurements: measurementsFromRows(treads, imperial),
     })
     setSaving(false)
 
@@ -197,12 +178,12 @@ export function EditTireSetDialog({
 
         <div className="space-y-5">
           <OwnerVehicleFields
-            vehicles={vehicles}
             customerId={customerId}
             onCustomerChange={setCustomerId}
             vehicleId={vehicleId}
             onVehicleChange={setVehicleId}
             initialCustomer={set.customer ? { ...set.customer, company: null } : null}
+            initialVehicle={set.vehicle}
             idPrefix="edit"
           />
 

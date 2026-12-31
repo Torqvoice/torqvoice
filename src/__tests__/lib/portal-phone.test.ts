@@ -77,6 +77,10 @@ describe('portalPhoneCandidates', () => {
     expect(portalPhoneCandidates('+2250102030405', '+225')).toEqual(['+2250102030405'])
   })
 
+  it('reads a country code typed into a field that already has it, last', () => {
+    expect(portalPhoneCandidates('+474791234567', '+47')).toEqual(['+474791234567', '+4791234567'])
+  })
+
   it('has one answer for any other number, and none for what is not one', () => {
     expect(portalPhoneCandidates('+4791234567', '+47')).toEqual(['+4791234567'])
     expect(portalPhoneCandidates('+4901711234567', '+47')).toEqual(['+4901711234567'])

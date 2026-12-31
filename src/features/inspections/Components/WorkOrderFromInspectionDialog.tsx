@@ -77,18 +77,19 @@ export function WorkOrderFromInspectionDialog({
   const finish = async (includeDefects: boolean) => {
     if (!target) return
     setBusy(true)
-    const result =
-      target.kind === 'new'
-        ? await createWorkOrderFromInspection(inspectionId, { includeDefects })
-        : await linkWorkOrderToInspection(inspectionId, target.job.id, { includeDefects })
-    if (result.success && result.data) {
+    // An action that cannot reach the server throws instead of answering.
+    const result = await (target.kind === 'new'
+      ? createWorkOrderFromInspection(inspectionId, { includeDefects })
+      : linkWorkOrderToInspection(inspectionId, target.job.id, { includeDefects })
+    ).catch(() => null)
+    if (result?.success && result.data) {
       if (target.kind === 'existing') {
         toast.success(t('workOrderLinked', { number: target.job.invoiceNumber ?? '' }))
       }
       onOpenChange(false)
       onDone(result.data)
     } else {
-      toast.error(result.error || t('workOrderFailed'))
+      toast.error(result?.error || t('workOrderFailed'))
       setBusy(false)
     }
   }

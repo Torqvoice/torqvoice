@@ -4,6 +4,7 @@
   "allCategories": "Tüm kategoriler",
   "applyMarkup": "Kâr marjı uygula",
   "addPart": "Parça ekle",
+  "lowStockFilter": "Düşük stok",
   "table": {
     "partNumber": "Parça No",
     "name": "Ad",
@@ -20,7 +21,7 @@
   "empty": {
     "noMatch": "Aramanızla eşleşen parça bulunamadı.",
     "noParts": "Envanterde henüz parça yok.",
-    "noLowStock": "Şu anda hiçbir şey sipariş noktasının altında değil.",
+    "noLowStock": "Min. miktarında veya altında parça yok.",
     "noReorderPoints": "Sipariş noktası tanımlanmadığı için hiçbir parça düşük sayılamaz.",
     "configureReorderPoints": "Varsayılan sipariş noktası ayarla"
   },
@@ -55,8 +56,12 @@
     "cancel": "İptal",
     "apply": "Uygula",
     "overrideExisting": "Mevcut satış fiyatlarını geçersiz kıl",
-    "overrideExistingHint": "Mevcut satış fiyatı olanlar dahil tüm parçalar güncellenecek.",
+    "overrideExistingHint": "Mevcut satış fiyatı olanlar dahil tüm parçalar güncellenecek. Maliyeti olmayan parçalar mevcut fiyatını korur.",
     "skipExistingHint": "Yalnızca satış fiyatı olmayan parçalar güncellenecek.",
+    "confirmTitle": "{count, plural, other {# parçanın satış fiyatı değiştirilsin mi?}}",
+    "confirmBody": "Elle girdiğiniz fiyatların yerine yenileri yazılır.",
+    "confirmAction": "Fiyatları değiştir",
+    "updated": "{count, plural, =0 {Hiçbir satış fiyatı değişmedi} other {# satış fiyatı güncellendi}}",
     "newPartsNote": "Yeni parçalarda {unitCost} girildiğinde {sellPrice} bu kâr marjıyla doldurulur.",
     "settingsNote": "{settings} > {workshop} altındaki {setting} ayrı bir ayardır ve parçalar bir işe eklendiğinde uygulanır."
   },
@@ -68,6 +73,7 @@
   },
   "scanBarcode": "Tara",
   "barcodeScan": {
+    "lookupFailed": "Parça aranamadı. Bağlantıyı kontrol edip tekrar deneyin.",
     "title": "Taranan parça",
     "notFound": "\"{barcode}\" barkodu için parça bulunamadı",
     "createNew": "Yeni parça oluştur",
