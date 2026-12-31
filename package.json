@@ -133,7 +133,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^30.0.1",
     "jszip": "^3.10.1",
-    "mailparser": "^3.9.33",
+    "mailparser": "^3.15.17",
     "shadcn": "^4.16.2",
     "smtp-server": "^3.19.16",
     "tailwindcss": "^4",
