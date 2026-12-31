@@ -1181,7 +1181,11 @@ export async function revokePublicLink(serviceRecordId: string) {
         },
       })
 
-      revalidatePath(`/vehicles/${record.vehicleId}/service/${serviceRecordId}`)
+      revalidatePath(
+        record.vehicleId
+          ? `/vehicles/${record.vehicleId}/service/${serviceRecordId}`
+          : `/sales/${serviceRecordId}`
+      )
       return { revoked: true }
     },
     {

@@ -8,6 +8,14 @@ import { isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
 import { db } from '@/lib/db'
 import { type Cursor, keysetColumn, type KeysetPart } from '@/lib/keyset'
 import { containsInsensitive, countKeysetSql } from '@/lib/keyset-count'
+import {
+  everyWord,
+  idMatch,
+  idMatchSql,
+  NO_SPACING_HITS,
+  type SpacingHits,
+  vehiclesByPlate,
+} from '@/lib/plate-phone-search.server'
 
 /**
  * The vehicle list's query, in one place: the page's first batch and every
@@ -27,33 +35,37 @@ export type VehicleListFilters = {
   inspectionDue?: 'overdue' | 30 | 90
 }
 
-/** The workshop's settings that widen the search: read once per batch. */
+/** What widens the search, the workshop's settings and its plates: read once per batch. */
 export type VehicleSearchOptions = {
   typeKeyOn: boolean
   fleetNumberOn: boolean
   equipmentOn: boolean
+  /** Vehicles whose plate the search names with other spaces in it. */
+  plates: SpacingHits
 }
 
 const NO_SEARCH_OPTIONS: VehicleSearchOptions = {
   typeKeyOn: false,
   fleetNumberOn: false,
   equipmentOn: false,
+  plates: NO_SPACING_HITS,
 }
 
-/** The search settings, read only when there is a search to widen. */
+/** The search settings and plates, read only when there is a search to widen. */
 export async function vehicleSearchOptions(
   organizationId: string,
   params: Pick<VehicleListFilters, 'search'>
 ): Promise<VehicleSearchOptions> {
   if (!params.search) return NO_SEARCH_OPTIONS
-  const [typeKeyOn, fleetNumberOn, equipmentOn] = await Promise.all([
+  const [typeKeyOn, fleetNumberOn, equipmentOn, plates] = await Promise.all([
     isTypeKeyEnabled(organizationId),
     isFleetNumberEnabled(organizationId),
     // A serial number of equipment on the vehicle now finds it, for a
     // workshop that records equipment; off, the query is unchanged.
     equipmentEnabled(organizationId),
+    vehiclesByPlate(organizationId, params.search),
   ])
-  return { typeKeyOn, fleetNumberOn, equipmentOn }
+  return { typeKeyOn, fleetNumberOn, equipmentOn, plates }
 }
 
 /** The words a search is split into, each of which has to match something. */
@@ -91,13 +103,16 @@ export function vehicleListWhereWith(
       ...fleetNumberMatch(word, options.fleetNumberOn),
       ...equipmentSerialMatch(organizationId, word, options.equipmentOn),
       { customer: { name: { contains: word, mode: 'insensitive' } } },
+      { customer: { company: { contains: word, mode: 'insensitive' } } },
+      ...idMatch(options.plates.byWord[word]),
     ]
     const year = searchYear(word)
     if (year !== null) conditions.push({ year })
     return conditions
   }
   if (words.length > 1) {
-    where.AND = words.map((word: string) => ({ OR: fieldMatch(word) }))
+    // Or everything typed is one plate: "HU 123 45".
+    Object.assign(where, everyWord(words, fieldMatch, idMatch(options.plates.whole)))
   } else if (words.length === 1) {
     where.OR = fieldMatch(words[0])
   }
@@ -125,7 +140,8 @@ export function vehicleListWhereSql(
     Prisma.sql`v."isArchived" = ${params.archived ?? false}`,
   ]
 
-  for (const word of searchWords(params)) {
+  const words = searchWords(params)
+  const eachWord = words.map((word) => {
     const conditions: Prisma.Sql[] = [
       containsInsensitive(Prisma.sql`v."make"`, word),
       containsInsensitive(Prisma.sql`v."model"`, word),
@@ -154,11 +170,23 @@ export function vehicleListWhereSql(
     }
     conditions.push(Prisma.sql`EXISTS (
       SELECT 1 FROM "public"."customers" cu
-      WHERE cu."id" = v."customerId" AND ${containsInsensitive(Prisma.sql`cu."name"`, word)}
+      WHERE cu."id" = v."customerId" AND (
+        ${containsInsensitive(Prisma.sql`cu."name"`, word)}
+        OR ${containsInsensitive(Prisma.sql`cu."company"`, word)}
+      )
     )`)
+    conditions.push(...idMatchSql(Prisma.sql`v."id"`, options.plates.byWord[word]))
     const year = searchYear(word)
     if (year !== null) conditions.push(Prisma.sql`v."year" = ${year}`)
-    clauses.push(Prisma.sql`(${Prisma.join(conditions, ' OR ')})`)
+    return Prisma.sql`(${Prisma.join(conditions, ' OR ')})`
+  })
+  const whole = words.length > 1 ? idMatchSql(Prisma.sql`v."id"`, options.plates.whole) : []
+  if (whole.length > 0) {
+    clauses.push(
+      Prisma.sql`(${Prisma.join([Prisma.sql`(${Prisma.join(eachWord, ' AND ')})`, ...whole], ' OR ')})`
+    )
+  } else {
+    clauses.push(...eachWord)
   }
 
   const dueBefore = inspectionDueBefore(params.inspectionDue, now)

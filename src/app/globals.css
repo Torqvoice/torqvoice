@@ -734,6 +734,14 @@ html body[data-scroll-locked] {
   text-security: disc;
 }
 
+/* A page with a bar along its bottom, the work order's money bar, lifts the
+   toasts clear of it. The bar shows from `lg` up. */
+@media (width >= 64rem) {
+  :root:has([data-bottom-bar]) {
+    --toast-bottom: 4.5rem;
+  }
+}
+
 /* Toasts in the app's own look, for every toast sonner draws: the glass
    surface and icon tile of the upgrade dialog, and the primary hairline the
    layout runs along the top of the window. One step more specific than

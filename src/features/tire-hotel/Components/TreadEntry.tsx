@@ -112,7 +112,8 @@ export function TreadEntry({
                 const grade = gradeFor(e.target.value)
                 update(index, {
                   tread: e.target.value,
-                  ...(grade ? { condition: grade } : {}),
+                  // An emptied box takes the grade of the number with it.
+                  condition: grade ?? 'good',
                 })
               }}
               placeholder={imperial ? t('tread.placeholder32') : t('tread.placeholderMm')}

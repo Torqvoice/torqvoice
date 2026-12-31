@@ -51,7 +51,7 @@ export function VehicleCostBarChart({ data, formatCurrency, labels }: VehicleCos
       >
         <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-border" />
         <XAxis
-          dataKey="month"
+          dataKey="monthName"
           className="text-xs fill-muted-foreground"
           tick={{ fontSize: 11 }}
           axisLine={false}

@@ -23,7 +23,6 @@ import {
   CommandSeparator,
 } from '@/components/ui/command'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { type EngineSizeUnit, engineSizeUnitOf } from '@/lib/engine-size'
 import { measureSystemIn } from '@/features/inventory/Lib/units'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -64,6 +63,7 @@ import {
   serializeMarkupTiers,
 } from '@/features/inventory/Lib/partPricing'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 import {
   DEFAULT_WORK_ORDER_TITLE_TEMPLATE,
   MAX_WORK_ORDER_TITLE_TEMPLATE_LENGTH,
@@ -88,6 +88,7 @@ export function WorkshopSettings({
 }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [serviceType, setServiceType] = useState(
     settings[SETTING_KEYS.SERVICE_TYPE] || 'automotive'
@@ -218,7 +219,7 @@ export function WorkshopSettings({
 
   const handleSave = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.SERVICE_TYPE]: serviceType,
       [SETTING_KEYS.DEFAULT_TECHNICIAN_ID]: defaultTechnicianId,
       [SETTING_KEYS.DEFAULT_TECHNICIAN]: selectedTechName,
@@ -238,6 +239,7 @@ export function WorkshopSettings({
       [SETTING_KEYS.VEHICLE_TYPE_KEY_ENABLED]: typeKeyEnabled ? 'true' : 'false',
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('workshop.saved'))
   }

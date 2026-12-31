@@ -35,6 +35,7 @@ vi.mock('@/features/whatsapp/Components/SendPhotoToWhatsapp', () => ({
   SendPhotoToWhatsapp: () => null,
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import {
   MediaGrid,
   type MediaStore,
@@ -60,7 +61,11 @@ const store: MediaStore = {
 }
 
 const renderGrid = () =>
-  render(<MediaGrid kind="document" serviceRecordId="job1" store={store} files={[FILE]} />)
+  render(
+    <ConfirmProvider>
+      <MediaGrid kind="document" serviceRecordId="job1" store={store} files={[FILE]} />
+    </ConfirmProvider>
+  )
 
 const gate = () => {
   let open!: () => void

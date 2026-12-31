@@ -4,6 +4,7 @@
   "allCategories": "Wszystkie kategorie",
   "applyMarkup": "Zastosuj marżę",
   "addPart": "Dodaj część",
+  "lowStockFilter": "Niski stan",
   "table": {
     "partNumber": "Nr części",
     "name": "Nazwa",
@@ -20,7 +21,7 @@
   "empty": {
     "noMatch": "Żadne części nie pasują do wyszukiwania.",
     "noParts": "Brak części w magazynie.",
-    "noLowStock": "Nic nie jest obecnie poniżej progu zamawiania.",
+    "noLowStock": "Żadna część nie osiągnęła min. ilości ani nie jest poniżej niej.",
     "noReorderPoints": "Nie ustawiono progów zamawiania, więc żadna część nie może być uznana za niską.",
     "configureReorderPoints": "Ustaw domyślny próg zamawiania"
   },
@@ -55,7 +56,7 @@
     "cancel": "Anuluj",
     "apply": "Zastosuj",
     "overrideExisting": "Nadpisz istniejące ceny sprzedaży",
-    "overrideExistingHint": "Wszystkie części zostaną zaktualizowane, w tym te z istniejącą ceną sprzedaży.",
+    "overrideExistingHint": "Wszystkie części zostaną zaktualizowane, w tym te z istniejącą ceną sprzedaży. Części bez kosztu zachowują swoją obecną cenę.",
     "skipExistingHint": "Zaktualizowane zostaną tylko części bez ceny sprzedaży.",
     "newPartsNote": "W nowych częściach pole „{sellPrice}” wypełnia się z tą marżą po wpisaniu pola „{unitCost}”.",
     "settingsNote": "„{setting}” w {settings} > {workshop} to osobne ustawienie, stosowane, gdy części trafiają do zlecenia."
@@ -68,6 +69,7 @@
   },
   "scanBarcode": "Skanuj",
   "barcodeScan": {
+    "lookupFailed": "Nie udało się wyszukać części. Sprawdź połączenie i spróbuj ponownie.",
     "title": "Zeskanowana część",
     "notFound": "Nie znaleziono części dla kodu \"{barcode}\"",
     "createNew": "Utwórz nową część",
