@@ -48,7 +48,13 @@ export const readableTax = (report: TaxReport, locale: string): TaxReport => ({
 
 export const readableServices = (report: ServiceReport, words: ServiceWords): ServiceReport => ({
   ...report,
-  byStatus: report.byStatus.map((row) => ({ ...row, status: words.status(row.status) })),
+  // One row a status: some jobs hold an older spelling of the same word.
+  byStatus: Object.entries(
+    report.byStatus.reduce<Record<string, number>>((counts, row) => {
+      const status = words.status(row.status)
+      return { ...counts, [status]: (counts[status] ?? 0) + row.count }
+    }, {})
+  ).map(([status, count]) => ({ status, count })),
   byType: report.byType.map((row) => ({ ...row, type: words.type(row.type) })),
 })
 

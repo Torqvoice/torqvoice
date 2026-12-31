@@ -106,6 +106,7 @@ export function reportPdfLabels(
     totalPartsCost: t('pdf.totalPartsCost'),
     totalPartsNetProfit: t('pdf.totalPartsNetProfit'),
     totalPartsUsed: t('pdf.totalPartsUsed'),
+    cancelledPartsNote: t('parts.cancelledNote'),
     serviceType: t('pdf.serviceType'),
     avgValue: t('pdf.avgValue'),
     avgJobValue: t('pdf.avgJobValue'),

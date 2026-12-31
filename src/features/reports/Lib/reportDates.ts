@@ -34,8 +34,8 @@ export function documentDateOf(r: DocumentDated): Date {
   return effectiveInvoiceDate(r)
 }
 
-/** Jobs whose document date (see `documentDateOf`) falls in the range. */
-export function documentDateIn(range: DateRange): Prisma.ServiceRecordWhereInput {
+/** Jobs whose document date (see `documentDateOf`) falls in the range, which may be open at either end. */
+export function documentDateIn(range: Partial<DateRange>): Prisma.ServiceRecordWhereInput {
   return {
     OR: [
       { invoiceDate: range },
@@ -50,8 +50,8 @@ export function workDateOf(r: { startDateTime?: Date | null; serviceDate: Date }
   return r.startDateTime ?? r.serviceDate
 }
 
-/** Jobs whose work date (see `workDateOf`) falls in the range. */
-export function workDateIn(range: DateRange): Prisma.ServiceRecordWhereInput {
+/** Jobs whose work date (see `workDateOf`) falls in the range; no start means any day before its end. */
+export function workDateIn(range: { gte?: Date; lt: Date }): Prisma.ServiceRecordWhereInput {
   return {
     OR: [{ startDateTime: range }, { startDateTime: null, serviceDate: range }],
   }

@@ -163,6 +163,7 @@
     "netProfit": "Grynasis pelnas",
     "topPartsByUsage": "Populiariausios dalys pagal naudojimą",
     "partsUsage": "Dalių naudojimas",
+    "cancelledNote": "Atšauktų darbų dalys skaičiuojamos kaip panaudotos, bet ne kaip pajamos ar išlaidos.",
     "tableHeaders": {
       "partName": "Dalies pavadinimas",
       "partNumber": "Dalies Nr.",

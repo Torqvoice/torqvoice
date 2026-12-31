@@ -76,7 +76,7 @@ import {
   getVehicleReport,
   getTechnicianTimeReport,
 } from '@/features/reports/Actions/reportActions'
-import { useFormatCurrency } from '@/components/currency-settings-context'
+import { useCurrencySettings, useFormatCurrency } from '@/components/currency-settings-context'
 import { useDateSettings } from '@/components/date-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { dayKeyToLocalDate, workshopTodayKey } from '@/lib/workshop-datetime'
@@ -154,6 +154,8 @@ interface ReportsClientProps {
   initialCompletedOnly?: boolean
 }
 
+const PARTS_PAGE_SIZE = 20
+
 /** The reports, in the order they are offered. */
 const REPORT_TABS = [
   { value: 'financial', labelKey: 'financial', icon: Landmark },
@@ -177,6 +179,7 @@ export default function ReportsClient({
   initialCompletedOnly = false,
 }: ReportsClientProps) {
   const formatCurrency = useFormatCurrency()
+  const { currencyFormat } = useCurrencySettings()
   const t = useTranslations('reports')
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -260,6 +263,7 @@ export default function ReportsClient({
   })
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('')
   const [historyPage, setHistoryPage] = useState(0)
+  const [partsPage, setPartsPage] = useState(0)
 
   const fmtCurrency = useCallback(
     (value: number) => formatCurrency(value, currencyCode),
@@ -271,9 +275,38 @@ export default function ReportsClient({
   const technicianFetchKey = (sub: TechnicianSubTab): FetchableReport =>
     sub === 'clocked-time' ? 'clocked-time' : 'technicians'
 
+  // The newest request for each report. An older one that answers late is
+  // dropped, so a slow report for last year never lands under this month.
+  const latestRequest = useRef<Partial<Record<FetchableReport, number>>>({})
+  const requestCount = useRef(0)
+  const inFlight = useRef(0)
+
+  /** Every report counted over the period goes when the period does; its tab reads it again. */
+  const clearPeriodReports = () => {
+    latestRequest.current = {}
+    setRevenueData(null)
+    setTaxData(null)
+    setServiceData(null)
+    setCustomerData(null)
+    setTechnicianData(null)
+    setTechnicianTimeData(null)
+    setPartsData(null)
+    setPartsPage(0)
+    setJobAnalyticsData(null)
+    setRetentionData(null)
+    setVehicleData(null)
+  }
+
   const fetchReport = useCallback(
     async (type: FetchableReport, overrideDateRange?: DateRange, overrideVehicleId?: string) => {
       const range = overrideDateRange ?? dateRange
+      const request = ++requestCount.current
+      latestRequest.current[type] = request
+      const keep = <T,>(result: { success: boolean; data?: T }, set: (data: T) => void) => {
+        if (latestRequest.current[type] !== request) return
+        if (result.success && result.data) set(result.data)
+      }
+      inFlight.current += 1
       setLoading(true)
       try {
         const dateParams = {
@@ -283,72 +316,61 @@ export default function ReportsClient({
         }
         switch (type) {
           case 'revenue': {
-            const result = await getRevenueReport(dateParams)
-            if (result.success && result.data) setRevenueData(result.data)
+            keep(await getRevenueReport(dateParams), setRevenueData)
             break
           }
           case 'past-due-invoices': {
-            const result = await getPastDueInvoicesReport()
-            if (result.success && result.data) setPastDueData(result.data)
+            keep(await getPastDueInvoicesReport(), setPastDueData)
             break
           }
           case 'tax': {
-            const result = await getTaxReport(dateParams)
-            if (result.success && result.data) setTaxData(result.data)
+            keep(await getTaxReport(dateParams), setTaxData)
             break
           }
           case 'services': {
-            const result = await getServiceReport(dateParams)
-            if (result.success && result.data) setServiceData(result.data)
+            keep(await getServiceReport(dateParams), setServiceData)
             break
           }
           case 'customers': {
-            const result = await getCustomerReport(dateParams)
-            if (result.success && result.data) setCustomerData(result.data)
+            keep(await getCustomerReport(dateParams), setCustomerData)
             break
           }
           case 'inventory': {
-            const result = await getInventoryReport()
-            if (result.success && result.data) setInventoryData(result.data)
+            keep(await getInventoryReport(), setInventoryData)
             break
           }
           case 'technicians': {
-            const result = await getTechnicianReport(dateParams)
-            if (result.success && result.data) setTechnicianData(result.data)
+            keep(await getTechnicianReport(dateParams), setTechnicianData)
             break
           }
           case 'clocked-time': {
-            const result = await getTechnicianTimeReport(dateParams)
-            if (result.success && result.data) setTechnicianTimeData(result.data)
+            keep(await getTechnicianTimeReport(dateParams), setTechnicianTimeData)
             break
           }
           case 'parts': {
-            const result = await getPartsUsageReport(dateParams)
-            if (result.success && result.data) setPartsData(result.data)
+            keep(await getPartsUsageReport(dateParams), setPartsData)
             break
           }
           case 'job-analytics': {
-            const result = await getJobAnalyticsReport(dateParams)
-            if (result.success && result.data) setJobAnalyticsData(result.data)
+            keep(await getJobAnalyticsReport(dateParams), setJobAnalyticsData)
             break
           }
           case 'retention': {
-            const result = await getCustomerRetentionReport(dateParams)
-            if (result.success && result.data) setRetentionData(result.data)
+            keep(await getCustomerRetentionReport(dateParams), setRetentionData)
             break
           }
           case 'vehicles': {
             const vid = overrideVehicleId ?? selectedVehicleId
             if (!vid) break
-            const result = await getVehicleReport({ ...dateParams, vehicleId: vid })
-            if (result.success && result.data) setVehicleData(result.data)
+            keep(await getVehicleReport({ ...dateParams, vehicleId: vid }), setVehicleData)
             break
           }
         }
       } catch (error) {
         console.error('Failed to fetch report:', error)
       } finally {
-        setLoading(false)
+        inFlight.current -= 1
+        setLoading(inFlight.current > 0)
       }
     },
     [dateRange, selectedVehicleId]
@@ -370,6 +392,7 @@ export default function ReportsClient({
     completedOnlyRef.current = next
     setCompletedOnly(next)
     rememberCompletedOnly('reports', next)
+    clearPeriodReports()
     if (activeTab === 'financial') fetchReport(financialSubTab)
     else if (activeTab === 'technicians') fetchReport(technicianFetchKey(technicianSubTab))
     else fetchReport(activeTab)
@@ -455,7 +478,7 @@ export default function ReportsClient({
       switch (financialSubTab) {
         case 'revenue':
           if (revenueData)
-            exportRevenueCsv(revenueData, currencyCode, [
+            exportRevenueCsv(revenueData, [
               h('month'),
               h('revenue'),
               h('collected'),
@@ -468,7 +491,7 @@ export default function ReportsClient({
           break
         case 'past-due-invoices':
           if (pastDueData)
-            exportPastDueInvoicesCsv(pastDueData, currencyCode, [
+            exportPastDueInvoicesCsv({ ...pastDueData, invoices: sortedFilteredPastDue }, [
               h('customer'),
               h('company'),
               h('invoiceNumber'),
@@ -481,7 +504,7 @@ export default function ReportsClient({
           break
         case 'tax':
           if (taxData)
-            exportTaxCsv(taxData, currencyCode, [
+            exportTaxCsv(taxData, [
               h('month'),
               h('taxCollected'),
               h('taxableAmount'),
@@ -492,11 +515,15 @@ export default function ReportsClient({
     } else {
       switch (activeTab) {
         case 'services':
-          if (serviceData) exportServicesCsv(serviceData, [h('category'), h('label'), h('count')])
+          if (serviceData)
+            exportServicesCsv(serviceData, [h('category'), h('label'), h('count')], {
+              status: h('status'),
+              type: h('type'),
+            })
           break
         case 'customers':
           if (customerData)
-            exportCustomersCsv(customerData, currencyCode, [
+            exportCustomersCsv(customerData, [
               h('name'),
               h('company'),
               h('services'),
@@ -505,7 +532,7 @@ export default function ReportsClient({
           break
         case 'inventory':
           if (inventoryData)
-            exportInventoryCsv(inventoryData, currencyCode, [
+            exportInventoryCsv(inventoryData, [
               h('name'),
               h('partNumber'),
               h('quantity'),
@@ -526,7 +553,7 @@ export default function ReportsClient({
             break
           }
           if (technicianData)
-            exportTechniciansCsv(technicianData, currencyCode, [
+            exportTechniciansCsv(technicianData, [
               h('technician'),
               h('jobs'),
               h('totalRevenue'),
@@ -537,7 +564,7 @@ export default function ReportsClient({
           break
         case 'parts':
           if (partsData)
-            exportPartsCsv(partsData, currencyCode, [
+            exportPartsCsv(partsData, [
               h('partName'),
               h('partNumber'),
               h('usageCount'),
@@ -549,7 +576,7 @@ export default function ReportsClient({
           break
         case 'job-analytics':
           if (jobAnalyticsData)
-            exportJobAnalyticsCsv(jobAnalyticsData, currencyCode, [
+            exportJobAnalyticsCsv(jobAnalyticsData, [
               h('serviceType'),
               h('count'),
               h('avgValue'),
@@ -558,7 +585,7 @@ export default function ReportsClient({
           break
         case 'retention':
           if (retentionData)
-            exportRetentionCsv(retentionData, currencyCode, [
+            exportRetentionCsv(retentionData, [
               h('customer'),
               h('company'),
               h('visits'),
@@ -568,7 +595,7 @@ export default function ReportsClient({
           break
         case 'vehicles':
           if (vehicleData)
-            exportVehicleReportCsv(vehicleData, currencyCode, [
+            exportVehicleReportCsv(vehicleData, [
               h('date'),
               h('title'),
               h('type'),
@@ -589,9 +616,15 @@ export default function ReportsClient({
     try {
       const from = dateRange.from ? formatDay(dateRange.from) : ''
       const to = dateRange.to ? formatDay(dateRange.to) : ''
-      const dateRangeStr = from && to ? `${from} – ${to}` : from || to
+      const period = from && to ? `${from} – ${to}` : from || to
+      // Stock and overdue invoices are as they stand now, not over the period.
+      const dateRangeStr = showDateRange ? period : formatDay(workshopToday)
 
       const labels = reportPdfLabels(t, taxNote)
+      // A list cut to one age says so, or it reads as everything overdue.
+      if (pastDueFilter !== 'all') {
+        labels.pastDueSection += ` · ${t(`pastDueInvoices.${pastDueFilter}plus`)}`
+      }
 
       // Only include data for the current tab
       const pdfProps: Record<string, unknown> = {}
@@ -606,7 +639,7 @@ export default function ReportsClient({
         } else if (financialSubTab === 'past-due-invoices') {
           pdfProps.pastDueData = pastDueData && {
             ...pastDueData,
-            invoices: pastDueData.invoices.map((inv) => ({
+            invoices: sortedFilteredPastDue.map((inv) => ({
               ...inv,
               dueDate: formatDay(inv.dueDate),
             })),
@@ -645,6 +678,7 @@ export default function ReportsClient({
         <ReportPDF
           dateRange={dateRangeStr}
           currencyCode={currencyCode}
+          currencyFormat={currencyFormat}
           primaryColor={primaryColor}
           organizationName={organizationName}
           labels={labels}
@@ -693,6 +727,17 @@ export default function ReportsClient({
     }
     return !!dataMap[activeTab]
   })()
+
+  // Every part used, a page at a time. A refresh may bring fewer of them.
+  const partsShownPage = Math.min(
+    partsPage,
+    Math.max(0, Math.ceil((partsData?.parts.length ?? 0) / PARTS_PAGE_SIZE) - 1)
+  )
+  const partsShown =
+    partsData?.parts.slice(
+      partsShownPage * PARTS_PAGE_SIZE,
+      (partsShownPage + 1) * PARTS_PAGE_SIZE
+    ) ?? []
 
   const showDateRange =
     activeTab !== 'inventory' &&
@@ -905,6 +950,7 @@ export default function ReportsClient({
                           onClick={() => {
                             const range = { from: p.from, to: p.to }
                             setDateRange(range)
+                            clearPeriodReports()
                             setDatePickerOpen(false)
                             if (activeTab === 'financial') {
                               fetchReport(financialSubTab, range)
@@ -927,6 +973,7 @@ export default function ReportsClient({
                     disabled={!pendingDateRange.from || !pendingDateRange.to}
                     onClick={() => {
                       setDateRange(pendingDateRange)
+                      clearPeriodReports()
                       setDatePickerOpen(false)
                       if (activeTab === 'financial') {
                         fetchReport(financialSubTab, pendingDateRange)
@@ -2046,7 +2093,9 @@ export default function ReportsClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.partsUsed')}</p>
-                    <p className="text-lg font-semibold">{partsData.totalPartsUsed}</p>
+                    <p className="text-lg font-semibold">
+                      {formatQuantity(partsData.totalPartsUsed)}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -2090,13 +2139,26 @@ export default function ReportsClient({
                 </CardContent>
               </Card>
             </div>
+            {partsData.includesCancelled && (
+              <p className="text-xs text-muted-foreground">{t('parts.cancelledNote')}</p>
+            )}
             {partsData.parts.length > 0 && (
               <AppCard title={t('parts.topPartsByUsage')}>
                 <PartsDonut data={partsData.parts} />
               </AppCard>
             )}
             {partsData.parts.length > 0 && (
-              <AppCard title={t('parts.partsUsage')}>
+              <AppCard
+                title={t('parts.partsUsage')}
+                action={
+                  <Pager
+                    page={partsShownPage}
+                    pageSize={PARTS_PAGE_SIZE}
+                    total={partsData.parts.length}
+                    onPage={setPartsPage}
+                  />
+                }
+              >
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -2118,12 +2180,14 @@ export default function ReportsClient({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {partsData.parts.map((row) => (
+                    {partsShown.map((row) => (
                       <TableRow key={row.name}>
                         <TableCell className="text-sm font-medium">{row.name}</TableCell>
                         <TableCell className="text-sm">{row.partNumber ?? '-'}</TableCell>
                         <TableCell className="text-right text-sm">{row.usageCount}</TableCell>
-                        <TableCell className="text-right text-sm">{row.totalQuantity}</TableCell>
+                        <TableCell className="text-right text-sm">
+                          {formatQuantity(row.totalQuantity)}
+                        </TableCell>
                         <TableCell className="text-right text-sm">
                           {fmtCurrency(row.totalRevenue)}
                         </TableCell>
@@ -2344,6 +2408,7 @@ export default function ReportsClient({
             value={selectedVehicleId}
             onChange={(id) => {
               setSelectedVehicleId(id)
+              delete latestRequest.current.vehicles
               setVehicleData(null)
               setHistoryPage(0)
               if (id) {
@@ -2406,7 +2471,9 @@ export default function ReportsClient({
                     </span>
                     <span>
                       <span className="text-muted-foreground">{t('vehicles.totalPartsUsed')}:</span>{' '}
-                      <span className="font-medium">{vehicleData.summary.totalPartsUsed}</span>
+                      <span className="font-medium">
+                        {formatQuantity(vehicleData.summary.totalPartsUsed)}
+                      </span>
                     </span>
                     <span>
                       <span className="text-muted-foreground">
@@ -2532,35 +2599,12 @@ export default function ReportsClient({
                           <CardTitle className="text-sm font-medium">
                             {t('vehicles.serviceHistory')}
                           </CardTitle>
-                          {totalPages > 1 && (
-                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                              <span>
-                                {page * pageSize + 1}–
-                                {Math.min((page + 1) * pageSize, vehicleData.serviceHistory.length)}{' '}
-                                / {vehicleData.serviceHistory.length}
-                              </span>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                disabled={page === 0}
-                                onClick={() => setHistoryPage(page - 1)}
-                                aria-label={t('pagination.previousPage')}
-                              >
-                                <ChevronLeft className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-6 w-6"
-                                disabled={page >= totalPages - 1}
-                                onClick={() => setHistoryPage(page + 1)}
-                                aria-label={t('pagination.nextPage')}
-                              >
-                                <ChevronRight className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          )}
+                          <Pager
+                            page={page}
+                            pageSize={pageSize}
+                            total={vehicleData.serviceHistory.length}
+                            onPage={setHistoryPage}
+                          />
                         </div>
                       </CardHeader>
                       <CardContent>
@@ -2625,6 +2669,50 @@ export default function ReportsClient({
         {!loading && !vehicleData && selectedVehicleId && <EmptyState message={t('empty')} />}
       </TabsContent>
     </Tabs>
+  )
+}
+
+/** "1–20 / 57" with a button either way, for a table longer than one page. */
+function Pager({
+  page,
+  pageSize,
+  total,
+  onPage,
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onPage: (page: number) => void
+}) {
+  const t = useTranslations('reports.pagination')
+  if (total <= pageSize) return null
+  const last = Math.ceil(total / pageSize) - 1
+  return (
+    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+      <span>
+        {page * pageSize + 1}–{Math.min((page + 1) * pageSize, total)} / {total}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6"
+        disabled={page === 0}
+        onClick={() => onPage(page - 1)}
+        aria-label={t('previousPage')}
+      >
+        <ChevronLeft className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6"
+        disabled={page >= last}
+        onClick={() => onPage(page + 1)}
+        aria-label={t('nextPage')}
+      >
+        <ChevronRight className="h-3.5 w-3.5" />
+      </Button>
+    </div>
   )
 }
 
