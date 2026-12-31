@@ -75,7 +75,7 @@ describe('an invitation that ran out', () => {
     expect(screen.getByText('Expired')).toBeInTheDocument()
     expect(screen.queryByText('Pending')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Send the invitation again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }))
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith('Invitation sent again to late@example.com')
     )
@@ -85,7 +85,7 @@ describe('an invitation that ran out', () => {
   it('leads to the email settings when email was never set up', async () => {
     resendInvitation.mockResolvedValue({ success: false, error: INVITATION_ERRORS.emailNotSetUp })
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Send the invitation again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Send again' }))
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
         'Email is not set up yet, so the invitation could not be sent.',

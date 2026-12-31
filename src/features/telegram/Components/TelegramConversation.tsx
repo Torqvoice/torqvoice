@@ -14,7 +14,7 @@ import {
   getTelegramConversation,
   deleteTelegramMessage,
 } from '../Actions/telegramActions'
-import { useNotificationStore } from '@/features/notifications/store/notificationStore'
+import { onNewNotification } from '@/features/notifications/store/notificationStore'
 import { toast } from 'sonner'
 import type { TelegramMessage } from './TelegramMessagesClient'
 import { TelegramMessageBubble } from './TelegramMessageBubble'
@@ -97,23 +97,14 @@ export function TelegramConversation({
   }, [customerId])
 
   useEffect(() => {
-    let lastCount = useNotificationStore.getState().notifications.length
-    const unsub = useNotificationStore.subscribe((state) => {
-      const { notifications } = state
-      if (notifications.length <= lastCount) {
-        lastCount = notifications.length
-        return
-      }
-      lastCount = notifications.length
-      const latest = notifications[0]
+    return onNewNotification((latest) => {
       if (
-        latest?.type === 'telegram_inbound' &&
+        latest.type === 'telegram_inbound' &&
         latest.entityUrl === `/messages?tab=telegram&customerId=${customerId}`
       ) {
-        refreshConversation()
+        void refreshConversation()
       }
     })
-    return unsub
   }, [customerId, refreshConversation])
 
   const handleSend = () => {

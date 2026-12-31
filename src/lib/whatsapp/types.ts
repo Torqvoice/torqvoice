@@ -1,3 +1,5 @@
+import type { ReceivedItem } from '@/lib/received-content'
+
 /**
  * The contract every WhatsApp provider implements.
  *
@@ -90,6 +92,8 @@ export interface WhatsappInbound {
   to: string
   body?: string
   media?: WhatsappMediaRef
+  /** A place, a contact card or anything else the bubble can only tell in words. */
+  attached?: ReceivedItem[]
   sentAt?: Date
   /** The WhatsApp profile name, when the provider passes one along. */
   senderName?: string

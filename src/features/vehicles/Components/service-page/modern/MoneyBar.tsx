@@ -56,19 +56,18 @@ export function MoneyBar({
   return (
     <div
       data-testid="money-bar"
+      // Toasts keep above it (globals.css), or they cover the balance and the buttons.
+      data-bottom-bar
       // Desktop only. On a phone or tablet it took a strip of a small screen
       // for things the page already has: the totals and "Record payment" in
       // the invoice card, preview and send in the header.
       className="@container hidden shrink-0 border-t bg-background/95 backdrop-blur lg:block"
     >
       <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-        {/* What is owed is the figure that has to be readable, so on a small
-            laptop the total and what was paid leave the bar to it (both are in
-            the invoice card) and the buttons use their short words. An absurd
-            total is still cut short, in full on hover, rather than pushing the
-            buttons off. */}
-        <dl className="flex min-w-0 flex-1 items-baseline gap-x-5 gap-y-1">
-          <div className="hidden min-w-0 items-baseline gap-1.5 @4xl:flex">
+        {/* Without room for the figures the buttons go on a line below. Only an
+            absurd total is cut short (in full on hover). */}
+        <dl className="flex min-w-0 flex-auto items-baseline gap-x-5 gap-y-1">
+          <div className="flex min-w-0 items-baseline gap-1.5">
             <dt className="shrink-0 text-xs text-muted-foreground">{t('total')}</dt>
             <dd
               className="min-w-0 truncate font-mono text-sm tabular-nums"
@@ -79,7 +78,7 @@ export function MoneyBar({
             </dd>
           </div>
           {/* Gives way last: what was paid is never more than the total. */}
-          <div className="hidden shrink-0 items-baseline gap-1.5 @4xl:flex">
+          <div className="flex shrink-0 items-baseline gap-1.5">
             <dt className="shrink-0 text-xs text-muted-foreground">{t('paid')}</dt>
             <dd
               className="min-w-0 truncate font-mono text-sm tabular-nums"

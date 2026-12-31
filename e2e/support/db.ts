@@ -1706,6 +1706,35 @@ export async function accountSecurityEntries(email: string, since: Date): Promis
   })
 }
 
+/** The customer a vehicle belongs to. */
+export async function customerIdOfVehicle(vehicleId: string): Promise<string> {
+  return withDb(async (db) => {
+    const result = await db.query<{ customerId: string | null }>(
+      `select "customerId" from vehicles where id = $1`,
+      [vehicleId]
+    )
+    const id = result.rows[0]?.customerId
+    if (!id) throw new Error(`vehicle ${vehicleId} has no customer`)
+    return id
+  })
+}
+
+/** Signs a customer in to the portal, and gives the token their cookie would hold. */
+export async function plantPortalSession(
+  organizationId: string,
+  customerId: string
+): Promise<string> {
+  const token = randomBytes(32).toString('hex')
+  await withDb((db) =>
+    db.query(
+      `insert into customer_sessions (id, token, "expiresAt", "customerId", "organizationId")
+       values (gen_random_uuid()::text, $1, now() + interval '1 hour', $2, $3)`,
+      [token, customerId, organizationId]
+    )
+  )
+  return token
+}
+
 /**
  * Sets one of a workshop's settings directly, returning what was there before
  * (null when the key had never been saved), so a spec can put it back.

@@ -14,7 +14,12 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { toast } from 'sonner'
-import { useWorkBoardStore, type Technician } from '../store/workboardStore'
+import {
+  type Technician,
+  type UnassignedInspection,
+  type UnassignedServiceRecord,
+  useWorkBoardStore,
+} from '../store/workboardStore'
 import { useWorkBoardWebSocket } from '../hooks/useWorkBoardWebSocket'
 import type { WorkBay, WorkBoardJob } from '../Actions/boardActions'
 import {
@@ -32,6 +37,7 @@ import { UnassignedJobsList, UnassignedJobsPanel } from './UnassignedJobsPanel'
 import { TechnicianDialog } from './TechnicianDialog'
 import { WorkBayDialog } from './WorkBayDialog'
 import { JobDetailPopover } from './JobDetailPopover'
+import { OffGridJobs } from './WeekTimeline/OffGridJobs'
 import { WeekTimeline, type WeekScheduleChange } from './WeekTimeline'
 import { WeekCardGrid } from './WeekCardGrid'
 import type { WeekDropTarget } from './WeekTimeline/useWeekDrag'
@@ -45,6 +51,7 @@ import {
   isLaneGrouping,
   laneAssignment,
   helpersAfterTechnicianChange,
+  laneIdForJob,
   laneIdsForJob,
 } from '../utils/lanes'
 import { Button } from '@/components/ui/button'
@@ -58,7 +65,7 @@ import {
 import { Users, Wrench, ClipboardCheck, Columns3, Inbox, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
-import { timeToMinutes } from '../utils/datetime'
+import { endForNewStart, timeToMinutes } from '../utils/datetime'
 import {
   boardNow,
   fromBoardDate,
@@ -84,6 +91,13 @@ function getWeekStartDate(date: Date, weekStartDay: number): string {
   const d = new Date(date)
   const diff = (d.getDay() - weekStartDay + 7) % 7
   d.setDate(d.getDate() - diff)
+  return toLocalDateString(d)
+}
+
+/** The same weekday some days away, for paging by a day or a week. */
+function addDays(date: string, count: number): string {
+  const d = new Date(`${date}T12:00:00`)
+  d.setDate(d.getDate() + count)
   return toLocalDateString(d)
 }
 
@@ -205,10 +219,14 @@ export function WorkBoardClient({
       initialUnassigned.serviceRecords as Parameters<typeof store.setUnassigned>[0],
       initialUnassigned.inspections as Parameters<typeof store.setUnassigned>[1]
     )
-    store.setWeekStart(urlWeek || initialWeekStart)
-    if (urlWeek && urlWeek !== initialWeekStart) {
-      getBoardJobs(urlWeek).then((res) => {
-        if (res.success && res.data) store.setJobs(res.data as WorkBoardJob[])
+    // The week that holds the day in the address, so the two always agree.
+    const opened = weekOf(selectedDate)
+    store.setWeekStart(opened)
+    if (opened !== initialWeekStart) {
+      getBoardJobs(opened).then((res) => {
+        if (res.success && res.data && useWorkBoardStore.getState().weekStart === opened) {
+          store.setJobs(res.data as WorkBoardJob[])
+        }
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -223,7 +241,19 @@ export function WorkBoardClient({
   const [view, setViewState] = useState<BoardView>(
     urlView === 'day' || urlView === 'week' ? urlView : 'week'
   )
-  const [selectedDate, setSelectedDateState] = useState(urlDate || boardNow(timezone).dayKey)
+  const weekOf = useCallback(
+    (date: string) => getWeekStartDate(new Date(`${date}T12:00:00`), boardSettings.weekStartDay),
+    [boardSettings.weekStartDay]
+  )
+  // The day and the week always agree: the day is what "Day" opens, so it is
+  // one of the days on screen.
+  const [selectedDate, setSelectedDateState] = useState(() => {
+    if (urlWeek && urlView !== 'day' && (!urlDate || weekOf(urlDate) !== urlWeek)) return urlWeek
+    if (urlDate) return urlDate
+    // No day asked for: the week the page was read for.
+    const today = boardNow(timezone).dayKey
+    return weekOf(today) === initialWeekStart ? today : initialWeekStart
+  })
   const [techDialogOpen, setTechDialogOpen] = useState(false)
   const [editingTech, setEditingTech] = useState<Technician | null>(null)
   const [bayDialogOpen, setBayDialogOpen] = useState(false)
@@ -282,14 +312,23 @@ export function WorkBoardClient({
     [lanes, preferences.hiddenLaneIds]
   )
 
+  /**
+   * Every lane there is, hidden or not. A job whose lane somebody has hidden is
+   * hidden with it; it does not belong to nobody.
+   */
+  const knownLaneIds = useMemo(
+    () => new Set(lanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id)),
+    [lanes]
+  )
+
   /** Lanes carrying work in the week on screen, for the "only these" shortcut. */
   const busyLaneIds = useMemo(() => {
     const ids = new Set<string>()
     // A lane with only somebody's second job in it is carrying work too.
     for (const job of boardJobs)
-      for (const id of laneIdsForJob(job, preferences.grouping)) ids.add(id)
+      for (const id of laneIdsForJob(job, preferences.grouping, knownLaneIds)) ids.add(id)
     return lanes.filter((lane) => ids.has(lane.id)).map((lane) => lane.id)
-  }, [boardJobs, lanes, preferences.grouping])
+  }, [boardJobs, lanes, preferences.grouping, knownLaneIds])
 
   // The workshop calendar for the week: closed days and, on a board grouped
   // by technician, who is away. Nothing here stops a drop; it only shows and
@@ -372,13 +411,8 @@ export function WorkBoardClient({
 
   /** Jobs bucketed for the card layout, which has no drag preview to fold in. */
   const jobsByLane = useMemo(
-    () =>
-      groupJobsByLane(
-        boardJobs,
-        preferences.grouping,
-        new Set(visibleLanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id))
-      ),
-    [boardJobs, preferences.grouping, visibleLanes]
+    () => groupJobsByLane(boardJobs, preferences.grouping, knownLaneIds),
+    [boardJobs, preferences.grouping, knownLaneIds]
   )
 
   const toggleLane = useCallback(
@@ -404,85 +438,69 @@ export function WorkBoardClient({
   )
 
   const updateUrl = useCallback(
-    (newView: BoardView, newDate: string, newWeekStart: string, grouping: LaneGrouping) => {
+    (newView: BoardView, newDate: string, grouping: LaneGrouping) => {
       const params = new URLSearchParams()
       params.set('view', newView)
-      params.set('date', newDate)
-      params.set('week', newWeekStart)
+      // Today is left out: a board opened again tomorrow shows tomorrow.
+      if (newDate !== boardNow(timezone).dayKey) {
+        params.set('date', newDate)
+        params.set('week', weekOf(newDate))
+      }
       params.set('group', grouping)
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
     },
-    [router, pathname]
+    [router, pathname, timezone, weekOf]
   )
 
   const setView = useCallback(
     (v: BoardView) => {
       setViewState(v)
-      updateUrl(v, selectedDate, weekStart, preferences.grouping)
+      updateUrl(v, selectedDate, preferences.grouping)
     },
-    [selectedDate, weekStart, preferences.grouping, updateUrl]
-  )
-  const setSelectedDate = useCallback(
-    (d: string) => {
-      setSelectedDateState(d)
-      updateUrl(view, d, weekStart, preferences.grouping)
-    },
-    [view, weekStart, preferences.grouping, updateUrl]
+    [selectedDate, preferences.grouping, updateUrl]
   )
   const setGrouping = useCallback(
     (grouping: LaneGrouping) => {
       updatePreferences({ grouping })
-      updateUrl(view, selectedDate, weekStart, grouping)
+      updateUrl(view, selectedDate, grouping)
     },
-    [updatePreferences, updateUrl, view, selectedDate, weekStart]
+    [updatePreferences, updateUrl, view, selectedDate]
   )
 
   const loadWeekData = useCallback(
     async (ws: string) => {
       store.setWeekStart(ws)
-      updateUrl(view, selectedDate, ws, preferences.grouping)
       const [assignRes, unassignedRes] = await Promise.all([getBoardJobs(ws), getUnassignedJobs()])
-      if (assignRes.success && assignRes.data) store.setJobs(assignRes.data as WorkBoardJob[])
+      // Paged on while this was being read: the week now on screen has a load
+      // of its own.
+      if (assignRes.success && assignRes.data && useWorkBoardStore.getState().weekStart === ws)
+        store.setJobs(assignRes.data as WorkBoardJob[])
       if (unassignedRes.success && unassignedRes.data)
         store.setUnassigned(
           unassignedRes.data.serviceRecords as Parameters<typeof store.setUnassigned>[0],
           unassignedRes.data.inspections as Parameters<typeof store.setUnassigned>[1]
         )
     },
-    [store, view, selectedDate, preferences.grouping, updateUrl]
+    [store]
   )
 
-  const handlePrevWeek = () => {
-    const d = new Date(weekStart + 'T12:00:00')
-    d.setDate(d.getDate() - 7)
-    loadWeekData(toLocalDateString(d))
+  /** Go to a day, and to the week it is in. */
+  const showDate = (date: string) => {
+    setSelectedDateState(date)
+    updateUrl(view, date, preferences.grouping)
+    const ws = weekOf(date)
+    if (ws !== weekStart) loadWeekData(ws)
   }
-  const handleNextWeek = () => {
-    const d = new Date(weekStart + 'T12:00:00')
-    d.setDate(d.getDate() + 7)
-    loadWeekData(toLocalDateString(d))
-  }
+  const handlePrevWeek = () => showDate(addDays(selectedDate, -7))
+  const handleNextWeek = () => showDate(addDays(selectedDate, 7))
   const handleToday = () => {
     const today = boardNow(timezone).dayKey
-    setSelectedDate(today)
-    loadWeekData(getWeekStartDate(new Date(`${today}T12:00:00`), boardSettings.weekStartDay))
+    showDate(today)
+    // Reads the week again even when it is the one on screen.
+    if (weekOf(today) === weekStart) loadWeekData(weekStart)
   }
-  const handlePrevDay = () => {
-    const d = new Date(selectedDate + 'T12:00:00')
-    d.setDate(d.getDate() - 1)
-    const nd = toLocalDateString(d)
-    setSelectedDate(nd)
-    const nw = getWeekStartDate(d, boardSettings.weekStartDay)
-    if (nw !== weekStart) loadWeekData(nw)
-  }
-  const handleNextDay = () => {
-    const d = new Date(selectedDate + 'T12:00:00')
-    d.setDate(d.getDate() + 1)
-    const nd = toLocalDateString(d)
-    setSelectedDate(nd)
-    const nw = getWeekStartDate(d, boardSettings.weekStartDay)
-    if (nw !== weekStart) loadWeekData(nw)
-  }
+  const handlePrevDay = () => showDate(addDays(selectedDate, -1))
+  const handleNextDay = () => showDate(addDays(selectedDate, 1))
 
   const openVehiclePicker = useCallback(async (context: Record<string, string>) => {
     setBoardContext(context)
@@ -522,7 +540,11 @@ export function WorkBoardClient({
         boardEnd,
         timeZone: timezone,
       })
-      const assignment = laneAssignment(laneId, preferences.grouping)
+      // Only moved in time, in the lane of jobs that nobody has: a job whose
+      // technician has left stays there without losing who did it.
+      const stayed =
+        laneId === UNLANED && laneIdForJob(job, preferences.grouping, knownLaneIds) === UNLANED
+      const assignment = stayed ? {} : laneAssignment(laneId, preferences.grouping)
       const previous = {
         technicianId: job.technicianId,
         helperIds: job.helperIds,
@@ -561,7 +583,7 @@ export function WorkBoardClient({
         warnAboutCalendar(laneId, start, end)
       }
     },
-    [preferences.grouping, store, save, t, warnAboutCalendar, realJob, timezone]
+    [preferences.grouping, knownLaneIds, store, save, t, warnAboutCalendar, realJob, timezone]
   )
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -667,8 +689,9 @@ export function WorkBoardClient({
       }
 
       if (activeData.type) {
-        // A job coming from the unassigned panel: it has no lane and no times.
-        const pooled = activeData.job as { id: string }
+        // A job coming from the unassigned panel: it has no lane, but it may
+        // well be booked, and then it keeps the length it was booked for.
+        const pooled = activeData.job as UnassignedServiceRecord | UnassignedInspection
         const type = activeData.type as 'serviceRecord' | 'inspection'
 
         // Ungrouped, the board has one lane and dropping into it would name no
@@ -680,7 +703,7 @@ export function WorkBoardClient({
 
         store.removeFromUnassigned(pooled.id, type)
         const startAt = fromBoardDate(start, timezone)
-        const endAt = fromBoardDate(end, timezone)
+        const endAt = endForNewStart(startAt, pooled.startDateTime, pooled.endDateTime)
         const res = await save(
           () =>
             scheduleJob({
@@ -690,7 +713,7 @@ export function WorkBoardClient({
               startDateTime: startAt,
               endDateTime: endAt,
             }),
-          () => store.addToUnassigned(activeData.job, type)
+          () => store.addToUnassigned(pooled, type)
         )
         if (!res?.success) {
           toast.error(t('failedAssign'), { description: res?.error })
@@ -765,13 +788,13 @@ export function WorkBoardClient({
     if (activeData?.job && activeData?.type) {
       const job = activeData.job
       const jobType = activeData.type as 'serviceRecord' | 'inspection'
-      // Set default time on the drop target's date (1 hour block at work day start)
+      // At work day start on the drop target's date, as long as it was booked for
       const dropDate = overData.date || selectedDate
       const startDateTime = fromBoardDate(
         new Date(dropDate + 'T' + boardSettings.workDayStart + ':00'),
         timezone
       )
-      const endDateTime = new Date(startDateTime.getTime() + 60 * 60 * 1000)
+      const endDateTime = endForNewStart(startDateTime, job.startDateTime, job.endDateTime)
       const technicianId = overData.technicianId
       store.removeFromUnassigned(job.id, jobType)
       const res = await save(
@@ -847,6 +870,8 @@ export function WorkBoardClient({
     setTechDialogOpen(true)
   }
 
+  const showAllLanes = () => updatePreferences({ hiddenLaneIds: [] })
+
   const toolbar = (
     <WorkBoardToolbar
       weekStart={weekStart}
@@ -859,7 +884,7 @@ export function WorkBoardClient({
       hiddenLaneIds={preferences.hiddenLaneIds}
       busyLaneIds={busyLaneIds}
       onToggleLane={toggleLane}
-      onShowAllLanes={() => updatePreferences({ hiddenLaneIds: [] })}
+      onShowAllLanes={showAllLanes}
       onShowBusyLanes={() =>
         updatePreferences({
           hiddenLaneIds: lanes
@@ -935,7 +960,15 @@ export function WorkBoardClient({
 
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
-          {visibleLanes.length === 0 ? (
+          {visibleLanes.length === 0 && lanes.length > 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20">
+              <Columns3 className="h-10 w-10 text-muted-foreground/40" />
+              <p className="text-sm text-muted-foreground">{t('allHidden')}</p>
+              <Button size="sm" onClick={showAllLanes}>
+                {tToolbar('showAllLanes')}
+              </Button>
+            </div>
+          ) : visibleLanes.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20">
               <Columns3 className="h-10 w-10 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">{t('noBays')}</p>
@@ -944,23 +977,32 @@ export function WorkBoardClient({
               </Button>
             </div>
           ) : preferences.layout === 'cards' ? (
-            <WeekCardGrid
-              days={days}
-              lanes={visibleLanes}
-              jobsByLane={jobsByLane}
-              todayStr={todayStr}
-              timeFormat={timeFormat}
-              lookup={owners}
-              onOpenJob={handleCardClick}
-              onLaneClick={handleLaneClick}
-              closedByDay={boardCalendar.closedByDay}
-              awayByLaneDay={boardCalendar.awayByLaneDay}
-            />
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+              <OffGridJobs
+                jobs={boardJobs}
+                hiddenDays={hiddenDays}
+                onOpenJob={handleCardClick}
+                onShowHiddenDays={() => updatePreferences({ showWeekends: true })}
+              />
+              <WeekCardGrid
+                days={days}
+                lanes={visibleLanes}
+                jobsByLane={jobsByLane}
+                todayStr={todayStr}
+                timeFormat={timeFormat}
+                lookup={owners}
+                onOpenJob={handleCardClick}
+                onLaneClick={handleLaneClick}
+                closedByDay={boardCalendar.closedByDay}
+                awayByLaneDay={boardCalendar.awayByLaneDay}
+              />
+            </div>
           ) : (
             <WeekTimeline
               days={days}
               hiddenDays={hiddenDays}
               lanes={visibleLanes}
+              knownLaneIds={knownLaneIds}
               jobs={boardJobs}
               grouping={preferences.grouping}
               zoom={preferences.zoom}

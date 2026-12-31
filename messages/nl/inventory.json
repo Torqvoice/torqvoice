@@ -58,6 +58,10 @@
     "overrideExisting": "Bestaande verkoopprijzen overschrijven",
     "overrideExistingHint": "Alle onderdelen worden bijgewerkt, inclusief die met een bestaande verkoopprijs. Onderdelen zonder kostprijs houden de prijs die ze hebben.",
     "skipExistingHint": "Alleen onderdelen zonder verkoopprijs worden bijgewerkt.",
+    "confirmTitle": "{count, plural, one {Verkoopprijs van # onderdeel wijzigen?} other {Verkoopprijs van # onderdelen wijzigen?}}",
+    "confirmBody": "Prijzen die je zelf hebt ingevuld, worden vervangen.",
+    "confirmAction": "Prijzen wijzigen",
+    "updated": "{count, plural, =0 {Geen verkoopprijzen gewijzigd} one {# verkoopprijs bijgewerkt} other {# verkoopprijzen bijgewerkt}}",
     "newPartsNote": "Bij nieuwe onderdelen wordt {sellPrice} met deze opslag ingevuld zodra {unitCost} wordt ingevuld.",
     "settingsNote": "{setting} onder {settings} > {workshop} is een aparte instelling, die geldt wanneer onderdelen op een werkorder komen."
   },

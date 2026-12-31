@@ -41,6 +41,7 @@
       "lastMonth": "Mês passado"
     },
     "customRange": "Período personalizado",
+    "cutShort": "Só são mostrados os primeiros {days} dias do período escolhido. Escolha um período mais curto para ver o resto.",
     "apply": "Aplicar",
     "allTechnicians": "Todos os técnicos",
     "export": "Exportar CSV",

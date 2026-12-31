@@ -180,23 +180,33 @@ export function PartNameSuggestions({
             e.preventDefault()
             choose(part)
           }}
-          className="flex w-full items-center justify-between gap-3 whitespace-nowrap px-2 py-1.5 text-left text-sm hover:bg-accent"
+          // On a phone the panel is as narrow as the field, so the figures go
+          // under the name: on one line they were drawn on top of it, and
+          // the part could not be read.
+          className="flex w-full flex-col gap-1 px-2 py-2 text-left text-sm hover:bg-accent sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:whitespace-nowrap sm:py-1.5"
         >
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 max-w-full items-center gap-2">
             <Package className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate" title={part.name}>
+            <span className="line-clamp-2 min-w-0 sm:block sm:truncate" title={part.name}>
               {part.name}
             </span>
             {part.partNumber && (
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+              <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">
                 {part.partNumber}
               </span>
             )}
             {part.category && (
-              <span className="shrink-0 text-xs text-muted-foreground">{part.category}</span>
+              <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+                {part.category}
+              </span>
             )}
           </span>
-          <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex flex-wrap items-center gap-x-3 pl-5.5 text-xs text-muted-foreground sm:shrink-0 sm:pl-0">
+            {part.partNumber && (
+              <span className="font-mono sm:hidden" aria-hidden>
+                {part.partNumber}
+              </span>
+            )}
             {/* The price actually applied on pick, not the raw sell price:
                 a part with no sell price is billed at cost, and showing 0
                 here contradicted what landed on the line. */}
@@ -208,7 +218,10 @@ export function PartNameSuggestions({
                 the cost in the one case it matters most: markup pricing on a
                 part whose sell price was never set. */}
             {part.unitCost > 0 && priceOf(part) !== part.unitCost && (
-              <span className="line-through">{formatCurrency(part.unitCost, currencyCode)}</span>
+              // Named, not struck through: that read as a price taken down from.
+              <span>
+                {t('form.unitCost')} {formatCurrency(part.unitCost, currencyCode)}
+              </span>
             )}
             {part.trackStock === false ? null : part.quantity > 0 ? (
               <span>

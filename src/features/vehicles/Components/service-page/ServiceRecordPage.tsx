@@ -502,7 +502,9 @@ export async function ServiceRecordPage({
         unitSystem={unitSystem}
         warrantyTexts={warrantyTextsOf(readWarrantyDefaults(settings))}
         defaultTaxRate={defaultTaxRate}
-        taxEnabled={taxEnabled}
+        // A document that carries tax shows it even after the workshop stopped charging
+        // it: the tax is still in the total, and hidden it could not be seen or removed.
+        taxEnabled={taxEnabled || record.taxRate > 0}
         defaultLaborRate={defaultLaborRate}
         shopFee={shopFee}
         lineTax={lineTax}

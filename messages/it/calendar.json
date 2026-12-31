@@ -171,6 +171,7 @@
     "until": "Fino alle {time}"
   },
   "timeOffMissing": "Quell'assenza è stata modificata o rimossa nel frattempo.",
+  "loadFailed": "Impossibile caricare il calendario. Potrebbero mancare degli appuntamenti.",
   "appointment": {
     "title": "Prenota appuntamento",
     "description": "Descrizione",
@@ -201,6 +202,7 @@
     "submit": "Prenota appuntamento",
     "booked": "Appuntamento prenotato",
     "bookedNobodyFree": "Appuntamento prenotato, ma a quell'ora non ci sono postazioni né tecnici liberi. Controlla la bacheca lavori.",
+    "bookedTechnicianAway": "Appuntamento prenotato, ma {name} è assente a quell'ora. Scegli chi fa il lavoro nell'ordine di lavoro.",
     "failed": "Impossibile prenotare l'appuntamento",
     "editTitle": "Modifica prenotazione",
     "convertTitle": "Trasforma in ordine di lavoro",
@@ -286,6 +288,8 @@
     "emailSubject": "In arrivo: {title}, {when}",
     "emailFooter": "Hai impostato questa notifica nel calendario dell'officina su Torqvoice.",
     "customerSubject": "Il tuo appuntamento presso {workshop}",
-    "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!"
+    "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!",
+    "customerFailedTitle": "Il cliente non ha ricevuto il promemoria: {title}",
+    "failedTitle": "Promemoria non inviato: {title}"
   }
 }

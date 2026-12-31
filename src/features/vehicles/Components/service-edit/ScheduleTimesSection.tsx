@@ -52,6 +52,7 @@ import {
   updateServiceTimes,
 } from '@/features/workboard/Actions/boardActions'
 import { createTechnician } from '@/features/workboard/Actions/technicianActions'
+import { endForNewStart } from '@/features/workboard/utils/datetime'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
 import { awayEdges } from '@/features/workshop-calendar/Lib/format'
@@ -1013,7 +1014,7 @@ export function ScheduleTimesSection({
               onChange={(d) => {
                 setStartDateTime(d)
                 if (d) {
-                  const newEnd = new Date(d.getTime() + 3600000)
+                  const newEnd = endForNewStart(d, startDateTime, endDateTime)
                   setEndDateTime(newEnd)
                   saveTimes(d, newEnd)
                 }

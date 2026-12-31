@@ -99,7 +99,9 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
         maxDocuments={features?.maxDocumentsPerService}
         currencyCode={currencyCode}
         defaultTaxRate={defaultTaxRate}
-        taxEnabled={taxEnabled}
+        // A document that carries tax shows it even after the workshop stopped charging
+        // it: the tax is still in the total, and hidden it could not be seen or removed.
+        taxEnabled={taxEnabled || result.data.taxRate > 0}
         defaultLaborRate={defaultLaborRate}
         shopFee={readShopFee(settings)}
         lineTax={readLineTaxSettings(settings)}

@@ -66,7 +66,7 @@
     "noPlate": "Be numerio",
     "noPlateMarine": "Be registracijos numerio",
     "customer": "Klientas",
-    "selectCustomer": "Pasirinkite klientą (neprivaloma)",
+    "selectCustomer": "Pasirinkite klientą",
     "createNewCustomer": "Sukurti naują klientą",
     "newCustomer": "Naujas klientas",
     "customerName": "Vardas *",
@@ -81,6 +81,7 @@
     "partsSaleDescription": "Sukurkite sąskaitą be transporto priemonės, dalių pardavimui prie prekystalio.",
     "partsSaleDescriptionMarine": "Sukurkite sąskaitą be laivo, dalių pardavimui prie prekystalio.",
     "createSale": "Sukurti pardavimą",
+    "saleTitle": "Dalių pardavimas",
     "none": "Nėra"
   },
   "notify": {

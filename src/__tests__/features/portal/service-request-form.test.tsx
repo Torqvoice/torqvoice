@@ -446,6 +446,37 @@ describe('after sending', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText('Organization has no members')).not.toBeInTheDocument()
   })
+
+  it('takes the customer to "Sent", which is above where the button was', async () => {
+    vi.mocked(createServiceRequest).mockResolvedValue({ success: true } as never)
+    form()
+    fillNewCar()
+    describeIssue('Brakes squeal')
+
+    send()
+
+    const sent = await screen.findByText('Sent to Fjordside Auto')
+    await waitFor(() => expect(sent.closest('[role="status"]')).toHaveFocus())
+  })
+
+  it('says the customer was signed out, with the way back in and the words still there', async () => {
+    vi.mocked(createServiceRequest).mockResolvedValue({
+      success: false,
+      error: 'Not authenticated',
+    })
+    form()
+    fillNewCar()
+    describeIssue('Brakes squeal')
+
+    send()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('You have been signed out')
+    const link = screen.getByRole('link', { name: 'Sign in again' })
+    expect(link.getAttribute('href')).toMatch(/^\/portal\/[^/]+\/auth\/login$/)
+    // Beside the form, not instead of it.
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.getByDisplayValue('Brakes squeal')).toBeInTheDocument()
+  })
 })
 
 describe('in a dark theme', () => {

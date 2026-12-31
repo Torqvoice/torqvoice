@@ -41,15 +41,19 @@ async function resolveFocus(sp: SearchParams, organizationId: string): Promise<I
   let customerId = param(sp, 'customerId')
   const contact = param(sp, 'contact')
 
-  // A text from an unknown number whose sender has since been added as a
-  // customer: its notification still names the number, but the texts now
+  // A message from an unknown number whose sender has since been added as a
+  // customer: its notification still names the number, but the messages now
   // live in the customer's thread.
-  if (!customerId && contact && channel === 'sms') {
-    const claimed = await db.smsMessage.findFirst({
+  if (!customerId && contact && (channel === 'sms' || channel === 'whatsapp')) {
+    const latest = {
       where: { organizationId, direction: 'inbound', fromNumber: contact },
       orderBy: { createdAt: 'desc' },
       select: { customerId: true },
-    })
+    } as const
+    const claimed =
+      channel === 'sms'
+        ? await db.smsMessage.findFirst(latest)
+        : await db.whatsappMessage.findFirst(latest)
     if (claimed?.customerId) customerId = claimed.customerId
   }
 

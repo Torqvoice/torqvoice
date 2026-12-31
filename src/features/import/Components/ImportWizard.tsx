@@ -70,6 +70,7 @@ import type { DuplicateRule, RowAction, RowIssue } from '@/features/import/Lib/p
 import type { ColumnMapping } from '@/features/import/Lib/suggest'
 import { type AnalyzeResponse, IMPORT_ENTITIES, missingRequired } from '@/features/import/Lib/types'
 import { handleGated } from '@/components/upgrade-gate'
+import { useDialogGuard } from '@/hooks/use-dialog-guard'
 
 type Step = 'upload' | 'mapping' | 'preview' | 'importing' | 'result'
 
@@ -163,6 +164,14 @@ export function ImportWizard({
     },
     [onOpenChange, reset, step]
   )
+  // From the file being read until it is imported, closing throws away the
+  // file and every choice made about it.
+  const guard = useDialogGuard({
+    open,
+    onOpenChange: handleClose,
+    dirty: step === 'mapping' || step === 'preview',
+    description: t('leaveBody'),
+  })
 
   useEffect(() => {
     if (open) setEntity(initialEntity)
@@ -435,8 +444,11 @@ export function ImportWizard({
   const EntityIcon = ENTITY_ICON[entity]
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-h-[90vh] !overflow-hidden sm:max-w-6xl flex flex-col">
+    <Dialog open={open} onOpenChange={guard.onOpenChange}>
+      <DialogContent
+        className="max-h-[90vh] !overflow-hidden sm:max-w-6xl flex flex-col"
+        onInteractOutside={guard.onInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <EntityIcon className="h-5 w-5" />
@@ -722,7 +734,7 @@ export function ImportWizard({
             <div className="sticky bottom-0 flex items-center justify-between gap-2 bg-background pt-1 sm:static">
               <p className="text-xs text-muted-foreground">{t('mapping.dryRunHint')}</p>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => handleClose(false)}>
+                <Button variant="outline" onClick={() => guard.onOpenChange(false)}>
                   {t('cancel')}
                 </Button>
                 <Button onClick={() => runDryRun({}, 'all')} disabled={busy || missing.length > 0}>

@@ -352,7 +352,7 @@ export async function deleteFinding(findingId: string) {
       await releaseFiles(finding.imageUrls, { organizationId, reason: 'finding deleted' })
       revalidatePath(`/vehicles/${finding.vehicleId}`)
       revalidatePath('/')
-      return { findingId }
+      return { findingId, name: finding.description }
     },
     {
       requiredPermissions: [
@@ -365,7 +365,7 @@ export async function deleteFinding(findingId: string) {
         action: 'finding.delete',
         entity: 'VehicleFinding',
         entityId: result.findingId,
-        details: { key: 'finding_delete', params: { id: result.findingId } },
+        details: { key: 'finding_delete', params: { name: result.name } },
         metadata: { findingId: result.findingId },
       }),
     }

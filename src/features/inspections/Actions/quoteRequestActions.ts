@@ -49,7 +49,11 @@ export async function createQuoteRequest(input: unknown) {
     where: { inspectionId: data.inspectionId, status: 'pending' },
   })
   if (existing) {
-    return { success: false, error: 'A quote request is already pending for this inspection' }
+    return {
+      success: false,
+      error: 'A quote request is already pending for this inspection',
+      alreadyRequested: true,
+    }
   }
 
   await db.inspectionQuoteRequest.create({
@@ -94,6 +98,7 @@ export async function cancelQuoteRequest(input: { inspectionId: string; publicTo
   // Verify the inspection exists and the token matches
   const inspection = await db.inspection.findFirst({
     where: { id: inspectionId, publicToken },
+    include: { vehicle: { select: { customer: { select: { name: true } } } } },
   })
   if (!inspection) {
     return { success: false, error: 'Inspection not found' }
@@ -112,6 +117,18 @@ export async function cancelQuoteRequest(input: { inspectionId: string; publicTo
   }
 
   await db.inspectionQuoteRequest.delete({ where: { id: existing.id } })
+
+  // The desk was told of the request. Without this it only disappeared from
+  // the dashboard, and whoever had seen it looked for it in vain.
+  notify({
+    organizationId: inspection.organizationId,
+    type: 'inspection_quote_request',
+    title: 'Quote Request Cancelled',
+    message: `${inspection.vehicle?.customer?.name || 'A customer'} no longer wants the quote they asked for from an inspection`,
+    entityType: 'inspection',
+    entityId: inspection.id,
+    entityUrl: `/inspections/${inspection.id}`,
+  })
 
   return { success: true }
 }

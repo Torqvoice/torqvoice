@@ -163,6 +163,7 @@
     "netProfit": "Tīrā peļņa",
     "topPartsByUsage": "Visbiežāk izmantotās detaļas",
     "partsUsage": "Detaļu izlietojums",
+    "cancelledNote": "Atcelto darbu detaļas tiek skaitītas kā izlietotas, bet ne kā ieņēmumi vai izmaksas.",
     "tableHeaders": {
       "partName": "Detaļas nosaukums",
       "partNumber": "Detaļas Nr.",
@@ -427,7 +428,8 @@
     "partsCostLabel": "Detaļu izmaksas",
     "laborCostLabel": "Darba izmaksas",
     "date": "Datums",
-    "title": "Nosaukums"
+    "title": "Nosaukums",
+    "day": "Diena"
   },
   "empty": "Dati vēl nav ielādēti. Noklikšķiniet uz Atjaunot, lai ielādētu pārskatu.",
   "pagination": {
@@ -435,5 +437,12 @@
     "nextPage": "Nākamā lapa"
   },
   "completedOnly": "Tikai pabeigtie",
-  "completedOnlyHint": "Rādīt tikai darba pasūtījumus, kas atzīmēti kā pabeigti. Tiks atcerēts nākamajai reizei."
+  "completedOnlyHint": "Rādīt tikai darba pasūtījumus, kas atzīmēti kā pabeigti. Tiks atcerēts nākamajai reizei.",
+  "scheduledEmail": {
+    "greeting": "Sveiki, {name}!",
+    "greetingNoName": "Sveiki!",
+    "intro": "{workshop} pārskats ir pievienots PDF formātā.",
+    "period": "Periods: {range}",
+    "automatic": "Šis e-pasts tiek sūtīts automātiski. Lai to mainītu vai apturētu, iestatījumos atveriet {page}."
+  }
 }

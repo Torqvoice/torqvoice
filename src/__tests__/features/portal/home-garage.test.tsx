@@ -220,7 +220,11 @@ describe('what needs an answer', () => {
     expect(quote.getByText('Accept this quote?')).toBeInTheDocument()
 
     await user.click(quote.getByRole('button', { name: 'Yes, accept' }))
-    expect(respondToPortalQuote).toHaveBeenCalledWith({ quoteId: 'q1', answer: 'accepted' })
+    expect(respondToPortalQuote).toHaveBeenCalledWith({
+      quoteId: 'q1',
+      answer: 'accepted',
+      seenTotal: 4850,
+    })
     expect(await quote.findByRole('status')).toHaveTextContent('You accepted this quote')
     expect(router.refresh).toHaveBeenCalled()
   })

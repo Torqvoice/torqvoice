@@ -210,6 +210,7 @@
     "due": "Vence a {date}",
     "dueAt": "Vence aos {mileage} {unit}",
     "editTitle": "Editar Lembrete",
+    "deleteTitle": "Eliminar este lembrete?",
     "addTitle": "Adicionar Lembrete",
     "titleLabel": "Título *",
     "titlePlaceholder": "ex. Mudança de Óleo",
@@ -224,7 +225,7 @@
     "saveError": "Não foi possível guardar o lembrete",
     "notifyLabel": "Notificar no vencimento",
     "notifyInApp": "Notificação na aplicação",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail para o proprietário e os administradores"
   },
   "services": {
     "searchPlaceholder": "Pesquisar registos...",
@@ -276,6 +277,7 @@
     "pin": "Fixar",
     "unpin": "Desafixar",
     "delete": "Eliminar",
+    "deleteTitle": "Eliminar esta nota?",
     "showing": "A mostrar {start}-{end} de {total}",
     "perPage": "por página",
     "page": "Página {page} de {totalPages}",
@@ -337,6 +339,7 @@
     "observationsNotRemoved": "A ordem de serviço foi criada, mas não foi possível remover as observações da viatura.",
     "workOrderFailed": "Não foi possível criar a ordem de serviço. Tente novamente.",
     "delete": "Eliminar",
+    "deleteTitle": "Eliminar esta observação?",
     "findingCreated": "Observação adicionada",
     "findingUpdated": "Observação atualizada",
     "findingResolved": "Observação resolvida",
@@ -591,11 +594,16 @@
     "defaults": {
       "smsBody": "Olá {customerName}, a inspeção periódica da sua viatura {vehicle} ({plate}) vence a {dueDate}. Marque: {bookingLink} ou ligue para {phone}. {workshopName}",
       "emailSubject": "Inspeção a {dueDate} para {vehicle}",
-      "emailBody": "Olá {customerName},\n\nA inspeção periódica da sua viatura {vehicle} ({plate}) vence a {dueDate}.\n\nMarque aqui um horário que lhe seja conveniente: {bookingLink}\n\nOu ligue-nos para {phone}.\n\nCom os melhores cumprimentos,\n{workshopName}"
+      "emailBody": "Olá {customerName},\n\nA inspeção periódica da sua viatura {vehicle} ({plate}) vence a {dueDate}.\n\nMarque aqui um horário que lhe seja conveniente: {bookingLink}\n\nOu ligue-nos para {phone}.\n\nCom os melhores cumprimentos,\n{workshopName}",
+      "smsBodyNoPhone": "Olá {customerName}, a inspeção periódica da sua viatura {vehicle} ({plate}) vence a {dueDate}. Marque: {bookingLink}. {workshopName}"
     },
     "refresh": "Atualizar lista",
     "timeZoneRequired": "O fuso horário da oficina está em automático, pelo que os horários de marcação seguiriam o último browser que guardou as definições (agora {zone}). Não é possível enviar lembretes até escolher um fuso horário.",
-    "timeZoneRequiredLink": "Escolha em Localização"
+    "timeZoneRequiredLink": "Escolha em Localização",
+    "firstBookable": "O primeiro horário que um cliente pode escolher agora é {when}.",
+    "nothingBookable": "Os clientes que abrirem o link não conseguem marcar: não há nenhum horário livre nas próximas {weeks} semanas. Verifique se tem um posto de trabalho ou um técnico, o horário de abertura e quanto deixa livre para clientes sem marcação.",
+    "bookingSettingsLink": "Abrir as definições de marcação",
+    "phoneMissing": "Não há número de telefone para {phone}, por isso a mensagem deixa aí um espaço vazio. Adicione um número ou retire {phone} do texto."
   },
   "plateLookup": {
     "open": "Consultar matrícula",

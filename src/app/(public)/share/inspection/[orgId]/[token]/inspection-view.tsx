@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { formatTypeKey } from '@/features/vehicles/Lib/typeKey'
 import { formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
@@ -60,6 +61,9 @@ export function InspectionView({
   publicToken,
   orgId,
   hasExistingQuoteRequest,
+  quotePreparing = false,
+  quoteWaiting = false,
+  stillWorking = false,
   quoteShareUrl,
   portalUrl,
   serviceType = 'automotive',
@@ -77,6 +81,12 @@ export function InspectionView({
   publicToken: string
   orgId: string
   hasExistingQuoteRequest: boolean
+  /** The workshop has started on the quote that was asked for, and not sent it yet. */
+  quotePreparing?: boolean
+  /** The quote that is linked here still waits for the customer's answer. */
+  quoteWaiting?: boolean
+  /** The inspection is not finished, so what is on the page can still change. */
+  stillWorking?: boolean
   quoteShareUrl?: string
   portalUrl?: string
   serviceType?: 'automotive' | 'marine'
@@ -91,11 +101,13 @@ export function InspectionView({
   const t = useTranslations('share.inspection')
   const locale = useLocale()
   const tc = useTranslations('share.common')
+  const tPortal = useTranslations('portal.inspectionDetail')
+  const router = useRouter()
   // The fleet number's caption is the one the invoice and the quote print.
   const tPrint = useTranslations('pdf.common')
 
   const fmt = dateFormat || DEFAULT_DATE_FORMAT
-  const tz = timezone || 'America/New_York'
+  const tz = timezone
   const formatDate = (d: Date | string) => fmtDate(new Date(d), fmt, tz)
 
   const storedScale = inspection.severityScale ?? inspection.template.severityScale
@@ -109,7 +121,9 @@ export function InspectionView({
     gradedConditionLabel(condition, scale, country, conditionText(condition))
 
   const [showQuoteDialog, setShowQuoteDialog] = useState(false)
-  const [quoteRequested, setQuoteRequested] = useState(hasExistingQuoteRequest)
+  // What the customer did in this tab; until then, what the page was opened with.
+  const [askedHere, setAskedHere] = useState<boolean | null>(null)
+  const quoteRequested = askedHere ?? hasExistingQuoteRequest
   const [isCancelling, setIsCancelling] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
@@ -144,6 +158,14 @@ export function InspectionView({
   // The designed sheet prints the photographs and names the documents, but
   // paper cannot play a video or open a file, so those stay listed under it.
   const listedFiles = spec ? files.filter((file) => !file.fileType.startsWith('image/')) : files
+  // What was photographed or filmed on each check. A design need not print
+  // the photographs (the one every workshop starts with does not), prints
+  // them small when it does, and can never print a film.
+  const checkMedia = spec
+    ? gradedItems.flatMap((item) =>
+        item.imageUrls.map((url, index) => ({ url, name: item.name, number: index + 1 }))
+      )
+    : []
   const images = useMemo<LightboxImage[]>(() => {
     const list: LightboxImage[] = []
     for (const item of gradedItems) {
@@ -176,9 +198,13 @@ export function InspectionView({
       const data = await res.json()
       if (data.success) {
         toast.success(t('quoteCancelled'))
-        setQuoteRequested(false)
+        setAskedHere(false)
       } else {
-        toast.error(data.error || t('cancelFailed'))
+        // Nothing left to cancel, or the link closed meanwhile: the page is
+        // read again and shows where things stand now.
+        toast.error(t('cancelFailed'))
+        setAskedHere(null)
+        router.refresh()
       }
     } catch {
       toast.error(t('cancelFailed'))
@@ -246,7 +272,13 @@ export function InspectionView({
           <li key={url}>
             {isVideo(url) ? (
               // eslint-disable-next-line jsx-a11y/media-has-caption
-              <video src={url} controls className="h-44 max-w-sm rounded-lg border" />
+              <video
+                src={url}
+                controls
+                playsInline
+                preload="metadata"
+                className="h-44 max-w-full rounded-lg border bg-black"
+              />
             ) : (
               <button
                 type="button"
@@ -456,34 +488,51 @@ export function InspectionView({
         </div>
       )}
 
-      {/* Actions */}
-      <div className="mb-6 flex flex-wrap gap-3">
-        {hasDefects &&
-          (quoteRequested ? (
+      {/* What was asked for, and what happens next: a state, not a button. */}
+      {hasDefects && (quoteRequested || quotePreparing) && !quoteWaiting && (
+        <div
+          role="status"
+          className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4"
+        >
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="text-sm font-medium text-emerald-900">{t('quoteRequested')}</p>
+            <p className="mt-0.5 text-sm text-emerald-900/80">
+              {quoteRequested ? t('quoteRequestedBody') : t('quotePreparingBody')}
+            </p>
+          </div>
+          {quoteRequested && (
             <Button
               variant="outline"
               className="h-11 gap-2"
               onClick={handleCancelQuoteRequest}
               disabled={isCancelling}
             >
-              {isCancelling ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              )}
-              {t('quoteRequested')}
-              <span className="text-muted-foreground">{t('quoteRequestedCancel')}</span>
+              {isCancelling && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {t('cancelQuoteRequest')}
             </Button>
-          ) : (
-            <Button
-              onClick={() => setShowQuoteDialog(true)}
-              style={{ backgroundColor: primaryColor }}
-              className="h-11 gap-2 text-white hover:opacity-90"
-            >
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              {t('requestQuote')}
-            </Button>
-          ))}
+          )}
+        </div>
+      )}
+
+      {stillWorking && (
+        <p className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          {tPortal('stillWorking')}
+        </p>
+      )}
+
+      {/* Actions */}
+      <div className="mb-6 flex flex-wrap gap-3">
+        {hasDefects && !quoteRequested && !quotePreparing && !quoteWaiting && (
+          <Button
+            onClick={() => setShowQuoteDialog(true)}
+            style={{ backgroundColor: primaryColor }}
+            className="h-11 gap-2 text-white hover:opacity-90"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            {t('requestQuote')}
+          </Button>
+        )}
         <Button
           variant="outline"
           className="h-11 gap-2"
@@ -593,12 +642,43 @@ export function InspectionView({
         </>
       )}
 
-      {listedFiles.length > 0 && (
+      {(listedFiles.length > 0 || checkMedia.length > 0) && (
         <section aria-labelledby="files-heading" className="mt-6 rounded-lg border p-4">
           <h2 id="files-heading" className="mb-3 text-xs font-semibold uppercase text-gray-500">
             {t('inspectionPhotos')}
           </h2>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {checkMedia.map(({ url, name, number }) => (
+              <li key={`${name}-${number}-${url}`} className="min-w-0">
+                {isVideo(url) ? (
+                  // eslint-disable-next-line jsx-a11y/media-has-caption
+                  <video
+                    src={url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label={name}
+                    className="aspect-[4/3] w-full rounded-lg border bg-black"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openImage(url)}
+                    className="block w-full overflow-hidden rounded-lg border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    aria-label={`${t('viewPhoto')}: ${name} ${number}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`${name} ${number}`}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </button>
+                )}
+                <p className="mt-1 text-xs break-words text-gray-600">{name}</p>
+              </li>
+            ))}
             {listedFiles.map((file) => (
               <li key={file.id} className="min-w-0">
                 {file.fileType.startsWith('image/') ? (
@@ -693,14 +773,15 @@ export function InspectionView({
         onNavigate={setLightboxIndex}
       />
 
-      {hasDefects && !quoteRequested && (
+      {hasDefects && !quoteRequested && !quotePreparing && !quoteWaiting && (
         <QuoteRequestDialog
           open={showQuoteDialog}
           onOpenChange={setShowQuoteDialog}
           items={inspection.items}
           inspectionId={inspection.id}
           publicToken={publicToken}
-          onSuccess={() => setQuoteRequested(true)}
+          gradeLabel={(condition) => gradedText(condition as Condition)}
+          onSuccess={() => setAskedHere(true)}
         />
       )}
     </div>

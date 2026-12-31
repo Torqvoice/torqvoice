@@ -58,6 +58,10 @@
     "overrideExisting": "Aizstāt esošās pārdošanas cenas",
     "overrideExistingHint": "Tiks atjauninātas visas detaļas, tostarp tās, kurām jau ir pārdošanas cena. Detaļas bez izmaksām saglabā pašreizējo cenu.",
     "skipExistingHint": "Tiks atjauninātas tikai detaļas bez pārdošanas cenas.",
+    "confirmTitle": "{count, plural, zero {Mainīt pārdošanas cenu # detaļām?} one {Mainīt pārdošanas cenu # detaļai?} other {Mainīt pārdošanas cenu # detaļām?}}",
+    "confirmBody": "Ar roku iestatītās cenas tiks aizstātas.",
+    "confirmAction": "Mainīt cenas",
+    "updated": "{count, plural, =0 {Neviena pārdošanas cena nav mainīta} zero {Atjauninātas # pārdošanas cenas} one {Atjaunināta # pārdošanas cena} other {Atjauninātas # pārdošanas cenas}}",
     "newPartsNote": "Jaunām detaļām, ievadot {unitCost}, {sellPrice} tiek aizpildīta ar šo uzcenojumu.",
     "settingsNote": "{setting} atrodas sadaļā {settings} > {workshop} un ir atsevišķs iestatījums, kas tiek pievienots, kad detaļas tiek pievienotas darbam."
   },

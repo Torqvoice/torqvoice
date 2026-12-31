@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { type APIRequestContext, type Browser, expect, type Page, test } from '@playwright/test'
-import { attach } from '../../support/attachments'
+import { attach, setCustomerSees } from '../../support/attachments'
 import {
   ownerOrganizationId,
   type PlantedSharedDocuments,
@@ -113,6 +113,7 @@ test.beforeAll(async ({ browser }) => {
     mimeType: 'application/pdf',
     buffer: await makePdf(['E2E SHARED REPORT']),
   })
+  await setCustomerSees(page, REPORT, true)
   jobShareUrl = await shareLink(page)
   await page.close()
 

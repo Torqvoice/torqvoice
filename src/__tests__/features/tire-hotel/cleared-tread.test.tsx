@@ -54,7 +54,6 @@ describe('a tread box that was emptied again', () => {
       <EditTireSetDialog
         open
         onOpenChange={vi.fn()}
-        vehicles={[]}
         set={{
           id: 'set-1',
           measurements: [{ position: 'front_left', treadDepthMm: null, condition: 'replace' }],

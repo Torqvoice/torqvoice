@@ -7,13 +7,13 @@ import {
   PortalListLayout,
   PortalLoadFailed,
   PortalPageHead,
-  PortalStatus,
   PortalStretchLink,
   PortalTable,
   PortalTd,
   PortalTh,
   PortalTr,
 } from '@/features/portal/Components/Detail/PortalPageParts'
+import { PortalQuoteStatus } from '@/features/portal/Components/Detail/PortalQuoteStatus'
 import { PortalDocumentsTabs } from '@/features/portal/Components/PortalDocumentsTabs'
 import { PortalShell } from '@/features/portal/Components/PortalShell'
 import {
@@ -23,7 +23,7 @@ import {
   PortalSectionLabel,
 } from '@/features/portal/Components/Ui'
 import { portalFormat } from '@/features/portal/Lib/portalFormat'
-import { quoteStatusLabel } from '@/features/quotes/Lib/quoteStatus'
+import { customerQuoteState } from '@/features/portal/Lib/quoteVisibility'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { titleFrom } from '@/lib/page-title'
 
@@ -37,9 +37,8 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
   // No such workshop: the shell says so.
   if (!org) return <PortalShell orgId={orgId}>{null}</PortalShell>
 
-  const [t, tQuoteStatus, fmt, result] = await Promise.all([
+  const [t, fmt, result] = await Promise.all([
     getTranslations('portal.quotes'),
-    getTranslations('quotes.statusLabels'),
     portalFormat(org.id),
     getPortalQuotes(),
   ])
@@ -59,6 +58,10 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
   // link opens in the portal.
   const rows = result.data.map((q) => ({
     q,
+    state: customerQuoteState(
+      q.status,
+      !(q.validUntil && fmt.isPast(new Date(q.validUntil).toISOString()))
+    ),
     label: q.quoteNumber ? `#${q.quoteNumber} · ${q.title}` : q.title,
     href: q.publicToken
       ? `/share/quote/${orgId}/${q.publicToken}`
@@ -66,10 +69,7 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
   }))
 
   // Sent, not answered and not past its last valid day: the ones to act on.
-  const waiting = rows.filter(
-    ({ q }) =>
-      q.status === 'sent' && !(q.validUntil && fmt.isPast(new Date(q.validUntil).toISOString()))
-  )
+  const waiting = rows.filter(({ state }) => state === 'waiting')
 
   return (
     <PortalShell orgId={orgId}>
@@ -112,7 +112,7 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
         >
           {/* Cards on a phone: the whole card is the link. */}
           <PortalCardList>
-            {rows.map(({ q, label, href }) => (
+            {rows.map(({ q, label, href, state }) => (
               <PortalCard key={q.id}>
                 <div className="flex items-start justify-between gap-3">
                   <PortalStretchLink href={href} className="min-w-0 flex-1 break-words text-[17px]">
@@ -121,9 +121,7 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
                   <span className="shrink-0 text-[17px] font-bold">{fmt.money(q.totalAmount)}</span>
                 </div>
                 <div className="p-muted mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-                  <PortalStatus kind="quote" status={q.status}>
-                    {quoteStatusLabel(q.status, tQuoteStatus)}
-                  </PortalStatus>
+                  <PortalQuoteStatus state={state} />
                   {q.vehicle && (
                     <span className="break-words">
                       {q.vehicle.make} {q.vehicle.model}
@@ -148,7 +146,7 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ q, label, href }) => (
+              {rows.map(({ q, label, href, state }) => (
                 <PortalTr key={q.id}>
                   <PortalTd>
                     <PortalStretchLink href={href}>{label}</PortalStretchLink>
@@ -157,9 +155,7 @@ export default async function PortalQuotesPage({ params }: { params: Promise<{ o
                     {q.vehicle ? `${q.vehicle.make} ${q.vehicle.model}` : ''}
                   </PortalTd>
                   <PortalTd>
-                    <PortalStatus kind="quote" status={q.status}>
-                      {quoteStatusLabel(q.status, tQuoteStatus)}
-                    </PortalStatus>
+                    <PortalQuoteStatus state={state} />
                   </PortalTd>
                   <PortalTd align="right" className="font-semibold">
                     {fmt.money(q.totalAmount)}

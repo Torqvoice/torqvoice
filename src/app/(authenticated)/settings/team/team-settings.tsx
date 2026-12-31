@@ -827,6 +827,8 @@ export function TeamSettings({
         >
           <div className="space-y-2">
             {pendingInvitations.map((invitation) => (
+              // On a phone the buttons go under the address, which is what tells
+              // one invitation from the next.
               <div
                 key={invitation.id}
                 className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
@@ -868,7 +870,7 @@ export function TeamSettings({
                     <RefreshCw
                       className={`h-3.5 w-3.5 ${resendingId === invitation.id ? 'animate-spin' : ''}`}
                     />
-                    {t('team.resendInvitation')}
+                    {t(invitation.expired ? 'team.sendAgain' : 'team.resendInvitation')}
                   </Button>
                   <Button
                     variant="ghost"

@@ -63,6 +63,9 @@ export async function finishInspection(
     },
   })
   if (!inspection) throw new Error('Inspection not found')
+  // Completed already, on another screen or by a second press. It keeps the
+  // day, the design and the signature it was issued with.
+  if (inspection.status === 'completed') return { vehicleId: inspection.vehicleId }
 
   // Enforced here, not only in the form: a template marking a check
   // mandatory, or requiring a photo of a defect, is a promise the report
@@ -117,7 +120,7 @@ export async function finishInspection(
       })
     )
     await tx.inspection.updateMany({
-      where: { id, organizationId },
+      where: { id, organizationId, status: { not: 'completed' } },
       data: {
         status: 'completed',
         completedAt: new Date(),

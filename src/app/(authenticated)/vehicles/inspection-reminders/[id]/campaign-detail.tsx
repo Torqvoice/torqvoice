@@ -39,9 +39,9 @@ export function CampaignDetail({ campaign }: { campaign: Campaign }) {
 
   const retry = async () => {
     setBusy(true)
-    const result = await retryFailedInspectionReminders(campaign.id)
+    const result = await retryFailedInspectionReminders(campaign.id).catch(() => null)
     setBusy(false)
-    if (!result.success || !result.data) toast.error(result.error ?? t('retryFailed'))
+    if (!result?.success || !result.data) toast.error(result?.error ?? t('retryFailed'))
     else {
       toast.success(t('retried', { count: result.data.retried }))
       router.refresh()
@@ -94,7 +94,7 @@ export function CampaignDetail({ campaign }: { campaign: Campaign }) {
             const status = s.scheduledMessage?.status ?? 'scheduled'
             return (
               <div key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                   <TableCellLink href={`/vehicles/${s.vehicle.id}`}>
                     {vehicleName(s.vehicle)}
                   </TableCellLink>
@@ -103,7 +103,7 @@ export function CampaignDetail({ campaign }: { campaign: Campaign }) {
                       {s.vehicle.licensePlate}
                     </span>
                   )}
-                  <span className="ml-2 text-muted-foreground">{s.customer.name}</span>
+                  <span className="block text-muted-foreground">{s.customer.name}</span>
                 </span>
                 <span className="hidden font-mono text-xs text-muted-foreground md:inline">
                   {s.recipient}
@@ -125,7 +125,7 @@ export function CampaignDetail({ campaign }: { campaign: Campaign }) {
                   </Badge>
                 )}
                 {s.scheduledMessage?.errorMessage && (
-                  <span className="w-full truncate text-xs text-destructive">
+                  <span className="w-full text-xs text-destructive">
                     {s.scheduledMessage.errorMessage}
                   </span>
                 )}

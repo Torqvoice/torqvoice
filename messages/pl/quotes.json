@@ -31,6 +31,7 @@
     "unsavedChanges": "Niezapisane zmiany",
     "saveFirst": "Najpierw zapisz zmiany",
     "failedSave": "Nie udało się zapisać wyceny",
+    "titleMissing": "Wycena musi mieć tytuł, zanim będzie można ją zapisać.",
     "failedDelete": "Nie udało się usunąć",
     "failedPdf": "Nie udało się wygenerować PDF",
     "selectVehicle": "Proszę wybrać pojazd",
@@ -119,7 +120,6 @@
     "subtotal": "Części suma częściowa: {amount}",
     "deleteRow": "Usuń wiersz",
     "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Wyłącz z sumy",
     "addFromInventory": "Z magazynu",
     "unitCost": "Koszt",
     "markupPercent": "Marża %",
@@ -143,8 +143,7 @@
     "hourlyHint": "Godzinowo: liczone według przepracowanych godzin (godziny × stawka/godz.). Kliknij, aby zmienić.",
     "serviceHint": "Usługa: rozliczana jako stała opłata za jednostkę. Kliknij, aby zmienić.",
     "deleteRow": "Usuń wiersz",
-    "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Wyłącz z sumy"
+    "reorderRow": "Przeciągnij, aby zmienić kolejność"
   },
   "notes": {
     "title": "Notatki",
@@ -320,5 +319,11 @@
     "expired": "Wygasła",
     "converted": "Przekonwertowana",
     "changes_requested": "Zmiany wymagane"
+  },
+  "lineCounts": {
+    "heading": "W sumie",
+    "label": "Licz do sumy",
+    "countsHint": "Ta pozycja liczy się do sumy. Odznacz, aby ją pominąć.",
+    "leftOutHint": "Pominięta w sumie. Zaznacz, aby ją doliczyć."
   }
 }

@@ -8,6 +8,7 @@
 import { render, screen } from '@testing-library/react'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/features/status-reports/Actions/submitFeedback', () => ({
   submitStatusReportFeedback: vi.fn(),
 }))

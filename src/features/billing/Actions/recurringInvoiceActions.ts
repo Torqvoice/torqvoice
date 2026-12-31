@@ -32,7 +32,7 @@ export async function getRecurringInvoices() {
               make: true,
               model: true,
               year: true,
-              customer: { select: { id: true, name: true } },
+              customer: { select: { id: true, name: true, taxExempt: true } },
             },
           },
           templateParts: true,
@@ -55,8 +55,11 @@ export async function createRecurringInvoice(input: CreateRecurringInvoiceInput)
       // Verify vehicle belongs to org
       const vehicle = await db.vehicle.findFirst({
         where: { id: parsed.vehicleId, organizationId },
+        select: { id: true, customer: { select: { taxExempt: true } } },
       })
       if (!vehicle) throw new Error('Vehicle not found')
+      // An exempt customer is charged no tax, whatever the form sent.
+      if (vehicle.customer?.taxExempt) parsed.taxRate = 0
 
       // If the caller didn't explicitly set taxInclusive, inherit the org's
       // current default so new templates match the org's tax mode setting.
@@ -231,7 +234,7 @@ export async function deleteRecurringInvoice(id: string) {
       await db.recurringInvoice.delete({ where: { id } })
 
       revalidatePath('/billing/recurring')
-      return { deleted: true, recurringInvoiceId: id }
+      return { deleted: true, recurringInvoiceId: id, name: existing.title }
     },
     {
       requiredPermissions: [
@@ -241,7 +244,7 @@ export async function deleteRecurringInvoice(id: string) {
         action: 'recurringInvoice.delete',
         entity: 'RecurringInvoice',
         entityId: result.recurringInvoiceId,
-        details: { key: 'recurringInvoice_delete', params: { id: result.recurringInvoiceId } },
+        details: { key: 'recurringInvoice_delete', params: { name: result.name } },
         metadata: { recurringInvoiceId: result.recurringInvoiceId },
       }),
     }
@@ -299,6 +302,7 @@ export async function processRecurringInvoices() {
         include: {
           templateParts: true,
           templateLabor: true,
+          vehicle: { select: { customer: { select: { taxExempt: true } } } },
         },
       })
 

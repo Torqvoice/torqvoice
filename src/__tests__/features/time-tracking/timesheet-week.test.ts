@@ -71,6 +71,16 @@ describe('the timesheet week', () => {
     vi.mocked(db.appSetting.findFirst).mockResolvedValue({ value: String(start) } as never)
     const result = await getTimesheet({})
     expect(result.error).toBeUndefined()
-    expect(result.data).toMatchObject({ fromKey: from, toKey: to })
+    expect(result.data).toMatchObject({ fromKey: from, toKey: to, askedToKey: to })
+  })
+
+  it('says when a long period was cut short', async () => {
+    zone.current = 'Pacific/Auckland'
+    const result = await getTimesheet({ from: '2026-07-01', to: '2026-12-31' })
+    expect(result.data).toMatchObject({
+      fromKey: '2026-07-01',
+      toKey: '2026-09-30',
+      askedToKey: '2026-12-31',
+    })
   })
 })

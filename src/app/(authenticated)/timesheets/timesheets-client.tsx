@@ -23,9 +23,10 @@ import {
   Users,
   Activity,
   Gauge,
+  TriangleAlert,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
+import { RangeCalendar } from '@/components/range-calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Select,
@@ -138,9 +139,12 @@ function presetRange(
 
 export default function TimesheetsClient({
   initial,
+  initialTechnicianId = null,
   initialError,
 }: {
   initial: TimesheetData | null
+  /** Whose sheet `initial` is, when the address asks for one person's. */
+  initialTechnicianId?: string | null
   initialError: string | null
 }) {
   const t = useTranslations('timeTracking.page')
@@ -156,7 +160,7 @@ export default function TimesheetsClient({
   const [data, setData] = useState<TimesheetData | null>(initial)
   const [error, setError] = useState<string | null>(initialError)
   const [loading, setLoading] = useState(false)
-  const [technicianId, setTechnicianId] = useState<string>('all')
+  const [technicianId, setTechnicianId] = useState<string>(initialTechnicianId ?? 'all')
   const [sortBy, setSortBy] = useState<TimesheetSort>('default')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
   // A new order is a new list, and usually a shorter one: left alone, the
@@ -214,7 +218,7 @@ export default function TimesheetsClient({
     if (!data) return
     if (refreshTimer.current) clearTimeout(refreshTimer.current)
     refreshTimer.current = setTimeout(() => {
-      void load(data.fromKey, data.toKey, technicianId)
+      void load(data.fromKey, data.askedToKey, technicianId)
     }, 300)
   })
   useEffect(() => {
@@ -298,7 +302,7 @@ export default function TimesheetsClient({
   const todayKey = zonedDayKey(now, timeZone)
 
   const onSaved = () => {
-    if (data) void load(data.fromKey, data.toKey, technicianId)
+    if (data) void load(data.fromKey, data.askedToKey, technicianId)
   }
 
   const handleStop = async (entry: SheetEntry) => {
@@ -382,7 +386,7 @@ export default function TimesheetsClient({
               type="button"
               size="sm"
               variant={activePreset === preset ? 'default' : 'ghost'}
-              className="h-7 px-2.5 text-xs"
+              className="h-9 px-2.5 text-xs sm:h-7"
               disabled={loading}
               onClick={() => {
                 const r = presetRange(preset, timeZone, weekStartDay, new Date())
@@ -406,16 +410,16 @@ export default function TimesheetsClient({
           />
         </div>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
           {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
           <SearchableSelect
             size="sm"
             value={technicianId}
             onValueChange={(v) => {
               setTechnicianId(v)
-              void load(data.fromKey, data.toKey, v)
+              void load(data.fromKey, data.askedToKey, v)
             }}
-            className="w-44"
+            className="w-auto min-w-36 flex-1 sm:w-44 sm:flex-none"
             options={[
               { value: 'all', label: t('allTechnicians') },
               ...data.technicians.map((tech) => ({
@@ -432,7 +436,11 @@ export default function TimesheetsClient({
             ]}
           />
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as TimesheetSort)}>
-            <SelectTrigger className="h-8 w-44" size="sm" aria-label={t('sortBy')}>
+            <SelectTrigger
+              className="h-8 w-auto min-w-36 flex-1 sm:w-44 sm:flex-none"
+              size="sm"
+              aria-label={t('sortBy')}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -464,38 +472,48 @@ export default function TimesheetsClient({
             type="button"
             size="sm"
             variant="outline"
-            className="h-8"
-            aria-label={t('print')}
+            className="h-9 flex-1 sm:h-8 sm:flex-none"
             onClick={() => setPrinting(true)}
             disabled={loading || sortedEntries.length === 0}
           >
             <Printer className="size-3.5" />
-            <span className="hidden sm:inline">{t('print')}</span>
+            {t('print')}
           </Button>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-8"
+            className="h-9 flex-1 sm:h-8 sm:flex-none"
             onClick={exportCsv}
             disabled={sheet.totalMinutes === 0}
           >
             <Download className="size-3.5" />
-            <span className="hidden sm:inline">{t('export')}</span>
+            {t('export')}
           </Button>
           {data.canEdit && (
             <Button
               type="button"
               size="sm"
-              className="h-8"
+              className="h-9 w-full sm:h-8 sm:w-auto"
               onClick={() => setDialog({ open: true, entry: null })}
             >
               <Plus className="size-3.5" />
-              <span className="hidden sm:inline">{t('addEntry')}</span>
+              {t('addEntry')}
             </Button>
           )}
         </div>
       </div>
+
+      {/* Over the totals, which would otherwise read as the whole period's. */}
+      {data.askedToKey > data.toKey && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
+        >
+          <TriangleAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-500" />
+          {t('cutShort', { days: sheet.dayKeys.length })}
+        </p>
+      )}
 
       {/* ── Stats ───────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -540,23 +558,25 @@ export default function TimesheetsClient({
             {runningEntries.map((e) => (
               <div
                 key={e.id}
-                className="flex items-center gap-2 rounded-lg border bg-background px-2.5 py-1.5 text-sm shadow-xs"
+                className="flex w-full flex-wrap items-center gap-2 rounded-lg border bg-background px-2.5 py-1.5 text-sm shadow-xs lg:w-auto lg:flex-nowrap"
               >
                 <span
-                  className="size-2.5 rounded-full"
+                  className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: e.technicianColor }}
                 />
-                <span className="font-medium">{e.technicianName}</span>
+                <span className="min-w-0 flex-1 font-medium lg:flex-none">{e.technicianName}</span>
+                {/* On a phone or tablet the job goes under the name, so the clock and Stop
+                    stay on the screen. */}
                 <Link
                   href={jobHref(e)}
-                  className="max-w-48 truncate text-muted-foreground hover:text-foreground hover:underline"
+                  className="order-last basis-full truncate text-muted-foreground hover:text-foreground hover:underline lg:order-none lg:max-w-48 lg:basis-auto"
                 >
                   {e.job.title}
                 </Link>
                 <span className="font-mono text-xs tabular-nums text-primary">
                   {formatElapsed(now.getTime() - new Date(e.startedAt).getTime())}
                 </span>
-                <span className="hidden text-xs text-muted-foreground sm:inline">
+                <span className="hidden whitespace-nowrap text-xs text-muted-foreground sm:inline">
                   {t('nowStrip.since', { time: formatTime(e.startedAt) })}
                 </span>
                 {data.canEdit && (
@@ -564,7 +584,7 @@ export default function TimesheetsClient({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-1.5 text-xs"
+                    className="h-8 px-2 text-xs"
                     disabled={stoppingId === e.id}
                     onClick={() => void handleStop(e)}
                   >
@@ -769,21 +789,15 @@ function RangePicker({
           type="button"
           size="sm"
           variant={active ? 'default' : 'ghost'}
-          className="h-7 px-2.5 text-xs"
+          className="h-9 px-2.5 text-xs sm:h-7"
           disabled={disabled}
         >
           <CalendarIcon className="size-3.5" />
           {active ? label : t('customRange')}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="range"
-          numberOfMonths={2}
-          defaultMonth={localDate(fromKey)}
-          selected={pending}
-          onSelect={setPending}
-        />
+      <PopoverContent className="w-auto p-0" align="start" collisionPadding={8}>
+        <RangeCalendar endMonthShown={localDate(toKey)} selected={pending} onSelect={setPending} />
         <div className="flex justify-end border-t p-2">
           <Button
             type="button"
@@ -1017,13 +1031,12 @@ function TechnicianCard({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                className="size-6"
+                size="sm"
+                className="h-8 px-2 text-xs"
                 onClick={() => onAdd(day.key)}
-                aria-label={t('actions')}
-                title={t('actions')}
               >
                 <Plus className="size-3.5" />
+                {tPage('addEntry')}
               </Button>
             )}
           </div>
@@ -1139,7 +1152,7 @@ function EntryActions({ entry, canEdit, stoppingId, onEdit, onStop, onDelete }: 
           type="button"
           variant="ghost"
           size="icon"
-          className="size-7"
+          className="size-9"
           aria-label={t('actions')}
           disabled={stoppingId === entry.id}
         >

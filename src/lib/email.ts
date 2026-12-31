@@ -646,6 +646,19 @@ export async function usesPlatformMail(organizationId: string): Promise<boolean>
 }
 
 /**
+ * Whether mail for this workshop has anywhere to go out at all. A self-hosted
+ * install starts without a mail server, and a mail sent then fails where only
+ * the log sees it. Says nothing about whether the settings are right.
+ */
+export async function orgMailIsSetUp(organizationId: string): Promise<boolean> {
+  if (await getOrgEmailProvider(organizationId)) return true
+  if (await legacyProviderNamed(organizationId, 'email')) return false
+  if ((await getEmailProvider()) !== 'smtp') return true
+  const settings = await getSystemSettings([SYSTEM_SETTING_KEYS.SMTP_HOST])
+  return Boolean(settings.get(SYSTEM_SETTING_KEYS.SMTP_HOST) || process.env.SMTP_HOST)
+}
+
+/**
  * The platform's sending address under another name: the workshop's own,
  * on a mail sent for it. The address stays the platform's, since that is
  * the domain the mail is signed for; only the name a customer sees changes.

@@ -49,7 +49,7 @@ export type EditableTireSet = {
   quantity: number
   notes: string | null
   customer: { id: string; name: string } | null
-  vehicle: { id: string } | null
+  vehicle: VehicleOption | null
 }
 
 /**
@@ -65,14 +65,12 @@ export function EditTireSetDialog({
   open,
   onOpenChange,
   set,
-  vehicles,
   imperial = false,
   thresholds,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   set: EditableTireSet
-  vehicles: VehicleOption[]
   imperial?: boolean
   /** The workshop's own limits, so a corrected reading grades correctly. */
   thresholds?: { summerReplace: number; winterReplace: number; warnMargin: number }
@@ -180,12 +178,12 @@ export function EditTireSetDialog({
 
         <div className="space-y-5">
           <OwnerVehicleFields
-            vehicles={vehicles}
             customerId={customerId}
             onCustomerChange={setCustomerId}
             vehicleId={vehicleId}
             onVehicleChange={setVehicleId}
             initialCustomer={set.customer ? { ...set.customer, company: null } : null}
+            initialVehicle={set.vehicle}
             idPrefix="edit"
           />
 

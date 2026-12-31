@@ -285,7 +285,10 @@
   },
   "shareLink": {
     "generateFailed": "Bağlantı oluşturulamadı. Tekrar deneyin.",
-    "revokeFailed": "Bağlantının iptali doğrulanamadı. Bağlantıya sahip olan herkes onu hâlâ açabilir.",
+    "revokeFailed": "Bağlantının kapatıldığı doğrulanamadı. Bağlantıya sahip olan herkes onu hâlâ açabilir.",
+    "turnOff": "Bağlantıyı kapat",
+    "turnOffTitle": "Bu bağlantı kapatılsın mı?",
+    "turnOffDescription": "Müşteri, gönderdiğiniz bağlantıyı artık açamaz. Yeniden paylaşırsanız yeni bağlantıya ihtiyacı olur.",
     "channelNotConnected": "Bu yolla göndermek için {channel} hizmetini Entegrasyonlar altında bağlayın.",
     "openIntegrations": "Entegrasyonları aç",
     "channelNotInPlan": "{channel} planınıza dahil değil.",
@@ -319,7 +322,8 @@
       "save": "Kaydet",
       "saved": "Bağlantı süresi kaydedildi",
       "saveFailed": "Bağlantı süresi kaydedilemedi. Tekrar deneyin."
-    }
+    },
+    "preview": "Müşterinin ne gördüğüne bak"
   },
   "searchableSelect": {
     "choose": "Seçin...",
@@ -347,6 +351,12 @@
     "irreversible": "Bu işlem geri alınamaz.",
     "andMore": "ve {count} tane daha",
     "typeToConfirm": "Onaylamak için <b>{text}</b> yazın"
+  },
+  "leaveForm": {
+    "title": "Kaydetmeden çıkılsın mı?",
+    "body": "Yazdıklarınız kaybolacak.",
+    "leave": "Çık",
+    "stay": "Düzenlemeye devam et"
   },
   "fieldErrors": {
     "required": "Bu alanı doldurun.",

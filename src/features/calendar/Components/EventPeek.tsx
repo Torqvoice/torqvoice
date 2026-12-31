@@ -131,7 +131,9 @@ export function EventPeekProvider({
       setExternal(event)
       return
     }
-    const side = anchor.getBoundingClientRect().width > 320 ? 'bottom' : 'right'
+    // On a phone there is no room beside anything: it opened off the screen.
+    const side =
+      anchor.getBoundingClientRect().width > 320 || window.innerWidth < 640 ? 'bottom' : 'right'
     setPeek((current) =>
       current && current.event === event && current.anchor === anchor
         ? null
@@ -280,7 +282,12 @@ function PeekCard({
   const formatCurrency = useFormatCurrency()
   const palette = eventPalette(event)
   const Icon = typeIcon(event)
-  const day = new Date(`${event.date}T12:00:00`)
+  const dayLabel = (date: string) =>
+    format.dateTime(new Date(`${date}T12:00:00`), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    })
   const side = openEndedSide(event)
   const when = side
     ? side === 'from'
@@ -313,9 +320,21 @@ function PeekCard({
               {event.title}
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {format.dateTime(day, { weekday: 'long', day: 'numeric', month: 'long' })}
-              <span className="mx-1.5 text-border">·</span>
-              {when}
+              {event.stretch ? (
+                // Over several days the card says all of it, whichever day was opened.
+                <>
+                  {dayLabel(event.stretch.startDate)}
+                  {`, ${formatClock(timeToMinutes(event.stretch.startTime), timeFormat)} – `}
+                  {dayLabel(event.stretch.endDate)}
+                  {`, ${formatClock(timeToMinutes(event.stretch.endTime), timeFormat)}`}
+                </>
+              ) : (
+                <>
+                  {dayLabel(event.date)}
+                  <span className="mx-1.5 text-border">·</span>
+                  {when}
+                </>
+              )}
             </p>
           </div>
           <Button

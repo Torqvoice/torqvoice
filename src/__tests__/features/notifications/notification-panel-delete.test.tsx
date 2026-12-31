@@ -82,7 +82,7 @@ const titles = () => screen.getAllByText(/^Quote \d accepted$/).map((el) => el.t
 async function deleteRow(title: string) {
   const row = screen.getByText(title).closest('[role="button"]') as HTMLElement
   fireEvent.click(within(row).getAllByRole('button')[0])
-  expect(within(row).getByText('Are you sure?')).toBeInTheDocument()
+  expect(within(row).getByText('Remove it for everyone in the workshop?')).toBeInTheDocument()
   await act(async () => {
     fireEvent.click(within(row).getByRole('button', { name: 'Delete' }))
   })

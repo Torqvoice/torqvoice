@@ -31,6 +31,7 @@
     "unsavedChanges": "Cambios sin guardar",
     "saveFirst": "Por favor, guarde sus cambios primero",
     "failedSave": "Error al guardar el presupuesto",
+    "titleMissing": "El presupuesto necesita un título antes de poder guardarse.",
     "failedDelete": "Error al eliminar",
     "failedPdf": "Error al generar el PDF",
     "selectVehicle": "Por favor seleccione un vehículo",
@@ -119,7 +120,6 @@
     "subtotal": "Subtotal de repuestos: {amount}",
     "deleteRow": "Eliminar fila",
     "reorderRow": "Arrastrar para reordenar",
-    "excludeFromTotal": "Excluir del total",
     "addFromInventory": "Del inventario",
     "unitCost": "Costo",
     "markupPercent": "Margen %",
@@ -143,8 +143,7 @@
     "hourlyHint": "Por horas: se calcula por las horas trabajadas (horas × tarifa/h). Haz clic para cambiar.",
     "serviceHint": "Servicio: se cobra como tarifa fija por unidad. Haz clic para cambiar.",
     "deleteRow": "Eliminar fila",
-    "reorderRow": "Arrastrar para reordenar",
-    "excludeFromTotal": "Excluir del total"
+    "reorderRow": "Arrastrar para reordenar"
   },
   "notes": {
     "title": "Notas",
@@ -320,5 +319,11 @@
     "expired": "Caducado",
     "converted": "Convertido",
     "changes_requested": "Cambios solicitados"
+  },
+  "lineCounts": {
+    "heading": "En total",
+    "label": "Contar en el total",
+    "countsHint": "Esta línea cuenta en el total. Desmárcala para dejarla fuera.",
+    "leftOutHint": "Fuera del total. Márcala para contarla."
   }
 }

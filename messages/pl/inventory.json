@@ -58,6 +58,10 @@
     "overrideExisting": "Nadpisz istniejące ceny sprzedaży",
     "overrideExistingHint": "Wszystkie części zostaną zaktualizowane, w tym te z istniejącą ceną sprzedaży. Części bez kosztu zachowują swoją obecną cenę.",
     "skipExistingHint": "Zaktualizowane zostaną tylko części bez ceny sprzedaży.",
+    "confirmTitle": "{count, plural, one {Zmienić cenę sprzedaży # części?} few {Zmienić cenę sprzedaży # części?} many {Zmienić cenę sprzedaży # części?} other {Zmienić cenę sprzedaży # części?}}",
+    "confirmBody": "Ceny ustawione ręcznie zostaną zastąpione.",
+    "confirmAction": "Zmień ceny",
+    "updated": "{count, plural, =0 {Nie zmieniono żadnej ceny sprzedaży} one {Zaktualizowano # cenę sprzedaży} few {Zaktualizowano # ceny sprzedaży} many {Zaktualizowano # cen sprzedaży} other {Zaktualizowano # ceny sprzedaży}}",
     "newPartsNote": "W nowych częściach pole „{sellPrice}” wypełnia się z tą marżą po wpisaniu pola „{unitCost}”.",
     "settingsNote": "„{setting}” w {settings} > {workshop} to osobne ustawienie, stosowane, gdy części trafiają do zlecenia."
   },

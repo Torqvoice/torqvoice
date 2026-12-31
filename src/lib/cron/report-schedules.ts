@@ -1,5 +1,6 @@
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { CronJob } from 'cron'
+import { createTranslator } from 'next-intl'
 import { db } from '@/lib/db'
 import { DEFAULT_DATE_FORMAT, formatDate, formatDayKey } from '@/lib/format'
 import { renderToBuffer } from '@react-pdf/renderer'
@@ -11,6 +12,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { balanceAfterPayments } from '@/lib/money'
 import { earnedLineTotal } from '@/lib/tax'
 import { daysBetween } from '@/features/billing/Lib/billingReportModel'
+import { computeCustomers, computeRetention } from '@/features/reports/Lib/customerReports'
 import { computeRevenue, computeTax } from '@/features/reports/Lib/financialReports'
 import { workDateIn, workDateOf } from '@/features/reports/Lib/reportDates'
 import {
@@ -28,6 +30,20 @@ import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { isRestoring } from '@/lib/backup/freeze'
 import { WENT_OUT_WHERE } from '@/features/invoices/Lib/issuedInvoice'
 import { createLogger } from '@/lib/logger'
+import { escapeHtml } from '@/lib/account-mail'
+import { resolveDocumentLocale } from '@/i18n/locale-from-request'
+import { serviceWords } from '@/features/vehicles/Lib/serviceWords'
+import {
+  readableJobAnalytics,
+  readableRevenue,
+  readableServices,
+  readableTax,
+} from '@/features/reports/Lib/readableReports'
+import {
+  purchaseTaxNote,
+  reportPdfLabels,
+  type ReportsTranslator,
+} from '@/features/reports/Lib/reportPdfLabels'
 import { createTickSummary } from './tick-summary'
 
 const log = createLogger('cron')
@@ -143,7 +159,8 @@ function formatDateRange(start: Date, end: Date, timeZone: string, dateFormat: s
 }
 
 // --------------- internal report fetchers ---------------
-// Revenue and tax are the reports screen's own (Lib/financialReports.ts).
+// Revenue and tax are the reports screen's own (Lib/financialReports.ts), and
+// so are customers and retention (Lib/customerReports.ts).
 // The rest replicate the logic from reportActions.ts but accept orgId directly.
 
 /**
@@ -172,43 +189,6 @@ async function fetchServices(orgId: string, start: Date, end: Date) {
     totalServices: records.length,
     byStatus: Object.entries(byStatus).map(([status, count]) => ({ status, count })),
     byType: Object.entries(byType).map(([type, count]) => ({ type, count })),
-  }
-}
-
-async function fetchCustomers(orgId: string, start: Date, end: Date) {
-  const customers = await db.customer.findMany({
-    where: { organizationId: orgId },
-    select: {
-      id: true,
-      name: true,
-      company: true,
-      vehicles: {
-        select: {
-          serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
-            select: { totalAmount: true, cost: true },
-          },
-        },
-      },
-    },
-  })
-  const ranked = customers
-    .map((c) => {
-      let totalSpent = 0,
-        serviceCount = 0
-      for (const v of c.vehicles)
-        for (const sr of v.serviceRecords) {
-          totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
-          serviceCount++
-        }
-      return { id: c.id, name: c.name, company: c.company, totalSpent, serviceCount }
-    })
-    .filter((c) => c.serviceCount > 0)
-    .sort((a, b) => b.totalSpent - a.totalSpent)
-  return {
-    totalCustomers: customers.length,
-    activeCustomers: ranked.length,
-    topCustomers: ranked.slice(0, 20),
   }
 }
 
@@ -273,14 +253,26 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
       taxable: true,
       unitCost: true,
       serviceRecord: {
-        select: { taxRate: true, taxInclusive: true, subtotal: true, discountAmount: true },
+        select: {
+          status: true,
+          taxRate: true,
+          taxInclusive: true,
+          subtotal: true,
+          discountAmount: true,
+        },
       },
     },
   })
-  const partWithNet = parts.map((p) => ({
-    ...p,
-    netTotal: earnedLineTotal(p.total, p.serviceRecord, p.taxable),
-  }))
+  // Used, but never paid for: the same as the report on screen.
+  const partWithNet = parts.map((p) => {
+    const cancelled = p.serviceRecord.status === 'cancelled'
+    return {
+      ...p,
+      cancelled,
+      netTotal: cancelled ? 0 : earnedLineTotal(p.total, p.serviceRecord, p.taxable),
+      cost: cancelled ? 0 : p.unitCost * p.quantity,
+    }
+  })
   const byPart: Record<
     string,
     {
@@ -306,21 +298,21 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
     byPart[key].usageCount += 1
     byPart[key].totalQuantity += p.quantity
     byPart[key].totalRevenue += p.netTotal
-    byPart[key].totalCost += p.unitCost * p.quantity
+    byPart[key].totalCost += p.cost
     if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
   }
   const result = Object.values(byPart)
     .map((d) => ({ ...d, netProfit: d.totalRevenue - d.totalCost }))
     .sort((a, b) => b.usageCount - a.usageCount)
-    .slice(0, 20)
   const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
-  const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+  const totalPartsCost = partWithNet.reduce((s, p) => s + p.cost, 0)
   return {
     parts: result,
     totalPartsRevenue,
     totalPartsCost,
     totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
     totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+    includesCancelled: partWithNet.some((p) => p.cancelled),
   }
 }
 
@@ -376,75 +368,6 @@ async function fetchJobAnalytics(orgId: string, start: Date, end: Date, timeZone
     monthlyTrend: Object.entries(monthly)
       .map(([month, d]) => ({ month, ...d }))
       .sort((a, b) => a.month.localeCompare(b.month)),
-  }
-}
-
-async function fetchRetention(orgId: string, start: Date, end: Date) {
-  const customers = await db.customer.findMany({
-    where: { organizationId: orgId },
-    select: {
-      id: true,
-      name: true,
-      company: true,
-      vehicles: {
-        select: {
-          serviceRecords: {
-            where: { AND: [workDateIn({ gte: start, lt: end })], ...NOT_CANCELLED },
-            select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-            orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
-          },
-        },
-      },
-    },
-  })
-  let returning = 0,
-    newC = 0
-  const allGaps: number[] = []
-  const top: {
-    id: string
-    name: string
-    company: string | null
-    visitCount: number
-    totalSpent: number
-    avgTimeBetweenVisits: number | null
-  }[] = []
-  for (const c of customers) {
-    const visits: { date: Date; amount: number }[] = []
-    for (const v of c.vehicles)
-      for (const sr of v.serviceRecords)
-        visits.push({
-          date: workDateOf(sr),
-          amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
-        })
-    if (visits.length === 0) continue
-    visits.sort((a, b) => a.date.getTime() - b.date.getTime())
-    if (visits.length > 1) {
-      returning++
-      const gaps: number[] = []
-      for (let i = 1; i < visits.length; i++)
-        gaps.push((visits[i].date.getTime() - visits[i - 1].date.getTime()) / 86400000)
-      const avg = gaps.reduce((s, g) => s + g, 0) / gaps.length
-      allGaps.push(avg)
-      top.push({
-        id: c.id,
-        name: c.name,
-        company: c.company,
-        visitCount: visits.length,
-        totalSpent: visits.reduce((s, v) => s + v.amount, 0),
-        avgTimeBetweenVisits: Math.round(avg),
-      })
-    } else {
-      newC++
-    }
-  }
-  top.sort((a, b) => b.visitCount - a.visitCount)
-  return {
-    returningCustomers: returning,
-    newCustomers: newC,
-    totalActive: returning + newC,
-    avgTimeBetweenVisits:
-      allGaps.length > 0 ? Math.round(allGaps.reduce((s, v) => s + v, 0) / allGaps.length) : null,
-    topReturning: top.slice(0, 20),
   }
 }
 
@@ -569,6 +492,27 @@ async function fetchPastDue(orgId: string, timeZone: string) {
 
 // --------------- process a single schedule ---------------
 
+/**
+ * The report's words in the workshop's language. There is no reader here to
+ * ask: one PDF goes to everybody on the schedule.
+ */
+async function reportWords(locale: string) {
+  const [reports, service, settings] = await Promise.all([
+    import(`../../../messages/${locale}/reports.json`),
+    import(`../../../messages/${locale}/service.json`),
+    import(`../../../messages/${locale}/settings.json`),
+  ])
+  const translator = (messages: object, namespace: string) =>
+    createTranslator({ locale, messages, namespace } as Parameters<
+      typeof createTranslator
+    >[0]) as unknown as ReportsTranslator
+  return {
+    t: translator({ reports: reports.default }, 'reports'),
+    words: serviceWords(translator({ service: service.default }, 'service.basicInfo')),
+    settingsPage: settings.default.reportSchedule.title as string,
+  }
+}
+
 type ScheduleToRun = {
   id: string
   name: string
@@ -597,6 +541,7 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
           SETTING_KEYS.CURRENCY_FORMAT,
           SETTING_KEYS.INVOICE_PRIMARY_COLOR,
           SETTING_KEYS.DATE_FORMAT,
+          SETTING_KEYS.WORKBOARD_WEEK_START_DAY,
         ],
       },
     },
@@ -611,6 +556,9 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
   // The range and the days in the report read in the workshop's date format.
   const dateFormat = settingsMap[SETTING_KEYS.DATE_FORMAT] || DEFAULT_DATE_FORMAT
   const dateRangeStr = formatDateRange(start, end, timeZone, dateFormat)
+  const locale = await resolveDocumentLocale(schedule.organizationId)
+  const { t, words, settingsPage } = await reportWords(locale)
+  const weekStart = Number.parseInt(settingsMap[SETTING_KEYS.WORKBOARD_WEEK_START_DAY] || '1', 10)
 
   // Fetch report data for selected sections
   const [
@@ -633,13 +581,17 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
       : null,
     sections.includes('pastDue') ? fetchPastDue(schedule.organizationId, timeZone) : null,
     sections.includes('services') ? fetchServices(schedule.organizationId, start, end) : null,
-    sections.includes('customers') ? fetchCustomers(schedule.organizationId, start, end) : null,
+    sections.includes('customers')
+      ? computeCustomers(schedule.organizationId, { gte: start, lt: end })
+      : null,
     sections.includes('technicians') ? fetchTechnicians(schedule.organizationId, start, end) : null,
     sections.includes('parts') ? fetchParts(schedule.organizationId, start, end) : null,
     sections.includes('jobAnalytics')
       ? fetchJobAnalytics(schedule.organizationId, start, end, timeZone)
       : null,
-    sections.includes('retention') ? fetchRetention(schedule.organizationId, start, end) : null,
+    sections.includes('retention')
+      ? computeRetention(schedule.organizationId, { gte: start, lt: end })
+      : null,
     sections.includes('inventory') ? fetchInventory(schedule.organizationId) : null,
   ])
 
@@ -649,9 +601,12 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
     currencyCode,
     currencyFormat,
     primaryColor,
-    labels: {},
-    revenueData,
-    taxData,
+    labels: reportPdfLabels(
+      t,
+      purchaseTaxNote(t, taxData?.summary.partLinesWithoutPurchaseTax ?? 0)
+    ),
+    revenueData: revenueData && readableRevenue(revenueData, words, locale),
+    taxData: taxData && readableTax(taxData, locale),
     pastDueData: pastDueData && {
       ...pastDueData,
       invoices: pastDueData.invoices.map((inv) => ({
@@ -659,11 +614,12 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
         dueDate: formatDayKey(inv.dueDate, dateFormat),
       })),
     },
-    serviceData,
+    serviceData: serviceData && readableServices(serviceData, words),
     customerData,
     technicianData,
     partsData,
-    jobAnalyticsData,
+    jobAnalyticsData:
+      jobAnalyticsData && readableJobAnalytics(jobAnalyticsData, words, locale, weekStart),
     retentionData,
     inventoryData,
   })
@@ -695,7 +651,16 @@ async function emailReport(schedule: ScheduleToRun, now: Date, timeZone: string)
       await sendOrgMail(schedule.organizationId, {
         to: recipient.email,
         subject: `${schedule.name} – ${dateRangeStr}`,
-        html: `<p>Hi ${recipient.name || ''},</p><p>Please find attached your scheduled business report from <strong>${org?.name || 'your organization'}</strong>.</p><p>Report period: ${dateRangeStr}<br/>Frequency: ${schedule.frequency}</p><p>This is an automated report.</p>`,
+        html: [
+          recipient.name
+            ? t('scheduledEmail.greeting', { name: recipient.name })
+            : t('scheduledEmail.greetingNoName'),
+          t('scheduledEmail.intro', { workshop: org?.name || 'Torqvoice' }),
+          t('scheduledEmail.period', { range: dateRangeStr }),
+          t('scheduledEmail.automatic', { page: settingsPage }),
+        ]
+          .map((line) => `<p>${escapeHtml(line)}</p>`)
+          .join(''),
         from: fromAddress,
         attachments: [
           {

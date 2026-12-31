@@ -42,7 +42,10 @@
     "updated": "Mensagem agendada atualizada",
     "saveError": "Não foi possível salvar a mensagem",
     "inPast": "Esse horário já passou. Escolha um horário futuro.",
-    "whatsappNeedsTemplate": "Isto será enviado bem depois de a janela de 24 horas fechar e não há modelo de texto do WhatsApp configurado, então falharia no envio. Configure um em Configurações > Provedores > WhatsApp."
+    "whatsappNeedsTemplate": "Isto será enviado bem depois de a janela de 24 horas fechar e não há modelo de texto do WhatsApp configurado, então falharia no envio. Configure um em Configurações > Provedores > WhatsApp.",
+    "noEmail": "{name} não tem e-mail. Adicione-o ao cliente ou digite para onde enviar a mensagem.",
+    "noPhone": "{name} não tem número de telefone. Adicione-o ao cliente ou digite para onde enviar a mensagem.",
+    "noTelegram": "{name} não está conectado ao Telegram. Escolha outra forma de envio."
   },
   "list": {
     "scheduleMessage": "Agendar mensagem",
@@ -76,5 +79,8 @@
     "deleteError": "Não foi possível excluir a mensagem",
     "deleteTitle": "Excluir esta mensagem?",
     "deleteDescription": "A mensagem agendada é removida definitivamente. O que já foi enviado permanece na conversa."
+  },
+  "failed": {
+    "title": "{count, plural, one {Uma mensagem não foi enviada} other {# mensagens não foram enviadas}}"
   }
 }

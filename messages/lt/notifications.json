@@ -2,12 +2,13 @@
   "panel": {
     "title": "Pranešimai",
     "markAllRead": "Pažymėti visus kaip skaitytus",
+    "markAllReadHint": "Pažymi juos kaip skaitytus visiems dirbtuvėje",
     "clearAll": "Išvalyti visus",
-    "confirmClearAll": "Pašalinti visus pranešimus?",
+    "confirmClearAll": "Pašalinti visus pranešimus? Jie bus pašalinti visiems dirbtuvėje.",
     "clearAllFailed": "Nepavyko išvalyti pranešimų",
     "deleteFailed": "Nepavyko ištrinti pranešimo",
     "empty": "Pranešimų dar nėra",
-    "confirmDelete": "Ar tikrai?",
+    "confirmDelete": "Pašalinti visiems dirbtuvėje?",
     "delete": "Ištrinti",
     "cancel": "Atšaukti"
   },

@@ -285,7 +285,10 @@
   },
   "shareLink": {
     "generateFailed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
-    "revokeFailed": "Nie udało się potwierdzić unieważnienia linku. Może nadal działać dla każdego, kto go ma.",
+    "revokeFailed": "Nie udało się potwierdzić, że link został wyłączony. Może nadal działać dla każdego, kto go ma.",
+    "turnOff": "Wyłącz link",
+    "turnOffTitle": "Wyłączyć ten link?",
+    "turnOffDescription": "Klient nie otworzy już wysłanego linku. Jeśli udostępnisz ponownie, będzie potrzebować nowego linku.",
     "channelNotConnected": "Podłącz {channel} w Integracjach, aby wysyłać w ten sposób.",
     "openIntegrations": "Otwórz Integracje",
     "channelNotInPlan": "{channel} nie jest objęty Twoim planem.",
@@ -319,7 +322,8 @@
       "save": "Zapisz",
       "saved": "Zapisano wygaśnięcie linku",
       "saveFailed": "Nie udało się zapisać wygaśnięcia linku. Spróbuj ponownie."
-    }
+    },
+    "preview": "Zobacz, co widzi klient"
   },
   "searchableSelect": {
     "choose": "Wybierz...",
@@ -347,6 +351,12 @@
     "irreversible": "Tej operacji nie można cofnąć.",
     "andMore": "i jeszcze {count}",
     "typeToConfirm": "Wpisz <b>{text}</b>, aby potwierdzić"
+  },
+  "leaveForm": {
+    "title": "Wyjść bez zapisywania?",
+    "body": "To, co wpisano, zostanie utracone.",
+    "leave": "Wyjdź",
+    "stay": "Kontynuuj edycję"
   },
   "fieldErrors": {
     "required": "Wypełnij to pole.",

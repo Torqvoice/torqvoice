@@ -69,6 +69,12 @@ export function InventoryPickerDialog({
 
   const visible = filtered.slice(0, visibleCount)
 
+  // What the part goes onto the line at: cost plus the workshop's markup when
+  // that is used on stock parts, otherwise the part's own sell price. The list
+  // shows the same price the click adds.
+  const priceOf = (part: InventoryPartOption) =>
+    resolvePartPrice(part, { defaultMarkupPercent, markupAppliesToInventory, markupTiers })
+
   // Reset visible count when search changes or dialog opens
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
@@ -122,14 +128,7 @@ export function InventoryPickerDialog({
               type="button"
               className="w-full text-left rounded-md px-2.5 py-2 hover:bg-accent transition-colors flex items-center justify-between gap-4 sm:py-1.5"
               onClick={() => {
-                // When markup-applies-to-inventory is enabled, recompute the sell price
-                // from cost + default markup. Otherwise fall back to the inventory's
-                // own sellPrice (which has its own separate markup system).
-                const { unitPrice: price, markupPercent } = resolvePartPrice(ip, {
-                  defaultMarkupPercent,
-                  markupAppliesToInventory,
-                  markupTiers,
-                })
+                const { unitPrice: price, markupPercent } = priceOf(ip)
                 onSelectPart({
                   partNumber: ip.partNumber || '',
                   name: ip.name,
@@ -187,17 +186,13 @@ export function InventoryPickerDialog({
                 )}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-x-3 gap-y-0.5 text-xs text-muted-foreground sm:flex-row sm:items-center">
-                {ip.sellPrice > 0 ? (
-                  <>
-                    <span className="font-medium text-foreground">
-                      {formatCurrency(ip.sellPrice, currencyCode)}
-                    </span>
-                    <span className="hidden line-through sm:inline">
-                      {formatCurrency(ip.unitCost, currencyCode)}
-                    </span>
-                  </>
-                ) : (
-                  <span>{formatCurrency(ip.unitCost, currencyCode)}</span>
+                <span className="font-medium text-foreground">
+                  {formatCurrency(priceOf(ip).unitPrice, currencyCode)}
+                </span>
+                {ip.unitCost > 0 && (
+                  <span className="hidden sm:inline">
+                    {t('unitCost')} {formatCurrency(ip.unitCost, currencyCode)}
+                  </span>
                 )}
                 {ip.trackStock === false ? null : ip.quantity > 0 ? (
                   <span>{t('inStock', { quantity: formatQuantity(ip.quantity, ip.unit) })}</span>

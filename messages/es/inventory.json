@@ -58,6 +58,10 @@
     "overrideExisting": "Sobrescribir precios de venta existentes",
     "overrideExistingHint": "Se actualizarán todas las piezas, incluidas las que ya tienen precio de venta. Las piezas sin coste conservan el precio que tienen.",
     "skipExistingHint": "Solo se actualizarán las piezas sin precio de venta.",
+    "confirmTitle": "{count, plural, one {¿Cambiar el precio de venta de # pieza?} other {¿Cambiar el precio de venta de # piezas?}}",
+    "confirmBody": "Los precios que pusiste a mano se sustituyen.",
+    "confirmAction": "Cambiar precios",
+    "updated": "{count, plural, =0 {No se cambió ningún precio de venta} one {# precio de venta actualizado} other {# precios de venta actualizados}}",
     "newPartsNote": "En las piezas nuevas, {sellPrice} se rellena con este margen al introducir {unitCost}.",
     "settingsNote": "{setting} en {settings} > {workshop} es un ajuste distinto, que se aplica cuando las piezas se añaden a un trabajo."
   },

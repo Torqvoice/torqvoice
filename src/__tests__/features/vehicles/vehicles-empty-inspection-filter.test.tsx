@@ -12,11 +12,11 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('@/components/infinite-list/use-infinite-rows', () => ({
-  useInfiniteRows: () => ({
+  useInfiniteRows: ({ initial }: { initial: object }) => ({
     rows: [],
     total: 0,
     hasMore: false,
-    firstPage: { rows: [], total: 0 },
+    firstPage: initial,
   }),
 }))
 vi.mock('@/hooks/use-remembered-sort', () => ({ useRememberedSort: vi.fn() }))

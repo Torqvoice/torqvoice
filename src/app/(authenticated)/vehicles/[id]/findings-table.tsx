@@ -70,7 +70,7 @@ interface FindingsTableProps {
   /** Leave out where the page has its own button for adding an observation. */
   onAddFinding?: () => void
   onEditFinding: (finding: FindingRow) => void
-  onDeleteFinding: (id: string) => void
+  onDeleteFinding: (finding: FindingRow) => void
   /** The selected observations, out of every row loaded so far. */
   onCreateWorkOrder: (findings: FindingRow[]) => void
   isCreatingWorkOrder?: boolean
@@ -225,7 +225,7 @@ export function FindingsTable({
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="text-destructive"
-                      onClick={() => onDeleteFinding(f.id)}
+                      onClick={() => onDeleteFinding(f)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
                       {t('delete')}
@@ -335,7 +335,7 @@ export function FindingsTable({
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-destructive"
-                              onClick={() => onDeleteFinding(f.id)}
+                              onClick={() => onDeleteFinding(f)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
                               {t('delete')}
@@ -360,7 +360,7 @@ export function FindingsTable({
                         {t('discoveredIn')}
                       </ContextMenuItem>
                     )}
-                    <ContextMenuItem variant="destructive" onClick={() => onDeleteFinding(f.id)}>
+                    <ContextMenuItem variant="destructive" onClick={() => onDeleteFinding(f)}>
                       <Trash2 className="mr-2 h-4 w-4" />
                       {t('delete')}
                     </ContextMenuItem>

@@ -285,7 +285,10 @@
   },
   "shareLink": {
     "generateFailed": "Kon de link niet aanmaken. Probeer het opnieuw.",
-    "revokeFailed": "Kon niet bevestigen dat de link is ingetrokken. Hij werkt mogelijk nog voor iedereen die hem heeft.",
+    "revokeFailed": "Kon niet bevestigen dat de link is uitgeschakeld. Hij werkt mogelijk nog voor iedereen die hem heeft.",
+    "turnOff": "Link uitschakelen",
+    "turnOffTitle": "Deze link uitschakelen?",
+    "turnOffDescription": "De klant kan de link die je hebt gestuurd niet meer openen. Als je opnieuw deelt, heeft de klant de nieuwe link nodig.",
     "channelNotConnected": "Koppel {channel} onder Integraties om op deze manier te verzenden.",
     "openIntegrations": "Integraties openen",
     "channelNotInPlan": "{channel} zit niet in je abonnement.",
@@ -319,7 +322,8 @@
       "save": "Opslaan",
       "saved": "Vervaldatum van de link opgeslagen",
       "saveFailed": "Kon de vervaldatum van de link niet opslaan. Probeer het opnieuw."
-    }
+    },
+    "preview": "Bekijk wat de klant ziet"
   },
   "searchableSelect": {
     "choose": "Kiezen...",
@@ -347,6 +351,12 @@
     "irreversible": "Dit kan niet ongedaan worden gemaakt.",
     "andMore": "en {count} meer",
     "typeToConfirm": "Typ <b>{text}</b> om te bevestigen"
+  },
+  "leaveForm": {
+    "title": "Verlaten zonder op te slaan?",
+    "body": "Wat u hebt ingevuld, gaat verloren.",
+    "leave": "Verlaten",
+    "stay": "Verder bewerken"
   },
   "fieldErrors": {
     "required": "Vul dit in.",

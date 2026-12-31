@@ -228,12 +228,17 @@ export async function updateLaborPreset(input: unknown) {
 export async function deleteLaborPreset(presetId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
+      // Read first: the audit log has to say which one it was.
+      const preset = await db.laborPreset.findFirst({
+        where: { id: presetId, organizationId },
+        select: { name: true },
+      })
       const result = await db.laborPreset.deleteMany({
         where: { id: presetId, organizationId },
       })
       if (result.count === 0) throw new Error('Preset not found')
       revalidatePath('/labor-presets')
-      return { deleted: true, presetId }
+      return { deleted: true, presetId, name: preset?.name ?? presetId }
     },
     {
       requiredPermissions: [
@@ -243,7 +248,7 @@ export async function deleteLaborPreset(presetId: string) {
         action: 'labor_preset.delete',
         entity: 'LaborPreset',
         entityId: result.presetId,
-        details: { key: 'labor_preset_delete', params: { id: result.presetId } },
+        details: { key: 'labor_preset_delete', params: { name: result.name } },
         metadata: { presetId: result.presetId },
       }),
     }
