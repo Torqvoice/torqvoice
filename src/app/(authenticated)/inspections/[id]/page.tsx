@@ -10,6 +10,7 @@ import {
   InspectionPageClient,
   type InspectionData,
 } from '@/features/inspections/Components/InspectionPageClient'
+import { parseVehicleCategories } from '@/features/inspections/Lib/vehicleCategories'
 import { PageHeader } from '@/components/page-header'
 import { getAuthContext } from '@/lib/get-auth-context'
 import {
@@ -45,7 +46,10 @@ export default async function InspectionDetailPage({
       authContext?.organizationId ? getFeatures(authContext.organizationId) : null,
       getCommonDefectNotes(id),
       getInspectionTechnicians(),
-      getDisplaySettings([SETTING_KEYS.WORKSHOP_ADDRESS]),
+      getDisplaySettings([
+        SETTING_KEYS.WORKSHOP_ADDRESS,
+        SETTING_KEYS.INSPECTION_VEHICLE_CATEGORIES,
+      ]),
       getStatusReportsForInspection(id),
       hasConditionMap && authContext?.organizationId
         ? loadVehicleConditionMarks(authContext.organizationId, result.data.vehicleId)
@@ -83,6 +87,11 @@ export default async function InspectionDetailPage({
           technicians={technicians.success ? technicians.data : []}
           conditionMarks={conditionMarks}
           markTypes={markTypes}
+          vehicleCategories={parseVehicleCategories(
+            settings.success
+              ? settings.data?.[SETTING_KEYS.INSPECTION_VEHICLE_CATEGORIES]
+              : undefined
+          )}
           workshopAddress={
             (settings.success && settings.data?.[SETTING_KEYS.WORKSHOP_ADDRESS]) || ''
           }

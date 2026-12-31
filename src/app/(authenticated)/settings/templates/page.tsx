@@ -7,6 +7,7 @@ import { getFeatures, isCloudMode } from '@/lib/features'
 import { FeatureLocked } from '../feature-locked-message'
 import { redirect } from 'next/navigation'
 import { getChecklistLanguage, getTemplates } from '@/features/inspections/Actions/templateActions'
+import { parseVehicleCategories } from '@/features/inspections/Lib/vehicleCategories'
 import { listMarkTypes } from '@/features/condition-map/Actions/markTypeActions'
 import { db } from '@/lib/db'
 import { getTranslations } from 'next-intl/server'
@@ -54,6 +55,7 @@ export default async function TemplatePage() {
       SETTING_KEYS.WORK_ORDER_ACTIVE_DESIGN,
       SETTING_KEYS.WORKSHOP_ADDRESS,
       SETTING_KEYS.WORKSHOP_SLOGAN,
+      SETTING_KEYS.INSPECTION_VEHICLE_CATEGORIES,
       SETTING_KEYS.WORKSHOP_PHONE,
       SETTING_KEYS.WORKSHOP_EMAIL,
       SETTING_KEYS.SMS_TEMPLATE_INVOICE_READY,
@@ -130,6 +132,9 @@ export default async function TemplatePage() {
   const content = (
     <TemplateSettings
       inspectionTemplates={inspectionTemplates}
+      vehicleCategories={parseVehicleCategories(
+        settings[SETTING_KEYS.INSPECTION_VEHICLE_CATEGORIES]
+      )}
       markTypes={markTypesResult.success && markTypesResult.data ? markTypesResult.data : []}
       checklistLanguage={checklistLanguage.success ? (checklistLanguage.data ?? null) : null}
       smsEnabled={features.sms ?? false}

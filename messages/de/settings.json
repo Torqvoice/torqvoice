@@ -3404,6 +3404,21 @@
       "hex": "Sechseck"
     }
   },
+  "vehicleCategories": {
+    "title": "Fahrzeugklassen",
+    "description": "Die Klassen, die Sie bei einer Inspektion auswählen können.",
+    "usingEu": "Zurzeit wählen Sie aus den EU-Klassen: {codes}. Fügen Sie eigene hinzu, um stattdessen diese zu verwenden.",
+    "usingOwn": "Inspektionen zeigen nur diese Liste. Entfernen Sie alle Zeilen, um zu den EU-Klassen zurückzukehren.",
+    "placeholder": "z. B. Klasse 2 schweres Fahrzeug",
+    "add": "Klasse hinzufügen",
+    "rowLabel": "Klasse {number}",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "remove": "Entfernen",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Konnte nicht speichern"
+  },
   "openingHours": {
     "search": {
       "hours": "Öffnungszeiten",

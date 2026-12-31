@@ -1707,6 +1707,7 @@ export async function restoreBackup(
                 country: (tmpl.country as string) || null,
                 standard: (tmpl.standard as string) ?? 'custom',
                 severityScale: (tmpl.severityScale as string) || 'eu',
+                nextTestMonths: (tmpl.nextTestMonths as number) ?? null,
                 packageId: (tmpl.packageId as string) || null,
                 packageVersion: (tmpl.packageVersion as string) || null,
                 packageSource: (tmpl.packageSource as string) || null,

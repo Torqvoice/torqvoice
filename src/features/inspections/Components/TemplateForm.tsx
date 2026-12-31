@@ -61,7 +61,9 @@ import {
   type InputType,
   type SeverityScale,
 } from '../Lib/conditions'
+import { isEuChecklist } from '../Lib/euChecklist'
 import { templateCountries } from '../Lib/templatePresets'
+import { TEST_INTERVALS } from '../Lib/testIntervals'
 import { useDialogGuard } from '@/hooks/use-dialog-guard'
 import { useConfirm } from '@/components/confirm-dialog'
 import { clearableInput } from '@/lib/clearable'
@@ -112,6 +114,7 @@ export interface TemplateFormData {
   country?: string | null
   standard?: string | null
   severityScale?: string | null
+  nextTestMonths?: number | null
   sections: {
     id?: string
     name: string
@@ -693,6 +696,8 @@ export function TemplateForm({
   const confirm = useConfirm()
   const [isPending, startTransition] = useTransition()
   const isEdit = !!template
+  // The names of the intervals, as on the inspection itself.
+  const tc = useTranslations('inspections.certificate')
 
   const [name, setName] = useState(template?.name ?? '')
   const [description, setDescription] = useState(template?.description ?? '')
@@ -701,11 +706,12 @@ export function TemplateForm({
   const [severityScale, setSeverityScale] = useState<SeverityScale>(
     (template?.severityScale as SeverityScale) || 'eu'
   )
+  const [nextTestMonths, setNextTestMonths] = useState(template?.nextTestMonths ?? null)
   const [sections, setSections] = useState<EditorSection[]>(() => toEditorState(template))
   const guard = useDialogGuard({
     open,
     onOpenChange,
-    values: () => [name, description, isDefault, country, severityScale, sections],
+    values: () => [name, description, isDefault, country, severityScale, nextTestMonths, sections],
   })
 
   const sensors = useSensors(
@@ -752,6 +758,12 @@ export function TemplateForm({
     })
   }
 
+  const euChecklist = isEuChecklist({
+    standard: template?.standard,
+    country: country === 'none' ? null : country,
+    severityScale,
+  })
+
   const totalChecks = sections.reduce((sum, s) => sum + s.items.length, 0)
   // A reference with more than one dot is an Annex I citation, not a position
   // in the list, so warn before offering to overwrite it.
@@ -770,6 +782,7 @@ export function TemplateForm({
       country: country === 'none' ? null : country,
       standard: template?.standard ?? 'custom',
       severityScale,
+      nextTestMonths,
       sections: sections.map((s, sIdx) => ({
         name: s.name,
         description: s.description || undefined,
@@ -892,9 +905,34 @@ export function TemplateForm({
                   </SelectContent>
                 </Select>
                 <p className="text-muted-foreground text-xs">
-                  {severityScale === 'eu' ? t('scaleEuHelp') : t('scaleBasicHelp')}
+                  {severityScale !== 'eu'
+                    ? t('scaleBasicHelp')
+                    : euChecklist
+                      ? t('scaleEuHelp')
+                      : t('scaleEuHelpPlain')}
                 </p>
               </fieldset>
+
+              <div className="space-y-2">
+                <Label htmlFor="template-next-test">{tc('nextTestDue')}</Label>
+                <Select
+                  value={nextTestMonths === null ? 'none' : String(nextTestMonths)}
+                  onValueChange={(v) => setNextTestMonths(v === 'none' ? null : Number(v))}
+                >
+                  <SelectTrigger id="template-next-test">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{tc('notSet')}</SelectItem>
+                    {TEST_INTERVALS.map((interval) => (
+                      <SelectItem key={interval.months} value={String(interval.months)}>
+                        {tc(interval.key)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-muted-foreground text-xs">{t('nextTestHelp')}</p>
+              </div>
 
               <div className="flex items-start gap-2 rounded-lg border p-3">
                 <Switch

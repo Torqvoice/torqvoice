@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { registerInstaller } from '@/lib/packages/registry'
+import { isTestInterval } from './testIntervals'
 
 /**
  * The inspection-template content type.
@@ -44,6 +45,8 @@ export const packagedTemplateSchema = z.object({
   country: z.string().length(2).nullish(),
   standard: z.string().max(64).nullish(),
   severityScale: z.enum(['eu', 'basic']).default('eu'),
+  // An interval this version does not offer is dropped, not a reason to refuse the file.
+  nextTestMonths: z.number().int().refine(isTestInterval).nullish().catch(null),
   sections: z.array(packagedSectionSchema).min(1).max(60),
 })
 

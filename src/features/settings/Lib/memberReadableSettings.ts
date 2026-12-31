@@ -57,6 +57,9 @@ export const MEMBER_READABLE_SETTINGS: ReadonlySet<SettingKey> = new Set<Setting
   SETTING_KEYS.MAINTENANCE_SERVICE_INTERVAL,
   SETTING_KEYS.MAINTENANCE_APPROACHING_THRESHOLD,
 
+  // What a technician picks from on an inspection.
+  SETTING_KEYS.INSPECTION_VEHICLE_CATEGORIES,
+
   // How a document looks, and who it says it is from. All of it is printed on
   // what the customer receives.
   SETTING_KEYS.INVOICE_ACTIVE_DESIGN,

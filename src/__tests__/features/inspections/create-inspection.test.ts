@@ -32,6 +32,7 @@ vi.mock('@/lib/db', () => ({
     inspection: { findFirst: vi.fn() },
     inspectionItem: { createMany: vi.fn() },
     serviceRecord: { findFirst: vi.fn() },
+    appSetting: { findMany: vi.fn() },
     $transaction: vi.fn(),
   },
 }))
@@ -409,5 +410,40 @@ describe('createInspection from a work order', () => {
   })
   it('leaves a locked invoice as the customer has it', async () => {
     expect(await start(null, true)).toEqual({ inspectionId: 'insp-1' })
+  })
+})
+
+describe('createInspection: the next test date', () => {
+  const start = async (nextTestMonths: number | null) => {
+    setupAuth()
+    vi.mocked(db.vehicle.findFirst).mockResolvedValue({ id: VEHICLE_ID } as any)
+    vi.mocked(db.inspectionTemplate.findFirst).mockResolvedValue({
+      ...TEMPLATE_WITH_ITEMS,
+      nextTestMonths,
+    } as any)
+    vi.mocked(db.appSetting.findMany).mockResolvedValue([
+      { key: 'workshop.timezone', value: 'America/Vancouver' },
+    ] as any)
+    const create = vi.fn().mockResolvedValue({ id: 'insp-1' })
+    vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
+      fn({ inspection: { create }, inspectionItem: { createMany: vi.fn() } })
+    )
+    const result = await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
+    expect(result.success).toBe(true)
+    return create.mock.calls[0][0].data.nextTestDue
+  }
+
+  it("is the checklist's interval from today, on the workshop's calendar", async () => {
+    // The evening of 4 May in Vancouver, already 5 May in UTC.
+    vi.useFakeTimers({ now: new Date('2026-05-05T03:00:00Z'), toFake: ['Date'] })
+    try {
+      expect(await start(12)).toEqual(new Date('2027-05-04T07:00:00Z'))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('is left for somebody to choose when the checklist has none', async () => {
+    expect(await start(null)).toBeNull()
   })
 })

@@ -28,6 +28,7 @@ import { useSaveSettings } from '../use-save-settings'
 import { useUnsavedSettings } from '../unsaved-settings'
 import { cn } from '@/lib/utils'
 import { TemplateListClient } from '@/features/inspections/Components/TemplateListClient'
+import { VehicleCategoryList } from '@/features/inspections/Components/VehicleCategoryList'
 import { MarkTypeSettings } from '@/features/condition-map/Components/MarkTypeSettings'
 import type { MarkType } from '@/features/condition-map/Lib/markTypes'
 import { DesignPreview, PresetPreview } from '@/features/invoice-designer/Components/PresetPreview'
@@ -569,6 +570,7 @@ interface InspectionTemplate {
   country?: string | null
   standard?: string | null
   severityScale?: string | null
+  nextTestMonths?: number | null
   sections: InspectionTemplateSection[]
 }
 
@@ -585,6 +587,7 @@ export function TemplateSettings({
   savedDesigns = [],
   activeDesigns = { invoice: '', quote: '', certificate: '', work_order: '' },
   markTypes = [],
+  vehicleCategories = [],
 }: {
   inspectionTemplates?: InspectionTemplate[]
   /** The language the built-in checklists are written in, when any are installed. */
@@ -601,6 +604,8 @@ export function TemplateSettings({
   activeDesigns?: { invoice: string; quote: string; certificate: string; work_order: string }
   /** The workshop's kinds of mark on the condition map. */
   markTypes?: MarkType[]
+  /** The workshop's own vehicle categories. Empty: the EU's. */
+  vehicleCategories?: string[]
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -743,7 +748,13 @@ export function TemplateSettings({
       </div>
 
       {tab === 'inspections' ? (
-        <TemplateListClient templates={inspectionTemplates} checklistLanguage={checklistLanguage} />
+        <>
+          <TemplateListClient
+            templates={inspectionTemplates}
+            checklistLanguage={checklistLanguage}
+          />
+          <VehicleCategoryList categories={vehicleCategories} />
+        </>
       ) : tab === 'conditionMap' ? (
         <MarkTypeSettings types={markTypes} />
       ) : tab === 'workOrders' ? (

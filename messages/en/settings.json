@@ -3404,6 +3404,21 @@
       "hex": "Hexagon"
     }
   },
+  "vehicleCategories": {
+    "title": "Vehicle categories",
+    "description": "The categories you can pick on an inspection.",
+    "usingEu": "Right now you pick from the EU categories: {codes}. Add your own to use those instead.",
+    "usingOwn": "Inspections show only this list. Remove every line to go back to the EU categories.",
+    "placeholder": "e.g. Class 2 heavy vehicle",
+    "add": "Add category",
+    "rowLabel": "Category {number}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save"
+  },
   "openingHours": {
     "search": {
       "hours": "Opening hours",

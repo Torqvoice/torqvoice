@@ -46,6 +46,7 @@ function SeverityDot({ severity }: { severity: DefectSeverity }) {
 export function DefectSuggestions({
   check,
   scale,
+  euChecklist = false,
   currentCondition,
   history,
   disabled,
@@ -53,13 +54,16 @@ export function DefectSuggestions({
 }: {
   check: SuggestionCheck
   scale: SeverityScale
+  /** Only a test under the Directive has its wording headed with it. */
+  euChecklist?: boolean
   currentCondition: Condition
   history?: { text: string; severity: string }[]
   disabled?: boolean
   onPick: (suggestion: DefectSuggestion) => void
 }) {
   const t = useTranslations('inspections.suggestions')
-  const sourceLabel = (source: DefectSuggestion['source']) => t(`source.${source}`)
+  const sourceLabel = (source: DefectSuggestion['source']) =>
+    t(source === 'regulation' && !euChecklist ? 'source.regulationPlain' : `source.${source}`)
   const { label: gradeLabel } = useConditionLabels(scale)
   const [open, setOpen] = useState(false)
   const lib = useInspectionLibrary()

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
+  CalendarClock,
   ClipboardCheck,
   Copy,
   Globe2,
@@ -42,6 +43,7 @@ import { TemplateForm, type TemplateFormData } from './TemplateForm'
 import { TemplatePresetPicker } from './TemplatePresetPicker'
 import { TemplateExportDialog, TemplateImportDialog } from './TemplatePackageDialogs'
 import { TEMPLATE_PRESETS, presetPackageId, resolvePreset } from '../Lib/templatePresets'
+import { TEST_INTERVALS } from '../Lib/testIntervals'
 import { useInspectionLibrary } from '../Lib/useInspectionLibrary'
 
 interface TemplateSection {
@@ -77,6 +79,7 @@ interface Template {
   country?: string | null
   standard?: string | null
   severityScale?: string | null
+  nextTestMonths?: number | null
   packageId?: string | null
   sections: TemplateSection[]
 }
@@ -112,6 +115,8 @@ function TemplateCard({
     (sum, s) => sum + s.items.filter((i) => i.inputType === 'measurement').length,
     0
   )
+  const tc = useTranslations('inspections.certificate')
+  const nextTest = TEST_INTERVALS.find((interval) => interval.months === template.nextTestMonths)
   const isEu = template.severityScale === 'eu'
   const country = countryName(template.country, locale)
 
@@ -201,6 +206,12 @@ function TemplateCard({
           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
           {isEu ? t('euScale') : t('basicScale')}
         </Badge>
+        {nextTest && (
+          <Badge variant="outline" className="gap-1 text-[11px]">
+            <CalendarClock className="h-3 w-3" aria-hidden="true" />
+            {t('nextTest', { interval: tc(nextTest.key) })}
+          </Badge>
+        )}
       </div>
     </article>
   )

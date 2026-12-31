@@ -47,6 +47,7 @@ const check = {
 }
 
 beforeEach(() => {
+  vi.mocked(db.inspectionTemplate.create).mockClear()
   vi.mocked(db.inspectionTemplate.findFirst).mockResolvedValue({
     id: 'tpl-1',
     name: 'Handover',
@@ -54,6 +55,7 @@ beforeEach(() => {
     country: null,
     standard: 'custom',
     severityScale: 'basic',
+    nextTestMonths: 12,
     packageId: null,
     packageVersion: null,
     sections: [
@@ -90,4 +92,15 @@ describe('a checklist saved to a file', () => {
       expect.objectContaining({ name: 'Wheel nuts torqued', allowNotApplicable: false }),
     ])
   })
+})
+
+it('comes back with its next test interval, and without one this version does not offer', async () => {
+  const exported = await exportTemplatePackage('tpl-1')
+  const file = JSON.parse(JSON.stringify(exported.data?.manifest))
+  await importTemplatePackage(file)
+  file.contents[0].data.nextTestMonths = 7
+  expect(await importTemplatePackage(file)).toMatchObject({ success: true })
+  expect(
+    vi.mocked(db.inspectionTemplate.create).mock.calls.map((call) => call[0].data.nextTestMonths)
+  ).toEqual([12, null])
 })

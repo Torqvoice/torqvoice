@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isTestInterval } from '../Lib/testIntervals'
 
 /**
  * A check on a template. `inputType` decides which of the other fields matter:
@@ -41,6 +42,8 @@ export const createTemplateSchema = z.object({
   country: z.string().length(2).nullable().optional(),
   standard: z.string().optional(),
   severityScale: z.enum(['eu', 'basic']).default('eu'),
+  // Left out by a page opened before this existed, which then keeps what is saved.
+  nextTestMonths: z.number().int().refine(isTestInterval).nullable().optional(),
   sections: z.array(templateSectionSchema).min(1, 'Template must have at least one section'),
 })
 

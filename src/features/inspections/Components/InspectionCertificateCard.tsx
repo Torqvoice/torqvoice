@@ -34,13 +34,15 @@ const ADD_TECHNICIAN = '__add__'
 const NO_TECHNICIAN = 'none'
 
 /**
- * The certificate fields Directive 2014/45/EU Annex IV requires but that cannot
- * be derived from the checks themselves.
+ * The fields a report needs but that cannot be derived from the checks
+ * themselves: those Directive 2014/45/EU Annex IV requires, which other
+ * countries' tests ask for as well.
  *
  * Everything that can be filled in for the technician already is: the inspector
  * comes from the workshop roster and the place of test from workshop settings.
- * The next test date is one tap away and empty until somebody chooses it: the
- * card never shows a date the certificate does not have.
+ * The next test date is the checklist's own default, saved when the inspection
+ * was started, or empty until somebody chooses it: the card never shows a date
+ * the certificate does not have.
  */
 export function InspectionCertificateCard({
   inspection,
@@ -48,6 +50,8 @@ export function InspectionCertificateCard({
   workshopAddress,
   mileageLabel,
   isCompleted,
+  vehicleCategories = [],
+  euChecklist = false,
 }: {
   inspection: {
     id: string
@@ -66,6 +70,10 @@ export function InspectionCertificateCard({
   workshopAddress: string
   mileageLabel: string
   isCompleted: boolean
+  /** The workshop's own categories. Empty: the EU's. */
+  vehicleCategories?: string[]
+  /** Only a test under Directive 2014/45/EU cites it. */
+  euChecklist?: boolean
 }) {
   const t = useTranslations('inspections.certificate')
   const router = useRouter()
@@ -114,6 +122,24 @@ export function InspectionCertificateCard({
 
   const activeInterval = matchInterval(testDate, nextTestDue, timezone)
   const locationOverridden = !!workshopAddress && placeOfTest !== workshopAddress
+
+  const categoryOptions = useMemo(() => {
+    const euOption = (code: (typeof VEHICLE_CATEGORIES)[number]) => ({
+      value: code as string,
+      label: `${code} ${t(`categories.${code}`)}`,
+    })
+    const options =
+      vehicleCategories.length > 0
+        ? vehicleCategories.map((name) => ({ value: name, label: name }))
+        : VEHICLE_CATEGORIES.map(euOption)
+    // One picked before the list was changed is still what the report says.
+    const saved = persisted.vehicleCategory
+    if (saved !== NO_TECHNICIAN && !options.some((option) => option.value === saved)) {
+      const code = VEHICLE_CATEGORIES.find((category) => category === saved)
+      options.push(code ? euOption(code) : { value: saved, label: saved })
+    }
+    return options
+  }, [persisted.vehicleCategory, t, vehicleCategories])
 
   const handleTechnicianChange = (value: string) => {
     if (value === ADD_TECHNICIAN) {
@@ -191,7 +217,9 @@ export function InspectionCertificateCard({
           <h2 id={`${fieldId}-heading`} className="text-sm font-semibold">
             {t('title')}
           </h2>
-          <p className="text-muted-foreground text-xs">{t('description')}</p>
+          <p className="text-muted-foreground text-xs">
+            {t(euChecklist ? 'description' : 'descriptionPlain')}
+          </p>
         </div>
       </header>
 
@@ -248,14 +276,16 @@ export function InspectionCertificateCard({
             }}
             disabled={isCompleted}
             placeholder={t('notRecorded')}
-            options={[
-              { value: NO_TECHNICIAN, label: t('notRecorded') },
-              ...VEHICLE_CATEGORIES.map((code) => ({
-                value: code,
-                label: `${code} ${t(`categories.${code}`)}`,
-              })),
-            ]}
+            options={[{ value: NO_TECHNICIAN, label: t('notRecorded') }, ...categoryOptions]}
           />
+          {!isCompleted && (
+            <Link
+              href="/settings/templates?tab=inspections#inspection-categories"
+              className="text-primary inline-block text-xs hover:underline"
+            >
+              {t('editCategories')}
+            </Link>
+          )}
         </div>
 
         <div className="space-y-1.5">
@@ -388,7 +418,11 @@ export function InspectionCertificateCard({
               </div>
             )}
           </div>
-          {!isCompleted && <p className="text-muted-foreground text-xs">{t('intervalHelp')}</p>}
+          {!isCompleted && (
+            <p className="text-muted-foreground text-xs">
+              {t(euChecklist ? 'intervalHelp' : 'intervalHelpPlain')}
+            </p>
+          )}
         </div>
       </div>
 

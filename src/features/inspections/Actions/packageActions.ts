@@ -49,6 +49,7 @@ export async function exportTemplatePackage(
         country: template.country,
         standard: template.standard,
         severityScale: template.severityScale === 'basic' ? 'basic' : 'eu',
+        nextTestMonths: template.nextTestMonths,
         sections: template.sections.map((section) => ({
           name: section.name,
           description: section.description,
@@ -156,6 +157,7 @@ export async function importTemplatePackage(raw: unknown) {
               country: data.country ?? null,
               standard: data.standard ?? 'custom',
               severityScale: data.severityScale,
+              nextTestMonths: data.nextTestMonths ?? null,
               packageId: manifest.id,
               packageVersion: manifest.version,
               packageSource: 'file',

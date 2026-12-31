@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { VEHICLE_CATEGORY_MAX } from '../Lib/vehicleCategories'
 import { READING_MAX } from '@/lib/input-limits'
 
 export const createInspectionSchema = z.object({
@@ -25,7 +26,8 @@ export const updateInspectionItemSchema = z.object({
 /** Roadworthiness certificate fields — Directive 2014/45/EU Annex IV. */
 export const updateInspectionDetailsSchema = z.object({
   mileage: z.coerce.number().int().min(0).max(READING_MAX).nullable().optional(),
-  vehicleCategory: z.string().max(10).nullable().optional(),
+  // An EU code such as M1, or a category the workshop wrote itself.
+  vehicleCategory: z.string().max(VEHICLE_CATEGORY_MAX).nullable().optional(),
   certificateNumber: z.string().max(64).nullable().optional(),
   // The inspector is picked from the workshop's technicians; the name is
   // snapshotted from the chosen record rather than sent by the client.

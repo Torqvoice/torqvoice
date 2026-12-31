@@ -24,6 +24,10 @@ export const TEST_INTERVALS: { months: number; label: string; key: string }[] = 
   { months: 48, label: '4 years', key: 'years4' },
 ]
 
+/** Whether a stored number of months is one of the intervals on offer. */
+export const isTestInterval = (months: number) =>
+  TEST_INTERVALS.some((interval) => interval.months === months)
+
 /** The day (yyyy-mm-dd) an instant falls on in the workshop, which is what the date input speaks. */
 export function toISODate(value: Date | string | null | undefined, timeZone = ''): string {
   if (!value) return ''

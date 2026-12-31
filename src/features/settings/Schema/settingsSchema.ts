@@ -164,6 +164,8 @@ export const SETTING_KEYS = {
   WORK_ORDER_ACTIVE_DESIGN: 'work_order.activeDesign',
   QUOTE_FONT_FAMILY: 'quote.fontFamily',
   QUOTE_HEADER_STYLE: 'quote.headerStyle',
+  /// The workshop's own vehicle categories, a JSON list. Empty: the EU's.
+  INSPECTION_VEHICLE_CATEGORIES: 'inspections.vehicleCategories',
   /// Inspection reminders and the booking link they carry.
   INSPECTION_DURATION_MINUTES: 'inspectionReminders.durationMinutes',
   INSPECTION_BOOKING_LEAD_DAYS: 'inspectionReminders.leadDays',

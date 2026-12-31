@@ -202,6 +202,7 @@ export function InspectionItemRow({
   scale,
   country = null,
   standard = null,
+  euChecklist = false,
   isCompleted,
   history,
   quoteRequested = false,
@@ -232,6 +233,8 @@ export function InspectionItemRow({
   country?: string | null
   /** The regime the template follows; picks whose defect wording is offered. */
   standard?: string | null
+  /** Whether the checklist is a test under Directive 2014/45/EU. */
+  euChecklist?: boolean
   isCompleted: boolean
   /** Wording this workshop has used before on a check of this name. */
   history?: { text: string; severity: string }[]
@@ -838,6 +841,7 @@ export function InspectionItemRow({
                 standard,
               }}
               scale={scale}
+              euChecklist={euChecklist}
               currentCondition={condition}
               history={history}
               onPick={applySuggestion}

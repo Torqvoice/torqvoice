@@ -75,6 +75,15 @@ export const templatesEntries: SettingsEntry[] = [
     keywords: ['checklists', 'inspection checklist', 'inspection template', 'check items'],
   },
   {
+    id: 'templates.vehicleCategories',
+    page: 'templates',
+    title: 'vehicleCategories.title',
+    description: 'vehicleCategories.description',
+    anchor: 'inspection-categories',
+    query: 'tab=inspections',
+    keywords: ['vehicle class', 'vehicle type', 'm1', 'n1', 'inspection category'],
+  },
+  {
     id: 'templates.conditionMap',
     page: 'templates',
     title: 'templates.tabs.conditionMap',
