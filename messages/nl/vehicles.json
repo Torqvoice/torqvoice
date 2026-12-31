@@ -9,6 +9,8 @@
     "foundInArchived": "Gevonden bij gearchiveerde voertuigen: {count}",
     "emptyArchived": "Geen gearchiveerde voertuigen.",
     "empty": "Nog geen voertuigen.",
+    "emptyInspectionOverdue": "Bij geen enkel voertuig is de APK verlopen.",
+    "emptyInspectionDue": "In deze periode verloopt geen enkele APK.",
     "table": {
       "plate": "Kenteken",
       "vehicle": "Voertuig",

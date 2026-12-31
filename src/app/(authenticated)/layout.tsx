@@ -11,6 +11,7 @@ import { NotificationInitializer } from '@/features/notifications/Components/Not
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { mileageReachedReminderIds } from '@/features/vehicles/Lib/mileageReminders.server'
 import { announcementsToShow, parseHintIds } from '@/features/settings/Lib/featureHints'
 import { getFeatures, isCloudMode } from '@/lib/features'
 import { WhiteLabelCtaProvider } from '@/components/white-label-cta-context'
@@ -254,13 +255,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
         })
       : 0,
     visibleSubjects.includes(PermissionSubject.VEHICLES)
-      ? db.reminder.count({
-          where: {
-            organizationId: data.organizationId,
-            isCompleted: false,
-            dueDate: { lt: endOfToday },
-          },
-        })
+      ? mileageReachedReminderIds({ organizationId: data.organizationId }).then((reached) =>
+          db.reminder.count({
+            where: {
+              organizationId: data.organizationId,
+              isCompleted: false,
+              OR: [{ dueDate: { lt: endOfToday } }, { id: { in: reached } }],
+            },
+          })
+        )
       : 0,
     visibleSubjects.includes(PermissionSubject.CUSTOMERS)
       ? countUnreadMessages(data.organizationId)

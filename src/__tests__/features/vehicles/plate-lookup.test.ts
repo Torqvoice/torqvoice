@@ -69,6 +69,9 @@ describe('plate helpers', () => {
     expect(compactPlate('sk-209-x')).toBe('SK209X')
     expect(compactPlate(' AB 123 CD ')).toBe('AB123CD')
     expect(compactPlate('90-27-QL')).toBe('9027QL')
+    // Two different plates, which only the letters tell apart.
+    expect(compactPlate('а 123 вс')).toBe('А123ВС')
+    expect(compactPlate('х-123-км')).toBe('Х123КМ')
   })
 
   it('knows a plate from a stray keystroke', () => {

@@ -17,6 +17,12 @@ vi.mock('@/lib/email', () => ({
   sendOrgMail: vi.fn(),
   getOrgFromAddress: vi.fn().mockResolvedValue('Shop <shop@example.com>'),
 }))
+// Which reminders have reached their mileage is one SQL query, checked against
+// Postgres in src/__tests__/db/mileage-reminders.db.test.ts.
+const mileageReached = vi.hoisted(() => ({ ids: [] as string[] }))
+vi.mock('@/features/vehicles/Lib/mileageReminders.server', () => ({
+  mileageReachedReminderIds: async () => mileageReached.ids,
+}))
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
@@ -76,19 +82,49 @@ beforeEach(() => {
 
 afterEach(() => {
   unfreezeOrganization(ORG_A)
+  mileageReached.ids = []
 })
 
 describe('processDueReminders', () => {
+  it('notifies about a reminder with only a mileage once the vehicle reaches it', async () => {
+    mileageReached.ids = ['rem-oil']
+    const oil = dueReminder({
+      id: 'rem-oil',
+      title: 'Oil change',
+      dueDate: null,
+      dueMileage: 40000,
+    })
+    // The table answers the way Postgres would: this reminder has no date.
+    vi.mocked(db.reminder.findMany).mockImplementation((async (args: { where: unknown }) =>
+      JSON.stringify(args.where).includes('"id":{"in":["rem-oil"]}') ? [oil] : []) as never)
+
+    expect(await processDueReminders(new Date('2026-08-13T12:00:00Z'))).toBe(1)
+
+    expect(vi.mocked(notify)).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'reminder.due', entityId: 'rem-oil' })
+    )
+    // Claimed by the mileage it was found with, so one moved up in the
+    // meantime stays quiet.
+    expect(vi.mocked(db.reminder.updateManyAndReturn).mock.calls[0][0].where).toMatchObject({
+      notifiedAt: null,
+      OR: expect.arrayContaining([{ id: 'rem-oil', dueMileage: 40000 }]),
+    })
+  })
+
   it("keeps a frozen workshop's reminders out of the batch, but not reminders without a workshop", async () => {
     vi.mocked(db.reminder.findMany).mockResolvedValue([])
     await processDueReminders(new Date('2026-08-13T12:00:00Z'))
-    expect(vi.mocked(db.reminder.findMany).mock.calls[0][0]?.where).not.toHaveProperty('AND')
+    expect(JSON.stringify(vi.mocked(db.reminder.findMany).mock.calls[0][0]?.where)).not.toContain(
+      'organizationId'
+    )
 
     freezeOrganization(ORG_A)
     await processDueReminders(new Date('2026-08-13T12:00:00Z'))
     expect(vi.mocked(db.reminder.findMany).mock.calls[1][0]?.where).toMatchObject({
       isCompleted: false,
-      AND: [{ OR: [{ organizationId: null }, { organizationId: { notIn: [ORG_A] } }] }],
+      AND: expect.arrayContaining([
+        { OR: [{ organizationId: null }, { organizationId: { notIn: [ORG_A] } }] },
+      ]),
     })
   })
 
@@ -287,6 +323,24 @@ describe('updateReminder — re-arm on reschedule', () => {
         data: expect.objectContaining({ notifiedAt: null }),
       })
     )
+  })
+
+  it('clears notifiedAt when only the due mileage changes', async () => {
+    setupOrgAOwner()
+    vi.mocked(db.vehicle.findFirst).mockResolvedValue({ id: 'veh-1', customerId: null } as never)
+    vi.mocked(db.reminder.findFirst).mockResolvedValue({
+      id: 'rem-1',
+      vehicleId: 'veh-1',
+      dueDate: null,
+      dueMileage: 40000,
+    } as never)
+    vi.mocked(db.reminder.update).mockResolvedValue({ id: 'rem-1' } as never)
+
+    await updateReminder({ id: 'rem-1', vehicleId: 'veh-1', title: 'x', dueMileage: 55000 })
+    await updateReminder({ id: 'rem-1', vehicleId: 'veh-1', title: 'y', dueMileage: 40000 })
+
+    const saved = vi.mocked(db.reminder.update).mock.calls.map(([args]) => args.data.notifiedAt)
+    expect(saved).toEqual([null, undefined])
   })
 
   it('keeps notifiedAt when the due date is unchanged', async () => {

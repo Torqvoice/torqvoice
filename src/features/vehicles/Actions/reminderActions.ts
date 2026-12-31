@@ -137,9 +137,12 @@ export async function updateReminder(input: unknown) {
           description: data.description !== undefined ? data.description || null : undefined,
           dueDate: newDueDate,
           dueMileage: data.dueMileage !== undefined ? (data.dueMileage ?? null) : undefined,
-          // A rescheduled reminder should notify again when the new date comes due
+          // A rescheduled reminder should notify again when the new date or
+          // the new mileage comes due
           notifiedAt:
-            newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()
+            (newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()) ||
+            (data.dueMileage !== undefined &&
+              (data.dueMileage ?? null) !== (reminder.dueMileage ?? null))
               ? null
               : undefined,
         },

@@ -8,6 +8,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useDateSettings } from '@/components/date-settings-context'
+import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
+import { reminderUrgency } from '@/features/vehicles/Lib/reminderUrgency'
 import { AppCard } from '@/components/app-card'
 import type { InspectionsDueSummary } from '@/features/vehicles/Actions/inspectionStatusActions'
 import { CardEmpty } from '@/components/card-empty'
@@ -148,6 +151,7 @@ interface ReminderItem {
   title: string
   description: string | null
   dueDate: Date | null
+  hasDueTime?: boolean
   dueMileage: number | null
   customer: { id: string; name: string } | null
   vehicle: {
@@ -156,6 +160,7 @@ interface ReminderItem {
     model: string
     year: number
     licensePlate: string | null
+    mileage?: number
   } | null
 }
 
@@ -407,6 +412,7 @@ export function DashboardClient({
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
   const router = useRouter()
   const { formatDate } = useFormatDate()
+  const { timezone } = useDateSettings()
   const [navigatingId, setNavigatingId] = useState<string | null>(null)
   const recentNav = useTableKeyboardNav()
   const activeNav = useTableKeyboardNav()
@@ -973,12 +979,9 @@ export function DashboardClient({
                 ) : (
                   <div className="divide-y">
                     {upcomingReminders.map((r) => {
-                      const now = new Date()
-                      const sevenDaysFromNow = new Date(now)
-                      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7)
-                      const isOverdue = r.dueDate && new Date(r.dueDate) < now
-                      const isDueSoon =
-                        r.dueDate && !isOverdue && new Date(r.dueDate) <= sevenDaysFromNow
+                      const urgency = reminderUrgency(r, r.vehicle?.mileage, timezone)
+                      const isOverdue = urgency === 'overdue'
+                      const isDueSoon = urgency === 'due-soon'
 
                       return (
                         <div
@@ -2256,8 +2259,9 @@ export function DashboardClient({
                   <div className="divide-y">
                     {inspectionsDue.items.map((item) => {
                       const due = new Date(item.dueAt)
-                      const isOverdue = due.getTime() < Date.now()
-                      const isSoon = !isOverdue && due.getTime() - Date.now() < 30 * 86_400_000
+                      const tone = inspectionTone(due, timezone)
+                      const isOverdue = tone === 'overdue'
+                      const isSoon = tone === 'soon'
                       return (
                         <div
                           key={item.vehicleId}

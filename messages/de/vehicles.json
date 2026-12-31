@@ -9,6 +9,8 @@
     "foundInArchived": "Bei den archivierten Fahrzeugen gefunden: {count}",
     "emptyArchived": "Keine archivierten Fahrzeuge.",
     "empty": "Noch keine Fahrzeuge.",
+    "emptyInspectionOverdue": "Bei keinem Fahrzeug ist die HU überfällig.",
+    "emptyInspectionDue": "In diesem Zeitraum ist keine HU fällig.",
     "table": {
       "plate": "Kennzeichen",
       "vehicle": "Fahrzeug",

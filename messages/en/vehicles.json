@@ -9,6 +9,8 @@
     "foundInArchived": "Found in archived vehicles: {count}",
     "emptyArchived": "No archived vehicles.",
     "empty": "No vehicles yet.",
+    "emptyInspectionOverdue": "No vehicles have an overdue inspection.",
+    "emptyInspectionDue": "No inspections are due in this period.",
     "table": {
       "plate": "Plate",
       "vehicle": "Vehicle",
