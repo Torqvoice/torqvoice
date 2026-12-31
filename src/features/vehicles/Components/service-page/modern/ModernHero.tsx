@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useFormatDate } from '@/lib/use-format-date'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { NewInspectionDialog } from '@/features/inspections/Components/NewInspectionDialog'
 import type { WarrantyFields } from '@/lib/warranty'
 import { useServiceLabels } from '../../../Lib/useServiceLabels'
@@ -249,6 +250,8 @@ export function ModernHero({
   )
 
   const [showStartInspection, setShowStartInspection] = useState(false)
+  const { may } = useViewerRights()
+  const mayInspect = may('create', 'inspections')
   const opened = record.createdAt ? new Date(record.createdAt) : null
   const openedBy = record.createdBy?.name ? shortName(record.createdBy.name) : null
 
@@ -263,7 +266,8 @@ export function ModernHero({
   // Whose car, which car and its plate.
   const plate = vehicle?.licensePlate?.trim() || null
   // The inspection and the quotes the job came from, or the one to start.
-  const startsInspection = !record.inspection && record.type === 'inspection' && !!vehicle
+  const startsInspection =
+    mayInspect && !record.inspection && record.type === 'inspection' && !!vehicle
   const hasSource = !!record.inspection || !!record.quotes?.length || startsInspection
 
   const warrantyLabel =

@@ -6,6 +6,7 @@ import { getVehicleRows } from '@/features/vehicles/Actions/getVehicleRows'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { VehiclesClient } from '../vehicles-client'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { pageTitle } from '@/lib/page-title'
 
@@ -58,11 +59,7 @@ export default async function VehiclesPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {result.error || (await getTranslations('vehicles.list'))('error')}
-          </p>
-        </div>
+        <PageRefused result={result} fallback={(await getTranslations('vehicles.list'))('error')} />
       </>
     )
   }

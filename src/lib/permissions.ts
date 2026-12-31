@@ -207,3 +207,10 @@ export function hasAllPermissions(
 ): boolean {
   return required.every((req) => hasPermission(userPermissions, req))
 }
+
+/** A person's single permissions, or undefined for somebody with full access. */
+export type GrantedRights = { action: string; subject: string }[] | undefined
+
+export function mayWith(granted: GrantedRights, action: string, subject: string): boolean {
+  return !granted || granted.some((p) => p.action === action && p.subject === subject)
+}

@@ -3,6 +3,7 @@
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { updateRoleSchema } from '../Schema/teamSchema'
+import { assertRoleNameFree } from '../Lib/roleName.server'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
@@ -19,6 +20,9 @@ export async function updateRole(input: unknown) {
         where: { id: data.roleId, organizationId },
       })
       if (!existing) throw new Error('Role not found')
+      if (data.name !== undefined && data.name !== existing.name) {
+        await assertRoleNameFree(organizationId, data.name, existing.id)
+      }
 
       const updated = await db.$transaction(async (tx) => {
         if (data.permissions) {

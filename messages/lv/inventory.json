@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Skenēt",
   "barcodeScan": {
-    "lookupFailed": "Neizdevās sameklēt detaļu. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "title": "Noskenētā detaļa",
     "notFound": "Detaļa ar svītrkodu „{barcode}” nav atrasta",
     "createNew": "Izveidot jaunu detaļu",
@@ -83,7 +82,8 @@
     "addedStock": "Noliktavai pievienots: {amount}",
     "customAmount": "Skaits...",
     "scanParts": "Skenēt detaļas",
-    "notTracked": "Šai detaļai krājumi netiek uzskaitīti"
+    "notTracked": "Šai detaļai krājumi netiek uzskaitīti",
+    "lookupFailed": "Neizdevās sameklēt detaļu. Pārbaudiet savienojumu un mēģiniet vēlreiz."
   },
   "form": {
     "editPart": "Rediģēt detaļu",

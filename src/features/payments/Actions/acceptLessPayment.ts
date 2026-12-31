@@ -190,6 +190,8 @@ export async function acceptLessPayment(input: unknown) {
       }
     },
     {
+      // More than recording a payment (createPayment): it writes off part of
+      // the invoice, so it takes the billing right as well as the job's.
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.BILLING },
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },

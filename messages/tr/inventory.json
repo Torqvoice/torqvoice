@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Tara",
   "barcodeScan": {
-    "lookupFailed": "Parça aranamadı. Bağlantıyı kontrol edip tekrar deneyin.",
     "title": "Taranan parça",
     "notFound": "\"{barcode}\" barkodu için parça bulunamadı",
     "createNew": "Yeni parça oluştur",
@@ -83,7 +82,8 @@
     "addedStock": "Stoka {amount} eklendi",
     "customAmount": "Adet...",
     "scanParts": "Parça tara",
-    "notTracked": "Bu parçanın stoğu takip edilmiyor"
+    "notTracked": "Bu parçanın stoğu takip edilmiyor",
+    "lookupFailed": "Parça aranamadı. Bağlantıyı kontrol edip tekrar deneyin."
   },
   "form": {
     "editPart": "Parçayı düzenle",

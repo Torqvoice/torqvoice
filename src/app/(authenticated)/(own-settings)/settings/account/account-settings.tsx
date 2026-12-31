@@ -46,8 +46,9 @@ import { signInUrlFor } from '@/lib/signed-out'
 import { useCooldown } from '@/hooks/use-cooldown'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { PasswordFeedback, PasswordMatchFeedback } from '@/components/password-feedback'
-import { useReportUnsaved } from '../unsaved-settings'
+import { useReportUnsaved } from '@/app/(authenticated)/settings/unsaved-settings'
 
 export function AccountSettings({
   twoFactorEnabled: initialTwoFactorEnabled,
@@ -74,6 +75,9 @@ export function AccountSettings({
   const router = useRouter()
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
+  const { may } = useViewerRights()
+  // The rule of requestEmailChange, so nobody types an address it will refuse.
+  const canChangeEmail = may('update', 'settings')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
 
@@ -406,7 +410,14 @@ export function AccountSettings({
               }}
               placeholder={t('account.emailPlaceholder')}
               autoComplete="off"
+              disabled={!canChangeEmail}
+              aria-describedby={canChangeEmail ? undefined : 'profile-email-closed'}
             />
+            {!canChangeEmail && (
+              <p id="profile-email-closed" className="text-xs text-muted-foreground">
+                {tCommon('errors.forbidden')}
+              </p>
+            )}
             {emailVerificationRequired && (
               <div className="flex items-center gap-2">
                 {emailVerified ? (
@@ -740,13 +751,18 @@ export function AccountSettings({
       <PasskeySettings />
 
       {/* Account deletion moved to Settings -> Data, where all destructive
-          data operations live together. */}
-      <p className="text-sm text-muted-foreground">
-        {t('account.deleteAccountMoved')}{' '}
-        <Link href="/settings/data" className="underline underline-offset-2 hover:text-foreground">
-          {t('account.deleteAccountMovedLink')}
-        </Link>
-      </p>
+          data operations live together. That page needs settings access. */}
+      {may('read', 'settings') && (
+        <p className="text-sm text-muted-foreground">
+          {t('account.deleteAccountMoved')}{' '}
+          <Link
+            href="/settings/data"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {t('account.deleteAccountMovedLink')}
+          </Link>
+        </p>
+      )}
     </div>
   )
 }

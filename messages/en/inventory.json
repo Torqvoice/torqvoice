@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Scan",
   "barcodeScan": {
-    "lookupFailed": "Could not look up the part. Check the connection and try again.",
     "title": "Scanned Part",
     "notFound": "No part found for barcode \"{barcode}\"",
     "createNew": "Create New Part",
@@ -83,7 +82,8 @@
     "addedStock": "Added {amount} to stock",
     "customAmount": "Qty...",
     "scanParts": "Scan Parts",
-    "notTracked": "Stock is not tracked for this part"
+    "notTracked": "Stock is not tracked for this part",
+    "lookupFailed": "Could not look up the part. Check the connection and try again."
   },
   "form": {
     "editPart": "Edit Part",

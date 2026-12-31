@@ -3,12 +3,13 @@ import { headers } from 'next/headers'
 import { getCachedSession, getCachedMembership } from './cached-session'
 import { db } from './db'
 import type { PermissionInput } from './permissions'
-import { hasAllPermissions, PermissionAction } from './permissions'
+import { hasAllPermissions, hasPermission, PermissionAction } from './permissions'
 import { logAudit } from '@/lib/audit'
 import type { AuditEvent } from '@/lib/audit'
 import type { FeatureGatedError } from '@/lib/features'
 import { type FieldError, fieldErrorsFromZod } from '@/lib/field-errors'
-import { publicErrorMessage } from '@/lib/public-error-message'
+import { isInternalError, publicErrorMessage } from '@/lib/public-error-message'
+import { refusalText } from '@/lib/refusal-text.server'
 import { runAsActor } from '@/lib/realtime/actor.server'
 import { SCOPED_SESSION_MESSAGE, sessionOrganizationScope } from './session-scope'
 import { isRestoring, RESTORE_IN_PROGRESS_MESSAGE } from '@/lib/backup/freeze'
@@ -23,11 +24,13 @@ export type ActionResult<T = unknown> = {
   /** Set when the action was refused by the plan rather than by a failure. */
   gated?: GatedFeature
   /**
-   * Set when this person's role does not allow the action. `error` is an
-   * English sentence for the log; a screen that can say something more useful
-   * than "it failed" (who to ask, what to ask for) checks this instead.
+   * Set when this person's role does not allow the action. `error` says so in
+   * the person's own language (lib/refusal-text.server.ts), so never compare
+   * its words; a screen that wants to act on a refusal checks this instead.
    */
   forbidden?: boolean
+  /** Set when nobody is signed in any more, for a screen that can say what to do next. */
+  signedOut?: boolean
   /**
    * Set when a vehicle's or a customer's save was stopped by the workshop's
    * own fields: which ones, so the form can mark each under the field.
@@ -72,6 +75,11 @@ type AuditBuilder<T> = (args: {
 type WithAuthOptions<T = unknown> = {
   requiredPermissions?: PermissionInput[]
   /**
+   * Any one of these is enough, on top of all of `requiredPermissions`. For
+   * the action two kinds of people may do, each through a right of their own.
+   */
+  anyPermissions?: PermissionInput[]
+  /**
    * The action changes the person's account rather than the workshop: their
    * email, the account itself, a workshop of their own. Refused to a session
    * a workshop minted without a password (lib/session-scope.ts), because that
@@ -110,7 +118,7 @@ export async function withAuth<T>(
     const session = await getCachedSession()
 
     if (!session?.user?.id) {
-      return { success: false, error: 'Unauthorized' }
+      return { success: false, error: await refusalText('signedOut'), signedOut: true }
     }
 
     // A session bound to one workshop acts as a member of it and nothing
@@ -130,7 +138,7 @@ export async function withAuth<T>(
     const membership = await getCachedMembership(session.user.id)
 
     if (!membership?.organizationId) {
-      return { success: false, error: 'No organization found' }
+      return { success: false, error: await refusalText('noWorkshop') }
     }
 
     const isOwnerOrAdmin = membership?.role === 'owner' || membership?.role === 'admin'
@@ -152,16 +160,18 @@ export async function withAuth<T>(
     // restore has to protect. An action that writes real rows must declare an
     // UPDATE, CREATE or DELETE permission.
     if (isRestoring(ctx.organizationId)) {
+      const declared = [...(options.requiredPermissions ?? []), ...(options.anyPermissions ?? [])]
       const readOnly =
-        (options.requiredPermissions?.length ?? 0) > 0 &&
-        options.requiredPermissions?.every((p) => p.action === PermissionAction.READ)
+        declared.length > 0 && declared.every((p) => p.action === PermissionAction.READ)
       if (!options.allowDuringRestore && !readOnly) {
         return { success: false, error: RESTORE_IN_PROGRESS_MESSAGE }
       }
     }
 
     // Check permissions if required (super admins bypass all permission checks)
-    if (!isSuperAdmin && options.requiredPermissions && options.requiredPermissions.length > 0) {
+    const required = options.requiredPermissions ?? []
+    const anyOf = options.anyPermissions ?? []
+    if (!isSuperAdmin && (required.length > 0 || anyOf.length > 0)) {
       // A member with no role has no permissions.
       //
       // This used to skip the check entirely, which made such an account
@@ -185,19 +195,30 @@ export async function withAuth<T>(
       // which is what the UI has always claimed.
       if (!isOwnerOrAdmin && !roleIsAdmin) {
         const userPermissions = membership?.customRole?.permissions ?? []
-        if (!hasAllPermissions(userPermissions, options.requiredPermissions)) {
+        const allowed =
+          hasAllPermissions(userPermissions, required) &&
+          (anyOf.length === 0 || anyOf.some((p) => hasPermission(userPermissions, p)))
+        if (!allowed) {
           // Log failed permission attempt
           const meta = await getRequestMeta()
           logAudit(ctx, {
             action: 'auth.permissionDenied',
-            message: `Permission denied: ${options.requiredPermissions.map((p) => `${p.action}:${p.subject}`).join(', ')}`,
-            metadata: { requiredPermissions: options.requiredPermissions },
+            message: `Permission denied: ${[
+              ...required.map((p) => `${p.action}:${p.subject}`),
+              ...(anyOf.length > 0
+                ? [anyOf.map((p) => `${p.action}:${p.subject}`).join(' or ')]
+                : []),
+            ].join(', ')}`,
+            metadata: {
+              requiredPermissions: required,
+              ...(anyOf.length > 0 ? { anyPermissions: anyOf } : {}),
+            },
             ip: meta.ip,
             userAgent: meta.userAgent,
           }).catch(() => {
             /* best-effort */
           })
-          return { success: false, error: 'Insufficient permissions', forbidden: true }
+          return { success: false, error: await refusalText('forbidden'), forbidden: true }
         }
       }
     }
@@ -276,6 +297,11 @@ export async function withAuth<T>(
     // own words, or a plain sentence when the error came from the database or
     // the runtime: a raw query error once filled the vehicle list.
     console.error('[withAuth] Error:', error)
-    return { success: false, error: publicErrorMessage(error) }
+    return {
+      success: false,
+      error: isInternalError(error)
+        ? await refusalText('somethingWrong')
+        : publicErrorMessage(error),
+    }
   }
 }

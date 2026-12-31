@@ -26,6 +26,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import type { PlanFeatures } from '@/lib/features'
+import { type GrantedRights, mayWith } from '@/lib/permissions'
 
 /**
  * Where the palette can take someone besides a record or a setting: the
@@ -240,7 +241,10 @@ export type ActionCommand = {
   href: string
   /** Key under `search.actions`. */
   titleKey: string
+  /** The page it opens needs READ on this. */
   subject: string
+  /** What it makes, which the role must be allowed to create. */
+  creates?: string
   keywords: string[]
   icon: LucideIcon
   adminOnly?: boolean
@@ -252,6 +256,7 @@ export const ACTION_COMMANDS: ActionCommand[] = [
     href: '/work-orders?new=1',
     titleKey: 'newWorkOrder',
     subject: 'work_orders',
+    creates: 'services',
     keywords: ['create job', 'add job', 'start job', 'new job', 'new service'],
     icon: Wrench,
   },
@@ -260,6 +265,7 @@ export const ACTION_COMMANDS: ActionCommand[] = [
     href: '/customers?create=true',
     titleKey: 'newCustomer',
     subject: 'customers',
+    creates: 'customers',
     keywords: ['add customer', 'create customer', 'new client', 'add person'],
     icon: Users,
   },
@@ -268,6 +274,7 @@ export const ACTION_COMMANDS: ActionCommand[] = [
     href: '/vehicles?create=true',
     titleKey: 'newVehicle',
     subject: 'vehicles',
+    creates: 'vehicles',
     keywords: ['add vehicle', 'add car', 'register car', 'new car', 'new boat'],
     icon: Car,
   },
@@ -276,6 +283,7 @@ export const ACTION_COMMANDS: ActionCommand[] = [
     href: '/quotes?create=true',
     titleKey: 'newQuote',
     subject: 'quotes',
+    creates: 'quotes',
     keywords: ['add quote', 'create quote', 'new estimate', 'new offer'],
     icon: FileText,
   },
@@ -284,6 +292,7 @@ export const ACTION_COMMANDS: ActionCommand[] = [
     href: '/inventory?create=true',
     titleKey: 'newPart',
     subject: 'inventory',
+    creates: 'inventory',
     keywords: ['add part', 'add stock', 'new item', 'add inventory'],
     icon: Package,
   },
@@ -303,7 +312,10 @@ export type CommandContext = {
   features?: PlanFeatures
   tireHotelEnabled?: boolean
   aiEnabled?: boolean
+  /** Owner, admin, or a role with full access. */
   isAdminOrOwner?: boolean
+  /** This person's single permissions; undefined for full access. */
+  granted?: GrantedRights
   /** The code service is connected, so fault codes have a page worth opening. */
   faultCodesEnabled?: boolean
 }
@@ -326,6 +338,7 @@ export function visiblePageCommands(ctx: CommandContext): PageCommand[] {
 export function visibleActionCommands(ctx: CommandContext): ActionCommand[] {
   return ACTION_COMMANDS.filter((action) => {
     if (action.adminOnly && !ctx.isAdminOrOwner) return false
+    if (action.creates && !mayWith(ctx.granted, 'create', action.creates)) return false
     return canAccessSubject(ctx, action.subject)
   })
 }

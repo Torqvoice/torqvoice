@@ -50,6 +50,8 @@ import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { canOpenAndEditSettings } from '@/lib/settings-access'
 import { canEditVehicles } from '@/lib/vehicle-access'
 import { canTakePayments } from '@/lib/billing-access'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { accessFor } from '@/lib/viewer-access'
 import { ServicePageClient } from '@/features/vehicles/Components/service-page/ServicePageClient'
 import { listDesignOptions } from '@/features/invoice-designer/Actions/documentDesignActions'
 import { capturedAtOf, rendersFromIssue } from '@/features/invoices/Lib/issuedInvoice'
@@ -57,6 +59,7 @@ import { invoiceDateFields } from '@/features/vehicles/Lib/invoiceDateFields'
 import { offeredPaymentProviders } from '@/features/integrations/Lib/payments'
 import { listWorkOrderStatuses } from '@/features/work-order-statuses/Actions/workOrderStatusActions'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { zonedDayKey } from '@/lib/timezone'
@@ -128,11 +131,10 @@ export async function ServiceRecordPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {result.error || (await getTranslations('service.page'))('notFound')}
-          </p>
-        </div>
+        <PageRefused
+          result={result}
+          fallback={(await getTranslations('service.page'))('notFound')}
+        />
       </>
     )
   }
@@ -221,6 +223,10 @@ export async function ServiceRecordPage({
   const canSetCustomer = await canEditVehicles(authContext)
   // Whether the header's "Unpaid" opens the payment form.
   const canTakePayment = await canTakePayments(authContext)
+  // Whether the job can be changed at all, or only looked at.
+  const canEdit = authContext
+    ? (await accessFor(authContext)).may(PermissionAction.UPDATE, PermissionSubject.SERVICES)
+    : false
 
   const [currentUser, features, aiConfigured, dictation, tireHotel] = await Promise.all([
     session?.user?.id
@@ -531,6 +537,7 @@ export async function ServiceRecordPage({
         canSetPaymentTerms={canSetPaymentTerms}
         canSetCustomer={canSetCustomer}
         canTakePayment={canTakePayment}
+        canEdit={canEdit}
         workOrderStatuses={
           workOrderStatusesResult.success && workOrderStatusesResult.data
             ? workOrderStatusesResult.data

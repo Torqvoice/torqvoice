@@ -31,7 +31,7 @@ vi.mock('@/lib/auth-client', () => ({
 vi.mock('@/features/settings/Actions/setAccountPassword', () => ({ setAccountPassword }))
 vi.mock('@/features/settings/Actions/accountActions', () => ({ requestEmailChange: vi.fn() }))
 // The rest of the page: each has its own tests and its own server calls.
-vi.mock('@/app/(authenticated)/settings/account/signed-in-devices', () => ({
+vi.mock('@/app/(authenticated)/(own-settings)/settings/account/signed-in-devices', () => ({
   SignedInDevices: () => null,
 }))
 vi.mock('@/features/signatures/Components/SignatureCard', () => ({ SignatureCard: () => null }))
@@ -40,7 +40,7 @@ vi.mock('@/features/settings/Components/passkey-settings', () => ({
 }))
 vi.mock('qrcode.react', () => ({ QRCodeSVG: () => null }))
 
-import { AccountSettings } from '@/app/(authenticated)/settings/account/account-settings'
+import { AccountSettings } from '@/app/(authenticated)/(own-settings)/settings/account/account-settings'
 
 const assign = vi.fn()
 

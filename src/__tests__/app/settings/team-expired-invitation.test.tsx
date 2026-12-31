@@ -47,7 +47,7 @@ function renderPage() {
       <ConfirmProvider>
         <TeamSettings
           organization={{ id: 'org-1', name: 'Bergen Auto', members: [] }}
-          currentRole="owner"
+          viewer={{ userId: 'owner-user', role: 'owner', isAdmin: true }}
           pendingInvitations={[
             {
               id: 'inv-late',

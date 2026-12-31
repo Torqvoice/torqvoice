@@ -137,6 +137,8 @@ interface MediaGridProps {
   caps?: Partial<Record<MediaKind, number>>
   /** Photos can be sent to the customer over WhatsApp when there is one. */
   customerId?: string
+  /** The viewer may open the files and change none of them. */
+  readOnly?: boolean
 }
 
 /**
@@ -157,6 +159,7 @@ export function MediaGrid({
   max,
   caps,
   customerId,
+  readOnly = false,
 }: MediaGridProps) {
   const store = customStore ?? serviceStore(serviceRecordId)
   const t = useTranslations('service')
@@ -422,48 +425,50 @@ export function MediaGrid({
               )}
 
               {/* Always there on a touch screen, on hover where there is one. */}
-              <div className="absolute right-1.5 top-1.5 flex gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/tile:opacity-100 [@media(hover:hover)]:group-hover/tile:opacity-100">
-                <button
-                  type="button"
-                  onClick={() => void toggleVisible(file)}
-                  disabled={saving.has(file.id)}
-                  aria-pressed={file.includeInInvoice}
-                  title={
-                    file.includeInInvoice
-                      ? t('modern.media.hideFromCustomer')
-                      : t('modern.media.showToCustomer')
-                  }
-                  aria-label={
-                    file.includeInInvoice
-                      ? t('modern.media.hideFromCustomer')
-                      : t('modern.media.showToCustomer')
-                  }
-                  className={tileAction}
-                >
-                  {/* The icon is the state, the tooltip is the action: an open
+              {!readOnly && (
+                <div className="absolute right-1.5 top-1.5 flex gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/tile:opacity-100 [@media(hover:hover)]:group-hover/tile:opacity-100">
+                  <button
+                    type="button"
+                    onClick={() => void toggleVisible(file)}
+                    disabled={saving.has(file.id)}
+                    aria-pressed={file.includeInInvoice}
+                    title={
+                      file.includeInInvoice
+                        ? t('modern.media.hideFromCustomer')
+                        : t('modern.media.showToCustomer')
+                    }
+                    aria-label={
+                      file.includeInInvoice
+                        ? t('modern.media.hideFromCustomer')
+                        : t('modern.media.showToCustomer')
+                    }
+                    className={tileAction}
+                  >
+                    {/* The icon is the state, the tooltip is the action: an open
                       eye means the customer can see this. Drawn the other way
                       round it read as "hidden" on every visible photo. */}
-                  {file.includeInInvoice ? (
-                    <Eye className="h-3.5 w-3.5" />
-                  ) : (
-                    <EyeOff className="h-3.5 w-3.5" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void remove(file)}
-                  disabled={busyId === file.id}
-                  title={t('header.delete')}
-                  aria-label={t('header.delete')}
-                  className={cn(tileAction, 'hover:text-destructive')}
-                >
-                  {busyId === file.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Trash2 className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              </div>
+                    {file.includeInInvoice ? (
+                      <Eye className="h-3.5 w-3.5" />
+                    ) : (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void remove(file)}
+                    disabled={busyId === file.id}
+                    title={t('header.delete')}
+                    aria-label={t('header.delete')}
+                    className={cn(tileAction, 'hover:text-destructive')}
+                  >
+                    {busyId === file.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="min-w-0 px-3 py-2">
@@ -473,7 +478,7 @@ export function MediaGrid({
                 defaultValue={captionOf(file)}
                 placeholder={file.fileName}
                 aria-label={t('images.description')}
-                readOnly={saving.has(file.id)}
+                readOnly={readOnly || saving.has(file.id)}
                 onBlur={(e) => void saveCaption(file, e.currentTarget)}
                 className="w-full truncate rounded-sm bg-transparent text-[13px] font-medium outline-none placeholder:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
@@ -486,7 +491,7 @@ export function MediaGrid({
                     : formatDate(file.createdAt)}{' '}
                   · {formatFileSize(file.fileSize)}
                 </p>
-                {isImage && customerId && !customStore && (
+                {isImage && customerId && !customStore && !readOnly && (
                   <SendPhotoToWhatsapp
                     customerId={customerId}
                     fileUrl={file.fileUrl}
@@ -500,7 +505,7 @@ export function MediaGrid({
         )
       })}
 
-      {atLimit ? (
+      {readOnly ? null : atLimit ? (
         <div className="flex min-h-40 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-muted-foreground/25 p-3 text-center text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">
             {t('modern.media.limit', { count: items.length, max: max ?? 0 })}

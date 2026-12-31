@@ -64,7 +64,7 @@ async function existing(
 export async function activityLinks(
   organizationId: string,
   rows: ActivityRow[],
-  access: ViewerAccess
+  access: Pick<ViewerAccess, 'reads'>
 ): Promise<Map<string, string>> {
   const links = new Map<string, string>()
   const idsOf = (entity: PagedEntity | 'ServiceRecord') =>

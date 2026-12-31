@@ -4,6 +4,7 @@ import { getDisplaySettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { RemindersPageClient } from '@/features/vehicles/Components/RemindersPageClient'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { pageTitle } from '@/lib/page-title'
 
 export function generateMetadata() {
@@ -21,9 +22,7 @@ export default async function RemindersPage() {
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{t('error')}</p>
-        </div>
+        <PageRefused result={{ forbidden: remindersResult.forbidden }} fallback={t('error')} />
       </>
     )
   }

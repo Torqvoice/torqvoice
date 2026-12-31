@@ -22,7 +22,11 @@ for (const [file, mod] of Object.entries(modules)) {
 const allEntries = Object.values(entriesByModule).flat()
 
 const root = process.cwd()
-const settingsDir = path.join(root, 'src/app/(authenticated)/settings')
+/** The workshop's settings, and beside them the ones that are a person's own. */
+const settingsDirs = [
+  path.join(root, 'src/app/(authenticated)/settings'),
+  path.join(root, 'src/app/(authenticated)/(own-settings)/settings'),
+]
 
 function readMessages(locale: string): Record<string, unknown> {
   return JSON.parse(fs.readFileSync(path.join(root, 'messages', locale, 'settings.json'), 'utf8'))
@@ -52,7 +56,7 @@ function pageSource(href: string): string {
   const slug = href.replace('/settings/', '')
   const cached = pageSources.get(slug)
   if (cached) return cached
-  const files = listFiles(path.join(settingsDir, slug))
+  const files = settingsDirs.flatMap((dir) => listFiles(path.join(dir, slug)))
   const text = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n')
   pageSources.set(slug, text)
   return text
@@ -119,7 +123,7 @@ describe('settings search index', () => {
       const page = settingsPage(entry.page)
       const slug = page.href.replace('/settings/', '')
       expect(
-        fs.existsSync(path.join(settingsDir, slug, 'page.tsx')),
+        settingsDirs.some((dir) => fs.existsSync(path.join(dir, slug, 'page.tsx'))),
         `${entry.id}: ${page.href}`
       ).toBe(true)
     }

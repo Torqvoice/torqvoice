@@ -34,13 +34,18 @@ vi.mock('@/features/settings/Components/SettingsSpotlight', () => ({
 
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import SettingsLayout from '@/app/(authenticated)/settings/layout'
+import { SettingsShell } from '@/app/(authenticated)/settings/settings-shell'
 
 /** Holds what it was first given, as the settings forms do. */
 function Form({ name }: { name: string }) {
   const [value, setValue] = useState(name)
   return <input aria-label="name" value={value} onChange={(e) => setValue(e.target.value)} />
 }
-const page = (name: string) => SettingsLayout({ children: <Form name={name} /> })
+/** The layout answers with the settings frame, a server component of its own. */
+const page = async (name: string) => {
+  const frame = await SettingsLayout({ children: <Form name={name} /> })
+  return SettingsShell(frame.props)
+}
 
 describe('a settings form', () => {
   it("shows the other workshop's values after switching to it", async () => {

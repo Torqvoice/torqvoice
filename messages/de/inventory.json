@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Scannen",
   "barcodeScan": {
-    "lookupFailed": "Das Teil konnte nicht abgerufen werden. Verbindung prüfen und erneut versuchen.",
     "title": "Gescanntes Teil",
     "notFound": "Kein Teil für Barcode \"{barcode}\" gefunden",
     "createNew": "Neues Teil anlegen",
@@ -83,7 +82,8 @@
     "addedStock": "{amount} zum Bestand hinzugefügt",
     "customAmount": "Menge...",
     "scanParts": "Teile scannen",
-    "notTracked": "Für dieses Teil wird kein Bestand geführt"
+    "notTracked": "Für dieses Teil wird kein Bestand geführt",
+    "lookupFailed": "Das Teil konnte nicht abgerufen werden. Verbindung prüfen und erneut versuchen."
   },
   "form": {
     "editPart": "Teil bearbeiten",

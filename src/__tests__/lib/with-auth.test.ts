@@ -36,27 +36,34 @@ beforeEach(() => {
   vi.resetAllMocks()
 })
 
+const NO_WORKSHOP =
+  'Your account is not part of a workshop yet. Ask the owner or an admin to invite you.'
+
 describe('withAuth', () => {
-  it('returns Unauthorized when there is no session', async () => {
+  it('says you are signed out when there is no session', async () => {
     mockGetCachedSession.mockResolvedValue(null)
     const result = await withAuth(async () => 'ok')
-    expect(result).toEqual({ success: false, error: 'Unauthorized' })
+    expect(result).toEqual({
+      success: false,
+      error: 'You have been signed out. Sign in again to go on.',
+      signedOut: true,
+    })
   })
 
-  it('returns No organization found when user has no membership and is not super admin', async () => {
+  it('says you are in no workshop when user has no membership and is not super admin', async () => {
     mockGetCachedSession.mockResolvedValue(SESSION as any)
     mockFindUnique.mockResolvedValue({ isSuperAdmin: false } as any)
     mockGetCachedMembership.mockResolvedValue(null)
     const result = await withAuth(async () => 'ok')
-    expect(result).toEqual({ success: false, error: 'No organization found' })
+    expect(result).toEqual({ success: false, error: NO_WORKSHOP })
   })
 
-  it('super admin with no membership returns No organization found', async () => {
+  it('super admin with no membership is in no workshop either', async () => {
     mockGetCachedSession.mockResolvedValue(SESSION as any)
     mockFindUnique.mockResolvedValue({ isSuperAdmin: true } as any)
     mockGetCachedMembership.mockResolvedValue(null)
     const result = await withAuth(async (ctx) => ctx)
-    expect(result).toEqual({ success: false, error: 'No organization found' })
+    expect(result).toEqual({ success: false, error: NO_WORKSHOP })
   })
 
   it('regular member with no required permissions — action runs', async () => {
@@ -82,7 +89,7 @@ describe('withAuth', () => {
     })
     expect(result).toEqual({
       success: false,
-      error: 'Insufficient permissions',
+      error: 'Your role does not let you do this. Ask the owner or an admin at your workshop.',
       forbidden: true,
     })
   })
@@ -146,7 +153,7 @@ describe('withAuth', () => {
     expect(result.success).toBe(true)
   })
 
-  it('custom role user missing required permissions — Insufficient permissions', async () => {
+  it('custom role user missing required permissions — is refused', async () => {
     mockGetCachedSession.mockResolvedValue(SESSION as any)
     mockFindUnique.mockResolvedValue({ isSuperAdmin: false } as any)
     mockGetCachedMembership.mockResolvedValue({
@@ -164,7 +171,7 @@ describe('withAuth', () => {
     })
     expect(result).toEqual({
       success: false,
-      error: 'Insufficient permissions',
+      error: 'Your role does not let you do this. Ask the owner or an admin at your workshop.',
       forbidden: true,
     })
   })
@@ -233,6 +240,50 @@ describe('withAuth', () => {
     expect(result).toEqual({
       success: false,
       error: 'Something went wrong. Please try again.',
+    })
+  })
+
+  describe('an action any one of two rights opens', () => {
+    const as = (permissions: Array<{ action: string; subject: string }>) => {
+      mockGetCachedSession.mockResolvedValue(SESSION as any)
+      mockFindUnique.mockResolvedValue({ isSuperAdmin: false } as any)
+      mockGetCachedMembership.mockResolvedValue({
+        ...MEMBERSHIP,
+        roleId: 'role-1',
+        customRole: { isAdmin: false, permissions },
+      } as any)
+    }
+    const run = (extra = {}) =>
+      withAuth(async () => 'ok', {
+        anyPermissions: [
+          { action: PermissionAction.CREATE, subject: PermissionSubject.BILLING },
+          { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
+        ],
+        ...extra,
+      })
+
+    it('lets in somebody with either one', async () => {
+      as([{ action: 'create', subject: 'billing' }])
+      expect((await run()).success).toBe(true)
+      as([{ action: 'update', subject: 'services' }])
+      expect((await run()).success).toBe(true)
+    })
+
+    it('refuses somebody with neither, and somebody with no role', async () => {
+      as([{ action: 'read', subject: 'services' }])
+      expect(await run()).toMatchObject({ success: false, forbidden: true })
+      mockGetCachedMembership.mockResolvedValue(MEMBERSHIP as any)
+      expect(await run()).toMatchObject({ success: false, forbidden: true })
+    })
+
+    it('does not make up for a right that is required', async () => {
+      as([{ action: 'update', subject: 'services' }])
+      const result = await run({
+        requiredPermissions: [
+          { action: PermissionAction.DELETE, subject: PermissionSubject.BILLING },
+        ],
+      })
+      expect(result).toMatchObject({ success: false, forbidden: true })
     })
   })
 })

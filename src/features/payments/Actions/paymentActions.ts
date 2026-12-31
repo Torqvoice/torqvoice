@@ -5,6 +5,7 @@ import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { db } from '@/lib/db'
 import { issueInvoice } from '@/features/invoices/Lib/issueInvoice'
 import { withAuth } from '@/lib/with-auth'
+import { RECORD_PAYMENT_PERMISSIONS } from '@/lib/billing-access'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createPaymentSchema } from '../Schema/paymentSchema'
 import { revalidatePath } from 'next/cache'
@@ -99,9 +100,7 @@ export async function createPayment(input: unknown) {
       }
     },
     {
-      requiredPermissions: [
-        { action: PermissionAction.CREATE, subject: PermissionSubject.BILLING },
-      ],
+      anyPermissions: RECORD_PAYMENT_PERMISSIONS,
       audit: ({ result }) => ({
         action: 'payment.create',
         entity: 'Payment',

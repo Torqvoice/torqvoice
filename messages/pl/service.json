@@ -26,7 +26,8 @@
       "negativeReading": "Odczyt nie może być ujemny.",
       "tooLarge": "Liczba jest za duża. Ilość może wynosić najwyżej {quantity}, cena {price}, suma pozycji {total}, a odczyt {reading}.",
       "zeroQuantity": "Część z ceną musi mieć ilość większą od zera."
-    }
+    },
+    "viewOnly": "Możesz przeglądać to zlecenie, ale nie możesz go zmieniać. W razie potrzeby zwróć się do właściciela lub administratora."
   },
   "header": {
     "tabs": {

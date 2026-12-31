@@ -20,6 +20,7 @@ import {
   visibleActionCommands,
   visiblePageCommands,
 } from '@/features/search/Lib/commands'
+import { mayWith } from '@/lib/permissions'
 import { saveKeyboardShortcuts } from '../Actions/saveKeyboardShortcuts'
 import {
   type Combo,
@@ -68,7 +69,7 @@ type ShortcutsContextValue = {
   updatePrefs: (next: ShortcutPrefs) => void
   /** This person may use it: their role, their plan and the modules that are on. */
   isVisible: (def: ShortcutDef) => boolean
-  /** The settings page is theirs to open: it sits behind the settings gate. */
+  /** There is a settings page to change them on: false outside the signed-in app. */
   canCustomize: boolean
   register: (id: string, handler: Handler) => () => void
   openHelp: () => void
@@ -148,13 +149,15 @@ export function ShortcutsProvider({
       if (def.id === 'general.plateLookup') return plateLookupAvailable
       if (def.id === 'create.appointment') return bookingAvailable
       if (def.command) return visibleCommands.has(def.command)
+      if (def.creates && !mayWith(commands.granted, 'create', def.creates)) return false
       if (def.subject) return canAccessSubject(commands, def.subject)
       return true
     },
     [visibleCommands, commands, plateLookupAvailable, bookingAvailable]
   )
 
-  const canCustomize = canAccessSubject(commands, 'settings')
+  // The shortcuts page is one of a person's own pages, open to every role.
+  const canCustomize = true
 
   const register = useCallback((id: string, handler: Handler) => {
     const list = handlers.current.get(id) ?? []

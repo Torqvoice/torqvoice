@@ -26,7 +26,8 @@
       "negativeReading": "La lectura no puede ser negativa.",
       "tooLarge": "Una cifra es demasiado grande. Una cantidad puede ser como máximo {quantity}, un precio {price}, un total de línea {total} y una lectura {reading}.",
       "zeroQuantity": "Una pieza con precio necesita una cantidad mayor que cero."
-    }
+    },
+    "viewOnly": "Puede ver este trabajo, pero no cambiarlo. Pregunte al propietario o a un administrador si lo necesita."
   },
   "header": {
     "tabs": {

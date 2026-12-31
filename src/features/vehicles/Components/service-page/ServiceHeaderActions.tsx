@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { cn } from '@/lib/utils'
 import {
   Ban,
@@ -55,6 +56,8 @@ export interface ServiceHeaderActionsProps {
   designMenu?: React.ReactNode
   /** Video call link from a connected calendar, when one exists. */
   meetingUrl?: string | null
+  /** The viewer may read the job and not change it: only looking, printing and joining a call. */
+  viewOnly?: boolean
 }
 
 /**
@@ -123,7 +126,7 @@ export function ServiceHeaderActions({
   onPreviewPDF,
   onPrintWorkOrder,
   onDelete,
-  removal = 'delete',
+  removal: offeredRemoval = 'delete',
   onCancelInvoice,
   onShowEmail,
   onShowShare,
@@ -131,11 +134,15 @@ export function ServiceHeaderActions({
   hasCustomer = false,
   designMenu,
   meetingUrl = null,
+  viewOnly = false,
 }: ServiceHeaderActionsProps) {
   const t = useTranslations('service.header')
   const tPreview = useTranslations('common.pdfPreview')
   const tShort = useTranslations('service.modern.moneyBar')
   const tMore = useTranslations('navigation.sidebar')
+  // Deleting a job and cancelling its invoice both take the right to delete jobs.
+  const { may } = useViewerRights()
+  const removal = viewOnly || !may('delete', 'services') ? 'none' : offeredRemoval
 
   return (
     <div className="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-2 @2xl:w-auto @2xl:gap-x-2">
@@ -210,9 +217,13 @@ export function ServiceHeaderActions({
           loading={downloading}
           onClick={onDownloadPDF}
         />
-        <ToolbarButton label={t('send')} icon={Send} onClick={onShowEmail} />
-        <ToolbarButton label={t('share')} icon={Globe} onClick={onShowShare} />
-        {hasCustomer && onNotifyCustomer && (
+        {!viewOnly && (
+          <>
+            <ToolbarButton label={t('send')} icon={Send} onClick={onShowEmail} />
+            <ToolbarButton label={t('share')} icon={Globe} onClick={onShowShare} />
+          </>
+        )}
+        {!viewOnly && hasCustomer && onNotifyCustomer && (
           <ToolbarButton label={t('notify')} icon={MessageSquare} onClick={onNotifyCustomer} />
         )}
         {/* New actions go in here rather than widening the row, and Delete is

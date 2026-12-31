@@ -33,6 +33,7 @@ import {
 } from '@/features/vehicles/Components/VehiclePageLayoutSwitch'
 import { resolveVehiclePageLayout } from '@/lib/vehicle-page-layout.server'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { redirect } from 'next/navigation'
 import { PermissionSubject } from '@/lib/permissions'
 import { getViewerAccess, readIfAllowed } from '@/lib/viewer-access'
@@ -140,11 +141,10 @@ export default async function VehicleDetailPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {result.error || (await getTranslations('vehicles.detail'))('notFound')}
-          </p>
-        </div>
+        <PageRefused
+          result={result}
+          fallback={(await getTranslations('vehicles.detail'))('notFound')}
+        />
       </>
     )
   }

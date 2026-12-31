@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Une erreur inattendue s'est produite. Veuillez réessayer.",
-    "error": "Erreur"
+    "error": "Erreur",
+    "forbidden": "Votre rôle ne vous permet pas de faire cela. Demandez au propriétaire ou à un administrateur de votre atelier.",
+    "signedOut": "Vous avez été déconnecté. Reconnectez-vous pour continuer.",
+    "noWorkshop": "Votre compte ne fait encore partie d’aucun atelier. Demandez une invitation au propriétaire ou à un administrateur.",
+    "somethingWrong": "Un problème est survenu. Veuillez réessayer."
   },
   "terms": {
     "termsOfService": "Conditions d'utilisation"
@@ -371,5 +375,10 @@
     "notSaved": "Non enregistré. Vérifiez les champs signalés.",
     "withLabel": "{label} : {problem}",
     "positive": "Doit être supérieur à 0."
+  },
+  "noAccess": {
+    "title": "Vous ne pouvez pas ouvrir cette page",
+    "body": "Votre rôle ne comprend pas cette page. Si vous en avez besoin pour votre travail, demandez au propriétaire ou à un administrateur de votre atelier.",
+    "home": "Aller à la page d’accueil"
   }
 }

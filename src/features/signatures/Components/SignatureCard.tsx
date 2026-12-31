@@ -7,6 +7,7 @@ import { Eraser, ImageUp, Loader2, PenLine, Save, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AppCard } from '@/components/app-card'
 import { Button } from '@/components/ui/button'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { removeMySignature, saveMySignature } from '../Actions/signatureActions'
 
@@ -27,6 +28,7 @@ type Mode = 'draw' | 'upload'
  */
 export function SignatureCard({ initial }: { initial: string | null }) {
   const t = useTranslations('settings.account')
+  const { may } = useViewerRights()
   const [saved, setSaved] = useState<string | null>(initial)
   const [editing, setEditing] = useState(initial === null)
   const [mode, setMode] = useState<Mode>('draw')
@@ -324,15 +326,18 @@ export function SignatureCard({ initial }: { initial: string | null }) {
           </div>
         </>
       )}
-      <p className="text-xs text-muted-foreground">
-        {t.rich('signatureDesignerHint', {
-          link: (chunks) => (
-            <Link href="/invoice-designer" className="underline underline-offset-2">
-              {chunks}
-            </Link>
-          ),
-        })}
-      </p>
+      {/* The designer is a workshop setting, closed to those who may not change them. */}
+      {may('update', 'settings') && (
+        <p className="text-xs text-muted-foreground">
+          {t.rich('signatureDesignerHint', {
+            link: (chunks) => (
+              <Link href="/invoice-designer" className="underline underline-offset-2">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      )}
     </AppCard>
   )
 }

@@ -80,6 +80,7 @@ import { useDateSettings } from '@/components/date-settings-context'
 import { inspectionTone } from '@/features/vehicles/Lib/inspectionTone'
 import { useServiceType } from '@/components/service-type-context'
 import { ListEmpty } from '@/components/list-empty'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { vehicleName } from '@/lib/vehicle-name'
 
 interface Vehicle {
@@ -164,6 +165,10 @@ export function VehiclesClient({
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
   const { timezone } = useDateSettings()
+  const { may } = useViewerRights()
+  const canAdd = may('create', 'vehicles')
+  // A vehicle file brings its owners along, so importing one adds both.
+  const canImport = canAdd && may('create', 'customers')
   const [showForm, setShowForm] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [createCustomerId, setCreateCustomerId] = useState<string | undefined>(undefined)
@@ -177,15 +182,17 @@ export function VehiclesClient({
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') {
-      setCreateCustomerId(searchParams.get('customerId') || undefined)
-      setShowForm(true)
+      if (canAdd) {
+        setCreateCustomerId(searchParams.get('customerId') || undefined)
+        setShowForm(true)
+      }
       const params = new URLSearchParams(searchParams.toString())
       params.delete('create')
       params.delete('customerId')
       const cleanUrl = params.toString() ? `${pathname}?${params.toString()}` : pathname
       window.history.replaceState(null, '', cleanUrl)
     }
-  }, [searchParams, pathname])
+  }, [searchParams, pathname, canAdd])
 
   // The same filters the page's first batch was read with, so every batch
   // after it continues that list.
@@ -342,16 +349,20 @@ export function VehiclesClient({
         icon={Car}
         title={t('empty')}
         action={
-          <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
-            <Plus className="mr-1 h-4 w-4" />
-            {t('addVehicle')}
-          </Button>
+          canAdd && (
+            <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
+              <Plus className="mr-1 h-4 w-4" />
+              {t('addVehicle')}
+            </Button>
+          )
         }
         secondary={
-          <Button variant="ghost" size="sm" onClick={() => setShowImport(true)}>
-            <Upload className="mr-1 h-3.5 w-3.5" />
-            {t('importVehicles')}
-          </Button>
+          canImport && (
+            <Button variant="ghost" size="sm" onClick={() => setShowImport(true)}>
+              <Upload className="mr-1 h-3.5 w-3.5" />
+              {t('importVehicles')}
+            </Button>
+          )
         }
       />
     )
@@ -482,23 +493,27 @@ export function VehiclesClient({
         </div>
         {!isArchived && (
           <>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setShowImport(true)}
-              className="order-3 h-9 shrink-0 md:h-8 @4xl:order-none"
-            >
-              <Upload className="mr-1 h-3.5 w-3.5" />
-              {t('importVehicles')}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => setShowForm(true)}
-              className="order-2 h-9 shrink-0 md:h-8 @4xl:order-none"
-            >
-              <Plus className="mr-1 h-3.5 w-3.5" />
-              {t('addVehicle')}
-            </Button>
+            {canImport && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowImport(true)}
+                className="order-3 h-9 shrink-0 md:h-8 @4xl:order-none"
+              >
+                <Upload className="mr-1 h-3.5 w-3.5" />
+                {t('importVehicles')}
+              </Button>
+            )}
+            {canAdd && (
+              <Button
+                size="sm"
+                onClick={() => setShowForm(true)}
+                className="order-2 h-9 shrink-0 md:h-8 @4xl:order-none"
+              >
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                {t('addVehicle')}
+              </Button>
+            )}
           </>
         )}
       </div>

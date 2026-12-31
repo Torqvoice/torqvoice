@@ -43,6 +43,7 @@ import { GiveAppDialog } from '@/features/team/Components/GiveAppDialog'
 import { removeTechnicianAccess } from '@/features/team/Actions/removeTechnicianAccess'
 import { deleteTechnician } from '@/features/workboard/Actions/technicianActions'
 import { permissionGroups, PermissionAction } from '@/lib/permissions'
+import { canAssignRole } from '@/features/team/Lib/invitationRules'
 
 /**
  * Which wording an action gets, since one of them is not generic.
@@ -126,7 +127,7 @@ const roleColors: Record<string, string> = {
 
 export function TeamSettings({
   organization,
-  currentRole,
+  viewer,
   roles = [],
   technicianUserIds = [],
   startAdding = false,
@@ -135,7 +136,8 @@ export function TeamSettings({
   pendingInvitations = [],
 }: {
   organization: Organization | null
-  currentRole: string | null
+  /** Who is looking, as the server's own rules see them. */
+  viewer: { userId: string; role: string; isAdmin: boolean } | null
   roles?: RoleData[]
   /** User ids that already have an active technician record. */
   technicianUserIds?: string[]
@@ -151,7 +153,7 @@ export function TeamSettings({
   const t = useTranslations('settings')
   const { formatDate } = useFormatDate()
   const tPerm = useTranslations('permissions')
-  const tCommon = useTranslations('common.buttons')
+  const tCommon = useTranslations('common')
   const modal = useGlassModal()
   const confirm = useConfirm()
   const [loading, setLoading] = useState(false)
@@ -211,8 +213,28 @@ export function TeamSettings({
         ? t('team.adminLabel')
         : t('team.noRole')
 
-  const isOwner = currentRole === 'owner'
-  const isAdmin = currentRole === 'owner' || currentRole === 'admin'
+  const isAdmin = viewer?.isAdmin === true
+  // Making, changing and deleting roles, and taking somebody off the team, are
+  // for the owner and the built-in admins; a "Full access" role is refused.
+  const managesRoles = isAdmin && viewer?.role !== 'member'
+
+  /**
+   * Whether the viewer may change this person's role, to this. The server's
+   * own rule (canAssignRole), so the list offers exactly what it accepts: an
+   * admin gets no menu for the owner, for another admin or for themselves,
+   * and no choice that would make somebody an admin.
+   */
+  const mayAssign = (member: Member, requested: { role?: string; fullAccess?: boolean } = {}) =>
+    viewer !== null &&
+    canAssignRole(
+      viewer,
+      {
+        userId: member.user.id,
+        role: member.role,
+        fullAccess: roles.some((r) => r.id === member.roleId && r.isAdmin),
+      },
+      requested
+    ).ok
 
   const togglePermission = (action: string, subject: string) => {
     const key = `${action}:${subject}`
@@ -276,7 +298,7 @@ export function TeamSettings({
       closeRoleForm()
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedSaveRole'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedSaveRole'))
     }
     setLoading(false)
   }
@@ -284,7 +306,7 @@ export function TeamSettings({
   const handleDeleteRole = async (role: RoleData) => {
     const ok = await confirm({
       title: t('team.deleteRole'),
-      description: t('team.deleteRoleDescription', { name: role.name }),
+      description: t('team.deleteRoleDescription', { name: role.name, count: role.memberCount }),
       confirmLabel: t('team.deleteRole'),
       icon: Trash2,
       destructive: true,
@@ -295,7 +317,7 @@ export function TeamSettings({
       toast.success(t('team.roleDeleted'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedDeleteRole'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedDeleteRole'))
     }
   }
 
@@ -329,7 +351,7 @@ export function TeamSettings({
       toast.success(t('team.roleAssigned'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedAssignRole'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedAssignRole'))
     }
   }
 
@@ -363,7 +385,7 @@ export function TeamSettings({
     if (!technicians.has(member.user.id)) {
       const result = await setMemberTechnician({ userId: member.user.id, enabled: true })
       if (!result.success) {
-        modal.open('error', 'Error', result.error || t('team.technicianFailed'))
+        modal.open('error', tCommon('errors.error'), result.error || t('team.technicianFailed'))
         return
       }
       router.refresh()
@@ -395,7 +417,7 @@ export function TeamSettings({
     // caught and reported the way a refusal is.
     const revoked = await removeTechnicianAccess({ userId: member.user.id }).catch(() => null)
     if (!revoked?.success) {
-      modal.open('error', 'Error', revoked?.error || t('team.technicianFailed'))
+      modal.open('error', tCommon('errors.error'), revoked?.error || t('team.technicianFailed'))
       return
     }
     const result = await setMemberTechnician({ userId: member.user.id, enabled: false }).catch(
@@ -405,7 +427,7 @@ export function TeamSettings({
       toast.success(t('team.revokeTechnicianDone', { name: member.user.name || member.user.email }))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result?.error || t('team.technicianFailed'))
+      modal.open('error', tCommon('errors.error'), result?.error || t('team.technicianFailed'))
     }
   }
 
@@ -425,7 +447,7 @@ export function TeamSettings({
       toast.success(t('team.defaultRolesCreated'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedSaveRole'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedSaveRole'))
     }
     setLoading(false)
   }
@@ -438,7 +460,7 @@ export function TeamSettings({
       toast.success(t('team.orgCreated'))
       router.refresh()
     } else if (!handleGated(result)) {
-      modal.open('error', 'Error', result.error || t('team.failedCreateOrg'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedCreateOrg'))
     }
     setLoading(false)
   }
@@ -485,7 +507,7 @@ export function TeamSettings({
       toast.success(t('team.invitationCancelled'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedCancelInvitation'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedCancelInvitation'))
     }
   }
 
@@ -502,7 +524,7 @@ export function TeamSettings({
       toast.success(t('team.memberRemoved'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedRemoveMember'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedRemoveMember'))
     }
   }
 
@@ -528,7 +550,7 @@ export function TeamSettings({
       toast.success(t('team.removeBoardOnlyDone', { name: tech.name }))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedRemoveMember'))
+      modal.open('error', tCommon('errors.error'), result.error || t('team.failedRemoveMember'))
     }
   }
 
@@ -625,7 +647,7 @@ export function TeamSettings({
               </div>
               <div className="flex max-w-full flex-wrap items-center gap-2">
                 <div className="flex w-full items-center gap-2 sm:w-auto">
-                  {isOwner && member.role !== 'owner' ? (
+                  {mayAssign(member) ? (
                     <Select
                       value={
                         /**
@@ -653,12 +675,16 @@ export function TeamSettings({
                       <SelectContent>
                         {/* A real tier: it short-circuits every permission
                           check, so it grants something on its own. */}
-                        <SelectItem value="admin">{t('team.admin')}</SelectItem>
-                        {roles.map((r) => (
-                          <SelectItem key={r.id} value={r.id}>
-                            {r.name}
-                          </SelectItem>
-                        ))}
+                        {mayAssign(member, { role: 'admin' }) && (
+                          <SelectItem value="admin">{t('team.admin')}</SelectItem>
+                        )}
+                        {roles
+                          .filter((r) => mayAssign(member, { fullAccess: r.isAdmin }))
+                          .map((r) => (
+                            <SelectItem key={r.id} value={r.id}>
+                              {r.name}
+                            </SelectItem>
+                          ))}
                         <SelectSeparator />
                         <SelectItem value="none">{t('team.noRole')}</SelectItem>
                       </SelectContent>
@@ -671,7 +697,7 @@ export function TeamSettings({
                       </span>
                     </Badge>
                   )}
-                  {isAdmin && member.role !== 'owner' && (
+                  {managesRoles && member.role !== 'owner' && member.user.id !== viewer?.userId && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -869,6 +895,7 @@ export function TeamSettings({
           icon={ShieldCheck}
           title={t('team.customRoles')}
           action={
+            managesRoles &&
             !showRoleForm && (
               <div className="flex flex-wrap gap-2">
                 {/* Only while one of them is missing. A workshop that has both,
@@ -1027,7 +1054,7 @@ export function TeamSettings({
                   {editingRole ? t('team.updateRole') : t('team.createRole')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={closeRoleForm}>
-                  {tCommon('cancel')}
+                  {tCommon('buttons.cancel')}
                 </Button>
               </div>
             </div>
@@ -1068,27 +1095,29 @@ export function TeamSettings({
                         : t('team.memberCount', { count: role.memberCount })}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => openRoleForm(role)}
-                      aria-label={t('team.editRole')}
-                      title={t('team.editRole')}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-muted-foreground hover:text-destructive"
-                      onClick={() => handleDeleteRole(role)}
-                      aria-label={t('team.deleteRole')}
-                      title={t('team.deleteRole')}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  {managesRoles && (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => openRoleForm(role)}
+                        aria-label={t('team.editRole')}
+                        title={t('team.editRole')}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground hover:text-destructive"
+                        onClick={() => handleDeleteRole(role)}
+                        aria-label={t('team.deleteRole')}
+                        title={t('team.deleteRole')}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

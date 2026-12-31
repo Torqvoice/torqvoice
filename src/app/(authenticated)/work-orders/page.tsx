@@ -13,6 +13,7 @@ import { canEmailCustomers } from '@/features/email/Lib/emailAllowance'
 import { getFeatures } from '@/lib/features'
 import { WorkOrdersClient } from './work-orders-client'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { pageTitle } from '@/lib/page-title'
 
@@ -61,11 +62,10 @@ export default async function WorkOrdersPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {result.error || (await getTranslations('workOrders.page'))('error')}
-          </p>
-        </div>
+        <PageRefused
+          result={result}
+          fallback={(await getTranslations('workOrders.page'))('error')}
+        />
       </>
     )
   }

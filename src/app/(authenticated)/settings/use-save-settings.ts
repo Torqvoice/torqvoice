@@ -21,7 +21,7 @@ export function useSaveSettings() {
       const result = await setSettings(entries).catch(() => null)
       if (result?.success) return true
       if (handleGated(result)) return false
-      const signedOut = result?.error === 'Unauthorized'
+      const signedOut = result?.signedOut === true
       toast.error(t('title'), {
         description: signedOut ? t('signedOut') : result?.error || t('connection'),
       })

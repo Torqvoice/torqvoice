@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "An unexpected error occurred. Please try again.",
-    "error": "Error"
+    "error": "Error",
+    "forbidden": "Your role does not let you do this. Ask the owner or an admin at your workshop.",
+    "signedOut": "You have been signed out. Sign in again to go on.",
+    "noWorkshop": "Your account is not part of a workshop yet. Ask the owner or an admin to invite you.",
+    "somethingWrong": "Something went wrong. Please try again."
   },
   "terms": {
     "termsOfService": "Terms of Service"
@@ -371,5 +375,10 @@
     "notSaved": "Not saved. Check the marked fields.",
     "withLabel": "{label}: {problem}",
     "positive": "Must be more than 0."
+  },
+  "noAccess": {
+    "title": "You cannot open this page",
+    "body": "Your role does not include this page. If you need it for your work, ask the owner or an admin at your workshop.",
+    "home": "Go to the start page"
   }
 }

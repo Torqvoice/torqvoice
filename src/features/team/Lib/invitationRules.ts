@@ -37,11 +37,17 @@ export function canInvite(caller: InviteCaller, requestedRole: InvitableRole): I
  * make itself, or anyone, a built-in admin and from there edit roles and
  * remove members. Taking admin away is the owner's call for the same reason:
  * an admin must not be able to demote a peer.
+ *
+ * A custom role with "Full access" is an admin under another name, so giving
+ * one and taking one away is the owner's as well.
+ *
+ * The team page asks this too, to decide whose role it offers to change and
+ * which choices are on the list, so it never offers what would be refused.
  */
 export function canAssignRole(
   caller: InviteCaller & { userId: string },
-  target: { userId: string; role: string },
-  requested: { role?: string }
+  target: { userId: string; role: string; fullAccess?: boolean },
+  requested: { role?: string; fullAccess?: boolean }
 ): InviteDecision {
   if (!caller.isAdmin) {
     return { ok: false, reason: 'Only owners and admins can assign roles' }
@@ -52,7 +58,11 @@ export function canAssignRole(
   if (target.userId === caller.userId) {
     return { ok: false, reason: 'You cannot change your own role' }
   }
-  const touchesAdmin = requested.role === 'admin' || target.role === 'admin'
+  const touchesAdmin =
+    requested.role === 'admin' ||
+    target.role === 'admin' ||
+    requested.fullAccess === true ||
+    target.fullAccess === true
   if (touchesAdmin && !CAN_GRANT_ADMIN.has(caller.role)) {
     return { ok: false, reason: 'Only the owner can change who is an admin' }
   }

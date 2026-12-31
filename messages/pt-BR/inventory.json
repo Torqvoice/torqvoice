@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Escanear",
   "barcodeScan": {
-    "lookupFailed": "Não foi possível buscar a peça. Verifique a conexão e tente novamente.",
     "title": "Peça escaneada",
     "notFound": "Nenhuma peça encontrada para o código \"{barcode}\"",
     "createNew": "Criar nova peça",
@@ -83,7 +82,8 @@
     "addedStock": "{amount} adicionados ao estoque",
     "customAmount": "Qtd...",
     "scanParts": "Escanear peças",
-    "notTracked": "O estoque desta peça não é controlado"
+    "notTracked": "O estoque desta peça não é controlado",
+    "lookupFailed": "Não foi possível buscar a peça. Verifique a conexão e tente novamente."
   },
   "form": {
     "editPart": "Editar peça",

@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Scannen",
   "barcodeScan": {
-    "lookupFailed": "Het onderdeel kon niet worden opgezocht. Controleer de verbinding en probeer opnieuw.",
     "title": "Gescand onderdeel",
     "notFound": "Geen onderdeel gevonden voor barcode \"{barcode}\"",
     "createNew": "Nieuw onderdeel aanmaken",
@@ -83,7 +82,8 @@
     "addedStock": "{amount} toegevoegd aan voorraad",
     "customAmount": "Aantal...",
     "scanParts": "Onderdelen scannen",
-    "notTracked": "Voorraad wordt niet bijgehouden voor dit onderdeel"
+    "notTracked": "Voorraad wordt niet bijgehouden voor dit onderdeel",
+    "lookupFailed": "Het onderdeel kon niet worden opgezocht. Controleer de verbinding en probeer opnieuw."
   },
   "form": {
     "editPart": "Onderdeel bewerken",

@@ -12,10 +12,14 @@ interface MoneyBarProps {
   paid: number
   balance: number
   currencyCode: string
-  onTakePayment: () => void
+  /** Left out for somebody who may not take one. */
+  onTakePayment?: () => void
   onPreview: () => void
-  /** Opens the dialog the invoice is sent from, by email, text or WhatsApp. */
-  onSend: () => void
+  /**
+   * Opens the dialog the invoice is sent from, by email, text or WhatsApp.
+   * Left out for somebody who may not send it.
+   */
+  onSend?: () => void
   /** The pay code button, when online payment is connected. */
   payCode?: ReactNode
   /** The invoice was cancelled: nothing is owed, and no payment is offered. */
@@ -114,7 +118,7 @@ export function MoneyBar({
           {!cancelled && (
             <>
               {/* Paid in full, there is no payment form for it to open. */}
-              {!settled && (
+              {onTakePayment && !settled && (
                 <Button type="button" size="sm" onClick={onTakePayment}>
                   <CreditCard className="mr-1.5 h-4 w-4" />
                   {t('takePayment')}
@@ -134,11 +138,19 @@ export function MoneyBar({
             <span className="hidden @5xl:inline">{t('preview')}</span>
             <span className="@5xl:hidden">{t('previewShort')}</span>
           </Button>
-          <Button type="button" size="sm" variant="outline" aria-label={t('send')} onClick={onSend}>
-            <Send className="mr-1.5 h-4 w-4" />
-            <span className="hidden @5xl:inline">{t('send')}</span>
-            <span className="@5xl:hidden">{t('sendShort')}</span>
-          </Button>
+          {onSend && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-label={t('send')}
+              onClick={onSend}
+            >
+              <Send className="mr-1.5 h-4 w-4" />
+              <span className="hidden @5xl:inline">{t('send')}</span>
+              <span className="@5xl:hidden">{t('sendShort')}</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -207,18 +219,20 @@ export function MoneyLine({
           </dd>
         </div>
       </dl>
-      {!cancelled && (
+      {!cancelled && (onSend || (onTakePayment && balance > 0)) && (
         <div className="flex flex-wrap gap-2">
-          {balance > 0 && (
+          {onTakePayment && balance > 0 && (
             <Button type="button" className="flex-1" onClick={onTakePayment}>
               <CreditCard className="mr-1.5 h-4 w-4" />
               {t('takePayment')}
             </Button>
           )}
-          <Button type="button" variant="outline" className="flex-1" onClick={onSend}>
-            <Send className="mr-1.5 h-4 w-4" />
-            {t('send')}
-          </Button>
+          {onSend && (
+            <Button type="button" variant="outline" className="flex-1" onClick={onSend}>
+              <Send className="mr-1.5 h-4 w-4" />
+              {t('send')}
+            </Button>
+          )}
         </div>
       )}
     </div>

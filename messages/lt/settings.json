@@ -473,7 +473,7 @@
     "newRole": "Nauja rolė",
     "roleName": "Rolės pavadinimas",
     "roleNamePlaceholder": "pvz., Technikas",
-    "fullAdminAccess": "Pilna administratoriaus prieiga (apeina visus leidimų tikrinimus)",
+    "fullAdminAccess": "Pilna prieiga: gali matyti ir keisti viską dirbtuvėse",
     "permissions": "Leidimai",
     "createRole": "Sukurti rolę",
     "updateRole": "Atnaujinti rolę",
@@ -481,7 +481,7 @@
     "roleUpdated": "Rolė atnaujinta",
     "failedSaveRole": "Nepavyko išsaugoti rolės",
     "deleteRole": "Ištrinti rolę",
-    "deleteRoleDescription": "Ištrinti rolę \"{name}\"? Nariai su šia role praras savo pasirinktinius leidimus.",
+    "deleteRoleDescription": "Ištrinti rolę \"{name}\"? {count, plural, =0 {Šios rolės niekas neturi.} one {Šią rolę turi {count} žmogus. Jis nieko negalės atidaryti, kol nesuteiksite kitos rolės.} few {Šią rolę turi {count} žmonės. Jie nieko negalės atidaryti, kol nesuteiksite kitos rolės.} many {Šią rolę turi {count} žmogaus. Jie nieko negalės atidaryti, kol nesuteiksite kitos rolės.} other {Šią rolę turi {count} žmonių. Jie nieko negalės atidaryti, kol nesuteiksite kitos rolės.}}",
     "roleDeleted": "Rolė ištrinta",
     "failedDeleteRole": "Nepavyko ištrinti rolės",
     "fullAccess": "Pilna prieiga",
@@ -620,7 +620,8 @@
     "noAccessBody": "Jūsų paskyra priklauso {workshop}, bet jai dar nesuteikta rolė, todėl čia nėra ką atidaryti. Paprašykite dirbtuvių savininko arba administratoriaus suteikti jums rolę.",
     "setupPageInstall": "Atsisiųsti iš „Google Play“",
     "setupPageInstallIos": "Atsisiųsti iš „App Store“",
-    "invalidInviteEmail": "Patikrinkite el. pašto adresą. Jis turėtų atrodyti taip: vardas@pavyzdys.lt."
+    "invalidInviteEmail": "Patikrinkite el. pašto adresą. Jis turėtų atrodyti taip: vardas@pavyzdys.lt.",
+    "roleNameTaken": "Jau turite rolę pavadinimu {name}. Pasirinkite kitą pavadinimą."
   },
   "invoice": {
     "title": "Sąskaitos ir pasiūlymai",

@@ -26,7 +26,8 @@
       "negativeReading": "Rādījums nevar būt negatīvs.",
       "tooLarge": "Kāds skaitlis ir par lielu. Daudzums var būt ne vairāk kā {quantity}, cena {price}, rindas summa {total} un rādījums {reading}.",
       "zeroQuantity": "Cenotai detaļai daudzumam jābūt lielākam par nulli."
-    }
+    },
+    "viewOnly": "Šo darbu varat apskatīt, bet ne mainīt. Ja tas vajadzīgs, vērsieties pie īpašnieka vai administratora."
   },
   "header": {
     "tabs": {

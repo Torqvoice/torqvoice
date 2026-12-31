@@ -115,10 +115,31 @@ describe('changing the address where the install does not require verification',
 })
 
 describe('requestEmailChange', () => {
-  it('returns Unauthorized when no session', async () => {
+  it('says they are signed out when there is no session', async () => {
     mockGetCachedSession.mockResolvedValue(null)
     const result = await requestEmailChange({ email: 'new@example.com' })
-    expect(result).toEqual({ success: false, error: 'Unauthorized' })
+    expect(result).toEqual({
+      success: false,
+      error: 'You have been signed out. Sign in again to go on.',
+      signedOut: true,
+    })
+  })
+
+  it('is refused to a role without the right to change settings', async () => {
+    setupAuth()
+    mockGetCachedMembership.mockResolvedValue({
+      organizationId: 'org-1',
+      role: 'member',
+      roleId: 'desk',
+      customRole: {
+        isAdmin: false,
+        permissions: [{ action: 'update', subject: 'services' }],
+      },
+    } as any)
+    const result = await requestEmailChange({ email: 'new@example.com' })
+    expect(result).toMatchObject({ success: false, forbidden: true })
+    expect(mockUpsert).not.toHaveBeenCalled()
+    expect(mockUpdate).not.toHaveBeenCalled()
   })
 
   it('returns validation error for invalid email', async () => {

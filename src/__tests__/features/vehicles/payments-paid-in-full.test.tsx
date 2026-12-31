@@ -8,8 +8,10 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ViewerRightsProvider } from '@/components/viewer-rights-context'
 import { WorkOrderLayoutProvider } from '@/components/work-order-layout-context'
 import { PaymentsSection } from '@/features/vehicles/Components/service-detail/PaymentsSection'
+import { type Person, PEOPLE } from '../../helpers/roles'
 
 const onDeletePayment = vi.fn()
 const onTogglePaid = vi.fn()
@@ -23,12 +25,16 @@ function Section({
   total = 250,
   manuallyPaid = false,
   signal = 0,
+  canRecord,
+  canMarkPaid,
 }: {
   modern: boolean
   payments: P[]
   total?: number
   manuallyPaid?: boolean
   signal?: number
+  canRecord?: boolean
+  canMarkPaid?: boolean
 }) {
   const paid = payments.reduce((sum, p) => sum + p.amount, 0)
   return (
@@ -47,6 +53,8 @@ function Section({
         paymentLoading={false}
         deletingPayment={null}
         openFormSignal={signal}
+        canRecord={canRecord}
+        canMarkPaid={canMarkPaid}
         extraAction={<button type="button">Show pay code</button>}
       />
     </WorkOrderLayoutProvider>
@@ -142,5 +150,67 @@ describe.each([
     expect(screen.getByText('Nothing to pay yet.')).toBeInTheDocument()
     expect(screen.queryByText('Paid in full')).toBeNull()
     expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+  })
+})
+
+describe('somebody who may only look at a job', () => {
+  const markPaid = () => screen.queryByRole('button', { name: /mark (as )?paid/i })
+
+  it('reads the payments and has nothing to press', () => {
+    render(
+      <ViewerRightsProvider granted={[{ action: 'read', subject: 'services' }]}>
+        <Section modern payments={part} canRecord={false} canMarkPaid={false} />
+      </ViewerRightsProvider>
+    )
+    expect(screen.getAllByText(/100/).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+    expect(markPaid()).toBeNull()
+  })
+
+  it('may record one when their role has billing, and not mark the job paid', () => {
+    render(<Section modern payments={part} canMarkPaid={false} />)
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+    expect(markPaid()).toBeNull()
+  })
+
+  it('somebody who may change the job has both', () => {
+    render(<Section modern payments={part} />)
+    expect(markPaid()).not.toBeNull()
+  })
+})
+
+describe('taking a payment away', () => {
+  const granted = (person: Person) => {
+    const { role, customRole } = PEOPLE[person]
+    return role === 'member' ? [...(customRole?.permissions ?? [])] : undefined
+  }
+  const deleteButton = () => screen.queryByRole('button', { name: 'Delete' })
+
+  // The desk records payments, and deletePayment refused it: the button was a
+  // question and then a no.
+  it.each<[Person, boolean]>([
+    ['owner', true],
+    ['admin', true],
+    ['custom full access', true],
+    ['standard desk', false],
+    ['standard technician', false],
+  ])('is offered to %s: %s', (person, offered) => {
+    render(
+      <ViewerRightsProvider granted={granted(person)}>
+        <Section modern payments={part} />
+      </ViewerRightsProvider>
+    )
+    expect(screen.getByRole('button', { name: /record payment/i })).toBeInTheDocument()
+    expect(deleteButton() !== null).toBe(offered)
+  })
+
+  it('is offered to a role that has the billing right to delete', () => {
+    render(
+      <ViewerRightsProvider granted={[{ action: 'delete', subject: 'billing' }]}>
+        <Section modern payments={part} canRecord={false} canMarkPaid={false} />
+      </ViewerRightsProvider>
+    )
+    expect(deleteButton()).not.toBeNull()
   })
 })

@@ -76,7 +76,10 @@ describe('asking AI to match the columns', () => {
   it('is refused to somebody who may not, before anything is sent', async () => {
     canImportAnything.mockResolvedValue(false)
     const result = await suggestMappingWithAi(TOKEN)
-    expect(result).toMatchObject({ success: false, error: 'Insufficient permissions' })
+    expect(result).toMatchObject({
+      success: false,
+      error: expect.stringMatching(/your role does not let you/i),
+    })
     expect(complete).not.toHaveBeenCalled()
   })
 

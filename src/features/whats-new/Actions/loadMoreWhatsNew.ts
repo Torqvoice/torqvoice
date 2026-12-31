@@ -2,28 +2,22 @@
 
 import { getLocale } from 'next-intl/server'
 import { z } from 'zod'
-import { getCachedMembership } from '@/lib/cached-session'
 import { isCloudMode } from '@/lib/features'
-import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { withAuth } from '@/lib/with-auth'
+import { PermissionSubject } from '@/lib/permissions'
+import { accessFor } from '@/lib/viewer-access'
+import { type AuthContext, withAuth } from '@/lib/with-auth'
 import { getWhatsNewFeed } from '../Lib/feed.server'
 import { WHATS_NEW_PAGE_SIZE } from '../Lib/paging'
 import { selectEntries } from '../Lib/select'
 
 /**
  * The screens this person can open, by the same rule the signed-in layout
- * uses for the sidebar: owners and admins see everything, a member sees what
- * their role can read, and a member without a role sees nothing.
+ * uses for the sidebar: full access sees everything, a member sees what their
+ * role can read, and a member without a role sees nothing.
  */
-async function readableSubjects(userId: string, role: string): Promise<string[]> {
-  const all = Object.values(PermissionSubject)
-  if (role === 'owner' || role === 'admin' || role === 'super_admin') return all
-  const membership = await getCachedMembership(userId)
-  if (!membership?.roleId) return []
-  const permissions = membership.customRole?.permissions ?? []
-  return all.filter((subject) =>
-    hasPermission(permissions, { action: PermissionAction.READ, subject })
-  )
+async function readableSubjects(ctx: AuthContext): Promise<string[]> {
+  const access = await accessFor(ctx)
+  return Object.values(PermissionSubject).filter((subject) => access.reads(subject))
 }
 
 /**
@@ -34,13 +28,13 @@ async function readableSubjects(userId: string, role: string): Promise<string[]>
  */
 export async function loadMoreWhatsNew(offset: unknown) {
   return withAuth(
-    async ({ userId, role }) => {
+    async (ctx) => {
       const from = z.number().int().min(0).max(1000).parse(offset)
       if (!isCloudMode()) return { entries: [], hasMore: false }
       const all = selectEntries(await getWhatsNewFeed(await getLocale()), {
         appVersion: process.env.APP_VERSION || 'development',
         cloud: true,
-        visibleSubjects: await readableSubjects(userId, role),
+        visibleSubjects: await readableSubjects(ctx),
       })
       return {
         entries: all.slice(from, from + WHATS_NEW_PAGE_SIZE),

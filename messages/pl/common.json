@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
-    "error": "Błąd"
+    "error": "Błąd",
+    "forbidden": "Twoja rola na to nie pozwala. Zwróć się do właściciela lub administratora warsztatu.",
+    "signedOut": "Nastąpiło wylogowanie. Zaloguj się ponownie, aby kontynuować.",
+    "noWorkshop": "Twoje konto nie należy jeszcze do żadnego warsztatu. Poproś właściciela lub administratora o zaproszenie.",
+    "somethingWrong": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "terms": {
     "termsOfService": "Regulamin"
@@ -371,5 +375,10 @@
     "notSaved": "Nie zapisano. Sprawdź zaznaczone pola.",
     "withLabel": "{label}: {problem}",
     "positive": "Musi być większe niż 0."
+  },
+  "noAccess": {
+    "title": "Nie możesz otworzyć tej strony",
+    "body": "Twoja rola nie obejmuje tej strony. Jeśli potrzebujesz jej w pracy, zwróć się do właściciela lub administratora warsztatu.",
+    "home": "Przejdź do strony głównej"
   }
 }

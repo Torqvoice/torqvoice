@@ -3,6 +3,7 @@ import { getObservationRows } from '@/features/vehicles/Actions/getObservationRo
 import { observationStatusFilter } from '@/features/vehicles/Lib/observationFilters'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { ListPage } from '@/components/list-page'
 import { ObservationsClient } from './observations-client'
 import { pageTitle } from '@/lib/page-title'
@@ -37,9 +38,7 @@ export default async function ObservationsPage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || 'Failed to load observations'}</p>
-        </div>
+        <PageRefused result={result} fallback="Failed to load observations" />
       </>
     )
   }

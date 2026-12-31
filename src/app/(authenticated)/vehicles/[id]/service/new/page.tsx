@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { PageRefused } from '@/components/page-refused'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { untouchedDraftWhere } from '@/features/vehicles/Lib/untouchedDraft'
 import { db } from '@/lib/db'
@@ -80,9 +81,5 @@ export default async function NewServicePage({
     redirect(`/vehicles/${id}/service/${result.data.id}`)
   }
 
-  return (
-    <div className="flex h-[50vh] items-center justify-center">
-      <p className="text-muted-foreground">{result.error || 'Failed to create service record'}</p>
-    </div>
-  )
+  return <PageRefused result={result} fallback="Failed to create service record" />
 }

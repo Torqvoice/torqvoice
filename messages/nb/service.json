@@ -26,7 +26,8 @@
       "negativeReading": "Avlesningen kan ikke være negativ.",
       "tooLarge": "Et tall er for stort. Et antall kan være høyst {quantity}, en pris {price}, en linjesum {total} og en avlesning {reading}.",
       "zeroQuantity": "En del med pris må ha et antall over null."
-    }
+    },
+    "viewOnly": "Du kan se på denne jobben, men ikke endre den. Spør eieren eller en administrator hvis du trenger det."
   },
   "header": {
     "tabs": {

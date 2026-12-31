@@ -473,7 +473,7 @@
     "newRole": "Nowa rola",
     "roleName": "Nazwa roli",
     "roleNamePlaceholder": "Np. Technik",
-    "fullAdminAccess": "Pelny dostęp administratora (pomija wszystkie sprawdzenia uprawnien)",
+    "fullAdminAccess": "Pełny dostęp: może zobaczyć i zmienić wszystko w warsztacie",
     "permissions": "Uprawnienia",
     "createRole": "Utwórz role",
     "updateRole": "Zaktualizuj role",
@@ -481,7 +481,7 @@
     "roleUpdated": "Rola zaktualizowana",
     "failedSaveRole": "Nie udało się zapisać roli",
     "deleteRole": "Usuń role",
-    "deleteRoleDescription": "Usunąć role \"{name}\"? Czlonkowie z ta rola stracą swoje niestandardowe uprawnienia.",
+    "deleteRoleDescription": "Usunąć rolę \"{name}\"? {count, plural, =0 {Nikt nie ma tej roli.} one {{count} osoba ma tę rolę. Nie będzie mogła niczego otworzyć, dopóki nie nadasz jej innej roli.} few {{count} osoby mają tę rolę. Nie będą mogły niczego otworzyć, dopóki nie nadasz im innej roli.} many {{count} osób ma tę rolę. Nie będą mogły niczego otworzyć, dopóki nie nadasz im innej roli.} other {{count} osoby ma tę rolę. Nie będą mogły niczego otworzyć, dopóki nie nadasz im innej roli.}}",
     "roleDeleted": "Rola usunięta",
     "failedDeleteRole": "Nie udało się usunąć roli",
     "fullAccess": "Pelny dostęp",
@@ -620,7 +620,8 @@
     "noAccessBody": "Twoje konto należy do {workshop}, ale nie ma jeszcze przypisanej roli, więc nie ma tu nic, co możesz otworzyć. Poproś właściciela lub administratora warsztatu o rolę.",
     "setupPageInstall": "Pobierz z Google Play",
     "setupPageInstallIos": "Pobierz z App Store",
-    "invalidInviteEmail": "Sprawdź adres e-mail. Powinien wyglądać tak: imie@przyklad.pl."
+    "invalidInviteEmail": "Sprawdź adres e-mail. Powinien wyglądać tak: imie@przyklad.pl.",
+    "roleNameTaken": "Masz już rolę o nazwie {name}. Wybierz inną nazwę."
   },
   "invoice": {
     "title": "Faktury i wyceny",

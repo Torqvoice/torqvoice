@@ -85,7 +85,7 @@ describe.each(pages)('Save on the %s page', (_name, page) => {
   it.each([
     [
       'refused because the person is signed out',
-      () => Promise.resolve({ success: false, error: 'Unauthorized' }),
+      () => Promise.resolve({ success: false, error: 'Signed out', signedOut: true }),
       'You have been signed out. Sign in again and save once more.',
     ],
     [
@@ -114,7 +114,7 @@ describe.each(pages)('Save on the %s page', (_name, page) => {
 
 describe('a language setting that could not be saved', () => {
   it('puts the customer language switch back', async () => {
-    setSettings.mockResolvedValue({ success: false, error: 'Unauthorized' })
+    setSettings.mockResolvedValue({ success: false, error: 'Signed out', signedOut: true })
     const { container } = render(<LocalizationSettings settings={{}} />)
     const control = container.querySelector('#localization-force-customer-locale [role=switch]')
     if (!control) throw new Error('switch not found')

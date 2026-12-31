@@ -533,7 +533,7 @@ describe('addQuoteToServiceRecord', () => {
     const result = await addQuoteToServiceRecord(QUOTE_ID, VEHICLE_ID, JOB_ID)
 
     expect(result.success).toBe(false)
-    expect(result.error).toMatch(/permission/i)
+    expect(result.error).toMatch(/your role does not let you/i)
     expect(db.$transaction).not.toHaveBeenCalled()
   })
 })

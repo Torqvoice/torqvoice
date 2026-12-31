@@ -30,7 +30,7 @@ import { memberSeats } from '../Lib/memberSeats'
 
 export async function getOrganization() {
   return withAuth(
-    async ({ userId, organizationId }) => {
+    async ({ userId, organizationId, role, isAdmin }) => {
       // Find org where user is a member
       const membership = await db.organizationMember.findFirst({
         where: { userId, organizationId },
@@ -72,7 +72,8 @@ export async function getOrganization() {
           name: membership.organization.name,
           members: membersWithUsers,
         },
-        currentRole: membership.role,
+        // Who is asking, as the actions behind this page will see them.
+        viewer: { userId, role, isAdmin },
       }
     },
     {

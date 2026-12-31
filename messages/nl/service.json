@@ -26,7 +26,8 @@
       "negativeReading": "De stand kan niet negatief zijn.",
       "tooLarge": "Een getal is te groot. Een aantal mag hoogstens {quantity} zijn, een prijs {price}, een regeltotaal {total} en een stand {reading}.",
       "zeroQuantity": "Een onderdeel met een prijs heeft een aantal boven nul nodig."
-    }
+    },
+    "viewOnly": "U kunt deze opdracht bekijken, maar niet wijzigen. Vraag het de eigenaar of een beheerder als dat nodig is."
   },
   "header": {
     "tabs": {

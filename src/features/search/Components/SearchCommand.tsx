@@ -386,6 +386,7 @@ export function SearchCommand({
   tireHotelEnabled,
   aiEnabled,
   isAdminOrOwner,
+  granted,
   canEditSettings = false,
   isCloud,
   supportEnabled,
@@ -432,12 +433,27 @@ export function SearchCommand({
       tireHotelEnabled,
       aiEnabled,
       isAdminOrOwner,
+      granted,
       faultCodesEnabled,
     }),
-    [visibleSubjects, features, tireHotelEnabled, aiEnabled, isAdminOrOwner, faultCodesEnabled]
+    [
+      visibleSubjects,
+      features,
+      tireHotelEnabled,
+      aiEnabled,
+      isAdminOrOwner,
+      granted,
+      faultCodesEnabled,
+    ]
   )
 
-  const settingsItems = useSettingsSearchItems({ isCloud, supportEnabled, features })
+  const settingsItems = useSettingsSearchItems({
+    isCloud,
+    supportEnabled,
+    features,
+    // The settings of the workshop need access; a person's own pages do not.
+    ownOnly: !canSettings,
+  })
 
   // Everything searchable without the server, titled in the workshop's
   // language and prepared once; typing only ranks it.
@@ -534,25 +550,25 @@ export function SearchCommand({
         }),
       })
     }
+    for (const { item, prepared } of settingsItems) {
+      const subtitle = item.description
+        ? `${item.breadcrumb} · ${item.description}`
+        : item.breadcrumb
+      out.push({
+        item: {
+          kind: item.kind,
+          id: item.id,
+          href: item.href,
+          title: item.title,
+          subtitle: `${settingsWord}${CRUMB}${subtitle}`,
+          icon: item.icon,
+          locked: item.locked,
+          anchor: item.anchor,
+        },
+        prepared,
+      })
+    }
     if (canSettings) {
-      for (const { item, prepared } of settingsItems) {
-        const subtitle = item.description
-          ? `${item.breadcrumb} · ${item.description}`
-          : item.breadcrumb
-        out.push({
-          item: {
-            kind: item.kind,
-            id: item.id,
-            href: item.href,
-            title: item.title,
-            subtitle: `${settingsWord}${CRUMB}${subtitle}`,
-            icon: item.icon,
-            locked: item.locked,
-            anchor: item.anchor,
-          },
-          prepared,
-        })
-      }
       const integrationsWord = tSettings('nav.items.integrations.title')
       for (const c of connectors) {
         const category = tIntegrations(`categories.${c.category}`)

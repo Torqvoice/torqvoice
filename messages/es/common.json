@@ -40,7 +40,11 @@
   },
   "errors": {
     "unexpected": "Ha ocurrido un error inesperado. Por favor, inténtelo de nuevo.",
-    "error": "Error"
+    "error": "Error",
+    "forbidden": "Su rol no le permite hacer esto. Pregunte al propietario o a un administrador de su taller.",
+    "signedOut": "Se ha cerrado su sesión. Inicie sesión de nuevo para continuar.",
+    "noWorkshop": "Su cuenta todavía no pertenece a ningún taller. Pida una invitación al propietario o a un administrador.",
+    "somethingWrong": "Algo salió mal. Por favor, inténtelo de nuevo."
   },
   "terms": {
     "termsOfService": "Términos de servicio"
@@ -371,5 +375,10 @@
     "notSaved": "No se ha guardado. Revisa los campos marcados.",
     "withLabel": "{label}: {problem}",
     "positive": "Debe ser mayor que 0."
+  },
+  "noAccess": {
+    "title": "No puede abrir esta página",
+    "body": "Su rol no incluye esta página. Si la necesita para su trabajo, pregunte al propietario o a un administrador de su taller.",
+    "home": "Ir a la página de inicio"
   }
 }

@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Skanuj",
   "barcodeScan": {
-    "lookupFailed": "Nie udało się wyszukać części. Sprawdź połączenie i spróbuj ponownie.",
     "title": "Zeskanowana część",
     "notFound": "Nie znaleziono części dla kodu \"{barcode}\"",
     "createNew": "Utwórz nową część",
@@ -83,7 +82,8 @@
     "addedStock": "Dodano {amount} do stanu",
     "customAmount": "Ilość...",
     "scanParts": "Skanuj części",
-    "notTracked": "Stan tej części nie jest śledzony"
+    "notTracked": "Stan tej części nie jest śledzony",
+    "lookupFailed": "Nie udało się wyszukać części. Sprawdź połączenie i spróbuj ponownie."
   },
   "form": {
     "editPart": "Edytuj część",

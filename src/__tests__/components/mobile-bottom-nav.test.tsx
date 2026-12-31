@@ -9,6 +9,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import { ServiceTypeProvider } from '@/components/service-type-context'
+import { ViewerRightsProvider } from '@/components/viewer-rights-context'
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/work-orders',
@@ -135,6 +136,26 @@ describe('MobileBottomNav', () => {
       expect(screen.queryByRole('link', { name })).toBeNull()
     }
     expect(screen.queryByRole('button', { name: 'Scan Parts' })).toBeNull()
+  })
+
+  it('keeps to looking for somebody who may only look, with their own account', async () => {
+    render(
+      <ServiceTypeProvider serviceType="automotive">
+        <ViewerRightsProvider granted={[{ action: 'read', subject: 'inventory' }]}>
+          <MobileBottomNav visibleSubjects={['inventory']} />
+        </ViewerRightsProvider>
+      </ServiceTypeProvider>
+    )
+
+    act(() => screen.getByRole('button', { name: 'More' }).click())
+    expect(await screen.findByRole('link', { name: 'Account' })).toHaveAttribute(
+      'href',
+      '/settings/account'
+    )
+    expect(screen.queryByRole('link', { name: 'Settings' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Scan Parts' })).toBeNull()
+    // No heading over an empty list.
+    expect(screen.queryByText('Business')).toBeNull()
   })
 
   it('has the dashboard and the messages in More, as the computer menu does', async () => {

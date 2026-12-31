@@ -66,6 +66,7 @@ import { StatusReportList } from '@/features/status-reports/Components/StatusRep
 import { ServiceHeaderActions } from './ServiceHeaderActions'
 import { CancelInvoiceDialog, type CancelInvoiceRequest } from './CancelInvoiceDialog'
 import { CancelledInvoiceBanner } from './CancelledInvoiceBanner'
+import { ViewOnlyBanner } from './ViewOnlyBanner'
 import {
   EInvoiceStatusLines,
   sentEInvoiceOf,
@@ -138,6 +139,7 @@ export function ServicePageClient({
   canSetPaymentTerms = false,
   canSetCustomer = false,
   canTakePayment = false,
+  canEdit = true,
   videoCall = { link: null, providers: [] },
   tireThresholds,
   defaultTaxRate,
@@ -204,7 +206,12 @@ export function ServicePageClient({
     payments: record.payments ?? [],
   })
   const removal: 'delete' | 'cancel' | 'none' = cancelled ? 'none' : wentOut ? 'cancel' : 'delete'
-  const pageLocked = lockState.locked || cancelled
+  const invoiceLocked = lockState.locked || cancelled
+  // Somebody who may only read jobs gets the page as a locked invoice draws
+  // it, and without the parts that stay live there: status, booking, files,
+  // sending. Every one of those would be refused.
+  const viewOnly = !canEdit
+  const pageLocked = invoiceLocked || viewOnly
   const [showCancelDialog, setShowCancelDialog] = useState(false)
   // The job's e-invoices, read again after a send or a cancel.
   const [eInvoiceVersion, setEInvoiceVersion] = useState(0)
@@ -425,7 +432,7 @@ export function ServicePageClient({
     [formState, t, defaultMarkupPercent, markupAppliesToInventory, markupTiers, pageLocked]
   )
 
-  useHardwareScanner({ onScan: handleBarcodeScan })
+  useHardwareScanner({ onScan: handleBarcodeScan, enabled: !viewOnly })
 
   const [showInvoiceScan, setShowInvoiceScan] = useState(false)
   // Onto the open job like any typed line, so nothing is stored until it is saved.
@@ -692,7 +699,8 @@ export function ServicePageClient({
   // handler keeps its identity and runs its latest version, so the header is
   // drawn again only when what it shows changes.
   const onDownloadPDF = useStableCallback(async () => {
-    if (!(await checkDates())) return
+    // The question about old dates offers to change them.
+    if (!viewOnly && !(await checkDates())) return
     if (formState.hasUnsavedChanges) await actions.saveNow()
     actions.handleDownloadPDF()
   })
@@ -747,7 +755,8 @@ export function ServicePageClient({
       <>
         <PresenceChips kind="serviceRecord" id={record.id} className="mr-1" />
         <ServiceHeaderActions
-          showSave
+          showSave={!viewOnly}
+          viewOnly={viewOnly}
           meetingUrl={meetingUrl}
           downloading={headerDownloading}
           saving={headerSaving}
@@ -764,7 +773,7 @@ export function ServicePageClient({
           onNotifyCustomer={onNotifyCustomer}
           hasCustomer={hasCustomer}
           designMenu={
-            canChangeIssuedDesign && !cancelled ? (
+            canChangeIssuedDesign && !cancelled && !viewOnly ? (
               <InvoiceDesignMenu recordId={record.id} designFollowsName={designFollowsName} />
             ) : undefined
           }
@@ -790,6 +799,7 @@ export function ServicePageClient({
       hasCustomer,
       canChangeIssuedDesign,
       cancelled,
+      viewOnly,
       designFollowsName,
     ]
   )
@@ -814,16 +824,18 @@ export function ServicePageClient({
   // The invoice's link as a code for the customer at the desk. One element,
   // drawn wherever a payment is taken: beside "Record payment" and on the
   // money bar.
-  const payCode = onlinePayments ? (
-    <PayCodeButton
-      serviceRecordId={record.id}
-      organizationId={organizationId}
-      publicToken={record.publicToken ?? null}
-      balance={formState.balanceDue}
-      currencyCode={currencyCode}
-      beforeFirstShare={checkReference}
-    />
-  ) : null
+  // Making the code makes a public link, which is a change to the job.
+  const payCode =
+    onlinePayments && !viewOnly ? (
+      <PayCodeButton
+        serviceRecordId={record.id}
+        organizationId={organizationId}
+        publicToken={record.publicToken ?? null}
+        balance={formState.balanceDue}
+        currencyCode={currencyCode}
+        beforeFirstShare={checkReference}
+      />
+    ) : null
 
   // Handlers for the memoized sections of the body: the same function on
   // every render, or each keystroke would draw every section again.
@@ -957,7 +969,7 @@ export function ServicePageClient({
               onTypeChange={formState.dirtySetType}
               locked={pageLocked}
               // Not on a locked invoice: the header offers nothing there.
-              onTakePayment={canTakePayment && !pageLocked ? takePayment : undefined}
+              onTakePayment={canTakePayment && !invoiceLocked ? takePayment : undefined}
             />
 
             <LaborAddedBanner
@@ -995,6 +1007,11 @@ export function ServicePageClient({
               onLeave={formState.leaveWithoutSaving}
             />
 
+            {viewOnly && (
+              <div className="shrink-0 px-4 pt-3">
+                <ViewOnlyBanner />
+              </div>
+            )}
             {cancelled && (
               <div className="shrink-0 px-4 pt-3">
                 <CancelledInvoiceBanner invoiceNumber={record.invoiceNumber} />
@@ -1002,12 +1019,14 @@ export function ServicePageClient({
             )}
             {eInvoices.length > 0 && (
               <div className="shrink-0 px-4 pt-3">
-                <EInvoiceStatusLines
-                  recordId={record.id}
-                  rows={eInvoices}
-                  onChanged={refreshEInvoices}
-                  onSendByEmail={() => void onSendByEmail()}
-                />
+                <fieldset disabled={viewOnly} className="contents">
+                  <EInvoiceStatusLines
+                    recordId={record.id}
+                    rows={eInvoices}
+                    onChanged={refreshEInvoices}
+                    onSendByEmail={() => void onSendByEmail()}
+                  />
+                </fieldset>
               </div>
             )}
             {!cancelled && (lockState.locked || lockState.unlockedAt) && (
@@ -1037,7 +1056,8 @@ export function ServicePageClient({
                   canAddStatus={canAddStatus}
                   canSetCustomer={canSetCustomer}
                   paymentSignal={paymentSignal}
-                  onTakePayment={takePayment}
+                  onTakePayment={viewOnly && !canTakePayment ? undefined : takePayment}
+                  viewOnly={viewOnly}
                   onNotifyForStatus={handleNotifyForStatus}
                   locked={pageLocked}
                   lockedLabel={t('invoice.lockedFieldsetLabel')}
@@ -1062,7 +1082,7 @@ export function ServicePageClient({
                     statusReports: statusReportsSection,
                   }}
                   onPreviewInvoice={previewInvoice}
-                  onSendToCustomer={onShowEmail}
+                  onSendToCustomer={viewOnly ? undefined : onShowEmail}
                   title={title}
                   aiTranscription={aiTranscription}
                   dictationMode={dictationMode}

@@ -473,7 +473,7 @@
     "newRole": "Nuevo rol",
     "roleName": "Nombre del rol",
     "roleNamePlaceholder": "Ej. Técnico",
-    "fullAdminAccess": "Acceso completo de administrador (omite todas las verificaciones de permisos)",
+    "fullAdminAccess": "Acceso completo: puede ver y cambiar todo en el taller",
     "permissions": "Permisos",
     "createRole": "Crear rol",
     "updateRole": "Actualizar rol",
@@ -481,7 +481,7 @@
     "roleUpdated": "Rol actualizado",
     "failedSaveRole": "Error al guardar el rol",
     "deleteRole": "Eliminar rol",
-    "deleteRoleDescription": "Eliminar el rol \"{name}\"? Los miembros con este rol perderán sus permisos personalizados.",
+    "deleteRoleDescription": "¿Eliminar el rol \"{name}\"? {count, plural, =0 {Nadie tiene este rol.} one {{count} persona tiene este rol. No podrá abrir nada hasta que le dé otro rol.} many {{count} personas tienen este rol. No podrán abrir nada hasta que les dé otro rol.} other {{count} personas tienen este rol. No podrán abrir nada hasta que les dé otro rol.}}",
     "roleDeleted": "Rol eliminado",
     "failedDeleteRole": "Error al eliminar el rol",
     "fullAccess": "Acceso completo",
@@ -620,7 +620,8 @@
     "noAccessBody": "Su cuenta pertenece a {workshop}, pero no tiene un rol asignado, así que aquí no hay nada que pueda abrir. Pida un rol a un propietario o administrador de su taller.",
     "setupPageInstall": "Consíguelo en Google Play",
     "setupPageInstallIos": "Descárgalo en el App Store",
-    "invalidInviteEmail": "Revisa la dirección de correo. Debe tener la forma nombre@ejemplo.com."
+    "invalidInviteEmail": "Revisa la dirección de correo. Debe tener la forma nombre@ejemplo.com.",
+    "roleNameTaken": "Ya tiene un rol llamado {name}. Elija otro nombre."
   },
   "invoice": {
     "title": "Facturas y presupuestos",

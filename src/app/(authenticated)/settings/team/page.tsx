@@ -38,7 +38,7 @@ export default async function TeamPage({
   return (
     <TeamSettings
       organization={orgData?.organization || null}
-      currentRole={orgData?.currentRole || null}
+      viewer={orgData?.viewer ?? null}
       roles={roles}
       pendingInvitations={pendingInvitations}
       technicianUserIds={technicianUserIds}

@@ -52,6 +52,9 @@ vi.mock('@/features/shortcuts/Actions/saveKeyboardShortcuts', () => ({
 import { BOOKING_EVENT, BookingAccessProvider } from '@/components/booking-launcher'
 import { QuickCreateMenu } from '@/components/quick-create-menu'
 import { ShortcutsProvider } from '@/features/shortcuts/Components/ShortcutsProvider'
+import { ViewerRightsProvider } from '@/components/viewer-rights-context'
+import { type GrantedRights, mayWith } from '@/lib/permissions'
+import { PEOPLE, type Person } from '../helpers/roles'
 
 // The forms ask before closing through the shared confirm dialog, so every
 // render sits inside its provider, as the app's layout does.
@@ -134,5 +137,60 @@ describe('QuickCreateMenu', () => {
     })
     document.removeEventListener(BOOKING_EVENT, booked)
     expect(booked).not.toHaveBeenCalled()
+  })
+})
+
+describe('Quick Add for each role', () => {
+  /** What the menu offers this person, or null when there is no button at all. */
+  async function offered(person: Person): Promise<string[] | null> {
+    const { customRole, role } = PEOPLE[person]
+    const granted: GrantedRights =
+      role !== 'member' || customRole?.isAdmin
+        ? undefined
+        : ((customRole?.permissions as GrantedRights) ?? [])
+    const canBook = mayWith(granted, 'create', 'services')
+    render(
+      <ShortcutsProvider
+        initialPrefs={null}
+        commands={{ isAdminOrOwner: granted === undefined, granted }}
+        plateLookupAvailable={false}
+        bookingAvailable={canBook}
+      >
+        <ViewerRightsProvider granted={granted}>
+          <BookingAccessProvider value={{ canBook, canAddCustomer: true }}>
+            <QuickCreateMenu />
+          </BookingAccessProvider>
+        </ViewerRightsProvider>
+      </ShortcutsProvider>
+    )
+    const button = screen.queryByRole('button', { name: 'Quick Add' })
+    if (!button) return null
+    fireEvent.keyDown(button, { key: 'Enter' })
+    return (await screen.findAllByRole('menuitem')).map((item) => item.textContent ?? '')
+  }
+
+  it.each<Person>([
+    'owner',
+    'admin',
+    'custom full access',
+  ])('%s gets everything', async (person) => {
+    const items = (await offered(person))?.join('|')
+    for (const name of ['Work Order', 'Vehicle', 'Customer', 'Inspection', 'Add a person']) {
+      expect(items).toContain(name)
+    }
+  })
+
+  it('standard desk gets what the desk may add, and no inspection or person', async () => {
+    const items = (await offered('standard desk'))?.join('|')
+    for (const name of ['Work Order', 'Vehicle', 'Customer']) expect(items).toContain(name)
+    for (const name of ['Inspection', 'Add a person']) expect(items).not.toContain(name)
+  })
+
+  it.each<Person>([
+    'standard technician',
+    'view-only',
+    'no role',
+  ])('%s may add nothing, so there is no button', async (person) => {
+    expect(await offered(person)).toBeNull()
   })
 })

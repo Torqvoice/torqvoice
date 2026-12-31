@@ -12,6 +12,7 @@ import { useShortcuts } from '@/features/shortcuts/Components/ShortcutsProvider'
 import { goToShortcutForHref } from '@/features/shortcuts/Lib/registry'
 import { resetAnalytics } from '@/lib/analytics'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   DropdownMenu,
@@ -212,6 +213,7 @@ export function AppSidebar({
   const serviceType = useServiceType()
   const isMarine = serviceType === 'marine'
 
+  const { may } = useViewerRights()
   const canAccess = (subject: string) => !visibleSubjects || visibleSubjects.includes(subject)
 
   const clientItems: NavItem[] = [
@@ -580,7 +582,7 @@ export function AppSidebar({
           </SidebarMenuItem>
           {/* The one filled button in the sidebar: the action a workshop
               reaches for most, kept where it is never scrolled away. */}
-          {canAccess('work_orders') && (
+          {canAccess('work_orders') && may('create', 'services') && (
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
@@ -736,17 +738,14 @@ export function AppSidebar({
                 sideOffset={4}
               >
                 {/* The person's own page: name, password, devices. Settings for
-                    the workshop has its own row in the navigation above. The
-                    settings layout turns away a custom role without settings
-                    access, so the same rule gates this link. */}
-                {canAccess('settings') && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/settings/account">
-                      <UserRound className="mr-2 size-4" />
-                      {t('sidebar.account')}
-                    </Link>
-                  </DropdownMenuItem>
-                )}
+                    the workshop has its own row in the navigation above, and needs
+                    settings access; this page is open to every role. */}
+                <DropdownMenuItem asChild>
+                  <Link href="/settings/account">
+                    <UserRound className="mr-2 size-4" />
+                    {t('sidebar.account')}
+                  </Link>
+                </DropdownMenuItem>
                 {/* A phone or tablet has no floating support button, and the
                     settings page that opens the form turns away a role
                     without settings access. */}

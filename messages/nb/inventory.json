@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Skann",
   "barcodeScan": {
-    "lookupFailed": "Fikk ikke hentet delen. Sjekk nettet og prøv igjen.",
     "title": "Skannet del",
     "notFound": "Ingen del funnet for strekkode \"{barcode}\"",
     "createNew": "Opprett ny del",
@@ -83,7 +82,8 @@
     "addedStock": "{amount} lagt til på lager",
     "customAmount": "Antall...",
     "scanParts": "Skann deler",
-    "notTracked": "Lager føres ikke for denne delen"
+    "notTracked": "Lager føres ikke for denne delen",
+    "lookupFailed": "Fikk ikke hentet delen. Sjekk nettet og prøv igjen."
   },
   "form": {
     "editPart": "Rediger del",

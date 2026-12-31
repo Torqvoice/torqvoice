@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/page-header'
+import { PageRefused } from '@/components/page-refused'
 import { getFaultCodeDetail } from '@/features/fault-codes/Actions/getFaultCodeDetail'
 import { FaultCodeDetail } from '@/features/fault-codes/Components/FaultCodeDetail'
 import { normalizeFaultCode } from '@/features/fault-codes/Lib/codes'
@@ -51,9 +52,7 @@ export default async function FaultCodePage({
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error}</p>
-        </div>
+        <PageRefused result={result} />
       </>
     )
   }

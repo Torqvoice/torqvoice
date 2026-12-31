@@ -30,6 +30,15 @@ it('offers no payment once everything is paid', () => {
   expect(screen.getAllByRole('button', { name: /^Send/ })).toHaveLength(2)
 })
 
+it('offers only what the person may do', () => {
+  const { onTakePayment } = actions()
+  const { rerender } = render(<MoneyLine {...owed} />)
+  expect(screen.queryByRole('button')).toBeNull()
+  // A bookkeeper who may not change the job still takes the payment.
+  rerender(<MoneyLine {...owed} onTakePayment={onTakePayment} />)
+  expect(screen.getAllByRole('button')).toHaveLength(1)
+})
+
 it('offers neither on a cancelled invoice', () => {
   render(<MoneyLine {...owed} {...actions()} cancelled />)
   expect(screen.queryByRole('button')).toBeNull()

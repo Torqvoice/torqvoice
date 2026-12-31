@@ -17,6 +17,7 @@ import {
 import { Check, CircleCheck, CreditCard, Loader2, Plus, Trash2, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFormatCurrency } from '@/components/currency-settings-context'
+import { useViewerRights } from '@/components/viewer-rights-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { useDateSettings } from '@/components/date-settings-context'
 import { workshopTodayKey } from '@/lib/workshop-datetime'
@@ -74,6 +75,10 @@ interface PaymentsSectionProps {
     method: string
     note?: string
   }) => Promise<boolean>
+  /** False for somebody who may read the payments and not add one. */
+  canRecord?: boolean
+  /** False for somebody who may not change the job: marking it paid is a change to it. */
+  canMarkPaid?: boolean
 }
 
 export function PaymentsSection({
@@ -93,9 +98,16 @@ export function PaymentsSection({
   extraAction = null,
   cancelled = false,
   onAcceptLess,
+  canRecord = true,
+  canMarkPaid = true,
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
+  // Taking a payment away and writing off part of the invoice are billing
+  // rights; recording a payment is not.
+  const { may } = useViewerRights()
+  const canDelete = may('delete', 'billing')
+  const canAcceptLess = may('create', 'billing') && may('update', 'services')
   const serviceLabel = useServiceLabels()
   const tc = useTranslations('common.buttons')
   const modern = useModernWorkOrder()
@@ -133,7 +145,7 @@ export function PaymentsSection({
   // priced, not a settled bill (invoicePaymentStatus counts it as partial), so
   // only a priced invoice is called paid in full.
   const paidInFull = settled && recorded > 0 && displayTotal > 0
-  const offerMarkPaid = manuallyPaid || !paidInFull
+  const offerMarkPaid = canMarkPaid && (manuallyPaid || !paidInFull)
   const payableRef = useRef(payable)
   payableRef.current = payable
 
@@ -354,7 +366,7 @@ export function PaymentsSection({
   }
 
   const acceptLessLink =
-    onAcceptLess && !showAcceptLess && displayTotal > 0 ? (
+    onAcceptLess && canAcceptLess && !showAcceptLess && displayTotal > 0 ? (
       <button
         type="button"
         className="self-center text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -520,7 +532,7 @@ export function PaymentsSection({
                   <span className="font-mono font-medium tabular-nums">
                     {formatCurrency(payment.amount, currencyCode)}
                   </span>
-                  {!cancelled && (
+                  {!cancelled && canDelete && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -568,7 +580,7 @@ export function PaymentsSection({
 
         {cancelled ? null : settled ? (
           settledNotice
-        ) : showForm ? (
+        ) : !canRecord ? null : showForm ? (
           paymentForm
         ) : showAcceptLess ? (
           acceptLessForm

@@ -73,7 +73,6 @@
   },
   "scanBarcode": "Scansiona",
   "barcodeScan": {
-    "lookupFailed": "Impossibile cercare il ricambio. Controlla la connessione e riprova.",
     "title": "Pezzo scansionato",
     "notFound": "Nessun pezzo trovato per il codice \"{barcode}\"",
     "createNew": "Crea nuovo pezzo",
@@ -83,7 +82,8 @@
     "addedStock": "{amount} aggiunti allo stock",
     "customAmount": "Qtà...",
     "scanParts": "Scansiona ricambi",
-    "notTracked": "La giacenza di questo ricambio non è tracciata"
+    "notTracked": "La giacenza di questo ricambio non è tracciata",
+    "lookupFailed": "Impossibile cercare il ricambio. Controlla la connessione e riprova."
   },
   "form": {
     "editPart": "Modifica ricambio",
