@@ -519,6 +519,30 @@ describe('a requested time the workshop has acted on', () => {
     expect(await db.serviceRequest.count({ where: { organizationId, status: 'pending' } })).toBe(1)
   })
 
+  it('holds a requested time for its customer until it is dismissed or cancelled', async () => {
+    await setting('inspectionReminders.bookingMode', 'request')
+    const [first, second] = [await link(), await link()]
+    const start = await firstStart(first.token)
+    expect(await actions.bookInspectionTime({ token: first.token, start })).toEqual({ ok: true })
+
+    // The only bay: the other customer is not offered it, and cannot take it.
+    expect(await firstStart(second.token)).not.toBe(start)
+    expect(await actions.bookInspectionTime({ token: second.token, start })).toEqual({
+      ok: false,
+      reason: 'taken',
+    })
+
+    await actions.cancelInspectionBooking(first.token)
+    expect(await firstStart(second.token)).toBe(start)
+
+    await actions.bookInspectionTime({ token: first.token, start })
+    await db.serviceRequest.updateMany({
+      where: { organizationId, status: 'pending' },
+      data: { status: 'dismissed' },
+    })
+    expect(await actions.bookInspectionTime({ token: second.token, start })).toEqual({ ok: true })
+  })
+
   it('keeps a job with work on it, and the request as converted, when it is cancelled', async () => {
     const { token, job, request } = await converted()
     await db.servicePart.create({ data: { serviceRecordId: job.id, name: 'Oil', quantity: 2 } })

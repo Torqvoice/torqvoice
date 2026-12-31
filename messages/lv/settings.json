@@ -2938,7 +2938,7 @@
     "bookingMode": "Ko rada pieraksts",
     "bookingModeDirect": "Ieplānots darba pasūtījums uz tāfeles",
     "bookingModeRequest": "Pieprasījums, ko birojs vispirms apstiprina",
-    "bookingModeHint": "Tiešs pieraksts padara saiti vērtīgu. Izvēlieties pieprasījumu, ja vēlaties apstiprināt katru reizi.",
+    "bookingModeHint": "Tiešs pieraksts padara saiti vērtīgu. Izvēlieties pieprasījumu, ja vēlaties apstiprināt katru reizi. Laiks klientam tiek turēts, līdz atbildēsiet.",
     "phone": "Tālruņa numurs ziņās",
     "phoneHint": "Rādīts kā alternatīva saitei. Pēc noklusējuma — darbnīcas tālruņa numurs.",
     "save": "Saglabāt",

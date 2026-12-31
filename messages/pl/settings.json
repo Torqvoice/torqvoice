@@ -2938,7 +2938,7 @@
     "bookingMode": "Co tworzy rezerwacja",
     "bookingModeDirect": "Zaplanowane zlecenie na tablicy",
     "bookingModeRequest": "Prośbę, którą biuro najpierw potwierdza",
-    "bookingModeHint": "Bezpośrednia rezerwacja to sens tego linku. Wybierz prośbę, jeśli chcesz zatwierdzać każdą.",
+    "bookingModeHint": "Bezpośrednia rezerwacja to sens tego linku. Wybierz prośbę, jeśli chcesz zatwierdzać każdą. Godzina jest zarezerwowana dla klienta, dopóki nie odpowiesz.",
     "phone": "Numer telefonu w wiadomościach",
     "phoneHint": "Pokazywany jako alternatywa dla linku. Domyślnie numer warsztatu.",
     "save": "Zapisz",

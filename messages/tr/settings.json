@@ -2938,7 +2938,7 @@
     "bookingMode": "Randevu ne oluşturur",
     "bookingModeDirect": "Panoda planlanmış bir iş emri",
     "bookingModeRequest": "Ofisin önce onayladığı bir talep",
-    "bookingModeHint": "Doğrudan randevu bağlantıyı tıklamaya değer kılar. Her seferinde onaylamak istiyorsanız talebi seçin.",
+    "bookingModeHint": "Doğrudan randevu bağlantıyı tıklamaya değer kılar. Her seferinde onaylamak istiyorsanız talebi seçin. Siz yanıtlayana kadar saat müşteri için ayrılır.",
     "phone": "Mesajlardaki telefon numarası",
     "phoneHint": "Bağlantıya alternatif olarak gösterilir. Varsayılan atölye numarasıdır.",
     "save": "Kaydet",

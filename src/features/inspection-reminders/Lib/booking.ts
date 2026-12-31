@@ -46,6 +46,7 @@ export interface BookableDay {
 }
 
 const STEP_MINUTES = 30
+const DAY_MS = 24 * 60 * 60_000
 
 export function dayKey(d: Date, timeZone: string): string {
   return zonedDayKey(d, timeZone)
@@ -82,6 +83,68 @@ export function freeResources(
     const slot: Slot = { start, end, technicianId: r.technicianId, workBayId: r.workBayId }
     return findConflicts(slot, bookings).length === 0
   })
+}
+
+/** What a time a customer asked for is read through. */
+type HeldReader = Pick<TxClient, 'inspectionReminderSend' | 'serviceRequest'>
+
+/**
+ * The times customers have asked for with a booking link and the workshop has
+ * not answered yet. Such a time is held for them, or two customers could ask
+ * for the same one and the workshop would have to turn one of them away.
+ * Accepting makes a job, which holds the time from then on; dismissing or
+ * cancelling the request gives it back.
+ *
+ * Only requests from a link: one written in the portal names a day the
+ * customer would like, not a time that was offered to them.
+ */
+async function heldStarts(
+  organizationId: string,
+  from: Date,
+  to: Date,
+  client: HeldReader
+): Promise<{ id: string; start: Date }[]> {
+  const waiting = await client.serviceRequest.findMany({
+    where: { organizationId, status: 'pending', preferredDate: { gte: from, lt: to } },
+    select: { id: true, preferredDate: true },
+    orderBy: { preferredDate: 'asc' },
+  })
+  if (waiting.length === 0) return []
+  const sends = await client.inspectionReminderSend.findMany({
+    where: { organizationId, bookedServiceRequestId: { in: waiting.map((r) => r.id) } },
+    select: { bookedServiceRequestId: true },
+  })
+  const fromLink = new Set(sends.map((s) => s.bookedServiceRequestId))
+  return waiting.flatMap((r) =>
+    r.preferredDate && fromLink.has(r.id) ? [{ id: r.id, start: r.preferredDate }] : []
+  )
+}
+
+/**
+ * The bookings with every held time put on a bay (or technician) that is free
+ * then, the way accepting the request would. A held time that fits nowhere any
+ * more, because the workshop filled the day itself, takes nothing.
+ */
+export function withHeldTimes(
+  held: { id: string; start: Date }[],
+  durationMinutes: number,
+  resources: Resource[],
+  bookings: Booking[]
+): Booking[] {
+  const all = [...bookings]
+  for (const { id, start } of held) {
+    const [resource] = freeResources(start, durationMinutes, resources, all)
+    if (!resource) continue
+    all.push({
+      id,
+      kind: 'serviceRecord',
+      label: '',
+      start,
+      end: new Date(start.getTime() + durationMinutes * 60_000),
+      ...resource,
+    })
+  }
+  return all
 }
 
 /** The first day a customer may book: lead days from today, at the shop's midnight. */
@@ -175,9 +238,12 @@ export async function availabilityFor(
   const resources = await bookingResources(organizationId)
   if (resources.length === 0) return { resources, days: [], firstStart: null }
   // The whole window the page offers: lead days, the horizon, and a day spare.
-  const { bookings, hours } = await loadBookingContext(organizationId, now, {
-    days: settings.leadDays + settings.horizonWeeks * 7 + 1,
-  })
+  const window = settings.leadDays + settings.horizonWeeks * 7 + 1
+  const [{ bookings: booked, hours }, held] = await Promise.all([
+    loadBookingContext(organizationId, now, { days: window }),
+    heldStarts(organizationId, now, new Date(now.getTime() + window * DAY_MS), db),
+  ])
+  const bookings = withHeldTimes(held, settings.durationMinutes, resources, booked)
   const days = bookableDays({ now, settings, resources, bookings, calendar: hours.calendar })
   const firstStart = days.find((d) => d.starts.length > 0)?.starts[0] ?? null
   return { resources, days, firstStart }
@@ -199,7 +265,7 @@ export async function claimableResource(
   settings: InspectionReminderSettings,
   start: Date,
   now = new Date(),
-  client: BoardReader & Pick<TxClient, 'workBay' | 'technician'> = db
+  client: BoardReader & HeldReader & Pick<TxClient, 'workBay' | 'technician'> = db
 ): Promise<Resource | null> {
   const zone = settings.timeZone
   const first = firstBookableDay(now, settings.leadDays, zone)
@@ -210,7 +276,7 @@ export async function claimableResource(
   const resources = await bookingResources(organizationId, client)
   if (resources.length === 0) return null
   // Read around the start itself, however far into the horizon it is.
-  const { bookings, hours } = await loadBookingContext(organizationId, start, {
+  const { bookings: booked, hours } = await loadBookingContext(organizationId, start, {
     days: 2,
     client,
   })
@@ -220,6 +286,14 @@ export async function claimableResource(
     startsIn(stretch, settings.durationMinutes).some((s) => s.getTime() === start.getTime())
   )
   if (!offered) return null
+  // A day around the start covers every held time that could overlap it.
+  const held = await heldStarts(
+    organizationId,
+    new Date(start.getTime() - DAY_MS),
+    new Date(start.getTime() + DAY_MS),
+    client
+  )
+  const bookings = withHeldTimes(held, settings.durationMinutes, resources, booked)
   const free = freeResources(start, settings.durationMinutes, resources, bookings)
   if (free.length <= settings.walkInReserve) return null
   if (free[0].technicianId) return free[0]

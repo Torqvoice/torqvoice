@@ -2938,7 +2938,7 @@
     "bookingMode": "Hva en bestilling oppretter",
     "bookingModeDirect": "En planlagt arbeidsordre på tavlen",
     "bookingModeRequest": "En forespørsel kontoret bekrefter først",
-    "bookingModeHint": "Direkte bestilling er det som gjør lenken verdt å trykke på. Velg forespørsel om du vil godkjenne hver gang.",
+    "bookingModeHint": "Direkte bestilling er det som gjør lenken verdt å trykke på. Velg forespørsel om du vil godkjenne hver gang. Tiden holdes av til kunden til du svarer.",
     "phone": "Telefonnummer i meldinger",
     "phoneHint": "Vises som alternativ til lenken. Bruker verkstedets telefonnummer som standard.",
     "save": "Lagre",

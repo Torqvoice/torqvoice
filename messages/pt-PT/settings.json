@@ -2938,7 +2938,7 @@
     "bookingMode": "O que cria uma marcação",
     "bookingModeDirect": "Uma ordem de serviço agendada no quadro",
     "bookingModeRequest": "Um pedido que a receção confirma primeiro",
-    "bookingModeHint": "A marcação direta é o que faz valer a pena clicar no link. Escolha o pedido se quiser aprovar sempre.",
+    "bookingModeHint": "A marcação direta é o que faz valer a pena clicar no link. Escolha o pedido se quiser aprovar sempre. A hora fica reservada para o cliente até responder.",
     "phone": "Número de telefone nas mensagens",
     "phoneHint": "Apresentado como alternativa ao link. Por predefinição, o telefone da oficina.",
     "save": "Guardar",

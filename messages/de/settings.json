@@ -2938,7 +2938,7 @@
     "bookingMode": "Was eine Buchung anlegt",
     "bookingModeDirect": "Einen geplanten Auftrag auf der Tafel",
     "bookingModeRequest": "Eine Anfrage, die das Büro zuerst bestätigt",
-    "bookingModeHint": "Die Direktbuchung macht den Link erst sinnvoll. Wählen Sie die Anfrage, wenn Sie jeden Termin freigeben wollen.",
+    "bookingModeHint": "Die Direktbuchung macht den Link erst sinnvoll. Wählen Sie die Anfrage, wenn Sie jeden Termin freigeben wollen. Die Zeit bleibt für den Kunden reserviert, bis Sie antworten.",
     "phone": "Telefonnummer in Nachrichten",
     "phoneHint": "Wird als Alternative zum Link gezeigt. Standard ist die Werkstattnummer.",
     "save": "Speichern",

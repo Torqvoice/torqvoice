@@ -2938,7 +2938,7 @@
     "bookingMode": "Cosa crea una prenotazione",
     "bookingModeDirect": "Un ordine di lavoro pianificato sulla lavagna",
     "bookingModeRequest": "Una richiesta che l'ufficio conferma prima",
-    "bookingModeHint": "La prenotazione diretta è ciò che rende utile il link. Scegli la richiesta se vuoi approvare ogni volta.",
+    "bookingModeHint": "La prenotazione diretta è ciò che rende utile il link. Scegli la richiesta se vuoi approvare ogni volta. L'orario resta riservato al cliente finché non rispondi.",
     "phone": "Telefono nei messaggi",
     "phoneHint": "Mostrato come alternativa al link. Predefinito: il telefono dell'officina.",
     "save": "Salva",

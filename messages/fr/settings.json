@@ -2938,7 +2938,7 @@
     "bookingMode": "Ce qu'une réservation crée",
     "bookingModeDirect": "Un ordre de travail planifié sur le planning",
     "bookingModeRequest": "Une demande que l'accueil confirme d'abord",
-    "bookingModeHint": "La réservation directe est ce qui rend le lien utile. Choisissez la demande si vous voulez valider à chaque fois.",
+    "bookingModeHint": "La réservation directe est ce qui rend le lien utile. Choisissez la demande si vous voulez valider à chaque fois. L'heure est gardée pour le client jusqu'à votre réponse.",
     "phone": "Numéro de téléphone dans les messages",
     "phoneHint": "Affiché comme alternative au lien. Par défaut, le numéro de l'atelier.",
     "save": "Enregistrer",
