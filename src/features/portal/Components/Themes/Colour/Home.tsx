@@ -490,7 +490,7 @@ function QuotePanel({
       )}
       {/* The buttons share a line where both fit and stack where they do not. */}
       <div className="mt-auto pt-4 [&_.p-btn]:flex-1">
-        <PortalAcceptQuoteButton quoteId={quote.id} variant="strong">
+        <PortalAcceptQuoteButton quoteId={quote.id} total={quote.total} variant="strong">
           <PortalLinkButton variant="outline" href={quote.url}>
             {t('readQuote')}
           </PortalLinkButton>

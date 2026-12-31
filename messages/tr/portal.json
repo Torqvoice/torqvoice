@@ -177,7 +177,8 @@
     "validUntilDate": "Son geçerlilik: {date}",
     "waitingTitle": "Yanıtınızı bekliyor",
     "waitingNone": "Yanıtınızı bekleyen teklif yok.",
-    "waitingAnswer": "Okuyun ve yanıtlayın"
+    "waitingAnswer": "Okuyun ve yanıtlayın",
+    "nowJob": "Artık bir iş"
   },
   "inspections": {
     "title": "Muayeneler",

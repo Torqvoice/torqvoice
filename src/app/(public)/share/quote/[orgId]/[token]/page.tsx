@@ -37,6 +37,8 @@ import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
 import { PUBLIC_QUOTE_SELECT, publicAttachment, publicQuoteRecord } from '@/lib/public-payload'
 import { lookUpShareLink } from '@/lib/share-link.server'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
+import { DEFAULT_DATE_FORMAT, formatCurrency, formatDate } from '@/lib/format'
+import { quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { documentSigner } from '@/features/signatures/Lib/memberSignature.server'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
@@ -311,6 +313,7 @@ export default async function PublicQuotePage({
     locked: null,
   }))
 
+  const timeZone = await workshopTimeZone(orgId)
   const view = (
     <QuoteView
       spec={spec}
@@ -333,7 +336,19 @@ export default async function PublicQuotePage({
       layoutConfig={layoutConfig}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
       taxLabel={settingsMap['workshop.taxLabel']?.trim() || undefined}
-      stillValid={quoteStillValid(quote.validUntil, await workshopTimeZone(orgId))}
+      stillValid={quoteStillValid(quote.validUntil, timeZone)}
+      version={quoteVersion(quote)}
+      totalText={formatCurrency(quote.totalAmount, currencyCode, currencyFormat)}
+      validUntilText={
+        quote.validUntil
+          ? formatDate(
+              quote.validUntil,
+              settingsMap['workshop.dateFormat'] || DEFAULT_DATE_FORMAT,
+              timeZone,
+              locale
+            )
+          : undefined
+      }
       expiryNote={<ShareLinkOpenUntil organizationId={orgId} expiry={shared.expiry} />}
       certificateUrl={
         certificateInspection

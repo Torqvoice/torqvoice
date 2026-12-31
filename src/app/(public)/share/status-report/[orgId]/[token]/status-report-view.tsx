@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Card, CardContent } from '@/components/ui/card'
@@ -52,19 +53,28 @@ export function StatusReportView({
   const t = useTranslations('statusReport.view')
   const [feedback, setFeedback] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(!!report.customerFeedback)
+  // What the customer wrote, now or on an earlier visit.
+  const [sentText, setSentText] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const router = useRouter()
+  const answered = sentText ?? report.customerFeedback
 
   const vehicleLabel = vehicle ? `${vehicleName(vehicle)}` : null
 
   async function handleSubmitFeedback() {
     if (!feedback.trim() || submitting) return
     setSubmitting(true)
+    setFailed(false)
     try {
       await submitStatusReportFeedback({ token, feedback: feedback.trim() })
-      setSubmitted(true)
+      setSentText(feedback.trim())
     } catch {
-      setSubmitting(false)
+      // What they wrote stays in the box. The page is read again as well: if
+      // they answered from another tab, or the link closed, it shows that.
+      setFailed(true)
+      router.refresh()
     }
+    setSubmitting(false)
   }
 
   return (
@@ -73,7 +83,14 @@ export function StatusReportView({
       <div style={{ backgroundColor: primaryColor }} className="text-white">
         <div className="mx-auto max-w-2xl px-4 py-6">
           <h1 className="text-xl font-bold">{workshopName}</h1>
-          {workshopPhone && <p className="mt-1 text-sm text-white/80">{workshopPhone}</p>}
+          {workshopPhone && (
+            <a
+              href={`tel:${workshopPhone.replace(/\s+/g, '')}`}
+              className="mt-1 inline-block text-sm text-white/80 underline-offset-2 hover:underline"
+            >
+              {workshopPhone}
+            </a>
+          )}
         </div>
       </div>
 
@@ -159,19 +176,31 @@ export function StatusReportView({
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
               {t('feedback')}
             </h2>
-            {submitted ? (
+            {answered ? (
               <div className="flex items-start gap-3 rounded-lg bg-green-50 p-4">
                 <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
-                <p className="font-medium text-green-800">{t('feedbackSubmitted')}</p>
+                <div className="min-w-0">
+                  <p className="font-medium text-green-800">{t('feedbackSubmitted')}</p>
+                  <p className="mt-1 text-sm break-words whitespace-pre-wrap text-green-900">
+                    {answered}
+                  </p>
+                </div>
               </div>
             ) : (
               <div className="space-y-3">
                 <Textarea
+                  aria-label={t('feedback')}
+                  maxLength={2000}
                   placeholder={t('feedbackPlaceholder')}
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
                   rows={4}
                 />
+                {failed && (
+                  <p role="alert" className="text-sm font-medium text-red-700">
+                    {t('feedbackError')}
+                  </p>
+                )}
                 <Button
                   onClick={handleSubmitFeedback}
                   disabled={submitting || !feedback.trim()}
