@@ -13,7 +13,8 @@
     "emptySearch": "No customers match your search.",
     "empty": "No customers yet.",
     "deleteTitle": "Delete Customer",
-    "deleteDescription": "Delete {name}? This will unlink their vehicles.",
+    "deleteDescription": "Delete {name}? Their vehicles, jobs and invoices stay, but no longer belong to any customer. Their customer portal requests and messages, and reminders set for them, are deleted. This cannot be undone.",
+    "deleteSuccess": "Customer deleted",
     "deleteError": "Failed to delete customer",
     "error": "Failed to load customers",
     "importCustomers": "Import",
@@ -26,7 +27,7 @@
     "clearSelection": "Clear",
     "batchDelete": "Delete ({count})",
     "batchDeleteTitle": "Delete Customers",
-    "batchDeleteDescription": "Delete {count} customer(s)? This will unlink their vehicles.",
+    "batchDeleteDescription": "Delete {count, plural, one {# customer} other {# customers}}? Their vehicles, jobs and invoices stay, but no longer belong to any customer. Their customer portal requests and messages, and reminders set for them, are deleted. This cannot be undone.",
     "batchDeleteSuccess": "{count} customer(s) deleted",
     "openMenu": "Open menu",
     "selectLoaded": "Select all {count, number} shown"
@@ -43,7 +44,7 @@
     "invoiceDesignBadgeHint": "Invoices for this customer print with this design instead of the workshop default. Open it in the designer.",
     "tabs": {
       "vehicles": "Vehicles ({count})",
-      "invoices": "Invoices ({count})",
+      "invoices": "Jobs and invoices ({count})",
       "quotes": "Quotes ({count})",
       "messages": "Messages",
       "requests": "Requests ({count})",
@@ -56,7 +57,8 @@
       "vehicle": "Vehicle",
       "mileage": "Mileage",
       "mileageMarine": "Engine Hours",
-      "services": "Services"
+      "services": "Services",
+      "archived": "Archived"
     },
     "documentTable": {
       "invoiceNumber": "Invoice #",
@@ -75,7 +77,7 @@
       }
     },
     "noVehicles": "No vehicles assigned to this customer",
-    "noInvoices": "No invoices for this customer",
+    "noInvoices": "No jobs or invoices for this customer",
     "noQuotes": "No quotes for this customer"
   },
   "form": {

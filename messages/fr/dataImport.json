@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Choisissez quoi importer et téléversez le fichier exporté depuis votre système actuel.",
     "mapping": "Vérifiez quelle colonne devient quel champ. Rien n'est encore écrit.",
-    "preview": "Simulation : voici exactement ce que l'import va faire. Vérifiez, puis importez.",
+    "preview": "Voici ce que l'import va faire. Vérifiez, puis importez.",
     "importing": "Écriture des lignes. Gardez cette fenêtre ouverte.",
     "result": "Import terminé."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# colonne associée} other {# colonnes associées}} par l'IA. Vérifiez-les avant de continuer.",
     "chooseAnother": "Choisir un autre fichier",
     "missingRequired": "Encore requis : {fields}",
-    "dryRunHint": "La simulation vérifie chaque ligne par rapport à vos données existantes sans rien écrire.",
-    "runDryRun": "Lancer la simulation",
+    "dryRunHint": "Nous vérifions d'abord chaque ligne. Rien n'est encore enregistré.",
+    "runDryRun": "Vérifier le fichier",
     "usedBy": "Utilisé par {column}",
     "searchFields": "Rechercher un champ...",
     "fieldFor": "Champ pour {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Même véhicule que la ligne {row}",
     "createsCustomer": "Crée le client",
     "createsVehicle": "Crée le véhicule",
-    "downloadReport": "Télécharger le rapport de simulation",
+    "downloadReport": "Télécharger cette liste",
     "limitExceeded": "Votre forfait autorise encore {remaining} clients, mais cet import en créerait {needed}. Retirez des lignes ou changez de forfait.",
     "pageInfo": "{from}–{to} sur {total}",
     "prev": "Précédent",
     "next": "Suivant",
-    "backToMapping": "Retour à la correspondance",
+    "backToMapping": "Retour aux colonnes",
     "import": "Importer {count, plural, one {# ligne} other {# lignes}}",
     "nothingWrittenYet": "Rien n'a encore été écrit. L'import pourra ensuite être annulé depuis Paramètres → Données.",
     "issuesTitle": "Pourquoi certaines lignes ne peuvent pas être importées",
     "issueCount": "{count, plural, one {# ligne} other {# lignes}}, la première à la ligne {row}",
-    "issuesHint": "Le plus souvent, une colonne est associée au mauvais champ ou des cellules sont vides dans le fichier. Revenez à la correspondance pour la modifier, ou importez le reste et ajoutez celles-ci plus tard.",
+    "issuesHint": "Le plus souvent, une colonne est réglée sur le mauvais champ ou des cellules sont vides dans le fichier. Revenez aux colonnes pour corriger, ou importez le reste et ajoutez celles-ci plus tard.",
     "showIssueRows": "Afficher ces lignes"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Le fichier n'a pas pu être lu",
     "aiFailed": "L'IA n'a pas pu suggérer de correspondance",
-    "dryRunFailed": "La simulation a échoué",
+    "dryRunFailed": "Le fichier n'a pas pu être vérifié. Réessayez.",
     "importFailed": "L'import a échoué",
     "undoFailed": "Impossible d'annuler l'import"
   },
   "entry": {
     "title": "Importer depuis un tableur",
-    "description": "Récupérez clients, véhicules et historique de service depuis n'importe quel système capable d'exporter en CSV ou Excel. Associez les colonnes, lancez une simulation, puis importez. Chaque import peut être annulé.",
+    "description": "Récupérez clients, véhicules et historique de service depuis n'importe quel système capable d'exporter en CSV ou Excel. Choisissez à quoi correspond chaque colonne, vérifiez le fichier, puis importez. Chaque import peut être annulé.",
     "customers": "Importer des clients",
     "vehicles": "Importer des véhicules",
     "services": "Importer l'historique de service"

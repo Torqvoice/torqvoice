@@ -1680,7 +1680,7 @@
     "optWorkshopConfigDesc": "Plantillas de mano de obra, roles, webhooks e informes programados",
     "importHubDescription": "Elija dónde están sus datos hoy. Las importaciones desde hojas de cálculo y aplicaciones se añaden a lo que tiene y se pueden deshacer; restaurar una copia de seguridad lo reemplaza todo.",
     "sourceSpreadsheet": "Hoja de cálculo o CSV",
-    "sourceSpreadsheetDesc": "Exportaciones de cualquier sistema de taller, programa contable, Contactos de Google, Outlook o Excel. Confirma la asignación de columnas y ve una prueba antes de que se escriba nada.",
+    "sourceSpreadsheetDesc": "Exportaciones de cualquier sistema de taller, programa contable, Contactos de Google, Outlook o Excel. Usted elige qué es cada columna y revisa el resultado antes de que se guarde nada.",
     "sourceLubelogDesc": "Vehículos, registros de servicio y notas de una copia de seguridad de LubeLog.",
     "sourceInvoiceNinjaDesc": "Clientes, productos, facturas y pagos de una exportación de Invoice Ninja.",
     "sourceOtherApp": "Otra aplicación",

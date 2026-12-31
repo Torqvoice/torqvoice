@@ -6,6 +6,7 @@
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'sonner'
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { GlassModal, useGlassModal } from '@/components/glass-modal'
 
@@ -44,6 +45,8 @@ const CUSTOMER = {
   company: null,
   taxId: null,
   taxExempt: false,
+  reminderOptOut: false,
+  invoiceDesignId: null,
   notes: null,
   _count: { vehicles: 1 },
 }
@@ -78,6 +81,23 @@ describe('customer list deletes', () => {
     deleteCustomers.mockReset()
     router.refresh.mockClear()
     act(() => useGlassModal.getState().close())
+  })
+
+  it('says before the delete what is lost, and after it that it is done', async () => {
+    deleteCustomer.mockResolvedValue({ success: true })
+    renderList()
+
+    fireEvent.keyDown(screen.getAllByRole('button', { name: 'Open menu' })[0], { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    const question = await screen.findByRole('alertdialog')
+    expect(question).toHaveTextContent(
+      'Their vehicles, jobs and invoices stay, but no longer belong to any customer.'
+    )
+    expect(question).toHaveTextContent('This cannot be undone.')
+    await confirmDelete()
+
+    expect(toast.success).toHaveBeenCalledWith('Customer deleted')
+    expect(router.refresh).toHaveBeenCalled()
   })
 
   it('says the delete failed when one customer cannot be deleted for lack of a connection', async () => {

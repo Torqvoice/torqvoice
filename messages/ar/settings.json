@@ -1680,7 +1680,7 @@
     "optWorkshopConfigDesc": "حزم العمالة الجاهزة والأدوار و Webhooks والتقارير المجدولة",
     "importHubDescription": "اختر مكان بياناتك الحالي. استيراد الجداول والتطبيقات يضيف إلى ما لديك ويمكن التراجع عنه؛ أما استعادة النسخة الاحتياطية فتستبدل كل شيء.",
     "sourceSpreadsheet": "جدول بيانات أو CSV",
-    "sourceSpreadsheetDesc": "تصديرات من أي نظام لإدارة المتاجر أو أداة محاسبة أو Google Contacts أو Outlook أو Excel. تؤكد ربط الأعمدة وترى تجربة جافة قبل كتابة أي شيء.",
+    "sourceSpreadsheetDesc": "تصديرات من أي نظام لإدارة المتاجر أو أداة محاسبة أو Google Contacts أو Outlook أو Excel. تحدد محتوى كل عمود وتراجع النتيجة قبل حفظ أي شيء.",
     "sourceLubelogDesc": "المركبات وسجلات الصيانة والملاحظات من نسخة احتياطية في LubeLog.",
     "sourceInvoiceNinjaDesc": "العملاء والمنتجات والفواتير والمدفوعات من تصدير Invoice Ninja.",
     "sourceOtherApp": "تطبيق آخر",

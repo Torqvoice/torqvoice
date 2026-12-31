@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Escolha o que quer importar e carregue o ficheiro do seu sistema atual.",
     "mapping": "Confirme que coluna corresponde a que campo. Ainda nada foi guardado.",
-    "preview": "Simulação: é exatamente isto que a importação vai fazer. Reveja e depois importe.",
+    "preview": "É isto que a importação vai fazer. Reveja e depois importe.",
     "importing": "A guardar linhas. Mantenha esta janela aberta.",
     "result": "Importação terminada."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# coluna mapeada} other {# colunas mapeadas}} pela IA. Confirme antes de continuar.",
     "chooseAnother": "Escolher outro ficheiro",
     "missingRequired": "Ainda falta: {fields}",
-    "dryRunHint": "A simulação verifica cada linha face aos seus dados existentes sem guardar nada.",
-    "runDryRun": "Executar simulação",
+    "dryRunHint": "Primeiro verificamos cada linha. Ainda nada é guardado.",
+    "runDryRun": "Verificar o ficheiro",
     "usedBy": "Em uso por {column}",
     "searchFields": "Pesquisar campos...",
     "fieldFor": "Campo para {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Mesma viatura da linha {row}",
     "createsCustomer": "Cria o cliente",
     "createsVehicle": "Cria a viatura",
-    "downloadReport": "Transferir relatório da simulação",
+    "downloadReport": "Transferir esta lista",
     "limitExceeded": "O seu plano permite mais {remaining} clientes, mas esta importação criaria {needed}. Remova linhas ou mude para um plano superior.",
     "pageInfo": "{from}–{to} de {total}",
     "prev": "Anterior",
     "next": "Seguinte",
-    "backToMapping": "Voltar ao mapeamento",
+    "backToMapping": "Voltar às colunas",
     "import": "Importar {count, plural, one {# linha} other {# linhas}}",
     "nothingWrittenYet": "Ainda nada foi guardado. A importação pode ser anulada mais tarde em Definições → Dados.",
     "issuesTitle": "Porque é que algumas linhas não podem ser importadas",
     "issueCount": "{count, plural, one {# linha} other {# linhas}}, a primeira na linha {row}",
-    "issuesHint": "Normalmente é uma coluna associada ao campo errado ou células vazias no ficheiro. Volte ao mapeamento para alterar, ou importe o resto e adicione estas mais tarde.",
+    "issuesHint": "Normalmente é uma coluna com o campo errado ou células vazias no ficheiro. Volte às colunas para alterar, ou importe o resto e adicione estas mais tarde.",
     "showIssueRows": "Mostrar estas linhas"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Não foi possível ler o ficheiro",
     "aiFailed": "A IA não conseguiu sugerir um mapeamento",
-    "dryRunFailed": "A simulação falhou",
+    "dryRunFailed": "Não foi possível verificar o ficheiro. Tente novamente.",
     "importFailed": "A importação falhou",
     "undoFailed": "Não foi possível anular a importação"
   },
   "entry": {
     "title": "Importar de uma folha de cálculo",
-    "description": "Traga clientes, viaturas e histórico de serviços de qualquer sistema que exporte CSV ou Excel. Mapeie as colunas, execute uma simulação e depois importe. Todas as importações podem ser anuladas.",
+    "description": "Traga clientes, viaturas e histórico de serviços de qualquer sistema que exporte CSV ou Excel. Escolha o que é cada coluna, verifique o ficheiro e depois importe. Todas as importações podem ser anuladas.",
     "customers": "Importar clientes",
     "vehicles": "Importar viaturas",
     "services": "Importar histórico de serviços"

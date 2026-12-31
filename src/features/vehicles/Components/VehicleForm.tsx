@@ -259,6 +259,15 @@ export function VehicleForm({
     setOwnerLookupPending(false)
     setShowOwnerMatch(false)
   }
+  /** Back to the owner the form opens with, for a form opened again or on another vehicle. */
+  const resetOwner = () => {
+    setSelectedCustomerId(vehicle?.customerId || defaultCustomerId || 'none')
+    setSelectedCustomer(initialCustomer)
+    setScannedOwner(null)
+    setOwnerMatches([])
+    setAddOwner(true)
+    dropOwnerLookup()
+  }
   const fileRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   // What a few fields hold right now, for the summary at the top, the VIN's
@@ -352,23 +361,14 @@ export function VehicleForm({
 
   // Sync state when vehicle prop changes (e.g. opening edit for a different vehicle)
   useEffect(() => {
-    setSelectedCustomerId(vehicle?.customerId || defaultCustomerId || 'none')
-    setSelectedCustomer(
-      vehicle?.customer ??
-        (!vehicle && defaultCustomer?.id === defaultCustomerId ? defaultCustomer : null) ??
-        null
-    )
+    resetOwner()
     setPreview(vehicle?.imageUrl ?? null)
     setImageFile(null)
     resetDrafts()
     setFuelType(defaultFuelType)
     setTransmission(defaultTransmission)
     setLookupNote(null)
-    setScannedOwner(null)
-    setOwnerMatches([])
-    setAddOwner(true)
-    dropOwnerLookup()
-    // resetDrafts reads the same vehicle fields listed here.
+    // resetOwner and resetDrafts read the same vehicle fields listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     vehicle?.id,
@@ -606,9 +606,10 @@ export function VehicleForm({
     if (!open) {
       appliedLookupRef.current = null
       lookupRef.current = null
-      dropOwnerLookup()
-      // Closed without saving: opened again, it shows what is saved, not
-      // what was picked last time.
+      // Closed, saved or not: opened again, it shows what is saved, not what
+      // was picked last time. The owner too, or the next vehicle would be
+      // filed under the customer of the one before.
+      resetOwner()
       resetDrafts()
       setFuelType(defaultFuelType)
       setTransmission(defaultTransmission)

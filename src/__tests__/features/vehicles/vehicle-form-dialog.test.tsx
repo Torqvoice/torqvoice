@@ -63,6 +63,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { BOOKING_EVENT, BookingAccessProvider } from '@/components/booking-launcher'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
 import { ServiceTypeProvider } from '@/components/service-type-context'
+import { searchCustomers } from '@/features/customers/Actions/customerActions'
 import { createVehicle, updateVehicle } from '@/features/vehicles/Actions/vehicleActions'
 
 // The forms ask before closing through the shared confirm dialog, so every
@@ -243,6 +244,56 @@ describe('edit vehicle dialog', () => {
       'aria-checked',
       'true'
     )
+  })
+})
+
+describe('the owner in a form opened again', () => {
+  const ADA = { id: 'cus-ada', name: 'Ada Berg', company: null }
+  const BO = { id: 'cus-bo', name: 'Bo Lind', company: null }
+  const form = (open: boolean, vehicle?: React.ComponentProps<typeof VehicleForm>['vehicle']) => (
+    <TooltipProvider>
+      <VehicleForm open={open} onOpenChange={vi.fn()} vehicle={vehicle} />
+    </TooltipProvider>
+  )
+  beforeEach(() => {
+    // The customer list measures itself and scrolls to its first row, which
+    // jsdom can do neither of.
+    const nothing = () => undefined
+    globalThis.ResizeObserver = class {
+      observe = nothing
+      unobserve = nothing
+      disconnect = nothing
+    }
+    Element.prototype.scrollIntoView = nothing
+  })
+  async function pickBo() {
+    vi.mocked(searchCustomers).mockResolvedValue({ success: true, data: [BO] } as never)
+    fireEvent.click(await screen.findByRole('combobox'))
+    fireEvent.click(await screen.findByText('Bo Lind'))
+    expect(screen.getByRole('combobox')).toHaveTextContent('Bo Lind')
+  }
+
+  it('is nobody for the next new vehicle, not the owner of the one before', async () => {
+    const { rerender } = render(form(true))
+    await pickBo()
+    rerender(form(false))
+    await act(async () => undefined)
+    rerender(form(true))
+    expect(await screen.findByRole('combobox')).toHaveTextContent('No customer')
+  })
+
+  it('is the saved one after another was picked and not saved', async () => {
+    const owned = { ...VEHICLE, customerId: ADA.id, customer: ADA }
+    const { rerender } = render(form(true, owned))
+    await pickBo()
+    rerender(form(false, owned))
+    await act(async () => undefined)
+    rerender(form(true, owned))
+    expect(await screen.findByRole('combobox')).toHaveTextContent('Ada Berg')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(updateVehicle).toHaveBeenCalled())
+    expect(vi.mocked(updateVehicle).mock.calls[0][0]).toMatchObject({ customerId: ADA.id })
   })
 })
 

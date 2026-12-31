@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Scegli cosa importare e carica il file dal tuo sistema attuale.",
     "mapping": "Controlla quale colonna diventa quale campo. Non viene ancora scritto nulla.",
-    "preview": "Simulazione: questo è esattamente ciò che farà l'importazione. Controlla, poi importa.",
+    "preview": "Ecco cosa farà l'importazione. Controlla, poi importa.",
     "importing": "Scrittura delle righe in corso. Tieni aperta questa finestra.",
     "result": "Importazione terminata."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# colonna mappata} other {# colonne mappate}} dall'IA. Controllale prima di continuare.",
     "chooseAnother": "Scegli un altro file",
     "missingRequired": "Ancora necessari: {fields}",
-    "dryRunHint": "La simulazione confronta ogni riga con i tuoi dati esistenti senza scrivere nulla.",
-    "runDryRun": "Esegui simulazione",
+    "dryRunHint": "Prima controlliamo ogni riga. Non viene ancora salvato nulla.",
+    "runDryRun": "Controlla il file",
     "usedBy": "Usato da {column}",
     "searchFields": "Cerca campi...",
     "fieldFor": "Campo per {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Stesso veicolo della riga {row}",
     "createsCustomer": "Crea il cliente",
     "createsVehicle": "Crea il veicolo",
-    "downloadReport": "Scarica il report della simulazione",
+    "downloadReport": "Scarica questo elenco",
     "limitExceeded": "Il tuo piano consente ancora {remaining} clienti, ma questa importazione ne creerebbe {needed}. Rimuovi delle righe o passa a un piano superiore.",
     "pageInfo": "{from}–{to} di {total}",
     "prev": "Precedente",
     "next": "Successivo",
-    "backToMapping": "Torna alla mappatura",
+    "backToMapping": "Torna alle colonne",
     "import": "Importa {count, plural, one {# riga} other {# righe}}",
     "nothingWrittenYet": "Non è ancora stato scritto nulla. L'importazione può essere annullata in seguito da Impostazioni → Dati.",
     "issuesTitle": "Perché alcune righe non possono essere importate",
     "issueCount": "{count, plural, one {# riga} other {# righe}}, la prima alla riga {row}",
-    "issuesHint": "Di solito una colonna è associata al campo sbagliato, oppure le celle sono vuote nel file. Torna alla mappatura per cambiarla, oppure importa il resto e aggiungi queste in seguito.",
+    "issuesHint": "Di solito per una colonna è scelto il campo sbagliato, oppure le celle sono vuote nel file. Torna alle colonne per cambiarlo, oppure importa il resto e aggiungi queste in seguito.",
     "showIssueRows": "Mostra queste righe"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Impossibile leggere il file",
     "aiFailed": "L'IA non è riuscita a suggerire una mappatura",
-    "dryRunFailed": "La simulazione non è riuscita",
+    "dryRunFailed": "Non è stato possibile controllare il file. Riprova.",
     "importFailed": "L'importazione non è riuscita",
     "undoFailed": "Impossibile annullare l'importazione"
   },
   "entry": {
     "title": "Importa da un foglio di calcolo",
-    "description": "Porta clienti, veicoli e storico interventi da qualsiasi sistema che esporta in CSV o Excel. Mappa le colonne, esegui una simulazione, poi importa. Ogni importazione può essere annullata.",
+    "description": "Porta clienti, veicoli e storico interventi da qualsiasi sistema che esporta in CSV o Excel. Scegli che cosa contiene ogni colonna, controlla il file, poi importa. Ogni importazione può essere annullata.",
     "customers": "Importa clienti",
     "vehicles": "Importa veicoli",
     "services": "Importa storico interventi"

@@ -13,7 +13,8 @@
     "emptySearch": "Geen klanten gevonden voor uw zoekopdracht.",
     "empty": "Nog geen klanten.",
     "deleteTitle": "Klant verwijderen",
-    "deleteDescription": "{name} verwijderen? Hun voertuigen worden ontkoppeld.",
+    "deleteDescription": "{name} verwijderen? Voertuigen, werkorders en facturen blijven bewaard, maar horen niet meer bij een klant. Aanvragen en berichten uit het klantenportaal en herinneringen voor deze klant worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+    "deleteSuccess": "Klant verwijderd",
     "deleteError": "Verwijderen van klant mislukt",
     "error": "Laden van klanten mislukt",
     "importCustomers": "Importeren",
@@ -26,7 +27,7 @@
     "clearSelection": "Wissen",
     "batchDelete": "Verwijderen ({count})",
     "batchDeleteTitle": "Klanten verwijderen",
-    "batchDeleteDescription": "{count} klant(en) verwijderen? Hun voertuigen worden ontkoppeld.",
+    "batchDeleteDescription": "{count, plural, one {# klant} other {# klanten}} verwijderen? Voertuigen, werkorders en facturen blijven bewaard, maar horen niet meer bij een klant. Aanvragen en berichten uit het klantenportaal en herinneringen voor deze klanten worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
     "batchDeleteSuccess": "{count} klant(en) verwijderd",
     "openMenu": "Menu openen",
     "selectLoaded": "Alle {count, number} getoonde selecteren"
@@ -43,7 +44,7 @@
     "invoiceDesignBadgeHint": "Facturen voor deze klant worden met dit ontwerp afgedrukt in plaats van de werkplaatsstandaard. Open het in de ontwerper.",
     "tabs": {
       "vehicles": "Voertuigen ({count})",
-      "invoices": "Facturen ({count})",
+      "invoices": "Werkorders en facturen ({count})",
       "quotes": "Offertes ({count})",
       "messages": "Berichten",
       "requests": "Aanvragen ({count})",
@@ -56,7 +57,8 @@
       "vehicle": "Voertuig",
       "mileage": "Kilometerstand",
       "mileageMarine": "Motoruren",
-      "services": "Onderhoudsbeurten"
+      "services": "Onderhoudsbeurten",
+      "archived": "Gearchiveerd"
     },
     "documentTable": {
       "invoiceNumber": "Factuurnr.",
@@ -75,7 +77,7 @@
       }
     },
     "noVehicles": "Geen voertuigen gekoppeld aan deze klant",
-    "noInvoices": "Geen facturen voor deze klant",
+    "noInvoices": "Geen werkorders of facturen voor deze klant",
     "noQuotes": "Geen offertes voor deze klant"
   },
   "form": {

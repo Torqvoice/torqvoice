@@ -23,6 +23,7 @@
     "description": "Dadurch werden \"{name}\" und alle zugehörigen Positionen dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
     "confirm": "Löschen"
   },
+  "saved": "Arbeitsvorlage gespeichert",
   "form": {
     "singleItem": "Einzelposition",
     "package": "Paket",

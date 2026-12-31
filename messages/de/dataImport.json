@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Wählen Sie, was importiert werden soll, und laden Sie die Datei aus Ihrem bisherigen System hoch.",
     "mapping": "Prüfen Sie, welche Spalte zu welchem Feld wird. Es wird noch nichts geschrieben.",
-    "preview": "Testlauf: Genau das wird der Import tun. Prüfen Sie es und importieren Sie dann.",
+    "preview": "Das wird der Import tun. Sehen Sie es durch und importieren Sie dann.",
     "importing": "Zeilen werden geschrieben. Lassen Sie dieses Fenster geöffnet.",
     "result": "Import abgeschlossen."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# Spalte} other {# Spalten}} durch KI zugeordnet. Prüfen Sie die Zuordnung, bevor Sie fortfahren.",
     "chooseAnother": "Andere Datei wählen",
     "missingRequired": "Noch erforderlich: {fields}",
-    "dryRunHint": "Der Testlauf prüft jede Zeile gegen Ihre vorhandenen Daten, ohne etwas zu schreiben.",
-    "runDryRun": "Testlauf starten",
+    "dryRunHint": "Wir prüfen zuerst jede Zeile. Es wird noch nichts gespeichert.",
+    "runDryRun": "Datei prüfen",
     "usedBy": "Belegt durch {column}",
     "searchFields": "Felder suchen...",
     "fieldFor": "Feld für {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Gleiches Fahrzeug wie Zeile {row}",
     "createsCustomer": "Legt den Kunden an",
     "createsVehicle": "Legt das Fahrzeug an",
-    "downloadReport": "Testlauf-Bericht herunterladen",
+    "downloadReport": "Diese Liste herunterladen",
     "limitExceeded": "Ihr Tarif erlaubt noch {remaining} weitere Kunden, dieser Import würde aber {needed} anlegen. Entfernen Sie Zeilen oder wechseln Sie zu einem höheren Tarif.",
     "pageInfo": "{from}–{to} von {total}",
     "prev": "Zurück",
     "next": "Weiter",
-    "backToMapping": "Zurück zur Zuordnung",
+    "backToMapping": "Zurück zu den Spalten",
     "import": "{count, plural, one {# Zeile} other {# Zeilen}} importieren",
     "nothingWrittenYet": "Es wurde noch nichts geschrieben. Der Import kann anschließend unter Einstellungen → Daten rückgängig gemacht werden.",
     "issuesTitle": "Warum einige Zeilen nicht importiert werden können",
     "issueCount": "{count, plural, one {# Zeile} other {# Zeilen}}, zuerst in Zeile {row}",
-    "issuesHint": "Meist ist eine Spalte dem falschen Feld zugeordnet, oder die Zellen sind in der Datei leer. Gehen Sie zurück zur Zuordnung, um das zu ändern, oder importieren Sie den Rest und ergänzen Sie diese später.",
+    "issuesHint": "Meist ist für eine Spalte das falsche Feld gewählt, oder die Zellen sind in der Datei leer. Gehen Sie zurück zu den Spalten, um das zu ändern, oder importieren Sie den Rest und ergänzen Sie diese später.",
     "showIssueRows": "Diese Zeilen anzeigen"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "Die Datei konnte nicht gelesen werden",
     "aiFailed": "Die KI konnte keine Zuordnung vorschlagen",
-    "dryRunFailed": "Der Testlauf ist fehlgeschlagen",
+    "dryRunFailed": "Die Datei konnte nicht geprüft werden. Versuchen Sie es erneut.",
     "importFailed": "Der Import ist fehlgeschlagen",
     "undoFailed": "Der Import konnte nicht rückgängig gemacht werden"
   },
   "entry": {
     "title": "Aus einer Tabelle importieren",
-    "description": "Übernehmen Sie Kunden, Fahrzeuge und Servicehistorie aus jedem System, das CSV oder Excel exportiert. Ordnen Sie die Spalten zu, starten Sie einen Testlauf und importieren Sie dann. Jeder Import kann rückgängig gemacht werden.",
+    "description": "Übernehmen Sie Kunden, Fahrzeuge und Servicehistorie aus jedem System, das CSV oder Excel exportiert. Wählen Sie, was in jeder Spalte steht, prüfen Sie die Datei und importieren Sie dann. Jeder Import kann rückgängig gemacht werden.",
     "customers": "Kunden importieren",
     "vehicles": "Fahrzeuge importieren",
     "services": "Servicehistorie importieren"

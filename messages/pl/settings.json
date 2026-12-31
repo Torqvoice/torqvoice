@@ -1680,7 +1680,7 @@
     "optWorkshopConfigDesc": "Szablony robocizny, role, webhooki i zaplanowane raporty",
     "importHubDescription": "Wybierz, gdzie dziś są Twoje dane. Importy z arkuszy i aplikacji dodają się do tego, co masz, i można je cofnąć; przywrócenie kopii zapasowej zastępuje wszystko.",
     "sourceSpreadsheet": "Arkusz lub CSV",
-    "sourceSpreadsheetDesc": "Eksporty z dowolnego systemu warsztatowego, programu księgowego, Kontaktów Google, Outlooka lub Excela. Potwierdzasz mapowanie kolumn i widzisz próbny przebieg, zanim cokolwiek zostanie zapisane.",
+    "sourceSpreadsheetDesc": "Eksporty z dowolnego systemu warsztatowego, programu księgowego, Kontaktów Google, Outlooka lub Excela. Wybierasz, co zawiera każda kolumna, i sprawdzasz wynik, zanim cokolwiek zostanie zapisane.",
     "sourceLubelogDesc": "Pojazdy, wpisy serwisowe i notatki z kopii zapasowej LubeLog.",
     "sourceInvoiceNinjaDesc": "Klienci, produkty, faktury i płatności z eksportu Invoice Ninja.",
     "sourceOtherApp": "Inna aplikacja",

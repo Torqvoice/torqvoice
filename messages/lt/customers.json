@@ -13,7 +13,8 @@
     "emptySearch": "Nėra klientų, atitinkančių paiešką.",
     "empty": "Klientų dar nėra.",
     "deleteTitle": "Ištrinti klientą",
-    "deleteDescription": "Ištrinti {name}? Bus atsiejamos jų transporto priemonės.",
+    "deleteDescription": "Ištrinti {name}? Transporto priemonės, darbai ir sąskaitos lieka, bet nebepriklausys jokiam klientui. Užklausos ir žinutės iš klientų portalo bei šio kliento priminimai ištrinami. Šio veiksmo negalima atšaukti.",
+    "deleteSuccess": "Klientas ištrintas",
     "deleteError": "Nepavyko ištrinti kliento",
     "error": "Nepavyko įkelti klientų",
     "importCustomers": "Importuoti",
@@ -26,7 +27,7 @@
     "clearSelection": "Valyti",
     "batchDelete": "Ištrinti ({count})",
     "batchDeleteTitle": "Ištrinti klientus",
-    "batchDeleteDescription": "Ištrinti {count} klientą(-ų)? Bus atsiejamos jų transporto priemonės.",
+    "batchDeleteDescription": "Ištrinti {count, plural, one {# klientą} few {# klientus} many {# kliento} other {# klientų}}? Jų transporto priemonės, darbai ir sąskaitos lieka, bet nebepriklausys jokiam klientui. Užklausos ir žinutės iš klientų portalo bei šių klientų priminimai ištrinami. Šio veiksmo negalima atšaukti.",
     "batchDeleteSuccess": "{count} klientas(-ų) ištrintas",
     "openMenu": "Atidaryti meniu",
     "selectLoaded": "Pažymėti visus {count, number} rodomus"
@@ -43,7 +44,7 @@
     "invoiceDesignBadgeHint": "Šio kliento sąskaitos spausdinamos šiuo dizainu vietoj dirbtuvių numatytojo. Atidaryti dizaino įrankyje.",
     "tabs": {
       "vehicles": "Transporto priemonės ({count})",
-      "invoices": "Sąskaitos ({count})",
+      "invoices": "Darbai ir sąskaitos ({count})",
       "quotes": "Pasiūlymai ({count})",
       "messages": "Žinutės",
       "requests": "Užklausos ({count})",
@@ -56,7 +57,8 @@
       "vehicle": "Transporto priemonė",
       "mileage": "Rida",
       "mileageMarine": "Variklio valandos",
-      "services": "Paslaugos"
+      "services": "Paslaugos",
+      "archived": "Archyvuota"
     },
     "documentTable": {
       "invoiceNumber": "Sąskaitos nr.",
@@ -75,7 +77,7 @@
       }
     },
     "noVehicles": "Šiam klientui nėra priskirtų transporto priemonių",
-    "noInvoices": "Šis klientas neturi sąskaitų",
+    "noInvoices": "Šis klientas neturi darbų ar sąskaitų",
     "noQuotes": "Šis klientas neturi pasiūlymų"
   },
   "form": {

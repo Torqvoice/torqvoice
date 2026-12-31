@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { LABOR_HOURS_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
 import { useRouter } from 'next/navigation'
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog'
 import { DocsLink } from '@/components/docs-link'
 import { useGlassModal } from '@/components/glass-modal'
+import { toast } from 'sonner'
 import { createLaborPreset, updateLaborPreset } from '../Actions/laborPresetActions'
 import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { PresetPartsEditor } from './PresetPartsEditor'
@@ -282,56 +283,59 @@ export function LaborPresetForm({
     })) ?? []
   )
 
-  const handleOpenChange = (isOpen: boolean) => {
-    if (isOpen) {
-      const detectedMode = detectMode(preset)
-      setMode(detectedMode)
-      setName(preset?.name ?? '')
-      setDescription(preset?.description ?? '')
-      setItems(
-        preset?.items.map((i) => ({
-          description: i.description,
-          hours: i.hours,
-          rate: i.rate,
-          pricingType: (i.pricingType as PricingType) || 'hourly',
-        })) ?? [{ description: '', hours: 0, rate: defaultLaborRate, pricingType: 'hourly' }]
-      )
-      if (detectedMode === 'single' && preset) {
-        setSingleItems([
-          {
-            name: preset.items[0].description,
-            description: preset.description ?? '',
-            hours: preset.items[0].hours,
-            rate: preset.items[0].rate,
-            pricingType: (preset.items[0].pricingType as PricingType) || 'hourly',
-          },
-        ])
-      } else {
-        setSingleItems([
-          { name: '', description: '', hours: 0, rate: defaultLaborRate, pricingType: 'hourly' },
-        ])
-      }
-      setParts(
-        preset?.parts?.map((p) => ({
-          name: p.name,
-          partNumber: p.partNumber || '',
-          quantity: p.quantity,
-          unit: p.unit ?? null,
-          category: p.category ?? null,
-          unitPrice: p.unitPrice,
-          inventoryPartId: p.inventoryPartId || '',
-        })) ?? []
-      )
-    }
-    onOpenChange(isOpen)
-  }
-
   /**
    * Rows that were refused for want of a name, by index in the mode on
    * screen. Said under the row's own name field rather than in a box about
    * the whole form; a row's mark goes when it is named or removed.
    */
   const [namelessRows, setNamelessRows] = useState<number[]>([])
+  // The page keeps this form mounted, so a preset just saved would still be
+  // filled in the next time it opens. Only opening matters here; the preset is
+  // read as it is then.
+  useEffect(() => {
+    if (!open) return
+    const detectedMode = detectMode(preset)
+    setMode(detectedMode)
+    setName(preset?.name ?? '')
+    setDescription(preset?.description ?? '')
+    setItems(
+      preset?.items.map((i) => ({
+        description: i.description,
+        hours: i.hours,
+        rate: i.rate,
+        pricingType: (i.pricingType as PricingType) || 'hourly',
+      })) ?? [{ description: '', hours: 0, rate: defaultLaborRate, pricingType: 'hourly' }]
+    )
+    if (detectedMode === 'single' && preset) {
+      setSingleItems([
+        {
+          name: preset.items[0].description,
+          description: preset.description ?? '',
+          hours: preset.items[0].hours,
+          rate: preset.items[0].rate,
+          pricingType: (preset.items[0].pricingType as PricingType) || 'hourly',
+        },
+      ])
+    } else {
+      setSingleItems([
+        { name: '', description: '', hours: 0, rate: defaultLaborRate, pricingType: 'hourly' },
+      ])
+    }
+    setParts(
+      preset?.parts?.map((p) => ({
+        name: p.name,
+        partNumber: p.partNumber || '',
+        quantity: p.quantity,
+        unit: p.unit ?? null,
+        category: p.category ?? null,
+        unitPrice: p.unitPrice,
+        inventoryPartId: p.inventoryPartId || '',
+      })) ?? []
+    )
+    setNamelessRows([])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
   const nameFieldId = (index: number) => `preset-item-name-${index}`
   const nameErrorId = (index: number) => `preset-item-name-error-${index}`
   const markNameless = (rows: number[]) => {
@@ -449,6 +453,7 @@ export function LaborPresetForm({
           parts: partsPayload,
         })
         if (result.success) {
+          toast.success(t('saved'))
           onOpenChange(false)
           router.refresh()
         } else {
@@ -478,6 +483,7 @@ export function LaborPresetForm({
           }
         }
         if (allSuccess) {
+          toast.success(t('saved'))
           onOpenChange(false)
           router.refresh()
         }
@@ -510,6 +516,7 @@ export function LaborPresetForm({
         ? await updateLaborPreset({ ...data, id: preset.id })
         : await createLaborPreset(data)
       if (result.success) {
+        toast.success(t('saved'))
         onOpenChange(false)
         router.refresh()
       } else {
@@ -521,7 +528,7 @@ export function LaborPresetForm({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] sm:max-w-2xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{preset ? t('form.editPackage') : t('form.addPackage')}</DialogTitle>

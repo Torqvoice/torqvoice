@@ -13,7 +13,8 @@
     "emptySearch": "Ingen kunder samsvarer med søket ditt.",
     "empty": "Ingen kunder ennå.",
     "deleteTitle": "Slett kunde",
-    "deleteDescription": "Slette {name}? Dette vil koble fra tilknyttede kjøretøy.",
+    "deleteDescription": "Slette {name}? Kjøretøy, jobber og fakturaer blir værende, men hører ikke lenger til noen kunde. Forespørsler og meldinger fra kundeportalen og påminnelser for denne kunden slettes. Dette kan ikke angres.",
+    "deleteSuccess": "Kunden er slettet",
     "deleteError": "Kunne ikke slette kunde",
     "error": "Kunne ikke laste inn kunder",
     "importCustomers": "Importer",
@@ -26,7 +27,7 @@
     "clearSelection": "Fjern valg",
     "batchDelete": "Slett ({count})",
     "batchDeleteTitle": "Slett kunder",
-    "batchDeleteDescription": "Slette {count} kunde(r)? Dette vil koble fra tilknyttede kjøretøy.",
+    "batchDeleteDescription": "Slette {count, plural, one {# kunde} other {# kunder}}? Kjøretøy, jobber og fakturaer blir værende, men hører ikke lenger til noen kunde. Forespørsler og meldinger fra kundeportalen og påminnelser for disse kundene slettes. Dette kan ikke angres.",
     "batchDeleteSuccess": "{count} kunde(r) slettet",
     "openMenu": "Åpne meny",
     "selectLoaded": "Velg alle {count, number} som vises"
@@ -43,7 +44,7 @@
     "invoiceDesignBadgeHint": "Fakturaer til denne kunden skrives ut med dette designet i stedet for verkstedets standard. Åpne det i designeren.",
     "tabs": {
       "vehicles": "Kjøretøy ({count})",
-      "invoices": "Fakturaer ({count})",
+      "invoices": "Jobber og fakturaer ({count})",
       "quotes": "Tilbud ({count})",
       "messages": "Meldinger",
       "requests": "Forespørsler ({count})",
@@ -56,7 +57,8 @@
       "vehicle": "Kjøretøy",
       "mileage": "Kilometerstand",
       "mileageMarine": "Motortimer",
-      "services": "Tjenester"
+      "services": "Tjenester",
+      "archived": "Arkivert"
     },
     "documentTable": {
       "invoiceNumber": "Fakturanr.",
@@ -75,7 +77,7 @@
       }
     },
     "noVehicles": "Ingen kjøretøy tilknyttet denne kunden",
-    "noInvoices": "Ingen fakturaer for denne kunden",
+    "noInvoices": "Ingen jobber eller fakturaer for denne kunden",
     "noQuotes": "Ingen tilbud for denne kunden"
   },
   "form": {

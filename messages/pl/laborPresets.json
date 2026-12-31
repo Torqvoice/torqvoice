@@ -23,6 +23,7 @@
     "description": "Spowoduje to trwałe usunięcie \"{name}\" i wszystkich jego pozycji. Tej operacji nie można cofnąć.",
     "confirm": "Usuń"
   },
+  "saved": "Szablon zapisany",
   "form": {
     "singleItem": "Pojedyncza pozycja",
     "package": "Pakiet",

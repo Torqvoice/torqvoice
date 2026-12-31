@@ -69,6 +69,8 @@ const page = (
       company: null,
       taxId: null,
       taxExempt: false,
+      reminderOptOut: false,
+      invoiceDesignId: null,
       notes: null,
       vehicles: [
         {

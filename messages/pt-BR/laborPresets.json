@@ -23,6 +23,7 @@
     "description": "Isso excluirá permanentemente \"{name}\" e todos os seus itens. Esta ação não pode ser desfeita.",
     "confirm": "Excluir"
   },
+  "saved": "Modelo salvo",
   "form": {
     "singleItem": "Item único",
     "package": "Pacote",

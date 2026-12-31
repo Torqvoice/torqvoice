@@ -1680,7 +1680,7 @@
     "optWorkshopConfigDesc": "Darbo šablonai, rolės, webhook'ai ir suplanuotos ataskaitos",
     "importHubDescription": "Pasirinkite, kur šiandien yra jūsų duomenys. Importas iš skaičiuoklių ir programų papildo tai, ką turite, ir gali būti atšauktas; atsarginės kopijos atkūrimas pakeičia viską.",
     "sourceSpreadsheet": "Skaičiuoklė arba CSV",
-    "sourceSpreadsheetDesc": "Eksportas iš bet kurios dirbtuvių sistemos, apskaitos programos, „Google“ kontaktų, „Outlook“ ar „Excel“. Patvirtinate stulpelių atitikimą ir matote bandomąjį paleidimą prieš ką nors įrašant.",
+    "sourceSpreadsheetDesc": "Eksportas iš bet kurios dirbtuvių sistemos, apskaitos programos, „Google“ kontaktų, „Outlook“ ar „Excel“. Pasirenkate, kas yra kiekviename stulpelyje, ir patikrinate rezultatą prieš ką nors išsaugant.",
     "sourceLubelogDesc": "Transporto priemonės, aptarnavimo įrašai ir pastabos iš „LubeLog“ atsarginės kopijos.",
     "sourceInvoiceNinjaDesc": "Klientai, produktai, sąskaitos ir mokėjimai iš „Invoice Ninja“ eksporto.",
     "sourceOtherApp": "Kita programa",

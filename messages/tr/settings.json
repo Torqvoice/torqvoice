@@ -1680,7 +1680,7 @@
     "optWorkshopConfigDesc": "İşçilik şablonları, roller, webhook'lar ve zamanlanmış raporlar",
     "importHubDescription": "Verilerinizin bugün nerede olduğunu seçin. Tablo ve uygulama içe aktarımları mevcut verilerinize eklenir ve geri alınabilir; yedek geri yükleme her şeyi değiştirir.",
     "sourceSpreadsheet": "Tablo veya CSV",
-    "sourceSpreadsheetDesc": "Herhangi bir atölye sistemi, muhasebe aracı, Google Kişiler, Outlook veya Excel dışa aktarımları. Bir şey yazılmadan önce sütun eşlemesini onaylar ve deneme çalıştırmasını görürsünüz.",
+    "sourceSpreadsheetDesc": "Herhangi bir atölye sistemi, muhasebe aracı, Google Kişiler, Outlook veya Excel dışa aktarımları. Her sütunun ne olduğunu siz seçer ve hiçbir şey kaydedilmeden önce sonucu kontrol edersiniz.",
     "sourceLubelogDesc": "Bir LubeLog yedeğinden araçlar, servis kayıtları ve notlar.",
     "sourceInvoiceNinjaDesc": "Bir Invoice Ninja dışa aktarımından müşteriler, ürünler, faturalar ve ödemeler.",
     "sourceOtherApp": "Başka bir uygulama",

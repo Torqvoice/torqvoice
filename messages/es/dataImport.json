@@ -21,7 +21,7 @@
   "steps": {
     "upload": "Elija qué importar y suba el archivo desde su sistema actual.",
     "mapping": "Compruebe qué columna se convierte en qué campo. Todavía no se escribe nada.",
-    "preview": "Simulación: esto es exactamente lo que hará la importación. Revíselo y luego importe.",
+    "preview": "Esto es lo que hará la importación. Revíselo y luego importe.",
     "importing": "Escribiendo filas. Mantenga esta ventana abierta.",
     "result": "Importación finalizada."
   },
@@ -50,8 +50,8 @@
     "aiApplied": "{count, plural, one {# columna asignada} other {# columnas asignadas}} por IA. Compruébelas antes de continuar.",
     "chooseAnother": "Elegir otro archivo",
     "missingRequired": "Todavía falta: {fields}",
-    "dryRunHint": "La simulación comprueba cada fila contra sus datos existentes sin escribir nada.",
-    "runDryRun": "Ejecutar simulación",
+    "dryRunHint": "Primero comprobamos cada fila. Todavía no se guarda nada.",
+    "runDryRun": "Comprobar el archivo",
     "usedBy": "Usado por {column}",
     "searchFields": "Buscar campos...",
     "fieldFor": "Campo para {column}",
@@ -114,17 +114,17 @@
     "sameVehicleAsRow": "Mismo vehículo que la fila {row}",
     "createsCustomer": "Crea el cliente",
     "createsVehicle": "Crea el vehículo",
-    "downloadReport": "Descargar informe de la simulación",
+    "downloadReport": "Descargar esta lista",
     "limitExceeded": "Su plan permite {remaining} clientes más, pero esta importación crearía {needed}. Elimine filas o mejore su plan.",
     "pageInfo": "{from}–{to} de {total}",
     "prev": "Anterior",
     "next": "Siguiente",
-    "backToMapping": "Volver a la asignación",
+    "backToMapping": "Volver a las columnas",
     "import": "Importar {count, plural, one {# fila} other {# filas}}",
     "nothingWrittenYet": "Todavía no se ha escrito nada. La importación se puede deshacer después desde Configuración → Datos.",
     "issuesTitle": "Por qué algunas filas no se pueden importar",
     "issueCount": "{count, plural, one {# fila} other {# filas}}, la primera en la fila {row}",
-    "issuesHint": "Normalmente es una columna asignada al campo equivocado o celdas vacías en el archivo. Vuelva a la asignación para cambiarlo, o importe el resto y añada estas más tarde.",
+    "issuesHint": "Normalmente es una columna con el campo equivocado o celdas vacías en el archivo. Vuelva a las columnas para cambiarlo, o importe el resto y añada estas más tarde.",
     "showIssueRows": "Mostrar estas filas"
   },
   "importing": {
@@ -234,13 +234,13 @@
   "errors": {
     "uploadFailed": "No se pudo leer el archivo",
     "aiFailed": "La IA no pudo sugerir una asignación",
-    "dryRunFailed": "La simulación falló",
+    "dryRunFailed": "No se pudo comprobar el archivo. Inténtelo de nuevo.",
     "importFailed": "La importación falló",
     "undoFailed": "No se pudo deshacer la importación"
   },
   "entry": {
     "title": "Importar desde una hoja de cálculo",
-    "description": "Traiga clientes, vehículos e historial de servicio desde cualquier sistema que exporte CSV o Excel. Asigne las columnas, ejecute una simulación y luego importe. Toda importación se puede deshacer.",
+    "description": "Traiga clientes, vehículos e historial de servicio desde cualquier sistema que exporte CSV o Excel. Elija qué es cada columna, compruebe el archivo y luego importe. Toda importación se puede deshacer.",
     "customers": "Importar clientes",
     "vehicles": "Importar vehículos",
     "services": "Importar historial de servicio"

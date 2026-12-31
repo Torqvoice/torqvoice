@@ -1680,7 +1680,7 @@
     "optWorkshopConfigDesc": "Labor presets, roles, webhooks and scheduled reports",
     "importHubDescription": "Pick where your data is today. Spreadsheet and app imports add to what you have and can be undone; restoring a backup replaces everything.",
     "sourceSpreadsheet": "Spreadsheet or CSV",
-    "sourceSpreadsheetDesc": "Exports from any shop system, accounting tool, Google Contacts, Outlook or Excel. You confirm the column mapping and see a dry run before anything is written.",
+    "sourceSpreadsheetDesc": "Exports from any shop system, accounting tool, Google Contacts, Outlook or Excel. You choose what each column is and check the result before anything is saved.",
     "sourceLubelogDesc": "Vehicles, service records and notes from a LubeLog backup.",
     "sourceInvoiceNinjaDesc": "Clients, products, invoices and payments from an Invoice Ninja export.",
     "sourceOtherApp": "Another app",

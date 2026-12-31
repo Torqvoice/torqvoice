@@ -23,6 +23,7 @@
     "description": "Esto eliminará permanentemente \"{name}\" y todos sus elementos. Esta acción no se puede deshacer.",
     "confirm": "Eliminar"
   },
+  "saved": "Plantilla guardada",
   "form": {
     "singleItem": "Elemento individual",
     "package": "Paquete",

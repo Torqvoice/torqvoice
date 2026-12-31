@@ -23,6 +23,7 @@
     "description": "This will permanently delete \"{name}\" and all its items. This cannot be undone.",
     "confirm": "Delete"
   },
+  "saved": "Preset saved",
   "form": {
     "singleItem": "Single Item",
     "package": "Package",

@@ -23,6 +23,7 @@
     "description": "Tiks neatgriezeniski dzēsta „{name}” un visas tās pozīcijas. To nevar atsaukt.",
     "confirm": "Dzēst"
   },
+  "saved": "Sagatave saglabāta",
   "form": {
     "singleItem": "Viena pozīcija",
     "package": "Pakete",

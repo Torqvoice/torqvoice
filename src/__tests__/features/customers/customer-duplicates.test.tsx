@@ -166,7 +166,14 @@ describe('another customer with the same details', () => {
 
   it('does not ask about what an edit left as it was', async () => {
     vi.mocked(updateCustomer).mockResolvedValue({ success: true } as never)
-    renderForm({ id: 'cust-1', name: 'ZZ Kari Testvik', email: 'kari@testvik.example' })
+    renderForm({
+      id: 'cust-1',
+      name: 'ZZ Kari Testvik',
+      email: 'kari@testvik.example',
+      taxExempt: false,
+      reminderOptOut: false,
+      invoiceDesignId: null,
+    })
     fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '912 34 567' } })
     await submit()
     expect(findCustomerDuplicates).toHaveBeenCalledWith({
