@@ -6,6 +6,7 @@
     "addVehicle": "Add Vehicle",
     "importVehicles": "Import",
     "emptySearch": "No vehicles match your search.",
+    "foundInArchived": "Found in archived vehicles: {count}",
     "emptyArchived": "No archived vehicles.",
     "empty": "No vehicles yet.",
     "emptyInspectionOverdue": "No vehicles have an overdue inspection.",

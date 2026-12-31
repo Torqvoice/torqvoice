@@ -6,6 +6,7 @@
     "addVehicle": "Araç Ekle",
     "importVehicles": "İçe Aktar",
     "emptySearch": "Aramanızla eşleşen araç bulunamadı.",
+    "foundInArchived": "Arşivlenmiş araçlarda bulundu: {count}",
     "emptyArchived": "Arşivlenmiş araç yok.",
     "empty": "Henüz araç yok.",
     "emptyInspectionOverdue": "Muayenesi gecikmiş araç yok.",

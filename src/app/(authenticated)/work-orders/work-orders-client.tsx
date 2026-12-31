@@ -346,8 +346,34 @@ export function WorkOrdersClient({
     }
   }
 
+  // What the list is narrowed to, said when nothing is left: the tab is
+  // remembered for a year, and a finished job is not under "Active".
+  const narrowedTo = [
+    statusFilter && statusFilter !== 'all'
+      ? statusFilter in statusTabI18nMap
+        ? t(`statusTabs.${statusTabI18nMap[statusFilter as ListStatus<'workOrders'>]}`)
+        : serviceLabel.status(statusFilter)
+      : null,
+    dueToday ? t('dueToday') : null,
+  ].filter(Boolean)
+
   const emptyState = (bare: boolean) =>
-    search ? (
+    narrowedTo.length > 0 ? (
+      <ListEmpty
+        bare={bare}
+        icon={ClipboardList}
+        title={t(search ? 'emptySearchUnder' : 'emptyUnder', { tab: narrowedTo.join(', ') })}
+        action={
+          <Button
+            variant="outline"
+            onClick={() => navigate({ status: 'all', due: undefined })}
+            className="w-full sm:w-auto"
+          >
+            {t(search ? 'searchAll' : 'showAll')}
+          </Button>
+        }
+      />
+    ) : search ? (
       <p className="p-8 text-center text-sm text-muted-foreground">{t('empty')}</p>
     ) : (
       <ListEmpty

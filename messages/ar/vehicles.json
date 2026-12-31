@@ -6,6 +6,7 @@
     "addVehicle": "إضافة مركبة",
     "importVehicles": "استيراد",
     "emptySearch": "لا توجد مركبات تطابق بحثك.",
+    "foundInArchived": "موجودة ضمن المركبات المؤرشفة: {count}",
     "emptyArchived": "لا توجد مركبات مؤرشفة.",
     "empty": "لا توجد مركبات بعد.",
     "emptyInspectionOverdue": "لا توجد مركبات تأخر موعد فحصها.",

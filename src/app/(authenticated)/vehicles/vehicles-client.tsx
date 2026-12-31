@@ -112,6 +112,8 @@ interface VehicleBatch {
   nextCursor: Cursor | null
   total?: number
   archivedCount?: number
+  /** Archived vehicles the search finds, sent when no active one does. */
+  archivedMatches?: number
   hasInspectionData?: boolean
 }
 
@@ -200,6 +202,7 @@ export function VehiclesClient({
     fetchPage: (cursor) => getVehicleRows({ ...filters, cursor }),
   })
   const vehicles = list.rows
+  const archivedMatches = list.firstPage.archivedMatches ?? 0
 
   const toggleView = (v: 'table' | 'grid' | 'grid6') => {
     setView(v)
@@ -314,7 +317,7 @@ export function VehiclesClient({
 
   const emptyState =
     search || isArchived || inspectionDue ? (
-      <div className="flex h-32 shrink-0 items-center justify-center rounded-lg border text-muted-foreground">
+      <div className="flex min-h-32 shrink-0 flex-col items-center justify-center gap-3 rounded-lg border p-4 text-center text-muted-foreground">
         {search
           ? t('emptySearch')
           : isArchived
@@ -322,6 +325,17 @@ export function VehiclesClient({
             : inspectionDue === 'overdue'
               ? t('emptyInspectionOverdue')
               : t('emptyInspectionDue')}
+        {/* The car is here, only put away: adding it again would split its history. */}
+        {search && !isArchived && archivedMatches > 0 && (
+          <Button
+            variant="outline"
+            onClick={() => navigate({ archived: 'true', due: undefined })}
+            className="text-foreground"
+          >
+            <Archive className="mr-1.5 h-4 w-4" />
+            {t('foundInArchived', { count: archivedMatches })}
+          </Button>
+        )}
       </div>
     ) : (
       <ListEmpty

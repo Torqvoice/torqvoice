@@ -6,6 +6,7 @@
     "addVehicle": "Adicionar Viatura",
     "importVehicles": "Importar",
     "emptySearch": "Nenhuma viatura corresponde à sua pesquisa.",
+    "foundInArchived": "Encontradas nas viaturas arquivadas: {count}",
     "emptyArchived": "Nenhuma viatura arquivada.",
     "empty": "Ainda não há viaturas.",
     "emptyInspectionOverdue": "Nenhuma viatura tem a inspeção em atraso.",

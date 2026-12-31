@@ -6,6 +6,7 @@
     "addVehicle": "Pridėti transporto priemonę",
     "importVehicles": "Importuoti",
     "emptySearch": "Nėra transporto priemonių, atitinkančių paiešką.",
+    "foundInArchived": "Rasta tarp archyvuotų transporto priemonių: {count}",
     "emptyArchived": "Archyvuotų transporto priemonių nėra.",
     "empty": "Transporto priemonių dar nėra.",
     "emptyInspectionOverdue": "Nėra transporto priemonių su pradelsta apžiūra.",
