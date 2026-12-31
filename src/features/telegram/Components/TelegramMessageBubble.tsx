@@ -3,6 +3,7 @@
 import { cn } from '@/lib/utils'
 import { Trash2 } from 'lucide-react'
 import type { TelegramMessage } from './TelegramMessagesClient'
+import { useFormatWhen } from '@/features/messaging/Lib/useFormatWhen'
 import { MessageText } from '@/features/messaging/Components/MessageText'
 
 export function TelegramMessageBubble({
@@ -17,12 +18,8 @@ export function TelegramMessageBubble({
   onDelete: (msg: TelegramMessage) => void
 }) {
   const isOutbound = msg.direction === 'outbound'
-  const time = mounted
-    ? new Date(msg.createdAt).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : ''
+  const formatWhen = useFormatWhen()
+  const time = mounted ? formatWhen(msg.createdAt) : ''
 
   return (
     <div className={cn('group flex', isOutbound ? 'justify-end' : 'justify-start')}>

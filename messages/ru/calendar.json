@@ -288,6 +288,8 @@
     "emailSubject": "Скоро: {title}, {when}",
     "emailFooter": "Вы настроили это уведомление в календаре мастерской в Torqvoice.",
     "customerSubject": "Ваша запись в {workshop}",
-    "customerBody": "Здравствуйте, {name}! Напоминаем о вашей записи в {workshop} на {when}. Ждём вас!"
+    "customerBody": "Здравствуйте, {name}! Напоминаем о вашей записи в {workshop} на {when}. Ждём вас!",
+    "customerFailedTitle": "Клиент не получил напоминание: {title}",
+    "failedTitle": "Напоминание не отправлено: {title}"
   }
 }

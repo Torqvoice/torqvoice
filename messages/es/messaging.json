@@ -76,5 +76,15 @@
     "off": "Los mensajes del portal del cliente están desactivados, así que esta conversación se puede leer pero no responder.",
     "offSettings": "Ajustes del portal del cliente",
     "deleteDescription": "Elimina toda la conversación con {name}, también para esa persona: desaparece de su portal."
+  },
+  "received": {
+    "photo": "(El cliente ha enviado una foto que no se puede mostrar aquí)",
+    "video": "(El cliente ha enviado un vídeo que no se puede mostrar aquí)",
+    "voice": "(El cliente ha enviado un mensaje de voz que no se puede escuchar aquí)",
+    "file": "(El cliente ha enviado un archivo que no se puede abrir aquí)",
+    "namedFile": "(El cliente ha enviado un archivo que no se puede abrir aquí: {name})",
+    "location": "Ubicación: {place}",
+    "contact": "Contacto: {contact}",
+    "other": "(El cliente ha enviado algo que no se puede mostrar aquí)"
   }
 }

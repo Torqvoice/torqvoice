@@ -295,7 +295,15 @@ describe('a notification to the customer', () => {
         /^\[appointment-notifications\] Notification failed .*notificationId=n-sms channel=customer_sms error="SMS provider down"$/
       )
     )
-    expect(notify).toHaveBeenCalledTimes(1)
+    expect(notify).toHaveBeenCalledTimes(2)
+    // The workshop hears that its customer was not reminded, and of what.
+    const told = vi.mocked(notify).mock.calls[0][0]
+    expect(told).toMatchObject({
+      title: 'The customer was not reminded: Brake check',
+      entityUrl: '/calendar?view=day&date=2026-11-16',
+    })
+    expect(told.message).toContain('Ola Nordmann')
+    expect(vi.mocked(notify).mock.calls[1][0].title).toBe('Coming up: Brake check')
   })
 })
 
@@ -346,5 +354,29 @@ describe('a booked job', () => {
 
     expect(sent).toBe(0)
     expect(notify).not.toHaveBeenCalled()
+  })
+})
+
+describe('a server with thousands of upcoming notifications', () => {
+  it('sends the last of them too', async () => {
+    const later = { ...(appointmentRow().appointment as object), startAt: new Date('2026-11-20') }
+    const rows = [
+      ...Array.from({ length: 2500 }, (_, i) =>
+        appointmentRow({ id: `n-${String(i).padStart(4, '0')}`, appointment: later })
+      ),
+      appointmentRow({ id: 'n-last' }),
+    ]
+    table(rows)
+    // As the database answers: past the id asked for, and no more than asked for.
+    vi.mocked(db.appointmentNotification.findMany).mockImplementation((async (args: {
+      take: number
+      where: { id?: { gt: string } }
+    }) => {
+      const after = args.where.id?.gt ?? ''
+      return rows.filter((r) => r.id > after).slice(0, args.take)
+    }) as never)
+
+    expect(await processDueAppointmentNotifications(HOUR_BEFORE)).toBe(1)
+    expect(notify).toHaveBeenCalledTimes(1)
   })
 })

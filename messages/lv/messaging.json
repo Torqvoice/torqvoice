@@ -76,5 +76,15 @@
     "off": "Ziņojumi klientu portālā ir izslēgti, tāpēc šai sarunai var piekļūt lasīšanai, bet uz to nevar atbildēt.",
     "offSettings": "Klientu portāla iestatījumi",
     "deleteDescription": "Tiks dzēsta visa saruna ar {name}, arī viņiem: tā pazudīs no viņu portāla."
+  },
+  "received": {
+    "photo": "(Klients atsūtīja fotoattēlu, ko šeit nevar parādīt)",
+    "video": "(Klients atsūtīja video, ko šeit nevar parādīt)",
+    "voice": "(Klients atsūtīja balss ziņu, ko šeit nevar atskaņot)",
+    "file": "(Klients atsūtīja failu, ko šeit nevar atvērt)",
+    "namedFile": "(Klients atsūtīja failu, ko šeit nevar atvērt: {name})",
+    "location": "Atrašanās vieta: {place}",
+    "contact": "Kontakts: {contact}",
+    "other": "(Klients atsūtīja kaut ko, ko šeit nevar parādīt)"
   }
 }

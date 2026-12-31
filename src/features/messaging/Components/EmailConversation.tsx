@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useFormatDate } from '@/lib/use-format-date'
-import { useDateSettings } from '@/components/date-settings-context'
-import { zonedDayKey } from '@/lib/timezone'
 import { toast } from 'sonner'
 import {
   AlertCircle,
@@ -23,6 +20,7 @@ import type { EmailChannelState } from '../Actions/inboxActions'
 import { getEmailConversation, sendEmailMessage } from '../Actions/emailThreadActions'
 import { setActiveConversation } from '../activeConversation'
 import { replySubject, splitQuotedReply } from '../Lib/inboundMail'
+import { useFormatWhen } from '../Lib/useFormatWhen'
 import { MessageText } from './MessageText'
 
 export interface EmailThread {
@@ -327,21 +325,6 @@ function subjectKey(subject: string | null | undefined): string {
 function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-/**
- * Today's mail shows the time; older mail needs the day too. Both on the
- * workshop's clock and the day in its date format.
- */
-function useFormatWhen(): (value: string | Date) => string {
-  const { timezone } = useDateSettings()
-  const { formatDateTime, formatTime } = useFormatDate()
-  return (value) => {
-    const date = new Date(value)
-    const zone = timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
-    if (zonedDayKey(date, zone) === zonedDayKey(new Date(), zone)) return formatTime(date)
-    return formatDateTime(date)
-  }
 }
 
 /**

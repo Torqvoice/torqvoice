@@ -288,6 +288,8 @@
     "emailSubject": "In arrivo: {title}, {when}",
     "emailFooter": "Hai impostato questa notifica nel calendario dell'officina su Torqvoice.",
     "customerSubject": "Il tuo appuntamento presso {workshop}",
-    "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!"
+    "customerBody": "Ciao {name}, ti ricordiamo il tuo appuntamento presso {workshop} per {when}. A presto!",
+    "customerFailedTitle": "Il cliente non ha ricevuto il promemoria: {title}",
+    "failedTitle": "Promemoria non inviato: {title}"
   }
 }
