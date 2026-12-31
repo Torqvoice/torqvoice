@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { db } from '@/lib/db'
+import { printTimeZone } from '@/lib/timezone'
 import { getFeatures } from '@/lib/features'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import type { DesignSource } from '@/features/invoice-designer/Lib/designSource'
@@ -135,7 +136,7 @@ export async function assembleCertificatePrint({
     signatureDataUri,
     torqvoiceLogoDataUri: features.brandingRemoved ? undefined : await getTorqvoiceLogoDataUri(),
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
+    timezone: printTimeZone(settingsMap),
     conditionMarks,
     bodyType: inspection.vehicle.bodyType,
     conditionMapLabels,

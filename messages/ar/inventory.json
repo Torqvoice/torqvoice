@@ -4,6 +4,7 @@
   "allCategories": "كل الفئات",
   "applyMarkup": "تطبيق هامش الربح",
   "addPart": "إضافة قطعة",
+  "lowStockFilter": "مخزون منخفض",
   "table": {
     "partNumber": "رقم القطعة",
     "name": "الاسم",
@@ -55,7 +56,7 @@
     "cancel": "إلغاء",
     "apply": "تطبيق",
     "overrideExisting": "استبدال أسعار البيع الحالية",
-    "overrideExistingHint": "سيتم تحديث كل القطع، بما فيها التي لديها سعر بيع حالي.",
+    "overrideExistingHint": "سيتم تحديث كل القطع، بما فيها التي لديها سعر بيع حالي. القطع التي ليس لها تكلفة تحتفظ بسعرها الحالي.",
     "skipExistingHint": "سيتم تحديث القطع التي ليس لها سعر بيع فقط.",
     "newPartsNote": "تملأ القطع الجديدة {sellPrice} بهذا الهامش عند إدخال {unitCost}.",
     "settingsNote": "{setting} ضمن {settings} > {workshop} إعداد منفصل، يُضاف عند إضافة القطع إلى أمر عمل."
@@ -68,6 +69,7 @@
   },
   "scanBarcode": "مسح",
   "barcodeScan": {
+    "lookupFailed": "تعذر البحث عن القطعة. تحقق من الاتصال وحاول مرة أخرى.",
     "title": "القطعة الممسوحة",
     "notFound": "لم تُعثر على قطعة للباركود \"{barcode}\"",
     "createNew": "إنشاء قطعة جديدة",

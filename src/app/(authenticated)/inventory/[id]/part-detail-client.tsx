@@ -152,7 +152,7 @@ export function PartDetailClient({
     <div className="space-y-6 p-4 pt-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <Button variant="ghost" size="sm" asChild className="-ml-2 h-7">
+          <Button variant="ghost" size="sm" asChild className="-ml-2 h-9">
             <Link href="/inventory">
               <ArrowLeft className="mr-1 h-3.5 w-3.5" />
               {t('history.backToInventory')}
@@ -169,14 +169,9 @@ export function PartDetailClient({
             className="pt-1"
           />
         </div>
-        <Button
-          onClick={() => setShowForm(true)}
-          aria-label={t('actions.edit')}
-          title={t('actions.edit')}
-          className="h-9 w-9 shrink-0 p-0 md:w-auto md:px-4"
-        >
-          <Pencil className="h-4 w-4 md:mr-2" />
-          <span className="hidden md:inline">{t('actions.edit')}</span>
+        <Button onClick={() => setShowForm(true)} className="h-9 shrink-0">
+          <Pencil className="mr-2 h-4 w-4" />
+          {t('actions.edit')}
         </Button>
       </div>
 
@@ -238,8 +233,8 @@ export function PartDetailClient({
           </Select>
         </div>
 
-        {/* Card list (phones + small tablets) */}
-        <div className="space-y-2 md:hidden">
+        {/* Card list (phones and upright tablets) */}
+        <div className="space-y-2 lg:hidden">
           {movements.length === 0 ? (
             <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
               {t('history.empty')}
@@ -298,9 +293,9 @@ export function PartDetailClient({
           {movements.length > 0 && <InfiniteListFooter state={list} />}
         </div>
 
-        {/* Table (md and up) - the rows scroll in their own box, under a header
+        {/* Table (lg and up) - the rows scroll in their own box, under a header
             that stays put */}
-        <div className="hidden overflow-hidden rounded-lg border md:block">
+        <div className="hidden overflow-hidden rounded-lg border lg:block">
           <Table containerClassName="max-h-[calc(100dvh-12rem)]">
             <TableHeader sticky>
               <TableRow>

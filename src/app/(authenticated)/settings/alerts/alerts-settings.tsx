@@ -11,12 +11,12 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { runLowStockCheck } from '@/features/inventory/Actions/runLowStockCheck'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { parseInvalidRecipients } from '@/features/portal/Lib/serviceRequestAlert'
 import { Loader2, PackageSearch, PlayCircle, Save, Smartphone, Wrench } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 
 /**
  * Alert preferences.
@@ -48,6 +48,7 @@ export function AlertsSettings({ settings }: { settings: Record<string, string> 
 
 function TechnicianStatusAlerts({ settings }: { settings: Record<string, string> }) {
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [enabled, setEnabled] = useState(
     // Absent means on. A shop that has never opened this page should still be
@@ -57,12 +58,11 @@ function TechnicianStatusAlerts({ settings }: { settings: Record<string, string>
 
   async function handleSave() {
     setSaving(true)
-    const result = await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.TECHNICIAN_STATUS_ALERTS]: enabled ? 'true' : 'false',
     })
     setSaving(false)
-    if (result.success) toast.success(t('alerts.technicianStatus.saved'))
-    else toast.error(result.error || t('alerts.technicianStatus.saveFailed'))
+    if (saved) toast.success(t('alerts.technicianStatus.saved'))
   }
 
   return (
@@ -106,6 +106,7 @@ function TechnicianStatusAlerts({ settings }: { settings: Record<string, string>
 function ServiceRequestAlertCard({ settings }: { settings: Record<string, string> }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
 
   const [email, setEmail] = useState(settings[SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL] === 'true')
@@ -123,11 +124,12 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
       return
     }
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL]: email ? 'true' : 'false',
       [SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS]: recipients.trim(),
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('alerts.serviceRequest.saved'))
   }
@@ -205,6 +207,7 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
 function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
   const [checking, setChecking] = useState(false)
 
@@ -220,18 +223,19 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
 
   const handleSave = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED]: enabled ? 'true' : 'false',
       [SETTING_KEYS.LOW_STOCK_ALERTS_IN_APP]: inApp ? 'true' : 'false',
       [SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL]: email ? 'true' : 'false',
-      [SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS]: String(
-        Math.max(0, Number(interval) || 24)
-      ),
+      // 0 is a choice, no limit; only an emptied field falls back to a day.
+      [SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS]:
+        interval.trim() === '' ? '24' : String(Math.max(0, Number(interval) || 0)),
       [SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD]: String(
         Math.max(0, Number(defaultThreshold) || 0)
       ),
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('alerts.lowStock.saved'))
   }

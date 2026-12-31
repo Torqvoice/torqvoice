@@ -168,6 +168,11 @@
     "new": "Jauns",
     "all": "Visi iestatījumi"
   },
+  "notSaved": {
+    "title": "Jūsu izmaiņas netika saglabātas",
+    "signedOut": "Jūs esat izrakstīts. Pierakstieties vēlreiz un saglabājiet no jauna.",
+    "connection": "Serveris neatbildēja. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz."
+  },
   "readOnly": {
     "banner": "Jums ir tikai skatīšanās piekļuve iestatījumiem. Lai veiktu izmaiņas, sazinieties ar administratoru."
   },
@@ -1009,10 +1014,6 @@
     "previewDue": "Termiņš: {date}",
     "previewAdditionalInfo": "Papildu informācija",
     "previewThankYou": "Paldies par sadarbību",
-    "saveInvoiceTemplate": "Saglabāt rēķina veidni",
-    "saveQuotationTemplate": "Saglabāt piedāvājuma veidni",
-    "invoiceTemplateSaved": "Rēķina veidnes iestatījumi saglabāti",
-    "quotationTemplateSaved": "Piedāvājuma veidnes iestatījumi saglabāti",
     "failedSave": "Neizdevās saglabāt iestatījumus",
     "smsTemplates": "SMS ziņu veidnes",
     "smsTemplatesDescription": "Pielāgojiet ziņas, kas tiek sūtītas klientiem. Izmantojiet mainīgos, piemēram, <code>'{companyName}'</code>, lai ievietotu dinamiskas vērtības.",
@@ -1060,7 +1061,6 @@
       "rose": "Rozā",
       "indigo": "Indigo"
     },
-    "goToLayout": "Izkārtojums un sadaļas",
     "openDesigner": "Atvērt veidņu dizaineri",
     "designerIntro": "Izvēlieties sākumpunktu un pēc tam atveriet dizaineri, lai mainītu jebko.",
     "designerHint": "Krāsas, fonti, atstarpes un visas sadaļas ir dizainerī.",
