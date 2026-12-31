@@ -427,7 +427,8 @@
     "partsCostLabel": "Costo Ricambi",
     "laborCostLabel": "Costo Manodopera",
     "date": "Data",
-    "title": "Titolo"
+    "title": "Titolo",
+    "day": "Giorno"
   },
   "empty": "Nessun dato caricato. Clicca su Aggiorna per caricare il report.",
   "pagination": {
@@ -435,5 +436,12 @@
     "nextPage": "Pagina successiva"
   },
   "completedOnly": "Solo completati",
-  "completedOnlyHint": "Mostra solo gli ordini di lavoro segnati come completati. Viene ricordato per la prossima volta."
+  "completedOnlyHint": "Mostra solo gli ordini di lavoro segnati come completati. Viene ricordato per la prossima volta.",
+  "scheduledEmail": {
+    "greeting": "Ciao {name},",
+    "greetingNoName": "Ciao,",
+    "intro": "Il report di {workshop} è allegato in PDF.",
+    "period": "Periodo: {range}",
+    "automatic": "Questa email viene inviata automaticamente. Per modificarla o interromperla, apri {page} nelle impostazioni."
+  }
 }
