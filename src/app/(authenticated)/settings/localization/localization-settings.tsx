@@ -44,6 +44,7 @@ import { locales, localeNames, localeSearchWords } from '@/i18n/config'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSettingsPermission } from '../settings-permission-context'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 const DATE_FORMAT_OPTIONS = [
   { value: 'MMM d, yyyy', label: 'MMM D, YYYY', example: 'Feb 15, 2026' },
@@ -176,6 +177,19 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
     setMounted(true)
   }, [])
 
+  const markSaved = useUnsavedSettings(
+    [
+      currencyCode,
+      currencyFormat,
+      dateFormat,
+      timeFormat,
+      timezone,
+      weekStartDay,
+      normalizeCountryCode(trimmedCountryCode) ?? trimmedCountryCode,
+    ],
+    saving
+  )
+
   const handleSave = async () => {
     // Guard against invalid country codes — don't persist garbage that
     // would silently break the portal SMS flow.
@@ -199,6 +213,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     // Reflect the normalized form back in the input.
     if (normalizedCountryCode) setDefaultCountryCode(normalizedCountryCode)
     router.refresh()

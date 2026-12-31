@@ -18,6 +18,7 @@ import { Building2, ImageIcon, Loader2, Plus, Save, Trash2, Upload } from 'lucid
 import { createNewOrganization } from '@/features/team/Actions/createNewOrganization'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 import { handleGated } from '@/components/upgrade-gate'
 
 export function CompanySettings({
@@ -53,6 +54,20 @@ export function CompanySettings({
   const [newOrgName, setNewOrgName] = useState('')
   const [creatingOrg, setCreatingOrg] = useState(false)
   const logoInputRef = useRef<HTMLInputElement>(null)
+  const markSaved = useUnsavedSettings(
+    [
+      workshopName,
+      workshopAddress,
+      workshopSlogan,
+      workshopPhone,
+      workshopEmail,
+      orgNumber,
+      orgNumberLabel,
+      vatNumber,
+      vatNumberLabel,
+    ],
+    saving
+  )
   const handleSave = async () => {
     setSaving(true)
     const [renameResult, settingsResult] = await Promise.all([
@@ -73,6 +88,7 @@ export function CompanySettings({
       toast.error(renameResult.error || settingsResult.error || t('company.failedSave'))
       return
     }
+    markSaved()
     router.refresh()
     toast.success(t('company.settingsSaved'))
   }

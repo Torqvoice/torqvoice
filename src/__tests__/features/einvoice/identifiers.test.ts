@@ -118,4 +118,13 @@ describe('what is missing before the first e-invoice', () => {
       )
     ).toEqual(['sellerOrgNumber', 'splitTax', 'currency', 'bankAccount'])
   })
+
+  it('does not mention a split that is only kept while tax is off', () => {
+    const setup = readEInvoiceSetup({
+      ...norwegian,
+      'workshop.taxEnabled': 'false',
+      'workshop.taxMode': 'split',
+    })
+    expect(setupProblems(setup)).not.toContain('splitTax')
+  })
 })

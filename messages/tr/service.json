@@ -94,8 +94,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Vadeye göre",
     "invoiceDateOnIssueHint": "Boş bırakılırsa fatura gönderildiği günün tarihini alır ve vadesi ödeme koşullarınıza göre belirlenir.",
     "invoiceDueDateOnIssueHint": "Boş bırakılırsa vade tarihi, fatura gönderildiğinde ödeme koşullarınıza göre belirlenir.",
-    "noPaymentTerms": "Ödeme koşulu ayarlanmadığı için vade tarihi yok.",
-    "setPaymentTerms": "Ödeme koşullarını ayarla",
+    "noPaymentTerms": "Ödeme için gün sayısı ayarlanmadığı için vade tarihi yok.",
+    "setPaymentTerms": "Gün sayısını ayarla",
     "noDueDatePlaceholder": "Vade yok",
     "typeOptions": {
       "maintenance": "Bakım",

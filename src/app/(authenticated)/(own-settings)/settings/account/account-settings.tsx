@@ -48,6 +48,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useViewerRights } from '@/components/viewer-rights-context'
 import { PasswordFeedback, PasswordMatchFeedback } from '@/components/password-feedback'
+import { useReportUnsaved } from '@/app/(authenticated)/settings/unsaved-settings'
 
 export function AccountSettings({
   twoFactorEnabled: initialTwoFactorEnabled,
@@ -89,6 +90,10 @@ export function AccountSettings({
   const [sendingVerification, setSendingVerification] = useState(false)
   const [verificationCooldown, startVerificationCooldown] = useCooldown('account-verify-email', 60)
   const [savingProfile, setSavingProfile] = useState(false)
+  // Marked as it is typed: a changed email keeps showing until the link in the
+  // mail is opened, so the fields differ from the account after a save too.
+  const [profileEdited, setProfileEdited] = useState(false)
+  useReportUnsaved(profileEdited, savingProfile)
 
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -244,6 +249,7 @@ export function AccountSettings({
       } else {
         toast.success(t('account.profileUpdated'))
       }
+      setProfileEdited(false)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('account.failedUpdateProfile'))
     } finally {
@@ -386,6 +392,7 @@ export function AccountSettings({
                 // Ignore browser autofill that overwrites name with email
                 if (e.target.value === session?.user?.email) return
                 setName(e.target.value)
+                setProfileEdited(true)
               }}
               placeholder={t('account.namePlaceholder')}
               autoComplete="off"
@@ -397,7 +404,10 @@ export function AccountSettings({
               id="profile-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                setProfileEdited(true)
+              }}
               placeholder={t('account.emailPlaceholder')}
               autoComplete="off"
               disabled={!canChangeEmail}

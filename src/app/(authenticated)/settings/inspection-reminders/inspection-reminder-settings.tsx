@@ -21,6 +21,7 @@ import {
 import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { ReadOnlyBanner, ReadOnlyWrapper } from '../read-only-guard'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 const MIN_LINK_DAYS = 7
 
@@ -60,6 +61,11 @@ export function InspectionReminderSettings({
 
   const clamp = (v: string, min: number) => String(Math.max(min, Math.floor(Number(v) || min)))
 
+  const markSaved = useUnsavedSettings(
+    [duration, leadDays, horizon, reserve, linkDays, mode, phone],
+    saving
+  )
+
   const handleSave = async () => {
     setSaving(true)
     const result = await setSettings({
@@ -76,6 +82,7 @@ export function InspectionReminderSettings({
       toast.error(result.error ?? t('saveFailed'))
       return
     }
+    markSaved()
     router.refresh()
     toast.success(t('saved'))
   }

@@ -94,8 +94,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Etter vilkår",
     "invoiceDateOnIssueHint": "Står feltet tomt, dateres fakturaen den dagen den sendes, og forfaller etter betalingsbetingelsene dine.",
     "invoiceDueDateOnIssueHint": "Står feltet tomt, settes forfallsdatoen etter betalingsbetingelsene dine når fakturaen sendes.",
-    "noPaymentTerms": "Ingen betalingsbetingelser er satt, så fakturaen har ingen forfallsdato.",
-    "setPaymentTerms": "Sett betalingsbetingelser",
+    "noPaymentTerms": "Antall dager å betale på er ikke satt, så fakturaen har ingen forfallsdato.",
+    "setPaymentTerms": "Sett dager å betale på",
     "noDueDatePlaceholder": "Ingen forfallsdato",
     "typeOptions": {
       "maintenance": "Vedlikehold",

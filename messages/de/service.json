@@ -94,8 +94,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Laut Frist",
     "invoiceDateOnIssueHint": "Leer gelassen, erhält die Rechnung das Datum des Versandtags und wird nach Ihren Zahlungsbedingungen fällig.",
     "invoiceDueDateOnIssueHint": "Leer gelassen, wird das Fälligkeitsdatum beim Versand der Rechnung aus Ihren Zahlungsbedingungen gesetzt.",
-    "noPaymentTerms": "Keine Zahlungsbedingungen festgelegt, daher kein Fälligkeitsdatum.",
-    "setPaymentTerms": "Zahlungsbedingungen festlegen",
+    "noPaymentTerms": "Es ist keine Zahlungsfrist festgelegt, daher gibt es kein Fälligkeitsdatum.",
+    "setPaymentTerms": "Zahlungsfrist festlegen",
     "noDueDatePlaceholder": "Kein Fälligkeitsdatum",
     "typeOptions": {
       "maintenance": "Wartung",

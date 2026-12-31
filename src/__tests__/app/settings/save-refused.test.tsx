@@ -20,6 +20,9 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/settings',
 }))
 vi.mock('@/features/settings/Actions/settingsActions', () => ({ setSettings }))
+vi.mock('@/features/settings/Actions/getLastInvoiceNumber', () => ({
+  getLastInvoiceNumber: vi.fn(),
+}))
 vi.mock('@/i18n/actions', () => ({ setLocale: vi.fn() }))
 vi.mock('@/features/workboard/Actions/technicianActions', () => ({
   assignTechToUnassignedWorkOrders: vi.fn(),
@@ -39,7 +42,13 @@ const pages: [string, ReactElement][] = [
   ['alerts', <AlertsSettings key="a" settings={{}} />],
   [
     'invoice',
-    <InvoiceSettings key="i" settings={{}} customFields={[]} customFieldsEnabled={false} />,
+    <InvoiceSettings
+      key="i"
+      settings={{}}
+      numbering={{ last: null, next: '1001', year: '2026', month: '12' }}
+      customFields={[]}
+      customFieldsEnabled={false}
+    />,
   ],
   ['localization', <LocalizationSettings key="l" settings={{}} />],
   ['maintenance', <MaintenanceSettings key="m" settings={{}} />],

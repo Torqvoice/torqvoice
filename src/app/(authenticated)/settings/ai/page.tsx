@@ -12,5 +12,5 @@ export function generateMetadata() {
  * rather than on a 404.
  */
 export default function AiSettingsPage() {
-  redirect('/settings/integrations')
+  redirect('/settings/integrations?category=ai')
 }

@@ -94,8 +94,8 @@
     "invoiceDueDateOnIssuePlaceholder": "По условия",
     "invoiceDateOnIssueHint": "Ако остане празно, фактурата се датира с деня на изпращане, а падежът следва условията ви за плащане.",
     "invoiceDueDateOnIssueHint": "Ако остане празно, падежът се определя по условията ви за плащане при изпращане на фактурата.",
-    "noPaymentTerms": "Няма зададени условия за плащане, затова няма падеж.",
-    "setPaymentTerms": "Задайте условия за плащане",
+    "noPaymentTerms": "Няма зададени дни за плащане, затова няма падеж.",
+    "setPaymentTerms": "Задайте дни за плащане",
     "noDueDatePlaceholder": "Без падеж",
     "typeOptions": {
       "maintenance": "Поддръжка",

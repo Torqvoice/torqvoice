@@ -1,4 +1,4 @@
-import { Fragment, Suspense } from 'react'
+import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/page-header'
 import { SettingsSpotlight } from '@/features/settings/Components/SettingsSpotlight'
@@ -8,6 +8,7 @@ import { isSupportEnabled } from '@/lib/support'
 import { isCloudLinked } from '@/lib/torqvoice-com-link'
 import { SettingsNav } from './settings-nav'
 import { SettingsPermissionProvider } from './settings-permission-context'
+import { UnsavedSettingsGuard } from './unsaved-settings'
 
 /**
  * The settings frame: heading, search box and menu around one page. Drawn by
@@ -84,7 +85,7 @@ export async function SettingsShell({
                     switching to another one while a page is open starts them
                     over on its values: Save wrote the first workshop's name and
                     bank details to the second. */}
-                <Fragment key={organizationId}>{children}</Fragment>
+                <UnsavedSettingsGuard key={organizationId}>{children}</UnsavedSettingsGuard>
               </div>
             </div>
           </div>

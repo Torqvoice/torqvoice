@@ -17,6 +17,7 @@ import { parseInvalidRecipients } from '@/features/portal/Lib/serviceRequestAler
 import { Loader2, PackageSearch, PlayCircle, Save, Smartphone, Wrench } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 /**
  * Alert preferences.
@@ -56,13 +57,17 @@ function TechnicianStatusAlerts({ settings }: { settings: Record<string, string>
     settings[SETTING_KEYS.TECHNICIAN_STATUS_ALERTS] !== 'false'
   )
 
+  const markSaved = useUnsavedSettings(enabled, saving)
+
   async function handleSave() {
     setSaving(true)
     const saved = await saveSettings({
       [SETTING_KEYS.TECHNICIAN_STATUS_ALERTS]: enabled ? 'true' : 'false',
     })
     setSaving(false)
-    if (saved) toast.success(t('alerts.technicianStatus.saved'))
+    if (!saved) return
+    markSaved()
+    toast.success(t('alerts.technicianStatus.saved'))
   }
 
   return (
@@ -118,6 +123,8 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
   // not flag a half-written address on every keystroke.
   const invalid = parseInvalidRecipients(recipients)
 
+  const markSaved = useUnsavedSettings([email, recipients], saving)
+
   const handleSave = async () => {
     if (email && invalid.length > 0) {
       toast.error(t('alerts.serviceRequest.invalidRecipients', { list: invalid.join(', ') }))
@@ -130,6 +137,7 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('alerts.serviceRequest.saved'))
   }
@@ -221,6 +229,8 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
     settings[SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD] || '0'
   )
 
+  const markSaved = useUnsavedSettings([enabled, inApp, email, interval, defaultThreshold], saving)
+
   const handleSave = async () => {
     setSaving(true)
     const saved = await saveSettings({
@@ -236,6 +246,7 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
     })
     setSaving(false)
     if (!saved) return
+    markSaved()
     router.refresh()
     toast.success(t('alerts.lowStock.saved'))
   }

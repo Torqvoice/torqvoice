@@ -2,7 +2,7 @@
 
 import type { TaxComponentDefinition } from '@/lib/tax'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { useSaveSettings } from '../use-save-settings'
+import { useUnsavedSettings } from '../unsaved-settings'
 import { cn } from '@/lib/utils'
 import { TemplateListClient } from '@/features/inspections/Components/TemplateListClient'
 import { MarkTypeSettings } from '@/features/condition-map/Components/MarkTypeSettings'
@@ -397,13 +398,6 @@ const smsTemplateFields = [
     variables: ['{company_name}', '{customer_name}', '{current_user}', '{vehicle}'],
   },
   {
-    key: SETTING_KEYS.SMS_TEMPLATE_STATUS_READY,
-    labelKey: 'statusReady',
-    descriptionKey: 'statusReadyDescription',
-    defaultKey: 'statusReady',
-    variables: ['{company_name}', '{customer_name}', '{current_user}', '{vehicle}'],
-  },
-  {
     key: SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
     labelKey: 'statusCompleted',
     descriptionKey: 'statusCompletedDescription',
@@ -423,6 +417,15 @@ const smsTemplateFields = [
       '{current_user}',
     ],
   },
+  // Goes with no status: the workshop picks it from the menu of texts while
+  // writing to a customer (SmsTemplateMenu), which knows only these two tags.
+  {
+    key: SETTING_KEYS.SMS_TEMPLATE_STATUS_READY,
+    labelKey: 'statusReady',
+    descriptionKey: 'statusReadyDescription',
+    defaultKey: 'statusReady',
+    variables: ['{company_name}', '{current_user}'],
+  },
 ]
 
 function SmsTemplateTab({
@@ -436,6 +439,22 @@ function SmsTemplateTab({
   defaults: Record<string, string>
 }) {
   const t = useTranslations('settings')
+  const inputs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  // A field nobody has been in yet reports its cursor at the very start.
+  const visited = useRef(new Set<string>())
+  /** Puts a tag where the cursor was left in the text, or at its end. */
+  const insertTag = (key: string, tag: string) => {
+    const input = inputs.current[key]
+    const text = values[key] || ''
+    const caret = visited.current.has(key) ? input : null
+    const at = caret?.selectionStart ?? text.length
+    visited.current.add(key)
+    setValues({ ...values, [key]: text.slice(0, at) + tag + text.slice(caret?.selectionEnd ?? at) })
+    requestAnimationFrame(() => {
+      input?.focus()
+      input?.setSelectionRange(at + tag.length, at + tag.length)
+    })
+  }
   const handleReset = (key: string) => {
     const field = smsTemplateFields.find((f) => f.key === key)
     const defaultVal =
@@ -454,48 +473,62 @@ function SmsTemplateTab({
           })}
         </p>
         <div className="space-y-6">
-          {smsTemplateFields.map((field) => (
-            <div key={field.key} className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium">{t('templates.' + field.labelKey)}</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-xs text-muted-foreground"
-                  onClick={() => handleReset(field.key)}
-                >
-                  <RotateCcw className="mr-1 h-3 w-3" />
-                  {t('templates.reset')}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('templates.' + field.descriptionKey)}
-              </p>
-              <Textarea
-                value={values[field.key] || ''}
-                onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-                rows={2}
-                className="resize-none font-mono text-sm"
-              />
-              <div className="flex flex-wrap gap-1">
-                {field.variables.map((v) => (
-                  <button
-                    key={v}
+          {smsTemplateFields.map((field) => {
+            // Left as it was typed when the text is sent.
+            const unknown = [
+              ...new Set((values[field.key] || '').match(/\{[^{}]*\}/g) ?? []),
+            ].filter((tag) => !field.variables.includes(tag))
+            return (
+              <div key={field.key} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor={`sms-${field.defaultKey}`} className="text-sm font-medium">
+                    {t('templates.' + field.labelKey)}
+                  </Label>
+                  <Button
                     type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(v)
-                      toast.success(`Copied ${v}`)
-                    }}
-                    className="cursor-pointer rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
-                    title={`Click to copy ${v}`}
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs text-muted-foreground"
+                    onClick={() => handleReset(field.key)}
                   >
-                    {v}
-                  </button>
-                ))}
+                    <RotateCcw className="mr-1 h-3 w-3" />
+                    {t('templates.reset')}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t('templates.' + field.descriptionKey)}
+                </p>
+                <Textarea
+                  id={`sms-${field.defaultKey}`}
+                  ref={(node) => {
+                    inputs.current[field.key] = node
+                  }}
+                  onFocus={() => visited.current.add(field.key)}
+                  value={values[field.key] || ''}
+                  onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
+                  rows={2}
+                  className="resize-none font-mono text-sm"
+                />
+                {unknown.length > 0 && (
+                  <p className="text-xs text-destructive">
+                    {t('templates.smsUnknownTags', { tags: unknown.join(', ') })}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-1">
+                  {field.variables.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => insertTag(field.key, v)}
+                      className="cursor-pointer rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </AppCard>
     </div>
@@ -600,6 +633,8 @@ export function TemplateSettings({
   const [saving, setSaving] = useState(false)
   const [smsValues, setSmsValues] = useState<Record<string, string>>(initialSmsTemplates)
 
+  const markSaved = useUnsavedSettings(smsValues, saving)
+
   // Only the messages are edited here. An invoice or a quote gets its look
   // from the designs above, and a Save of its own wrote back the look this
   // page was opened with, undoing the design just chosen.
@@ -607,7 +642,9 @@ export function TemplateSettings({
     setSaving(true)
     const saved = await saveSettings(smsValues)
     setSaving(false)
-    if (saved) toast.success(t('templates.smsTemplateSaved'))
+    if (!saved) return
+    markSaved()
+    toast.success(t('templates.smsTemplateSaved'))
   }
 
   return (

@@ -57,6 +57,15 @@ export function tiersFromDrafts(drafts: readonly MarkupBandDraft[]): MarkupTier[
   )
 }
 
+/** Whether every band has its markup, and every band but the last its ceiling. */
+export function draftsAreFilledIn(drafts: readonly MarkupBandDraft[]): boolean {
+  return drafts.every((draft, i) => {
+    const percent = draft.percent.trim() === '' ? Number.NaN : Number(draft.percent)
+    const ceiling = i === drafts.length - 1 ? 1 : Number(draft.upTo)
+    return percent >= 0 && Number.isFinite(percent) && ceiling > 0 && Number.isFinite(ceiling)
+  })
+}
+
 /** A cost that sits inside a band, for its worked example. */
 function exampleCost(previousCeiling: number, ceiling: number | null): number {
   if (ceiling === null) return previousCeiling > 0 ? previousCeiling * 2 : 100

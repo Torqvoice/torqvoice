@@ -18,6 +18,7 @@ import { WARRANTY_NONE, type WarrantyChoice } from '@/lib/warranty'
 import { cn } from '@/lib/utils'
 import { Loader2, Save, ShieldCheck } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useUnsavedSettings } from '../unsaved-settings'
 
 const CHOICES: WarrantyChoice[] = [WARRANTY_NONE, 'included', 'not_included']
 
@@ -45,6 +46,11 @@ export function WarrantySettings({ settings }: { settings: Record<string, string
   const [applyToQuotes, setApplyToQuotes] = useState(initial.applyToQuotes)
   const [applyToWorkOrders, setApplyToWorkOrders] = useState(initial.applyToWorkOrders)
 
+  const markSaved = useUnsavedSettings(
+    [status, months, mileage, terms, notIncludedText, applyToQuotes, applyToWorkOrders],
+    saving
+  )
+
   const handleSave = async () => {
     setSaving(true)
     const result = await setSettings({
@@ -61,6 +67,7 @@ export function WarrantySettings({ settings }: { settings: Record<string, string
       toast.error(result.error || t('saveFailed'))
       return
     }
+    markSaved()
     router.refresh()
     toast.success(t('saved'))
   }

@@ -94,8 +94,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Pelo prazo",
     "invoiceDateOnIssueHint": "Se ficar em branco, a fatura fica com a data do dia em que for enviada e vence conforme as suas condições de pagamento.",
     "invoiceDueDateOnIssueHint": "Se ficar em branco, o vencimento é definido pelas suas condições de pagamento quando a fatura for enviada.",
-    "noPaymentTerms": "Sem condições de pagamento definidas, por isso não há vencimento.",
-    "setPaymentTerms": "Definir condições de pagamento",
+    "noPaymentTerms": "Os dias para pagar não estão definidos, por isso não há vencimento.",
+    "setPaymentTerms": "Definir dias para pagar",
     "noDueDatePlaceholder": "Sem vencimento",
     "typeOptions": {
       "maintenance": "Manutenção",

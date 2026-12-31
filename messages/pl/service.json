@@ -94,8 +94,8 @@
     "invoiceDueDateOnIssuePlaceholder": "Wg terminu",
     "invoiceDateOnIssueHint": "Jeśli pole pozostanie puste, faktura otrzyma datę dnia wysłania, a termin płatności wynika z Twoich warunków płatności.",
     "invoiceDueDateOnIssueHint": "Jeśli pole pozostanie puste, termin płatności zostanie ustalony według Twoich warunków płatności przy wysyłce faktury.",
-    "noPaymentTerms": "Nie ustawiono warunków płatności, więc nie ma terminu płatności.",
-    "setPaymentTerms": "Ustaw warunki płatności",
+    "noPaymentTerms": "Nie ustawiono liczby dni na zapłatę, więc nie ma terminu płatności.",
+    "setPaymentTerms": "Ustaw dni na zapłatę",
     "noDueDatePlaceholder": "Brak terminu",
     "typeOptions": {
       "maintenance": "Konserwacja",
