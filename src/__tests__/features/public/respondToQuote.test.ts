@@ -59,7 +59,7 @@ describe('respondToQuote', () => {
 
   it('throws ZodError when action is not a valid enum value', async () => {
     await expect(
-      respondToQuote({ quoteId: 'q-1', publicToken: 'tok-1', action: 'rejected' })
+      respondToQuote({ quoteId: 'q-1', publicToken: 'tok-1', action: 'converted' })
     ).rejects.toThrow()
   })
 
@@ -142,6 +142,45 @@ describe('respondToQuote', () => {
       },
       data: { status: 'accepted', customerMessage: null, responseDismissedAt: null },
     })
+  })
+
+  it.each([
+    ['with the reason they gave', '  Too much for this car ', 'Too much for this car'],
+    // Empty, not missing: that is what says the customer gave this no.
+    ['without a reason', undefined, ''],
+  ])('turns a quote down %s', async (_, message, kept) => {
+    mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'changes_requested' } as any)
+    const result = await respondToQuote({
+      quoteId: 'quote-1',
+      publicToken: 'tok-1',
+      action: 'rejected',
+      message,
+    })
+    expect(result).toEqual({ success: true })
+    expect(mockUpdate).toHaveBeenCalledWith({
+      where: {
+        id: 'quote-1',
+        organizationId: 'org-1',
+        status: { in: ['draft', 'sent', 'changes_requested'] },
+      },
+      data: { status: 'rejected', customerMessage: kept, responseDismissedAt: null },
+    })
+  })
+
+  it.each([
+    'accepted',
+    'rejected',
+    'converted',
+    'expired',
+  ])('takes no no to a quote that is %s', async (status) => {
+    mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status } as any)
+    const result = await respondToQuote({
+      quoteId: 'quote-1',
+      publicToken: 'tok-1',
+      action: 'rejected',
+    })
+    expect(result.success).toBe(false)
+    expect(mockUpdate).not.toHaveBeenCalled()
   })
 
   it('leaves a quote alone that the workshop converted while the customer was answering', async () => {

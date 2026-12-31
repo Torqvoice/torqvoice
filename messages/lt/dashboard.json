@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Klientų atsakymai į pasiūlymus",
-    "description": "Pasiūlymai, kuriuos klientai priėmė arba paprašė pakeitimų",
+    "description": "Pasiūlymai, kuriuos klientai priėmė, atmetė arba paprašė pakeitimų",
     "accepted": "Priimta",
     "changesRequested": "Prašomi pakeitimai",
+    "rejected": "Atmesta",
     "convertToWorkOrder": "Konvertuoti į darbo užsakymą",
     "convert": "Konvertuoti",
     "viewQuote": "Peržiūrėti pasiūlymą",

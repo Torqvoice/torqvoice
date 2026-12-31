@@ -1,6 +1,6 @@
 'use client'
 
-import { Ban, Check, ClockAlert, MessageSquare, Wrench } from 'lucide-react'
+import { Ban, Check, ClockAlert, MessageSquare, Wrench, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
@@ -15,17 +15,18 @@ import {
   PortalTextarea,
 } from '../Ui'
 
-type Answer = 'accepted' | 'changes_requested'
+type Answer = 'accepted' | 'changes_requested' | 'rejected'
 
 /**
- * The customer's answer to a quote, on the quote itself: accept it, or ask
- * for changes with a few words on what. Accepting is confirmed once, since it
+ * The customer's answer to a quote, on the quote itself: accept it, ask for
+ * changes with a few words on what, or say no thanks, with a reason only if
+ * they want to give one. Accepting is confirmed once, since it
  * tells the workshop to go ahead: the buttons turn into the question with
  * "Yes, accept" in their place (no dialog, so it keeps the portal's theme).
  * Once answered, the answer stands in place of the buttons, also when the
  * page is opened again later; so does the reason, on a quote that can no
  * longer be answered. After asking for changes the customer can still accept
- * the quote as it is.
+ * the quote as it is, or turn it down.
  */
 export function PortalQuoteAnswer({
   quoteId,
@@ -50,9 +51,10 @@ export function PortalQuoteAnswer({
   const messageId = useId()
   const [answered, setAnswered] = useState<Answer | null>(null)
   const [busy, setBusy] = useState(false)
-  const [mode, setMode] = useState<'idle' | 'confirming' | 'asking'>('idle')
+  const [mode, setMode] = useState<'idle' | 'confirming' | 'asking' | 'declining'>('idle')
   const [problem, setProblem] = useState<'failed' | 'changed' | null>(null)
   const [message, setMessage] = useState('')
+  const [reason, setReason] = useState('')
 
   const send = async (answer: Answer) => {
     setBusy(true)
@@ -61,7 +63,8 @@ export function PortalQuoteAnswer({
       quoteId,
       answer,
       version,
-      message: answer === 'changes_requested' ? message : undefined,
+      message:
+        answer === 'changes_requested' ? message : answer === 'rejected' ? reason : undefined,
     }).catch(() => ({ success: false as const, data: undefined }))
     setBusy(false)
     const changed = !!result.data && 'changed' in result.data
@@ -77,6 +80,7 @@ export function PortalQuoteAnswer({
     setAnswered(answer)
     setMode('idle')
     setMessage('')
+    setReason('')
     // The status beside the title, and the lists this quote sits in.
     router.refresh()
   }
@@ -118,6 +122,58 @@ export function PortalQuoteAnswer({
     </PortalButton>
   )
 
+  const declineButton = (
+    <PortalButton
+      variant="ghost"
+      block
+      onClick={() => {
+        setProblem(null)
+        setMode('declining')
+      }}
+    >
+      <X className="h-[18px] w-[18px] shrink-0" aria-hidden />
+      {t('decline')}
+    </PortalButton>
+  )
+
+  // Asked once more before it is sent, like accepting. The reason is theirs to
+  // give or leave out.
+  const declineForm = (
+    <div className="mt-4 flex flex-col gap-3">
+      <p className="text-[15px]">
+        <span className="font-semibold">{t('confirmDeclineTitle')}</span>{' '}
+        <span className="p-muted">{t('confirmDeclineBody')}</span>
+      </p>
+      <PortalField label={t('declineReason')} htmlFor={`${messageId}-reason`}>
+        <PortalTextarea
+          id={`${messageId}-reason`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          rows={2}
+          maxLength={2000}
+          placeholder={t('declinePlaceholder')}
+        />
+      </PortalField>
+      {problemNotice}
+      <div className="flex flex-col gap-2.5">
+        <PortalButton variant="strong" block pending={busy} onClick={() => send('rejected')}>
+          {t('confirmDeclineYes')}
+        </PortalButton>
+        <PortalButton
+          block
+          disabled={busy}
+          onClick={() => {
+            setMode('idle')
+            setReason('')
+            setProblem(null)
+          }}
+        >
+          {t('cancel')}
+        </PortalButton>
+      </div>
+    </div>
+  )
+
   const current = answered ?? state
   if (current !== 'waiting') {
     const {
@@ -127,7 +183,11 @@ export function PortalQuoteAnswer({
     } = {
       accepted: { icon: Check, title: t('acceptedTitle'), body: t('acceptedBody') },
       changes_requested: { icon: MessageSquare, title: t('changesTitle'), body: t('changesBody') },
-      rejected: { icon: Ban, title: tShare('rejectedTitle'), body: tShare('rejectedBody') },
+      rejected: {
+        icon: Ban,
+        title: answered ? t('declinedTitle') : tShare('rejectedTitle'),
+        body: answered ? t('declinedBody') : tShare('rejectedBody'),
+      },
       expired: {
         icon: ClockAlert,
         title: tShare('expiredTitle'),
@@ -148,7 +208,7 @@ export function PortalQuoteAnswer({
           </p>
           <p className="p-muted mt-1 text-[15px]">{body}</p>
         </div>
-        {/* Settled by phone, or changed since by the workshop: accepting is
+        {/* Settled by phone, or changed since by the workshop: a yes or a no is
             still open to whoever asked for changes. Not in the moment they
             asked, when there is nothing new to accept. */}
         {current === 'changes_requested' &&
@@ -156,11 +216,14 @@ export function PortalQuoteAnswer({
           stillValid &&
           (mode === 'confirming' ? (
             confirm
+          ) : mode === 'declining' ? (
+            declineForm
           ) : (
             <div className="mt-4 flex flex-col gap-3 border-t pt-4">
               {problemNotice}
               <p className="text-[15px]">{tShare('acceptAnyway')}</p>
               {acceptButton}
+              {declineButton}
             </div>
           ))}
       </PortalPanel>
@@ -210,6 +273,8 @@ export function PortalQuoteAnswer({
         </div>
       ) : mode === 'confirming' ? (
         confirm
+      ) : mode === 'declining' ? (
+        declineForm
       ) : (
         <div className="mt-4 flex flex-col gap-2.5">
           {problemNotice}
@@ -224,6 +289,7 @@ export function PortalQuoteAnswer({
             <MessageSquare className="h-[18px] w-[18px] shrink-0" aria-hidden />
             {t('askChanges')}
           </PortalButton>
+          {declineButton}
         </div>
       )}
     </PortalPanel>

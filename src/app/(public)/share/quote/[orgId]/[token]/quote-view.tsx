@@ -22,6 +22,7 @@ import { useRouter } from 'next/navigation'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { type CustomerQuoteState, customerQuoteState } from '@/features/portal/Lib/quoteVisibility'
+import type { QuoteAnswer } from '@/features/quotes/Lib/recordQuoteResponse'
 import { formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
 import {
   isCustomFieldId,
@@ -175,16 +176,18 @@ export function QuoteView({
   const [pdfFailed, setPdfFailed] = useState(false)
   const router = useRouter()
   const tAnswer = useTranslations('portal.quoteDetail')
-  const [answered, setAnswered] = useState<'accepted' | 'changes_requested' | null>(null)
+  const [answered, setAnswered] = useState<QuoteAnswer | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  // Accepting tells the workshop to go ahead, so the first press only asks.
-  const [mode, setMode] = useState<'idle' | 'confirming' | 'asking'>('idle')
+  // Accepting tells the workshop to go ahead, and saying no that it is off, so
+  // the first press only asks.
+  const [mode, setMode] = useState<'idle' | 'confirming' | 'asking' | 'declining'>('idle')
   const [problem, setProblem] = useState<'failed' | 'changed' | null>(null)
   const state = customerQuoteState(answered ?? quote.status, stillValid)
   // Where a quote stands is the first thing on a page opened to see it. An
   // answer given just now is confirmed where it was given, under the quote.
   const [settledOnOpening] = useState(state !== 'waiting')
   const [changeMessage, setChangeMessage] = useState('')
+  const [declineReason, setDeclineReason] = useState('')
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null)
 
   // Track view on mount
@@ -278,10 +281,7 @@ export function QuoteView({
     setDownloading(false)
   }
 
-  const handleQuoteResponse = async (
-    action: 'accepted' | 'changes_requested',
-    message?: string
-  ) => {
+  const handleQuoteResponse = async (action: QuoteAnswer, message?: string) => {
     setSubmitting(true)
     setProblem(null)
     try {
@@ -295,6 +295,7 @@ export function QuoteView({
         setAnswered(action)
         setMode('idle')
         setChangeMessage('')
+        setDeclineReason('')
       } else {
         // Changed, answered in another tab, made into a job or withdrawn
         // since this page was opened: read it again, so the page shows where
@@ -374,8 +375,8 @@ export function QuoteView({
     rejected: {
       icon: Ban,
       look: 'border-gray-300 bg-gray-50 text-gray-800',
-      title: t('rejectedTitle'),
-      body: t('rejectedBody'),
+      title: answered ? tAnswer('declinedTitle') : t('rejectedTitle'),
+      body: answered ? tAnswer('declinedBody') : t('rejectedBody'),
     },
     expired: {
       icon: ClockAlert,
@@ -395,6 +396,53 @@ export function QuoteView({
     },
   }
 
+  // The same for no. The reason is the customer's to give or leave out.
+  const declineForm = (
+    <div>
+      <p className="font-medium">{tAnswer('confirmDeclineTitle')}</p>
+      <p className="mt-1 text-sm text-gray-600">{tAnswer('confirmDeclineBody')}</p>
+      <label
+        htmlFor="quote-decline-reason"
+        className="mt-3 mb-2 block text-sm font-medium text-gray-700"
+      >
+        {tAnswer('declineReason')}
+      </label>
+      <textarea
+        id="quote-decline-reason"
+        value={declineReason}
+        onChange={(e) => setDeclineReason(e.target.value)}
+        rows={2}
+        maxLength={2000}
+        // 16px on a phone: Safari zooms the page into a smaller field.
+        className="w-full rounded-lg border border-gray-300 p-3 text-base focus:border-blue-500 focus:ring-1 focus:ring-blue-500 sm:text-sm"
+        placeholder={tAnswer('declinePlaceholder')}
+      />
+      <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            setMode('idle')
+            setDeclineReason('')
+            setProblem(null)
+          }}
+          disabled={submitting}
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+        >
+          {t('cancel')}
+        </button>
+        <button
+          type="button"
+          onClick={() => handleQuoteResponse('rejected', declineReason)}
+          disabled={submitting}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gray-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-900 disabled:opacity-50"
+        >
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          {tAnswer('confirmDeclineYes')}
+        </button>
+      </div>
+    </div>
+  )
+
   /** Where a quote that no longer waits stands, and who to ask about it. */
   const settledNotice = () => {
     if (state === 'waiting') return null
@@ -411,10 +459,15 @@ export function QuoteView({
             {problemNote}
             {mode === 'confirming' ? (
               confirmAccept
+            ) : mode === 'declining' ? (
+              declineForm
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm">{t('acceptAnyway')}</p>
-                {acceptButton}
+                <div className="flex flex-col gap-3 sm:flex-row-reverse">
+                  {acceptButton}
+                  {declineButton}
+                </div>
               </div>
             )}
           </div>
@@ -460,6 +513,20 @@ export function QuoteView({
     >
       <Check className="h-4 w-4" />
       {t('acceptQuote')}
+    </button>
+  )
+
+  const declineButton = (
+    <button
+      type="button"
+      onClick={() => {
+        setProblem(null)
+        setMode('declining')
+      }}
+      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+    >
+      <X className="h-4 w-4" />
+      {tAnswer('decline')}
     </button>
   )
 
@@ -593,8 +660,12 @@ export function QuoteView({
           <div id="quote-answer" className="mt-8 scroll-mt-4 space-y-4">
             {problemNote}
             {mode === 'confirming' && confirmAccept}
+            {mode === 'declining' && declineForm}
             {mode === 'idle' && (
-              <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+              // The yes first on a phone, and at the end of the row where there
+              // is room for one.
+              <div className="flex flex-col gap-3 sm:flex-row-reverse">
+                {acceptButton}
                 <button
                   type="button"
                   onClick={() => {
@@ -606,7 +677,7 @@ export function QuoteView({
                   <MessageSquare className="h-4 w-4" />
                   {t('requestChanges')}
                 </button>
-                {acceptButton}
+                {declineButton}
               </div>
             )}
             {mode === 'asking' && (

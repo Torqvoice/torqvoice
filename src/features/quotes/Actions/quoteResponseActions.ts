@@ -8,14 +8,14 @@ import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { recordQuoteResponse } from '@/features/quotes/Lib/recordQuoteResponse'
+import { type QuoteAnswer, recordQuoteResponse } from '@/features/quotes/Lib/recordQuoteResponse'
 import { QUOTE_VERSION_SELECT, quoteVersion } from '@/features/quotes/Lib/quoteVersion.server'
 import { z } from 'zod'
 
 const respondToQuoteSchema = z.object({
   quoteId: z.string().min(1),
   publicToken: z.string().min(1),
-  action: z.enum(['accepted', 'changes_requested']),
+  action: z.enum(['accepted', 'changes_requested', 'rejected']),
   message: z
     .string()
     .transform((text) => text.trim().slice(0, 2000))
@@ -27,16 +27,18 @@ const respondToQuoteSchema = z.object({
 /**
  * The statuses a shared quote can be answered from. A customer who asked for
  * changes can still accept: they may have settled it by phone, or the
- * workshop has changed the quote and pointed them back at the same link.
+ * workshop has changed the quote and pointed them back at the same link. Or
+ * say no, when the changes will not do.
  */
-const ANSWERABLE_FROM: Record<'accepted' | 'changes_requested', readonly string[]> = {
+const ANSWERABLE_FROM: Record<QuoteAnswer, readonly string[]> = {
   accepted: ['draft', 'sent', 'changes_requested'],
   changes_requested: ['draft', 'sent'],
+  rejected: ['draft', 'sent', 'changes_requested'],
 }
 
 /**
  * Public action — no auth required.
- * Customer accepts or requests changes on a shared quote page.
+ * Customer accepts, turns down or requests changes on a shared quote page.
  */
 export async function respondToQuote(input: unknown) {
   const data = respondToQuoteSchema.parse(input)
@@ -93,7 +95,8 @@ export async function respondToQuote(input: unknown) {
 }
 
 /**
- * Authenticated — fetch quotes with customer responses (accepted / changes_requested).
+ * Authenticated — fetch quotes with customer responses (accepted / changes_requested /
+ * rejected).
  */
 export async function getQuoteResponses() {
   return withAuth(
@@ -101,7 +104,12 @@ export async function getQuoteResponses() {
       const quotes = await db.quote.findMany({
         where: {
           organizationId,
-          status: { in: ['accepted', 'changes_requested'] },
+          OR: [
+            { status: { in: ['accepted', 'changes_requested'] } },
+            // Only a no the customer gave. A quote the workshop set to rejected
+            // itself has no message, not even an empty one.
+            { status: 'rejected', customerMessage: { not: null } },
+          ],
           // A dismissed answer keeps its status, so it is left out here.
           responseDismissedAt: null,
         },

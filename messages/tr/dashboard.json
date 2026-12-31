@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Müşteri Teklif Yanıtları",
-    "description": "Müşterilerin kabul ettiği veya değişiklik talep ettiği teklifler",
+    "description": "Müşterilerin kabul ettiği, reddettiği veya değişiklik talep ettiği teklifler",
     "accepted": "Kabul Edildi",
     "changesRequested": "Değişiklik Talep Edildi",
+    "rejected": "Reddedildi",
     "convertToWorkOrder": "İş Emrine Dönüştür",
     "convert": "Dönüştür",
     "viewQuote": "Teklifi Görüntüle",

@@ -22,13 +22,22 @@ vi.mock('@/features/quotes/Actions/quoteActions', () => ({
 import { QuoteCustomerResponse } from '@/features/quotes/Components/QuoteCustomerResponse'
 
 const onResolve = vi.fn()
-function Response({ status }: { status: string }) {
+function Response({
+  status,
+  declined,
+  message = 'Cheaper pads, please',
+}: {
+  status: string
+  declined?: boolean
+  message?: string
+}) {
   const t = useTranslations('quotes')
   return (
     <QuoteCustomerResponse
       quoteId="q1"
       status={status}
-      message="Cheaper pads, please"
+      declined={declined}
+      message={message}
       respondedAt={new Date('2026-12-01T10:00:00Z')}
       resolving={false}
       onResolve={onResolve}
@@ -70,6 +79,21 @@ describe("the customer's answer on a quote", () => {
     expect(screen.getByText(/Cheaper pads, please/)).toBeInTheDocument()
     // Nothing waits for an answer here any more.
     expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('says that the customer said no, why, and what the workshop can do', async () => {
+    render(<Response status="rejected" declined message="I sold the car" />)
+    expect(screen.getByText('The customer said no to this quote')).toBeInTheDocument()
+    expect(screen.getByText(/I sold the car/)).toBeInTheDocument()
+    expect(screen.getByText(/change the quote and send it again/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Mark as Resolved' }))
+    expect(onResolve).toHaveBeenCalled()
+    expect(updateQuoteStatus).not.toHaveBeenCalled()
+  })
+
+  it('says so when they gave no reason', () => {
+    render(<Response status="rejected" declined message="" />)
+    expect(screen.getByText('The customer gave no reason.')).toBeInTheDocument()
   })
 
   it('leaves an acceptance to the page', async () => {

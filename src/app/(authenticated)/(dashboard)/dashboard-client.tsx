@@ -43,6 +43,7 @@ import {
   Bell,
   CalendarClock,
   Car,
+  Ban,
   Check,
   ClipboardCheck,
   ClipboardList,
@@ -1512,11 +1513,17 @@ export function DashboardClient({
                         >
                           <div
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                              resp.status === 'accepted' ? 'bg-emerald-500/10' : 'bg-orange-500/10'
+                              resp.status === 'accepted'
+                                ? 'bg-emerald-500/10'
+                                : resp.status === 'rejected'
+                                  ? 'bg-red-500/10'
+                                  : 'bg-orange-500/10'
                             }`}
                           >
                             {resp.status === 'accepted' ? (
                               <Check className="h-4 w-4 text-emerald-500" />
+                            ) : resp.status === 'rejected' ? (
+                              <Ban className="h-4 w-4 text-red-500" />
                             ) : (
                               <FileText className="h-4 w-4 text-orange-500" />
                             )}
@@ -1534,7 +1541,9 @@ export function DashboardClient({
                               {resp.customer?.name && `${resp.customer.name} · `}
                               {resp.status === 'accepted'
                                 ? t('quoteResponses.accepted')
-                                : t('quoteResponses.changesRequested')}
+                                : resp.status === 'rejected'
+                                  ? t('quoteResponses.rejected')
+                                  : t('quoteResponses.changesRequested')}
                               {resp.customerMessage && ` · "${resp.customerMessage}"`}
                             </p>
                           </div>
@@ -1543,6 +1552,10 @@ export function DashboardClient({
                           {resp.status === 'accepted' ? (
                             <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px]">
                               {t('quoteResponses.accepted')}
+                            </Badge>
+                          ) : resp.status === 'rejected' ? (
+                            <Badge className="bg-red-500/10 text-red-600 border-red-500/20 text-[10px]">
+                              {t('quoteResponses.rejected')}
                             </Badge>
                           ) : (
                             <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 text-[10px]">

@@ -176,6 +176,10 @@ export function QuotePageClient({
     partsPricing,
     t,
   })
+  // A quote the workshop set to rejected itself has no message, not even the
+  // empty one a customer's no without a reason leaves.
+  const declinedByCustomer =
+    state.status === 'rejected' && quote.customerMessage !== null && !quote.responseDismissedAt
 
   const { timezone } = useDateSettings()
   const shownStatus = shownQuoteStatus(
@@ -544,21 +548,23 @@ export function QuotePageClient({
             </div>
 
             {/* Above everything else: it is usually why the quote was opened. */}
-            {quote.customerMessage &&
-              (['changes_requested', 'draft', 'sent'].includes(state.status) ||
-                (state.status === 'accepted' && !quote.responseDismissedAt)) && (
-                <div className="shrink-0 px-4 pt-3">
-                  <QuoteCustomerResponse
-                    quoteId={quote.id}
-                    status={state.status}
-                    message={quote.customerMessage}
-                    respondedAt={quote.updatedAt}
-                    resolving={state.resolving}
-                    onResolve={state.handleResolveResponse}
-                    t={t}
-                  />
-                </div>
-              )}
+            {(declinedByCustomer ||
+              (quote.customerMessage &&
+                (['changes_requested', 'draft', 'sent', 'rejected'].includes(state.status) ||
+                  (state.status === 'accepted' && !quote.responseDismissedAt)))) && (
+              <div className="shrink-0 px-4 pt-3">
+                <QuoteCustomerResponse
+                  quoteId={quote.id}
+                  status={state.status}
+                  declined={declinedByCustomer}
+                  message={quote.customerMessage ?? ''}
+                  respondedAt={quote.updatedAt}
+                  resolving={state.resolving}
+                  onResolve={state.handleResolveResponse}
+                  t={t}
+                />
+              </div>
+            )}
 
             {(lockState.locked || lockState.unlockedAt) && (
               <div className="shrink-0 px-4 pt-3">

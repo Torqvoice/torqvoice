@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Kundens tilbudssvar",
-    "description": "Tilbud som kunder har akseptert eller bedt om endringer på",
+    "description": "Tilbud som kunder har akseptert, avslått eller bedt om endringer på",
     "accepted": "Akseptert",
     "changesRequested": "Endringer forespurt",
+    "rejected": "Avslått",
     "convertToWorkOrder": "Konverter til arbeidsordre",
     "convert": "Konverter",
     "viewQuote": "Vis tilbud",

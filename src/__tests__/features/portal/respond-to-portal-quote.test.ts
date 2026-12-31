@@ -89,6 +89,14 @@ describe('answering a quote in the portal', () => {
     )
   })
 
+  it('turns the quote down, with no reason asked for', async () => {
+    const result = await respondToPortalQuote({ quoteId: 'q1', answer: 'rejected' })
+    expect(result).toEqual({ success: true, data: { status: 'rejected' } })
+    expect(recordQuoteResponse).toHaveBeenCalledWith(sent, 'rejected', undefined, {
+      from: ['sent', 'changes_requested'],
+    })
+  })
+
   it('refuses a change request that says nothing', async () => {
     const result = await respondToPortalQuote({
       quoteId: 'q1',

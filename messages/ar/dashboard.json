@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "ردود العملاء على عروض الأسعار",
-    "description": "عروض أسعار قبلها العملاء أو طلبوا تعديلات عليها",
+    "description": "عروض أسعار قبلها العملاء أو رفضوها أو طلبوا تعديلات عليها",
     "accepted": "مقبول",
     "changesRequested": "مطلوب تعديلات",
+    "rejected": "مرفوض",
     "convertToWorkOrder": "تحويل إلى أمر عمل",
     "convert": "تحويل",
     "viewQuote": "عرض عرض السعر",

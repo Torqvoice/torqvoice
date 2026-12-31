@@ -1609,7 +1609,8 @@ export async function restoreBackup(
                 shareRenewedAt: toSafeDate(q.shareRenewedAt as string) ?? null,
                 viewCount: (q.viewCount as number) || 0,
                 lastViewedAt: q.lastViewedAt ? toSafeDate(q.lastViewedAt as string) : null,
-                customerMessage: (q.customerMessage as string) || null,
+                // Empty is an answer too: the customer said no without a reason.
+                customerMessage: (q.customerMessage as string) ?? null,
                 customerReference: (q.customerReference as string) || null,
                 sentAt: q.sentAt ? toSafeDate(q.sentAt as string) : null,
                 responseDismissedAt: q.responseDismissedAt

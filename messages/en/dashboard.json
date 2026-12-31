@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Customer Quote Responses",
-    "description": "Quotes that customers have accepted or requested changes on",
+    "description": "Quotes that customers have accepted, turned down or requested changes on",
     "accepted": "Accepted",
     "changesRequested": "Changes Requested",
+    "rejected": "Rejected",
     "convertToWorkOrder": "Convert to Work Order",
     "convert": "Convert",
     "viewQuote": "View Quote",

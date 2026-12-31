@@ -95,3 +95,31 @@ test('arriving while the quote is open, clicking it shows the request without a 
   await expect(page.getByText(request)).toBeInViewport()
   await expect(page.getByText('Changes Requested', { exact: true }).first()).toBeVisible()
 })
+
+test('a customer who says no thanks is heard, with the reason', async ({ page, browser }) => {
+  const reason = `I sold the car ${stamp}`
+  const { quoteUrl, shareUrl } = await sharedQuote(page, `E2E declined quote ${stamp}`)
+
+  const customer = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  const customerPage = await customer.newPage()
+  await customerPage.goto(shareUrl)
+  await expect(async () => {
+    await customerPage.getByRole('button', { name: 'No thanks' }).click()
+    await expect(customerPage.getByRole('textbox')).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
+  await customerPage.getByRole('textbox').fill(reason)
+  await customerPage.getByRole('button', { name: 'Yes, turn it down' }).click()
+  await expect(customerPage.getByText('You turned down this quote')).toBeVisible()
+  // Nothing is left to answer when the link is opened again.
+  await customerPage.reload()
+  await expect(customerPage.getByText('This quote was turned down')).toBeVisible()
+  await expect(customerPage.getByRole('button', { name: 'Accept Quote' })).toHaveCount(0)
+  await customer.close()
+
+  await page.goto('/')
+  await settle(page)
+  await clickNotification(page, 'Quote Rejected')
+  await page.waitForURL(quoteUrl, { timeout: 15_000 })
+  await expect(page.getByText('The customer said no to this quote')).toBeVisible()
+  await expect(page.getByText(reason)).toBeInViewport()
+})

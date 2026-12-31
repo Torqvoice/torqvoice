@@ -522,7 +522,11 @@ export async function updateQuoteStatus(quoteId: string, status: string) {
 
       await db.quote.updateMany({
         where: { id: quoteId, organizationId },
-        data: { status: parsedStatus },
+        data: {
+          status: parsedStatus,
+          // Set by the workshop, so not an answer for its dashboard to show.
+          ...(parsedStatus === 'rejected' ? { responseDismissedAt: new Date() } : {}),
+        },
       })
 
       revalidatePath('/quotes')

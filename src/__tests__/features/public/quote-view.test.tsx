@@ -361,6 +361,39 @@ describe('QuoteView', () => {
     })
   })
 
+  describe('No thanks interaction', () => {
+    const answer = () => {
+      const call = mockFetch.mock.calls.find(
+        (c: unknown[]) => c[0] === '/api/public/forms/quote-response'
+      )
+      return call && JSON.parse(call[1].body)
+    }
+
+    it('asks once, sends the no with the reason, and says that it was sent', async () => {
+      renderView(DEFAULT_PROPS)
+      await userEvent.click(screen.getByRole('button', { name: 'No thanks' }))
+      expect(answer()).toBeUndefined()
+      await userEvent.type(screen.getByLabelText(/^Reason/), 'I sold the car')
+      await userEvent.click(screen.getByRole('button', { name: 'Yes, turn it down' }))
+
+      expect(await screen.findByText('You turned down this quote')).toBeInTheDocument()
+      expect(answer()).toMatchObject({ action: 'rejected', message: 'I sold the car' })
+      expect(screen.queryByRole('button', { name: /accept quote/i })).not.toBeInTheDocument()
+    })
+
+    it('needs no reason, and can be called off', async () => {
+      renderView({ ...DEFAULT_PROPS, quote: { ...BASE_QUOTE, status: 'changes_requested' } })
+      await userEvent.click(screen.getByRole('button', { name: 'No thanks' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(answer()).toBeUndefined()
+
+      await userEvent.click(screen.getByRole('button', { name: 'No thanks' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Yes, turn it down' }))
+      expect(await screen.findByText('You turned down this quote')).toBeInTheDocument()
+      expect(answer()).toMatchObject({ action: 'rejected' })
+    })
+  })
+
   describe('Request Changes interaction', () => {
     it('shows the changes form when Request Changes is clicked', async () => {
       renderView(DEFAULT_PROPS)

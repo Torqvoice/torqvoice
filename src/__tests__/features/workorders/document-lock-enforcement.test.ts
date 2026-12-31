@@ -523,6 +523,21 @@ describe('transitions that would release the lock', () => {
     expect(db.quote.updateMany).toHaveBeenCalled()
   })
 
+  it('does not pass off a quote the workshop rejected as the answer of its customer', async () => {
+    lockSettings(LOCK_QUOTES_WHEN_ACCEPTED)
+    vi.mocked(db.quote.findFirst).mockResolvedValue({
+      status: 'changes_requested',
+      sentAt: null,
+      editUnlockedAt: null,
+    } as any)
+
+    await updateQuoteStatus('quote-1', 'rejected')
+
+    // Off the dashboard's list of what customers answered.
+    const { data } = vi.mocked(db.quote.updateMany).mock.calls.at(-1)?.[0] as any
+    expect(data).toEqual({ status: 'rejected', responseDismissedAt: expect.any(Date) })
+  })
+
   it('refuses a status the app does not know, locked or not', async () => {
     // The old accept-any-string behaviour was itself a way out: a made-up
     // status is not in any locked list, so it would have released the lock.

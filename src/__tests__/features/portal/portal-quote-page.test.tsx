@@ -80,7 +80,7 @@ describe('a quote in the customer portal', () => {
     vi.clearAllMocks()
     vi.mocked(respondToPortalQuote).mockImplementation(async (input) => ({
       success: true,
-      data: { status: (input as { answer: 'accepted' | 'changes_requested' }).answer },
+      data: { status: (input as { answer: 'accepted' | 'changes_requested' | 'rejected' }).answer },
     }))
   })
 
@@ -161,6 +161,36 @@ describe('a quote in the customer portal', () => {
     expect(await screen.findByText('You asked for changes')).toBeInTheDocument()
   })
 
+  it('turns the quote down after asking once, without needing a reason', async () => {
+    const user = userEvent.setup()
+    await renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'No thanks' }))
+    expect(respondToPortalQuote).not.toHaveBeenCalled()
+    expect(screen.getByText('Turn down this quote?')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Yes, turn it down' }))
+
+    expect(respondToPortalQuote).toHaveBeenCalledWith({
+      quoteId: 'q1',
+      answer: 'rejected',
+      version: 'v1',
+      message: '',
+    })
+    expect(await screen.findByText('You turned down this quote')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Accept quote' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the reason when the no could not be sent', async () => {
+    vi.mocked(respondToPortalQuote).mockResolvedValue({ success: false, error: 'nope' })
+    const user = userEvent.setup()
+    await renderPage()
+    await user.click(screen.getByRole('button', { name: 'No thanks' }))
+    await user.type(screen.getByLabelText(/^Reason/), 'I sold the car')
+    await user.click(screen.getByRole('button', { name: 'Yes, turn it down' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not send your answer. Try again.')
+    expect(screen.getByLabelText(/^Reason/)).toHaveValue('I sold the car')
+  })
+
   it('keeps the buttons and says so when the answer could not be sent', async () => {
     vi.mocked(respondToPortalQuote).mockResolvedValue({ success: false, error: 'nope' })
     const user = userEvent.setup()
@@ -210,6 +240,14 @@ describe('a quote in the customer portal', () => {
       expect(screen.queryByText('The workshop is waiting for your answer')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Accept quote' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Ask for changes' })).not.toBeInTheDocument()
+    })
+
+    it('can still be turned down by a customer who asked for changes', async () => {
+      quote.state = 'changes_requested'
+      await renderPage()
+      await userEvent.click(screen.getByRole('button', { name: 'No thanks' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Yes, turn it down' }))
+      expect(await screen.findByText('You turned down this quote')).toBeInTheDocument()
     })
 
     it('can still be accepted by a customer who asked for changes, while it is valid', async () => {

@@ -123,9 +123,10 @@
   },
   "quoteResponses": {
     "title": "Klientu atbildes uz piedāvājumiem",
-    "description": "Piedāvājumi, ko klienti ir pieņēmuši vai par kuriem pieprasījuši izmaiņas",
+    "description": "Piedāvājumi, ko klienti ir pieņēmuši, noraidījuši vai par kuriem pieprasījuši izmaiņas",
     "accepted": "Pieņemts",
     "changesRequested": "Pieprasītas izmaiņas",
+    "rejected": "Noraidīts",
     "convertToWorkOrder": "Pārvērst darba pasūtījumā",
     "convert": "Pārvērst",
     "viewQuote": "Skatīt piedāvājumu",
