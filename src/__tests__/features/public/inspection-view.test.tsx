@@ -16,6 +16,8 @@ vi.mock('lucide-react', async (importOriginal) => {
   )
 })
 
+const refresh = vi.hoisted(() => vi.fn())
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -310,10 +312,19 @@ describe('InspectionView', () => {
       expect(screen.queryByRole('button', { name: /request a quote/i })).not.toBeInTheDocument()
     })
 
-    it('shows Quote Requested — Cancel button when hasExistingQuoteRequest=true', () => {
+    it('says what happens next once a quote is asked for, and lets it be cancelled', () => {
       render(<InspectionView {...DEFAULT_PROPS} hasExistingQuoteRequest={true} />)
-      expect(screen.getByRole('button', { name: /quote requested/i })).toBeInTheDocument()
-      expect(screen.getByText(/cancel/i)).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'The workshop has been told and will send you a quote.'
+      )
+      expect(screen.getByRole('button', { name: 'Cancel request' })).toBeInTheDocument()
+    })
+
+    it('does not offer it again while the workshop writes the quote', () => {
+      render(<InspectionView {...DEFAULT_PROPS} quotePreparing />)
+      expect(screen.getByRole('status')).toHaveTextContent('The workshop is working on your quote')
+      expect(screen.queryByRole('button', { name: /request a quote/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Cancel request' })).not.toBeInTheDocument()
     })
 
     it('does not show Request a Quote when quote is already requested', () => {
@@ -333,7 +344,7 @@ describe('InspectionView', () => {
       await userEvent.click(screen.getByTestId('dialog-submit'))
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /quote requested/i })).toBeInTheDocument()
+        expect(screen.getByRole('status')).toHaveTextContent('Quote Requested')
         expect(screen.queryByRole('button', { name: /^request a quote$/i })).not.toBeInTheDocument()
       })
     })
@@ -346,7 +357,7 @@ describe('InspectionView', () => {
         json: () => Promise.resolve({ success: true }),
       })
       render(<InspectionView {...DEFAULT_PROPS} hasExistingQuoteRequest={true} />)
-      await userEvent.click(screen.getByRole('button', { name: /quote requested/i }))
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel request' }))
 
       await waitFor(() => {
         expect(mockFetch).toHaveBeenCalledWith(
@@ -365,7 +376,7 @@ describe('InspectionView', () => {
         json: () => Promise.resolve({ success: true }),
       })
       render(<InspectionView {...DEFAULT_PROPS} hasExistingQuoteRequest={true} />)
-      await userEvent.click(screen.getByRole('button', { name: /quote requested/i }))
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel request' }))
 
       await waitFor(() => {
         expect(screen.getByRole('button', { name: /request a quote/i })).toBeInTheDocument()
@@ -378,7 +389,7 @@ describe('InspectionView', () => {
         json: () => Promise.resolve({ success: true }),
       })
       render(<InspectionView {...DEFAULT_PROPS} hasExistingQuoteRequest={true} />)
-      await userEvent.click(screen.getByRole('button', { name: /quote requested/i }))
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel request' }))
 
       await waitFor(() => {
         expect(toast.success).toHaveBeenCalledWith('Quote request cancelled')
@@ -391,10 +402,12 @@ describe('InspectionView', () => {
         json: () => Promise.resolve({ success: false, error: 'Not found' }),
       })
       render(<InspectionView {...DEFAULT_PROPS} hasExistingQuoteRequest={true} />)
-      await userEvent.click(screen.getByRole('button', { name: /quote requested/i }))
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel request' }))
 
       await waitFor(() => {
-        expect(toast.error).toHaveBeenCalledWith('Not found')
+        // In the customer's language, not the server's words; and the page is read again.
+        expect(toast.error).toHaveBeenCalledWith('Failed to cancel request')
+        expect(refresh).toHaveBeenCalled()
       })
     })
   })
@@ -537,6 +550,27 @@ describe('InspectionView', () => {
         'href',
         '/api/public/files/tok/regulator-form.pdf'
       )
+    })
+
+    it('lists the photos and videos of the checks the sheet leaves out', async () => {
+      const photo = '/api/public/files/tok/inspections/pads.jpg'
+      const props = {
+        ...DEFAULT_PROPS,
+        spec: SPEC,
+        inspection: {
+          ...BASE_INSPECTION,
+          items: [
+            {
+              ...FAIL_ITEM,
+              imageUrls: [photo, '/api/public/files/tok/inspections/noise.mp4'],
+            },
+          ],
+        },
+      }
+      const { container } = render(<InspectionView {...props} />)
+      expect(screen.getByText('Photos and documents')).toBeInTheDocument()
+      expect(container.querySelector(`img[src="${photo}"]`)).not.toBeNull()
+      expect(container.querySelector('video')?.getAttribute('src')).toContain('noise.mp4')
     })
 
     it('draws the built-in report when there is no design', () => {

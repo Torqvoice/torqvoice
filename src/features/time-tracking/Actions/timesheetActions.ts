@@ -34,6 +34,8 @@ export interface TimesheetData {
   to: string
   fromKey: string
   toKey: string
+  /** The last day asked for. Later than `toKey` when the sheet was cut short. */
+  askedToKey: string
   technicians: SheetTechnician[]
   entries: SheetEntry[]
   canEdit: boolean
@@ -75,7 +77,7 @@ export async function getTimesheet(input: z.input<typeof rangeSchema>) {
         end: addZonedDays(weekStart, 6, timeZone),
       })
       // A window longer than a quarter is a report, not a sheet, and would
-      // pull every row the workshop has. Clamp rather than refuse.
+      // pull every row the workshop has. Clamp rather than refuse, and say so.
       const maxTo = addZonedDays(range.gte, 92, timeZone)
       const to = range.lt > maxTo ? maxTo : range.lt
 
@@ -107,6 +109,7 @@ export async function getTimesheet(input: z.input<typeof rangeSchema>) {
         to: to.toISOString(),
         fromKey: zonedDayKey(range.gte, timeZone),
         toKey: zonedDayKey(new Date(to.getTime() - 1), timeZone),
+        askedToKey: zonedDayKey(new Date(range.lt.getTime() - 1), timeZone),
         // The account's name wins over the row's copy, as on the work board.
         technicians: technicians.map((t) => ({
           id: t.id,
@@ -305,7 +308,12 @@ export async function deleteTimeEntry(id: string) {
   return withAuth(
     async (ctx) => {
       const removed = await deleteEntry(ctx.organizationId, id)
-      return { id: removed.id }
+      return {
+        id: removed.id,
+        technicianName: removed.technician.name,
+        jobTitle: removed.serviceRecord.title,
+        durationMinutes: removed.durationMinutes ?? 0,
+      }
     },
     {
       requiredPermissions: [
@@ -315,7 +323,11 @@ export async function deleteTimeEntry(id: string) {
         action: 'timeEntry.delete',
         entity: 'timeEntry',
         entityId: result.id,
-        details: auditDetails('timeEntry_delete', { id: result.id }),
+        details: auditDetails('timeEntry_deleteMinutes', {
+          technician: result.technicianName,
+          job: result.jobTitle,
+          minutes: result.durationMinutes,
+        }),
       }),
     }
   )

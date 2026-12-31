@@ -318,7 +318,8 @@
       "save": "Opslaan",
       "saved": "Vervaldatum van de link opgeslagen",
       "saveFailed": "Kon de vervaldatum van de link niet opslaan. Probeer het opnieuw."
-    }
+    },
+    "preview": "Bekijk wat de klant ziet"
   },
   "searchableSelect": {
     "choose": "Kiezen...",

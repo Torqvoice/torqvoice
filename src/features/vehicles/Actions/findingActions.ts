@@ -195,6 +195,16 @@ async function assertConcernInOrg(concernId: string | null | undefined, organiza
   if (!concern) throw new Error('Concern not found')
 }
 
+/** The same for a job: the observation shows its title, so it has to be this workshop's. */
+async function assertJobInOrg(serviceRecordId: string | null | undefined, organizationId: string) {
+  if (!serviceRecordId) return
+  const job = await db.serviceRecord.findFirst({
+    where: { id: serviceRecordId, organizationId },
+    select: { id: true },
+  })
+  if (!job) throw new Error('Service record not found')
+}
+
 export async function createFinding(input: unknown) {
   return withAuth(
     async ({ organizationId }) => {
@@ -204,6 +214,7 @@ export async function createFinding(input: unknown) {
       })
       if (!vehicle) throw new Error('Vehicle not found')
       await assertConcernInOrg(data.concernId, organizationId)
+      await assertJobInOrg(data.serviceRecordId, organizationId)
 
       const finding = await db.vehicleFinding.create({ data })
       revalidatePath(`/vehicles/${data.vehicleId}`)
@@ -244,6 +255,14 @@ export async function updateFinding(input: unknown) {
       })
       if (!finding) throw new Error('Finding not found')
       await assertConcernInOrg(data.concernId, organizationId)
+      await assertJobInOrg(data.serviceRecordId, organizationId)
+      if (data.vehicleId && data.vehicleId !== finding.vehicleId) {
+        const vehicle = await db.vehicle.findFirst({
+          where: { id: data.vehicleId, organizationId },
+          select: { id: true },
+        })
+        if (!vehicle) throw new Error('Vehicle not found')
+      }
 
       const updated = await db.vehicleFinding.update({
         where: { id },
@@ -286,6 +305,7 @@ export async function resolveFinding(input: unknown) {
         where: { id: data.id, vehicle: { organizationId } },
       })
       if (!finding) throw new Error('Finding not found')
+      await assertJobInOrg(data.resolvedServiceRecordId, organizationId)
 
       const updated = await db.vehicleFinding.update({
         where: { id: data.id },
@@ -332,7 +352,7 @@ export async function deleteFinding(findingId: string) {
       await releaseFiles(finding.imageUrls, { organizationId, reason: 'finding deleted' })
       revalidatePath(`/vehicles/${finding.vehicleId}`)
       revalidatePath('/')
-      return { findingId }
+      return { findingId, name: finding.description }
     },
     {
       requiredPermissions: [
@@ -345,7 +365,7 @@ export async function deleteFinding(findingId: string) {
         action: 'finding.delete',
         entity: 'VehicleFinding',
         entityId: result.findingId,
-        details: { key: 'finding_delete', params: { id: result.findingId } },
+        details: { key: 'finding_delete', params: { name: result.name } },
         metadata: { findingId: result.findingId },
       }),
     }

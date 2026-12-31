@@ -318,7 +318,8 @@
       "save": "Saglabāt",
       "saved": "Saites derīguma termiņš saglabāts",
       "saveFailed": "Nevarēja saglabāt saites derīguma termiņu. Mēģiniet vēlreiz."
-    }
+    },
+    "preview": "Skatīt, ko redz klients"
   },
   "searchableSelect": {
     "choose": "Izvēlieties...",

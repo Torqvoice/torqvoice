@@ -4,6 +4,8 @@ import { Wrench, ClipboardCheck } from 'lucide-react'
 import type { Technician } from '../store/workboardStore'
 import type { WorkBoardJob } from '../Actions/boardActions'
 import { jobOverlapsDate } from '../utils/datetime'
+import { normalizeStatus } from '../utils/job-colors'
+import { UNLANED } from '../utils/lanes'
 import { useTranslations } from 'next-intl'
 import { vehicleName } from '@/lib/vehicle-name'
 
@@ -13,6 +15,16 @@ const STATUS_COLUMNS = [
   { key: 'waiting-parts', i18nKey: 'waitingParts', color: 'bg-red-500' },
   { key: 'completed', i18nKey: 'completed', color: 'bg-emerald-500' },
 ] as const
+
+/**
+ * The column a job stands in. A booked job has not been started, so it waits
+ * with the pending ones, and an inspection's `in_progress` is the same thing
+ * as a work order's `in-progress`.
+ */
+function columnOf(job: WorkBoardJob): string {
+  const status = normalizeStatus(job.status)
+  return status === 'scheduled' ? 'pending' : status
+}
 
 function KanbanCard({ job, withLabel }: { job: WorkBoardJob; withLabel?: string | null }) {
   const isServiceRecord = job.type === 'serviceRecord'
@@ -59,10 +71,38 @@ export function PresenterKanbanView({
 }) {
   const t = useTranslations('workBoard.presenter')
   const tJob = useTranslations('workBoard.job')
-  const dayAssignments = assignments.filter((a) => jobOverlapsDate(a, date))
+  const tLanes = useTranslations('workBoard.board.lanes')
+  // Every job of the day but the cancelled ones, which are nobody's work.
+  const dayAssignments = assignments.filter(
+    (a) => jobOverlapsDate(a, date) && columnOf(a) !== 'cancelled'
+  )
   const nameOf = new Map(technicians.map((tech) => [tech.id, tech.name]))
 
-  if (technicians.length === 0) {
+  // One row a person, with their own jobs and the ones they are helping on:
+  // both are what they are doing today. Then the jobs that are booked on a
+  // bay but have nobody on them yet, or whose technician has left: counted in
+  // the headings above, so they have to be found below.
+  const rows: { id: string; name: string; color: string; jobs: WorkBoardJob[] }[] = technicians.map(
+    (tech) => ({
+      id: tech.id,
+      name: tech.name,
+      color: tech.color,
+      jobs: dayAssignments.filter(
+        (a) => a.technicianId === tech.id || a.helperIds.includes(tech.id)
+      ),
+    })
+  )
+  const nobodys = dayAssignments.filter((a) => !a.technicianId || !nameOf.has(a.technicianId))
+  if (nobodys.length > 0) {
+    rows.push({
+      id: UNLANED,
+      name: tLanes('noTechnician'),
+      color: 'var(--muted-foreground)',
+      jobs: nobodys,
+    })
+  }
+
+  if (rows.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <p className="text-lg text-muted-foreground">{t('noTechnicians')}</p>
@@ -74,14 +114,16 @@ export function PresenterKanbanView({
     <div className="flex-1 overflow-auto">
       <div
         className="grid h-full"
+        // Nobody scrolls a wall screen: a row grows to hold all of its jobs,
+        // and several stand side by side, rather than hiding behind the first.
         style={{
-          gridTemplateColumns: `140px repeat(${STATUS_COLUMNS.length}, 1fr)`,
-          gridTemplateRows: `auto ${technicians.length > 0 ? `repeat(${technicians.length}, 1fr)` : '1fr'}`,
+          gridTemplateColumns: `140px repeat(${STATUS_COLUMNS.length}, minmax(0, 1fr))`,
+          gridTemplateRows: `auto repeat(${rows.length}, minmax(min-content, 1fr))`,
         }}
       >
         <div className="border-b p-2" />
         {STATUS_COLUMNS.map((col) => {
-          const count = dayAssignments.filter((a) => a.status === col.key).length
+          const count = dayAssignments.filter((a) => columnOf(a) === col.key).length
           return (
             <div
               key={col.key}
@@ -94,40 +136,35 @@ export function PresenterKanbanView({
           )
         })}
 
-        {technicians.map((tech) => {
-          // Their own jobs and the ones they are helping on: both are what
-          // this person is doing today.
-          const techJobs = dayAssignments.filter(
-            (a) => a.technicianId === tech.id || a.helperIds.includes(tech.id)
-          )
+        {rows.map((row) => {
           return (
-            <div key={tech.id} className="contents">
+            <div key={row.id} className="contents">
               <div className="flex items-center gap-2 border-b p-2">
                 <div
                   className="h-3 w-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: tech.color }}
+                  style={{ backgroundColor: row.color }}
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{tech.name}</p>
+                  <p className="truncate text-sm font-semibold">{row.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {techJobs.length === 1
-                      ? t('job', { count: techJobs.length })
-                      : t('jobs', { count: techJobs.length })}
+                    {row.jobs.length === 1
+                      ? t('job', { count: row.jobs.length })
+                      : t('jobs', { count: row.jobs.length })}
                   </p>
                 </div>
               </div>
 
               {STATUS_COLUMNS.map((col) => {
-                const cellJobs = techJobs
-                  .filter((a) => a.status === col.key)
+                const cellJobs = row.jobs
+                  .filter((a) => columnOf(a) === col.key)
                   .sort((a, b) => a.sortOrder - b.sortOrder)
                 return (
                   <div
-                    key={`${tech.id}-${col.key}`}
-                    className="space-y-1.5 overflow-y-auto border-b border-l p-1.5"
+                    key={`${row.id}-${col.key}`}
+                    className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] content-start gap-1.5 border-b border-l p-1.5"
                   >
                     {cellJobs.map((job) => {
-                      const helping = job.technicianId !== tech.id
+                      const helping = row.id !== UNLANED && job.technicianId !== row.id
                       const leadName = job.technicianId ? nameOf.get(job.technicianId) : null
                       return (
                         <KanbanCard

@@ -27,6 +27,7 @@ vi.mock('next/headers', () => ({
 
 class NotFound extends Error {}
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
   notFound: () => {
     throw new NotFound()
   },

@@ -9,6 +9,8 @@
     "foundInArchived": "Found in archived vehicles: {count}",
     "emptyArchived": "No archived vehicles.",
     "empty": "No vehicles yet.",
+    "emptyInspectionOverdue": "No vehicles have an overdue inspection.",
+    "emptyInspectionDue": "No inspections are due in this period.",
     "table": {
       "plate": "Plate",
       "vehicle": "Vehicle",
@@ -221,9 +223,9 @@
     "reminderUpdated": "Reminder updated",
     "reminderCreated": "Reminder created",
     "saveError": "Failed to save reminder",
-    "notifyLabel": "Notify me when due",
+    "notifyLabel": "Notify when due",
     "notifyInApp": "In-app notification",
-    "notifyEmail": "Email"
+    "notifyEmail": "Email to the owner and admins"
   },
   "services": {
     "searchPlaceholder": "Search records...",

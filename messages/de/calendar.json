@@ -288,6 +288,8 @@
     "emailSubject": "Demnächst: {title}, {when}",
     "emailFooter": "Sie haben diese Benachrichtigung im Werkstattkalender in Torqvoice eingerichtet.",
     "customerSubject": "Ihr Termin bei {workshop}",
-    "customerBody": "Hallo {name}, wir möchten Sie an Ihren Termin bei {workshop} am {when} erinnern. Wir freuen uns auf Sie!"
+    "customerBody": "Hallo {name}, wir möchten Sie an Ihren Termin bei {workshop} am {when} erinnern. Wir freuen uns auf Sie!",
+    "customerFailedTitle": "Der Kunde wurde nicht erinnert: {title}",
+    "failedTitle": "Erinnerung nicht gesendet: {title}"
   }
 }

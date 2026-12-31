@@ -275,9 +275,6 @@ export function AuditLogClient({
               {getSummary(log) && <p className="mt-1.5 text-sm">{getSummary(log)}</p>}
               <p className="mt-1 truncate text-xs text-muted-foreground">
                 {log.user?.name || log.user?.email || t('unknownUser')}
-                {log.entityId && (
-                  <span className="font-mono"> · {log.entityId.substring(0, 8)}</span>
-                )}
               </p>
             </button>
           ))
@@ -298,13 +295,12 @@ export function AuditLogClient({
               <TableHead className="w-[140px]">{t('user')}</TableHead>
               <TableHead className="w-[200px]">{t('action')}</TableHead>
               <TableHead className="hidden md:table-cell">{t('details')}</TableHead>
-              <TableHead className="hidden lg:table-cell w-[100px]">{t('entityId')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {logs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
                   {t('noLogsFound')}
                 </TableCell>
               </TableRow>
@@ -341,9 +337,6 @@ export function AuditLogClient({
                       <TableCell className="hidden md:table-cell text-sm text-muted-foreground truncate max-w-[300px]">
                         {getSummary(log)}
                       </TableCell>
-                      <TableCell className="hidden lg:table-cell font-mono text-xs text-muted-foreground">
-                        {log.entityId?.substring(0, 8)}
-                      </TableCell>
                     </TableRow>
                   </ContextMenuTrigger>
                   <ContextMenuContent className="min-w-52">
@@ -355,7 +348,7 @@ export function AuditLogClient({
                 </ContextMenu>
               ))
             )}
-            {logs.length > 0 && <InfiniteTableFooter state={list} colSpan={5} />}
+            {logs.length > 0 && <InfiniteTableFooter state={list} colSpan={4} />}
           </TableBody>
         </Table>
       </div>
@@ -395,14 +388,6 @@ export function AuditLogClient({
                   value={selectedLog.userAgent}
                   className="break-all"
                 />
-              )}
-              {selectedLog.metadata && Object.keys(selectedLog.metadata).length > 0 && (
-                <div>
-                  <span className="font-medium text-muted-foreground">{t('metadata')}</span>
-                  <pre className="mt-1 rounded-md bg-muted p-2 text-xs overflow-x-auto">
-                    {JSON.stringify(selectedLog.metadata, null, 2)}
-                  </pre>
-                </div>
               )}
             </div>
           )}

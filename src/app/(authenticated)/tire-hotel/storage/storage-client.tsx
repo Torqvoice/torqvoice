@@ -38,6 +38,7 @@ import {
   createWarehouse,
   deleteLocation,
   deleteWarehouse,
+  updateWarehouse,
 } from '@/features/tire-hotel/Actions/storageActions'
 import { OCCUPANCY_TOKENS } from '@/features/tire-hotel/Lib/tireConstants'
 import { cn } from '@/lib/utils'
@@ -87,6 +88,8 @@ export function StorageClient({
   const confirm = useConfirm()
 
   const [showWarehouse, setShowWarehouse] = useState(false)
+  // The location being edited; null while a new one is added.
+  const [editedWarehouse, setEditedWarehouse] = useState<WarehouseRow | null>(null)
   const [warehouseName, setWarehouseName] = useState('')
   const [warehouseAddress, setWarehouseAddress] = useState('')
   const [savingWarehouse, setSavingWarehouse] = useState(false)
@@ -107,26 +110,35 @@ export function StorageClient({
     { capacity: 0, used: 0, free: 0, locations: 0 }
   )
 
-  const handleCreateWarehouse = async () => {
+  const openWarehouse = (warehouse: WarehouseRow | null) => {
+    setEditedWarehouse(warehouse)
+    setWarehouseName(warehouse?.name ?? '')
+    setWarehouseAddress(warehouse?.address ?? '')
+    setShowWarehouse(true)
+  }
+
+  const handleSaveWarehouse = async () => {
     if (!warehouseName.trim()) return
     setSavingWarehouse(true)
-    const result = await createWarehouse({
-      name: warehouseName.trim(),
-      address: warehouseAddress.trim(),
-    })
+    const fields = { name: warehouseName.trim(), address: warehouseAddress.trim() }
+    const result = editedWarehouse
+      ? await updateWarehouse({ id: editedWarehouse.id, ...fields })
+      : await createWarehouse(fields)
     setSavingWarehouse(false)
     if (!result.success) {
       toast.error(result.error ?? t('storage.saveFailed'))
       return
     }
-    toast.success(t('storage.warehouseCreated'))
+    toast.success(t(editedWarehouse ? 'storage.warehouseUpdated' : 'storage.warehouseCreated'))
     setShowWarehouse(false)
-    setWarehouseName('')
-    setWarehouseAddress('')
     router.refresh()
   }
 
   const handleDeleteLocation = async (location: LocationRow) => {
+    if (location.used > 0) {
+      toast.error(t('storage.stillHoldsTires', { count: location.used }))
+      return
+    }
     const ok = await confirm({
       title: t('storage.deleteLocationTitle', { code: location.code }),
       description: t('storage.deleteLocationBody'),
@@ -145,12 +157,13 @@ export function StorageClient({
   }
 
   const handleDeleteWarehouse = async (warehouse: WarehouseRow) => {
+    if (warehouse.summary.used > 0) {
+      toast.error(t('storage.stillHoldsTires', { count: warehouse.summary.used }))
+      return
+    }
     const ok = await confirm({
       title: t('storage.deleteWarehouseTitle', { name: warehouse.name }),
-      description:
-        warehouse.summary.used > 0
-          ? t('storage.deleteWarehouseBodyOccupied', { count: warehouse.summary.used })
-          : t('storage.deleteWarehouseBody'),
+      description: t('storage.deleteWarehouseBody'),
       confirmLabel: t('common.delete'),
       icon: Trash2,
       destructive: true,
@@ -161,11 +174,7 @@ export function StorageClient({
       toast.error(result.error ?? t('storage.deleteFailed'))
       return
     }
-    toast.success(
-      result.data?.archived
-        ? t('storage.warehouseArchived', { name: warehouse.name })
-        : t('storage.warehouseDeleted', { name: warehouse.name })
-    )
+    toast.success(t('storage.warehouseDeleted', { name: warehouse.name }))
     router.refresh()
   }
 
@@ -187,6 +196,16 @@ export function StorageClient({
       >
         <Plus className="mr-1 h-3.5 w-3.5" />
         {t('storage.addShelves')}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-9"
+        onClick={() => openWarehouse(warehouse)}
+        aria-label={`${t('storage.editWarehouse')}: ${warehouse.name}`}
+      >
+        <Pencil className="mr-1 h-3.5 w-3.5" />
+        {t('common.edit')}
       </Button>
       <Button
         size="icon"
@@ -218,7 +237,7 @@ export function StorageClient({
           <h2 className="text-lg font-semibold">{t('storage.title')}</h2>
           <p className="text-sm text-muted-foreground">{t('storage.description')}</p>
         </div>
-        <Button size="sm" className="h-9" onClick={() => setShowWarehouse(true)}>
+        <Button size="sm" className="h-9" onClick={() => openWarehouse(null)}>
           <Plus className="mr-1 h-4 w-4" />
           {t('storage.addWarehouse')}
         </Button>
@@ -229,7 +248,7 @@ export function StorageClient({
           <Warehouse className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-3 font-medium">{t('storage.emptyTitle')}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t('storage.emptyBody')}</p>
-          <Button className="mt-4" onClick={() => setShowWarehouse(true)}>
+          <Button className="mt-4" onClick={() => openWarehouse(null)}>
             <Plus className="mr-1 h-4 w-4" />
             {t('storage.addWarehouse')}
           </Button>
@@ -377,7 +396,9 @@ export function StorageClient({
       <Dialog open={showWarehouse} onOpenChange={setShowWarehouse}>
         <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle>{t('storage.addWarehouse')}</DialogTitle>
+            <DialogTitle>
+              {t(editedWarehouse ? 'storage.editWarehouse' : 'storage.addWarehouse')}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -405,11 +426,11 @@ export function StorageClient({
             </Button>
             <Button
               data-save-shortcut
-              onClick={handleCreateWarehouse}
+              onClick={handleSaveWarehouse}
               disabled={savingWarehouse || !warehouseName.trim()}
             >
               {savingWarehouse && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('common.create')}
+              {t(editedWarehouse ? 'common.save' : 'common.create')}
             </Button>
           </DialogFooter>
         </DialogContent>

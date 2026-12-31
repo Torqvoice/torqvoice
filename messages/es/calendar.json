@@ -288,6 +288,8 @@
     "emailSubject": "Próximamente: {title}, {when}",
     "emailFooter": "Configuraste esta notificación en el calendario del taller en Torqvoice.",
     "customerSubject": "Tu cita en {workshop}",
-    "customerBody": "Hola {name}, te recordamos tu cita en {workshop} el {when}. ¡Te esperamos!"
+    "customerBody": "Hola {name}, te recordamos tu cita en {workshop} el {when}. ¡Te esperamos!",
+    "customerFailedTitle": "El cliente no recibió el recordatorio: {title}",
+    "failedTitle": "Recordatorio no enviado: {title}"
   }
 }

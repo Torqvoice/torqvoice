@@ -9,6 +9,8 @@
     "foundInArchived": "Gevonden bij gearchiveerde voertuigen: {count}",
     "emptyArchived": "Geen gearchiveerde voertuigen.",
     "empty": "Nog geen voertuigen.",
+    "emptyInspectionOverdue": "Bij geen enkel voertuig is de APK verlopen.",
+    "emptyInspectionDue": "In deze periode verloopt geen enkele APK.",
     "table": {
       "plate": "Kenteken",
       "vehicle": "Voertuig",
@@ -221,9 +223,9 @@
     "reminderUpdated": "Herinnering bijgewerkt",
     "reminderCreated": "Herinnering aangemaakt",
     "saveError": "Kan herinnering niet opslaan",
-    "notifyLabel": "Waarschuw mij bij vervaldatum",
+    "notifyLabel": "Waarschuwen bij vervaldatum",
     "notifyInApp": "In-app melding",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail naar de eigenaar en beheerders"
   },
   "services": {
     "searchPlaceholder": "Zoek in records...",

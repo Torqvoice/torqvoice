@@ -288,6 +288,8 @@
     "emailSubject": "Yaklaşıyor: {title}, {when}",
     "emailFooter": "Bu bildirimi Torqvoice atölye takviminde ayarladınız.",
     "customerSubject": "{workshop} ile randevunuz",
-    "customerBody": "Merhaba {name}, {workshop} ile olan randevunuzu hatırlatmak isteriz: {when}. Görüşmek üzere!"
+    "customerBody": "Merhaba {name}, {workshop} ile olan randevunuzu hatırlatmak isteriz: {when}. Görüşmek üzere!",
+    "customerFailedTitle": "Müşteriye hatırlatma gönderilemedi: {title}",
+    "failedTitle": "Hatırlatma gönderilemedi: {title}"
   }
 }

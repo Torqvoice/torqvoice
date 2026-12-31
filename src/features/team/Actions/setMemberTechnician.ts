@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
+import { stopTechnicianClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { ensureTechnicianRole } from '../Lib/technicianRole'
 
 /**
@@ -79,6 +80,7 @@ export async function setMemberTechnician(input: unknown) {
           where: { id: existing.id },
           data: { isActive: false },
         })
+        await stopTechnicianClocks({ organizationId, technicianId: technician.id })
         notificationBus.emit('workboard', {
           type: 'technician_updated',
           organizationId,

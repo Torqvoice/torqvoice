@@ -609,7 +609,7 @@ function QuoteRow({
       deadline={quote.validUntil && t('validUntil', { day: format.day(quote.validUntil) })}
       amount={format.money(quote.total)}
     >
-      <PortalAcceptQuoteButton quoteId={quote.id}>
+      <PortalAcceptQuoteButton quoteId={quote.id} total={quote.total}>
         <Link href={quote.url} className="p-link p-link--block px-1 text-sm">
           {t('readQuote')}
         </Link>

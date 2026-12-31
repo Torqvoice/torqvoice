@@ -25,17 +25,15 @@ import {
   laneIdForJob,
 } from '../../utils/lanes'
 import {
-  MINUTES_IN_DAY,
   bookedMinutesOnDay,
   dayLoad,
   computeTimeWindow,
   hourMarks,
   isUnscheduled,
-  resolveJobOnDay,
 } from '../../utils/layout'
 import { DayLoadBar, DayLoadSpoken } from '../DayLoad'
 import { LaneHeaderTooltip } from '../LaneHeaderTooltip'
-import { UnscheduledStrip } from './UnscheduledStrip'
+import { OffGridJobs } from './OffGridJobs'
 import { WeekLaneColumn } from './WeekLaneColumn'
 import { columnKey, percentForMinutes, pointerFromDndEvent, windowMinutes } from './geometry'
 import { useDragToPan } from './useDragToPan'
@@ -45,14 +43,14 @@ import { type WeekDropTarget, useWeekDrag } from './useWeekDrag'
 const FINE_SLOT_FROM_ZOOM = 1.5
 
 const GUTTER_WIDTH = 60
-/** Low enough that a shop with eight bays still sees Monday to Friday at once;
- *  tracks are `1fr` above it, so a shop with two lanes gets wide columns. */
-const MIN_COLUMN_WIDTH = 44
+/** As narrow as a first name can be read in; tracks are `1fr` above it, so a
+ *  shop with two lanes gets wide columns. */
+const MIN_COLUMN_WIDTH = 56
 /** Both header rows are fixed height: the lane row needs to know where to
  *  stick underneath the day row, and the body needs to know how much of the
  *  board is left for it. */
 const DAY_HEADER_HEIGHT = 26
-const LANE_HEADER_HEIGHT = 34
+const LANE_HEADER_HEIGHT = 42
 /** Below this an hour is too thin to drop anything into. */
 const MIN_PX_PER_MINUTE = 0.3
 
@@ -74,6 +72,7 @@ export function WeekTimeline({
   days,
   hiddenDays,
   lanes,
+  knownLaneIds: allLaneIds,
   jobs,
   grouping,
   zoom,
@@ -97,6 +96,11 @@ export function WeekTimeline({
   /** Days left out of the grid, so work on them can still be accounted for. */
   hiddenDays?: string[]
   lanes: BoardLane[]
+  /**
+   * Every lane the shop has, when some are hidden: a hidden lane's jobs are
+   * hidden too, rather than shown as nobody's.
+   */
+  knownLaneIds?: ReadonlySet<string>
   jobs: WorkBoardJob[]
   grouping: LaneGrouping
   /** 1 fits the day to the board; above that the hours grow and it scrolls. */
@@ -139,7 +143,6 @@ export function WeekTimeline({
   const dayEndMins = timeToMinutes(workDayEnd)
 
   const scheduled = useMemo(() => jobs.filter((job) => !isUnscheduled(job)), [jobs])
-  const unscheduled = useMemo(() => jobs.filter(isUnscheduled), [jobs])
 
   const timeWindow = useMemo(
     () => computeTimeWindow(scheduled, days, dayStartMins, dayEndMins),
@@ -164,11 +167,11 @@ export function WeekTimeline({
     return `minmax(max(${floorPx}px, ${Math.round(scale * 100)}%), 1fr)`
   }, [timeWindow, zoom])
 
-  /** Lane ids the board is actually showing, minus the catch-all itself. */
-  const knownLaneIds = useMemo(
+  const shownLaneIds = useMemo(
     () => new Set(lanes.filter((lane) => !lane.isPlaceholder).map((lane) => lane.id)),
     [lanes]
   )
+  const knownLaneIds = allLaneIds ?? shownLaneIds
 
   const laneIdOf = useCallback(
     (job: WorkBoardJob) => laneIdForJob(job, grouping, knownLaneIds),
@@ -264,15 +267,6 @@ export function WeekTimeline({
   const todayStr = now?.dayKey ?? ''
   const nowMinutes = now?.minutes ?? null
 
-  // Work booked on a day the board is not showing would otherwise vanish
-  // without a word, which is worse than showing the day.
-  const hiddenCount = useMemo(() => {
-    if (!hiddenDays?.length) return 0
-    return scheduled.filter((job) =>
-      hiddenDays.some((day) => resolveJobOnDay(job, day, { startMins: 0, endMins: MINUTES_IN_DAY }))
-    ).length
-  }, [scheduled, hiddenDays])
-
   const slotMinutes = zoom >= FINE_SLOT_FROM_ZOOM ? 15 : 30
   const pan = useDragToPan(scrollRef)
 
@@ -348,17 +342,12 @@ export function WeekTimeline({
     // weighed against the app's top bar (z-10), and once the page scrolled the
     // board under it the gutter and the fades painted over its title.
     <div className="isolate flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-      <UnscheduledStrip jobs={unscheduled} onOpenJob={onOpenJob} />
-
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          onClick={onShowHiddenDays}
-          className="self-start rounded-md border border-dashed px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted"
-        >
-          {t('hiddenDays', { count: hiddenCount })}
-        </button>
-      )}
+      <OffGridJobs
+        jobs={jobs}
+        hiddenDays={hiddenDays}
+        onOpenJob={onOpenJob}
+        onShowHiddenDays={onShowHiddenDays}
+      />
 
       <div className="relative min-h-0 flex-1">
         {pan.overflow.left && (
@@ -418,7 +407,7 @@ export function WeekTimeline({
                 <div
                   key={`day-${day}`}
                   className={cn(
-                    'sticky top-0 z-40 truncate border-b border-r bg-background px-2 py-1 text-center text-xs font-medium',
+                    'sticky top-0 z-40 overflow-clip border-b border-r bg-background px-2 py-1 text-left text-xs font-medium lg:text-center',
                     isToday && 'text-primary',
                     closed?.allDay && 'bg-muted text-muted-foreground'
                   )}
@@ -428,15 +417,22 @@ export function WeekTimeline({
                   }}
                   title={closed?.label ?? undefined}
                 >
-                  {dayFormatter.format(new Date(`${day}T12:00:00`))}
-                  {closed?.label && (
-                    <span
-                      className="ml-1.5 font-normal text-muted-foreground"
-                      data-testid="day-closed"
-                    >
-                      · {closed.label}
-                    </span>
-                  )}
+                  {/* Stays in view while its day is scrolled past: a day of
+                      many lanes is wider than the screen. */}
+                  <span
+                    className="sticky inline-block max-w-full truncate"
+                    style={{ left: GUTTER_WIDTH + 8, right: 8 }}
+                  >
+                    {dayFormatter.format(new Date(`${day}T12:00:00`))}
+                    {closed?.label && (
+                      <span
+                        className="ml-1.5 font-normal text-muted-foreground"
+                        data-testid="day-closed"
+                      >
+                        · {closed.label}
+                      </span>
+                    )}
+                  </span>
                 </div>
               )
             })}
@@ -479,17 +475,32 @@ export function WeekTimeline({
                           onClick={() => onLaneClick?.(lane)}
                           aria-describedby={loadId}
                           className={cn(
-                            'sticky z-40 flex flex-col justify-center gap-1 border-b bg-background px-1.5 text-left disabled:cursor-default',
+                            '@container sticky z-40 flex flex-col justify-center gap-1 border-b bg-background px-1 text-left disabled:cursor-default',
                             isLastLane ? 'border-r-2 border-r-border' : 'border-r'
                           )}
                           style={{ top: DAY_HEADER_HEIGHT, height: LANE_HEADER_HEIGHT }}
                         >
+                          {/* A narrow column shows the name over two lines with
+                              its colour along the top: beside a dot there was
+                              room for one letter of it. */}
+                          <span
+                            aria-hidden
+                            className="absolute inset-x-0 top-0 h-[3px] @min-[5rem]:hidden"
+                            style={{ backgroundColor: lane.color }}
+                          />
                           <span className="flex items-center gap-1">
                             <span
-                              className="h-2 w-2 shrink-0 rounded-full"
+                              className="hidden h-2 w-2 shrink-0 rounded-full @min-[5rem]:block"
                               style={{ backgroundColor: lane.color }}
                             />
-                            <span className="truncate text-[11px] font-medium">{lane.name}</span>
+                            <span
+                              className={cn(
+                                'min-w-0 text-[10px] font-medium leading-3 @min-[5rem]:line-clamp-1 @min-[5rem]:text-[11px] @min-[5rem]:leading-normal',
+                                away ? 'line-clamp-1' : 'line-clamp-2'
+                              )}
+                            >
+                              {lane.name}
+                            </span>
                           </span>
                           {away ? (
                             <span

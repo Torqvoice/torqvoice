@@ -136,7 +136,10 @@ describe('updateInspectionItem — cross-org isolation', () => {
 
   it('update query includes organizationId via inspection relation', async () => {
     setupOrgAOwner()
-    vi.mocked(db.inspectionItem.findFirst).mockResolvedValue({ id: 'item-a' } as any)
+    vi.mocked(db.inspectionItem.findFirst).mockResolvedValue({
+      id: 'item-a',
+      inspection: { status: 'in_progress' },
+    } as any)
     vi.mocked(db.inspectionItem.update).mockResolvedValue({ id: 'item-a' } as any)
 
     await updateInspectionItem('item-a', { condition: 'pass' })
@@ -152,7 +155,10 @@ describe('updateInspectionItem — cross-org isolation', () => {
 
   it("successfully updates the caller's own inspection item", async () => {
     setupOrgAOwner()
-    vi.mocked(db.inspectionItem.findFirst).mockResolvedValue({ id: 'item-a' } as any)
+    vi.mocked(db.inspectionItem.findFirst).mockResolvedValue({
+      id: 'item-a',
+      inspection: { status: 'in_progress' },
+    } as any)
     vi.mocked(db.inspectionItem.update).mockResolvedValue({
       id: 'item-a',
       condition: 'pass',

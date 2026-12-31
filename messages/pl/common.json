@@ -318,7 +318,8 @@
       "save": "Zapisz",
       "saved": "Zapisano wygaśnięcie linku",
       "saveFailed": "Nie udało się zapisać wygaśnięcia linku. Spróbuj ponownie."
-    }
+    },
+    "preview": "Zobacz, co widzi klient"
   },
   "searchableSelect": {
     "choose": "Wybierz...",

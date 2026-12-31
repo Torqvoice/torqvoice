@@ -318,7 +318,8 @@
       "save": "Kaydet",
       "saved": "Bağlantı süresi kaydedildi",
       "saveFailed": "Bağlantı süresi kaydedilemedi. Tekrar deneyin."
-    }
+    },
+    "preview": "Müşterinin ne gördüğüne bak"
   },
   "searchableSelect": {
     "choose": "Seçin...",

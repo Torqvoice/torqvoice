@@ -74,7 +74,10 @@ describe('NotificationPanel clear all', () => {
     expect(screen.getAllByText(/^Quote \d accepted$/)).toHaveLength(3)
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
-    expect(screen.getByText('Remove all notifications?')).toBeInTheDocument()
+    // The feed is shared, so the question says who else loses it.
+    expect(
+      screen.getByText('Remove all notifications? They are removed for everyone in the workshop.')
+    ).toBeInTheDocument()
     // Nothing is gone yet.
     expect(deleteAllNotifications).not.toHaveBeenCalled()
     expect(useNotificationStore.getState().notifications).toHaveLength(3)
@@ -119,7 +122,7 @@ describe('NotificationPanel clear all', () => {
 
     expect(deleteAllNotifications).not.toHaveBeenCalled()
     expect(useNotificationStore.getState().notifications).toHaveLength(2)
-    expect(screen.queryByText('Remove all notifications?')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Remove all notifications\?/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument()
   })
 
@@ -137,7 +140,7 @@ describe('NotificationPanel clear all', () => {
     await flush()
 
     expect(deleteAllNotifications).not.toHaveBeenCalled()
-    expect(screen.queryByText('Remove all notifications?')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Remove all notifications\?/)).not.toBeInTheDocument()
     expect(screen.getByText('No notifications yet')).toBeInTheDocument()
   })
 

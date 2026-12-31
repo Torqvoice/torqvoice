@@ -288,6 +288,8 @@
     "emailSubject": "Drīz: {title}, {when}",
     "emailFooter": "Jūs iestatījāt šo paziņojumu darbnīcas kalendārā Torqvoice.",
     "customerSubject": "Jūsu pieraksts darbnīcā {workshop}",
-    "customerBody": "Labdien, {name}! Atgādinām par jūsu pierakstu darbnīcā {workshop} {when}. Uz redzēšanos."
+    "customerBody": "Labdien, {name}! Atgādinām par jūsu pierakstu darbnīcā {workshop} {when}. Uz redzēšanos.",
+    "customerFailedTitle": "Klients nesaņēma atgādinājumu: {title}",
+    "failedTitle": "Atgādinājums netika nosūtīts: {title}"
   }
 }

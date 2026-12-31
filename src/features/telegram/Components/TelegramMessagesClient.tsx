@@ -11,7 +11,7 @@ import { getTelegramConversation, deleteTelegramConversation } from '../Actions/
 import { getRecentTelegramThreads } from '../Actions/telegramThreadActions'
 import { TelegramThreadList } from './TelegramThreadList'
 import { TelegramConversationPanel } from './TelegramConversationPanel'
-import { useNotificationStore } from '@/features/notifications/store/notificationStore'
+import { onNewNotification } from '@/features/notifications/store/notificationStore'
 
 export interface TelegramThread {
   customerId: string
@@ -184,16 +184,9 @@ export function TelegramMessagesClient({
   }
 
   useEffect(() => {
-    let lastCount = useNotificationStore.getState().notifications.length
-    const unsub = useNotificationStore.subscribe((state) => {
-      if (state.notifications.length <= lastCount) {
-        lastCount = state.notifications.length
-        return
-      }
-      lastCount = state.notifications.length
-      if (state.notifications[0]?.type === 'telegram_inbound') refreshThreads()
+    return onNewNotification((latest) => {
+      if (latest.type === 'telegram_inbound') refreshThreads()
     })
-    return unsub
   }, [refreshThreads])
 
   return (

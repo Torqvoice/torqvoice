@@ -4,6 +4,7 @@ import { legacyKeysForChannel } from '@/integrations/messaging/catalog'
 import { customerForNumber } from '@/lib/customer-lookup'
 import { db } from '@/lib/db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { receivedText } from '@/lib/received-content'
 import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
 import {
   ORG_WHATSAPP_KEYS,
@@ -546,7 +547,7 @@ export async function recordInboundWhatsapp(
       provider,
       fromNumber: normalized,
       toNumber: event.to,
-      body: event.body,
+      body: (await receivedText(organizationId, event.body, event.attached ?? [])) || undefined,
       mediaUrl: event.media?.reference,
       mediaType: event.media?.type,
       mediaFilename: event.media?.filename,

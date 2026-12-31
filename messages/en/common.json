@@ -318,7 +318,8 @@
       "save": "Save",
       "saved": "Link expiry saved",
       "saveFailed": "Couldn't save the link expiry. Try again."
-    }
+    },
+    "preview": "See what the customer sees"
   },
   "searchableSelect": {
     "choose": "Choose...",

@@ -288,6 +288,8 @@
     "emailSubject": "Wkrótce: {title}, {when}",
     "emailFooter": "To powiadomienie ustawiono w kalendarzu warsztatu w Torqvoice.",
     "customerSubject": "Twoja wizyta w warsztacie {workshop}",
-    "customerBody": "Cześć {name}, przypominamy o Twojej wizycie w warsztacie {workshop}: {when}. Do zobaczenia!"
+    "customerBody": "Cześć {name}, przypominamy o Twojej wizycie w warsztacie {workshop}: {when}. Do zobaczenia!",
+    "customerFailedTitle": "Klient nie dostał przypomnienia: {title}",
+    "failedTitle": "Nie wysłano przypomnienia: {title}"
   }
 }

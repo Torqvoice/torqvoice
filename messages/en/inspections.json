@@ -108,6 +108,7 @@
     "completed": "Inspection completed",
     "reopened": "Inspection reopened",
     "deleted": "Inspection deleted",
+    "completedLocked": "This inspection is completed. Reopen it to change it.",
     "completeFailed": "Failed to complete inspection",
     "reopenFailed": "Failed to reopen inspection",
     "deleteFailed": "Failed to delete inspection",
@@ -455,7 +456,7 @@
     "selectTemplate": "Select checklist",
     "manageTemplates": "Manage checklists",
     "cancel": "Cancel",
-    "create": "Create Inspection",
+    "create": "Start Inspection",
     "created": "Inspection created",
     "createFailed": "Failed to create inspection"
   },

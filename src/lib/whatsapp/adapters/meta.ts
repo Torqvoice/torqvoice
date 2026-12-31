@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'crypto'
+import type { ReceivedItem } from '@/lib/received-content'
 import type {
   WhatsappAdapter,
   WhatsappContext,
@@ -71,6 +72,14 @@ interface MetaValue {
     video?: { id?: string; mime_type?: string; caption?: string }
     audio?: { id?: string; mime_type?: string }
     sticker?: { id?: string; mime_type?: string }
+    location?: { latitude?: number; longitude?: number; name?: string; address?: string }
+    contacts?: Array<{ name?: { formatted_name?: string }; phones?: Array<{ phone?: string }> }>
+    /** The answer to a button in a template. */
+    button?: { text?: string }
+    /** The answer to a button or a list in a message. */
+    interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } }
+    reaction?: { emoji?: string }
+    system?: { body?: string }
   }>
   statuses?: Array<{
     id?: string
@@ -234,12 +243,17 @@ export const metaAdapter: WhatsappAdapter = {
 
         for (const message of value.messages ?? []) {
           if (!message.from) continue
+          // The customer took a reaction back: nothing was said.
+          if (message.type === 'reaction' && !message.reaction?.emoji) continue
+          const body = writtenIn(message)
+          const media = mediaOf(message)
           inbound.push({
             providerMessageId: message.id,
             from: `+${digits(message.from)}`,
             to: `+${digits(businessNumber)}`,
-            body: message.text?.body ?? captionOf(message),
-            media: mediaOf(message),
+            body,
+            media,
+            attached: attachedTo(message, Boolean(body || media)),
             sentAt: message.timestamp ? new Date(Number(message.timestamp) * 1000) : undefined,
             senderName: profileName,
           })
@@ -379,13 +393,47 @@ export function buildMetaPayload(message: WhatsappOutbound): Record<string, unkn
   return { ...base, type: 'text', text: { preview_url: true, body: message.body ?? '' } }
 }
 
-function captionOf(message: NonNullable<MetaValue['messages']>[number]): string | undefined {
-  return message.image?.caption ?? message.document?.caption ?? message.video?.caption
+type MetaMessage = NonNullable<MetaValue['messages']>[number]
+
+/** The words in a message, wherever its kind keeps them. */
+function writtenIn(message: MetaMessage): string | undefined {
+  return (
+    message.text?.body ??
+    message.image?.caption ??
+    message.document?.caption ??
+    message.video?.caption ??
+    message.button?.text ??
+    message.interactive?.button_reply?.title ??
+    message.interactive?.list_reply?.title ??
+    message.reaction?.emoji ??
+    message.system?.body
+  )
 }
 
-function mediaOf(
-  message: NonNullable<MetaValue['messages']>[number]
-): WhatsappInbound['media'] | undefined {
+/** What the bubble can only tell in words. Never nothing: an empty bubble says less. */
+function attachedTo(message: MetaMessage, hasContent: boolean): ReceivedItem[] | undefined {
+  const { location, contacts } = message
+  if (location?.latitude !== undefined && location.longitude !== undefined) {
+    return [
+      {
+        kind: 'location',
+        latitude: location.latitude,
+        longitude: location.longitude,
+        name: location.name ?? location.address,
+      },
+    ]
+  }
+  if (contacts?.length) {
+    return contacts.map((contact) => ({
+      kind: 'contact',
+      name: contact.name?.formatted_name,
+      phone: contact.phones?.[0]?.phone,
+    }))
+  }
+  return hasContent ? undefined : [{ kind: 'other' }]
+}
+
+function mediaOf(message: MetaMessage): WhatsappInbound['media'] | undefined {
   const kinds: Array<[WhatsappMediaType, { id?: string; mime_type?: string; filename?: string }?]> =
     [
       ['image', message.image],

@@ -103,7 +103,7 @@ test('deleting a vehicle removes its files and keeps what outlives it', async ({
   await page.goto(`/vehicles/${vehicle.vehicleId}`)
   await settle(page)
   await expect(async () => {
-    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Delete' }).click({ timeout: 2_000 })
   }).toPass({ timeout: 30_000 })
   await confirmIn(page, /Delete vehicle/)
