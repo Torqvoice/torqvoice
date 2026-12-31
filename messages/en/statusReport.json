@@ -21,7 +21,9 @@
     "videoReady": "Video ready",
     "record": "Record",
     "uploadFile": "Upload",
-    "expiresLabel": "Link expires"
+    "expiresLabel": "Link expires",
+    "expiresHelp": "After this day the link closes and the video is deleted. The report and the customer's reply stay here.",
+    "noCustomer": "There is no customer to send this to. Create the report, then copy its link instead."
   },
   "send": {
     "title": "Send Status Report",
@@ -89,7 +91,8 @@
     "sentAt": "Sent",
     "sentVia": "Sent via",
     "messageLabel": "Message",
-    "videoLabel": "Video"
+    "videoLabel": "Video",
+    "videoDeleted": "The video was deleted when the link expired."
   },
   "notify": {
     "defaultMessage": "Hi {name}, we have a status update on your {vehicle}. View it here: {url}",

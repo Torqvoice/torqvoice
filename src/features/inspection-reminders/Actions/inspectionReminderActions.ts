@@ -31,6 +31,8 @@ const READ = [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICL
 
 export interface ReminderPreview {
   candidates: ReminderCandidate[]
+  /** False while no vehicle has an inspection date at all, which is why the list is empty. */
+  anyDates: boolean
   channels: ReminderChannel[]
   template: { subject: string; body: string }
   /** The first includable candidate's message, rendered, so the reviewer sees the real thing. */
@@ -94,6 +96,12 @@ export async function previewInspectionReminders(raw: unknown) {
         }),
         resolveDocumentLocale(organizationId),
       ])
+      const anyDates =
+        candidates.length > 0 ||
+        (await db.vehicleInspectionStatus.findFirst({
+          where: { organizationId, dueAt: { not: null }, vehicle: { isArchived: false } },
+          select: { id: true },
+        })) !== null
       const [defaults, availability] = await Promise.all([
         defaultTemplate(input.channel, locale, settings.phone !== null),
         availabilityFor(organizationId, settings),
@@ -128,6 +136,7 @@ export async function previewInspectionReminders(raw: unknown) {
         : null
       return {
         candidates,
+        anyDates,
         channels: available.filter((c): c is ReminderChannel =>
           (CHANNELS as readonly string[]).includes(c)
         ),

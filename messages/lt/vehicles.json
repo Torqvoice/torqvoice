@@ -531,6 +531,7 @@
     "willReceive": "gaus žinutę",
     "excludedCount": "{count} neįtraukta",
     "nobodyToRemind": "Šiuo laikotarpiu nėra kam priminti. Kiekvienai transporto priemonei su terminu jau priminta, rezervuota arba jos nepavyksta pasiekti.",
+    "noDatesYet": "Dar nė viena transporto priemonė neturi apžiūros datos. Nustatykite ją prie transporto priemonės arba apžiūroje pasirinkite „Kita apžiūra“.",
     "overdueOn": "Pradelsta nuo {date}",
     "excludedTitle": "Neįtraukta",
     "excludedDescription": "Kiekviena turi priežastį. Ištaisykite ją kliento ar transporto priemonės kortelėje ir ji atsiras sąraše.",

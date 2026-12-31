@@ -531,6 +531,7 @@
     "willReceive": "riceveranno un messaggio",
     "excludedCount": "{count} esclusi",
     "nobodyToRemind": "Nessuno da avvisare in questo periodo. Ogni veicolo in scadenza è già stato avvisato, ha prenotato o non è raggiungibile.",
+    "noDatesYet": "Nessun veicolo ha ancora una data di revisione. Impostala sul veicolo, oppure scegli «Prossima revisione» in un'ispezione.",
     "overdueOn": "Scaduta dal {date}",
     "excludedTitle": "Non inclusi",
     "excludedDescription": "Ognuno ha un motivo. Correggilo sul cliente o sul veicolo e comparirà nell'elenco.",

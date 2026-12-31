@@ -158,6 +158,7 @@ export interface ServicePageClientProps {
     message: string | null
     status: string
     videoUrl: string | null
+    videoFileName?: string | null
     createdAt: string
     publicToken: string
     expiresAt: string | null

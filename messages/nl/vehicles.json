@@ -531,6 +531,7 @@
     "willReceive": "krijgen een bericht",
     "excludedCount": "{count} uitgesloten",
     "nobodyToRemind": "Niemand om te herinneren in deze periode. Elk voertuig met een vervaldatum is al herinnerd, heeft geboekt of is niet bereikbaar.",
+    "noDatesYet": "Nog geen voertuig heeft een keuringsdatum. Vul die in bij het voertuig of kies ‘Volgende keuring’ bij een inspectie.",
     "overdueOn": "Verlopen sinds {date}",
     "excludedTitle": "Niet opgenomen",
     "excludedDescription": "Elk heeft een reden. Los die op bij de klant of het voertuig en het verschijnt in de lijst.",

@@ -136,7 +136,6 @@
     "attached": "{name} (attached)",
     "quoteImages": "Quote Images",
     "validityFooterUntil": "This quote is valid until {date}",
-    "validityFooter30": "This quote is valid for 30 days",
     "viewPortal": "View your portal: {url}",
     "tel": "Tel: {phone}",
     "customFieldsTitle": "Additional Information",

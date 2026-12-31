@@ -270,7 +270,7 @@ export function RemindersWizard({
 
           {includable.length === 0 ? (
             <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
-              {t('nobodyToRemind')}
+              {t(preview?.anyDates === false ? 'noDatesYet' : 'nobodyToRemind')}
             </p>
           ) : (
             <div className="divide-y rounded-lg border">

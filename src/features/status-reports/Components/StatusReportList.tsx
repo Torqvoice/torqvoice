@@ -48,6 +48,8 @@ interface StatusReportSummary {
   message: string | null
   status: string
   videoUrl: string | null
+  /** Kept when the video is deleted, so the list can say there was one. */
+  videoFileName?: string | null
   createdAt: string
   expiresAt: string | null
   publicToken: string
@@ -83,6 +85,10 @@ const STATUS_VARIANT: Record<string, string> = {
   sent: 'bg-green-500/10 text-green-600',
   viewed: 'bg-purple-500/10 text-purple-600',
 }
+
+/** The link has run out: the customer cannot open it, and its video is deleted. */
+const isExpired = (report: StatusReportSummary) =>
+  !!report.expiresAt && new Date(report.expiresAt) < new Date()
 
 export function StatusReportList({
   serviceRecordId,
@@ -136,6 +142,16 @@ export function StatusReportList({
       toast.error(t('deleteFailed'))
     }
   }
+
+  const expiredBadge = (report: StatusReportSummary) =>
+    isExpired(report) && (
+      <Badge
+        variant="outline"
+        className="bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400"
+      >
+        {t('expired')}
+      </Badge>
+    )
 
   // In the workshop's date format and on its clock, not the browser's.
   const fmtDate = (iso: string) => formatDateTime(iso)
@@ -202,6 +218,7 @@ export function StatusReportList({
                       >
                         {t(report.status as 'draft' | 'published' | 'sent' | 'viewed')}
                       </Badge>
+                      {expiredBadge(report)}
                       {report.customerFeedback && (
                         <Badge
                           variant="outline"
@@ -217,17 +234,19 @@ export function StatusReportList({
                     </div>
                   </button>
                   <div className="mt-2 flex items-center justify-end gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9"
-                      onClick={() => copyLink(report.publicToken)}
-                      aria-label={t('copyLink')}
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
-                    {customer && (
+                    {!isExpired(report) && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() => copyLink(report.publicToken)}
+                        aria-label={t('copyLink')}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {customer && !isExpired(report) && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -239,16 +258,18 @@ export function StatusReportList({
                         <Send className="h-4 w-4" />
                       </Button>
                     )}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9"
-                      onClick={() => openReport(report.publicToken)}
-                      aria-label={t('view')}
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
+                    {!isExpired(report) && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        onClick={() => openReport(report.publicToken)}
+                        aria-label={t('view')}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button
                       type="button"
                       variant="ghost"
@@ -296,12 +317,15 @@ export function StatusReportList({
                             </div>
                           </TableCell>
                           <TableCell className="py-2">
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] ${STATUS_VARIANT[report.status] || ''}`}
-                            >
-                              {t(report.status as 'draft' | 'published' | 'sent' | 'viewed')}
-                            </Badge>
+                            <div className="flex flex-wrap gap-1">
+                              <Badge
+                                variant="outline"
+                                className={`text-[10px] ${STATUS_VARIANT[report.status] || ''}`}
+                              >
+                                {t(report.status as 'draft' | 'published' | 'sent' | 'viewed')}
+                              </Badge>
+                              {expiredBadge(report)}
+                            </div>
                           </TableCell>
                           <TableCell
                             className="py-2 text-xs text-muted-foreground hidden sm:table-cell"
@@ -327,17 +351,19 @@ export function StatusReportList({
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex items-center justify-end gap-1">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2"
-                                onClick={() => copyLink(report.publicToken)}
-                              >
-                                <Copy className="h-3.5 w-3.5" />
-                                <span className="hidden xl:inline ml-1.5">{t('copyLink')}</span>
-                              </Button>
-                              {customer && (
+                              {!isExpired(report) && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 px-2"
+                                  onClick={() => copyLink(report.publicToken)}
+                                >
+                                  <Copy className="h-3.5 w-3.5" />
+                                  <span className="hidden xl:inline ml-1.5">{t('copyLink')}</span>
+                                </Button>
+                              )}
+                              {customer && !isExpired(report) && (
                                 <Button
                                   type="button"
                                   variant="ghost"
@@ -349,16 +375,18 @@ export function StatusReportList({
                                   <span className="hidden xl:inline ml-1.5">{t('send')}</span>
                                 </Button>
                               )}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 px-2"
-                                onClick={() => openReport(report.publicToken)}
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                                <span className="hidden xl:inline ml-1.5">{t('view')}</span>
-                              </Button>
+                              {!isExpired(report) && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 px-2"
+                                  onClick={() => openReport(report.publicToken)}
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                  <span className="hidden xl:inline ml-1.5">{t('view')}</span>
+                                </Button>
+                              )}
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -374,21 +402,25 @@ export function StatusReportList({
                         </TableRow>
                       </ContextMenuTrigger>
                       <ContextMenuContent className="min-w-52">
-                        <ContextMenuItem onClick={() => openReport(report.publicToken)}>
-                          <ExternalLink className="mr-2 h-4 w-4" />
-                          {t('view')}
-                        </ContextMenuItem>
-                        <ContextMenuItem onClick={() => copyLink(report.publicToken)}>
-                          <Copy className="mr-2 h-4 w-4" />
-                          {t('copyLink')}
-                        </ContextMenuItem>
-                        {customer && (
-                          <ContextMenuItem onClick={() => setSendReportId(report.id)}>
-                            <Send className="mr-2 h-4 w-4" />
-                            {t('send')}
-                          </ContextMenuItem>
+                        {!isExpired(report) && (
+                          <>
+                            <ContextMenuItem onClick={() => openReport(report.publicToken)}>
+                              <ExternalLink className="mr-2 h-4 w-4" />
+                              {t('view')}
+                            </ContextMenuItem>
+                            <ContextMenuItem onClick={() => copyLink(report.publicToken)}>
+                              <Copy className="mr-2 h-4 w-4" />
+                              {t('copyLink')}
+                            </ContextMenuItem>
+                            {customer && (
+                              <ContextMenuItem onClick={() => setSendReportId(report.id)}>
+                                <Send className="mr-2 h-4 w-4" />
+                                {t('send')}
+                              </ContextMenuItem>
+                            )}
+                            <ContextMenuSeparator />
+                          </>
                         )}
-                        <ContextMenuSeparator />
                         <ContextMenuItem
                           variant="destructive"
                           onClick={() => handleDelete(report.id)}
@@ -424,12 +456,15 @@ export function StatusReportList({
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
                     <p className="text-xs text-muted-foreground">{t('statusLabel')}</p>
-                    <Badge
-                      variant="outline"
-                      className={`mt-0.5 text-[10px] ${STATUS_VARIANT[detailReport.status] || ''}`}
-                    >
-                      {t(detailReport.status as 'draft' | 'published' | 'sent' | 'viewed')}
-                    </Badge>
+                    <div className="mt-0.5 flex flex-wrap gap-1">
+                      <Badge
+                        variant="outline"
+                        className={`text-[10px] ${STATUS_VARIANT[detailReport.status] || ''}`}
+                      >
+                        {t(detailReport.status as 'draft' | 'published' | 'sent' | 'viewed')}
+                      </Badge>
+                      {expiredBadge(detailReport)}
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">{t('created')}</p>
@@ -479,6 +514,13 @@ export function StatusReportList({
                   </div>
                 )}
 
+                {!detailReport.videoUrl && detailReport.videoFileName && (
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">{t('videoLabel')}</p>
+                    <p className="text-sm text-muted-foreground">{t('videoDeleted')}</p>
+                  </div>
+                )}
+
                 {/* Customer feedback */}
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">{t('feedback')}</p>
@@ -515,9 +557,8 @@ export function StatusReportList({
         // count show it; it used to wait for the send dialog to close, and a
         // plain "Create" never refreshed at all.
         onSaved={() => router.refresh()}
-        onCreated={(reportId) => {
-          if (customer) setSendReportId(reportId)
-        }}
+        // With nobody to send to there is no "Create & Send".
+        onCreated={customer ? setSendReportId : undefined}
       />
 
       {sendReportId && customer && (

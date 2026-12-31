@@ -37,7 +37,7 @@ function findReport(token: string) {
 type Report = NonNullable<Awaited<ReturnType<typeof findReport>>>
 
 /**
- * The same answers the other share pages give. A report the clean-up has
+ * The same answers the other share pages give. A report the workshop has
  * deleted, a token cut short and one from another workshop are all "gone".
  */
 const lookUpReport = cache(

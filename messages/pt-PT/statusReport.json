@@ -21,7 +21,9 @@
     "videoReady": "Vídeo pronto",
     "record": "Gravar",
     "uploadFile": "Carregar",
-    "expiresLabel": "O link expira"
+    "expiresLabel": "O link expira",
+    "expiresHelp": "Depois deste dia, o link fecha e o vídeo é eliminado. O relatório e a resposta do cliente ficam aqui.",
+    "noCustomer": "Não há cliente a quem enviar. Crie o relatório e copie o link."
   },
   "send": {
     "title": "Enviar relatório de estado",
@@ -89,7 +91,8 @@
     "sentAt": "Enviado",
     "sentVia": "Enviado por",
     "messageLabel": "Mensagem",
-    "videoLabel": "Vídeo"
+    "videoLabel": "Vídeo",
+    "videoDeleted": "O vídeo foi eliminado quando o link expirou."
   },
   "notify": {
     "defaultMessage": "Olá, {name}. Temos novidades sobre o estado do seu {vehicle}. Veja aqui: {url}",

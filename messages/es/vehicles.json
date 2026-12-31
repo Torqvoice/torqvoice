@@ -531,6 +531,7 @@
     "willReceive": "recibirán un mensaje",
     "excludedCount": "{count} excluidos",
     "nobodyToRemind": "Nadie a quien recordar en este periodo. Cada vehículo con vencimiento ya fue avisado, tiene reserva o no se puede contactar.",
+    "noDatesYet": "Ningún vehículo tiene todavía fecha de inspección. Póngala en el vehículo o elija «Próxima inspección» en una inspección.",
     "overdueOn": "Vencida desde {date}",
     "excludedTitle": "No incluidos",
     "excludedDescription": "Cada uno tiene un motivo. Corrígelo en el cliente o el vehículo y aparecerá en la lista.",

@@ -186,7 +186,6 @@ export function useQuoteFormState({
   const [taxComponentDefinitions] = useState(() => parseTaxComponents(quote.taxComponents))
   const [discountType, setDiscountType] = useState<string>(quote.discountType || 'none')
   const [discountValue, setDiscountValue] = useState(quote.discountValue ?? 0)
-  const [noteType, setNoteType] = useState<'public' | 'internal'>('public')
   const [description, setDescription] = useState(quote.description || '')
   const [notes, setNotes] = useState(quote.notes || '')
   // One value, because the four move together; see the work order's editor.
@@ -933,8 +932,6 @@ export function useQuoteFormState({
     setDiscountType,
     discountValue,
     setDiscountValue,
-    noteType,
-    setNoteType,
     description,
     setDescription,
     notes,

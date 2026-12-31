@@ -135,7 +135,6 @@
     "attached": "{name} (em anexo)",
     "quoteImages": "Imagens do Orçamento",
     "validityFooterUntil": "Este orçamento é válido até {date}",
-    "validityFooter30": "Este orçamento é válido por 30 dias",
     "viewPortal": "Aceda ao seu portal: {url}",
     "tel": "Tel.: {phone}",
     "qtyOrHours": "Unidades / Horas",

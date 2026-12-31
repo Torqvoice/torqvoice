@@ -1,3 +1,5 @@
+import { zonedDateInput } from '@/lib/timezone'
+
 /**
  * Every status a quote can hold, as the server's schema allows them.
  *
@@ -29,6 +31,23 @@ export const SETTLED_STATUSES: QuoteStatus[] = [
   'rejected',
   'converted',
 ]
+
+/** Statuses where the customer has yet to answer. */
+export const WAITING_STATUSES: readonly string[] = ['draft', 'sent']
+
+/**
+ * The status a screen shows. A quote nobody has answered by its last valid day
+ * is still stored as sent, but the customer can no longer accept it, so it is
+ * shown as expired; a new date makes it what it was again.
+ */
+export function shownQuoteStatus(
+  quote: { status: string; validUntil: Date | string | null },
+  timeZone: string
+): string {
+  if (!quote.validUntil || !WAITING_STATUSES.includes(quote.status)) return quote.status
+  const lastDay = zonedDateInput(new Date(quote.validUntil), timeZone)
+  return lastDay < zonedDateInput(new Date(), timeZone) ? 'expired' : quote.status
+}
 
 /**
  * The status as a person reads it, from the `quotes.statusLabels` messages.

@@ -1,6 +1,6 @@
 import 'server-only'
 import type { Prisma } from '@/generated/prisma/client'
-import { db } from '@/lib/db'
+import { db, type TxClient } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { loadMarkTypeRows } from '@/features/condition-map/Lib/loadMarks.server'
 import {
@@ -48,6 +48,49 @@ function assertComplete(items: CheckState[]) {
     items.map(({ imageUrls, ...item }) => ({ ...item, photoCount: imageUrls.length }))
   )
   if (blockers.length > 0) throw new InspectionBlockedError(blockers)
+}
+
+/** Where a vehicle's inspection date comes from when the workshop set it. */
+const OWN_DATE_SOURCES = ['manual', 'inspection']
+
+/**
+ * The next test date picked on the inspection becomes the vehicle's inspection
+ * date, which is what the inspection reminders are drawn from. A date a
+ * vehicle registry supplied stays as it is, and so does the date of a newer
+ * inspection when an old one is corrected and completed again.
+ */
+async function saveNextTestOnVehicle(
+  tx: TxClient,
+  inspection: { vehicleId: string; organizationId: string; createdAt: Date; nextTestDue: Date }
+) {
+  const { vehicleId, organizationId, createdAt, nextTestDue: dueAt } = inspection
+  const newer = await tx.inspection.findFirst({
+    where: {
+      vehicleId,
+      organizationId,
+      status: 'completed',
+      nextTestDue: { not: null },
+      createdAt: { gt: createdAt },
+    },
+    select: { id: true },
+  })
+  if (newer) return
+
+  // 'manual' like a date typed on the vehicle: the form then lets it be edited.
+  const { count } = await tx.vehicleInspectionStatus.updateMany({
+    where: {
+      vehicleId,
+      organizationId,
+      OR: [{ source: { in: OWN_DATE_SOURCES } }, { dueAt: null }],
+    },
+    data: { dueAt, source: 'manual', lastError: null },
+  })
+  if (count > 0) return
+  // No row yet, or a registry's own date, which the skip leaves alone.
+  await tx.vehicleInspectionStatus.createMany({
+    data: [{ vehicleId, organizationId, dueAt, source: 'manual', found: true }],
+    skipDuplicates: true,
+  })
 }
 
 export async function finishInspection(
@@ -130,6 +173,14 @@ export async function finishInspection(
         ...(inspection.inspectorName ? {} : { inspectorName }),
       },
     })
+    if (inspection.nextTestDue) {
+      await saveNextTestOnVehicle(tx, {
+        vehicleId: inspection.vehicleId,
+        organizationId,
+        createdAt: inspection.createdAt,
+        nextTestDue: inspection.nextTestDue,
+      })
+    }
   })
 
   notificationBus.emit('workboard', {

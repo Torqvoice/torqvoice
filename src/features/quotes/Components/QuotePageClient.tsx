@@ -18,7 +18,8 @@ import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { quoteStatusLabel } from '@/features/quotes/Lib/quoteStatus'
+import { quoteStatusLabel, shownQuoteStatus } from '@/features/quotes/Lib/quoteStatus'
+import { useDateSettings } from '@/components/date-settings-context'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -175,7 +176,15 @@ export function QuotePageClient({
     t,
   })
 
+  const { timezone } = useDateSettings()
+  const shownStatus = shownQuoteStatus(
+    { status: state.status, validUntil: quote.validUntil },
+    timezone
+  )
+
   const targets = state.targets
+  // The lines not in the total, which a conversion does not take along.
+  const leftOutCount = [...state.partItems, ...state.laborItems].filter((l) => l.excluded).length
   // Until another is picked, the quote still has the one it was saved with.
   const typedVehicle =
     state.typed.vehicle ?? (state.vehicleId || state.typed.cleared ? null : typedVehicleOf(quote))
@@ -283,12 +292,6 @@ export function QuotePageClient({
     },
     [state]
   )
-  const handleNoteTypeChange = useCallback(
-    (v: 'public' | 'internal') => {
-      state.setNoteType(v)
-    },
-    [state]
-  )
   const handleRevoke = useCallback(async () => {
     const result = await revokeQuotePublicLink(quote.id)
     if (result.success) router.refresh()
@@ -334,8 +337,6 @@ export function QuotePageClient({
         t={t}
       />
       <QuoteNotesEditor
-        noteType={state.noteType}
-        onNoteTypeChange={handleNoteTypeChange}
         description={state.description}
         onDescriptionChange={handleDescriptionChange}
         notes={state.notes}
@@ -395,8 +396,8 @@ export function QuotePageClient({
                   <ArrowLeft className="h-4 w-4 shrink-0" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <StatusBadge kind="quote" status={state.status} className="shrink-0">
-                        {quoteStatusLabel(state.status, tStatus)}
+                      <StatusBadge kind="quote" status={shownStatus} className="shrink-0">
+                        {quoteStatusLabel(shownStatus, tStatus)}
                       </StatusBadge>
                       <h1 className="truncate text-lg font-semibold leading-tight">
                         {quote.title}
@@ -540,10 +541,11 @@ export function QuotePageClient({
 
             {/* Above everything else: it is usually why the quote was opened. */}
             {quote.customerMessage &&
-              !quote.responseDismissedAt &&
-              (state.status === 'changes_requested' || state.status === 'accepted') && (
+              (['changes_requested', 'draft', 'sent'].includes(state.status) ||
+                (state.status === 'accepted' && !quote.responseDismissedAt)) && (
                 <div className="shrink-0 px-4 pt-3">
                   <QuoteCustomerResponse
+                    quoteId={quote.id}
                     status={state.status}
                     message={quote.customerMessage}
                     respondedAt={quote.updatedAt}
@@ -681,6 +683,7 @@ export function QuotePageClient({
                 customer={state.selectedCustomer}
                 currencyCode={currencyCode}
                 distanceUnit={distanceUnit}
+                leftOutCount={leftOutCount}
                 // A refused save stops the conversion: going on would convert
                 // what the database held, and the edit on screen would be lost.
                 saveFirst={async () => !state.hasUnsavedChanges || (await state.saveNow())}
@@ -727,6 +730,7 @@ export function QuotePageClient({
                     showNone={!!state.convertVehicleId}
                     currencyCode={currencyCode}
                     distanceUnit={distanceUnit}
+                    leftOutCount={leftOutCount}
                   />
                   <div className="flex gap-2">
                     <Button

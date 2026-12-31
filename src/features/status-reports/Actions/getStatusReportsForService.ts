@@ -10,6 +10,7 @@ const REPORT_SUMMARY = {
   message: true,
   status: true,
   videoUrl: true,
+  videoFileName: true,
   createdAt: true,
   publicToken: true,
   expiresAt: true,

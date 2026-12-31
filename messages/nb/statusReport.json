@@ -21,7 +21,9 @@
     "videoReady": "Video klar",
     "record": "Ta opp",
     "uploadFile": "Last opp",
-    "expiresLabel": "Lenken utløper"
+    "expiresLabel": "Lenken utløper",
+    "expiresHelp": "Etter denne dagen stenges lenken og videoen slettes. Rapporten og svaret fra kunden blir værende her.",
+    "noCustomer": "Det er ingen kunde å sende til. Opprett rapporten, og kopier lenken i stedet."
   },
   "send": {
     "title": "Send statusrapport",
@@ -89,7 +91,8 @@
     "sentAt": "Sendt",
     "sentVia": "Sendt via",
     "messageLabel": "Melding",
-    "videoLabel": "Video"
+    "videoLabel": "Video",
+    "videoDeleted": "Videoen ble slettet da lenken utløp."
   },
   "notify": {
     "defaultMessage": "Hei {name}, vi har en statusoppdatering på din {vehicle}. Se den her: {url}",

@@ -136,7 +136,6 @@
     "attached": "{name} (pielikumā)",
     "quoteImages": "Tāmes fotoattēli",
     "validityFooterUntil": "Tāme ir spēkā līdz {date}",
-    "validityFooter30": "Tāme ir spēkā 30 dienas",
     "viewPortal": "Klientu portāls: {url}",
     "tel": "Tālr.: {phone}",
     "customFieldsTitle": "Papildu informācija",

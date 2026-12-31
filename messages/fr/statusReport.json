@@ -21,7 +21,9 @@
     "videoReady": "Vidéo prête",
     "record": "Enregistrer",
     "uploadFile": "Téléverser",
-    "expiresLabel": "Le lien expire"
+    "expiresLabel": "Le lien expire",
+    "expiresHelp": "Après ce jour, le lien se ferme et la vidéo est supprimée. Le rapport et la réponse du client restent ici.",
+    "noCustomer": "Il n'y a pas de client à qui l'envoyer. Créez le rapport, puis copiez son lien."
   },
   "send": {
     "title": "Envoyer le rapport d'état",
@@ -89,7 +91,8 @@
     "sentAt": "Envoyé",
     "sentVia": "Envoyé via",
     "messageLabel": "Message",
-    "videoLabel": "Vidéo"
+    "videoLabel": "Vidéo",
+    "videoDeleted": "La vidéo a été supprimée à l'expiration du lien."
   },
   "notify": {
     "defaultMessage": "Bonjour {name}, nous avons une mise à jour de l'état de votre {vehicle}. Consultez-la ici : {url}",

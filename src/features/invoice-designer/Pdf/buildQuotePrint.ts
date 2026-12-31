@@ -337,13 +337,17 @@ export function quoteDocumentData(
     company_org_number: '',
     company_vat_number: '',
     bank_account: '',
-    footer_note: `${
-      validDate
-        ? labels.validityFooterUntil
+    // Without a date it says nothing about how long the quote holds: the
+    // workshop never promised one, and the customer can accept it any day.
+    footer_note: [
+      validDate &&
+        (labels.validityFooterUntil
           ? fillTemplate(labels.validityFooterUntil, { date: validDate })
-          : `This quote is valid until ${validDate}`
-        : L('validityFooter30', 'This quote is valid for 30 days')
-    } · ${shopName}`,
+          : `This quote is valid until ${validDate}`),
+      shopName,
+    ]
+      .filter(Boolean)
+      .join(' · '),
   }
   for (const cfEntry of [...(input.customFields ?? []), ...(input.recordCustomFields ?? [])]) {
     if (cfEntry.value === '' || cfEntry.value == null) continue

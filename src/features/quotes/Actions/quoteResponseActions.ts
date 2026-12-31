@@ -102,7 +102,7 @@ export async function getQuoteResponses() {
         where: {
           organizationId,
           status: { in: ['accepted', 'changes_requested'] },
-          // A dismissed acceptance keeps its status, so it is left out here.
+          // A dismissed answer keeps its status, so it is left out here.
           responseDismissedAt: null,
         },
         select: {
@@ -134,13 +134,12 @@ export async function getQuoteResponses() {
 }
 
 /**
- * Authenticated — the workshop has dealt with a customer's response.
+ * Authenticated — takes a customer's response off the dashboard's list.
  *
- * A change request sends the quote back to draft, because the workshop is
- * revising it. An acceptance keeps its status: it is the customer's agreement,
- * converting still wants it, and where accepted quotes lock, changing it here
- * would release the lock without an owner or admin. It is only taken off the
- * list of responses.
+ * Nothing else: the quote keeps its status and what the customer wrote stays
+ * on it. An acceptance is the customer's agreement, and a change request is
+ * work still to be done; tidying the list settles neither. Taking a quote back
+ * to draft to revise it is updateQuoteStatus, from the quote itself.
  */
 export async function acknowledgeQuoteResponse(quoteId: string) {
   return withAuth(
@@ -150,12 +149,9 @@ export async function acknowledgeQuoteResponse(quoteId: string) {
       })
       if (!quote) throw new Error('Quote not found')
 
-      const revising = quote.status === 'changes_requested'
       await db.quote.update({
         where: { id: quoteId },
-        data: revising
-          ? { status: 'draft', customerMessage: null }
-          : { responseDismissedAt: new Date() },
+        data: { responseDismissedAt: new Date() },
       })
 
       // The dashboard lists responses from its own server render, so without
@@ -163,7 +159,7 @@ export async function acknowledgeQuoteResponse(quoteId: string) {
       revalidatePath('/')
       revalidatePath('/quotes')
       revalidatePath(`/quotes/${quoteId}`)
-      return { success: true, status: revising ? 'draft' : quote.status }
+      return { success: true, status: quote.status }
     },
     {
       requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.QUOTES }],

@@ -20,12 +20,15 @@ export function ConvertTargetChoice({
   showNone,
   currencyCode,
   distanceUnit,
+  leftOutCount = 0,
 }: {
   state: ConvertTargetsState
   /** Says that there is no open work order, once there is a vehicle to say it of. */
   showNone: boolean
   currencyCode: string
   distanceUnit: string
+  /** How many of the quote's lines are left out of the total. */
+  leftOutCount?: number
 }) {
   const t = useTranslations('quotes')
   const marine = useServiceType() === 'marine'
@@ -98,6 +101,9 @@ export function ConvertTargetChoice({
           </>
         )}
       </div>
+      {leftOutCount > 0 && (
+        <p className="text-sm">{t('page.convertLeftOut', { count: leftOutCount })}</p>
+      )}
     </div>
   )
 }

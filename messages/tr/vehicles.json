@@ -531,6 +531,7 @@
     "willReceive": "mesaj alacak",
     "excludedCount": "{count} hariç",
     "nobodyToRemind": "Bu dönemde hatırlatılacak kimse yok. Tarihi olan her araç ya hatırlatıldı, ya randevu aldı ya da ulaşılamıyor.",
+    "noDatesYet": "Henüz hiçbir aracın muayene tarihi yok. Araçta girin veya bir muayenede “Sonraki muayene” tarihini seçin.",
     "overdueOn": "{date} tarihinden beri gecikmiş",
     "excludedTitle": "Dahil edilmeyenler",
     "excludedDescription": "Her birinin bir nedeni var. Nedeni müşteride veya araçta düzeltin, listede görünür.",

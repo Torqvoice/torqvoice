@@ -55,6 +55,8 @@ export interface QuoteRecord {
   viewCount: number
   lastViewedAt: Date | null
   convertedToId: string | null
+  /** The job it became; null when it is no job yet, or the job was deleted. */
+  convertedJob?: { id: string; vehicleId: string | null } | null
   inspectionId: string | null
   createdAt: Date
   updatedAt: Date
