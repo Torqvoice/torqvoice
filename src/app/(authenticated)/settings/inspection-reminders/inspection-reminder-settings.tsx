@@ -154,7 +154,7 @@ export function InspectionReminderSettings({
             <div className="space-y-1.5">
               <Label htmlFor="ir-mode">{t('bookingMode')}</Label>
               <Select value={mode} onValueChange={setMode}>
-                <SelectTrigger id="ir-mode" className="max-w-xs">
+                <SelectTrigger id="ir-mode" className="w-full max-w-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

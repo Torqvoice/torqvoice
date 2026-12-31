@@ -476,7 +476,7 @@ function QuoteCard({
         ])}
       </p>
       <div className="mt-auto pt-0.5">
-        <PortalAcceptQuoteButton quoteId={quote.id}>
+        <PortalAcceptQuoteButton quoteId={quote.id} total={quote.total}>
           <PortalLinkButton variant="outline" href={quote.url}>
             {t('readQuote')}
           </PortalLinkButton>

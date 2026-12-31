@@ -85,14 +85,14 @@ export function ConcernListEditor({
               // An emptied row goes when it is left, not while it is typed in.
               if (item.trim() === '') write(items.filter((_, j) => j !== i))
             }}
-            className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none disabled:cursor-not-allowed disabled:opacity-70"
+            className="h-8 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm disabled:cursor-not-allowed disabled:opacity-70"
           />
           {!disabled && (
             <button
               type="button"
               aria-label={t('removeConcern')}
               onClick={() => write(items.filter((_, j) => j !== i))}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:h-8 pointer-coarse:w-8 pointer-coarse:opacity-100"
             >
               <X className="h-3.5 w-3.5" />
             </button>
