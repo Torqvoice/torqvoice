@@ -142,6 +142,15 @@ describe('the offer for a stored document', () => {
     expect(await workshopTaxOffer('org-1', 'workOrder', 'sr-1')).toBeNull()
   })
 
+  it('goes by the customer the job was done for, not the vehicle’s new owner', async () => {
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+      ...openJob,
+      customer: { taxExempt: false },
+      vehicle: { customer: { taxExempt: true } },
+    } as never)
+    expect(await workshopTaxOffer('org-1', 'workOrder', 'sr-1')).not.toBeNull()
+  })
+
   it('is made to a draft quote and to no other', async () => {
     const draft = { taxRate: 0, status: 'draft', sentAt: null, customer: null }
     vi.mocked(db.quote.findFirst).mockResolvedValue(draft as never)

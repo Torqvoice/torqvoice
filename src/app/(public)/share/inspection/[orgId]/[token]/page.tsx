@@ -1,3 +1,4 @@
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { getTranslations } from 'next-intl/server'
 import { closedShareLinkTitle, ShareLinkClosed } from '@/components/share-link-expired'
 import { ShareLinkOpenUntil } from '@/components/share-link-open-until'
@@ -130,6 +131,13 @@ export default async function PublicInspectionPage({
   if (!inspection) {
     return <ShareLinkClosed organizationId={orgId} status="gone" kind="inspection" />
   }
+  // The report names who it was made out to, not a later owner of the vehicle.
+  inspection.vehicle.customer = await inspectionCustomer(
+    orgId,
+    inspection,
+    inspection.vehicle.customer,
+    { name: true }
+  )
 
   // Every setting, as the PDF loads them: the certificate design reads its
   // own keys and falls back to the invoice's, and which of those a saved

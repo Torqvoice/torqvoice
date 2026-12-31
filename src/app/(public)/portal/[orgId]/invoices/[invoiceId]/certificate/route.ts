@@ -76,6 +76,7 @@ export async function GET(
     const certificate = await linkedCertificatePdf(
       session.organizationId,
       record.inspectionId,
+      session.customerId,
       locale
     )
     if (!certificate) {

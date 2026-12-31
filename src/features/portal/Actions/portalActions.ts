@@ -36,6 +36,8 @@ import { gateFleetNumber, isFleetNumberEnabled } from '@/features/vehicles/Lib/f
 import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
 import { PORTAL_REQUEST_MAX_FILES } from '@/features/portal/Lib/portalUploads'
 import { ownPortalUploadUrl } from '@/features/portal/Lib/portalUploadOwner.server'
+import { ofCustomer } from '@/lib/service-record'
+import { inspectionsOfCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { vehicleName } from '@/lib/vehicle-name'
 
 // ─── Vehicles ─────────────────────────────────────────────────────────────
@@ -54,8 +56,8 @@ export async function getPortalVehicles() {
         // The workshop's vehicle photo is internal — never sent to customers.
         _count: {
           select: {
-            serviceRecords: true,
-            inspections: true,
+            serviceRecords: { where: ofCustomer(customerId) },
+            inspections: { where: await inspectionsOfCustomer(organizationId, customerId) },
           },
         },
       },
@@ -86,7 +88,10 @@ export async function getPortalVehicleDetail(vehicleId: string) {
         mileage: true,
         fuelType: true,
         transmission: true,
+        // Only this customer's own: what was done for a previous owner stays
+        // theirs, and never shows to whoever has the vehicle now.
         serviceRecords: {
+          where: ofCustomer(customerId),
           select: {
             id: true,
             title: true,
@@ -105,6 +110,7 @@ export async function getPortalVehicleDetail(vehicleId: string) {
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
         },
         inspections: {
+          where: await inspectionsOfCustomer(organizationId, customerId),
           select: {
             id: true,
             status: true,
@@ -155,7 +161,14 @@ export async function getPortalVehicleTires(vehicleId: string) {
     const look = await loadPortalLook(organizationId)
     if (!look.showTires) return []
     const sets = await db.tireSet.findMany({
-      where: { organizationId, status: 'stored', vehicleId, vehicle: { customerId } },
+      // Not a set the workshop keeps for the vehicle's previous owner.
+      where: {
+        organizationId,
+        status: 'stored',
+        vehicleId,
+        vehicle: { customerId },
+        ...ofCustomer(customerId),
+      },
       select: {
         id: true,
         season: true,
@@ -188,7 +201,7 @@ export async function getPortalInvoices() {
     const invoices = await db.serviceRecord.findMany({
       where: {
         organizationId,
-        OR: [{ vehicle: { customerId } }, { customerId }],
+        ...ofCustomer(customerId),
         // And the ones the workshop cancelled after they went out: the
         // customer holds a copy, so the portal shows it, marked cancelled.
         status: { in: ['completed', 'cancelled'] },
@@ -237,7 +250,7 @@ export async function getPortalInvoiceSheet(invoiceId: string) {
       where: {
         id: invoiceId,
         organizationId,
-        OR: [{ vehicle: { customerId } }, { customerId }],
+        ...ofCustomer(customerId),
         status: { in: ['completed', 'cancelled'] },
         ...(await notAwaitingReference(organizationId)),
       },
@@ -260,7 +273,7 @@ export async function getPortalInvoiceSheet(invoiceId: string) {
           documentCustomerId(assembly.record)
         ),
         visitConditionMapIn(organizationId, assembly.conditionMap, locale),
-        linkedCertificateInspectionId(organizationId, assembly.record.inspectionId),
+        linkedCertificateInspectionId(organizationId, assembly.record.inspectionId, customerId),
         record.publicToken ? openInvoiceLinkIds(organizationId, [record.id]) : new Set<string>(),
       ])
     const torqvoiceLogoDataUri = features.brandingRemoved
@@ -342,9 +355,7 @@ export async function getPortalQuotes() {
 export async function getPortalInspections() {
   return withPortalAuth(async ({ customerId, organizationId }) => {
     const inspections = await db.inspection.findMany({
-      where: {
-        vehicle: { customerId, organizationId },
-      },
+      where: await inspectionsOfCustomer(organizationId, customerId),
       select: {
         id: true,
         status: true,

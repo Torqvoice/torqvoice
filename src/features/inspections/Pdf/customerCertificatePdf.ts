@@ -22,6 +22,7 @@ import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { getAppBaseUrl } from '@/lib/app-url'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/fleetNumberSetting'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { linkedCertificateInspectionId } from '@/features/inspections/Lib/linkedCertificate.server'
 import { buildCertificatePdfBuffer } from './buildCertificatePdfBuffer'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
@@ -98,6 +99,12 @@ export async function buildCustomerCertificatePdf({
   })
 
   if (!inspection) return null
+  inspection.vehicle.customer = await inspectionCustomer(
+    orgId,
+    inspection,
+    inspection.vehicle.customer,
+    { name: true }
+  )
 
   const [settings, org] = await Promise.all([
     db.appSetting.findMany({ where: { organizationId: orgId } }),
@@ -216,14 +223,15 @@ export async function buildCustomerCertificatePdf({
 
 /**
  * The certificate of the inspection a job or a quote is linked to, for the
- * customer, or null when there is none to give.
+ * customer it is for, or null when there is none to give.
  */
 export async function linkedCertificatePdf(
   organizationId: string,
   inspectionId: string | null | undefined,
+  customerId: string | null,
   locale: string
 ): Promise<{ body: ArrayBuffer; fileName: string } | null> {
-  const id = await linkedCertificateInspectionId(organizationId, inspectionId)
+  const id = await linkedCertificateInspectionId(organizationId, inspectionId, customerId)
   if (!id) return null
   return buildCustomerCertificatePdf({ inspectionId: id, organizationId, locale })
 }
@@ -235,9 +243,10 @@ export async function linkedCertificatePdf(
 export async function linkedCertificateAttachment(
   organizationId: string,
   inspectionId: string | null | undefined,
+  customerId: string | null,
   locale: string
 ): Promise<{ filename: string; content: Buffer } | null> {
-  const certificate = await linkedCertificatePdf(organizationId, inspectionId, locale)
+  const certificate = await linkedCertificatePdf(organizationId, inspectionId, customerId, locale)
   if (!certificate) return null
   return { filename: certificate.fileName, content: Buffer.from(certificate.body) }
 }

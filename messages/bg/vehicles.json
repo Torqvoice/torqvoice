@@ -387,6 +387,7 @@
     "searchCustomers": "Търсене на клиенти...",
     "noCustomerFound": "Не е намерен клиент.",
     "noCustomer": "Няма клиент",
+    "jobsStayWithOwner": "Предишните поръчки и фактури остават за {name}.",
     "addCustomer": "Добави клиент",
     "make": "Марка *",
     "model": "Модел *",

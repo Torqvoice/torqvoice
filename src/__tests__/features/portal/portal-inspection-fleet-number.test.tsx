@@ -86,12 +86,13 @@ vi.mock('@/lib/db', () => ({
         items: [],
       })),
     },
+    vehicle: { findMany: vi.fn(async () => [{ id: 'v1' }]) },
     appSetting: {
-      findMany: vi.fn(async ({ where }: { where: { key: unknown } }) =>
+      findMany: vi.fn(async ({ where }: { where: { key?: unknown } }) =>
         state.settings.filter((row) =>
           typeof where.key === 'string'
             ? row.key === where.key
-            : (where.key as { in: string[] }).in.includes(row.key)
+            : (where.key as { in: string[] } | undefined)?.in.includes(row.key)
         )
       ),
       findFirst: vi.fn(async () => null),

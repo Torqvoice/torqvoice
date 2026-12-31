@@ -53,8 +53,9 @@ describe('toSheetEntries', () => {
     expect(entry.technicianName).toBe('Kari Berg')
   })
 
-  it('uses the vehicle customer instead of the direct customer and serializes dates', async () => {
+  it('names the vehicle’s owner on a job without a customer of its own and serializes dates', async () => {
     const row = entryRow()
+    row.serviceRecord.customer = null
 
     expect(await toSheetEntries([row])).toEqual([
       {
@@ -81,6 +82,12 @@ describe('toSheetEntries', () => {
       },
     ])
     expect(db.user.findMany).not.toHaveBeenCalled()
+  })
+
+  it('names the customer the job was done for, not the vehicle’s new owner', async () => {
+    const [serialized] = await toSheetEntries([entryRow()])
+
+    expect(serialized.job.clientName).toBe('Direct customer')
   })
 
   it('uses the direct customer for a counter sale without a vehicle', async () => {
@@ -125,8 +132,9 @@ describe('toSheetEntries', () => {
   it.each([
     null,
     undefined,
-  ])('does not fall back to the direct customer when a vehicle has a %s customer', async (customer) => {
+  ])('leaves a job unnamed when it has no customer and the vehicle a %s one', async (customer) => {
     const row = entryRow()
+    row.serviceRecord.customer = null
     row.serviceRecord.vehicle = { make: 'Volvo', model: 'V70', licensePlate: null, customer }
 
     const [serialized] = await toSheetEntries([row])

@@ -2,6 +2,10 @@
 
 import { db } from '@/lib/db'
 import { findSharedDocument } from '@/lib/share-link.server'
+import {
+  inspectionCustomer,
+  inspectionCustomers,
+} from '@/features/inspections/Lib/inspectionOwner.server'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { notify } from '@/lib/notify'
@@ -65,7 +69,13 @@ export async function createQuoteRequest(input: unknown) {
     },
   })
 
-  const customerName = inspection.vehicle?.customer?.name || 'A customer'
+  const customer = await inspectionCustomer(
+    inspection.organizationId,
+    inspection,
+    inspection.vehicle?.customer ?? null,
+    { name: true }
+  )
+  const customerName = customer?.name || 'A customer'
   // The desk reads the notification before the page: name what was asked
   // for, the first few checks, and how many more there are.
   const names = (inspection.items ?? []).map((item) => item.name)
@@ -163,7 +173,18 @@ export async function getQuoteRequests() {
         orderBy: { createdAt: 'desc' },
         take: 20,
       })
-      return requests
+      const customerOf = await inspectionCustomers(
+        organizationId,
+        requests.map((request) => request.inspection)
+      )
+      return requests.map((request) => {
+        const { inspection } = request
+        const customer = customerOf(inspection.id, inspection.vehicle.customer)
+        return {
+          ...request,
+          inspection: { ...inspection, vehicle: { ...inspection.vehicle, customer } },
+        }
+      })
     },
     {
       requiredPermissions: [

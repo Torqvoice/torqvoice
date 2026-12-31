@@ -1,5 +1,6 @@
 import 'server-only'
 import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
+import { inspectionCustomers } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import type { Cursor } from '@/lib/keyset'
 import { shareExpiry } from '@/lib/share-expiry'
@@ -145,6 +146,7 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
       select: {
         id: true,
         publicToken: true,
+        vehicleId: true,
         template: { select: { name: true } },
         vehicle: VEHICLE,
         ...SHARE_FACT_COLUMNS,
@@ -160,12 +162,31 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
         sentAt: true,
         createdAt: true,
         expiresAt: true,
-        serviceRecord: { select: { id: true, title: true, vehicleId: true, vehicle: VEHICLE } },
+        serviceRecord: {
+          select: {
+            id: true,
+            title: true,
+            vehicleId: true,
+            customer: { select: { name: true } },
+            vehicle: VEHICLE,
+          },
+        },
         inspection: {
-          select: { id: true, template: { select: { name: true } }, vehicle: VEHICLE },
+          select: {
+            id: true,
+            vehicleId: true,
+            template: { select: { name: true } },
+            vehicle: VEHICLE,
+          },
         },
       },
     }),
+  ])
+
+  // An inspection is named after whom it was done for, not a later owner.
+  const inspectionCustomerOf = await inspectionCustomers(organizationId, [
+    ...inspections,
+    ...reports.flatMap((r) => (!r.serviceRecord && r.inspection ? [r.inspection] : [])),
   ])
 
   const rows: ShareLinkRow[] = []
@@ -215,7 +236,7 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
       token: r.publicToken ?? '',
       label: r.template.name,
       detail: vehicleLabel(r.vehicle),
-      customer: r.vehicle?.customer?.name ?? '',
+      customer: inspectionCustomerOf(r.id, r.vehicle?.customer ?? null)?.name ?? '',
       href: `/inspections/${r.id}`,
       sharedAt: r.sharedAt?.toISOString() ?? null,
       viewCount: null,
@@ -230,6 +251,10 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
   for (const r of reports) {
     const job = r.serviceRecord
     const vehicle = job?.vehicle ?? r.inspection?.vehicle ?? null
+    const customer =
+      !job && r.inspection
+        ? inspectionCustomerOf(r.inspection.id, vehicle?.customer ?? null)
+        : (job?.customer ?? vehicle?.customer)
     const href = job
       ? job.vehicleId
         ? `/vehicles/${job.vehicleId}/service/${job.id}`
@@ -243,7 +268,7 @@ async function collectShareLinks(organizationId: string): Promise<ShareLinkRow[]
       token: r.publicToken,
       label: r.title || job?.title || r.inspection?.template.name || '',
       detail: vehicleLabel(vehicle),
-      customer: vehicle?.customer?.name ?? '',
+      customer: customer?.name ?? '',
       href,
       sharedAt: (r.sentAt ?? r.createdAt).toISOString(),
       viewCount: null,

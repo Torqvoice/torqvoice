@@ -24,6 +24,7 @@ import { NO_EQUIPMENT, printableEquipment } from '@/features/equipment/Lib/equip
 import { findingLine } from '@/features/fault-codes/Lib/codes'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
 import { readFile } from 'fs/promises'
+import { documentCustomerId } from '@/features/invoices/Lib/telegramQr'
 import { db } from '@/lib/db'
 import { resolveWorkshopTimeZone, startOfZonedDay } from '@/lib/timezone'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -606,10 +607,15 @@ async function assembleLive(
       : all
         ? await loadLinkedInspectionResults(organizationId, record.vehicleId, record.inspectionId, {
             photos: false,
+            customerId: documentCustomerId(record),
           })
         : await inspectionResultsFor(
             organizationId,
-            { vehicleId: record.vehicleId, inspectionId: record.inspectionId },
+            {
+              vehicleId: record.vehicleId,
+              inspectionId: record.inspectionId,
+              customerId: documentCustomerId(record),
+            },
             template.layoutConfig!,
             { photos: results === 'print' }
           )
@@ -621,7 +627,7 @@ async function assembleLive(
     fleetNumberEnabledIn(settingsMap, await getFeatures(organizationId))
   const recordCustomFields = await getRecordCustomFieldsForPrint(organizationId, {
     vehicleId: record.vehicleId,
-    customerId: record.customerId ?? record.vehicle?.customerId,
+    customerId: documentCustomerId(record),
   })
   // The readings taken on this job of the vehicle's other meters, for a
   // workshop that has meters; a design prints them only where it places them.

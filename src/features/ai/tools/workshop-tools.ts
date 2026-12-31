@@ -681,7 +681,7 @@ PostgreSQL database schema (use these exact table/column names in queries):
 
 vehicles (id, make, model, year, vin, "licensePlate", color, mileage, "fuelType", transmission, "engineSize", "purchaseDate", "purchasePrice", "isArchived", "createdAt", "updatedAt", "customerId") -- "licensePlate" is stored in upper case with the spaces and hyphens as typed; match it with ILIKE
 
-service_records (id, title, description, type, status, cost, mileage, "serviceDate", "startDateTime", "endDateTime", "shopName", "techName", parts, "laborHours", "diagnosticNotes", "invoiceNotes", subtotal, "taxRate", "taxAmount", "totalAmount", "invoiceNumber", "discountType", "discountValue", "discountAmount", "manuallyPaid", "createdAt", "updatedAt", "vehicleId", "customerId", "technicianId", "sortOrder") -- "vehicleId" is NULL for parts-only counter sales; those link "customerId" directly
+service_records (id, title, description, type, status, cost, mileage, "serviceDate", "startDateTime", "endDateTime", "shopName", "techName", parts, "laborHours", "diagnosticNotes", "invoiceNotes", subtotal, "taxRate", "taxAmount", "totalAmount", "invoiceNumber", "discountType", "discountValue", "discountAmount", "manuallyPaid", "createdAt", "updatedAt", "vehicleId", "customerId", "technicianId", "sortOrder") -- "vehicleId" is NULL for parts-only counter sales; the customer of a job is COALESCE(service_records."customerId", vehicles."customerId")
 
 service_parts (id, "partNumber", name, quantity, unit, category, "unitPrice", total, "serviceRecordId")
 
@@ -722,7 +722,7 @@ service_attachments (id, "fileName", "fileUrl", "fileType", "fileSize", category
 Key relationships:
 - vehicles."customerId" → customers.id
 - service_records."vehicleId" → vehicles.id (NULL for counter sales)
-- service_records."customerId" → customers.id (set only for counter sales)
+- service_records."customerId" → customers.id (set for counter sales, and for jobs done before the vehicle got a new owner; when it is NULL the customer is the vehicle's: always read the customer as COALESCE(service_records."customerId", vehicles."customerId"))
 - service_parts."serviceRecordId" → service_records.id
 - service_labor."serviceRecordId" → service_records.id
 - payments."serviceRecordId" → service_records.id

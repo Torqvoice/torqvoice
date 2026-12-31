@@ -69,7 +69,7 @@ describe('jobs in the search box', () => {
       expect.arrayContaining([
         { title: has('hansen') },
         { customer },
-        { vehicle: { customer } },
+        { customerId: null, vehicle: { customer } },
         { vehicle: { licensePlate: has('hansen') } },
       ])
     )

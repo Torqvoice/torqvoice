@@ -387,6 +387,7 @@
     "searchCustomers": "Klanten zoeken...",
     "noCustomerFound": "Geen klant gevonden.",
     "noCustomer": "Geen klant",
+    "jobsStayWithOwner": "Eerdere werkorders en facturen blijven bij {name}.",
     "addCustomer": "Klant toevoegen",
     "make": "Merk *",
     "model": "Model *",

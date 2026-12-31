@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
+import { documentCustomerId } from '@/features/invoices/Lib/telegramQr'
 import { db } from '@/lib/db'
 import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
@@ -32,14 +33,24 @@ export async function GET(
 
     const record = await db.serviceRecord.findUnique({
       where: { publicToken: token },
-      select: { organizationId: true, inspectionId: true },
+      select: {
+        organizationId: true,
+        inspectionId: true,
+        customerId: true,
+        vehicle: { select: { customerId: true } },
+      },
     })
     if (!record || record.organizationId !== orgId) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
     const locale = await resolveCustomerLocale(orgId, (await headers()).get('accept-language'))
-    const certificate = await linkedCertificatePdf(orgId, record.inspectionId, locale)
+    const certificate = await linkedCertificatePdf(
+      orgId,
+      record.inspectionId,
+      documentCustomerId(record),
+      locale
+    )
     if (!certificate) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }

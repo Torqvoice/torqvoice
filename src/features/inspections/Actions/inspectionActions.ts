@@ -18,6 +18,7 @@ import { commonDefectNotes } from '../Lib/commonDefectNotes.server'
 import { finishInspection, takeUpInspection } from '../Lib/completeInspection.server'
 import { startInspection } from '../Lib/startInspection.server'
 import { defectLineText, defectsWorstFirst } from '../Lib/conversion'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import {
@@ -161,6 +162,7 @@ export async function getInspectionsPaginated(params: {
 export async function getInspection(id: string) {
   return withAuth(
     async ({ organizationId }) => {
+      const contact = { id: true, name: true, email: true, phone: true, telegramChatId: true }
       const inspection = await db.inspection.findFirst({
         where: { id, organizationId },
         include: {
@@ -176,9 +178,7 @@ export async function getInspection(id: string) {
               tsn: true,
               licensePlate: true,
               mileage: true,
-              customer: {
-                select: { id: true, name: true, email: true, phone: true, telegramChatId: true },
-              },
+              customer: { select: contact },
             },
           },
           template: {
@@ -213,7 +213,19 @@ export async function getInspection(id: string) {
       // post-delete re-render of the inspection route.
       if (!inspection) return inspection
       const enabled = await isTypeKeyEnabled(organizationId)
-      return { ...inspection, vehicle: gateTypeKey(inspection.vehicle, enabled) }
+      return {
+        ...inspection,
+        vehicle: {
+          ...gateTypeKey(inspection.vehicle, enabled),
+          // Who it was done for, so sending it again never reaches a new owner.
+          customer: await inspectionCustomer(
+            organizationId,
+            inspection,
+            inspection.vehicle.customer,
+            contact
+          ),
+        },
+      }
     },
     {
       requiredPermissions: [
@@ -659,7 +671,13 @@ export async function createQuoteFromInspection(id: string) {
         where: { id, organizationId },
         include: {
           vehicle: {
-            select: { id: true, make: true, model: true, year: true, customerId: true },
+            select: {
+              id: true,
+              make: true,
+              model: true,
+              year: true,
+              customer: { select: { id: true } },
+            },
           },
           template: { select: { name: true } },
           items: { orderBy: { sortOrder: 'asc' } },
@@ -684,6 +702,10 @@ export async function createQuoteFromInspection(id: string) {
       // inspection: the hours are what is left to fill in.
       const laborRate = Number(rate?.value) || 0
       const vehicle = inspection.vehicle
+      // Whose inspection it is, and who asked for the quote from its link.
+      const customer = await inspectionCustomer(organizationId, inspection, vehicle.customer, {
+        id: true,
+      })
       const request = inspection.quoteRequests?.[0] ?? null
       const requested = request
         ? inspection.items.filter((item) => request.selectedItemIds.includes(item.id))
@@ -698,7 +720,7 @@ export async function createQuoteFromInspection(id: string) {
             vehicle: `${vehicleName(vehicle)}`,
           }),
           vehicleId: vehicle.id,
-          customerId: vehicle.customerId ?? undefined,
+          customerId: customer?.id,
           inspectionId: inspection.id,
           status: 'draft',
           notes: request

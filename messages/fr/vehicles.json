@@ -387,6 +387,7 @@
     "searchCustomers": "Rechercher des clients...",
     "noCustomerFound": "Aucun client trouvé.",
     "noCustomer": "Aucun client",
+    "jobsStayWithOwner": "Les travaux et factures précédents restent chez {name}.",
     "addCustomer": "Ajouter un client",
     "make": "Marque *",
     "model": "Modèle *",

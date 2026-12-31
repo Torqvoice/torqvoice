@@ -11,6 +11,8 @@ const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   appSetting: { findMany: vi.fn() },
   customer: { findFirst: vi.fn(), deleteMany: vi.fn() },
+  // Kept from a sold vehicle: none, so the delete goes ahead.
+  serviceRecord: { findFirst: vi.fn(async () => null) },
   $transaction: vi.fn(),
 }))
 vi.mock('@/lib/db', () => ({ db }))

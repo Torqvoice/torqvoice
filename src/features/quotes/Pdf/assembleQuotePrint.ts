@@ -148,6 +148,7 @@ export async function assembleQuotePrint(
   const inspectionResults = all
     ? await loadLinkedInspectionResults(organizationId, quote.vehicleId, quote.inspectionId, {
         photos: false,
+        customerId: quote.customerId,
       })
     : await inspectionResultsFor(organizationId, quote, layoutConfig)
   const template = templateFor(settingsMap)

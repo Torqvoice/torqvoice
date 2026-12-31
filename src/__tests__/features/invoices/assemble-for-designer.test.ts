@@ -149,6 +149,7 @@ describe('what is read for the designer', () => {
     expect(assembly.data.vehiclePhoto).toEqual(PHOTO)
     expect(loadLinkedInspectionResults).toHaveBeenCalledWith('org-1', 'veh-1', 'insp-1', {
       photos: false,
+      customerId: null,
     })
   })
 

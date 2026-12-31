@@ -9,6 +9,7 @@ import { isFleetNumberEnabled } from '@/features/vehicles/Lib/fleetNumberSetting
 import { db } from '@/lib/db'
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
 import { balanceAfterPayments } from '@/lib/money'
+import { ofCustomer } from '@/lib/service-record'
 import { zonedDayKey } from '@/lib/timezone'
 import { formatTypeKey } from '@/features/vehicles/Lib/typeKey'
 import { isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
@@ -604,7 +605,7 @@ async function customerContext(
   const jobs = (await db.serviceRecord.findMany({
     where: {
       organizationId,
-      OR: [{ customerId: customer.id }, { vehicle: { customerId: customer.id } }],
+      ...ofCustomer(customer.id),
     },
     select: jobSelect,
     orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],

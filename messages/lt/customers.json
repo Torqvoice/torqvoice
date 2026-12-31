@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Priskirti klientų numerius?",
     "assignNumbersDescription": "{count, plural, one {# klientas dar neturi} few {# klientai dar neturi} many {# klientų dar neturi} other {# klientų dar neturi}} numerio. Kiekvienas gauna kitą numerį iš eilės, seniausi pirmi. Klientai, kurie jau turi numerį, nekeičiami.",
     "assignNumbersDone": "{count, plural, one {Sunumeruotas # klientas} few {Sunumeruoti # klientai} many {Sunumeruota # kliento} other {Sunumeruota # klientų}}",
+    "deleteRefusedSoldVehicle": "Kliento {name} ištrinti negalima. Ankstesni šio kliento darbai su {vehicle} atitektų naujajam savininkui.",
     "selectedCount": "{count} pasirinkta",
     "clearSelection": "Valyti",
     "batchDelete": "Ištrinti ({count})",

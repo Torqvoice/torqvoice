@@ -14,6 +14,7 @@ import { loadPortalWorkshop } from '@/features/portal/Lib/workshop.server'
 import { db } from '@/lib/db'
 import { INVOICE_DISPLAY_TOTAL_COLUMNS, withDisplayTotal } from '@/lib/invoice-display-total'
 import { resolvePortalOrg } from '@/lib/portal-slug'
+import { ofCustomer } from '@/lib/service-record'
 import { openInvoiceLinkIds } from '@/lib/share-link.server'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 
@@ -51,7 +52,7 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
     if (!org || org.id !== organizationId) throw new Error('Not authenticated')
 
     const now = new Date()
-    const mine = { organizationId, OR: [{ vehicle: { customerId } }, { customerId }] }
+    const mine = { organizationId, ...ofCustomer(customerId) }
     const held = await notAwaitingReference(organizationId)
     const look = await loadPortalLook(organizationId)
 
@@ -174,7 +175,7 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
           year: true,
           licensePlate: true,
           mileage: true,
-          _count: { select: { serviceRecords: true } },
+          _count: { select: { serviceRecords: { where: ofCustomer(customerId) } } },
         },
       }),
       // Finished work whose warranty has an end date that has not passed.
@@ -186,6 +187,8 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
               organizationId,
               status: 'completed',
               vehicle: { customerId, isArchived: false },
+              // A warranty given to the previous owner is on their invoice.
+              ...ofCustomer(customerId),
               warrantyExpiresAt: { gte: now },
             },
             select: {
@@ -207,7 +210,7 @@ export async function getPortalHome(orgParam: string): Promise<PortalResult<Port
                 where: {
                   organizationId,
                   status: 'stored',
-                  OR: [{ customerId }, { vehicle: { customerId } }],
+                  ...ofCustomer(customerId),
                 },
                 select: {
                   id: true,

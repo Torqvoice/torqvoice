@@ -31,6 +31,8 @@ vi.mock('@/lib/db', async () => {
       quote: inMemoryTable(() => state.quotes),
       inspection: inMemoryTable(() => state.inspections),
       statusReport: inMemoryTable(() => state.reports),
+      // No vehicle here has had another owner.
+      appSetting: { findMany: async () => [] },
     },
   }
 })

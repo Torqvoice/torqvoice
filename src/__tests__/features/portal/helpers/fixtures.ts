@@ -67,6 +67,7 @@ export const fullHome: PortalHomeData = {
       status: 'in-progress',
       stage: 'working',
       vehicle: volvo,
+      vehicleUrl: '/portal/fjordside/vehicles/v60',
       startAt: '2026-11-14T07:05:00Z',
       promisedAt: '2026-11-14T15:00:00Z',
       update: {

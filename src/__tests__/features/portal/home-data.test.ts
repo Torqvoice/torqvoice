@@ -388,6 +388,13 @@ describe("the customer's cars", () => {
     expect(data.cars[0].url).toBe('/portal/egeland/vehicles/v1')
   })
 
+  it('links a job to its car only while the car is the customer’s', () => {
+    const jobs = [job({ status: 'in-progress' })]
+    const urlOf = (cars: ReturnType<typeof car>[]) => home({ cars, jobs }).jobs[0].vehicleUrl
+    expect(urlOf([car('v1', 'Volvo', 'V60')])).toBe('/portal/egeland/vehicles/v1')
+    expect(urlOf([])).toBeNull()
+  })
+
   it('does not call a car that is only booked "in the workshop"', () => {
     const data = home({ cars: [car('v1', 'Volvo', 'V60')], jobs: [job({ status: 'scheduled' })] })
     expect(data.cars[0].inWorkshop).toBe(false)

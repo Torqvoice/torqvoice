@@ -8,9 +8,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { db, languages } = vi.hoisted(() => ({
   languages: [] as string[],
   db: {
-    appSetting: { findUnique: vi.fn() },
     inspection: { findFirst: vi.fn() },
     inspectionQuoteRequest: { updateMany: vi.fn() },
+    // Which inspections stayed with a previous owner; none, unless a test says so.
+    appSetting: { findUnique: vi.fn() },
+    customer: { findFirst: vi.fn() },
   },
 }))
 vi.mock('@/lib/db', () => ({ db }))
@@ -58,7 +60,14 @@ const ITEMS = [
 
 const inspectionWith = (quoteRequests: unknown[]) => ({
   id: 'insp-1',
-  vehicle: { id: 'veh-1', make: 'Ford', model: 'Focus', year: 2019, customerId: 'cust-1' },
+  vehicleId: 'veh-1',
+  vehicle: {
+    id: 'veh-1',
+    make: 'Ford',
+    model: 'Focus',
+    year: 2019,
+    customer: { id: 'cust-1' },
+  },
   template: { name: 'Annual test' },
   items: ITEMS,
   quoteRequests,
@@ -68,10 +77,18 @@ const quoteWritten = () =>
   vi.mocked(createQuoteRecord).mock.calls[0][1] as {
     laborItems: { description: string; hours: number; rate: number }[]
     notes?: string
+    customerId?: string
   }
+
+/** One stored setting, by how its key begins; every other one is unset. */
+const setting = (startsWith: string, value: string) =>
+  db.appSetting.findUnique.mockImplementation(async ({ where }) => {
+    return where.organizationId_key.key.startsWith(startsWith) ? { value } : null
+  })
 
 beforeEach(() => {
   vi.clearAllMocks()
+  db.appSetting.findUnique.mockResolvedValue(null)
   languages.length = 0
 })
 
@@ -89,9 +106,21 @@ describe('a quote raised from an inspection', () => {
     expect(quoteWritten().notes).toBeUndefined()
   })
 
+  it('is for the customer the inspection was done for, also once the vehicle is sold', async () => {
+    db.inspection.findFirst.mockResolvedValue(inspectionWith([]))
+    await createQuoteFromInspection('insp-1')
+    expect(quoteWritten().customerId).toBe('cust-1')
+
+    vi.mocked(createQuoteRecord).mockClear()
+    setting('vehicle.keptInspections.', '{"insp-1":"seller"}')
+    db.customer.findFirst.mockResolvedValueOnce({ id: 'seller' })
+    await createQuoteFromInspection('insp-1')
+    expect(quoteWritten().customerId).toBe('seller')
+  })
+
   it('starts every line at the workshop’s labor rate, with the hours left to fill in', async () => {
     db.inspection.findFirst.mockResolvedValue(inspectionWith([]))
-    db.appSetting.findUnique.mockResolvedValueOnce({ value: '950' })
+    setting('workshop.defaultLaborRate', '950')
     await createQuoteFromInspection('insp-1')
     expect(quoteWritten().laborItems.map((l) => [l.hours, l.rate])).toEqual([
       [0, 950],

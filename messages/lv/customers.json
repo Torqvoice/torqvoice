@@ -21,6 +21,7 @@
     "assignNumbersTitle": "Piešķirt klientiem numurus?",
     "assignNumbersDescription": "{count, plural, one {# klientam vēl nav numura} other {# klientiem vēl nav numura}}. Katrs saņems nākamo numuru pēc kārtas, sākot ar vecāko. Klienti, kuriem numurs jau ir, netiks mainīti.",
     "assignNumbersDone": "{count, plural, one {# klients numurēts} other {# klienti numurēti}}",
+    "deleteRefusedSoldVehicle": "Klientu {name} nevar dzēst. Šī klienta iepriekšējie darbi ar {vehicle} pārietu jaunajam īpašniekam.",
     "selectedCount": "Atlasīti: {count}",
     "clearSelection": "Notīrīt",
     "batchDelete": "Dzēst ({count})",

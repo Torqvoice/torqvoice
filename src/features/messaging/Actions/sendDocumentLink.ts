@@ -6,6 +6,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { deliverSms } from '@/features/sms/Lib/deliverSms.server'
 import { getAppBaseUrl } from '@/lib/app-url'
 import type { AuditEvent } from '@/lib/audit'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import { demoGuard } from '@/lib/demo'
 import { assertInvoiceHasRequiredReference } from '@/features/customer-reference/Lib/invoiceGuard.server'
@@ -99,11 +100,20 @@ async function documentWithLink(
   } else {
     const inspection = await db.inspection.findFirst({
       where: { id, organizationId },
-      select: { vehicle: { select: { customer: { select: customerSelect } } } },
+      select: {
+        id: true,
+        vehicleId: true,
+        vehicle: { select: { customer: { select: customerSelect } } },
+      },
     })
     notFound = 'Inspection not found'
     if (!inspection) throw new Error(notFound)
-    customer = inspection.vehicle?.customer ?? null
+    customer = await inspectionCustomer(
+      organizationId,
+      inspection,
+      inspection.vehicle?.customer ?? null,
+      customerSelect
+    )
     path = `/inspections/${id}`
   }
 

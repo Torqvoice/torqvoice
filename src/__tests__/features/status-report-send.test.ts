@@ -15,7 +15,9 @@ const statusReport = {
   findFirst: vi.fn(),
   update: vi.fn().mockResolvedValue({}),
 }
-vi.mock('@/lib/db', () => ({ db: { statusReport } }))
+vi.mock('@/lib/db', () => ({
+  db: { statusReport, appSetting: { findUnique: vi.fn(async () => null) } },
+}))
 
 // withAuth is the thing that turns a throw into a returned error, so the test
 // needs the real behaviour rather than a pass-through.

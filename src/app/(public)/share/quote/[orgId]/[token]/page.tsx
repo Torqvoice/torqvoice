@@ -247,7 +247,7 @@ export default async function PublicQuotePage({
   const [labels, conditionMap, certificateInspection, inspectionResults] = await Promise.all([
     loadPrintLabels(locale, settingsMap, 'quote'),
     quoteConditionMap(orgId, quote, locale),
-    linkedCertificateInspectionId(orgId, quoteInspectionId(row)),
+    linkedCertificateInspectionId(orgId, quoteInspectionId(row), row.customerId),
     // The same results the PDF prints, read the same way.
     inspectionResultsFor(orgId, quote, layoutConfig),
   ])

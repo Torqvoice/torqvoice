@@ -387,6 +387,7 @@
     "searchCustomers": "Søk etter kunder...",
     "noCustomerFound": "Ingen kunde funnet.",
     "noCustomer": "Ingen kunde",
+    "jobsStayWithOwner": "Tidligere jobber og fakturaer blir hos {name}.",
     "addCustomer": "Legg til kunde",
     "make": "Merke *",
     "model": "Modell *",

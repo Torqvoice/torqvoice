@@ -18,8 +18,9 @@ export interface VehicleGlance {
   /** The start of the nearest open job with a slot still to come, and the job. */
   nextBooking: string | null
   nextBookingJobId: string | null
-  /** What is still owed on work the customer has been billed for. */
+  /** What the owner still owes on work they have been billed for, and on which jobs. */
   unpaid: number
+  unpaidJobIds: string[]
   /** Jobs by id that still have money owed on them, and whether any has come in. */
   owed: Record<string, 'unpaid' | 'partial'>
   /** The owner's other vehicles that are not archived. */
@@ -34,7 +35,8 @@ export interface VehicleGlance {
  *
  * Money counts as owed once the customer holds the bill: a finished job, or
  * an invoice that has been sent or issued. A job still being written is not
- * a debt yet, whatever is on it.
+ * a debt yet, whatever is on it. What a previous owner still owes is not asked
+ * of the owner now: it is marked on its job, and left out of the figure.
  */
 export async function getVehicleGlance(vehicleId: string) {
   return withAuth(
@@ -51,6 +53,7 @@ export async function getVehicleGlance(vehicleId: string) {
           where: { vehicleId: vehicle.id, vehicle: { organizationId } },
           select: {
             id: true,
+            customerId: true,
             status: true,
             serviceDate: true,
             startDateTime: true,
@@ -82,6 +85,7 @@ export async function getVehicleGlance(vehicleId: string) {
       let nextBooking: Date | null = null
       let nextBookingJobId: string | null = null
       let unpaid = 0
+      const unpaidJobIds: string[] = []
       const owed: Record<string, 'unpaid' | 'partial'> = {}
 
       for (const job of jobs) {
@@ -112,9 +116,11 @@ export async function getVehicleGlance(vehicleId: string) {
         if (!billed || total <= 0) continue
         const status = invoicePaymentStatus(job)
         if (status === 'paid') continue
+        owed[job.id] = status
+        if (job.customerId && job.customerId !== vehicle.customerId) continue
         const paid = job.payments.reduce((sum, p) => sum + p.amount, 0)
         unpaid += Math.max(0, balanceAfterPayments(total, paid))
-        owed[job.id] = status
+        unpaidJobIds.push(job.id)
       }
 
       return {
@@ -126,6 +132,7 @@ export async function getVehicleGlance(vehicleId: string) {
         nextBooking: nextBooking ? nextBooking.toISOString() : null,
         nextBookingJobId,
         unpaid,
+        unpaidJobIds,
         owed,
         otherVehicles,
       }

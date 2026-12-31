@@ -2,6 +2,8 @@
 
 import { quoteInspectionId, typedVehicleAsSaved } from '@/features/quotes/Lib/typedVehicle'
 import { resolveCurrencyCode, resolveCurrencyFormat } from '@/lib/currencies'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
+import { documentCustomerId } from '@/features/invoices/Lib/telegramQr'
 import { db } from '@/lib/db'
 import { sameEmail } from '@/lib/email-address'
 import { withAuth } from '@/lib/with-auth'
@@ -149,7 +151,12 @@ export async function sendQuoteEmail(input: {
       }
       // The certificate of the inspection the quote came from goes with it.
       const certificate = attachPdf
-        ? await linkedCertificateAttachment(organizationId, quoteInspectionId(quote), locale)
+        ? await linkedCertificateAttachment(
+            organizationId,
+            quoteInspectionId(quote),
+            quote.customerId,
+            locale
+          )
         : null
       const quoteNum = quote.quoteNumber || `QT-${quote.id.slice(-8).toUpperCase()}`
 
@@ -333,7 +340,12 @@ export async function sendInvoiceEmail(input: {
       }
       // The certificate of the inspection linked to the job goes with it.
       const certificate = attachPdf
-        ? await linkedCertificateAttachment(organizationId, record.inspectionId, locale)
+        ? await linkedCertificateAttachment(
+            organizationId,
+            record.inspectionId,
+            documentCustomerId(owned),
+            locale
+          )
         : null
       const invoiceNum = invoiceNumberOf(record)
 
@@ -378,7 +390,7 @@ export async function sendInvoiceEmail(input: {
             shareLink: publicLink,
           },
           thread: {
-            customerId: owned.customerId ?? owned.vehicle?.customerId ?? null,
+            customerId: documentCustomerId(owned),
             kind: 'document',
             relatedEntityType: 'service_record',
             relatedEntityId: serviceRecordId,
@@ -428,6 +440,8 @@ export async function sendInspectionEmail(input: {
       const inspection = await db.inspection.findFirst({
         where: { id: inspectionId, organizationId },
         select: {
+          id: true,
+          vehicleId: true,
           publicToken: true,
           vehicle: {
             select: {
@@ -439,13 +453,18 @@ export async function sendInspectionEmail(input: {
               hsn: true,
               tsn: true,
               mileage: true,
-              customerId: true,
-              customer: { select: { name: true, email: true, phone: true } },
+              customer: { select: { id: true, name: true } },
             },
           },
         },
       })
       if (!inspection) throw new Error('Inspection not found')
+      const customer = await inspectionCustomer(
+        organizationId,
+        inspection,
+        inspection.vehicle.customer,
+        { id: true, name: true }
+      )
 
       const settings = await getWorkshopSettings(organizationId)
       if (settings['workshop.emailEnabled'] === 'false') {
@@ -488,14 +507,14 @@ export async function sendInspectionEmail(input: {
           attached: attachPdf,
           attachments: pdfBuffer ? [{ filename: fileName, content: pdfBuffer }] : undefined,
           context: {
-            customerName: inspection.vehicle.customer?.name,
+            customerName: customer?.name,
             vehicle: inspection.vehicle,
             currentUser: await senderName(userId),
             message,
             shareLink: publicLink,
           },
           thread: {
-            customerId: inspection.vehicle.customerId,
+            customerId: customer?.id ?? null,
             kind: 'document',
             relatedEntityType: 'inspection',
             relatedEntityId: inspectionId,

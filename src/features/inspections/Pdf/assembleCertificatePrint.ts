@@ -13,6 +13,7 @@ import {
 } from '@/features/condition-map/Lib/loadMarks.server'
 import { gateTypeKey, typeKeyEnabledIn } from '@/features/vehicles/Lib/typeKeySetting'
 import { fleetNumberEnabledIn, gateFleetNumber } from '@/features/vehicles/Lib/fleetNumberSetting'
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import type { CertificatePrintInput } from './buildCertificatePrint'
 import { certificateDesignSource, loadCertificateLabels } from './certificateDesign'
 
@@ -32,7 +33,11 @@ async function loadInspection(
   organizationId: string,
   audience: 'workshop' | 'customer'
 ) {
-  return db.inspection.findFirst({
+  const customerSelect =
+    audience === 'workshop'
+      ? { name: true, email: true, phone: true, address: true, company: true }
+      : { name: true }
+  const inspection = await db.inspection.findFirst({
     where: { id: inspectionId, organizationId },
     include: {
       vehicle: {
@@ -49,12 +54,7 @@ async function loadInspection(
           // Taken away again below for a workshop that has the field off.
           fleetNumber: true,
           mileage: true,
-          customer: {
-            select:
-              audience === 'workshop'
-                ? { name: true, email: true, phone: true, address: true, company: true }
-                : { name: true },
-          },
+          customer: { select: customerSelect },
         },
       },
       template: { select: { name: true, severityScale: true, country: true } },
@@ -63,6 +63,14 @@ async function loadInspection(
       attachments: { where: { includeInReport: true }, orderBy: { createdAt: 'asc' } },
     },
   })
+  if (!inspection) return null
+  const customer = await inspectionCustomer(
+    organizationId,
+    inspection,
+    inspection.vehicle.customer,
+    customerSelect
+  )
+  return { ...inspection, vehicle: { ...inspection.vehicle, customer } }
 }
 
 export interface CertificatePrintAssembly {

@@ -123,7 +123,7 @@ export default async function PublicInvoicePage({
   const [labels, conditionMap, certificateInspection] = await Promise.all([
     loadPrintLabels(locale, assembly.labelSettings),
     visitConditionMapIn(orgId, assembly.conditionMap, locale),
-    linkedCertificateInspectionId(orgId, record.inspectionId),
+    linkedCertificateInspectionId(orgId, record.inspectionId, documentCustomerId(record)),
   ])
 
   // The Telegram code sits in the sheet, where the PDF prints it, so the

@@ -1,4 +1,5 @@
 import 'server-only'
+import { isAnotherOwnersInspection } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import type { InvoiceLayoutConfig } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { isDefect } from './conditions'
@@ -19,17 +20,23 @@ export type LinkedInspectionResults = InspectionResults
  * inspection to be finished: a work order is the job as it stands, so it says
  * what has been graded so far. The inspection has to be the workshop's own
  * and on the job's own vehicle; anything else is no inspection at all.
+ *
+ * `customerId` is whom an invoice or a quote is for: they are not shown an
+ * inspection that stayed with the vehicle's previous owner. The workshop's own
+ * work order leaves it out, and prints the inspection whoever it was done for.
  */
 export async function loadLinkedInspectionResults(
   organizationId: string,
   vehicleId: string | null | undefined,
   inspectionId: string | null | undefined,
-  options: { photos: boolean }
+  options: { photos: boolean; customerId?: string | null }
 ): Promise<LinkedInspectionResults | null> {
   if (!inspectionId || !vehicleId) return null
   const inspection = await db.inspection.findFirst({
     where: { id: inspectionId, organizationId, vehicleId },
     select: {
+      id: true,
+      vehicleId: true,
       severityScale: true,
       country: true,
       template: { select: { severityScale: true, country: true } },
@@ -54,6 +61,12 @@ export async function loadLinkedInspectionResults(
     },
   })
   if (!inspection || inspection.items.length === 0) return null
+  if (
+    options.customerId !== undefined &&
+    (await isAnotherOwnersInspection(organizationId, inspection, options.customerId))
+  ) {
+    return null
+  }
 
   return {
     severityScale:
@@ -98,7 +111,12 @@ export async function loadDefectPhotos(
  */
 export async function inspectionResultsFor(
   organizationId: string,
-  source: { vehicleId: string | null | undefined; inspectionId: string | null | undefined },
+  source: {
+    vehicleId: string | null | undefined
+    inspectionId: string | null | undefined
+    /** Whom an invoice or a quote is for; left out on the workshop's own work order. */
+    customerId?: string | null
+  },
   layout: Pick<InvoiceLayoutConfig, 'sections'>,
   options: { photos?: boolean } = {}
 ): Promise<InspectionResults | null> {
@@ -106,5 +124,6 @@ export async function inspectionResultsFor(
   if (!wanted) return null
   return loadLinkedInspectionResults(organizationId, source.vehicleId, source.inspectionId, {
     photos: photos && options.photos !== false,
+    customerId: source.customerId,
   })
 }

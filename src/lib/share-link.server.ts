@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { getCustomerSession } from '@/lib/customer-session'
+import { keptInspectionOwner } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import {
   INVOICE_DISPLAY_TOTAL_COLUMNS,
@@ -104,7 +105,7 @@ export interface SharedDocument {
 interface Found {
   id: string
   organizationId: string
-  customerIds: (string | null | undefined)[]
+  customerId: string | null | undefined
   facts: (context: ShareExpiryContext) => ShareLinkFacts
 }
 
@@ -125,7 +126,8 @@ async function findByToken(kind: ShareKind, token: string): Promise<Found | null
     return {
       id: row.id,
       organizationId: row.organizationId,
-      customerIds: [row.customerId, row.vehicle?.customerId],
+      // The job's own customer first: the seller's invoice is not the buyer's.
+      customerId: row.customerId ?? row.vehicle?.customerId,
       facts: () => shareFacts(row, row),
     }
   }
@@ -145,7 +147,7 @@ async function findByToken(kind: ShareKind, token: string): Promise<Found | null
       organizationId: row.organizationId,
       // The portal's own rule: a quote belongs to the customer it was made
       // for, not to whoever owns the vehicle now.
-      customerIds: [row.customerId],
+      customerId: row.customerId,
       facts: () => shareFacts(row),
     }
   }
@@ -154,6 +156,7 @@ async function findByToken(kind: ShareKind, token: string): Promise<Found | null
     select: {
       id: true,
       organizationId: true,
+      vehicleId: true,
       vehicle: { select: { customerId: true } },
       ...SHARE_FACT_COLUMNS,
     },
@@ -162,7 +165,9 @@ async function findByToken(kind: ShareKind, token: string): Promise<Found | null
   return {
     id: row.id,
     organizationId: row.organizationId,
-    customerIds: [row.vehicle?.customerId],
+    customerId:
+      (await keptInspectionOwner(row.organizationId, row.id, row.vehicleId)) ??
+      row.vehicle?.customerId,
     facts: () => shareFacts(row),
   }
 }
@@ -176,7 +181,7 @@ async function isPortalOwner(found: Found): Promise<boolean> {
   try {
     const session = await getCustomerSession()
     if (!session || session.organizationId !== found.organizationId) return false
-    return found.customerIds.some((id) => id === session.customerId)
+    return found.customerId === session.customerId
   } catch {
     // No request to read a cookie from: nobody is signed in.
     return false

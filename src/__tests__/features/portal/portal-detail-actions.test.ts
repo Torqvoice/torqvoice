@@ -24,9 +24,11 @@ type Inspection = {
 
 const quotes: Quote[] = []
 const inspections: Inspection[] = []
+/** The inspections earlier owners kept when their vehicle was sold. */
+const kept: Record<string, string>[] = []
 
 /**
- * The parts of a Prisma `where` these actions use (equals, `not`, `in`, `OR`,
+ * The parts of a Prisma `where` these actions use (equals, `not`, `in`, `notIn`, `OR`,
  * one nested relation), applied to plain rows. A key it does not understand
  * fails the row, so a new condition cannot pass by being ignored.
  */
@@ -48,6 +50,8 @@ function matches(row: Record<string, unknown>, where: Record<string, unknown>): 
           if (c.not === null ? value === null : value === c.not) return false
         } else if (op === 'in') {
           if (!(c.in as unknown[]).includes(value)) return false
+        } else if (op === 'notIn') {
+          if ((c.notIn as unknown[]).includes(value)) return false
         } else {
           return false
         }
@@ -106,8 +110,9 @@ vi.mock('@/lib/db', () => ({
           : null
       }),
     },
+    vehicle: { findMany: vi.fn(async () => [{ id: 'v1' }]) },
     appSetting: {
-      findMany: vi.fn(async () => []),
+      findMany: vi.fn(async () => kept.map((value) => ({ value: JSON.stringify(value) }))),
       findFirst: vi.fn(async () => null),
     },
     organization: { findUnique: vi.fn(async () => ({ name: 'Fjord Motors' })) },
@@ -152,6 +157,7 @@ import { getPortalQuote } from '@/features/portal/Actions/getPortalQuote'
 beforeEach(() => {
   quotes.length = 0
   inspections.length = 0
+  kept.length = 0
 })
 
 describe('one quote in the customer portal', () => {
@@ -237,6 +243,26 @@ describe('one inspection in the customer portal', () => {
     const result = await getPortalInspection('i1')
     expect(result.success).toBe(true)
     expect(result.data).toBeNull()
+  })
+
+  it('refuses one the previous owner of the vehicle kept', async () => {
+    kept.push({ i1: 'seller' })
+    inspections.push({
+      id: 'i1',
+      organizationId: 'org1',
+      vehicle: { customerId: 'c1', organizationId: 'org1' },
+    })
+    expect((await getPortalInspection('i1')).data).toBeNull()
+  })
+
+  it('still opens one the customer kept from a vehicle they sold', async () => {
+    kept.push({ i1: 'c1' })
+    inspections.push({
+      id: 'i1',
+      organizationId: 'org1',
+      vehicle: { customerId: 'buyer', organizationId: 'org1' },
+    })
+    expect((await getPortalInspection('i1')).data?.template.name).toBe('Winter check')
   })
 
   it('refuses an inspection in another workshop', async () => {

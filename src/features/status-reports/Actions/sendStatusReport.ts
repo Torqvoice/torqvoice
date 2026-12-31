@@ -1,5 +1,6 @@
 'use server'
 
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -35,7 +36,12 @@ export async function sendStatusReport(input: unknown) {
             select: { title: true, customer: { select: contact }, vehicle: { select: car } },
           },
           inspection: {
-            select: { template: { select: { name: true } }, vehicle: { select: car } },
+            select: {
+              id: true,
+              vehicleId: true,
+              template: { select: { name: true } },
+              vehicle: { select: car },
+            },
           },
         },
       })
@@ -44,7 +50,15 @@ export async function sendStatusReport(input: unknown) {
 
       const subject = report.serviceRecord ?? report.inspection
       const vehicle = subject?.vehicle ?? null
-      const customer = report.serviceRecord?.customer ?? vehicle?.customer ?? null
+      const customer =
+        !report.serviceRecord && report.inspection
+          ? await inspectionCustomer(
+              organizationId,
+              report.inspection,
+              report.inspection.vehicle.customer,
+              contact
+            )
+          : (report.serviceRecord?.customer ?? vehicle?.customer ?? null)
       if (!customer) throw new Error('No customer linked to this vehicle')
 
       // Build the public URL for the status report

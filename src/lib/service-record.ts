@@ -31,6 +31,18 @@ export function recordCustomer<C>(record: {
   return record.customer ?? record.vehicle?.customer ?? null
 }
 
+/**
+ * The jobs of a customer, as a query: the twin of `recordCustomer`.
+ *
+ * A job's own customer wins over the vehicle's owner. A job keeps its own once
+ * the vehicle has been given a new owner (keepHistoryWithOwner), so asking the
+ * vehicle alone would hand the seller's invoices to the buyer. Works for
+ * whatever names both, so quotes and stored tyres are asked the same way.
+ */
+export function ofCustomer(customerId: string) {
+  return { OR: [{ customerId }, { customerId: null, vehicle: { customerId } }] }
+}
+
 export function serviceRecordHref(record: {
   id: string
   vehicleId?: string | null

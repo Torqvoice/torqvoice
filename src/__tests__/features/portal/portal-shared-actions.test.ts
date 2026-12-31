@@ -49,6 +49,7 @@ vi.mock('@/features/customer-reference/Lib/referenceSetting', async (original) =
 vi.mock('@/lib/db', () => ({
   db: {
     vehicle: {
+      findMany: vi.fn(async () => [{ id: 'kept' }]),
       findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
         const found = vehicles.find((row) =>
           Object.entries(where).every(([key, value]) => row[key as keyof typeof row] === value)
@@ -68,6 +69,7 @@ vi.mock('@/lib/db', () => ({
           : null
       }),
     },
+    appSetting: { findMany: vi.fn(async () => []) },
     serviceRecord: { findMany: vi.fn(async () => []) },
     serviceRequest: {
       // Hands back the columns that were asked for, as the database does.
@@ -132,6 +134,25 @@ describe('one vehicle in the portal', () => {
       expect.objectContaining({ id: 'held', invoiceHeld: true }),
       expect.objectContaining({ id: 'open', invoiceHeld: false }),
     ])
+  })
+
+  it("asks only for this customer's jobs and inspections, not the previous owner's", async () => {
+    vi.mocked(db.appSetting.findMany).mockResolvedValueOnce([
+      { value: JSON.stringify({ sellers: 'c2', mine: 'c1' }) },
+    ] as never)
+    await getPortalVehicleDetail('kept')
+    const select = vi.mocked(db.vehicle.findFirst).mock.calls[0][0]?.select
+    expect(select?.serviceRecords).toMatchObject({
+      where: { OR: [{ customerId: 'c1' }, { customerId: null, vehicle: { customerId: 'c1' } }] },
+    })
+    expect(select?.inspections).toMatchObject({
+      where: {
+        OR: [
+          { id: { in: ['mine'] } },
+          { id: { notIn: ['sellers'] }, vehicle: { customerId: 'c1' } },
+        ],
+      },
+    })
   })
 
   it("does not find another customer's vehicle", async () => {

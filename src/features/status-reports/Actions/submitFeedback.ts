@@ -1,5 +1,6 @@
 'use server'
 
+import { inspectionCustomer } from '@/features/inspections/Lib/inspectionOwner.server'
 import { db } from '@/lib/db'
 import { notify } from '@/lib/notify'
 import { assertNotRestoring } from '@/lib/backup/freeze'
@@ -30,6 +31,7 @@ export async function submitStatusReportFeedback(input: unknown) {
       inspection: {
         select: {
           id: true,
+          vehicleId: true,
           template: { select: { name: true } },
           vehicle: {
             select: {
@@ -67,7 +69,13 @@ export async function submitStatusReportFeedback(input: unknown) {
   const vehicleName = vehicle
     ? [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ')
     : (job?.title ?? inspection?.template.name ?? '')
-  const customerName = (job?.customer ?? vehicle?.customer)?.name ?? 'Customer'
+  const customer =
+    !job && inspection
+      ? await inspectionCustomer(report.organizationId, inspection, inspection.vehicle.customer, {
+          name: true,
+        })
+      : (job?.customer ?? vehicle?.customer)
+  const customerName = customer?.name ?? 'Customer'
   const excerpt = data.feedback.length > 100 ? `${data.feedback.slice(0, 100)}...` : data.feedback
 
   await notify({

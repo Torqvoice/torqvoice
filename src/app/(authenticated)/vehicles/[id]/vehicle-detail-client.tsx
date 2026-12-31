@@ -814,7 +814,7 @@ export function VehicleDetailClient({
 
   // With one bill outstanding the amount opens it; with several, the table
   // marks each of them and the amount is the sum.
-  const owedJobIds = Object.keys(glance?.owed ?? {})
+  const owedJobIds = glance?.unpaidJobIds ?? []
   const waitingQuotes = quotes.filter((q) => WAITING_QUOTE.has(q.status))
   const openInspections = (inspections ?? []).filter((i) => i.status !== 'completed')
 

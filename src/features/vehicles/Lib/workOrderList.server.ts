@@ -60,8 +60,9 @@ export function jobSearchWhere(
         { vehicle: { licensePlate: has } },
         ...plateMatch(options.plates.byWord[word]),
         ...(options.typeKeyOn ? typeKeySearchTerms(word) : []).map((vehicle) => ({ vehicle })),
-        { vehicle: { customer } },
         { customer },
+        // The vehicle's owner names a job only when it has no customer of its own.
+        { customerId: null, vehicle: { customer } },
         // The customer's reference / PO, for a workshop that uses the field.
         ...(options.referenceOn ? [{ customerReference: has }] : []),
       ]

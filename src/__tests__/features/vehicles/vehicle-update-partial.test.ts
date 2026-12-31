@@ -58,6 +58,7 @@ vi.mock('@/lib/db', () => ({
     servicePart: { findMany: vi.fn() },
     inventoryPart: { updateMany: vi.fn() },
     $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
   },
 }))
 
@@ -87,6 +88,9 @@ function setupOrgAOwner() {
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(db.appSetting.findMany).mockResolvedValue([] as any)
+  vi.mocked(db.$transaction).mockImplementation((async (run: any) => run(db)) as any)
+  // No owner before this one, so there is no history to keep with anyone.
+  vi.mocked(db.$queryRaw).mockResolvedValue([])
   setupOrgAOwner()
   vi.mocked(db.vehicle.findFirst).mockResolvedValue({
     year: 2013,

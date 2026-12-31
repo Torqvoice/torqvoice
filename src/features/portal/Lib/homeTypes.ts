@@ -42,6 +42,8 @@ export interface PortalHomeJob {
   status: string
   stage: PortalJobStage
   vehicle: PortalHomeVehicle | null
+  /** The car's own page, when the car is one of theirs; null once somebody else has it. */
+  vehicleUrl: string | null
   /** When the car is expected in, when one is set. */
   startAt: string | null
   /** When the workshop promised it back, when it has. */

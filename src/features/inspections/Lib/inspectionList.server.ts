@@ -1,3 +1,4 @@
+import { inspectionCustomerSearch } from '@/features/inspections/Lib/inspectionOwner.server'
 import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
 import { idMatch, vehiclesByPlate } from '@/lib/plate-phone-search.server'
@@ -27,9 +28,7 @@ export async function inspectionListWhere(organizationId: string, params: Inspec
 
   const search = params.search?.trim()
   if (search) {
-    const customerHas = (field: 'name' | 'company') => ({
-      vehicle: { customer: { [field]: { contains: search, mode: 'insensitive' } } },
-    })
+    const has = { contains: search, mode: 'insensitive' as const }
     where.OR = [
       { vehicle: { make: { contains: search, mode: 'insensitive' } } },
       { vehicle: { model: { contains: search, mode: 'insensitive' } } },
@@ -38,8 +37,9 @@ export async function inspectionListWhere(organizationId: string, params: Inspec
         vehicle,
       })),
       ...(await typeKeySearch(organizationId, search)).map((vehicle) => ({ vehicle })),
-      customerHas('name'),
-      customerHas('company'),
+      ...(await inspectionCustomerSearch(organizationId, {
+        OR: [{ name: has }, { company: has }],
+      })),
       { template: { name: { contains: search, mode: 'insensitive' } } },
     ]
   }

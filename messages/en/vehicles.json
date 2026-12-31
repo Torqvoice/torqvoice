@@ -387,6 +387,7 @@
     "searchCustomers": "Search customers...",
     "noCustomerFound": "No customer found.",
     "noCustomer": "No customer",
+    "jobsStayWithOwner": "Earlier jobs and invoices stay with {name}.",
     "addCustomer": "Add Customer",
     "make": "Make *",
     "model": "Model *",

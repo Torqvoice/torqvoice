@@ -5,6 +5,7 @@
  * functions, and the selects and mappers below are shared by all of them.
  */
 
+import { inspectionCustomers } from '@/features/inspections/Lib/inspectionOwner.server'
 import type { InspectionSelect, ServiceRecordSelect } from '@/generated/prisma/models'
 import type { WorkBoardJob } from './types'
 import { ACTIVE_HELPERS } from '../../Lib/jobTeam'
@@ -52,14 +53,15 @@ export function serviceRecordToJob(sr: {
     endDateTime: sr.endDateTime?.toISOString() ?? null,
     promisedAt: sr.promisedAt?.toISOString() ?? null,
     vehicle: sr.vehicle,
-    // Counter sales carry the customer directly; everything else reaches it
-    // through the vehicle, so that a reassigned vehicle takes its owner along.
+    // Counter sales, and jobs done before the vehicle got a new owner, carry
+    // the customer directly; everything else reaches it through the vehicle.
     customerName: sr.customer?.name ?? sr.vehicle?.customer?.name ?? null,
   }
 }
 
-export function inspectionToJob(insp: {
+type InspectionRow = {
   id: string
+  vehicleId: string
   status: string
   startDateTime: Date | null
   endDateTime: Date | null
@@ -75,7 +77,21 @@ export function inspectionToJob(insp: {
     customer: { name: string } | null
   }
   template: { name: string }
-}): WorkBoardJob {
+}
+
+/** Inspections as the board shows them, each under whom it is for, not a later owner of the vehicle. */
+export async function inspectionsToJobs(
+  organizationId: string,
+  rows: InspectionRow[]
+): Promise<WorkBoardJob[]> {
+  const customerOf = await inspectionCustomers(organizationId, rows)
+  return rows.map((insp) => inspectionToJob(insp, customerOf(insp.id, insp.vehicle.customer)))
+}
+
+export function inspectionToJob(
+  insp: InspectionRow,
+  customer: { name: string } | null
+): WorkBoardJob {
   return {
     id: insp.id,
     type: 'inspection',
@@ -91,7 +107,7 @@ export function inspectionToJob(insp: {
     startDateTime: insp.startDateTime?.toISOString() ?? null,
     endDateTime: insp.endDateTime?.toISOString() ?? null,
     vehicle: insp.vehicle,
-    customerName: insp.vehicle.customer?.name ?? null,
+    customerName: customer?.name ?? null,
     templateName: insp.template.name,
   }
 }
@@ -121,6 +137,7 @@ export const INSPECTION_JOB_SELECT = {
   technicianId: true,
   workBayId: true,
   sortOrder: true,
+  vehicleId: true,
   vehicle: { select: VEHICLE_SELECT },
   template: { select: { name: true } },
 } satisfies InspectionSelect

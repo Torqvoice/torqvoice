@@ -9,6 +9,7 @@ import {
   gatePoRequired,
   isCustomerReferenceEnabled,
 } from '@/features/customer-reference/Lib/referenceSetting'
+import { assertHistoryStaysPrivate } from '@/features/vehicles/Lib/ownerHistory.server'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { customerListWhere } from '../Lib/customerList.server'
@@ -22,6 +23,7 @@ import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraf
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
 import { claimSmsMessagesForCustomer } from '@/lib/sms-inbound'
 import { claimEmailMessagesForCustomer } from '@/features/messaging/Lib/emailClaim.server'
+import { ofCustomer } from '@/lib/service-record'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { clearedToNull } from '@/lib/clearable'
 import { Prisma } from '@/generated/prisma/client'
@@ -299,6 +301,7 @@ export async function deleteCustomer(customerId: string) {
       // The customer's custom field values hang on their id alone, with no
       // foreign key, so they are removed by name with the row.
       const result = await db.$transaction(async (tx) => {
+        await assertHistoryStaysPrivate(tx, organizationId, [customerId])
         const deleted = await tx.customer.deleteMany({ where: { id: customerId, organizationId } })
         await deleteCustomFieldValuesOf(tx, organizationId, 'customer', [customerId])
         return deleted
@@ -334,6 +337,7 @@ export async function deleteCustomers(customerIds: string[]) {
       })
       const ownIds = own.map((customer) => customer.id)
       const result = await db.$transaction(async (tx) => {
+        await assertHistoryStaysPrivate(tx, organizationId, ownIds)
         const deleted = await tx.customer.deleteMany({
           where: { id: { in: ownIds }, organizationId },
         })
@@ -719,17 +723,16 @@ export async function findOwnerCandidates(ownerName: string) {
 }
 
 /// Every invoice belonging to a customer: the ones raised directly against
-/// them (parts-only counter sales, which carry no vehicle) plus every invoice
-/// on a vehicle they own. Without the OR, parts-only sales are invisible from
-/// the customer page — the vehicle tab is the only way in and they have no
-/// vehicle to sit under.
+/// them (parts-only counter sales, which carry no vehicle), the ones they kept
+/// from a vehicle that has a new owner since, plus every invoice on a vehicle
+/// they own that is not another customer's.
 export async function getCustomerInvoices(customerId: string) {
   return withAuth(
     async ({ organizationId }) => {
       return db.serviceRecord.findMany({
         where: {
           organizationId,
-          OR: [{ customerId }, { vehicle: { customerId } }],
+          ...ofCustomer(customerId),
         },
         select: {
           id: true,
@@ -763,7 +766,7 @@ export async function getCustomerQuotes(customerId: string) {
       return db.quote.findMany({
         where: {
           organizationId,
-          OR: [{ customerId }, { vehicle: { customerId } }],
+          ...ofCustomer(customerId),
         },
         select: {
           id: true,

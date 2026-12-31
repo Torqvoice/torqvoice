@@ -4,6 +4,7 @@ import { TYPED_VEHICLE_SELECT, typedVehicleAsSaved } from '@/features/quotes/Lib
 import { db } from '@/lib/db'
 import { INVOICE_DISPLAY_TOTAL_COLUMNS, withDisplayTotal } from '@/lib/invoice-display-total'
 import { effectiveInvoiceDate } from '@/lib/invoice-utils'
+import { ofCustomer } from '@/lib/service-record'
 import { zonedDayKey } from '@/lib/timezone'
 import { parseUploadUrl } from '@/lib/upload-url'
 import { workshopMoneyFormatter } from '@/lib/workshop-currency'
@@ -218,7 +219,7 @@ export async function getPortalThreadEvents(
   const floor = new Date(now.getTime() - PORTAL_EVENT_MAX_DAYS * 86_400_000)
   const asked = options.since ?? new Date(now.getTime() - PORTAL_EVENT_DAYS * 86_400_000)
   const since = asked > floor ? asked : floor
-  const mine = { organizationId, OR: [{ vehicle: { customerId } }, { customerId }] }
+  const mine = { organizationId, ...ofCustomer(customerId) }
 
   try {
     const [started, updates, quotes, invoices, money, timeZone] = await Promise.all([
