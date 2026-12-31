@@ -187,6 +187,13 @@ export function TireHotelClient({
     [router, pathname, searchParams]
   )
 
+  // Tires nobody has checked in yet, or none under this search or tab.
+  const emptyMessage = !hasShelves
+    ? t('list.emptyNoShelves')
+    : search || (statusFilter && statusFilter !== 'all')
+      ? t('list.noMatch')
+      : t('list.empty')
+
   const {
     value: searchInput,
     setValue: setSearchInput,
@@ -278,7 +285,7 @@ export function TireHotelClient({
       {/* Card list (phones and small tablets) */}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
         {records.length === 0 ? (
-          <EmptyState message={hasShelves ? t('list.empty') : t('list.emptyNoShelves')} />
+          <EmptyState message={emptyMessage} />
         ) : (
           records.map((set) => (
             <button
@@ -368,7 +375,7 @@ export function TireHotelClient({
             {records.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
-                  {hasShelves ? t('list.empty') : t('list.emptyNoShelves')}
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             ) : (

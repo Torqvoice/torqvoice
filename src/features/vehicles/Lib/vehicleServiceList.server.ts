@@ -26,6 +26,7 @@ export function vehicleServiceListWhere(
   if (params.search) {
     where.OR = [
       { title: { contains: params.search, mode: 'insensitive' } },
+      { invoiceNumber: { contains: params.search, mode: 'insensitive' } },
       { description: { contains: params.search, mode: 'insensitive' } },
       { concerns: { some: { description: { contains: params.search, mode: 'insensitive' } } } },
       { diagnosticNotes: { contains: params.search, mode: 'insensitive' } },

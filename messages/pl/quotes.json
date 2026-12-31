@@ -120,7 +120,6 @@
     "subtotal": "Części suma częściowa: {amount}",
     "deleteRow": "Usuń wiersz",
     "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Wyłącz z sumy",
     "addFromInventory": "Z magazynu",
     "unitCost": "Koszt",
     "markupPercent": "Marża %",
@@ -144,8 +143,7 @@
     "hourlyHint": "Godzinowo: liczone według przepracowanych godzin (godziny × stawka/godz.). Kliknij, aby zmienić.",
     "serviceHint": "Usługa: rozliczana jako stała opłata za jednostkę. Kliknij, aby zmienić.",
     "deleteRow": "Usuń wiersz",
-    "reorderRow": "Przeciągnij, aby zmienić kolejność",
-    "excludeFromTotal": "Wyłącz z sumy"
+    "reorderRow": "Przeciągnij, aby zmienić kolejność"
   },
   "notes": {
     "title": "Notatki",
@@ -321,5 +319,11 @@
     "expired": "Wygasła",
     "converted": "Przekonwertowana",
     "changes_requested": "Zmiany wymagane"
+  },
+  "lineCounts": {
+    "heading": "W sumie",
+    "label": "Licz do sumy",
+    "countsHint": "Ta pozycja liczy się do sumy. Odznacz, aby ją pominąć.",
+    "leftOutHint": "Pominięta w sumie. Zaznacz, aby ją doliczyć."
   }
 }

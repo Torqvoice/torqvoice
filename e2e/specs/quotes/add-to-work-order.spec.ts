@@ -157,12 +157,11 @@ test.describe('a quote added to the open work order', () => {
       rate: QUOTE_LABOR.rate,
     })
     await addQuotePart(page, EXCLUDED_PART)
-    // The per-line switch at the end of the row: struck through, out of the total.
-    const exclude = lastQuotePartRow(page).getByRole('checkbox', {
-      name: 'Exclude from total',
-    })
-    await exclude.check()
-    await expect(exclude).toBeChecked()
+    // The box at the end of the row: unticked, the line is out of the total.
+    const counts = lastQuotePartRow(page).getByRole('checkbox', { name: 'Count in the total' })
+    await expect(counts).toBeChecked()
+    await counts.uncheck()
+    await expect(counts).not.toBeChecked()
     await saveQuote(page)
 
     // Read back after a reload: the switch is what the conversion reads.
@@ -170,8 +169,8 @@ test.describe('a quote added to the open work order', () => {
     await settle(page)
     await expect(page.getByPlaceholder('Name *').last()).toHaveValue(EXCLUDED_PART.name)
     await expect(
-      lastQuotePartRow(page).getByRole('checkbox', { name: 'Exclude from total' })
-    ).toBeChecked()
+      lastQuotePartRow(page).getByRole('checkbox', { name: 'Count in the total' })
+    ).not.toBeChecked()
   })
 
   test('the dialog offers the open job and adds the quote to it', async ({ page }) => {

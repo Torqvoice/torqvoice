@@ -11,6 +11,7 @@ import { inMemoryTable, walkBatches } from '@/__tests__/helpers/in-memory-table'
 
 const state = vi.hoisted(() => ({ org: 'org-1', rows: [] as Record<string, any>[] }))
 
+const queryRaw = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/db', async () => {
   const { inMemoryTable } = await import('@/__tests__/helpers/in-memory-table')
   return {
@@ -23,6 +24,7 @@ vi.mock('@/lib/db', async () => {
           { status: 'completed', _count: 7 },
         ]),
       },
+      $queryRaw: queryRaw,
     },
   }
 })
@@ -78,6 +80,7 @@ async function oneLongRead(input: Parameters<typeof getInspectionRows>[0]) {
 beforeEach(() => {
   state.org = 'org-1'
   state.rows = fixture()
+  queryRaw.mockReset().mockResolvedValue([])
   vi.mocked(db.inspection.findMany).mockClear()
   vi.mocked(db.inspection.count).mockClear()
 })
@@ -126,6 +129,19 @@ describe('reading the inspection list batch by batch', () => {
     for (const id of winter.ids) {
       expect(state.rows.find((row) => row.id === id)?.template.name).toBe('Winter check')
     }
+  })
+
+  it('finds an inspection by the customer, their company, and a plate typed without its space', async () => {
+    const [first, second, third] = state.rows
+    first.vehicle.customer = { name: 'Kari Hansen', company: 'Fjord Transport' }
+    second.vehicle.customer = { name: 'Ola Nordmann', company: null }
+    third.vehicle.id = 'car-1'
+    queryRaw.mockResolvedValue([{ id: 'car-1', key: 'HU12345' }])
+    const found = async (search: string) =>
+      (await getInspectionRows({ search })).data?.rows.map((row) => row.id)
+    expect(await found('hansen')).toEqual([first.id])
+    expect(await found('fjord')).toEqual([first.id])
+    expect(await found('hu12345')).toEqual([third.id])
   })
 
   it('carries the tab counts on the first batch only', async () => {

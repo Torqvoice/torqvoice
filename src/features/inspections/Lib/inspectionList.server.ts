@@ -1,5 +1,6 @@
 import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
+import { idMatch, vehiclesByPlate } from '@/lib/plate-phone-search.server'
 
 /**
  * The inspection list's query, in one place: the page's first batch and every
@@ -24,13 +25,22 @@ export async function inspectionListWhere(organizationId: string, params: Inspec
     where.status = params.status
   }
 
-  if (params.search) {
+  const search = params.search?.trim()
+  if (search) {
+    const customerHas = (field: 'name' | 'company') => ({
+      vehicle: { customer: { [field]: { contains: search, mode: 'insensitive' } } },
+    })
     where.OR = [
-      { vehicle: { make: { contains: params.search, mode: 'insensitive' } } },
-      { vehicle: { model: { contains: params.search, mode: 'insensitive' } } },
-      { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
-      ...(await typeKeySearch(organizationId, params.search)).map((vehicle) => ({ vehicle })),
-      { template: { name: { contains: params.search, mode: 'insensitive' } } },
+      { vehicle: { make: { contains: search, mode: 'insensitive' } } },
+      { vehicle: { model: { contains: search, mode: 'insensitive' } } },
+      { vehicle: { licensePlate: { contains: search, mode: 'insensitive' } } },
+      ...idMatch((await vehiclesByPlate(organizationId, search)).whole).map((vehicle) => ({
+        vehicle,
+      })),
+      ...(await typeKeySearch(organizationId, search)).map((vehicle) => ({ vehicle })),
+      customerHas('name'),
+      customerHas('company'),
+      { template: { name: { contains: search, mode: 'insensitive' } } },
     ]
   }
 
