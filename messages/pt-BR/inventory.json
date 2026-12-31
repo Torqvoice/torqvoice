@@ -21,7 +21,7 @@
   "empty": {
     "noMatch": "Nenhuma peça corresponde à sua busca.",
     "noParts": "Nenhuma peça no inventário ainda.",
-    "noLowStock": "Nada está abaixo do ponto de reposição no momento.",
+    "noLowStock": "Nenhuma peça está na quantidade mínima ou abaixo dela.",
     "noReorderPoints": "Nenhum ponto de reposição foi definido, então nenhuma peça pode ser considerada baixa.",
     "configureReorderPoints": "Definir um ponto de reposição padrão"
   },
