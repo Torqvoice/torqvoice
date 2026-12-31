@@ -687,5 +687,15 @@
     "today": "Heute",
     "closedSoon": "Demnächst geschlossen",
     "openOnly": "Geöffnet {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} hat Ihnen geantwortet",
+    "answerBody": "{workshop} hat auf Ihre Nachricht geantwortet. Hier können Sie sie lesen und zurückschreiben: {link}",
+    "requestSubject": "Ihre Anfrage bei {workshop}",
+    "acceptedAt": "{workshop} hat Ihre Anfrage angenommen. Ihr Termin für {vehicle}: {when}.",
+    "acceptedOther": "{workshop} hat Ihre Anfrage angenommen. Die gewünschte Zeit war schon vergeben. Ihr Termin für {vehicle} ist stattdessen: {when}.",
+    "accepted": "{workshop} hat Ihre Anfrage für {vehicle} angenommen und meldet sich bei Ihnen wegen des Termins.",
+    "declined": "{workshop} kann Ihre Anfrage für {vehicle} leider nicht annehmen.",
+    "call": "Fragen? Rufen Sie {phone} an."
   }
 }

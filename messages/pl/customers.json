@@ -150,6 +150,20 @@
     "notesSaved": "Notatki zapisane",
     "notesSaveError": "Nie udało się zapisać notatek",
     "smsLabel": "Wiadomość dotycząca zlecenia serwisowego",
-    "smsDefault": "Cześć {name}, w sprawie Twojego zlecenia serwisowego dotyczącego {vehicle}: "
+    "smsDefault": "Cześć {name}, w sprawie Twojego zlecenia serwisowego dotyczącego {vehicle}: ",
+    "tellCustomer": "Powiadom klienta",
+    "answer": {
+      "title": "Powiadomić: {name}?",
+      "byEmail": "E-mail na adres {to}",
+      "bySms": "SMS na numer {to}",
+      "calendarTime": "Zlecenie jest w kalendarzu: {when}. Dopisz termin do wiadomości, jeśli {name} ma wtedy przyjechać.",
+      "message": "Wiadomość",
+      "skip": "Nie wysyłaj",
+      "send": "Wyślij",
+      "sent": "Powiadomiono: {name}",
+      "sendFailed": "Nie udało się wysłać wiadomości",
+      "loadFailed": "Nie udało się przygotować wiadomości, więc klient jeszcze nic nie wie.",
+      "nobody": "Z {name} nie można się stąd skontaktować przez e-mail ani SMS. Pamiętaj, aby zadzwonić."
+    }
   }
 }

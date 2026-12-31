@@ -150,6 +150,20 @@
     "notesSaved": "Notlar kaydedildi",
     "notesSaveError": "Notlar kaydedilemedi",
     "smsLabel": "Servis Talebi Mesajı",
-    "smsDefault": "Merhaba {name}, {vehicle} aracınıza ilişkin servis talebinizle ilgili olarak: "
+    "smsDefault": "Merhaba {name}, {vehicle} aracınıza ilişkin servis talebinizle ilgili olarak: ",
+    "tellCustomer": "Müşteriye haber ver",
+    "answer": {
+      "title": "{name} kişisine haber verilsin mi?",
+      "byEmail": "E-posta ile gönderilir: {to}",
+      "bySms": "SMS ile gönderilir: {to}",
+      "calendarTime": "İş takvimde: {when}. {name} o zaman gelsin istiyorsanız saati mesaja ekleyin.",
+      "message": "Mesaj",
+      "skip": "Gönderme",
+      "send": "Gönder",
+      "sent": "{name} kişisine haber verildi",
+      "sendFailed": "Mesaj gönderilemedi",
+      "loadFailed": "Müşteriye gidecek mesaj hazırlanamadı, bu yüzden müşterinin henüz haberi yok.",
+      "nobody": "{name} kişisine buradan e-posta veya SMS ile ulaşılamıyor. Aramayı unutmayın."
+    }
   }
 }

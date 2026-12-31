@@ -90,6 +90,8 @@ export function PortalConversation({
   const [messages, setMessages] = useState<PortalInboxMessage[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [canReply, setCanReply] = useState(true)
+  /** How the customer is told that they were answered; null when they are not. */
+  const [tellBy, setTellBy] = useState<'email' | 'sms' | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [body, setBody] = useState('')
   const [drafts, setDrafts] = useState<Draft[]>([])
@@ -114,6 +116,7 @@ export function PortalConversation({
       setMessages(result.data.messages)
       setNextCursor(result.data.nextCursor)
       setCanReply(result.data.canReply)
+      setTellBy(result.data.tellBy)
       setState('ready')
     } else {
       // A re-read that fails keeps what is on screen.
@@ -298,6 +301,7 @@ export function PortalConversation({
         const sent = result.data.message
         setMessages((current) => [...current.filter((message) => message.id !== sent.id), sent])
         for (const draft of sending) URL.revokeObjectURL?.(draft.previewUrl)
+        if (result.data.told === 'failed') toast.warning(t('tellFailed', { name: customerName }))
         onSent?.()
       } else {
         toast.error(result?.error ?? t('sendFailed'))
@@ -484,8 +488,18 @@ export function PortalConversation({
               )}
             </Button>
           </div>
-          {/* No text or email goes out for an answer here, so say when it is read. */}
-          <p className="text-xs text-muted-foreground">{t('sendHint', { name: customerName })}</p>
+          {/* How the customer finds out, before anything is written. */}
+          <p className="text-xs text-muted-foreground">
+            {state === 'ready' &&
+              t(
+                tellBy === 'email'
+                  ? 'sendHintEmail'
+                  : tellBy === 'sms'
+                    ? 'sendHintSms'
+                    : 'sendHintNobody',
+                { name: customerName }
+              )}
+          </p>
         </div>
       ) : (
         state === 'ready' && (

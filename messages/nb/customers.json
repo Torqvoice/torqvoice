@@ -150,6 +150,20 @@
     "notesSaved": "Notater lagret",
     "notesSaveError": "Kunne ikke lagre notater",
     "smsLabel": "Melding om serviceforespørsel",
-    "smsDefault": "Hei {name}, angående din serviceforespørsel for {vehicle}: "
+    "smsDefault": "Hei {name}, angående din serviceforespørsel for {vehicle}: ",
+    "tellCustomer": "Gi kunden beskjed",
+    "answer": {
+      "title": "Gi {name} beskjed?",
+      "byEmail": "Sendes på e-post til {to}",
+      "bySms": "Sendes på SMS til {to}",
+      "calendarTime": "Jobben ligger i kalenderen {when}. Skriv tidspunktet i meldingen hvis {name} skal komme da.",
+      "message": "Melding",
+      "skip": "Ikke send",
+      "send": "Send",
+      "sent": "{name} har fått beskjed",
+      "sendFailed": "Meldingen kunne ikke sendes",
+      "loadFailed": "Meldingen til kunden kunne ikke gjøres klar, så kunden har ikke fått beskjed ennå.",
+      "nobody": "{name} kan ikke nås på e-post eller SMS herfra. Husk å ringe."
+    }
   }
 }

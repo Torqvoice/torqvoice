@@ -687,5 +687,15 @@
     "openShared": "Ver fotos e baixar o relatório",
     "noResults": "Nenhum resultado ainda.",
     "notes": "Observações da oficina"
+  },
+  "notices": {
+    "answerSubject": "A {workshop} respondeu a você",
+    "answerBody": "A {workshop} respondeu à sua mensagem. Leia e responda aqui: {link}",
+    "requestSubject": "Sua solicitação à {workshop}",
+    "acceptedAt": "A {workshop} aceitou sua solicitação. O agendamento do seu {vehicle}: {when}.",
+    "acceptedOther": "A {workshop} aceitou sua solicitação. O horário pedido já estava ocupado, então o agendamento do seu {vehicle} ficou para: {when}.",
+    "accepted": "A {workshop} aceitou sua solicitação para o seu {vehicle} e entrará em contato para combinar o horário.",
+    "declined": "Desculpe, a {workshop} não pode atender à sua solicitação para o seu {vehicle}.",
+    "call": "Dúvidas? Ligue para {phone}."
   }
 }

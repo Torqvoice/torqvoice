@@ -235,7 +235,8 @@
     "platform_deleteUser": "Slettet bruker",
     "platform_grantSuperAdmin": "Ga superadmin",
     "platform_revokeSuperAdmin": "Fjernet superadmin",
-    "service_cancel": "Kansellert faktura"
+    "service_cancel": "Kansellert faktura",
+    "service_request_answer": "Ga en kunde beskjed om forespørselen"
   },
   "summary": {
     "auth_twoFactorEnabled": "Slo på tofaktorinnlogging",
@@ -434,6 +435,7 @@
     "service_cancelRefund": "Kansellerte faktura {ref} og registrerte en refusjon på {amount}",
     "einvoice_send": "Sendte fakturaen som e-faktura",
     "einvoice_resend": "Sendte en e-faktura på nytt",
-    "payment_deleteFromJob": "Slettet betaling {amount} for jobb {ref}"
+    "payment_deleteFromJob": "Slettet betaling {amount} for jobb {ref}",
+    "service_request_answer": "Ga {name} beskjed om svaret på forespørselen"
   }
 }

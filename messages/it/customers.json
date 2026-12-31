@@ -150,6 +150,20 @@
     "notesSaved": "Note salvate",
     "notesSaveError": "Salvataggio delle note non riuscito",
     "smsLabel": "Messaggio di richiesta servizio",
-    "smsDefault": "Salve {name}, riguardo alla sua richiesta di servizio per il suo {vehicle}: "
+    "smsDefault": "Salve {name}, riguardo alla sua richiesta di servizio per il suo {vehicle}: ",
+    "tellCustomer": "Avvisa il cliente",
+    "answer": {
+      "title": "Avvisare {name}?",
+      "byEmail": "Inviato via e-mail a {to}",
+      "bySms": "Inviato via SMS al {to}",
+      "calendarTime": "Il lavoro è in calendario: {when}. Aggiungi l'orario al messaggio se vuoi che {name} venga in quel momento.",
+      "message": "Messaggio",
+      "skip": "Non inviare",
+      "send": "Invia",
+      "sent": "Avviso inviato a {name}",
+      "sendFailed": "Impossibile inviare il messaggio",
+      "loadFailed": "Non è stato possibile preparare il messaggio per il cliente, che quindi non è ancora stato avvisato.",
+      "nobody": "{name} non è raggiungibile via e-mail o SMS da qui. Ricordati di chiamare."
+    }
   }
 }

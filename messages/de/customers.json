@@ -150,6 +150,20 @@
     "notesSaved": "Notizen gespeichert",
     "notesSaveError": "Notizen konnten nicht gespeichert werden",
     "smsLabel": "Serviceanfrage-Nachricht",
-    "smsDefault": "Hallo {name}, bezüglich Ihrer Serviceanfrage für Ihr Fahrzeug {vehicle}: "
+    "smsDefault": "Hallo {name}, bezüglich Ihrer Serviceanfrage für Ihr Fahrzeug {vehicle}: ",
+    "tellCustomer": "Kunden benachrichtigen",
+    "answer": {
+      "title": "{name} benachrichtigen?",
+      "byEmail": "Geht per E-Mail an {to}",
+      "bySms": "Geht per SMS an {to}",
+      "calendarTime": "Der Auftrag steht im Kalender: {when}. Schreiben Sie die Zeit in die Nachricht, wenn {name} dann kommen soll.",
+      "message": "Nachricht",
+      "skip": "Nicht senden",
+      "send": "Senden",
+      "sent": "{name} wurde benachrichtigt",
+      "sendFailed": "Die Nachricht konnte nicht gesendet werden",
+      "loadFailed": "Die Nachricht an den Kunden konnte nicht vorbereitet werden. Der Kunde weiß noch nicht Bescheid.",
+      "nobody": "{name} ist von hier aus nicht per E-Mail oder SMS erreichbar. Denken Sie daran, anzurufen."
+    }
   }
 }

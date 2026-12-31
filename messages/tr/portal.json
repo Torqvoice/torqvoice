@@ -687,5 +687,15 @@
     "openShared": "Fotoğrafları gör ve raporu indir",
     "noResults": "Henüz sonuç yok.",
     "notes": "Servisin notları"
+  },
+  "notices": {
+    "answerSubject": "{workshop} size yanıt verdi",
+    "answerBody": "{workshop} mesajınıza yanıt verdi. Buradan okuyup yanıtlayabilirsiniz: {link}",
+    "requestSubject": "{workshop} talebiniz",
+    "acceptedAt": "{workshop} talebinizi kabul etti. {vehicle} aracınızın randevusu: {when}.",
+    "acceptedOther": "{workshop} talebinizi kabul etti. İstediğiniz saat doluydu, bu yüzden {vehicle} aracınızın randevusu: {when}.",
+    "accepted": "{workshop} {vehicle} aracınız için talebinizi kabul etti ve saat için sizinle iletişime geçecek.",
+    "declined": "Üzgünüz, {workshop} {vehicle} aracınız için talebinizi kabul edemiyor.",
+    "call": "Sorunuz mu var? {phone} numarasını arayın."
   }
 }

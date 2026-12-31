@@ -687,5 +687,15 @@
     "today": "I dag",
     "closedSoon": "Stengt snart",
     "openOnly": "Åpent {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} har svart deg",
+    "answerBody": "{workshop} har svart på meldingen din. Les svaret og skriv tilbake her: {link}",
+    "requestSubject": "Forespørselen din til {workshop}",
+    "acceptedAt": "{workshop} har godtatt forespørselen din. Du har time for {vehicle} {when}.",
+    "acceptedOther": "{workshop} har godtatt forespørselen din. Tidspunktet du ønsket var opptatt, så du har fått time for {vehicle} {when} i stedet.",
+    "accepted": "{workshop} har godtatt forespørselen din for {vehicle} og tar kontakt om tidspunktet.",
+    "declined": "Beklager, {workshop} kan ikke ta forespørselen din for {vehicle}.",
+    "call": "Spørsmål? Ring {phone}."
   }
 }

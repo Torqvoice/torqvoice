@@ -71,6 +71,7 @@ import { SmsConversation } from '@/features/sms/Components/SmsConversation'
 import { WhatsappConversation } from '@/features/whatsapp/Components/WhatsappConversation'
 import { TelegramConversation } from '@/features/telegram/Components/TelegramConversation'
 import { CustomerForm } from '@/features/customers/Components/CustomerForm'
+import { useRequestAnswer } from '@/features/customers/Components/useRequestAnswer'
 import { convertedWorkOrderId } from '@/features/customers/Lib/convertedWorkOrder'
 import { EInvoiceCustomerBadge } from '@/features/einvoice/Components/EInvoiceCustomerBadge'
 import { VehicleForm } from '@/features/vehicles/Components/VehicleForm'
@@ -1210,12 +1211,17 @@ export function ServiceRequestCard({
 
   const workOrderId = convertedWorkOrderId(request.adminNotes)
 
+  const { answerRequest, answerDialog } = useRequestAnswer()
+
   const handleCreateWorkOrder = () => {
     startTransition(async () => {
       const result = await createWorkOrderFromRequest(request.id)
       if (result.success && result.data) {
+        const { vehicleId, serviceRecordId } = result.data
         toast.success(t('workOrderCreated'))
-        router.push(`/vehicles/${result.data.vehicleId}/service/${result.data.serviceRecordId}`)
+        await answerRequest(request.id, () =>
+          router.push(`/vehicles/${vehicleId}/service/${serviceRecordId}`)
+        )
       } else {
         toast.error(result.error ?? t('workOrderError'))
       }
@@ -1230,7 +1236,7 @@ export function ServiceRequestCard({
       })
       if (result.success) {
         toast.success(t('requestDismissed'))
-        router.refresh()
+        await answerRequest(request.id, () => router.refresh())
       } else {
         toast.error(result.error ?? t('dismissError'))
       }
@@ -1342,6 +1348,17 @@ export function ServiceRequestCard({
                 {t('viewWorkOrder')}
               </Button>
             )}
+            {(request.status === 'converted' || request.status === 'dismissed') && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                onClick={() => startTransition(() => answerRequest(request.id))}
+              >
+                <Send className="mr-1 h-3 w-3" />
+                {t('tellCustomer')}
+              </Button>
+            )}
             <Button size="sm" variant="ghost" onClick={() => setShowNotes(!showNotes)}>
               <Pencil className="mr-1 h-3 w-3" />
               {showNotes ? t('hideNotes') : t('notes')}
@@ -1364,6 +1381,8 @@ export function ServiceRequestCard({
           )}
         </CardContent>
       </Card>
+
+      {answerDialog}
 
       {canSms && (
         <SendSmsDialog

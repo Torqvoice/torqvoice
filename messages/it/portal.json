@@ -687,5 +687,15 @@
     "today": "Oggi",
     "closedSoon": "Prossime chiusure",
     "openOnly": "Aperto {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} ti ha risposto",
+    "answerBody": "{workshop} ha risposto al tuo messaggio. Leggi la risposta e scrivi qui: {link}",
+    "requestSubject": "La tua richiesta a {workshop}",
+    "acceptedAt": "{workshop} ha accettato la tua richiesta. Il tuo appuntamento per {vehicle}: {when}.",
+    "acceptedOther": "{workshop} ha accettato la tua richiesta. L'orario richiesto era occupato, quindi il tuo appuntamento per {vehicle} è: {when}.",
+    "accepted": "{workshop} ha accettato la tua richiesta per {vehicle} e ti contatterà per l'orario.",
+    "declined": "Spiacenti, {workshop} non può accettare la tua richiesta per {vehicle}.",
+    "call": "Domande? Chiama il {phone}."
   }
 }

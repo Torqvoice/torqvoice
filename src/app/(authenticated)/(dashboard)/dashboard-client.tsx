@@ -77,6 +77,7 @@ import {
   createWorkOrderFromRequest,
   updateServiceRequest,
 } from '@/features/customers/Actions/customerActions'
+import { useRequestAnswer } from '@/features/customers/Components/useRequestAnswer'
 import type { TireHotelSummary } from '@/features/tire-hotel/Actions/getTireHotelSummary'
 import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteResponseActions'
 import { markNotificationRead } from '@/features/notifications/Actions/notificationActions'
@@ -558,29 +559,34 @@ export function DashboardClient({
   ].filter((id): id is string => id !== null)
 
   const [requestActionId, setRequestActionId] = useState<string | null>(null)
+  const { answerRequest, answerDialog } = useRequestAnswer()
 
   /** Turn a portal request into a draft job and open it, as the customer page does. */
   const handleCreateWorkOrderFromRequest = async (requestId: string) => {
     setRequestActionId(requestId)
     const result = await createWorkOrderFromRequest(requestId)
-    setRequestActionId(null)
     if (result.success && result.data) {
+      const { vehicleId, serviceRecordId } = result.data
       toast.success(tCustomerRequests('workOrderCreated'))
-      router.push(`/vehicles/${result.data.vehicleId}/service/${result.data.serviceRecordId}`)
+      // The buttons stay off: the request is answered, and the page is left next.
+      await answerRequest(requestId, () =>
+        router.push(`/vehicles/${vehicleId}/service/${serviceRecordId}`)
+      )
       return
     }
+    setRequestActionId(null)
     toast.error(result.error ?? tCustomerRequests('workOrderError'))
   }
 
   const handleDismissServiceRequest = async (requestId: string) => {
     setRequestActionId(requestId)
     const result = await updateServiceRequest(requestId, { status: 'dismissed' })
-    setRequestActionId(null)
     if (result.success) {
       toast.success(tCustomerRequests('requestDismissed'))
-      router.refresh()
+      await answerRequest(requestId, () => router.refresh())
       return
     }
+    setRequestActionId(null)
     toast.error(result.error ?? tCustomerRequests('dismissError'))
   }
 
@@ -616,6 +622,7 @@ export function DashboardClient({
 
   return (
     <TooltipProvider>
+      {answerDialog}
       <div className="space-y-4">
         {/* Quick stats row. Side by side only where the numbers fit: a tablet
             with the menu open has less room than its screen suggests. */}

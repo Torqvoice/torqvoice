@@ -150,6 +150,20 @@
     "notesSaved": "Opmerkingen opgeslagen",
     "notesSaveError": "Opslaan van opmerkingen mislukt",
     "smsLabel": "Serviceaanvraag bericht",
-    "smsDefault": "Hallo {name}, betreffende uw serviceaanvraag voor uw {vehicle}: "
+    "smsDefault": "Hallo {name}, betreffende uw serviceaanvraag voor uw {vehicle}: ",
+    "tellCustomer": "Klant informeren",
+    "answer": {
+      "title": "{name} informeren?",
+      "byEmail": "Gaat per e-mail naar {to}",
+      "bySms": "Gaat per sms naar {to}",
+      "calendarTime": "De klus staat in de agenda op {when}. Zet het tijdstip in het bericht als {name} dan moet komen.",
+      "message": "Bericht",
+      "skip": "Niet versturen",
+      "send": "Versturen",
+      "sent": "{name} is geïnformeerd",
+      "sendFailed": "Het bericht kon niet worden verstuurd",
+      "loadFailed": "Het bericht aan de klant kon niet worden klaargezet, dus de klant weet het nog niet.",
+      "nobody": "{name} is van hieruit niet bereikbaar per e-mail of sms. Vergeet niet te bellen."
+    }
   }
 }

@@ -687,5 +687,15 @@
     "today": "Днес",
     "closedSoon": "Затваря скоро",
     "openOnly": "Отворено {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} Ви отговори",
+    "answerBody": "{workshop} отговори на съобщението Ви. Прочетете отговора и пишете тук: {link}",
+    "requestSubject": "Вашата заявка до {workshop}",
+    "acceptedAt": "{workshop} прие заявката Ви. Записаният час за {vehicle}: {when}.",
+    "acceptedOther": "{workshop} прие заявката Ви. Избраният от Вас час беше зает, затова записаният час за {vehicle} е: {when}.",
+    "accepted": "{workshop} прие заявката Ви за {vehicle} и ще се свърже с Вас за часа.",
+    "declined": "Съжаляваме, {workshop} не може да приеме заявката Ви за {vehicle}.",
+    "call": "За въпроси се обадете на {phone}."
   }
 }

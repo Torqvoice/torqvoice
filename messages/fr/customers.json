@@ -150,6 +150,20 @@
     "notesSaved": "Notes enregistrées",
     "notesSaveError": "Échec de l'enregistrement des notes",
     "smsLabel": "Message de demande de service",
-    "smsDefault": "Bonjour {name}, concernant votre demande de service pour votre {vehicle} : "
+    "smsDefault": "Bonjour {name}, concernant votre demande de service pour votre {vehicle} : ",
+    "tellCustomer": "Prévenir le client",
+    "answer": {
+      "title": "Prévenir {name} ?",
+      "byEmail": "Envoi par e-mail à {to}",
+      "bySms": "Envoi par SMS au {to}",
+      "calendarTime": "Le travail est dans le calendrier : {when}. Ajoutez l'heure au message si {name} doit venir à ce moment-là.",
+      "message": "Message",
+      "skip": "Ne pas envoyer",
+      "send": "Envoyer",
+      "sent": "Message envoyé à {name}",
+      "sendFailed": "Impossible d'envoyer le message",
+      "loadFailed": "Le message au client n'a pas pu être préparé. Le client n'est donc pas encore prévenu.",
+      "nobody": "{name} n'est pas joignable par e-mail ou SMS depuis ici. Pensez à appeler."
+    }
   }
 }

@@ -15,6 +15,14 @@ import { demoGuard } from '@/lib/demo'
 import { releaseFiles } from '@/lib/files/manager'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
+import { portalAnswerNotice } from '../Lib/portalAnswerNotice.server'
+import {
+  answerAlreadyWaits,
+  customerReach,
+  NOTICE_CUSTOMER_SELECT,
+  type TellChannel,
+  tellCustomer,
+} from '../Lib/tellCustomer.server'
 
 /**
  * The workshop's side of the customer portal's chat: reading one customer's
@@ -82,7 +90,7 @@ export async function getPortalConversation(customerId: string, cursor?: string,
       const [customer, rows, canReply] = await Promise.all([
         db.customer.findFirst({
           where: { id: customerId, organizationId },
-          select: { name: true },
+          select: NOTICE_CUSTOMER_SELECT,
         }),
         db.portalMessage.findMany({
           where: { organizationId, customerId },
@@ -103,6 +111,12 @@ export async function getPortalConversation(customerId: string, cursor?: string,
         nextCursor: hasMore ? (page[0]?.id ?? null) : null,
         customerName: customer.name,
         canReply,
+        // How the customer hears that they were answered, for the composer to say.
+        tellBy: canReply
+          ? await customerReach(organizationId, customer)
+              .then((reach) => reach?.channel ?? null)
+              .catch(() => null)
+          : null,
       }
     },
     {
@@ -123,8 +137,9 @@ const replySchema = z.object({
  * The workshop answers a customer in the portal's chat. The customer reads
  * it in their portal, where the Messages tab counts it until they open it.
  *
- * Nothing is sent to the customer's phone or mailbox: a customer who is not
- * looking at the portal learns of the answer when they next open it.
+ * A customer who is not looking at the portal is told by email or text that
+ * an answer waits there, once until they have read it (`answerAlreadyWaits`).
+ * The answer is saved whether or not that works; `told` says how it went.
  */
 export async function sendPortalReply(input: unknown) {
   return withAuth(
@@ -141,13 +156,14 @@ export async function sendPortalReply(input: unknown) {
 
       const customer = await db.customer.findFirst({
         where: { id: data.customerId, organizationId },
-        select: { id: true, name: true },
+        select: NOTICE_CUSTOMER_SELECT,
       })
       if (!customer) throw new Error('Customer not found')
       if (!(await isPortalChatOpen(organizationId))) {
         throw new Error('Messages in the customer portal are turned off')
       }
 
+      const toldAlready = await answerAlreadyWaits(organizationId, customer.id)
       const row = await db.portalMessage.create({
         data: {
           direction: 'outbound',
@@ -165,7 +181,8 @@ export async function sendPortalReply(input: unknown) {
         data: { readAt: new Date() },
       })
 
-      return { message: toInboxMessage(row), customerName: customer.name }
+      const told = toldAlready ? null : await tellAboutAnswer(organizationId, customer, row.id)
+      return { message: toInboxMessage(row), customerName: customer.name, told }
     },
     {
       requiredPermissions: [
@@ -180,6 +197,32 @@ export async function sendPortalReply(input: unknown) {
       }),
     }
   )
+}
+
+/**
+ * Never throws: the answer is in the thread by now, and saying it failed
+ * would have it written twice.
+ */
+async function tellAboutAnswer(
+  organizationId: string,
+  customer: { id: string; name: string; email: string | null; phone: string | null },
+  messageId: string
+): Promise<TellChannel | 'failed' | null> {
+  try {
+    const reach = await customerReach(organizationId, customer)
+    if (!reach) return null
+    await tellCustomer(organizationId, reach, {
+      customerId: customer.id,
+      customerName: customer.name,
+      ...(await portalAnswerNotice(organizationId)),
+      relatedEntityType: 'portal_message',
+      relatedEntityId: messageId,
+    })
+    return reach.channel
+  } catch (error) {
+    console.error('[portal] The customer could not be told about an answer:', error)
+    return 'failed'
+  }
 }
 
 const seenSchema = z.object({

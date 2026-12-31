@@ -687,5 +687,15 @@
     "today": "Šiandien",
     "closedSoon": "Artimiausios nedarbo dienos",
     "openOnly": "Dirba {hours}"
+  },
+  "notices": {
+    "answerSubject": "{workshop} jums atsakė",
+    "answerBody": "{workshop} atsakė į jūsų žinutę. Perskaitykite ir atrašykite čia: {link}",
+    "requestSubject": "Jūsų užklausa: {workshop}",
+    "acceptedAt": "{workshop} priėmė jūsų užklausą. Jūsų {vehicle} vizito laikas: {when}.",
+    "acceptedOther": "{workshop} priėmė jūsų užklausą. Pageidautas laikas buvo užimtas, todėl jūsų {vehicle} vizito laikas: {when}.",
+    "accepted": "{workshop} priėmė jūsų užklausą dėl {vehicle} ir susisieks su jumis dėl laiko.",
+    "declined": "Atsiprašome, {workshop} negali priimti jūsų užklausos dėl {vehicle}.",
+    "call": "Klausimai? Skambinkite {phone}."
   }
 }

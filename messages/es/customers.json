@@ -150,6 +150,20 @@
     "notesSaved": "Notas guardadas",
     "notesSaveError": "Error al guardar las notas",
     "smsLabel": "Mensaje de Solicitud de Servicio",
-    "smsDefault": "Hola {name}, sobre tu solicitud de servicio para tu {vehicle}: "
+    "smsDefault": "Hola {name}, sobre tu solicitud de servicio para tu {vehicle}: ",
+    "tellCustomer": "Avisar al cliente",
+    "answer": {
+      "title": "¿Avisar a {name}?",
+      "byEmail": "Se envía por correo a {to}",
+      "bySms": "Se envía por SMS al {to}",
+      "calendarTime": "El trabajo está en el calendario: {when}. Añade la hora al mensaje si quieres que {name} venga entonces.",
+      "message": "Mensaje",
+      "skip": "No enviar",
+      "send": "Enviar",
+      "sent": "Aviso enviado a {name}",
+      "sendFailed": "No se pudo enviar el mensaje",
+      "loadFailed": "No se pudo preparar el mensaje para el cliente, así que todavía no lo sabe.",
+      "nobody": "No se puede avisar a {name} por correo ni SMS desde aquí. Recuerda llamar."
+    }
   }
 }
