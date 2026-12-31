@@ -10,11 +10,13 @@ import { createQuoteSchema } from '@/features/quotes/Schema/quoteSchema'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
+import { markupFromCostAndPrice } from '@/features/inventory/Lib/partPricing'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { addTireLineToRecord } from '../Lib/addTireLine'
 import { copySetFilesToJob } from '../Lib/copySetFilesToJob'
 import { matchStock, parseTireSize, formatTireSize, sizesMatch } from '../Lib/tireMatching'
-import { TREATMENT_TYPES } from '../Lib/treatments'
+import { TREATMENT_TYPES, treatmentsOfThisStay } from '../Lib/treatments'
+import { tirePricer } from '../Lib/tirePricing.server'
 import { billablePrep, storageLine, treatmentLines } from '../Lib/jobLines'
 import { jobNoteWords, seasonNames } from '../Lib/serverMessages'
 import { isTireHotelEnabled, requireTireHotel } from '../Lib/tireHotelSettings'
@@ -79,7 +81,8 @@ async function loadSet(organizationId: string, tireSetId: string) {
       vehicleId: true,
       location: { select: { code: true, warehouse: { select: { name: true } } } },
       customer: { select: { id: true, taxExempt: true } },
-      treatments: { select: { type: true, status: true } },
+      checkedInAt: true,
+      treatments: { select: { type: true, status: true, completedAt: true } },
       // Copied onto the job when the set is billed, so the invoice carries the
       // photos the technician took. Photos only: a PDF held against the set
       // would be appended to the invoice page for page.
@@ -97,7 +100,7 @@ async function loadSet(organizationId: string, tireSetId: string) {
     },
   })
   if (!set) throw new Error('Tire set not found')
-  return set
+  return { ...set, treatments: treatmentsOfThisStay(set.treatments, set.checkedInAt) }
 }
 
 const searchSchema = z.object({
@@ -153,9 +156,11 @@ export async function searchTireStock(input: unknown) {
       })
 
       const target = parseTireSize(set.size)
+      const priceOf = await tirePricer(organizationId)
       return parts
         .map((part) => ({
           ...part,
+          sellPrice: priceOf(part),
           inStock: part.quantity >= set.quantity,
           // Whether it is the size on the shelf. Not a filter: selling the
           // customer something else is allowed, it just should not happen by
@@ -241,13 +246,18 @@ export async function getJobDraftForSet(tireSetId: string) {
             take: 500,
           })
         : []
+      const priceOf = await tirePricer(organizationId)
 
       return {
         size: set.size,
         parsedSize: target ? formatTireSize(target) : null,
         quantity: set.quantity,
         description: describeSet(set, seasons),
-        matches: matchStock(candidates, set.size, set.quantity),
+        matches: matchStock(
+          candidates.map((part) => ({ ...part, sellPrice: priceOf(part) })),
+          set.size,
+          set.quantity
+        ),
         // What the prep would add, so the dialog can list it and let the
         // operator drop any of it before it lands on the job.
         prep: await billablePrep(organizationId, set.treatments),
@@ -292,7 +302,7 @@ export async function createQuoteFromTireSet(input: unknown) {
           })
         : null
 
-      const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
+      const unitPrice = data.unitPrice ?? (part ? (await tirePricer(organizationId))(part) : 0)
       const lineQuantity = data.quantity ?? set.quantity
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(organizationId, set, data))
@@ -314,6 +324,7 @@ export async function createQuoteFromTireSet(input: unknown) {
                   category: part?.category ?? null,
                   unitCost: part?.unitCost ?? 0,
                   costTaxPercent: part?.costTaxPercent ?? null,
+                  markupPercent: markupFromCostAndPrice(part?.unitCost, unitPrice),
                   unitPrice,
                   total: unitPrice * lineQuantity,
                   inventoryPartId: part?.id ?? null,
@@ -394,7 +405,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
           })
         : null
 
-      const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
+      const unitPrice = data.unitPrice ?? (part ? (await tirePricer(organizationId))(part) : 0)
       const lineQuantity = data.quantity ?? set.quantity
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(organizationId, set, data))
@@ -569,7 +580,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
           })
         : null
 
-      const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
+      const unitPrice = data.unitPrice ?? (part ? (await tirePricer(organizationId))(part) : 0)
       const lineQuantity = data.quantity ?? set.quantity
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(organizationId, set, data))
