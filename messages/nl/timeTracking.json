@@ -41,6 +41,7 @@
       "lastMonth": "Vorige maand"
     },
     "customRange": "Aangepaste periode",
+    "cutShort": "Alleen de eerste {days} dagen van de gekozen periode worden getoond. Kies een kortere periode om de rest te zien.",
     "apply": "Toepassen",
     "allTechnicians": "Alle monteurs",
     "export": "CSV exporteren",

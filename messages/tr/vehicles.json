@@ -223,7 +223,7 @@
     "saveError": "Hatırlatıcı kaydedilemedi",
     "notifyLabel": "Vadesi geldiğinde bildir",
     "notifyInApp": "Uygulama içi bildirim",
-    "notifyEmail": "E-posta"
+    "notifyEmail": "Sahibe ve yöneticilere e-posta"
   },
   "services": {
     "searchPlaceholder": "Kayıtlarda ara...",

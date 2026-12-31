@@ -168,7 +168,6 @@ describe('tires', () => {
       <TireHotelClient
         data={nothing}
         locations={[{ id: 'shelf' }] as never}
-        vehicles={[]}
         imperial={false}
         thresholds={{ summerReplace: 3, winterReplace: 4, warnMargin: 1 }}
         search=""

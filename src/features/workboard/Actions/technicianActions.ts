@@ -208,7 +208,7 @@ export async function deleteTechnician(id: string) {
        */
       const target = await db.technician.findFirst({
         where: { id, organizationId },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, name: true, user: { select: { name: true } } },
       })
       if (!target) throw new Error('That technician is not part of this workshop.')
 
@@ -231,7 +231,7 @@ export async function deleteTechnician(id: string) {
       // Board-only technicians are listed on the team page too, and that is now
       // where they can be removed from.
       revalidatePath('/settings/team')
-      return { success: true, technicianId: id }
+      return { success: true, technicianId: id, name: target.user?.name || target.name }
     },
     {
       requiredPermissions: [
@@ -241,7 +241,7 @@ export async function deleteTechnician(id: string) {
         action: 'technician.delete',
         entity: 'Technician',
         entityId: result.technicianId,
-        details: { key: 'technician_delete', params: { id: result.technicianId } },
+        details: { key: 'technician_delete', params: { name: result.name } },
         metadata: { technicianId: result.technicianId },
       }),
     }

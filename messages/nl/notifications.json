@@ -2,12 +2,13 @@
   "panel": {
     "title": "Meldingen",
     "markAllRead": "Alles als gelezen markeren",
+    "markAllReadHint": "Markeert ze als gelezen voor iedereen in de werkplaats",
     "clearAll": "Alles wissen",
-    "confirmClearAll": "Alle meldingen verwijderen?",
+    "confirmClearAll": "Alle meldingen verwijderen? Ze worden voor iedereen in de werkplaats verwijderd.",
     "clearAllFailed": "Meldingen konden niet worden gewist",
     "deleteFailed": "Melding kon niet worden verwijderd",
     "empty": "Nog geen meldingen",
-    "confirmDelete": "Weet je het zeker?",
+    "confirmDelete": "Verwijderen voor iedereen in de werkplaats?",
     "delete": "Verwijderen",
     "cancel": "Annuleren"
   },

@@ -41,6 +41,7 @@
       "lastMonth": "Pagājušajā mēnesī"
     },
     "customRange": "Pielāgots periods",
+    "cutShort": "{days, plural, zero {Tiek rādītas tikai izvēlētā perioda pirmās # dienas.} one {Tiek rādīta tikai izvēlētā perioda pirmā # diena.} other {Tiek rādītas tikai izvēlētā perioda pirmās # dienas.}} Lai redzētu pārējās, izvēlieties īsāku periodu.",
     "apply": "Lietot",
     "allTechnicians": "Visi tehniķi",
     "export": "Eksportēt CSV",

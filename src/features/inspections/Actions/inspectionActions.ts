@@ -425,6 +425,9 @@ export async function deleteInspection(id: string) {
     async ({ organizationId }) => {
       const inspection = await db.inspection.findFirst({
         where: { id, organizationId },
+        include: {
+          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+        },
       })
       if (!inspection) throw new Error('Inspection not found')
 
@@ -434,7 +437,9 @@ export async function deleteInspection(id: string) {
       await releaseFiles(files, { organizationId, reason: 'inspection deleted' })
       revalidatePath('/inspections')
       revalidatePath(`/vehicles/${inspection.vehicleId}`)
-      return { inspectionId: id }
+      const { vehicle } = inspection
+      const name = `${vehicleName(vehicle)}${vehicle.licensePlate ? ` (${vehicle.licensePlate})` : ''}`
+      return { inspectionId: id, name }
     },
     {
       requiredPermissions: [
@@ -444,7 +449,7 @@ export async function deleteInspection(id: string) {
         action: 'inspection.delete',
         entity: 'Inspection',
         entityId: result.inspectionId,
-        details: { key: 'inspection_delete', params: { id: result.inspectionId } },
+        details: { key: 'inspection_delete', params: { name: result.name } },
         metadata: { inspectionId: result.inspectionId },
       }),
     }

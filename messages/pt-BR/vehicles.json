@@ -223,7 +223,7 @@
     "saveError": "Falha ao salvar o lembrete",
     "notifyLabel": "Notificar no vencimento",
     "notifyInApp": "Notificação no app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail para o proprietário e os administradores"
   },
   "services": {
     "searchPlaceholder": "Buscar registros...",

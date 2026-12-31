@@ -130,7 +130,7 @@ const ORG_A_INSPECTION = {
   organizationId: ORG_A,
   status: 'in_progress',
   vehicleId: 'veh-a',
-  vehicle: null,
+  vehicle: { make: 'Volvo', model: 'V60', year: 2020, licensePlate: 'AB12345' },
   template: null,
   items: [],
   quotes: [],

@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "In storage",
     "released": "Returned",
-    "disposed": "Disposed"
+    "disposed": "Written off"
   },
   "conditions": {
     "good": "Good",
@@ -113,6 +113,7 @@
     "success": "Set {reference} stored on {code}",
     "failed": "Could not check the set in",
     "noVehiclesForCustomer": "This customer has no vehicles yet. Add one from their customer page first.",
+    "noVehiclesFound": "No vehicles found.",
     "treatmentsHint": "What should be done to this set before it is stored or refitted.",
     "storedBefore": "Stored here before",
     "storedBeforeHint": "Bringing the same tires back? Pick the set so this season joins its history.",
@@ -130,17 +131,18 @@
     "title": "Shelves",
     "description": "Set up your storage once, then see at a glance what fits where.",
     "addWarehouse": "Add location",
+    "editWarehouse": "Edit location",
     "addShelves": "Add shelves",
     "warehouseName": "Name",
     "warehouseNamePlaceholder": "Main building, Container 2, Back room",
     "warehouseAddress": "Address",
     "warehouseCreated": "Storage location added",
+    "warehouseUpdated": "Storage location updated",
     "warehouseDeleted": "Deleted {name}",
-    "warehouseArchived": "Archived {name}",
     "deleteWarehouse": "Delete storage location",
     "deleteWarehouseTitle": "Delete {name}?",
     "deleteWarehouseBody": "This removes the location and all its shelves.",
-    "deleteWarehouseBodyOccupied": "This location still holds {count} tires, so it will be archived rather than deleted.",
+    "stillHoldsTires": "{count, plural, one {There is still # tire here. Move it or check it out first.} other {There are still # tires here. Move them or check them out first.}}",
     "totalCapacity": "Total capacity",
     "totalStored": "Stored now",
     "totalFree": "Room left",
@@ -190,7 +192,7 @@
     "check_in": "Checked in",
     "check_out": "Checked out",
     "relocate": "Moved",
-    "dispose": "Disposed",
+    "dispose": "Written off",
     "measure": "Measured"
   },
   "detail": {
@@ -211,6 +213,7 @@
     "phone": "Phone",
     "deleteTitle": "Delete this tire set?",
     "deleteBody": "The set and its full history are removed. This cannot be undone.",
+    "deleteBodyStored": "The set and its full history are removed. This cannot be undone. If the customer is taking the tires, use Check out instead.",
     "deleted": "Tire set deleted",
     "deleteFailed": "Could not delete the set",
     "belowLimit": "{count} tire(s) at or below your replacement limit.",

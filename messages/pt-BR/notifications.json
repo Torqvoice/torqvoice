@@ -2,12 +2,13 @@
   "panel": {
     "title": "Notificações",
     "markAllRead": "Marcar todas como lidas",
+    "markAllReadHint": "Marca como lidas para todos na oficina",
     "clearAll": "Limpar tudo",
-    "confirmClearAll": "Excluir todas as notificações?",
+    "confirmClearAll": "Excluir todas as notificações? Elas são excluídas para todos na oficina.",
     "clearAllFailed": "Não foi possível limpar as notificações",
     "deleteFailed": "Não foi possível excluir a notificação",
     "empty": "Nenhuma notificação ainda",
-    "confirmDelete": "Tem certeza?",
+    "confirmDelete": "Excluir para todos na oficina?",
     "delete": "Excluir",
     "cancel": "Cancelar"
   },

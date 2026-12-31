@@ -403,7 +403,7 @@ export function RemindersWizard({
           </p>
           {preview && !preview.firstStart && body.includes(PLACEHOLDER_TOKENS.bookingLink) && (
             <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>
                 {t('nothingBookable', { weeks: preview.settings.horizonWeeks })}{' '}
                 <Link

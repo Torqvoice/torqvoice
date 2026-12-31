@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { getTranslations } from 'next-intl/server'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -14,7 +15,6 @@ import {
 import { buildLocationCode } from '../Lib/tireConstants'
 import { locationCapacity, warehouseCapacity } from '../Lib/capacity'
 import { requireTireHotel, getTireHotelSettings } from '../Lib/tireHotelSettings'
-import { auditDetails } from '@/lib/audit'
 
 const READ = [{ action: PermissionAction.READ, subject: PermissionSubject.TIRE_HOTEL }]
 const MANAGE = [{ action: PermissionAction.MANAGE, subject: PermissionSubject.TIRE_HOTEL }]
@@ -194,10 +194,15 @@ export async function updateWarehouse(input: unknown) {
   )
 }
 
+/** Why a shelf, or a location with its shelves, cannot go: tires are on it. */
+async function stillHoldsTires(sets: { quantity: number }[]) {
+  const t = await getTranslations('tireHotel.storage')
+  return new Error(t('stillHoldsTires', { count: sets.reduce((sum, s) => sum + s.quantity, 0) }))
+}
+
 /**
- * Archives rather than deletes when tires are still stored, so history and
- * the physical reality stay in agreement. An empty warehouse is deleted
- * outright, since there is nothing to preserve.
+ * Refused while tires are stored there, the same as for a single shelf: the
+ * sets would otherwise sit on shelves no screen shows any more.
  */
 export async function deleteWarehouse(id: string) {
   return withAuth(
@@ -208,34 +213,26 @@ export async function deleteWarehouse(id: string) {
         where: { id, organizationId },
         include: {
           locations: {
-            include: { tireSets: { where: { status: 'stored' }, select: { id: true } } },
+            include: { tireSets: { where: { status: 'stored' }, select: { quantity: true } } },
           },
         },
       })
       if (!warehouse) throw new Error('Warehouse not found')
 
-      const storedCount = warehouse.locations.reduce((sum, l) => sum + l.tireSets.length, 0)
-
-      if (storedCount > 0) {
-        await db.tireWarehouse.update({ where: { id }, data: { isArchived: true } })
-        revalidateStorage()
-        return { id, archived: true, name: warehouse.name, storedCount }
-      }
+      const stored = warehouse.locations.flatMap((l) => l.tireSets)
+      if (stored.length > 0) throw await stillHoldsTires(stored)
 
       await db.tireWarehouse.delete({ where: { id } })
       revalidateStorage()
-      return { id, archived: false, name: warehouse.name, storedCount: 0 }
+      return { id, name: warehouse.name }
     },
     {
       requiredPermissions: MANAGE,
       audit: ({ result }) => ({
-        action: result.archived ? 'tire_warehouse.archive' : 'tire_warehouse.delete',
+        action: 'tire_warehouse.delete',
         entity: 'TireWarehouse',
         entityId: result.id,
-        details: auditDetails(
-          result.archived ? 'tire_warehouse_archive' : 'tire_warehouse_delete',
-          { name: result.name }
-        ),
+        details: { key: 'tire_warehouse_delete', params: { name: result.name } },
       }),
     }
   )
@@ -446,15 +443,11 @@ export async function deleteLocation(id: string) {
 
       const location = await db.tireLocation.findFirst({
         where: { id, organizationId },
-        include: { tireSets: { where: { status: 'stored' }, select: { id: true } } },
+        include: { tireSets: { where: { status: 'stored' }, select: { quantity: true } } },
       })
       if (!location) throw new Error('Location not found')
 
-      if (location.tireSets.length > 0) {
-        throw new Error(
-          `${location.code} still holds ${location.tireSets.length} tire set(s). Move or check them out first.`
-        )
-      }
+      if (location.tireSets.length > 0) throw await stillHoldsTires(location.tireSets)
 
       await db.tireLocation.delete({ where: { id } })
       revalidateStorage()

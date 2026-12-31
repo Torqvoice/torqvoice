@@ -223,7 +223,7 @@
     "saveError": "Não foi possível guardar o lembrete",
     "notifyLabel": "Notificar no vencimento",
     "notifyInApp": "Notificação na aplicação",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail para o proprietário e os administradores"
   },
   "services": {
     "searchPlaceholder": "Pesquisar registos...",

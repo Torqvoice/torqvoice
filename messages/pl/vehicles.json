@@ -221,9 +221,9 @@
     "reminderUpdated": "Przypomnienie zaktualizowane",
     "reminderCreated": "Przypomnienie utworzone",
     "saveError": "Nie udało się zapisać przypomnienia",
-    "notifyLabel": "Powiadom mnie w terminie",
+    "notifyLabel": "Powiadom w terminie",
     "notifyInApp": "Powiadomienie w aplikacji",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail do właściciela i administratorów"
   },
   "services": {
     "searchPlaceholder": "Szukaj rekordów...",

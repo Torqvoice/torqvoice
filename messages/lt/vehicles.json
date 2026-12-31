@@ -223,7 +223,7 @@
     "saveError": "Nepavyko išsaugoti priminimo",
     "notifyLabel": "Pranešti suėjus terminui",
     "notifyInApp": "Pranešimas programoje",
-    "notifyEmail": "El. paštas"
+    "notifyEmail": "El. laiškas savininkui ir administratoriams"
   },
   "services": {
     "searchPlaceholder": "Ieškoti įrašų...",

@@ -221,9 +221,9 @@
     "reminderUpdated": "Reminder updated",
     "reminderCreated": "Reminder created",
     "saveError": "Failed to save reminder",
-    "notifyLabel": "Notify me when due",
+    "notifyLabel": "Notify when due",
     "notifyInApp": "In-app notification",
-    "notifyEmail": "Email"
+    "notifyEmail": "Email to the owner and admins"
   },
   "services": {
     "searchPlaceholder": "Search records...",

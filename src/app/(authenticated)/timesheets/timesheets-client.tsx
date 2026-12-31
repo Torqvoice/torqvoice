@@ -23,6 +23,7 @@ import {
   Users,
   Activity,
   Gauge,
+  TriangleAlert,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { RangeCalendar } from '@/components/range-calendar'
@@ -214,7 +215,7 @@ export default function TimesheetsClient({
     if (!data) return
     if (refreshTimer.current) clearTimeout(refreshTimer.current)
     refreshTimer.current = setTimeout(() => {
-      void load(data.fromKey, data.toKey, technicianId)
+      void load(data.fromKey, data.askedToKey, technicianId)
     }, 300)
   })
   useEffect(() => {
@@ -298,7 +299,7 @@ export default function TimesheetsClient({
   const todayKey = zonedDayKey(now, timeZone)
 
   const onSaved = () => {
-    if (data) void load(data.fromKey, data.toKey, technicianId)
+    if (data) void load(data.fromKey, data.askedToKey, technicianId)
   }
 
   const handleStop = async (entry: SheetEntry) => {
@@ -413,7 +414,7 @@ export default function TimesheetsClient({
             value={technicianId}
             onValueChange={(v) => {
               setTechnicianId(v)
-              void load(data.fromKey, data.toKey, v)
+              void load(data.fromKey, data.askedToKey, v)
             }}
             className="w-auto min-w-36 flex-1 sm:w-44 sm:flex-none"
             options={[
@@ -499,6 +500,17 @@ export default function TimesheetsClient({
           )}
         </div>
       </div>
+
+      {/* Over the totals, which would otherwise read as the whole period's. */}
+      {data.askedToKey > data.toKey && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
+        >
+          <TriangleAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-500" />
+          {t('cutShort', { days: sheet.dayKeys.length })}
+        </p>
+      )}
 
       {/* ── Stats ───────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

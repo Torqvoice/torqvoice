@@ -221,9 +221,9 @@
     "reminderUpdated": "Påminnelse oppdatert",
     "reminderCreated": "Påminnelse opprettet",
     "saveError": "Kunne ikke lagre påminnelse",
-    "notifyLabel": "Varsle meg ved forfall",
+    "notifyLabel": "Varsle ved forfall",
     "notifyInApp": "Varsel i appen",
-    "notifyEmail": "E-post"
+    "notifyEmail": "E-post til eier og administratorer"
   },
   "services": {
     "searchPlaceholder": "Søk i oppføringer...",

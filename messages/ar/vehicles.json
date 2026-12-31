@@ -221,9 +221,9 @@
     "reminderUpdated": "تم تحديث التذكير",
     "reminderCreated": "تم إنشاء التذكير",
     "saveError": "تعذّر حفظ التذكير",
-    "notifyLabel": "نبّهني عند الاستحقاق",
+    "notifyLabel": "التنبيه عند الاستحقاق",
     "notifyInApp": "إشعار داخل التطبيق",
-    "notifyEmail": "البريد الإلكتروني"
+    "notifyEmail": "بريد إلكتروني إلى المالك والمسؤولين"
   },
   "services": {
     "searchPlaceholder": "ابحث في السجلات...",

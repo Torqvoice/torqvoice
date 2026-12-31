@@ -230,7 +230,11 @@ describe('deletes that take files with them', () => {
   })
 
   it('an inspection; a photo taken off an item is left for the sweep', async () => {
-    rows.findFirst.inspection = { id: 'in-1', vehicleId: 'v-1' }
+    rows.findFirst.inspection = {
+      id: 'in-1',
+      vehicleId: 'v-1',
+      vehicle: { make: 'Volvo', model: 'V60', year: 2020, licensePlate: null },
+    }
     const { deleteInspection, updateInspectionItem } = await import(
       '@/features/inspections/Actions/inspectionActions'
     )

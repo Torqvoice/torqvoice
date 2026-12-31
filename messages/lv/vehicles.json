@@ -223,7 +223,7 @@
     "saveError": "Neizdevās saglabāt atgādinājumu",
     "notifyLabel": "Paziņot, kad jāizpilda",
     "notifyInApp": "Paziņojums lietotnē",
-    "notifyEmail": "E-pasts"
+    "notifyEmail": "E-pasts īpašniekam un administratoriem"
   },
   "services": {
     "searchPlaceholder": "Meklēt ierakstus...",

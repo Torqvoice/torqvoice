@@ -556,7 +556,15 @@ export async function updateEntry(args: {
 export async function deleteEntry(organizationId: string, id: string) {
   const existing = await db.timeEntry.findFirst({
     where: { id, organizationId },
-    select: { id: true, technicianId: true, serviceRecordId: true, endedAt: true },
+    select: {
+      id: true,
+      technicianId: true,
+      serviceRecordId: true,
+      endedAt: true,
+      durationMinutes: true,
+      technician: { select: { name: true } },
+      serviceRecord: { select: { title: true } },
+    },
   })
   if (!existing) {
     throw new TimeEntryError('job_not_found', 'That entry no longer exists.')

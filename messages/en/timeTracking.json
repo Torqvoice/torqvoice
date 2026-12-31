@@ -41,6 +41,7 @@
       "lastMonth": "Last month"
     },
     "customRange": "Custom range",
+    "cutShort": "Only the first {days} days of your dates are shown. Pick a shorter period to see the rest.",
     "apply": "Apply",
     "allTechnicians": "All technicians",
     "export": "Export CSV",
