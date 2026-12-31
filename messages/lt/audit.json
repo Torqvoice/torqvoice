@@ -281,7 +281,6 @@
     "organization_sampleDataRemove": "Pašalinti pradinės sąrankos pavyzdiniai duomenys",
     "payment_create": "Užregistruotas mokėjimas {amount} už darbą {ref}",
     "payment_accept_less": "Priimta {amount} kaip visas mokėjimas už servisą {ref}",
-    "payment_deleteAmount": "Ištrintas mokėjimas {amount} už darbą {ref}",
     "quoteRequest_update": "Pasiūlymo užklausos būsena pakeista į „{status, select, pending {laukiama} approved {patvirtinta} rejected {atmesta} completed {užbaigta} other {{status}}}“",
     "quote_convert": "Pasiūlymas {ref} paverstas darbu {serviceRecordId}",
     "quote_convert_existing": "Pasiūlymas {ref} pridėtas prie esamo darbo užsakymo {jobRef}",
@@ -315,6 +314,8 @@
     "service_delete": "Ištrintas darbas {ref}",
     "service_status": "Darbo būsena pakeista į „{status, select, pending {laukiama} scheduled {suplanuota} in_progress {vykdoma} waiting_parts {laukiama dalių} ready {paruošta} completed {užbaigta} cancelled {atšaukta} other {{status}}}“",
     "service_update": "Atnaujintas darbas {ref}",
+    "service_markPaid": "Darbas {ref} pažymėtas kaip apmokėtas",
+    "service_markUnpaid": "Darbas {ref} pažymėtas kaip neapmokėtas",
     "settings_applyTaxRate": "{rate}% mokestis pritaikytas {records, plural, one {# darbui} few {# darbams} many {# darbo} other {# darbų}} ir {quotes, plural, one {# pasiūlymui} few {# pasiūlymams} many {# pasiūlymo} other {# pasiūlymų}}",
     "settings_convertToExclusive": "{records, plural, one {# darbas} few {# darbai} many {# darbo} other {# darbų}} ir {quotes, plural, one {# pasiūlymas} few {# pasiūlymai} many {# pasiūlymo} other {# pasiūlymų}} perskaičiuoti į kainas be mokesčių",
     "settings_convertToInclusive": "{records, plural, one {# darbas} few {# darbai} many {# darbo} other {# darbų}} ir {quotes, plural, one {# pasiūlymas} few {# pasiūlymai} many {# pasiūlymo} other {# pasiūlymų}} perskaičiuoti į kainas su mokesčiais",
@@ -432,6 +433,7 @@
     "service_cancel": "Atšaukta sąskaita {ref}",
     "service_cancelRefund": "Atšaukta sąskaita {ref} ir užregistruotas {amount} grąžinimas",
     "einvoice_send": "Sąskaita išsiųsta kaip e. sąskaita faktūra",
-    "einvoice_resend": "E. sąskaita faktūra išsiųsta dar kartą"
+    "einvoice_resend": "E. sąskaita faktūra išsiųsta dar kartą",
+    "payment_deleteFromJob": "Ištrintas mokėjimas {amount} už darbą {ref}"
   }
 }

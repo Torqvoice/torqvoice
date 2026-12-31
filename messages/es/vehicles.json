@@ -208,6 +208,7 @@
     "due": "Vence el {date}",
     "dueAt": "Vence a los {mileage} {unit}",
     "editTitle": "Editar recordatorio",
+    "deleteTitle": "¿Eliminar este recordatorio?",
     "addTitle": "Agregar recordatorio",
     "titleLabel": "Título *",
     "titlePlaceholder": "ej. Cambio de aceite",
@@ -274,6 +275,7 @@
     "pin": "Fijar",
     "unpin": "Desfijar",
     "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar esta nota?",
     "showing": "Mostrando {start}-{end} de {total}",
     "perPage": "por página",
     "page": "Página {page} de {totalPages}",
@@ -335,6 +337,7 @@
     "observationsNotRemoved": "La orden de trabajo se creó, pero no se pudieron quitar las observaciones del vehículo.",
     "workOrderFailed": "No se pudo crear la orden de trabajo. Inténtelo de nuevo.",
     "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar esta observación?",
     "findingCreated": "Observación agregada",
     "findingUpdated": "Observación actualizada",
     "findingResolved": "Observación resuelta",
@@ -589,11 +592,16 @@
     "defaults": {
       "smsBody": "Hola {customerName}, la inspección periódica de tu {vehicle} ({plate}) vence el {dueDate}. Reserva hora: {bookingLink} o llámanos al {phone}. {workshopName}",
       "emailSubject": "Inspección el {dueDate} para {vehicle}",
-      "emailBody": "Hola {customerName},\n\nLa inspección periódica de tu {vehicle} ({plate}) vence el {dueDate}.\n\nReserva aquí la hora que te venga bien: {bookingLink}\n\nO llámanos al {phone}.\n\nUn saludo,\n{workshopName}"
+      "emailBody": "Hola {customerName},\n\nLa inspección periódica de tu {vehicle} ({plate}) vence el {dueDate}.\n\nReserva aquí la hora que te venga bien: {bookingLink}\n\nO llámanos al {phone}.\n\nUn saludo,\n{workshopName}",
+      "smsBodyNoPhone": "Hola {customerName}, la inspección periódica de tu {vehicle} ({plate}) vence el {dueDate}. Reserva hora: {bookingLink}. {workshopName}"
     },
     "refresh": "Actualizar lista",
     "timeZoneRequired": "La zona horaria del taller está en automático, así que las horas de reserva seguirían al último navegador que guardó ajustes (ahora {zone}). No se pueden enviar recordatorios hasta elegir una zona.",
-    "timeZoneRequiredLink": "Elígela en Localización"
+    "timeZoneRequiredLink": "Elígela en Localización",
+    "firstBookable": "La primera hora que un cliente puede elegir ahora es {when}.",
+    "nothingBookable": "Los clientes que abran el enlace no podrán reservar: no hay ninguna hora libre en las próximas {weeks} semanas. Comprueba que tienes un puesto de trabajo o un técnico, tu horario de apertura y cuánto dejas libre para clientes sin cita.",
+    "bookingSettingsLink": "Abrir los ajustes de reserva",
+    "phoneMissing": "No hay ningún número de teléfono para {phone}, así que el mensaje deja un hueco ahí. Añade un número o quita {phone} del texto."
   },
   "plateLookup": {
     "open": "Buscar matrícula",

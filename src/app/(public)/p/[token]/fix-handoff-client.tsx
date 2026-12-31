@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Camera, Check, ImagePlus, Loader2, TriangleAlert, X } from 'lucide-react'
+import { Camera, Check, ImagePlus, Loader2, RotateCcw, TriangleAlert } from 'lucide-react'
+import { compressImage } from '@/lib/compress-image'
 import { cn } from '@/lib/utils'
 
-type Upload = { key: string; preview: string; status: 'uploading' | 'added' | 'failed' }
+type Upload = { key: string; file: File; preview: string; status: 'uploading' | 'added' | 'failed' }
 
 function initials(name: string): string {
   return (
@@ -43,6 +44,7 @@ export function FixHandoffClient({
     purpose === 'waveform' && ['title', 'forCode', 'intro', 'full', 'done', 'added'].includes(key)
       ? phone(`waveform.${key}` as Parameters<typeof phone>[0], values)
       : phone(key as Parameters<typeof phone>[0], values)
+  const photo = useTranslations('service.photoHandoff')
   const [logoFailed, setLogoFailed] = useState(false)
   const [count, setCount] = useState(0)
   const [max, setMax] = useState(4)
@@ -66,6 +68,38 @@ export function FixHandoffClient({
       .catch(() => null)
   }, [url, problem])
 
+  /** Sends one photo, new or tried again, and says whether there is point in sending more. */
+  const sendOne = async (key: string, file: File): Promise<boolean> => {
+    const body = new FormData()
+    // Made smaller here, as the work order's page does: straight off the camera
+    // it can be more than the server takes, and slow on a weak signal.
+    body.append('file', await compressImage(file))
+    const res = await fetch(url, { method: 'POST', body }).catch(() => null)
+    const reply = (await res?.json().catch(() => null)) as {
+      count?: number
+      code?: string
+    } | null
+    const ok = !!res?.ok && typeof reply?.count === 'number'
+    if (ok) setCount(reply.count as number)
+    if (res?.status === 410) setExpired(true)
+    setUploads((u) => u.map((x) => (x.key === key ? { ...x, status: ok ? 'added' : 'failed' } : x)))
+    if (ok) return true
+    setError(
+      reply?.code === 'limit'
+        ? t('full', { max })
+        : reply?.code === 'type'
+          ? t('notAPhoto')
+          : t('failed')
+    )
+    return res?.status !== 410 && reply?.code !== 'limit'
+  }
+
+  const retry = (upload: Upload) => {
+    setError(null)
+    setUploads((u) => u.map((x) => (x.key === upload.key ? { ...x, status: 'uploading' } : x)))
+    void sendOne(upload.key, upload.file)
+  }
+
   const send = async (files: FileList | null) => {
     if (!files || files.length === 0) return
     setError(null)
@@ -78,30 +112,8 @@ export function FixHandoffClient({
       room--
       const key = `${Date.now()}-${Math.random()}`
       const preview = URL.createObjectURL(file)
-      setUploads((u) => [...u, { key, preview, status: 'uploading' }])
-      const body = new FormData()
-      body.append('file', file)
-      const res = await fetch(url, { method: 'POST', body }).catch(() => null)
-      const reply = (await res?.json().catch(() => null)) as {
-        count?: number
-        code?: string
-      } | null
-      const ok = !!res?.ok && typeof reply?.count === 'number'
-      if (ok) setCount(reply.count as number)
-      if (res?.status === 410) setExpired(true)
-      setUploads((u) =>
-        u.map((x) => (x.key === key ? { ...x, status: ok ? 'added' : 'failed' } : x))
-      )
-      if (!ok) {
-        setError(
-          reply?.code === 'limit'
-            ? t('full', { max })
-            : reply?.code === 'type'
-              ? t('notAPhoto')
-              : t('failed')
-        )
-        if (res?.status === 410 || reply?.code === 'limit') break
-      }
+      setUploads((u) => [...u, { key, file, preview, status: 'uploading' }])
+      if (!(await sendOne(key, file))) break
     }
     if (camera.current) camera.current.value = ''
     if (library.current) library.current.value = ''
@@ -202,22 +214,33 @@ export function FixHandoffClient({
                       className="relative aspect-square overflow-hidden rounded-lg border"
                     >
                       <img src={u.preview} alt="" className="size-full object-cover" />
-                      <span
-                        className={cn(
-                          'absolute right-1 bottom-1 flex size-6 items-center justify-center rounded-full shadow-sm',
-                          u.status === 'added' && 'bg-emerald-600 text-white',
-                          u.status === 'uploading' && 'bg-background/90',
-                          u.status === 'failed' && 'bg-destructive text-white'
-                        )}
-                      >
-                        {u.status === 'added' ? (
-                          <Check className="size-3.5" aria-hidden />
-                        ) : u.status === 'uploading' ? (
-                          <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                        ) : (
-                          <X className="size-3.5" aria-hidden />
-                        )}
-                      </span>
+                      {u.status === 'failed' ? (
+                        <button
+                          type="button"
+                          disabled={busy || full}
+                          onClick={() => retry(u)}
+                          className="absolute inset-0 flex cursor-pointer flex-col items-center justify-end gap-1 bg-destructive/30 disabled:cursor-not-allowed"
+                        >
+                          <span className="flex w-full items-center justify-center gap-1 bg-destructive px-1 py-1 text-[11px] font-medium text-white">
+                            <RotateCcw className="size-3 shrink-0" aria-hidden />
+                            <span className="truncate">{photo('retry')}</span>
+                          </span>
+                        </button>
+                      ) : (
+                        <span
+                          className={cn(
+                            'absolute end-1 bottom-1 flex size-6 items-center justify-center rounded-full shadow-sm',
+                            u.status === 'added' && 'bg-emerald-600 text-white',
+                            u.status === 'uploading' && 'bg-background/90'
+                          )}
+                        >
+                          {u.status === 'added' ? (
+                            <Check className="size-3.5" aria-hidden />
+                          ) : (
+                            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                          )}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

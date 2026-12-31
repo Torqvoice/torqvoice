@@ -25,6 +25,7 @@ import type { Payment } from './types'
 import { useModernWorkOrder } from '@/components/work-order-layout-context'
 import { paymentBalanceDue } from '@/features/payments/Lib/balanceDue'
 import { roundMoney } from '@/lib/money'
+import { useLastPaymentMethod } from '@/features/payments/Lib/useLastPaymentMethod'
 import { isRefund, paymentMethodLabel } from '@/features/payments/Lib/paymentMethod'
 import { cn } from '@/lib/utils'
 
@@ -97,7 +98,11 @@ export function PaymentsSection({
   const tc = useTranslations('common.buttons')
   const modern = useModernWorkOrder()
   const [showForm, setShowForm] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState('other')
+  const {
+    method: paymentMethod,
+    setMethod: setPaymentMethod,
+    remember: rememberMethod,
+  } = useLastPaymentMethod()
   const { timezone } = useDateSettings()
   // The workshop's day: in Auckland at 05:00 the UTC day is still yesterday,
   // and Collected in reports counts a payment on the day it is dated.
@@ -209,7 +214,7 @@ export function PaymentsSection({
     })
     if (success) {
       setShowForm(false)
-      setPaymentMethod('other')
+      rememberMethod(paymentMethod)
     }
   }
 
@@ -342,7 +347,7 @@ export function PaymentsSection({
     })
     if (success) {
       closeAcceptLess()
-      setPaymentMethod('other')
+      rememberMethod(paymentMethod)
     }
   }
 
@@ -551,7 +556,7 @@ export function PaymentsSection({
               {t('balanceDue')}
             </span>
             <span
-              className="order-number min-w-0 text-right text-3xl font-bold leading-none tabular-nums [overflow-wrap:anywhere]"
+              className="order-number min-w-0 text-right text-2xl font-bold leading-none tabular-nums sm:text-3xl [overflow-wrap:anywhere]"
               data-testid="balance-due"
             >
               {formatCurrency(balanceDue, currencyCode)}

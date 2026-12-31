@@ -36,6 +36,7 @@ import {
   User,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useConfirm } from '@/components/confirm-dialog'
 import { toggleReminder, deleteReminder } from '../Actions/reminderActions'
 import { ReminderFormDialog } from './ReminderFormDialog'
 import { ReminderImportDialog } from './ReminderImportDialog'
@@ -89,6 +90,7 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
   const tc = useTranslations('common.buttons')
   const tcm = useTranslations('common.contextMenu')
   const router = useRouter()
+  const confirm = useConfirm()
   const { formatDate, formatDateTime } = useFormatDate()
   const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
 
@@ -125,8 +127,17 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
     })
   }
 
-  const handleDelete = async (id: string) => {
-    const result = await deleteReminder(id)
+  const handleDelete = async (reminder: Reminder) => {
+    const ok = await confirm({
+      title: tv('deleteTitle'),
+      subject: [{ label: reminder.title }],
+      irreversible: true,
+      confirmLabel: tc('delete'),
+      icon: Trash2,
+      destructive: true,
+    })
+    if (!ok) return
+    const result = await deleteReminder(reminder.id)
     if (result.success) {
       toast.success(t('deleted'))
       router.refresh()
@@ -310,7 +321,7 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-destructive"
-                              onClick={() => handleDelete(r.id)}
+                              onClick={() => handleDelete(r)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
                               {tc('delete')}
@@ -345,7 +356,7 @@ export function RemindersPageClient({ reminders, unitSystem }: RemindersPageClie
                         <Pencil className="mr-2 h-4 w-4" />
                         {tc('edit')}
                       </ContextMenuItem>
-                      <ContextMenuItem variant="destructive" onClick={() => handleDelete(r.id)}>
+                      <ContextMenuItem variant="destructive" onClick={() => handleDelete(r)}>
                         <Trash2 className="mr-2 h-4 w-4" />
                         {tc('delete')}
                       </ContextMenuItem>

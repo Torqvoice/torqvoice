@@ -281,7 +281,6 @@
     "organization_sampleDataRemove": "Dados de exemplo da configuração inicial removidos",
     "payment_create": "Pagamento {amount} registrado para o serviço {ref}",
     "payment_accept_less": "Aceitou {amount} como pagamento integral do serviço {ref}",
-    "payment_deleteAmount": "Pagamento {amount} excluído do serviço {ref}",
     "quoteRequest_update": "Status da solicitação de orçamento alterado para {status, select, pending {pendente} approved {aprovada} rejected {recusada} completed {concluída} other {{status}}}",
     "quote_convert": "Orçamento {ref} convertido no serviço {serviceRecordId}",
     "quote_convert_existing": "Orçamento {ref} adicionado à ordem de serviço existente {jobRef}",
@@ -315,6 +314,8 @@
     "service_delete": "Serviço {ref} excluído",
     "service_status": "Status do serviço alterado para {status, select, pending {pendente} scheduled {agendado} in_progress {em andamento} waiting_parts {aguardando peças} ready {pronto} completed {concluído} cancelled {cancelado} other {{status}}}",
     "service_update": "Serviço {ref} atualizado",
+    "service_markPaid": "Serviço {ref} marcado como pago",
+    "service_markUnpaid": "Serviço {ref} marcado como não pago",
     "settings_applyTaxRate": "Imposto de {rate}% aplicado a {records, plural, one {# serviço} other {# serviços}} e {quotes, plural, one {# orçamento} other {# orçamentos}}",
     "settings_convertToExclusive": "{records, plural, one {# serviço convertido} other {# serviços convertidos}} e {quotes, plural, one {# orçamento convertido} other {# orçamentos convertidos}} para preços sem imposto",
     "settings_convertToInclusive": "{records, plural, one {# serviço convertido} other {# serviços convertidos}} e {quotes, plural, one {# orçamento convertido} other {# orçamentos convertidos}} para preços com imposto",
@@ -432,6 +433,7 @@
     "service_cancel": "Fatura {ref} cancelada",
     "service_cancelRefund": "Fatura {ref} cancelada e reembolso de {amount} registrado",
     "einvoice_send": "Fatura enviada como fatura eletrônica",
-    "einvoice_resend": "Fatura eletrônica reenviada"
+    "einvoice_resend": "Fatura eletrônica reenviada",
+    "payment_deleteFromJob": "Pagamento {amount} do serviço {ref} excluído"
   }
 }

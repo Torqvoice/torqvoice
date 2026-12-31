@@ -41,6 +41,8 @@ vi.mock('@/lib/db', () => ({
       updateMany: vi.fn(),
     },
     workOrderStatus: { findFirst: vi.fn() },
+    // Nobody is clocked on the job when it is completed.
+    timeEntry: { findMany: vi.fn(async () => []) },
     inspection: { findMany: vi.fn() },
     technician: { findFirst: vi.fn() },
     workshopClosure: { findMany: vi.fn() },

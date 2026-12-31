@@ -43,7 +43,7 @@ function LinesSkeleton({ grid, cells, title }: { grid: string; cells: number; ti
  */
 export default function QuoteLoading() {
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden md:h-svh">
       <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 bg-background px-4">
         <Skeleton className="h-6 w-6" />
         <Skeleton className="h-4 w-48" />

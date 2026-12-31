@@ -92,7 +92,9 @@ export async function SignIn({
             {workshop.address && (
               <div className="flex flex-col gap-1.5">
                 <PortalSectionLabel className="text-xs">{t('findUs')}</PortalSectionLabel>
-                <p className="whitespace-pre-line text-[15px] leading-[1.6]">{workshop.address}</p>
+                <p className="whitespace-pre-line text-[15px] leading-[1.6]">
+                  <bdi>{workshop.address}</bdi>
+                </p>
                 {workshop.directionsUrl && (
                   <a
                     href={workshop.directionsUrl}
@@ -113,7 +115,7 @@ export async function SignIn({
                     href={workshop.phoneHref}
                     className="p-link p-link--block self-start text-[15px]"
                   >
-                    {workshop.phone}
+                    <span dir="ltr">{workshop.phone}</span>
                   </a>
                 )}
                 {workshop.email && (

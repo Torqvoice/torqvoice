@@ -110,7 +110,7 @@ export function RemindersWizard({
   error: string | null
 }) {
   const t = useTranslations('vehicles.inspectionReminders')
-  const { formatDate } = useFormatDate()
+  const { formatDate, formatDateTime } = useFormatDate()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [windowDays, setWindowDays] = useState<Window>(initialWindow)
@@ -398,7 +398,37 @@ export function RemindersWizard({
                   minutes: preview?.settings.durationMinutes ?? 60,
                 })}{' '}
             {t('linkValidNote', { days: preview?.settings.linkValidDays ?? 7 })}
+            {preview?.firstStart &&
+              ` ${t('firstBookable', { when: formatDateTime(preview.firstStart) })}`}
           </p>
+          {preview && !preview.firstStart && body.includes(PLACEHOLDER_TOKENS.bookingLink) && (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                {t('nothingBookable', { weeks: preview.settings.horizonWeeks })}{' '}
+                <Link
+                  href="/settings/inspection-reminders"
+                  className="underline underline-offset-4"
+                >
+                  {t('bookingSettingsLink')}
+                </Link>
+              </span>
+            </p>
+          )}
+          {preview && !preview.settings.phone && body.includes(PLACEHOLDER_TOKENS.phone) && (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <span>
+                {t('phoneMissing', PLACEHOLDER_TOKENS)}{' '}
+                <Link
+                  href="/settings/inspection-reminders"
+                  className="underline underline-offset-4"
+                >
+                  {t('bookingSettingsLink')}
+                </Link>
+              </span>
+            </p>
+          )}
           {preview?.settings.timeZoneDetected && (
             <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />

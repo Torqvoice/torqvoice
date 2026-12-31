@@ -281,7 +281,6 @@
     "organization_sampleDataRemove": "Удалены demo-данные первичной настройки",
     "payment_create": "Записан платёж {amount} по заказу {ref}",
     "payment_accept_less": "Принято {amount} как полная оплата за сервис {ref}",
-    "payment_deleteAmount": "Удалён платёж {amount} по заказу {ref}",
     "quoteRequest_update": "Статус запроса на предложение изменён на «{status, select, pending {в ожидании} approved {одобрен} rejected {отклонён} completed {завершён} other {{status}}}»",
     "quote_convert": "Предложение {ref} преобразовано в заказ {serviceRecordId}",
     "quote_convert_existing": "Предложение {ref} добавлено в существующий заказ-наряд {jobRef}",
@@ -315,6 +314,8 @@
     "service_delete": "Удалён заказ {ref}",
     "service_status": "Статус заказа изменён на «{status, select, pending {в ожидании} scheduled {запланирован} in_progress {в работе} waiting_parts {ждёт запчасти} ready {готов} completed {завершён} cancelled {отменён} other {{status}}}»",
     "service_update": "Обновлён заказ {ref}",
+    "service_markPaid": "Заказ {ref} отмечен как оплаченный",
+    "service_markUnpaid": "Заказ {ref} отмечен как неоплаченный",
     "settings_applyTaxRate": "Налог {rate}% применён к {records, plural, one {# заказу} few {# заказам} many {# заказам} other {# заказам}} и {quotes, plural, one {# предложению} few {# предложениям} many {# предложениям} other {# предложениям}}",
     "settings_convertToExclusive": "{records, plural, one {# заказ} few {# заказа} many {# заказов} other {# заказа}} и {quotes, plural, one {# предложение} few {# предложения} many {# предложений} other {# предложения}} переведены на цены без налога",
     "settings_convertToInclusive": "{records, plural, one {# заказ} few {# заказа} many {# заказов} other {# заказа}} и {quotes, plural, one {# предложение} few {# предложения} many {# предложений} other {# предложения}} переведены на цены с налогом",
@@ -432,6 +433,7 @@
     "service_cancel": "Счёт {ref} аннулирован",
     "service_cancelRefund": "Счёт {ref} аннулирован, записан возврат {amount}",
     "einvoice_send": "Счёт отправлен как электронный",
-    "einvoice_resend": "Электронный счёт отправлен повторно"
+    "einvoice_resend": "Электронный счёт отправлен повторно",
+    "payment_deleteFromJob": "Удалён платёж {amount} по заказу {ref}"
   }
 }

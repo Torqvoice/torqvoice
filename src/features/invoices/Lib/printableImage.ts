@@ -68,7 +68,7 @@ function isIntactJpeg(bytes: Buffer): boolean {
 /**
  * Whether this file can be drawn into the sheet. WEBP is deliberately out:
  * uploads accept it, the renderer cannot read it, and an image it cannot read
- * is the failure above.
+ * is the failure above. `lib/pdf-image.server.ts` redraws one that can be.
  */
 export function isPrintableImage(bytes: Buffer, fileType: string): boolean {
   const type = fileType.toLowerCase()

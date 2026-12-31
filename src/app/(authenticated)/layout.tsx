@@ -435,7 +435,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     defaultOpen={sidebarOpen}
                     style={
                       {
-                        '--sidebar-width': '19rem',
+                        // Full width on a computer. An upright tablet gets a
+                        // narrower menu, words and all, so the page beside it
+                        // keeps two thirds of the screen.
+                        '--sidebar-width': 'clamp(14.5rem, 28vw, 19rem)',
                       } as React.CSSProperties
                     }
                   >
@@ -540,6 +543,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     isSuperAdmin={data.isSuperAdmin}
                     tireHotelEnabled={tireHotelEnabled}
                     supportEnabled={supportEnabled}
+                    visibleSubjects={visibleSubjects}
+                    features={features}
+                    aiEnabled={aiEnabled}
+                    faultCodesEnabled={faultCodesEnabled}
+                    isTechnician={technicianIds.length > 0}
                   />
                   {supportEnabled && <SupportBubble userId={data.userId} />}
                 </ShortcutsProvider>

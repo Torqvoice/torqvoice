@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Bu kurulumun atölyesi zaten var",
-    "description": "Torqvoice burada tek bir atölye çalıştırıyor ve o kurulmuş durumda. İçinde çalışmak için sahibinden {email} adresini Ayarlar, ardından Ekip bölümünden davet etmesini isteyin.",
+    "description": "Torqvoice burada tek bir atölye çalıştırıyor ve o kurulmuş durumda. Davet edildiyseniz davet e-postasındaki bağlantıyı açın. Edilmediyseniz sahibinden {email} adresini Ayarlar, ardından Ekip bölümünden davet etmesini isteyin.",
     "signOut": "Çıkış yap"
   },
   "setup": {

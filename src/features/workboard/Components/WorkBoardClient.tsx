@@ -14,7 +14,12 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { toast } from 'sonner'
-import { useWorkBoardStore, type Technician } from '../store/workboardStore'
+import {
+  type Technician,
+  type UnassignedInspection,
+  type UnassignedServiceRecord,
+  useWorkBoardStore,
+} from '../store/workboardStore'
 import { useWorkBoardWebSocket } from '../hooks/useWorkBoardWebSocket'
 import type { WorkBay, WorkBoardJob } from '../Actions/boardActions'
 import {
@@ -58,7 +63,7 @@ import {
 import { Users, Wrench, ClipboardCheck, Columns3, Inbox, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
-import { timeToMinutes } from '../utils/datetime'
+import { endForNewStart, timeToMinutes } from '../utils/datetime'
 import {
   boardNow,
   fromBoardDate,
@@ -667,8 +672,9 @@ export function WorkBoardClient({
       }
 
       if (activeData.type) {
-        // A job coming from the unassigned panel: it has no lane and no times.
-        const pooled = activeData.job as { id: string }
+        // A job coming from the unassigned panel: it has no lane, but it may
+        // well be booked, and then it keeps the length it was booked for.
+        const pooled = activeData.job as UnassignedServiceRecord | UnassignedInspection
         const type = activeData.type as 'serviceRecord' | 'inspection'
 
         // Ungrouped, the board has one lane and dropping into it would name no
@@ -680,7 +686,7 @@ export function WorkBoardClient({
 
         store.removeFromUnassigned(pooled.id, type)
         const startAt = fromBoardDate(start, timezone)
-        const endAt = fromBoardDate(end, timezone)
+        const endAt = endForNewStart(startAt, pooled.startDateTime, pooled.endDateTime)
         const res = await save(
           () =>
             scheduleJob({
@@ -690,7 +696,7 @@ export function WorkBoardClient({
               startDateTime: startAt,
               endDateTime: endAt,
             }),
-          () => store.addToUnassigned(activeData.job, type)
+          () => store.addToUnassigned(pooled, type)
         )
         if (!res?.success) {
           toast.error(t('failedAssign'), { description: res?.error })
@@ -765,13 +771,13 @@ export function WorkBoardClient({
     if (activeData?.job && activeData?.type) {
       const job = activeData.job
       const jobType = activeData.type as 'serviceRecord' | 'inspection'
-      // Set default time on the drop target's date (1 hour block at work day start)
+      // At work day start on the drop target's date, as long as it was booked for
       const dropDate = overData.date || selectedDate
       const startDateTime = fromBoardDate(
         new Date(dropDate + 'T' + boardSettings.workDayStart + ':00'),
         timezone
       )
-      const endDateTime = new Date(startDateTime.getTime() + 60 * 60 * 1000)
+      const endDateTime = endForNewStart(startDateTime, job.startDateTime, job.endDateTime)
       const technicianId = overData.technicianId
       store.removeFromUnassigned(job.id, jobType)
       const res = await save(
@@ -847,6 +853,8 @@ export function WorkBoardClient({
     setTechDialogOpen(true)
   }
 
+  const showAllLanes = () => updatePreferences({ hiddenLaneIds: [] })
+
   const toolbar = (
     <WorkBoardToolbar
       weekStart={weekStart}
@@ -859,7 +867,7 @@ export function WorkBoardClient({
       hiddenLaneIds={preferences.hiddenLaneIds}
       busyLaneIds={busyLaneIds}
       onToggleLane={toggleLane}
-      onShowAllLanes={() => updatePreferences({ hiddenLaneIds: [] })}
+      onShowAllLanes={showAllLanes}
       onShowBusyLanes={() =>
         updatePreferences({
           hiddenLaneIds: lanes
@@ -935,7 +943,15 @@ export function WorkBoardClient({
 
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
-          {visibleLanes.length === 0 ? (
+          {visibleLanes.length === 0 && lanes.length > 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20">
+              <Columns3 className="h-10 w-10 text-muted-foreground/40" />
+              <p className="text-sm text-muted-foreground">{t('allHidden')}</p>
+              <Button size="sm" onClick={showAllLanes}>
+                {tToolbar('showAllLanes')}
+              </Button>
+            </div>
+          ) : visibleLanes.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20">
               <Columns3 className="h-10 w-10 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">{t('noBays')}</p>

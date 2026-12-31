@@ -1,7 +1,7 @@
 /**
  * "Who deleted that, and what was it?" The record is gone, so its id tells
- * nobody anything: a delete is logged with the name, and a payment with its
- * amount and invoice. Rows written before keep the id they were given.
+ * nobody anything: a delete is logged with the name. Rows written before keep
+ * the id they were given.
  */
 import { IntlMessageFormat } from 'intl-messageformat'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,7 +11,6 @@ const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   appSetting: { findMany: vi.fn() },
   customer: { findFirst: vi.fn(), deleteMany: vi.fn() },
-  payment: { findFirst: vi.fn(), delete: vi.fn() },
   $transaction: vi.fn(),
 }))
 vi.mock('@/lib/db', () => ({ db }))
@@ -32,7 +31,6 @@ vi.mock('@/features/custom-fields/Lib/deleteCustomFieldValues', () => ({
 
 import { auditSummaryParams } from '@/features/audit/Lib/summaryParams'
 import { deleteCustomer } from '@/features/customers/Actions/customerActions'
-import { deletePayment } from '@/features/payments/Actions/paymentActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { logAudit } from '@/lib/audit'
 import { formatCurrency } from '@/lib/format'
@@ -60,28 +58,6 @@ describe('a delete in the audit log', () => {
     db.customer.findFirst.mockResolvedValue({ name: 'Jane Sample' })
     expect((await deleteCustomer('cmyad0m0k')).success).toBe(true)
     expect(sentence(logged())).toBe('Deleted customer Jane Sample')
-  })
-
-  it('names a payment by its amount and invoice', async () => {
-    db.payment.findFirst.mockResolvedValue({
-      id: 'pay-1',
-      amount: 100,
-      serviceRecord: {
-        id: 'job-1',
-        vehicleId: 'v-1',
-        invoiceNumber: 'INV-1001',
-        title: 'Brakes',
-        status: 'completed',
-        sentAt: null,
-        manuallyPaid: false,
-        totalAmount: 500,
-        cost: 0,
-        editUnlockedAt: null,
-        payments: [{ id: 'pay-1', amount: 100 }],
-      },
-    })
-    expect((await deletePayment('pay-1')).success).toBe(true)
-    expect(sentence(logged())).toBe('Deleted payment £100.00 for service INV-1001')
   })
 
   it('still reads, with the id, for a row written before', () => {

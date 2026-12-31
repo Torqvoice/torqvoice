@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Esta instalação já tem sua oficina",
-    "description": "O Torqvoice aqui roda uma oficina, e ela já foi configurada. Para trabalhar nela, peça ao proprietário que convide {email} em Configurações, depois Equipe.",
+    "description": "O Torqvoice aqui roda uma oficina, e ela já foi configurada. Se você foi convidado, abra o link do e-mail de convite. Se não, peça ao proprietário que convide {email} em Configurações, depois Equipe.",
     "signOut": "Sair"
   },
   "setup": {

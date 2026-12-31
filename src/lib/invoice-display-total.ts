@@ -45,3 +45,24 @@ export function invoiceDisplayTotal(record: InvoiceDisplayTotalRow): number {
   })
   return computed > 0 ? computed : record.cost
 }
+
+/**
+ * A work order with the total its customer is shown as `totalAmount`, and
+ * without the lines and cost it was worked out from. For the customer's
+ * lists and summaries, so they name the same amount as the invoice itself.
+ */
+export function withDisplayTotal<T extends InvoiceDisplayTotalRow>(
+  record: T
+): Omit<T, Exclude<keyof typeof INVOICE_DISPLAY_TOTAL_COLUMNS, 'totalAmount'>> {
+  const {
+    cost,
+    taxRate,
+    taxInclusive,
+    discountType,
+    discountValue,
+    partItems,
+    laborItems,
+    ...row
+  } = record
+  return { ...row, totalAmount: invoiceDisplayTotal(record) }
+}

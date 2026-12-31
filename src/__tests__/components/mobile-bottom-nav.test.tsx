@@ -114,4 +114,35 @@ describe('MobileBottomNav', () => {
 
     expect(toast.error).toHaveBeenCalledWith('Part not found')
   })
+
+  // A mechanic whose role stops at jobs was offered every page, and each one
+  // answered "Insufficient permissions".
+  it('lists only the pages the role may open', async () => {
+    render(
+      <ServiceTypeProvider serviceType="automotive">
+        <MobileBottomNav visibleSubjects={['work_orders', 'vehicles']} isTechnician />
+      </ServiceTypeProvider>
+    )
+
+    expect(screen.getByRole('link', { name: 'Work Orders' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Customers' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Inventory' })).toBeNull()
+
+    act(() => screen.getByRole('button', { name: 'More' }).click())
+    expect(await screen.findByRole('link', { name: 'Calendar' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
+    for (const name of ['Billing', 'Quotes', 'Reports', 'Audit Log', 'Messages']) {
+      expect(screen.queryByRole('link', { name })).toBeNull()
+    }
+    expect(screen.queryByRole('button', { name: 'Scan Parts' })).toBeNull()
+  })
+
+  it('has the dashboard and the messages in More, as the computer menu does', async () => {
+    renderNav('automotive')
+
+    act(() => screen.getByRole('button', { name: 'More' }).click())
+
+    expect(await screen.findByRole('link', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Messages' })).toBeInTheDocument()
+  })
 })

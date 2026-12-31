@@ -65,3 +65,23 @@ export function serviceTypeName(type: string, labels: Record<string, string>): s
   const key = `serviceType${type.charAt(0).toUpperCase()}${type.slice(1)}`
   return labels[key] || type
 }
+
+/** Where the stored statuses find their name among a document's labels. */
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  // A job booked online waits under this until the workshop starts on it.
+  scheduled: 'statusScheduled',
+  pending: 'statusPending',
+  'in-progress': 'statusInProgress',
+  'waiting-parts': 'statusWaitingParts',
+  completed: 'statusCompleted',
+  cancelled: 'statusCancelled',
+}
+
+/** A job's status as the document's language names it; the workshop's own name for it comes first. */
+export function jobStatusName(
+  status: string,
+  customName: string | null | undefined,
+  labels: Record<string, string>
+): string {
+  return customName || labels[STATUS_LABEL_KEYS[status]] || status
+}

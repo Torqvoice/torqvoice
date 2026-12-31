@@ -1031,7 +1031,7 @@ export function ReportPDF({
                 widths={[40, 20, 40]}
                 rows={[
                   ...vehicleData.serviceTypeBreakdown.map((item) => [
-                    item.type.charAt(0).toUpperCase() + item.type.slice(1),
+                    item.type,
                     String(item.count),
                     fmt(item.totalCost),
                   ]),

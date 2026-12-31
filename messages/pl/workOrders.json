@@ -66,7 +66,7 @@
     "noPlate": "Brak tablicy",
     "noPlateMarine": "Brak numeru rejestracyjnego",
     "customer": "Klient",
-    "selectCustomer": "Wybierz klienta (opcjonalnie)",
+    "selectCustomer": "Wybierz klienta",
     "createNewCustomer": "Utwórz nowego klienta",
     "newCustomer": "Nowy Klient",
     "customerName": "Nazwa *",
@@ -81,6 +81,7 @@
     "partsSaleDescription": "Utwórz fakturę bez pojazdu, do sprzedaży części przy ladzie.",
     "partsSaleDescriptionMarine": "Utwórz fakturę bez jednostki, do sprzedaży części przy ladzie.",
     "createSale": "Utwórz sprzedaż",
+    "saleTitle": "Sprzedaż części",
     "none": "Brak"
   },
   "notify": {

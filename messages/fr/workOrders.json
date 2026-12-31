@@ -66,7 +66,7 @@
     "noPlate": "Pas de plaque",
     "noPlateMarine": "Pas d'immatriculation",
     "customer": "Client",
-    "selectCustomer": "Sélectionner un client (optionnel)",
+    "selectCustomer": "Sélectionner un client",
     "createNewCustomer": "Créer un nouveau client",
     "newCustomer": "Nouveau Client",
     "customerName": "Nom *",
@@ -81,6 +81,7 @@
     "partsSaleDescription": "Créez une facture sans véhicule, pour la vente de pièces au comptoir.",
     "partsSaleDescriptionMarine": "Créez une facture sans navire, pour la vente de pièces au comptoir.",
     "createSale": "Créer la vente",
+    "saleTitle": "Vente de pièces",
     "none": "Aucun"
   },
   "notify": {

@@ -131,8 +131,8 @@ export async function deletePayment(paymentId: string) {
             select: {
               vehicleId: true,
               id: true,
-              invoiceNumber: true,
               title: true,
+              invoiceNumber: true,
               status: true,
               sentAt: true,
               manuallyPaid: true,
@@ -172,14 +172,16 @@ export async function deletePayment(paymentId: string) {
       revalidatePath(
         vehicleId ? `/vehicles/${vehicleId}/service/${serviceId}` : `/sales/${serviceId}`
       )
-      // Named as payment_create names it: the payment is gone, so its id says nothing.
+      // The payment is gone, so the log has to say what it was and on which job.
       const { currencyCode } = await workshopCurrencySettings(organizationId)
       return {
         deleted: true,
         paymentId,
+        serviceRecordId: serviceId,
         amount: payment.amount,
-        currencyCode,
+        method: payment.method,
         jobRef: invoiceNumber || title || serviceId,
+        currencyCode,
       }
     },
     {
@@ -191,10 +193,15 @@ export async function deletePayment(paymentId: string) {
         entity: 'Payment',
         entityId: result.paymentId,
         details: {
-          key: 'payment_deleteAmount',
+          key: 'payment_deleteFromJob',
           params: { amount: result.amount, currency: result.currencyCode, ref: result.jobRef },
         },
-        metadata: { paymentId: result.paymentId },
+        metadata: {
+          paymentId: result.paymentId,
+          serviceRecordId: result.serviceRecordId,
+          amount: result.amount,
+          method: result.method,
+        },
       }),
     }
   )

@@ -20,7 +20,7 @@ export interface ChatUpload {
   storedUrl: string | null
 }
 
-export type ChatUploadProblem = 'type' | 'tooLarge' | 'tooMany' | 'failed'
+export type ChatUploadProblem = 'type' | 'tooLarge' | 'tooMany' | 'signedOut' | 'failed'
 
 /**
  * The photos and video waiting to go with the next message. A file is sent
@@ -68,11 +68,11 @@ export function useChatUploads(orgParam: string) {
               list.map((one) => (one.id === id ? { ...one, state: 'ready', storedUrl: url } : one))
             )
           })
-          .catch(() => {
+          .catch((error: unknown) => {
             count.current -= 1
             URL.revokeObjectURL?.(previewUrl)
             setUploads((list) => list.filter((one) => one.id !== id))
-            setProblem('failed')
+            setProblem(error instanceof Error && error.message === '401' ? 'signedOut' : 'failed')
           })
       }
     },

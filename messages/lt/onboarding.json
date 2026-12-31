@@ -89,7 +89,7 @@
   },
   "singleWorkshop": {
     "title": "Ši instaliacija jau turi savo dirbtuvę",
-    "description": "Torqvoice čia aptarnauja vieną dirbtuvę, ir ji jau sukurta. Norėdami joje dirbti, paprašykite savininko pakviesti {email} per Nustatymai, tada Komanda.",
+    "description": "Torqvoice čia aptarnauja vieną dirbtuvę, ir ji jau sukurta. Jei buvote į ją pakviesti, atidarykite nuorodą kvietimo laiške. Jei ne, paprašykite savininko pakviesti {email} per Nustatymai, tada Komanda.",
     "signOut": "Atsijungti"
   },
   "setup": {

@@ -16,7 +16,7 @@
   "edit": "İşareti düzenle",
   "remove": "İşareti kaldır",
   "removeTitle": "Bu işaret kaldırılsın mı?",
-  "removeBody": "{area} üzerindeki {n} numaralı işaret ve notu kaldırılacak.",
+  "removeBody": "{area} üzerindeki {n} numaralı işaret, notu ve fotoğraflarıyla birlikte kaldırılacak.",
   "kind": "Tür",
   "severity": "Önem",
   "note": "Not",

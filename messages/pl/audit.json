@@ -281,7 +281,6 @@
     "organization_sampleDataRemove": "Usunięto dane przykładowe z konfiguracji startowej",
     "payment_create": "Zarejestrowano płatność {amount} do zlecenia {ref}",
     "payment_accept_less": "Przyjęto {amount} jako pełną płatność za serwis {ref}",
-    "payment_deleteAmount": "Usunięto płatność {amount} do zlecenia {ref}",
     "quoteRequest_update": "Zmieniono status zapytania o wycenę na {status, select, pending {oczekujące} approved {zatwierdzone} rejected {odrzucone} completed {zakończone} other {{status}}}",
     "quote_convert": "Przekształcono wycenę {ref} w zlecenie {serviceRecordId}",
     "quote_convert_existing": "Dodano wycenę {ref} do istniejącego zlecenia {jobRef}",
@@ -315,6 +314,8 @@
     "service_delete": "Usunięto zlecenie {ref}",
     "service_status": "Zmieniono status zlecenia na {status, select, pending {oczekujące} scheduled {zaplanowane} in_progress {w realizacji} waiting_parts {czeka na części} ready {gotowe} completed {zakończone} cancelled {anulowane} other {{status}}}",
     "service_update": "Zaktualizowano zlecenie {ref}",
+    "service_markPaid": "Oznaczono zlecenie {ref} jako opłacone",
+    "service_markUnpaid": "Oznaczono zlecenie {ref} jako nieopłacone",
     "settings_applyTaxRate": "Zastosowano {rate}% podatku do {records, plural, one {# zlecenia} few {# zleceń} many {# zleceń} other {# zlecenia}} i {quotes, plural, one {# wyceny} few {# wycen} many {# wycen} other {# wyceny}}",
     "settings_convertToExclusive": "Przeliczono {records, plural, one {# zlecenie} few {# zlecenia} many {# zleceń} other {# zlecenia}} i {quotes, plural, one {# wycenę} few {# wyceny} many {# wycen} other {# wyceny}} na ceny netto",
     "settings_convertToInclusive": "Przeliczono {records, plural, one {# zlecenie} few {# zlecenia} many {# zleceń} other {# zlecenia}} i {quotes, plural, one {# wycenę} few {# wyceny} many {# wycen} other {# wyceny}} na ceny brutto",
@@ -432,6 +433,7 @@
     "service_cancel": "Anulowano fakturę {ref}",
     "service_cancelRefund": "Anulowano fakturę {ref} i zapisano zwrot {amount}",
     "einvoice_send": "Wysłano fakturę jako e-fakturę",
-    "einvoice_resend": "Ponownie wysłano e-fakturę"
+    "einvoice_resend": "Ponownie wysłano e-fakturę",
+    "payment_deleteFromJob": "Usunięto płatność {amount} do zlecenia {ref}"
   }
 }
