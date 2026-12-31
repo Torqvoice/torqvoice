@@ -7,6 +7,7 @@ import { db } from '@/lib/db'
 import { notificationBus } from '@/lib/notification-bus'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
+import { stopTechnicianClocks } from '@/features/time-tracking/Lib/timeEntries'
 import { revokeTechnicianCredentials } from '../Lib/revokeTechnicianCredentials'
 
 /**
@@ -53,6 +54,7 @@ export async function removeTechnicianAccess(input: unknown) {
         where: { id: technician.id },
         data: { isActive: false },
       })
+      await stopTechnicianClocks({ organizationId, technicianId: technician.id })
 
       // Pressing this on your own row signs your phone out, not the browser
       // you are standing in.

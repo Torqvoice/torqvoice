@@ -5,12 +5,14 @@ import { listOrgEntries } from '@/features/time-tracking/Lib/timeEntries'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { balanceAfterPayments } from '@/lib/money'
-import { earnedLineTotal, netLineTotal } from '@/lib/tax'
+import { earnedLineTotal } from '@/lib/tax'
 import { daysBetween } from '@/features/billing/Lib/billingReportModel'
+import { computeCustomers, computeRetention } from '../Lib/customerReports'
 import { computeRevenue, computeTax } from '../Lib/financialReports'
 import { workDateIn, workDateOf } from '../Lib/reportDates'
 import { startOfZonedDay, zonedDate, zonedDayKey, zonedParts } from '@/lib/timezone'
 import { workshopDayRange, workshopMonthKey } from '@/lib/workshop-datetime'
+import { lowStockForReport } from '@/features/inventory/Lib/lowStockReport.server'
 import { isShopFeeLine } from '@/features/settings/Lib/shopFee'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { shareBilledHours } from '../Lib/sharedBilledHours'
@@ -38,7 +40,8 @@ interface ReportRange {
  * The jobs a report counts. A cancelled job keeps its invoice number but was
  * never charged, so the reports of money and work billed leave it out; the
  * time and parts reports pass `keepCancelled`, since the hours were clocked
- * and the parts taken from stock whatever became of the invoice.
+ * and the parts taken from stock whatever became of the invoice. Those parts
+ * count as used only, not as money.
  */
 function statusScope(completedOnly?: boolean, { keepCancelled = false } = {}) {
   if (completedOnly) return { status: 'completed' }
@@ -114,47 +117,11 @@ export async function getCustomerReport(params: ReportRange) {
   return withAuth(
     async ({ organizationId }) => {
       const { start, end } = await reportWindow(organizationId, params)
-
-      const customers = await db.customer.findMany({
-        where: { organizationId },
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          vehicles: {
-            select: {
-              serviceRecords: {
-                where: {
-                  AND: [workDateIn({ gte: start, lt: end })],
-                  ...statusScope(params.completedOnly),
-                },
-                select: { totalAmount: true, cost: true },
-              },
-            },
-          },
-        },
-      })
-
-      const ranked = customers
-        .map((c) => {
-          let totalSpent = 0
-          let serviceCount = 0
-          for (const v of c.vehicles) {
-            for (const sr of v.serviceRecords) {
-              totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
-              serviceCount++
-            }
-          }
-          return { id: c.id, name: c.name, company: c.company, totalSpent, serviceCount }
-        })
-        .filter((c) => c.serviceCount > 0)
-        .sort((a, b) => b.totalSpent - a.totalSpent)
-
-      return {
-        totalCustomers: customers.length,
-        activeCustomers: ranked.length,
-        topCustomers: ranked.slice(0, 20),
-      }
+      return computeCustomers(
+        organizationId,
+        { gte: start, lt: end },
+        { completedOnly: params.completedOnly }
+      )
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -377,18 +344,30 @@ export async function getPartsUsageReport(params: ReportRange) {
           taxable: true,
           unitCost: true,
           serviceRecord: {
-            select: { taxRate: true, taxInclusive: true, subtotal: true, discountAmount: true },
+            select: {
+              status: true,
+              taxRate: true,
+              taxInclusive: true,
+              subtotal: true,
+              discountAmount: true,
+            },
           },
         },
       })
 
       // Use net (pre-tax) line totals, less each line's share of the job's
       // discount, so revenue/profit math is consistent across inclusive- and
-      // exclusive-tax records and agrees with the revenue report.
-      const partWithNet = parts.map((p) => ({
-        ...p,
-        netTotal: earnedLineTotal(p.total, p.serviceRecord, p.taxable),
-      }))
+      // exclusive-tax records and agrees with the revenue report. A part on a
+      // cancelled job left the shelf, so it counts as used, but nobody paid.
+      const partWithNet = parts.map((p) => {
+        const cancelled = p.serviceRecord.status === 'cancelled'
+        return {
+          ...p,
+          cancelled,
+          netTotal: cancelled ? 0 : earnedLineTotal(p.total, p.serviceRecord, p.taxable),
+          cost: cancelled ? 0 : p.unitCost * p.quantity,
+        }
+      })
 
       const byPart: Record<
         string,
@@ -414,7 +393,7 @@ export async function getPartsUsageReport(params: ReportRange) {
         byPart[key].usageCount += 1
         byPart[key].totalQuantity += p.quantity
         byPart[key].totalRevenue += p.netTotal
-        byPart[key].totalCost += p.unitCost * p.quantity
+        byPart[key].totalCost += p.cost
         if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
       }
 
@@ -435,10 +414,9 @@ export async function getPartsUsageReport(params: ReportRange) {
           netProfit: data.totalRevenue - data.totalCost,
         }))
         .sort((a, b) => b.usageCount - a.usageCount)
-        .slice(0, 20)
 
       const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
-      const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+      const totalPartsCost = partWithNet.reduce((s, p) => s + p.cost, 0)
 
       return {
         parts: result,
@@ -446,6 +424,7 @@ export async function getPartsUsageReport(params: ReportRange) {
         totalPartsCost,
         totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
         totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+        includesCancelled: partWithNet.some((p) => p.cancelled),
       }
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
@@ -543,94 +522,11 @@ export async function getCustomerRetentionReport(params: ReportRange) {
   return withAuth(
     async ({ organizationId }) => {
       const { start, end } = await reportWindow(organizationId, params)
-
-      const customers = await db.customer.findMany({
-        where: { organizationId },
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          vehicles: {
-            select: {
-              serviceRecords: {
-                where: {
-                  AND: [workDateIn({ gte: start, lt: end })],
-                  ...statusScope(params.completedOnly),
-                },
-                select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-                orderBy: [
-                  { startDateTime: { sort: 'asc', nulls: 'last' } },
-                  { serviceDate: 'asc' },
-                ],
-              },
-            },
-          },
-        },
-      })
-
-      let returningCustomers = 0
-      let newCustomers = 0
-      const allTimeBetween: number[] = []
-      const topReturning: {
-        id: string
-        name: string
-        company: string | null
-        visitCount: number
-        totalSpent: number
-        avgTimeBetweenVisits: number | null
-      }[] = []
-
-      for (const c of customers) {
-        const visits: { date: Date; amount: number }[] = []
-        for (const v of c.vehicles) {
-          for (const sr of v.serviceRecords) {
-            visits.push({
-              date: workDateOf(sr),
-              amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
-            })
-          }
-        }
-
-        if (visits.length === 0) continue
-
-        visits.sort((a, b) => a.date.getTime() - b.date.getTime())
-
-        if (visits.length > 1) {
-          returningCustomers += 1
-          const gaps: number[] = []
-          for (let i = 1; i < visits.length; i++) {
-            const diffDays =
-              (visits[i].date.getTime() - visits[i - 1].date.getTime()) / (1000 * 60 * 60 * 24)
-            gaps.push(diffDays)
-          }
-          const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length
-          allTimeBetween.push(avgGap)
-
-          topReturning.push({
-            id: c.id,
-            name: c.name,
-            company: c.company,
-            visitCount: visits.length,
-            totalSpent: visits.reduce((s, v) => s + v.amount, 0),
-            avgTimeBetweenVisits: Math.round(avgGap),
-          })
-        } else {
-          newCustomers += 1
-        }
-      }
-
-      topReturning.sort((a, b) => b.visitCount - a.visitCount)
-
-      return {
-        returningCustomers,
-        newCustomers,
-        totalActive: returningCustomers + newCustomers,
-        avgTimeBetweenVisits:
-          allTimeBetween.length > 0
-            ? Math.round(allTimeBetween.reduce((s, v) => s + v, 0) / allTimeBetween.length)
-            : null,
-        topReturning: topReturning.slice(0, 20),
-      }
+      return computeRetention(
+        organizationId,
+        { gte: start, lt: end },
+        { completedOnly: params.completedOnly }
+      )
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -659,15 +555,11 @@ export async function getInventoryReport() {
       let totalValue = 0
       let totalSellValue = 0
       let totalItems = 0
-      const lowStock: typeof parts = []
 
       for (const p of parts) {
         totalValue += (p.unitCost || 0) * p.quantity
         totalSellValue += (p.sellPrice > 0 ? p.sellPrice : p.unitCost || 0) * p.quantity
         totalItems += p.quantity
-        if (p.minQuantity && p.quantity <= p.minQuantity) {
-          lowStock.push(p)
-        }
       }
 
       return {
@@ -675,7 +567,7 @@ export async function getInventoryReport() {
         totalItems,
         totalValue,
         totalSellValue,
-        lowStock,
+        lowStock: await lowStockForReport(organizationId, parts),
       }
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
@@ -825,6 +717,8 @@ export async function getVehicleReport(params: ReportRange & { vehicleId: string
           cost: true,
           taxRate: true,
           taxInclusive: true,
+          subtotal: true,
+          discountAmount: true,
           techName: true,
           technician: { select: { name: true } },
           partItems: {
@@ -864,9 +758,9 @@ export async function getVehicleReport(params: ReportRange & { vehicleId: string
 
         const partsCost = r.partItems.reduce((s, p) => s + p.unitCost * p.quantity, 0)
         // Labor "cost" here is what was charged to the customer for labor.
-        // Net (pre-tax) so monthly breakdowns are consistent across modes.
+        // Net (pre-tax) and less the job's discount, as on the revenue report.
         const laborCost = r.laborItems.reduce(
-          (s, l) => s + netLineTotal(l.total, r.taxRate, r.taxInclusive, l.taxable),
+          (s, l) => s + earnedLineTotal(l.total, r, l.taxable),
           0
         )
         const laborHrs = r.laborItems.reduce((s, l) => s + laborHours(l), 0)

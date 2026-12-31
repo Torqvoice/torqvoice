@@ -108,6 +108,7 @@
     "completed": "Inspection completed",
     "reopened": "Inspection reopened",
     "deleted": "Inspection deleted",
+    "completedLocked": "This inspection is completed. Reopen it to change it.",
     "completeFailed": "Failed to complete inspection",
     "reopenFailed": "Failed to reopen inspection",
     "deleteFailed": "Failed to delete inspection",

@@ -168,6 +168,11 @@
     "new": "Nouveau",
     "all": "Tous les paramètres"
   },
+  "notSaved": {
+    "title": "Vos modifications n'ont pas été enregistrées",
+    "signedOut": "Vous avez été déconnecté. Reconnectez-vous et enregistrez à nouveau.",
+    "connection": "Le serveur n'a pas répondu. Vérifiez la connexion internet et réessayez."
+  },
   "readOnly": {
     "banner": "Vous avez un accès en lecture seule aux paramètres. Contactez un administrateur pour effectuer des modifications."
   },
@@ -449,7 +454,16 @@
     "resendInvitation": "Renvoyer l'invitation",
     "invitationResent": "Invitation renvoyée à {email}",
     "failedResendInvitation": "Échec du renvoi de l'invitation",
+    "sendAgain": "Renvoyer",
+    "inviteErrors": {
+      "alreadyInvited": "Cette personne a déjà une invitation. Vous pouvez la renvoyer depuis Invitations en attente sur la page Équipe.",
+      "emailNotSetUp": "L'e-mail n'est pas encore configuré, l'invitation n'a donc pas pu être envoyée.",
+      "emailFailed": "L'e-mail n'a pas pu être envoyé. Vérifiez l'adresse et réessayez."
+    },
+    "setUpEmail": "Configurer l'e-mail",
     "expires": "Expire le {date}",
+    "expired": "Expirée",
+    "expiredOn": "Expirée le {date}",
     "pending": "En attente",
     "cancelInvitation": "Annuler l'invitation",
     "cancelInvitationDescription": "Annuler l'invitation a {email} ? Ils ne pourront plus utiliser ce lien.",
@@ -553,8 +567,9 @@
     "stepHandoffDone": "Il l'a scanné",
     "stepDoneTitle": "{name} est prêt",
     "stepDoneBody": "Il peut ouvrir l'application et voir ses travaux. La prochaine fois, il se connecte avec son seul numéro de mobile, sans code.",
-    "stepInvitedTitle": "Invitation envoyée à {email}",
-    "stepInvitedBody": "Il apparaîtra dans la liste dès qu'il aura ouvert l'e-mail et accepté. Le lien reste valable sept jours.",
+    "stepInvitedTitle": "{email} est ajouté",
+    "stepInvitedBody": "La personne reçoit un e-mail qui lui explique comment accéder à l'atelier. D'ici là, vous la trouvez sous Invitations en attente sur la page Équipe.",
+    "stepInvitedNoMail": "La personne a maintenant accès, mais l'e-mail n'a pas pu lui être envoyé. Dites-lui de se connecter comme d'habitude.",
     "stepDoneAnother": "Ajouter quelqu’un d’autre",
     "clashTitle": "{name} a déjà ce numéro",
     "clashBlurb": "Deux personnes ne peuvent pas partager un numéro de mobile, puisque c'est avec lui qu'elles se connectent. Duquel s'agit-il ?",
@@ -999,10 +1014,6 @@
     "previewDue": "Échéance: {date}",
     "previewAdditionalInfo": "Informations supplémentaires",
     "previewThankYou": "Merci pour votre confiance",
-    "saveInvoiceTemplate": "Enregistrer le modèle de facture",
-    "saveQuotationTemplate": "Enregistrer le modèle de devis",
-    "invoiceTemplateSaved": "Paramètres du modèle de facture enregistrés",
-    "quotationTemplateSaved": "Paramètres du modèle de devis enregistrés",
     "failedSave": "Échec de l'enregistrement des paramètres",
     "smsTemplates": "Modèles de messages SMS",
     "smsTemplatesDescription": "Personnalisez les messages texte envoyés aux clients. Utilisez des variables comme <code>'{companyName}'</code> pour inserer des valeurs dynamiques.",
@@ -1050,7 +1061,6 @@
       "rose": "Rose",
       "indigo": "Indigo"
     },
-    "goToLayout": "Disposition et sections",
     "openDesigner": "Ouvrir le concepteur",
     "designerIntro": "Choisissez un point de départ, puis ouvrez le concepteur pour tout modifier.",
     "designerHint": "Les couleurs, les polices, les espacements et toutes les sections sont dans le concepteur.",
@@ -1341,7 +1351,7 @@
     "saveWorkshop": "Enregistrer les paramètres de l'atelier",
     "saved": "Paramètres de l'atelier enregistrés",
     "assignDialogTitle": "Assigner aux ordres de travail existants ?",
-    "assignDialogDescription": "Voulez-vous assigner {name} à tous les ordres de travail qui n'ont pas de technicien ?",
+    "assignDialogDescription": "Assigner {name} {count, plural, one {au seul ordre de travail ouvert} other {aux # ordres de travail ouverts}} sans technicien ? Les ordres de travail terminés ne changent pas.",
     "assignDialogConfirm": "Oui, assigner",
     "assignDialogSkip": "Non, ignorer",
     "assignedUnassigned": "{count, plural, =0 {Aucun ordre non assigné trouvé} one {1 ordre assigné} other {# ordres assignés}}",
@@ -1919,6 +1929,24 @@
     "slugInvalid": "Utilisez de 3 à 48 lettres minuscules, chiffres, tirets ou tirets bas, en commençant et en finissant par une lettre ou un chiffre.",
     "slugReserved": "Ce mot est réservé. Choisissez une autre adresse.",
     "slugTaken": "Un autre garage utilise déjà cette adresse. Choisissez-en une autre.",
+    "linkOff": "Le portail est désactivé, ce lien ne fonctionne donc pas encore. Activez le portail et enregistrez avant de le partager.",
+    "openHow": "Pour voir ce que voit un client, ajoutez-vous comme client avec votre propre adresse e-mail et un véhicule, puis connectez-vous avec cette adresse.",
+    "noEmail": "L'e-mail n'est pas encore configuré : un client qui demande un lien de connexion ne reçoit rien.",
+    "noEmailLink": "Configurer l'e-mail",
+    "sees": {
+      "title": "Ce qu'un client voit, et ce qui reste chez vous",
+      "yes": "Un client voit",
+      "jobs": "Chaque intervention sur ses véhicules, dès que vous la créez : de quoi il s'agit, le jour et où elle en est",
+      "invoices": "Les interventions terminées sous forme de factures, avec ce qui reste à payer",
+      "quotes": "Les devis que vous lui avez envoyés",
+      "inspections": "Les inspections, même pendant que vous y travaillez encore",
+      "updates": "Les nouvelles que vous lui envoyez et les rendez-vous que vous avez pris",
+      "no": "Un client ne voit jamais",
+      "drafts": "Les devis que vous n'avez pas envoyés",
+      "prices": "Les prix d'une intervention qui n'est pas terminée",
+      "notes": "Les notes internes",
+      "cost": "Ce que vous payez pour les pièces"
+    },
     "hours": {
       "title": "Horaires d'ouverture",
       "fromCalendar": "Le portail affiche les horaires d'ouverture et les jours de fermeture du calendrier de votre garage.",

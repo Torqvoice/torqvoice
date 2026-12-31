@@ -302,6 +302,8 @@ function BookingForm({
   )
   const [rows, setRows] = useState<NotificationRow[]>(() => (edit ? [] : [newRow()]))
   const [meeting, setMeeting] = useState<string | null>(null)
+  // How long the booking was when its times were last all filled in.
+  const length = useRef(DEFAULT_MINUTES)
   // The end date shows for a booking that runs into another day, or once asked for.
   const [multiDay, setMultiDay] = useState(false)
   // Set by a press of the button that could not save.
@@ -455,8 +457,12 @@ function BookingForm({
   }
 
   const moveStart = (next: { date: string; time: string }) => {
-    // The end keeps the length, as a calendar's does.
-    const keep = duration > 0 ? duration : DEFAULT_MINUTES
+    // The end keeps the length, as a calendar's does. A start emptied to type
+    // another says nothing about the length, so it is the one from before.
+    if (start.date && start.time && end.date && end.time) {
+      length.current = duration > 0 ? duration : DEFAULT_MINUTES
+    }
+    const keep = length.current
     setStart(next)
     if (next.date && next.time) setEnd(addMinutes(next.date, next.time, keep))
   }
@@ -492,7 +498,9 @@ function BookingForm({
           atTime: isDayUnit(r.unit) ? r.atTime : null,
         })),
       }
-      const result: Awaited<ReturnType<typeof updateBooking>> = editing
+      const result:
+        | Awaited<ReturnType<typeof updateBooking>>
+        | Awaited<ReturnType<typeof createBookingOnce>> = editing
         ? await updateBooking(payload)
         : await createBookingOnce(payload)
       if (!result.success || !result.data) {
@@ -510,6 +518,8 @@ function BookingForm({
           }
         : undefined
       if (result.data.overbooked) toast.warning(t('bookedNobodyFree'), seeIt)
+      else if (result.data.technicianAway)
+        toast.warning(t('bookedTechnicianAway', { name: result.data.technicianAway }), seeIt)
       else toast.success(editing ? t('saved') : t('booked'), seeIt)
       // The meeting is made once the job exists; a failure leaves the booking standing.
       if (meeting && result.data.kind === 'workOrder') {
@@ -611,7 +621,7 @@ function BookingForm({
                 type="time"
                 value={start.time}
                 onChange={(e) => moveStart({ ...start, time: e.target.value })}
-                className="w-28"
+                className="w-0 min-w-28 flex-1 max-sm:px-2 max-sm:[&::-webkit-calendar-picker-indicator]:hidden sm:w-28 sm:flex-none"
                 required
               />
               <span className="text-muted-foreground">–</span>
@@ -620,7 +630,7 @@ function BookingForm({
                 type="time"
                 value={end.time}
                 onChange={(e) => setEnd({ ...end, time: e.target.value })}
-                className="w-28"
+                className="w-0 min-w-28 flex-1 max-sm:px-2 max-sm:[&::-webkit-calendar-picker-indicator]:hidden sm:w-28 sm:flex-none"
                 required
               />
               {showEndDate ? (

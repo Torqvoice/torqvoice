@@ -171,6 +171,7 @@
     "until": "Até às {time}"
   },
   "timeOffMissing": "Essa ausência foi alterada ou removida nesse meio tempo.",
+  "loadFailed": "Não foi possível carregar o calendário. Podem faltar agendamentos.",
   "appointment": {
     "title": "Agendar horário",
     "description": "Descrição",
@@ -201,6 +202,7 @@
     "submit": "Agendar horário",
     "booked": "Horário agendado",
     "bookedNobodyFree": "Horário agendado, mas não há baia nem técnico livre a essa hora. Confira o quadro de trabalho.",
+    "bookedTechnicianAway": "Horário agendado, mas {name} está ausente a essa hora. Escolha na ordem de serviço quem fará o trabalho.",
     "failed": "Não foi possível agendar o horário",
     "editTitle": "Editar agendamento",
     "convertTitle": "Transformar em ordem de serviço",

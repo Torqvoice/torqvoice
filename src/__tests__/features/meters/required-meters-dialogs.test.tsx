@@ -45,6 +45,7 @@ vi.mock('@/features/email/Actions/emailPreferenceActions', () => ({
   getAttachPdfDefault: async () => ({ success: true, data: { attachPdf: false } }),
 }))
 
+import { ConfirmProvider } from '@/components/confirm-dialog'
 import { JobMeters } from '@/features/meters/Components/JobMeters'
 import { ShareDialog } from '@/features/vehicles/Components/service-detail/ShareDialog'
 import { SendDocumentDialog } from '@/features/messaging/Components/SendDocumentDialog'
@@ -68,30 +69,32 @@ function WorkOrder({ withMeters = true }: { withMeters?: boolean }) {
   const [share, setShare] = useState(false)
   const [send, setSend] = useState(false)
   return (
-    <QueryClientProvider client={new QueryClient()}>
-      <button type="button" onClick={() => setShare(true)}>
-        Open share
-      </button>
-      <button type="button" onClick={() => setSend(true)}>
-        Open send
-      </button>
-      {withMeters && <JobMeters jobId="job-1" meters={[PTO_VIEW]} />}
-      <ShareDialog
-        open={share}
-        onOpenChange={setShare}
-        recordId="job-1"
-        organizationId="org-1"
-        initialToken={null}
-      />
-      <SendDocumentDialog
-        open={send}
-        onOpenChange={setSend}
-        kind="invoice"
-        documentId="job-1"
-        customer={{ id: 'c1', name: 'ZZ Test', email: 'zz@example.com', phone: '+4790000000' }}
-        sendEmail={sendEmail}
-      />
-    </QueryClientProvider>
+    <ConfirmProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <button type="button" onClick={() => setShare(true)}>
+          Open share
+        </button>
+        <button type="button" onClick={() => setSend(true)}>
+          Open send
+        </button>
+        {withMeters && <JobMeters jobId="job-1" meters={[PTO_VIEW]} />}
+        <ShareDialog
+          open={share}
+          onOpenChange={setShare}
+          recordId="job-1"
+          organizationId="org-1"
+          initialToken={null}
+        />
+        <SendDocumentDialog
+          open={send}
+          onOpenChange={setSend}
+          kind="invoice"
+          documentId="job-1"
+          customer={{ id: 'c1', name: 'ZZ Test', email: 'zz@example.com', phone: '+4790000000' }}
+          sendEmail={sendEmail}
+        />
+      </QueryClientProvider>
+    </ConfirmProvider>
   )
 }
 

@@ -2,12 +2,13 @@
   "panel": {
     "title": "الإشعارات",
     "markAllRead": "تحديد الكل كمقروء",
+    "markAllReadHint": "تُحدَّد كمقروءة لكل من في الورشة",
     "clearAll": "مسح الكل",
-    "confirmClearAll": "هل تريد إزالة جميع الإشعارات؟",
+    "confirmClearAll": "هل تريد إزالة جميع الإشعارات؟ ستُزال لكل من في الورشة.",
     "clearAllFailed": "تعذر مسح الإشعارات",
     "deleteFailed": "تعذر حذف الإشعار",
     "empty": "لا توجد إشعارات بعد",
-    "confirmDelete": "هل أنت متأكد؟",
+    "confirmDelete": "إزالته لكل من في الورشة؟",
     "delete": "حذف",
     "cancel": "إلغاء"
   },

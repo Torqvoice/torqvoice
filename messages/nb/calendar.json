@@ -171,6 +171,7 @@
     "until": "Til {time}"
   },
   "timeOffMissing": "Dette fraværet ble endret eller fjernet i mellomtiden.",
+  "loadFailed": "Kalenderen kunne ikke lastes. Det kan mangle bookinger.",
   "appointment": {
     "title": "Book time",
     "description": "Beskrivelse",
@@ -201,6 +202,7 @@
     "submit": "Book time",
     "booked": "Time booket",
     "bookedNobodyFree": "Time booket, men ingen arbeidsplass eller mekaniker er ledig på det tidspunktet. Sjekk arbeidstavlen.",
+    "bookedTechnicianAway": "Time booket, men {name} er borte på det tidspunktet. Velg hvem som skal gjøre jobben på arbeidsordren.",
     "failed": "Kunne ikke booke timen",
     "editTitle": "Rediger booking",
     "convertTitle": "Gjør om til arbeidsordre",

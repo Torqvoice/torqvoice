@@ -108,6 +108,7 @@
     "completed": "Inspectie afgerond",
     "reopened": "Inspectie heropend",
     "deleted": "Inspectie verwijderd",
+    "completedLocked": "Deze inspectie is afgerond. Heropen de inspectie om iets te wijzigen.",
     "completeFailed": "Inspectie kon niet worden afgerond",
     "reopenFailed": "Inspectie kon niet worden heropend",
     "deleteFailed": "Inspectie kon niet worden verwijderd",

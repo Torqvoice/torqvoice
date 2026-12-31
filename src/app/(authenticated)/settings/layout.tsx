@@ -11,7 +11,7 @@ import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permis
 import { getTranslations } from 'next-intl/server'
 import { newSettingsEntries } from '@/features/settings/Lib/featureHints'
 import { SettingsSpotlight } from '@/features/settings/Components/SettingsSpotlight'
-import { Suspense } from 'react'
+import { Fragment, Suspense } from 'react'
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const data = await getLayoutData()
@@ -90,7 +90,11 @@ export default async function SettingsLayout({ children }: { children: React.Rea
                     mobile
                   />
                 </div>
-                {children}
+                {/* The forms keep what they were first given. Keyed by workshop, so
+                    switching to another one while a page is open starts them
+                    over on its values: Save wrote the first workshop's name and
+                    bank details to the second. */}
+                <Fragment key={data.organizationId}>{children}</Fragment>
               </div>
             </div>
           </div>

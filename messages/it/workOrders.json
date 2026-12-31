@@ -7,6 +7,10 @@
     "newWorkOrder": "Nuovo Ordine di Lavoro",
     "selectVehicle": "Seleziona Veicolo",
     "empty": "Nessun ordine di lavoro trovato.",
+    "emptyUnder": "Niente in \"{tab}\".",
+    "emptySearchUnder": "Niente corrisponde alla ricerca in \"{tab}\".",
+    "showAll": "Mostra tutti gli ordini di lavoro",
+    "searchAll": "Cerca in tutti gli ordini di lavoro",
     "statusUpdated": "Stato aggiornato",
     "statusTabs": {
       "all": "Tutti",
@@ -62,7 +66,7 @@
     "noPlate": "Nessuna targa",
     "noPlateMarine": "Nessuna immatricolazione",
     "customer": "Cliente",
-    "selectCustomer": "Seleziona un cliente (facoltativo)",
+    "selectCustomer": "Seleziona un cliente",
     "createNewCustomer": "Crea nuovo cliente",
     "newCustomer": "Nuovo Cliente",
     "customerName": "Nome *",
@@ -77,6 +81,7 @@
     "partsSaleDescription": "Crea una fattura senza veicolo, per la vendita di ricambi al banco.",
     "partsSaleDescriptionMarine": "Crea una fattura senza imbarcazione, per la vendita di ricambi al banco.",
     "createSale": "Crea vendita",
+    "saleTitle": "Vendita ricambi",
     "none": "Nessuno"
   },
   "notify": {

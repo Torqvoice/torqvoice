@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "Armazenado",
     "released": "Devolvido",
-    "disposed": "Descartado"
+    "disposed": "Baixado"
   },
   "conditions": {
     "good": "Bom",
@@ -53,6 +53,7 @@
     "search": "Buscar por placa, cliente, marca ou prateleira",
     "checkIn": "Receber pneus",
     "empty": "Nenhum jogo de pneus ainda. Receba um jogo para começar.",
+    "noMatch": "Nenhum jogo de pneus corresponde.",
     "unassigned": "Sem vínculo",
     "reference": "Ref",
     "vehicle": "Veículo",
@@ -112,6 +113,7 @@
     "success": "Jogo {reference} guardado em {code}",
     "failed": "Não foi possível receber o jogo",
     "noVehiclesForCustomer": "Este cliente ainda não tem veículos. Adicione um na página do cliente primeiro.",
+    "noVehiclesFound": "Nenhum veículo encontrado.",
     "treatmentsHint": "O que fazer neste jogo antes de armazenar ou remontar.",
     "storedBefore": "Já guardado aqui",
     "storedBeforeHint": "São os mesmos pneus? Escolha o jogo para esta temporada entrar no histórico dele.",
@@ -129,17 +131,18 @@
     "title": "Prateleiras",
     "description": "Configure o estoque uma vez e veja num relance o que cabe onde.",
     "addWarehouse": "Adicionar local",
+    "editWarehouse": "Editar local",
     "addShelves": "Adicionar prateleiras",
     "warehouseName": "Nome",
     "warehouseNamePlaceholder": "Galpão principal, Contêiner 2, Depósito",
     "warehouseAddress": "Endereço",
     "warehouseCreated": "Local de armazenagem adicionado",
+    "warehouseUpdated": "Local de armazenagem atualizado",
     "warehouseDeleted": "{name} excluído",
-    "warehouseArchived": "{name} arquivado",
     "deleteWarehouse": "Excluir local",
     "deleteWarehouseTitle": "Excluir {name}?",
     "deleteWarehouseBody": "Isso remove o local e todas as suas prateleiras.",
-    "deleteWarehouseBodyOccupied": "Este local ainda tem {count} pneus, então será arquivado em vez de excluído.",
+    "stillHoldsTires": "{count, plural, one {Ainda há # pneu aqui. Mova ou devolva esse pneu primeiro.} other {Ainda há # pneus aqui. Mova ou devolva esses pneus primeiro.}}",
     "totalCapacity": "Capacidade total",
     "totalStored": "Armazenados agora",
     "totalFree": "Espaço livre",
@@ -189,7 +192,7 @@
     "check_in": "Recebido",
     "check_out": "Devolvido",
     "relocate": "Movido",
-    "dispose": "Descartado",
+    "dispose": "Baixado",
     "measure": "Medido"
   },
   "detail": {
@@ -210,6 +213,7 @@
     "phone": "Telefone",
     "deleteTitle": "Excluir este jogo de pneus?",
     "deleteBody": "O jogo e todo o histórico serão removidos. Não é possível desfazer.",
+    "deleteBodyStored": "O jogo e todo o histórico serão removidos. Não é possível desfazer. Se o cliente vai levar os pneus, use \"Devolver\".",
     "deleted": "Jogo de pneus excluído",
     "deleteFailed": "Não foi possível excluir o jogo",
     "belowLimit": "{count} pneu(s) no limite de troca ou abaixo.",

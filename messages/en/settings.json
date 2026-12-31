@@ -168,6 +168,11 @@
     "new": "New",
     "all": "All settings"
   },
+  "notSaved": {
+    "title": "Your changes were not saved",
+    "signedOut": "You have been signed out. Sign in again and save once more.",
+    "connection": "The server did not answer. Check the internet connection and try again."
+  },
   "readOnly": {
     "banner": "You have view-only access to settings. Contact an admin to make changes."
   },
@@ -449,7 +454,16 @@
     "resendInvitation": "Send the invitation again",
     "invitationResent": "Invitation sent again to {email}",
     "failedResendInvitation": "Could not send the invitation again",
+    "sendAgain": "Send again",
+    "inviteErrors": {
+      "alreadyInvited": "This person already has an invitation. You can send it again from Pending Invitations on the Team page.",
+      "emailNotSetUp": "Email is not set up yet, so the invitation could not be sent.",
+      "emailFailed": "The email could not be sent. Check the address and try again."
+    },
+    "setUpEmail": "Set up email",
     "expires": "Expires {date}",
+    "expired": "Expired",
+    "expiredOn": "Expired {date}",
     "pending": "Pending",
     "cancelInvitation": "Cancel Invitation",
     "cancelInvitationDescription": "Cancel the invitation to {email}? They will no longer be able to use this link to join.",
@@ -553,8 +567,9 @@
     "stepHandoffDone": "They have scanned it",
     "stepDoneTitle": "{name} is ready",
     "stepDoneBody": "They can open the app and see their jobs. Next time they sign in it is just their mobile number, no code needed.",
-    "stepInvitedTitle": "Invitation sent to {email}",
-    "stepInvitedBody": "They will show up in the list once they have opened the email and accepted. The link works for seven days.",
+    "stepInvitedTitle": "{email} is added",
+    "stepInvitedBody": "They get an email that tells them how to get in. Until they join, you find them under Pending Invitations on the Team page.",
+    "stepInvitedNoMail": "They can get in now, but the email to them could not be sent. Tell them to sign in the way they usually do.",
     "stepDoneAnother": "Add someone else",
     "clashTitle": "{name} already has that number",
     "clashBlurb": "Two people cannot share a mobile number, because it is what they sign in with. Which of these is it?",
@@ -999,10 +1014,6 @@
     "previewDue": "Due: {date}",
     "previewAdditionalInfo": "Additional Information",
     "previewThankYou": "Thank you for your business",
-    "saveInvoiceTemplate": "Save Invoice Template",
-    "saveQuotationTemplate": "Save Quotation Template",
-    "invoiceTemplateSaved": "Invoice template settings saved",
-    "quotationTemplateSaved": "Quotation template settings saved",
     "failedSave": "Failed to save settings",
     "smsTemplates": "SMS Message Templates",
     "smsTemplatesDescription": "Customize the text messages sent to customers. Use variables like <code>'{companyName}'</code> to insert dynamic values.",
@@ -1050,7 +1061,6 @@
       "rose": "Rose",
       "indigo": "Indigo"
     },
-    "goToLayout": "Layout and sections",
     "openDesigner": "Open Template Designer",
     "designerIntro": "Pick a starting point, then open the designer to change anything.",
     "designerHint": "Colors, fonts, spacing and every section live in the designer.",
@@ -1341,7 +1351,7 @@
     "saveWorkshop": "Save Workshop Settings",
     "saved": "Workshop settings saved",
     "assignDialogTitle": "Assign to existing work orders?",
-    "assignDialogDescription": "Would you like to assign {name} to all current work orders that don't have a technician assigned?",
+    "assignDialogDescription": "Put {name} on {count, plural, one {the 1 open work order that has} other {the # open work orders that have}} no technician? Finished work orders are not changed.",
     "assignDialogConfirm": "Yes, assign",
     "assignDialogSkip": "No, skip",
     "assignedUnassigned": "{count, plural, =0 {No unassigned work orders found} one {Assigned 1 work order} other {Assigned # work orders}}",
@@ -1919,6 +1929,24 @@
     "slugInvalid": "Use 3 to 48 lowercase letters, numbers, hyphens or underscores, starting and ending with a letter or number.",
     "slugReserved": "That word is reserved. Choose another address.",
     "slugTaken": "Another workshop already uses that address. Choose another.",
+    "linkOff": "The portal is off, so this link does not work yet. Turn the portal on and save before you share it.",
+    "openHow": "To see what a customer sees, add yourself as a customer with your own email address and a vehicle, then sign in with that address.",
+    "noEmail": "Email is not set up yet, so a customer who asks for a sign-in link gets nothing.",
+    "noEmailLink": "Set up email",
+    "sees": {
+      "title": "What a customer sees, and what stays with you",
+      "yes": "A customer sees",
+      "jobs": "Every job on their vehicles, from the moment you create it: what it is, the day and how far it has come",
+      "invoices": "Finished jobs as invoices, with what is left to pay",
+      "quotes": "Quotes you have sent them",
+      "inspections": "Inspections, also while you are still working on them",
+      "updates": "Updates you send them, and visits you have booked",
+      "no": "A customer never sees",
+      "drafts": "Quotes you have not sent",
+      "prices": "Prices on a job that is not finished",
+      "notes": "Internal notes",
+      "cost": "What you pay for parts"
+    },
     "hours": {
       "title": "Opening hours",
       "fromCalendar": "The portal shows the opening hours and closed days from your workshop calendar.",

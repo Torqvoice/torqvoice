@@ -65,6 +65,10 @@ async function labelsIn(
   const customTaxLabel = settingsMap['workshop.taxLabel']?.trim()
   if (customTaxLabel) {
     labels.tax = `${customTaxLabel} ({rate}%)`
+    // The row of a sheet whose prices have the tax in them names it the same way.
+    if (labels.taxIncludedNamed) {
+      labels.taxIncluded = labels.taxIncludedNamed.split('{name}').join(customTaxLabel)
+    }
   }
 
   return withVatNumberLabel(

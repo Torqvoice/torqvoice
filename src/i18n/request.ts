@@ -2,6 +2,7 @@ import { getRequestConfig } from 'next-intl/server'
 import { cookies, headers } from 'next/headers'
 import { type Locale, defaultLocale, locales } from './config'
 import {
+  bookingLinkOrg,
   extractCustomerOrgParam,
   getBestLocaleFromHeader,
   resolveCustomerLocale,
@@ -17,11 +18,12 @@ export default getRequestConfig(async ({ locale: asked }) => {
 
   let locale: Locale
 
-  // Customer-facing routes (share/* and portal/*) apply the workshop's
+  // Customer-facing routes (share/*, portal/* and b/*) apply the workshop's
   // forced locale when enabled, otherwise fall back to the customer's
   // Accept-Language — never the viewer's cookie (which may belong to
   // a team member testing the page).
   const customerOrgParam = extractCustomerOrgParam(pathname)
+  const bookingOrgId = asked || customerOrgParam ? null : await bookingLinkOrg(pathname)
   if (locales.includes(asked as Locale)) {
     // `getTranslations({ locale })`: text for somebody other than the reader,
     // such as a message to a customer, which is in the workshop's language.
@@ -30,6 +32,8 @@ export default getRequestConfig(async ({ locale: asked }) => {
     const org = await resolvePortalOrg(customerOrgParam)
     const orgId = org?.id ?? customerOrgParam
     locale = await resolveCustomerLocale(orgId, acceptLanguage)
+  } else if (bookingOrgId) {
+    locale = await resolveCustomerLocale(bookingOrgId, acceptLanguage)
   } else {
     // The language saved on the signed-in person's account first, so two
     // people sharing a computer each read their own; then this browser's.

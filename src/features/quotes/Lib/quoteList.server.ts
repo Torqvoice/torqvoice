@@ -3,7 +3,15 @@ import { ATTENTION_STATUSES } from '@/features/quotes/Lib/quoteStatus'
 import { typedVehicleMatch } from '@/features/quotes/Lib/typedVehicle'
 import { searchYear } from '@/features/vehicles/Lib/searchYear'
 import { searchWordsOf } from '@/features/vehicles/Lib/typeKey'
+import type { Prisma } from '@/generated/prisma/client'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
+import {
+  everyWord,
+  idMatch,
+  quotesByTypedPlate,
+  type SpacingHits,
+  vehiclesByPlate,
+} from '@/lib/plate-phone-search.server'
 
 /**
  * The quote list's query, in one place: the page's first batch and every
@@ -33,11 +41,15 @@ export async function quoteListWhere(organizationId: string, params: QuoteListFi
   // The customer's reference / PO, for a workshop that uses the field.
   const referenceOn = await isCustomerReferenceEnabled(organizationId)
   if (params.search) {
+    const [saved, typed] = await Promise.all([
+      vehiclesByPlate(organizationId, params.search),
+      quotesByTypedPlate(organizationId, params.search),
+    ])
     where.OR = [
       { title: { contains: params.search, mode: 'insensitive' } },
       { quoteNumber: { contains: params.search, mode: 'insensitive' } },
       { customer: { name: { contains: params.search, mode: 'insensitive' } } },
-      ...vehicleSearch(params.search),
+      ...vehicleSearch(params.search, saved, typed),
       ...(referenceOn
         ? [{ customerReference: { contains: params.search, mode: 'insensitive' } }]
         : []),
@@ -51,7 +63,11 @@ export async function quoteListWhere(organizationId: string, params: QuoteListFi
  * A search for the vehicle the quote is for, saved or typed on it: every word
  * somewhere on it, so "2017 ford focus" finds it as the column shows it.
  */
-function vehicleSearch(search: string) {
+function vehicleSearch(
+  search: string,
+  saved: SpacingHits,
+  typed: SpacingHits
+): Prisma.QuoteWhereInput[] {
   const words = searchWordsOf(search).filter(Boolean)
   if (words.length === 0) return []
   const savedMatch = (word: string) => {
@@ -62,12 +78,17 @@ function vehicleSearch(search: string) {
       { model: has },
       { licensePlate: has },
       { vin: has },
+      ...idMatch(saved.byWord[word]),
       ...(year !== null ? [{ year }] : []),
     ]
   }
   return [
-    { vehicle: { AND: words.map((word) => ({ OR: savedMatch(word) })) } },
-    { AND: words.map((word) => ({ OR: typedVehicleMatch(word) })) },
+    { vehicle: everyWord<Prisma.VehicleWhereInput>(words, savedMatch, idMatch(saved.whole)) },
+    everyWord<Prisma.QuoteWhereInput>(
+      words,
+      (word) => [...typedVehicleMatch(word), ...idMatch(typed.byWord[word])],
+      idMatch(typed.whole)
+    ),
   ]
 }
 

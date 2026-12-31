@@ -6,6 +6,7 @@
     "addVehicle": "Ajouter un véhicule",
     "importVehicles": "Importer",
     "emptySearch": "Aucun véhicule ne correspond à votre recherche.",
+    "foundInArchived": "Trouvés dans les véhicules archivés : {count}",
     "emptyArchived": "Aucun véhicule archivé.",
     "empty": "Aucun véhicule pour le moment.",
     "emptyInspectionOverdue": "Aucun véhicule n'a de contrôle en retard.",
@@ -222,9 +223,9 @@
     "reminderUpdated": "Rappel mis à jour",
     "reminderCreated": "Rappel créé",
     "saveError": "Échec de l'enregistrement du rappel",
-    "notifyLabel": "Me notifier à l'échéance",
+    "notifyLabel": "Notifier à l'échéance",
     "notifyInApp": "Notification dans l'app",
-    "notifyEmail": "E-mail"
+    "notifyEmail": "E-mail au propriétaire et aux administrateurs"
   },
   "services": {
     "searchPlaceholder": "Rechercher des dossiers...",
@@ -593,11 +594,16 @@
     "defaults": {
       "smsBody": "Bonjour {customerName}, le contrôle technique de votre {vehicle} ({plate}) est dû le {dueDate}. Réservez un créneau : {bookingLink} ou appelez-nous au {phone}. {workshopName}",
       "emailSubject": "Contrôle technique le {dueDate} pour {vehicle}",
-      "emailBody": "Bonjour {customerName},\n\nLe contrôle technique de votre {vehicle} ({plate}) est dû le {dueDate}.\n\nRéservez ici le créneau qui vous convient : {bookingLink}\n\nOu appelez-nous au {phone}.\n\nCordialement,\n{workshopName}"
+      "emailBody": "Bonjour {customerName},\n\nLe contrôle technique de votre {vehicle} ({plate}) est dû le {dueDate}.\n\nRéservez ici le créneau qui vous convient : {bookingLink}\n\nOu appelez-nous au {phone}.\n\nCordialement,\n{workshopName}",
+      "smsBodyNoPhone": "Bonjour {customerName}, le contrôle technique de votre {vehicle} ({plate}) est dû le {dueDate}. Réservez un créneau : {bookingLink}. {workshopName}"
     },
     "refresh": "Actualiser la liste",
     "timeZoneRequired": "Le fuseau horaire de l'atelier est en automatique : les horaires de réservation suivraient le dernier navigateur ayant enregistré les paramètres (actuellement {zone}). Aucun rappel ne peut partir tant qu'un fuseau n'est pas choisi.",
-    "timeZoneRequiredLink": "Choisissez-le sous Localisation"
+    "timeZoneRequiredLink": "Choisissez-le sous Localisation",
+    "firstBookable": "Le premier créneau qu'un client peut choisir maintenant est {when}.",
+    "nothingBookable": "Les clients qui ouvrent le lien ne peuvent pas réserver : aucun créneau n'est libre dans les {weeks} prochaines semaines. Vérifiez que vous avez un poste de travail ou un technicien, vos horaires d'ouverture et ce que vous gardez libre pour les clients sans rendez-vous.",
+    "bookingSettingsLink": "Ouvrir les réglages de réservation",
+    "phoneMissing": "Il n'y a aucun numéro de téléphone pour {phone}, le message laisse donc un vide à cet endroit. Ajoutez un numéro ou retirez {phone} du texte."
   },
   "plateLookup": {
     "open": "Recherche de plaque",

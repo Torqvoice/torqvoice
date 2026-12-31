@@ -49,6 +49,13 @@
       "outro": "Este convite é válido até {invite_expires}. Se não estava à espera dele, pode ignorar este e-mail."
     }
   },
+  "teamAdded": {
+    "subject": "Já tem acesso a {workshop_name}",
+    "heading": "Já tem acesso a {workshop_name}",
+    "intro": "Foi adicionado a {workshop_name} no Torqvoice como {role}.\n\nJá tem uma conta, por isso basta iniciar sessão como habitualmente.",
+    "button": "Iniciar sessão",
+    "outro": "Se não estava à espera disto, pode ignorar este e-mail."
+  },
   "attachmentNote": "Segue em anexo uma cópia em PDF.",
   "summary": {
     "reference": "Referência",

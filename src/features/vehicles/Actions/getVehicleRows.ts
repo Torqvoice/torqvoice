@@ -112,11 +112,26 @@ export async function getVehicleRows(input: z.input<typeof inputSchema>) {
           isFleetNumberEnabled(organizationId),
         ])
 
+      // A car that was archived looks as if it was never here, and gets added
+      // again. Asked only when the search found nothing among the active ones.
+      const archivedMatches =
+        first && total === 0 && params.search?.trim() && !params.archived
+          ? await db.vehicle.count({
+              where: vehicleListWhereWith(
+                organizationId,
+                { search: params.search, archived: true },
+                options,
+                now
+              ),
+            })
+          : undefined
+
       return {
         rows: rows.map((vehicle) => gateFleetNumber(vehicle, fleetNumberShown)),
         nextCursor,
         total: total ?? undefined,
         archivedCount: archivedCount ?? undefined,
+        archivedMatches,
         /** Whether any vehicle here has an inspection date, which is when the filter is worth showing. */
         hasInspectionData: inspectionDataCount === null ? undefined : inspectionDataCount > 0,
       }

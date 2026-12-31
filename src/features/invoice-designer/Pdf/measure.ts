@@ -150,9 +150,10 @@ export function textHeight(
   text: string,
   width: number,
   style: TextStyle | undefined,
-  baseSize: number
+  baseSize: number,
+  breakLongWords = false
 ): number {
   const size = style?.fontSize ?? baseSize
   const lineHeight = style?.lineHeight ?? DEFAULT_LINE_HEIGHT
-  return lineCount(text, width, style, baseSize) * size * lineHeight
+  return lineCount(text, width, style, baseSize, breakLongWords) * size * lineHeight
 }

@@ -168,6 +168,11 @@
     "new": "Nauja",
     "all": "Visi nustatymai"
   },
+  "notSaved": {
+    "title": "Jūsų pakeitimai neišsaugoti",
+    "signedOut": "Jūs atjungti. Prisijunkite iš naujo ir išsaugokite dar kartą.",
+    "connection": "Serveris neatsakė. Patikrinkite interneto ryšį ir bandykite dar kartą."
+  },
   "readOnly": {
     "banner": "Turite tik peržiūros prieigą prie nustatymų. Susisiekite su administratoriumi, kad atliktumėte pakeitimus."
   },
@@ -449,7 +454,16 @@
     "resendInvitation": "Siųsti kvietimą dar kartą",
     "invitationResent": "Kvietimas dar kartą išsiųstas {email}",
     "failedResendInvitation": "Nepavyko dar kartą išsiųsti kvietimo",
+    "sendAgain": "Siųsti dar kartą",
+    "inviteErrors": {
+      "alreadyInvited": "Šis žmogus jau turi kvietimą. Jį galite išsiųsti dar kartą puslapio „Komanda“ skiltyje „Laukiantys kvietimai“.",
+      "emailNotSetUp": "El. paštas dar nenustatytas, todėl kvietimo išsiųsti nepavyko.",
+      "emailFailed": "Laiško išsiųsti nepavyko. Patikrinkite adresą ir bandykite dar kartą."
+    },
+    "setUpEmail": "Nustatyti el. paštą",
     "expires": "Galioja iki {date}",
+    "expired": "Nebegalioja",
+    "expiredOn": "Baigėsi {date}",
     "pending": "Laukia",
     "cancelInvitation": "Atšaukti kvietimą",
     "cancelInvitationDescription": "Atšaukti kvietimą {email}? Jie nebegalės naudoti šios nuorodos prisijungimui.",
@@ -553,8 +567,9 @@
     "stepHandoffDone": "Jis nuskaitė",
     "stepDoneTitle": "{name} paruoštas",
     "stepDoneBody": "Jis gali atidaryti programėlę ir matyti savo darbus. Kitą kartą prisijungs tik su mobiliojo numeriu, be kodo.",
-    "stepInvitedTitle": "Kvietimas išsiųstas į {email}",
-    "stepInvitedBody": "Jis atsiras sąraše, kai atidarys laišką ir priims kvietimą. Nuoroda galioja septynias dienas.",
+    "stepInvitedTitle": "{email} pridėtas",
+    "stepInvitedBody": "Šis žmogus gaus laišką, kuriame paaiškinta, kaip prisijungti. Iki tol jį rasite puslapio „Komanda“ skiltyje „Laukiantys kvietimai“.",
+    "stepInvitedNoMail": "Šis žmogus jau turi prieigą, bet laiško išsiųsti nepavyko. Pasakykite, kad prisijungtų kaip įprastai.",
     "stepDoneAnother": "Pridėti dar vieną",
     "clashTitle": "{name} jau turi šį numerį",
     "clashBlurb": "Du žmonės negali dalytis vienu numeriu, nes su juo jie prisijungia. Kuris variantas?",
@@ -999,10 +1014,6 @@
     "previewDue": "Terminas: {date}",
     "previewAdditionalInfo": "Papildoma informacija",
     "previewThankYou": "Dėkojame už jūsų pasitikėjimą",
-    "saveInvoiceTemplate": "Išsaugoti sąskaitos šabloną",
-    "saveQuotationTemplate": "Išsaugoti pasiūlymo šabloną",
-    "invoiceTemplateSaved": "Sąskaitos šablono nustatymai išsaugoti",
-    "quotationTemplateSaved": "Pasiūlymo šablono nustatymai išsaugoti",
     "failedSave": "Nepavyko išsaugoti nustatymų",
     "smsTemplates": "SMS žinučių šablonai",
     "smsTemplatesDescription": "Pritaikykite teksto žinutes, siunčiamas klientams. Naudokite kintamuosius, tokius kaip <code>'{companyName}'</code>, kad įterptumėte dinamines reikšmes.",
@@ -1050,7 +1061,6 @@
       "rose": "Rožinė",
       "indigo": "Indigo"
     },
-    "goToLayout": "Išdėstymas ir skiltys",
     "openDesigner": "Atverti dizainerį",
     "designerIntro": "Pasirinkite pradžios tašką ir atverkite dizainerį, kad pakeistumėte viską.",
     "designerHint": "Spalvos, šriftai, tarpai ir visos skiltys yra dizaineryje.",
@@ -1341,7 +1351,7 @@
     "saveWorkshop": "Išsaugoti dirbtuvių nustatymus",
     "saved": "Dirbtuvių nustatymai išsaugoti",
     "assignDialogTitle": "Priskirti esamiems darbo užsakymams?",
-    "assignDialogDescription": "Ar norite priskirti {name} visiems dabartiniams darbo užsakymams, kurie neturi priskirto techniko?",
+    "assignDialogDescription": "Priskirti {name} {count, plural, one {# atviram darbo užsakymui} few {# atviriems darbo užsakymams} many {# atviro darbo užsakymo} other {# atvirų darbo užsakymų}} be techniko? Užbaigti darbo užsakymai nesikeis.",
     "assignDialogConfirm": "Taip, priskirti",
     "assignDialogSkip": "Ne, praleisti",
     "assignedUnassigned": "{count, plural, =0 {Nepriskirtų darbo užsakymų nerasta} one {Priskirtas 1 darbo užsakymas} other {Priskirta # darbo užsakymų}}",
@@ -1919,6 +1929,24 @@
     "slugInvalid": "Naudokite nuo 3 iki 48 mažųjų raidžių, skaičių, brūkšnelių ar pabraukimų; pradžioje ir pabaigoje turi būti raidė arba skaičius.",
     "slugReserved": "Šis žodis rezervuotas. Pasirinkite kitą adresą.",
     "slugTaken": "Šį adresą jau naudoja kitos dirbtuvės. Pasirinkite kitą.",
+    "linkOff": "Portalas išjungtas, todėl ši nuoroda dar neveikia. Prieš ja dalydamiesi įjunkite portalą ir išsaugokite.",
+    "openHow": "Norėdami pamatyti, ką mato klientas, pridėkite save kaip klientą su savo el. pašto adresu ir transporto priemone, tada prisijunkite tuo adresu.",
+    "noEmail": "El. paštas dar nenustatytas, todėl prisijungimo nuorodos paprašęs klientas nieko negauna.",
+    "noEmailLink": "Nustatyti el. paštą",
+    "sees": {
+      "title": "Ką mato klientas ir kas lieka jums",
+      "yes": "Klientas mato",
+      "jobs": "Kiekvieną savo transporto priemonių darbą nuo jo sukūrimo: kas daroma, dieną ir kiek pažengta",
+      "invoices": "Baigtus darbus kaip sąskaitas, su likusia mokėti suma",
+      "quotes": "Jam išsiųstus pasiūlymus",
+      "inspections": "Apžiūras, taip pat ir dar nebaigtas",
+      "updates": "Jūsų siunčiamas naujienas ir užregistruotus vizitus",
+      "no": "Klientas niekada nemato",
+      "drafts": "Neišsiųstų pasiūlymų",
+      "prices": "Nebaigto darbo kainų",
+      "notes": "Vidinių pastabų",
+      "cost": "Kiek mokate už dalis"
+    },
     "hours": {
       "title": "Darbo laikas",
       "fromCalendar": "Portale rodomas darbo laikas ir nedarbo dienos iš jūsų dirbtuvių kalendoriaus.",

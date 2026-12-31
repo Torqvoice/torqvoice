@@ -5,7 +5,7 @@ import { workshopTodayKey } from '@/lib/workshop-datetime'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -38,7 +38,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SearchableSelect } from '@/components/ui/searchable-select'
-import { useConfirm } from '@/components/confirm-dialog'
 import { StackedField } from '@/components/stacked-field'
 import {
   ContextMenu,
@@ -50,9 +49,16 @@ import {
 import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { TableCellLink } from '@/components/table-cell-link'
 import { Car, Loader2, Plus, Pause, Play, Trash2, User, Zap, X } from 'lucide-react'
+import { useConfirm } from '@/components/confirm-dialog'
 import { useFormatCurrency } from '@/components/currency-settings-context'
-import { calculateTotals } from '@/lib/tax'
-import { recurringTaxableSubtotal, TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { TAX_APPLIES_TO_ALL, type TaxApplies } from '@/lib/taxable-lines'
+import { LINE_TOTAL_MAX, QUANTITY_MAX, READING_MAX, UNIT_PRICE_MAX } from '@/lib/input-limits'
+import {
+  findServiceFormProblem,
+  laborRowHasContent,
+  partRowHasContent,
+} from '@/features/vehicles/Lib/validateServiceForm'
+import { recurringTotals } from '../Lib/recurringTotals'
 import {
   createRecurringInvoice,
   toggleRecurringInvoice,
@@ -67,7 +73,7 @@ interface Vehicle {
   make: string
   model: string
   year: number
-  customer: { id: string; name: string } | null
+  customer: { id: string; name: string; taxExempt?: boolean } | null
 }
 
 interface TemplatePart {
@@ -101,6 +107,8 @@ interface RecurringInvoice {
   cost: number
   taxRate: number
   taxInclusive: boolean
+  /** The split a workshop with several taxes charges, copied onto each invoice. */
+  taxComponents?: unknown
   invoiceNotes: string | null
   vehicleId: string
   vehicle: {
@@ -108,7 +116,7 @@ interface RecurringInvoice {
     make: string
     model: string
     year: number
-    customer: { id: string; name: string } | null
+    customer: { id: string; name: string; taxExempt?: boolean } | null
   }
   templateParts: TemplatePart[]
   templateLabor: TemplateLabor[]
@@ -124,6 +132,10 @@ interface RecurringInvoicesClientProps {
    * come to under today's rule.
    */
   taxApplies?: TaxApplies
+  /** The workshop's own rate, which a new template starts from like any new job. */
+  defaultTaxRate?: number
+  /** Whether prices are typed with the tax in them (Settings, Tax). */
+  taxInclusive?: boolean
 }
 
 const SERVICE_TYPES = [
@@ -133,17 +145,21 @@ const SERVICE_TYPES = [
   { value: 'upgrade', titleKey: 'recurring.serviceTypeUpgrade' },
 ] as const
 
+/**
+ * Figures are held as typed and read when the invoice is created: read on every
+ * key, a quantity of 0.5 was 1 at the "0" and came out as 1.5.
+ */
 interface PartRow {
   name: string
   partNumber: string
-  quantity: number
-  unitPrice: number
+  quantity: string | number
+  unitPrice: string | number
 }
 
 interface LaborRow {
   description: string
-  hours: number
-  rate: number
+  hours: string | number
+  rate: string | number
 }
 
 export default function RecurringInvoicesClient({
@@ -151,10 +167,16 @@ export default function RecurringInvoicesClient({
   vehicles,
   currencyCode,
   taxApplies = TAX_APPLIES_TO_ALL,
+  defaultTaxRate = 0,
+  taxInclusive = false,
 }: RecurringInvoicesClientProps) {
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
   const t = useTranslations('billing')
+  const tCustomer = useTranslations('customers.detail')
+  const tService = useTranslations('service')
+  const { number: formatNumber } = useFormatter()
+  const tTotals = useTranslations('service.totals')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
   const { timezone } = useDateSettings()
@@ -182,11 +204,15 @@ export default function RecurringInvoicesClient({
   const [vehicleId, setVehicleId] = useState('')
   const [serviceType, setServiceType] = useState('maintenance')
   const [cost, setCost] = useState('0')
-  const [taxRate, setTaxRate] = useState('0')
-  const [taxInclusive, setTaxInclusive] = useState(false)
+  const [taxRate, setTaxRate] = useState(String(defaultTaxRate))
   const [invoiceNotes, setInvoiceNotes] = useState('')
   const [parts, setParts] = useState<PartRow[]>([])
   const [labor, setLabor] = useState<LaborRow[]>([])
+
+  // Tax exempt is the customer's (Customers, Tax exempt), so the rate is not asked for.
+  const customerExempt = Boolean(
+    vehicles.find((vehicle) => vehicle.id === vehicleId)?.customer?.taxExempt
+  )
 
   const resetForm = () => {
     setTitle('')
@@ -197,8 +223,7 @@ export default function RecurringInvoicesClient({
     setVehicleId('')
     setServiceType('maintenance')
     setCost('0')
-    setTaxRate('0')
-    setTaxInclusive(false)
+    setTaxRate(String(defaultTaxRate))
     setInvoiceNotes('')
     setParts([])
     setLabor([])
@@ -207,6 +232,24 @@ export default function RecurringInvoicesClient({
   const handleCreate = () => {
     if (!title.trim() || !vehicleId) {
       toast.error(t('recurring.requiredFields'))
+      return
+    }
+    if (endDate && endDate < nextRunDate) {
+      toast.error(t('recurring.endBeforeStart'))
+      return
+    }
+    // The work order's own checks, in its own words: a line with a price and no
+    // name was left off the invoice without a word.
+    const problem = findServiceFormProblem({ title, partItems: parts, laborItems: labor })
+    if (problem) {
+      toast.error(
+        tService(`page.problems.${problem}`, {
+          quantity: formatNumber(QUANTITY_MAX),
+          price: formatNumber(UNIT_PRICE_MAX),
+          total: formatNumber(LINE_TOTAL_MAX),
+          reading: formatNumber(READING_MAX),
+        })
+      )
       return
     }
 
@@ -222,23 +265,22 @@ export default function RecurringInvoicesClient({
         vehicleId,
         type: serviceType,
         cost: parseFloat(cost) || 0,
-        taxRate: parseFloat(taxRate) || 0,
-        taxInclusive,
+        taxRate: customerExempt ? 0 : parseFloat(taxRate) || 0,
         invoiceNotes: invoiceNotes.trim() || undefined,
         templateParts: parts
           .filter((p) => p.name.trim())
           .map((p) => ({
             name: p.name,
             partNumber: p.partNumber || undefined,
-            quantity: p.quantity,
-            unitPrice: p.unitPrice,
+            quantity: Number(p.quantity) || 0,
+            unitPrice: Number(p.unitPrice) || 0,
           })),
         templateLabor: labor
           .filter((l) => l.description.trim())
           .map((l) => ({
             description: l.description,
-            hours: l.hours,
-            rate: l.rate,
+            hours: Number(l.hours) || 0,
+            rate: Number(l.rate) || 0,
           })),
       }).catch(() => null)
 
@@ -267,14 +309,13 @@ export default function RecurringInvoicesClient({
 
   // Delete sits right beside Pause, so a slip of the finger is asked about
   // before the agreement is gone.
-  const handleDelete = async (id: string, title: string) => {
+  const handleDelete = async ({ id, title }: { id: string; title: string }) => {
     const ok = await confirm({
-      title: t('recurring.delete'),
-      subject: [{ label: title }],
+      title: t('recurring.deleteTitle'),
+      description: t('recurring.deleteDescription', { title }),
       confirmLabel: t('recurring.delete'),
       icon: Trash2,
       destructive: true,
-      irreversible: true,
     })
     if (!ok) return
     startTransition(async () => {
@@ -377,20 +418,7 @@ export default function RecurringInvoicesClient({
             {/* Card list (phones and tablets) - only this scrolls */}
             <div className="min-h-0 grid flex-1 auto-rows-max grid-cols-1 content-start gap-2 overflow-y-auto p-3 @2xl:grid-cols-2 @5xl:hidden">
               {invoices.map((inv) => {
-                const partsTotal = inv.templateParts.reduce(
-                  (s, p) => s + p.quantity * p.unitPrice,
-                  0
-                )
-                const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                const subtotal = inv.cost + partsTotal + laborTotal
-                const { totalAmount: total } = calculateTotals({
-                  subtotal,
-                  discountAmount: 0,
-                  taxRate: inv.taxRate,
-                  taxInclusive: inv.taxInclusive,
-                  // The same rule the generated invoice is totalled by.
-                  taxableSubtotal: recurringTaxableSubtotal(inv, taxApplies),
-                })
+                const { totalAmount: total } = recurringTotals(inv, taxApplies)
                 return (
                   <div key={inv.id} className="rounded-lg border bg-card p-3">
                     <div className="flex items-start justify-between gap-3">
@@ -430,7 +458,7 @@ export default function RecurringInvoicesClient({
                         size="sm"
                         variant="outline"
                         className="h-9 text-destructive"
-                        onClick={() => handleDelete(inv.id, inv.title)}
+                        onClick={() => handleDelete(inv)}
                         disabled={isPending}
                       >
                         <Trash2 className="mr-1 h-4 w-4" />
@@ -462,20 +490,7 @@ export default function RecurringInvoicesClient({
                 </TableHeader>
                 <TableBody>
                   {invoices.map((inv) => {
-                    const partsTotal = inv.templateParts.reduce(
-                      (s, p) => s + p.quantity * p.unitPrice,
-                      0
-                    )
-                    const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                    const subtotal = inv.cost + partsTotal + laborTotal
-                    const { totalAmount: total } = calculateTotals({
-                      subtotal,
-                      discountAmount: 0,
-                      taxRate: inv.taxRate,
-                      taxInclusive: inv.taxInclusive,
-                      // The same rule the generated invoice is totalled by.
-                      taxableSubtotal: recurringTaxableSubtotal(inv, taxApplies),
-                    })
+                    const { totalAmount: total } = recurringTotals(inv, taxApplies)
 
                     return (
                       <ContextMenu key={inv.id} modal={false}>
@@ -541,7 +556,7 @@ export default function RecurringInvoicesClient({
                                   size="icon"
                                   variant="ghost"
                                   className="h-8 w-8 text-destructive"
-                                  onClick={() => handleDelete(inv.id, inv.title)}
+                                  onClick={() => handleDelete(inv)}
                                   disabled={isPending}
                                   aria-label={t('recurring.delete')}
                                   title={t('recurring.delete')}
@@ -581,7 +596,7 @@ export default function RecurringInvoicesClient({
                           </ContextMenuItem>
                           <ContextMenuItem
                             variant="destructive"
-                            onClick={() => handleDelete(inv.id, inv.title)}
+                            onClick={() => handleDelete(inv)}
                             disabled={isPending}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
@@ -696,17 +711,26 @@ export default function RecurringInvoicesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('recurring.taxRate')}</Label>
+                <Label htmlFor="recurring-tax-rate">{t('recurring.taxRate')}</Label>
                 <Input
                   type="number"
                   step="0.01"
                   min="0"
                   max="100"
-                  value={taxRate}
+                  id="recurring-tax-rate"
+                  value={customerExempt ? '0' : taxRate}
+                  disabled={customerExempt}
                   onChange={(e) => setTaxRate(e.target.value)}
                 />
+                {customerExempt && (
+                  <p className="text-xs text-muted-foreground">{tCustomer('taxExemptBadge')}</p>
+                )}
               </div>
             </div>
+
+            {taxInclusive && !customerExempt && Number(taxRate) > 0 && (
+              <p className="text-xs text-muted-foreground">{tTotals('inclusiveModeHint')}</p>
+            )}
 
             <div className="space-y-1.5">
               <Label>{t('recurring.invoiceNotes')}</Label>
@@ -745,6 +769,7 @@ export default function RecurringInvoicesClient({
                         <Input
                           aria-label={t('recurring.partName')}
                           value={p.name}
+                          aria-invalid={partRowHasContent(p) && !p.name.trim()}
                           onChange={(e) => updatePart(i, 'name', e.target.value)}
                         />
                       </StackedField>
@@ -762,9 +787,7 @@ export default function RecurringInvoicesClient({
                           step="any"
                           aria-label={tParts('qty')}
                           value={p.quantity}
-                          onChange={(e) =>
-                            updatePart(i, 'quantity', parseFloat(e.target.value) || 1)
-                          }
+                          onChange={(e) => updatePart(i, 'quantity', e.target.value)}
                         />
                       </StackedField>
                       <StackedField label={tParts('unitPrice')} className="max-sm:order-1">
@@ -774,9 +797,7 @@ export default function RecurringInvoicesClient({
                           min="0"
                           aria-label={tParts('unitPrice')}
                           value={p.unitPrice}
-                          onChange={(e) =>
-                            updatePart(i, 'unitPrice', parseFloat(e.target.value) || 0)
-                          }
+                          onChange={(e) => updatePart(i, 'unitPrice', e.target.value)}
                         />
                       </StackedField>
                       <Button
@@ -821,6 +842,7 @@ export default function RecurringInvoicesClient({
                         <Input
                           aria-label={t('recurring.description')}
                           value={l.description}
+                          aria-invalid={laborRowHasContent(l) && !l.description.trim()}
                           onChange={(e) => updateLabor(i, 'description', e.target.value)}
                         />
                       </StackedField>
@@ -831,7 +853,7 @@ export default function RecurringInvoicesClient({
                           min="0"
                           aria-label={t('recurring.hours')}
                           value={l.hours}
-                          onChange={(e) => updateLabor(i, 'hours', parseFloat(e.target.value) || 0)}
+                          onChange={(e) => updateLabor(i, 'hours', e.target.value)}
                         />
                       </StackedField>
                       <StackedField label={t('recurring.rate')} className="max-sm:order-1">
@@ -841,7 +863,7 @@ export default function RecurringInvoicesClient({
                           min="0"
                           aria-label={t('recurring.rate')}
                           value={l.rate}
-                          onChange={(e) => updateLabor(i, 'rate', parseFloat(e.target.value) || 0)}
+                          onChange={(e) => updateLabor(i, 'rate', e.target.value)}
                         />
                       </StackedField>
                       <Button

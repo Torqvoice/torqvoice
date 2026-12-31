@@ -168,6 +168,11 @@
     "new": "Jauns",
     "all": "Visi iestatījumi"
   },
+  "notSaved": {
+    "title": "Jūsu izmaiņas netika saglabātas",
+    "signedOut": "Jūs esat izrakstīts. Pierakstieties vēlreiz un saglabājiet no jauna.",
+    "connection": "Serveris neatbildēja. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz."
+  },
   "readOnly": {
     "banner": "Jums ir tikai skatīšanās piekļuve iestatījumiem. Lai veiktu izmaiņas, sazinieties ar administratoru."
   },
@@ -449,7 +454,16 @@
     "resendInvitation": "Nosūtīt uzaicinājumu vēlreiz",
     "invitationResent": "Uzaicinājums atkārtoti nosūtīts uz {email}",
     "failedResendInvitation": "Neizdevās atkārtoti nosūtīt uzaicinājumu",
+    "sendAgain": "Nosūtīt vēlreiz",
+    "inviteErrors": {
+      "alreadyInvited": "Šai personai jau ir uzaicinājums. To var nosūtīt vēlreiz lapas Komanda sadaļā Gaidošie uzaicinājumi.",
+      "emailNotSetUp": "E-pasts vēl nav iestatīts, tāpēc uzaicinājumu nosūtīt neizdevās.",
+      "emailFailed": "E-pastu nosūtīt neizdevās. Pārbaudiet adresi un mēģiniet vēlreiz."
+    },
+    "setUpEmail": "Iestatīt e-pastu",
     "expires": "Beidzas {date}",
+    "expired": "Beidzies",
+    "expiredOn": "Beidzās {date}",
     "pending": "Gaida",
     "cancelInvitation": "Atcelt uzaicinājumu",
     "cancelInvitationDescription": "Atcelt uzaicinājumu uz {email}? Viņi vairs nevarēs izmantot šo saiti, lai pievienotos.",
@@ -553,8 +567,9 @@
     "stepHandoffDone": "Viņš to ir noskenējis",
     "stepDoneTitle": "{name} ir gatavs",
     "stepDoneBody": "Viņš var atvērt lietotni un redzēt savus darbus. Nākamreiz pierakstoties, pietiks ar mobilā tālruņa numuru, bez koda.",
-    "stepInvitedTitle": "Uzaicinājums nosūtīts uz {email}",
-    "stepInvitedBody": "Viņš parādīsies sarakstā, kad būs atvēris e-pastu un pieņēmis uzaicinājumu. Saite darbojas septiņas dienas.",
+    "stepInvitedTitle": "{email} ir pievienots",
+    "stepInvitedBody": "Šī persona saņems e-pastu ar norādēm, kā piekļūt. Līdz tam tā būs lapas Komanda sadaļā Gaidošie uzaicinājumi.",
+    "stepInvitedNoMail": "Šī persona jau var piekļūt, bet e-pastu nosūtīt neizdevās. Pasakiet, lai piesakās kā parasti.",
     "stepDoneAnother": "Pievienot vēl kādu",
     "clashTitle": "{name} jau ir šis numurs",
     "clashBlurb": "Divi cilvēki nevar dalīties ar vienu mobilo numuru, jo ar to viņi pierakstās. Kurš no šiem ir šis cilvēks?",
@@ -999,10 +1014,6 @@
     "previewDue": "Termiņš: {date}",
     "previewAdditionalInfo": "Papildu informācija",
     "previewThankYou": "Paldies par sadarbību",
-    "saveInvoiceTemplate": "Saglabāt rēķina veidni",
-    "saveQuotationTemplate": "Saglabāt piedāvājuma veidni",
-    "invoiceTemplateSaved": "Rēķina veidnes iestatījumi saglabāti",
-    "quotationTemplateSaved": "Piedāvājuma veidnes iestatījumi saglabāti",
     "failedSave": "Neizdevās saglabāt iestatījumus",
     "smsTemplates": "SMS ziņu veidnes",
     "smsTemplatesDescription": "Pielāgojiet ziņas, kas tiek sūtītas klientiem. Izmantojiet mainīgos, piemēram, <code>'{companyName}'</code>, lai ievietotu dinamiskas vērtības.",
@@ -1050,7 +1061,6 @@
       "rose": "Rozā",
       "indigo": "Indigo"
     },
-    "goToLayout": "Izkārtojums un sadaļas",
     "openDesigner": "Atvērt veidņu dizaineri",
     "designerIntro": "Izvēlieties sākumpunktu un pēc tam atveriet dizaineri, lai mainītu jebko.",
     "designerHint": "Krāsas, fonti, atstarpes un visas sadaļas ir dizainerī.",
@@ -1341,7 +1351,7 @@
     "saveWorkshop": "Saglabāt darbnīcas iestatījumus",
     "saved": "Darbnīcas iestatījumi saglabāti",
     "assignDialogTitle": "Piešķirt esošajiem darba pasūtījumiem?",
-    "assignDialogDescription": "Vai vēlaties piešķirt {name} visiem pašreizējiem darba pasūtījumiem, kuriem nav norādīts tehniķis?",
+    "assignDialogDescription": "Piešķirt {name} {count, plural, zero {# atvērtiem darba pasūtījumiem} one {# atvērtam darba pasūtījumam} other {# atvērtiem darba pasūtījumiem}} bez tehniķa? Pabeigtie darba pasūtījumi nemainās.",
     "assignDialogConfirm": "Jā, piešķirt",
     "assignDialogSkip": "Nē, izlaist",
     "assignedUnassigned": "{count, plural, =0 {Nav atrasts neviens nepiešķirts darba pasūtījums} one {Piešķirts 1 darba pasūtījums} other {Piešķirti # darba pasūtījumi}}",
@@ -1919,6 +1929,24 @@
     "slugInvalid": "Izmantojiet 3 līdz 48 mazos burtus, ciparus, defises vai apakšsvītras, sākot un beidzot ar burtu vai ciparu.",
     "slugReserved": "Šis vārds ir rezervēts. Izvēlieties citu adresi.",
     "slugTaken": "Cita darbnīca jau izmanto šo adresi. Izvēlieties citu.",
+    "linkOff": "Portāls ir izslēgts, tāpēc šī saite vēl nedarbojas. Pirms kopīgošanas ieslēdziet portālu un saglabājiet.",
+    "openHow": "Lai redzētu to, ko redz klients, pievienojiet sevi kā klientu ar savu e-pasta adresi un transportlīdzekli, tad pierakstieties ar šo adresi.",
+    "noEmail": "E-pasts vēl nav iestatīts, tāpēc klients, kurš lūdz pierakstīšanās saiti, neko nesaņem.",
+    "noEmailLink": "Iestatīt e-pastu",
+    "sees": {
+      "title": "Ko redz klients un kas paliek pie jums",
+      "yes": "Klients redz",
+      "jobs": "Katru darbu saviem transportlīdzekļiem no brīža, kad to izveidojat: kas tas ir, diena un cik tālu tas ticis",
+      "invoices": "Pabeigtos darbus kā rēķinus ar atlikušo summu",
+      "quotes": "Piedāvājumus, ko esat nosūtījis",
+      "inspections": "Apskates, arī kamēr pie tām vēl strādājat",
+      "updates": "Jaunumus, ko sūtāt, un vizītes, ko esat pierakstījis",
+      "no": "Klients nekad neredz",
+      "drafts": "Piedāvājumus, ko neesat nosūtījis",
+      "prices": "Cenas darbam, kas nav pabeigts",
+      "notes": "Iekšējās piezīmes",
+      "cost": "Cik jūs maksājat par detaļām"
+    },
     "hours": {
       "title": "Darba laiks",
       "fromCalendar": "Portāls rāda darba laiku un slēgtās dienas no jūsu darbnīcas kalendāra.",

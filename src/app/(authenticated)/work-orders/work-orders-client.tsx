@@ -1,5 +1,6 @@
 'use client'
 
+import { canReachCustomer } from '@/features/messaging/Lib/canReachCustomer'
 import { DEFAULT_CURRENCY_CODE } from '@/lib/currencies'
 import { useRememberedSort } from '@/hooks/use-remembered-sort'
 import { LIST_STATUS_TABS, type ListStatus, rememberListStatus } from '@/lib/list-status-preference'
@@ -70,8 +71,11 @@ import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
 import { NotifyCustomerDialog } from '@/components/notify-customer-dialog'
 import { useTranslations } from 'next-intl'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
-import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
+import {
+  interpolateSmsTemplate,
+  SMS_TEMPLATE_DEFAULTS,
+  STATUS_SMS_TEMPLATE_KEYS,
+} from '@/lib/sms-templates'
 import { ListEmpty } from '@/components/list-empty'
 import { useServiceLabels } from '@/features/vehicles/Lib/useServiceLabels'
 import { vehicleName } from '@/lib/vehicle-name'
@@ -123,12 +127,6 @@ const statusTabI18nMap: Record<ListStatus<'workOrders'>, string> = {
   'in-progress': 'inProgress',
   'waiting-parts': 'waitingParts',
   completed: 'completed',
-}
-
-const statusTemplateKeys: Record<string, string> = {
-  'in-progress': SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
-  'waiting-parts': SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
-  completed: SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
 }
 
 const statusTransitions: Record<string, { actionKey: string; target: string }[]> = {
@@ -322,9 +320,9 @@ export function WorkOrdersClient({
     toast.success(t('statusUpdated'))
     router.refresh()
 
-    const templateKey = statusTemplateKeys[newStatus]
+    const templateKey = STATUS_SMS_TEMPLATE_KEYS[newStatus]
     const notifyTarget = workOrder.customer ?? workOrder.vehicle?.customer
-    if (notifyTarget && templateKey) {
+    if (notifyTarget && templateKey && canReachCustomer(notifyTarget)) {
       const tplResult = await getSmsTemplates()
       const tplData = tplResult.success && tplResult.data ? tplResult.data : null
       const tpl = tplData?.templates[templateKey] || SMS_TEMPLATE_DEFAULTS[templateKey] || ''
@@ -348,8 +346,34 @@ export function WorkOrdersClient({
     }
   }
 
+  // What the list is narrowed to, said when nothing is left: the tab is
+  // remembered for a year, and a finished job is not under "Active".
+  const narrowedTo = [
+    statusFilter && statusFilter !== 'all'
+      ? statusFilter in statusTabI18nMap
+        ? t(`statusTabs.${statusTabI18nMap[statusFilter as ListStatus<'workOrders'>]}`)
+        : serviceLabel.status(statusFilter)
+      : null,
+    dueToday ? t('dueToday') : null,
+  ].filter(Boolean)
+
   const emptyState = (bare: boolean) =>
-    search ? (
+    narrowedTo.length > 0 ? (
+      <ListEmpty
+        bare={bare}
+        icon={ClipboardList}
+        title={t(search ? 'emptySearchUnder' : 'emptyUnder', { tab: narrowedTo.join(', ') })}
+        action={
+          <Button
+            variant="outline"
+            onClick={() => navigate({ status: 'all', due: undefined })}
+            className="w-full sm:w-auto"
+          >
+            {t(search ? 'searchAll' : 'showAll')}
+          </Button>
+        }
+      />
+    ) : search ? (
       <p className="p-8 text-center text-sm text-muted-foreground">{t('empty')}</p>
     ) : (
       <ListEmpty
@@ -366,7 +390,7 @@ export function WorkOrdersClient({
     )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="@container flex min-h-0 flex-1 flex-col gap-4">
       {/* Status tabs: one scrollable row on phones, wrapped above sm. */}
       <div className="-mx-1 flex shrink-0 gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {statusTabKeys.map((key) => {
@@ -430,7 +454,7 @@ export function WorkOrdersClient({
             <Button
               variant="outline"
               size="sm"
-              className="hidden h-9 shrink-0 md:inline-flex md:h-8"
+              className="hidden h-9 shrink-0 @2xl:inline-flex md:h-8"
               aria-label={t('columns.label')}
             >
               <SlidersHorizontal className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
@@ -466,8 +490,10 @@ export function WorkOrdersClient({
         </Button>
       </div>
 
-      {/* Card list (phones + small tablets) - only this scrolls */}
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto md:hidden">
+      {/* Card list (phones, and a tablet with the menu open) - only this
+          scrolls. By the room there is rather than the screen: beside the menu
+          a tablet's table had its columns running over each other. */}
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto @2xl:hidden">
         {records.length === 0
           ? emptyState(false)
           : records.map((r) => {
@@ -543,9 +569,9 @@ export function WorkOrdersClient({
         {records.length > 0 && <InfiniteListFooter state={list} />}
       </div>
 
-      {/* Table (md and up) - only the rows scroll */}
+      {/* Table (from 42rem of room) - only the rows scroll */}
       <div
-        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border md:flex"
+        className="@container hidden min-h-0 flex-1 flex-col overflow-hidden rounded-lg border @2xl:flex"
         {...tableNav.containerProps}
       >
         <TableContextMenuHint />
@@ -713,7 +739,7 @@ export function WorkOrdersClient({
                           {r.vehicle ? (
                             <TableCellLink href={`/vehicles/${r.vehicle.id}`} block>
                               {r.vehicle.licensePlate && (
-                                <span className="font-mono text-sm font-medium">
+                                <span className="block truncate font-mono text-sm font-medium">
                                   {r.vehicle.licensePlate}
                                 </span>
                               )}

@@ -9,6 +9,7 @@ import { createStyles, gray, getFontBold } from '../invoice-pdf/styles'
 import type { WorkshopInfo, InvoiceSettingsProps } from '../invoice-pdf/types'
 import { typeKeyLine } from '@/features/vehicles/Lib/typeKey'
 import { isCancelled } from '@/features/work-order-statuses/Lib/stages'
+import { documentNumbers, jobStatusName, serviceTypeName } from '@/lib/document-numbers'
 import { vehicleName as vehicleNameOf } from '@/lib/vehicle-name'
 
 interface ServiceHistoryRecord {
@@ -16,6 +17,8 @@ interface ServiceHistoryRecord {
   title: string
   type: string
   status: string
+  /** The workshop's own status, when the job carries one. */
+  customStatus?: { name: string } | null
   serviceDate: Date
   mileage: number | null
   techName: string | null
@@ -88,6 +91,7 @@ export function ServiceHistoryPDF({
   const cf: 'symbol' | 'code' = resolveCurrencyFormat(invoiceSettings?.currencyFormat)
   const df = invoiceSettings?.dateFormat || DEFAULT_DATE_FORMAT
   const tz = invoiceSettings?.timezone || undefined
+  const nums = documentNumbers(locale)
   const unitLabel = invoiceSettings?.unitSystem === 'metric' ? labels.km || 'km' : labels.mi || 'mi'
 
   const vehicleName = `${vehicleNameOf(vehicle)}`
@@ -175,9 +179,9 @@ export function ServiceHistoryPDF({
                 {labels.mileage
                   ? labels.mileage.replace(
                       '{mileage}',
-                      `${vehicle.mileage.toLocaleString()} ${unitLabel}`
+                      `${nums.distance(vehicle.mileage)} ${unitLabel}`
                     )
-                  : `Mileage: ${vehicle.mileage.toLocaleString()} ${unitLabel}`}
+                  : `Mileage: ${nums.distance(vehicle.mileage)} ${unitLabel}`}
               </Text>
             </View>
           </View>
@@ -271,18 +275,18 @@ export function ServiceHistoryPDF({
         <View style={styles.table}>
           {/* Table Header */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>{labels.date || 'Date'}</Text>
-            <Text style={[styles.tableHeaderCell, { width: '30%' }]}>
+            <Text style={[styles.tableHeaderCell, { width: '16%' }]}>{labels.date || 'Date'}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '21%' }]}>
               {labels.serviceTitle || 'Service'}
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: '12%' }]}>{labels.type || 'Type'}</Text>
-            <Text style={[styles.tableHeaderCell, { width: '12%' }]}>
+            <Text style={[styles.tableHeaderCell, { width: '18%' }]}>{labels.type || 'Type'}</Text>
+            <Text style={[styles.tableHeaderCell, { width: '15%' }]}>
               {labels.status || 'Status'}
             </Text>
             <Text style={[styles.tableHeaderCell, { width: '13%', textAlign: 'right' }]}>
               {labels.mileageCol || 'Mileage'}
             </Text>
-            <Text style={[styles.tableHeaderCell, { width: '18%', textAlign: 'right' }]}>
+            <Text style={[styles.tableHeaderCell, { width: '17%', textAlign: 'right' }]}>
               {labels.total || 'Total'}
             </Text>
           </View>
@@ -292,25 +296,25 @@ export function ServiceHistoryPDF({
             const displayTotal = record.totalAmount > 0 ? record.totalAmount : record.cost
             return (
               <View key={record.id} style={styles.tableRow} wrap={false}>
-                <Text style={[styles.tableCell, { width: '15%' }]}>
+                <Text style={[styles.tableCell, { width: '16%' }]}>
                   {formatDateForPdf(record.serviceDate, df, tz, locale)}
                 </Text>
-                <View style={{ width: '30%' }}>
+                <View style={{ width: '21%', paddingRight: 4 }}>
                   <Text style={styles.tableCellBold}>{record.title}</Text>
                   {record.invoiceNumber && (
                     <Text style={{ fontSize: 7, color: gray }}>{record.invoiceNumber}</Text>
                   )}
                 </View>
-                <Text style={[styles.tableCell, { width: '12%', textTransform: 'capitalize' }]}>
-                  {record.type}
+                <Text style={[styles.tableCell, { width: '18%', paddingRight: 4 }]}>
+                  {serviceTypeName(record.type, labels)}
                 </Text>
-                <Text style={[styles.tableCell, { width: '12%', textTransform: 'capitalize' }]}>
-                  {record.status}
+                <Text style={[styles.tableCell, { width: '15%', paddingRight: 4 }]}>
+                  {jobStatusName(record.status, record.customStatus?.name, labels)}
                 </Text>
                 <Text style={[styles.tableCell, { width: '13%', textAlign: 'right' }]}>
-                  {record.mileage ? record.mileage.toLocaleString() : '-'}
+                  {record.mileage ? nums.distance(record.mileage) : '-'}
                 </Text>
-                <Text style={[styles.tableCellBold, { width: '18%', textAlign: 'right' }]}>
+                <Text style={[styles.tableCellBold, { width: '17%', textAlign: 'right' }]}>
                   {formatCurrencyPdf(displayTotal, cc, cf)}
                 </Text>
               </View>

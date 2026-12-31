@@ -275,7 +275,10 @@
   },
   "shareLink": {
     "generateFailed": "Não foi possível criar o link. Tente novamente.",
-    "revokeFailed": "Não foi possível confirmar que o link foi revogado. Ele pode continuar funcionando para quem o tiver.",
+    "revokeFailed": "Não foi possível confirmar que o link foi desativado. Ele pode continuar funcionando para quem o tiver.",
+    "turnOff": "Desativar link",
+    "turnOffTitle": "Desativar este link?",
+    "turnOffDescription": "O cliente não poderá mais abrir o link que você enviou. Se compartilhar de novo, ele precisará do novo link.",
     "channelNotConnected": "Conecte {channel} em Integrações para enviar por este meio.",
     "openIntegrations": "Abrir Integrações",
     "channelNotInPlan": "{channel} não está incluído no seu plano.",
@@ -309,7 +312,8 @@
       "save": "Salvar",
       "saved": "Expiração do link salva",
       "saveFailed": "Não foi possível salvar a expiração do link. Tente novamente."
-    }
+    },
+    "preview": "Ver o que o cliente vê"
   },
   "searchableSelect": {
     "choose": "Escolher...",

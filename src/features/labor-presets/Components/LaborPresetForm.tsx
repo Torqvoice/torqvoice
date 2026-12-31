@@ -24,6 +24,7 @@ import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { PresetPartsEditor } from './PresetPartsEditor'
 import type { PresetPartItem } from './PresetPartsEditor'
 import { clearableInput } from '@/lib/clearable'
+import { cn } from '@/lib/utils'
 import { namelessItemRows } from '../Lib/namelessItems'
 import { useFieldErrorText } from '@/components/field-errors'
 import type { FieldError } from '@/lib/field-errors'
@@ -96,29 +97,129 @@ function detectMode(preset?: LaborPresetData): PresetMode {
   return 'package'
 }
 
+/** Both ways of pricing a line, side by side and in words, so the choice can be seen. */
 function PricingTypeToggle({
   value,
   onChange,
-  tHourly,
-  tService,
+  className,
 }: {
   value: PricingType
   onChange: (v: PricingType) => void
-  tHourly: string
-  tService: string
+  className?: string
 }) {
+  const t = useTranslations('laborPresets.form')
   return (
-    <button
-      type="button"
-      className={`shrink-0 rounded-md border px-2 text-[10px] font-medium transition-colors ${
-        value === 'service'
-          ? 'border-blue-500/30 bg-blue-500/10 text-blue-600'
-          : 'border-muted text-muted-foreground hover:text-foreground'
-      }`}
-      onClick={() => onChange(value === 'service' ? 'hourly' : 'service')}
+    <div
+      role="group"
+      aria-label={t('itemQtyOrHours')}
+      className={cn('flex h-9 rounded-md border bg-muted/50 p-0.5', className)}
     >
-      {value === 'service' ? tService : tHourly}
-    </button>
+      {(['hourly', 'service'] as const).map((type) => (
+        <button
+          key={type}
+          type="button"
+          aria-pressed={value === type}
+          className={cn(
+            'min-w-0 flex-1 truncate rounded-sm px-1.5 text-xs font-medium transition-colors',
+            value === type
+              ? 'bg-background text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+          onClick={() => onChange(type)}
+        >
+          {type === 'hourly' ? t('itemHours') : t('itemQty')}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Columns from sm up; the headings above the rows share them. */
+const ITEM_COLUMNS = 'sm:grid-cols-[minmax(0,1fr)_8.5rem_5.5rem_6.5rem_2.25rem]'
+
+/**
+ * The fields of one labor line. In one row under the column headings from sm
+ * up; on a phone, where there are no headings, a card with a name on each box.
+ */
+function ItemFields({
+  index,
+  nameLabel,
+  nameInput,
+  item,
+  onChange,
+  onRemove,
+  removable,
+  children,
+}: {
+  index: number
+  nameLabel: string
+  /** Id, value and handlers of the name field, which differ between the two modes. */
+  nameInput: React.ComponentProps<typeof Input>
+  item: { hours: number; rate: number; pricingType: PricingType }
+  onChange: (field: 'hours' | 'rate' | 'pricingType', value: string) => void
+  onRemove: () => void
+  removable: boolean
+  children?: React.ReactNode
+}) {
+  const t = useTranslations('laborPresets')
+  const hoursId = `preset-item-hours-${index}`
+  const rateId = `preset-item-rate-${index}`
+  const labelClass = 'text-xs text-muted-foreground sm:sr-only'
+  return (
+    <div className={cn('grid grid-cols-2 items-end gap-2', ITEM_COLUMNS)}>
+      <div className="col-span-2 min-w-0 space-y-1 sm:col-span-1 sm:space-y-0">
+        <Label htmlFor={nameInput.id} className={labelClass}>
+          {nameLabel}
+        </Label>
+        <Input {...nameInput} />
+      </div>
+      <PricingTypeToggle
+        value={item.pricingType}
+        onChange={(v) => onChange('pricingType', v)}
+        className="order-1 sm:order-none"
+      />
+      <div className="order-3 min-w-0 space-y-1 sm:order-none sm:space-y-0">
+        <Label htmlFor={hoursId} className={labelClass}>
+          {item.pricingType === 'service' ? t('form.itemQty') : t('form.itemHours')}
+        </Label>
+        <Input
+          id={hoursId}
+          type="number"
+          min="0"
+          max={LABOR_HOURS_MAX}
+          step={item.pricingType === 'service' ? '1' : 'any'}
+          value={item.hours}
+          onChange={(e) => onChange('hours', e.target.value)}
+        />
+      </div>
+      <div className="order-4 min-w-0 space-y-1 sm:order-none sm:space-y-0">
+        <Label htmlFor={rateId} className={labelClass}>
+          {t('form.itemRate')}
+        </Label>
+        <Input
+          id={rateId}
+          type="number"
+          min="0"
+          max={UNIT_PRICE_MAX}
+          step="0.01"
+          value={item.rate}
+          onChange={(e) => onChange('rate', e.target.value)}
+        />
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="order-2 h-9 w-9 justify-self-end text-muted-foreground hover:text-destructive sm:order-none"
+        onClick={onRemove}
+        disabled={!removable}
+        aria-label={t('actions.delete')}
+        title={t('actions.delete')}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+      {children}
+    </div>
   )
 }
 
@@ -247,7 +348,11 @@ export function LaborPresetForm({
       : {}
   const nameError = (index: number) =>
     namelessRows.includes(index) ? (
-      <p id={nameErrorId(index)} role="alert" className="col-span-full text-xs text-destructive">
+      <p
+        id={nameErrorId(index)}
+        role="alert"
+        className="order-5 col-span-full text-xs text-destructive"
+      >
         {t('errors.itemNameMissing')}
       </p>
     ) : null
@@ -464,66 +569,43 @@ export function LaborPresetForm({
           <DialogBody className="space-y-4">
             {mode === 'single' ? (
               <div className="space-y-2">
-                <div className="hidden grid-cols-[2fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground sm:grid">
+                <div
+                  className={cn(
+                    'hidden gap-2 text-xs font-medium text-muted-foreground sm:grid',
+                    ITEM_COLUMNS
+                  )}
+                >
                   <span>{t('form.singleNameLabel')}</span>
+                  <span />
                   <span>{t('form.itemQtyOrHours')}</span>
                   <span>{t('form.itemRate')}</span>
                   <span />
                 </div>
 
                 {singleItems.map((item, i) => (
-                  <div key={i} className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
-                      <div className="col-span-2 flex gap-2 sm:col-span-1">
-                        <Input
-                          id={nameFieldId(i)}
-                          aria-label={t('form.singleNameLabel')}
-                          {...nameInvalidProps(i)}
-                          placeholder={t('form.singleNamePlaceholder')}
-                          value={item.name}
-                          onChange={(e) => updateSingleItem(i, 'name', e.target.value)}
-                          className="flex-1"
-                        />
-                        <PricingTypeToggle
-                          value={item.pricingType}
-                          onChange={(v) => updateSingleItem(i, 'pricingType', v)}
-                          tHourly={t('form.hourlyTag')}
-                          tService={t('form.serviceTag')}
-                        />
-                      </div>
-                      <Input
-                        type="number"
-                        min="0"
-                        max={LABOR_HOURS_MAX}
-                        step={item.pricingType === 'service' ? '1' : 'any'}
-                        placeholder={
-                          item.pricingType === 'service' ? t('form.itemQty') : t('form.itemHours')
-                        }
-                        value={item.hours}
-                        onChange={(e) => updateSingleItem(i, 'hours', e.target.value)}
-                      />
-                      <Input
-                        type="number"
-                        min="0"
-                        max={UNIT_PRICE_MAX}
-                        step="0.01"
-                        value={item.rate}
-                        onChange={(e) => updateSingleItem(i, 'rate', e.target.value)}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-9 w-9 text-muted-foreground hover:text-destructive"
-                        onClick={() => removeSingleItem(i)}
-                        disabled={singleItems.length <= 1}
-                        aria-label={t('actions.delete')}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                  <div
+                    key={i}
+                    className="space-y-2 rounded-lg border p-3 sm:rounded-none sm:border-0 sm:p-0"
+                  >
+                    <ItemFields
+                      index={i}
+                      nameLabel={t('form.singleNameLabel')}
+                      nameInput={{
+                        id: nameFieldId(i),
+                        ...nameInvalidProps(i),
+                        placeholder: t('form.singleNamePlaceholder'),
+                        value: item.name,
+                        onChange: (e) => updateSingleItem(i, 'name', e.target.value),
+                      }}
+                      item={item}
+                      onChange={(field, value) => updateSingleItem(i, field, value)}
+                      onRemove={() => removeSingleItem(i)}
+                      removable={singleItems.length > 1}
+                    >
                       {nameError(i)}
-                    </div>
+                    </ItemFields>
                     <Textarea
+                      aria-label={t('form.descriptionLabel')}
                       placeholder={t('form.descriptionPlaceholder')}
                       value={item.description}
                       onChange={(e) => updateSingleItem(i, 'description', e.target.value)}
@@ -532,13 +614,19 @@ export function LaborPresetForm({
                   </div>
                 ))}
 
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
-                  onClick={addSingleItem}
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
+                {/* An existing preset is one item; more of them are presets of their own. */}
+                {!preset && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9"
+                    onClick={addSingleItem}
+                  >
+                    <Plus className="mr-1 h-3.5 w-3.5" />
+                    {t('form.addItem')}
+                  </Button>
+                )}
 
                 <PresetPartsEditor
                   parts={parts}
@@ -572,81 +660,56 @@ export function LaborPresetForm({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label>{t('form.itemsTitle')}</Label>
-                    <Button type="button" variant="outline" size="sm" onClick={addItem}>
-                      <Plus className="mr-1 h-3.5 w-3.5" />
-                      {t('form.addItem')}
-                    </Button>
-                  </div>
+                  <Label>{t('form.itemsTitle')}</Label>
 
-                  <div className="hidden grid-cols-[2fr_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground sm:grid">
+                  <div
+                    className={cn(
+                      'hidden gap-2 text-xs font-medium text-muted-foreground sm:grid',
+                      ITEM_COLUMNS
+                    )}
+                  >
                     <span>{t('form.itemDescription')}</span>
+                    <span />
                     <span>{t('form.itemQtyOrHours')}</span>
                     <span>{t('form.itemRate')}</span>
                     <span />
                   </div>
 
                   {items.map((item, i) => (
-                    <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
-                      <div className="col-span-2 flex gap-2 sm:col-span-1">
-                        <Input
-                          id={nameFieldId(i)}
-                          aria-label={t('form.itemDescription')}
-                          {...nameInvalidProps(i)}
-                          placeholder={t('form.itemDescriptionPlaceholder')}
-                          value={item.description}
-                          onChange={(e) => updateItem(i, 'description', e.target.value)}
-                          className="flex-1"
-                        />
-                        <PricingTypeToggle
-                          value={item.pricingType}
-                          onChange={(v) => updateItem(i, 'pricingType', v)}
-                          tHourly={t('form.hourlyTag')}
-                          tService={t('form.serviceTag')}
-                        />
-                      </div>
-                      <Input
-                        type="number"
-                        min="0"
-                        max={LABOR_HOURS_MAX}
-                        step={item.pricingType === 'service' ? '1' : 'any'}
-                        placeholder={
-                          item.pricingType === 'service' ? t('form.itemQty') : t('form.itemHours')
-                        }
-                        value={item.hours}
-                        onChange={(e) => updateItem(i, 'hours', e.target.value)}
-                      />
-                      <Input
-                        type="number"
-                        min="0"
-                        max={UNIT_PRICE_MAX}
-                        step="0.01"
-                        value={item.rate}
-                        onChange={(e) => updateItem(i, 'rate', e.target.value)}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-9 w-9 text-muted-foreground hover:text-destructive"
-                        onClick={() => removeItem(i)}
-                        disabled={items.length <= 1}
-                        aria-label={t('actions.delete')}
+                    <div
+                      key={i}
+                      className="rounded-lg border p-3 sm:rounded-none sm:border-0 sm:p-0"
+                    >
+                      <ItemFields
+                        index={i}
+                        nameLabel={t('form.itemDescription')}
+                        nameInput={{
+                          id: nameFieldId(i),
+                          ...nameInvalidProps(i),
+                          placeholder: t('form.itemDescriptionPlaceholder'),
+                          value: item.description,
+                          onChange: (e) => updateItem(i, 'description', e.target.value),
+                        }}
+                        item={item}
+                        onChange={(field, value) => updateItem(i, field, value)}
+                        onRemove={() => removeItem(i)}
+                        removable={items.length > 1}
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                      {nameError(i)}
+                        {nameError(i)}
+                      </ItemFields>
                     </div>
                   ))}
 
-                  <button
+                  <Button
                     type="button"
-                    className="flex w-full items-center justify-center rounded-md border border-dashed border-muted-foreground/25 py-1.5 text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:text-foreground"
+                    variant="outline"
+                    size="sm"
+                    className="h-9"
                     onClick={addItem}
                   >
-                    <Plus className="h-4 w-4" />
-                  </button>
+                    <Plus className="mr-1 h-3.5 w-3.5" />
+                    {t('form.addItem')}
+                  </Button>
                 </div>
 
                 <PresetPartsEditor

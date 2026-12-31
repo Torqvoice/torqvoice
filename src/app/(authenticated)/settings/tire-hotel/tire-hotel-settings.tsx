@@ -11,11 +11,11 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { Loader2, Save, Warehouse } from 'lucide-react'
 import { DocsLink } from '@/components/docs-link'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 import { mmToThirtySeconds, thirtySecondsToMm } from '@/features/tire-hotel/Lib/tireConstants'
 import {
   TREATMENT_TYPES,
@@ -34,6 +34,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
   const router = useRouter()
   const t = useTranslations('settings')
   const tTire = useTranslations('tireHotel')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
 
   const imperial = settings[SETTING_KEYS.UNIT_SYSTEM] === 'imperial'
@@ -79,7 +80,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
 
   const handleSave = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.TIRE_HOTEL_ENABLED]: enabled ? 'true' : 'false',
       [SETTING_KEYS.TIRE_HOTEL_SUMMER_REPLACE_MM]: toStored(summerLimit, 1.6),
       [SETTING_KEYS.TIRE_HOTEL_WINTER_REPLACE_MM]: toStored(winterLimit, 4),
@@ -99,6 +100,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
       ),
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('tireHotel.saved'))
   }

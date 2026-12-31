@@ -2,6 +2,7 @@ import { TYPED_VEHICLE_SELECT, typedVehicleOf } from '@/features/quotes/Lib/type
 import { db } from '@/lib/db'
 import { PermissionSubject } from '@/lib/permissions'
 import { addZonedDays } from '@/lib/timezone'
+import { documentDateIn } from '@/features/reports/Lib/reportDates'
 import { toSafeWorkshopDate } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
 import { serviceRecordHref } from '@/lib/service-record'
@@ -120,7 +121,17 @@ function whereFor(entity: CardEntity, filter: CardFilter, timeZone: string): Con
     case 'customers':
       return { [field]: cond }
     case 'workOrders':
-      if (field === 'customer') return { vehicle: { customer: { name: cond } } }
+      // The customer the column shows: a counter sale has no vehicle and names its own.
+      if (field === 'customer') {
+        return {
+          OR: [
+            { customer: { name: cond } },
+            { customerId: null, vehicle: { customer: { name: cond } } },
+          ],
+        }
+      }
+      // The day the column shows: the invoice's, else the start, else the service date.
+      if (field === 'serviceDate') return documentDateIn(cond)
       if (field === 'vehicle') {
         const v = vehicleTextWhere(filter.operator, filter.value)
         return v ? { vehicle: v } : null
@@ -304,7 +315,7 @@ export async function runEntityQuery(
     }
     case 'inventory': {
       const rows = await db.inventoryPart.findMany({
-        where: buildWhere(config, { organizationId }, timeZone),
+        where: buildWhere(config, { organizationId, isArchived: false }, timeZone),
         select: {
           id: true,
           name: true,

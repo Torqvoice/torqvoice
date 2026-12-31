@@ -2,9 +2,11 @@
 
 import { SectionFrame } from '@/components/section-frame'
 import { useState } from 'react'
-import { Link2, Copy, Check, Trash2, Loader2 } from 'lucide-react'
+import { Link2, Copy, Check, ExternalLink, Link2Off, Trash2, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { useConfirm } from '@/components/confirm-dialog'
+import { useCopy } from '@/components/copy-value'
 import { ShareExpiryLine } from '@/features/share-links/Components/ShareExpiryControl'
 import { useFormatDate } from '@/lib/use-format-date'
 
@@ -33,31 +35,31 @@ export function SharedLinkCard({
 }: SharedLinkCardProps) {
   const t = useTranslations(type === 'quote' ? 'quotes' : 'service')
   const tc = useTranslations('common')
+  const confirm = useConfirm()
   // The workshop's own zone and formats, so the server's render and the
   // browser's agree instead of each printing its own clock.
   const { formatDate, formatDateTime } = useFormatDate()
-  const [copied, setCopied] = useState(false)
   const [revoking, setRevoking] = useState(false)
 
   const baseUrl =
     process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '')
   const publicUrl = `${baseUrl}/share/${type === 'quote' ? 'quote' : 'invoice'}/${organizationId}/${publicToken}`
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(publicUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // silent
-    }
-  }
+  const { copied, copy } = useCopy(publicUrl)
 
   // A refusal leaves the link working, and a request that got no answer may
   // or may not have revoked it, so the card says the revoke could not be
   // confirmed rather than letting the workshop think the link is gone.
   const handleRevoke = async () => {
     if (!onRevoke || revoking) return
+    const ok = await confirm({
+      title: tc('shareLink.turnOffTitle'),
+      description: tc('shareLink.turnOffDescription'),
+      confirmLabel: tc('shareLink.turnOff'),
+      icon: Link2Off,
+      destructive: true,
+    })
+    if (!ok) return
     setRevoking(true)
     const revoked = await onRevoke().catch(() => false)
     if (!revoked) toast.error(tc('shareLink.revokeFailed'))
@@ -71,6 +73,8 @@ export function SharedLinkCard({
       type="button"
       onClick={handleRevoke}
       disabled={revoking}
+      title={tc('shareLink.turnOff')}
+      aria-label={tc('shareLink.turnOff')}
       className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
     >
       {revoking ? (
@@ -103,7 +107,7 @@ export function SharedLinkCard({
         </div>
         <button
           type="button"
-          onClick={handleCopy}
+          onClick={copy}
           aria-label={t('sidebar.sharedLink.copyLink')}
           className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
@@ -114,6 +118,20 @@ export function SharedLinkCard({
           )}
         </button>
       </div>
+
+      {/* A quote counts every opening as the customer's, so only an invoice
+          offers the workshop a look. */}
+      {type === 'invoice' && (
+        <a
+          href={publicUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+        >
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          {tc('shareLink.preview')}
+        </a>
+      )}
 
       {/* Shared date */}
       {sharedAt && (

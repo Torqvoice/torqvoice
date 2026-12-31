@@ -17,7 +17,7 @@
   "statuses": {
     "stored": "Saugykloje",
     "released": "Atiduotos",
-    "disposed": "Utilizuotos"
+    "disposed": "Nurašytos"
   },
   "conditions": {
     "good": "Gera",
@@ -53,6 +53,7 @@
     "search": "Ieškoti pagal numerį, klientą, markę ar lentyną",
     "checkIn": "Priimti padangas",
     "empty": "Padangų komplektų dar nėra. Priimkite komplektą, kad pradėtumėte.",
+    "noMatch": "Atitinkančių padangų komplektų nėra.",
     "unassigned": "Nepriskirta",
     "reference": "Nr.",
     "vehicle": "Transporto priemonė",
@@ -112,6 +113,7 @@
     "success": "Komplektas {reference} padėtas į {code}",
     "failed": "Nepavyko priimti komplekto",
     "noVehiclesForCustomer": "Šis klientas dar neturi transporto priemonių. Pirmiausia pridėkite ją kliento puslapyje.",
+    "noVehiclesFound": "Transporto priemonių nerasta.",
     "treatmentsHint": "Ką reikia padaryti su šiuo komplektu prieš saugojimą ar montavimą.",
     "storedBefore": "Jau buvo saugoma čia",
     "storedBeforeHint": "Grįžta tos pačios padangos? Pasirinkite komplektą, kad sezonas prisidėtų prie jo istorijos.",
@@ -129,17 +131,18 @@
     "title": "Lentynos",
     "description": "Sutvarkykite saugyklą kartą ir iškart matykite, kas kur telpa.",
     "addWarehouse": "Pridėti saugyklą",
+    "editWarehouse": "Redaguoti saugyklą",
     "addShelves": "Pridėti lentynų",
     "warehouseName": "Pavadinimas",
     "warehouseNamePlaceholder": "Pagrindinis pastatas, Konteineris 2, Sandėliukas",
     "warehouseAddress": "Adresas",
     "warehouseCreated": "Saugykla pridėta",
+    "warehouseUpdated": "Saugykla atnaujinta",
     "warehouseDeleted": "{name} ištrinta",
-    "warehouseArchived": "{name} archyvuota",
     "deleteWarehouse": "Ištrinti saugyklą",
     "deleteWarehouseTitle": "Ištrinti {name}?",
     "deleteWarehouseBody": "Bus pašalinta saugykla ir visos jos lentynos.",
-    "deleteWarehouseBodyOccupied": "Šioje saugykloje tebėra {count} padangų, todėl ji bus archyvuota, o ne ištrinta.",
+    "stillHoldsTires": "{count, plural, one {Čia dar yra # padanga. Pirmiausia ją perkelkite arba atiduokite.} few {Čia dar yra # padangos. Pirmiausia jas perkelkite arba atiduokite.} many {Čia dar yra # padangos. Pirmiausia jas perkelkite arba atiduokite.} other {Čia dar yra # padangų. Pirmiausia jas perkelkite arba atiduokite.}}",
     "totalCapacity": "Bendra talpa",
     "totalStored": "Dabar saugoma",
     "totalFree": "Laisva vieta",
@@ -189,7 +192,7 @@
     "check_in": "Priimta",
     "check_out": "Atiduota",
     "relocate": "Perkelta",
-    "dispose": "Utilizuota",
+    "dispose": "Nurašyta",
     "measure": "Išmatuota"
   },
   "detail": {
@@ -210,6 +213,7 @@
     "phone": "Telefonas",
     "deleteTitle": "Ištrinti šį padangų komplektą?",
     "deleteBody": "Komplektas ir visa jo istorija bus pašalinti. Atšaukti negalėsite.",
+    "deleteBodyStored": "Komplektas ir visa jo istorija bus pašalinti. Atšaukti negalėsite. Jei klientas pasiima padangas, naudokite „Atiduoti“.",
     "deleted": "Padangų komplektas ištrintas",
     "deleteFailed": "Nepavyko ištrinti komplekto",
     "belowLimit": "{count} padanga (-os) ties keitimo riba arba žemiau.",

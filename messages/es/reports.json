@@ -163,6 +163,7 @@
     "netProfit": "Beneficio Neto",
     "topPartsByUsage": "Piezas Más Utilizadas",
     "partsUsage": "Uso de Piezas",
+    "cancelledNote": "Las piezas de trabajos cancelados cuentan como usadas, pero no como ingresos ni costo.",
     "tableHeaders": {
       "partName": "Nombre de Pieza",
       "partNumber": "N.º Pieza",
@@ -427,7 +428,8 @@
     "partsCostLabel": "Coste de Piezas",
     "laborCostLabel": "Costo de Mano de Obra",
     "date": "Fecha",
-    "title": "Título"
+    "title": "Título",
+    "day": "Día"
   },
   "empty": "Aún no se han cargado datos. Haga clic en Actualizar para cargar el informe.",
   "pagination": {
@@ -435,5 +437,12 @@
     "nextPage": "Página siguiente"
   },
   "completedOnly": "Solo completadas",
-  "completedOnlyHint": "Muestra solo las órdenes de trabajo marcadas como completadas. Se recuerda para la próxima vez."
+  "completedOnlyHint": "Muestra solo las órdenes de trabajo marcadas como completadas. Se recuerda para la próxima vez.",
+  "scheduledEmail": {
+    "greeting": "Hola, {name}:",
+    "greetingNoName": "Hola:",
+    "intro": "El informe de {workshop} va adjunto en PDF.",
+    "period": "Período: {range}",
+    "automatic": "Este correo se envía automáticamente. Para cambiarlo o detenerlo, abre {page} en los ajustes."
+  }
 }

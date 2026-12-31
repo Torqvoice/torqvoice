@@ -321,6 +321,7 @@ export function certificateDocumentData(
   const country = data.country ?? data.template.country
   const inspector = data.inspectorName || data.technician?.name || ''
   const mileage = data.mileage ?? data.vehicle.mileage
+  const placeOfTest = data.testLocation || workshop?.address
 
   const fields: Record<string, string> = {
     customer_name: data.vehicle.customer?.name || '',
@@ -343,9 +344,9 @@ export function certificateDocumentData(
         : '',
     // The facts of the test, each already worded as its own line.
     test_date: `${L('testDate', 'Date of test')}: ${testDate}`,
-    test_location: data.testLocation
-      ? `${L('testLocation', 'Place of test')}: ${data.testLocation}`
-      : '',
+    // At the workshop unless the inspection says otherwise, as the card, the
+    // customer's link and the built-in sheet have it.
+    test_location: placeOfTest ? `${L('testLocation', 'Place of test')}: ${placeOfTest}` : '',
     inspector: inspector ? `${L('inspector', 'Inspector')}: ${inspector}` : '',
     certificate_number: data.certificateNumber
       ? `${L('certificateNumber', 'Certificate number')}: ${data.certificateNumber}`

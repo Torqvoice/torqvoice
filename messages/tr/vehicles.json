@@ -6,6 +6,7 @@
     "addVehicle": "Araç Ekle",
     "importVehicles": "İçe Aktar",
     "emptySearch": "Aramanızla eşleşen araç bulunamadı.",
+    "foundInArchived": "Arşivlenmiş araçlarda bulundu: {count}",
     "emptyArchived": "Arşivlenmiş araç yok.",
     "empty": "Henüz araç yok.",
     "emptyInspectionOverdue": "Muayenesi gecikmiş araç yok.",
@@ -224,7 +225,7 @@
     "saveError": "Hatırlatıcı kaydedilemedi",
     "notifyLabel": "Vadesi geldiğinde bildir",
     "notifyInApp": "Uygulama içi bildirim",
-    "notifyEmail": "E-posta"
+    "notifyEmail": "Sahibe ve yöneticilere e-posta"
   },
   "services": {
     "searchPlaceholder": "Kayıtlarda ara...",
@@ -593,11 +594,16 @@
     "defaults": {
       "smsBody": "Merhaba {customerName}, {vehicle} ({plate}) aracınızın periyodik muayene tarihi {dueDate}. Randevu alın: {bookingLink} veya bizi arayın: {phone}. {workshopName}",
       "emailSubject": "{vehicle} için muayene tarihi {dueDate}",
-      "emailBody": "Merhaba {customerName},\n\n{vehicle} ({plate}) aracınızın periyodik muayene tarihi {dueDate}.\n\nSize uygun bir saati buradan ayırtın: {bookingLink}\n\nVeya bizi arayın: {phone}.\n\nSaygılarımızla,\n{workshopName}"
+      "emailBody": "Merhaba {customerName},\n\n{vehicle} ({plate}) aracınızın periyodik muayene tarihi {dueDate}.\n\nSize uygun bir saati buradan ayırtın: {bookingLink}\n\nVeya bizi arayın: {phone}.\n\nSaygılarımızla,\n{workshopName}",
+      "smsBodyNoPhone": "Merhaba {customerName}, {vehicle} ({plate}) aracınızın periyodik muayene tarihi {dueDate}. Randevu alın: {bookingLink}. {workshopName}"
     },
     "refresh": "Listeyi yenile",
     "timeZoneRequired": "Atölyenin saat dilimi otomatik olduğundan randevu saatleri ayarları en son kaydeden tarayıcıyı izlerdi (şu anda {zone}). Bir dilim seçilene kadar hatırlatma gönderilemez.",
-    "timeZoneRequiredLink": "Yerelleştirme altından seçin"
+    "timeZoneRequiredLink": "Yerelleştirme altından seçin",
+    "firstBookable": "Bir müşterinin şu anda seçebileceği ilk saat: {when}.",
+    "nothingBookable": "Bağlantıyı açan müşteriler randevu alamaz: önümüzdeki {weeks} hafta içinde boş saat yok. Bir çalışma alanınız veya teknisyeniniz olduğunu, çalışma saatlerinizi ve randevusuz müşteriler için ne kadar yer ayırdığınızı kontrol edin.",
+    "bookingSettingsLink": "Randevu ayarlarını aç",
+    "phoneMissing": "{phone} yerine yazılacak bir telefon numarası yok, bu yüzden mesajda orası boş kalıyor. Bir numara ekleyin veya {phone} ifadesini metinden çıkarın."
   },
   "plateLookup": {
     "open": "Plaka sorgula",

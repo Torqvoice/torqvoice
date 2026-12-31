@@ -11,10 +11,12 @@ import {
 } from '@/features/customer-reference/Lib/referenceSetting'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { customerListWhere } from '../Lib/customerList.server'
 import { createCustomerSchema, updateCustomerSchema } from '../Schema/customerSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getFeatures, FeatureGatedError } from '@/lib/features'
+import { customersByPhone } from '@/lib/plate-phone-search.server'
 import { countCustomersTowardLimit } from '@/lib/customer-limit'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
@@ -290,6 +292,11 @@ export async function updateCustomer(input: unknown) {
 export async function deleteCustomer(customerId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
+      // Read first: the audit log has to say who it was.
+      const customer = await db.customer.findFirst({
+        where: { id: customerId, organizationId },
+        select: { name: true },
+      })
       // The customer's custom field values hang on their id alone, with no
       // foreign key, so they are removed by name with the row.
       const result = await db.$transaction(async (tx) => {
@@ -299,7 +306,7 @@ export async function deleteCustomer(customerId: string) {
       })
       if (result.count === 0) throw new Error('Customer not found')
       revalidatePath('/customers')
-      return { customerId }
+      return { customerId, name: customer?.name ?? customerId }
     },
     {
       requiredPermissions: [
@@ -309,7 +316,7 @@ export async function deleteCustomer(customerId: string) {
         action: 'customer.delete',
         entity: 'Customer',
         entityId: result.customerId,
-        details: { key: 'customer_delete', params: { id: result.customerId } },
+        details: { key: 'customer_delete', params: { name: result.name } },
         metadata: { customerId: result.customerId },
       }),
     }
@@ -499,14 +506,15 @@ export async function getCustomersPaginated(params: {
 }
 
 /**
- * Pending booking requests from the customer portal, newest first.
+ * Every pending booking request from the customer portal, longest waiting
+ * first: a cut-off list hid exactly the customers who had waited longest.
  *
  * These are customers asking for work. Until now they only reached the shop
  * as an alert on the way in and a tab on one customer's page, so a missed
  * alert meant a request nobody was looking for. The dashboard needs them in
  * one place, which is what this feeds.
  */
-export async function getPendingServiceRequests(limit = 5) {
+export async function getPendingServiceRequests() {
   return withAuth(
     async ({ organizationId }) => {
       return db.serviceRequest.findMany({
@@ -522,8 +530,7 @@ export async function getPendingServiceRequests(limit = 5) {
             select: { id: true, make: true, model: true, year: true, licensePlate: true },
           },
         },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
+        orderBy: { createdAt: 'asc' },
       })
     },
     {
@@ -627,30 +634,12 @@ export async function createWorkOrderFromRequest(requestId: string) {
 export async function searchCustomers(search?: string, limit = 20, offset = 0) {
   return withAuth(
     async ({ organizationId }) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = { organizationId }
-      if (search) {
-        const words = search.trim().split(/\s+/).filter(Boolean)
-        if (words.length > 1) {
-          // Every word must match in at least one field
-          where.AND = words.map((word) => ({
-            OR: [
-              { name: { contains: word, mode: 'insensitive' } },
-              { email: { contains: word, mode: 'insensitive' } },
-              { phone: { contains: word, mode: 'insensitive' } },
-              { company: { contains: word, mode: 'insensitive' } },
-              { customerNumber: { contains: word, mode: 'insensitive' } },
-            ],
-          }))
-        } else {
-          where.OR = [
-            { name: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-            { phone: { contains: search, mode: 'insensitive' } },
-            { company: { contains: search, mode: 'insensitive' } },
-          ]
-        }
-      }
+      // The customer list's own search, so a picker finds what the list does.
+      const where = customerListWhere(
+        organizationId,
+        { search },
+        await customersByPhone(organizationId, search)
+      )
       return db.customer.findMany({
         where,
         select: { id: true, name: true, company: true },

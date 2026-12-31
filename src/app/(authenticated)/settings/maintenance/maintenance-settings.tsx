@@ -10,14 +10,15 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { toast } from 'sonner'
-import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { Gauge, Loader2, Save } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
+import { useSaveSettings } from '../use-save-settings'
 
 export function MaintenanceSettings({ settings }: { settings: Record<string, string> }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const saveSettings = useSaveSettings()
   const [saving, setSaving] = useState(false)
 
   const unitSystem = settings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial'
@@ -35,12 +36,13 @@ export function MaintenanceSettings({ settings }: { settings: Record<string, str
 
   const handleSave = async () => {
     setSaving(true)
-    await setSettings({
+    const saved = await saveSettings({
       [SETTING_KEYS.PREDICTED_MAINTENANCE_ENABLED]: enabled ? 'true' : 'false',
       [SETTING_KEYS.MAINTENANCE_SERVICE_INTERVAL]: serviceInterval,
       [SETTING_KEYS.MAINTENANCE_APPROACHING_THRESHOLD]: approachingThreshold,
     })
     setSaving(false)
+    if (!saved) return
     router.refresh()
     toast.success(t('maintenance.saved'))
   }

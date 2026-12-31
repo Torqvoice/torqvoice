@@ -41,6 +41,7 @@
       "lastMonth": "Poprzedni miesiąc"
     },
     "customRange": "Własny zakres",
+    "cutShort": "{days, plural, one {Widać tylko pierwszy dzień wybranego okresu.} few {Widać tylko pierwsze # dni wybranego okresu.} many {Widać tylko pierwszych # dni wybranego okresu.} other {Widać tylko pierwsze # dnia wybranego okresu.}} Wybierz krótszy okres, aby zobaczyć resztę.",
     "apply": "Zastosuj",
     "allTechnicians": "Wszyscy technicy",
     "export": "Eksportuj CSV",

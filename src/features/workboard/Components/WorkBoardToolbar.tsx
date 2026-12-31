@@ -137,25 +137,30 @@ export function WorkBoardToolbar({
   const t = useTranslations('workBoard.toolbar')
   const tc = useTranslations('workshopCalendar')
   const locale = useLocale()
+  // The hidden list also holds lanes of the other grouping (technicians while
+  // the board shows bays), which are not among the ones counted here.
+  const shownCount = lanes.filter((lane) => !hiddenLaneIds.includes(lane.id)).length
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onToday}>
+      <div className="flex w-full items-center gap-1 md:w-auto md:gap-2">
+        <Button variant="outline" size="sm" className="h-9 md:h-8" onClick={onToday}>
           <Calendar className="mr-1.5 h-3.5 w-3.5" />
           {t('today')}
         </Button>
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-9 w-9 shrink-0 md:h-8 md:w-8"
             onClick={view === 'week' ? onPrevWeek : onPrevDay}
             aria-label={view === 'week' ? t('previousWeek') : t('previousDay')}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="flex min-w-[260px] items-center justify-center gap-2 text-sm font-medium">
+          {/* On a phone the week number sits above its dates, so the arrows
+              stay on the screen. */}
+          <span className="flex min-w-0 flex-1 flex-col items-center justify-center gap-x-2 gap-y-0.5 text-center text-sm font-medium md:min-w-[260px] md:flex-row">
             {view === 'week' && (
               <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
                 {t('weekNumber', { number: isoWeekNumber(weekStart) })}
@@ -168,7 +173,7 @@ export function WorkBoardToolbar({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-9 w-9 shrink-0 md:h-8 md:w-8"
             onClick={view === 'week' ? onNextWeek : onNextDay}
             aria-label={view === 'week' ? t('nextWeek') : t('nextDay')}
           >
@@ -177,13 +182,19 @@ export function WorkBoardToolbar({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      {/* On a phone the period and Add come first, and the buttons share the
+          width of their row. */}
+      <div className="flex w-full flex-wrap items-center gap-2 max-md:[&_[data-slot=button]]:h-9 max-md:[&_[data-slot=button]]:px-2.5 max-md:[&_[data-slot=button]_svg]:mr-0 md:w-auto">
         {/* Every one of these applies to a day as much as to a week now that
             both are the same board, so the row stays put when the period
             changes. Weekends is the exception and is greyed rather than
             removed: a control that vanishes takes its neighbours with it. */}
         <Select value={layout} onValueChange={(value) => onLayoutChange(value as BoardLayout)}>
-          <SelectTrigger size="sm" className="min-w-[130px]" aria-label={t('layout')}>
+          <SelectTrigger
+            size="sm"
+            className="min-w-[116px] max-md:!h-9 md:min-w-[130px]"
+            aria-label={t('layout')}
+          >
             <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
@@ -198,7 +209,7 @@ export function WorkBoardToolbar({
                   be described differently there or it names the wrong axis. */}
           <SelectTrigger
             size="sm"
-            className="min-w-[150px]"
+            className="min-w-[150px] max-md:!h-9 max-md:flex-1 max-md:[&>[data-slot=select-value]]:!block max-md:[&>[data-slot=select-value]]:truncate"
             aria-label={layout === 'cards' ? t('rows') : t('groupBy')}
           >
             <Columns3 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -218,14 +229,15 @@ export function WorkBoardToolbar({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              variant={hiddenLaneIds.length > 0 ? 'secondary' : 'outline'}
+              variant={shownCount < lanes.length ? 'secondary' : 'outline'}
               size="sm"
+              className="max-md:flex-1"
               disabled={lanes.length <= 1}
             >
               <ListFilter className="mr-1.5 h-3.5 w-3.5" />
               {t('lanes')}
               <span className="ml-1.5 tabular-nums text-muted-foreground">
-                {lanes.length - hiddenLaneIds.length}/{lanes.length}
+                {shownCount}/{lanes.length}
               </span>
             </Button>
           </DropdownMenuTrigger>
@@ -274,6 +286,7 @@ export function WorkBoardToolbar({
         <Button
           variant={showWeekends ? 'secondary' : 'outline'}
           size="sm"
+          className="max-md:flex-1"
           disabled={view === 'day'}
           onClick={onToggleWeekends}
           aria-pressed={showWeekends}
@@ -283,10 +296,11 @@ export function WorkBoardToolbar({
           {t('weekends')}
         </Button>
 
-        <ButtonGroup>
+        <ButtonGroup className="max-md:order-first max-md:flex-1">
           <Button
             variant={view === 'day' ? 'default' : 'outline'}
             size="sm"
+            className="max-md:flex-1"
             onClick={() => onViewChange('day')}
             aria-pressed={view === 'day'}
           >
@@ -296,6 +310,7 @@ export function WorkBoardToolbar({
           <Button
             variant={view === 'week' ? 'default' : 'outline'}
             size="sm"
+            className="max-md:flex-1"
             onClick={() => onViewChange('week')}
             aria-pressed={view === 'week'}
           >
@@ -305,13 +320,14 @@ export function WorkBoardToolbar({
         </ButtonGroup>
 
         {onTimeOff && (
-          <Button variant="outline" size="sm" onClick={onTimeOff}>
+          <Button variant="outline" size="sm" className="max-md:flex-1" onClick={onTimeOff}>
             <UserX className="mr-1.5 h-3.5 w-3.5" />
             {tc('timeOff.button')}
           </Button>
         )}
 
-        <Button variant="outline" size="sm" asChild>
+        {/* For the wall screen, so a phone does not offer it. */}
+        <Button variant="outline" size="sm" className="max-md:hidden" asChild>
           {/* Carry what you are looking at into the display, so opening the
               presenter shows the same thing rather than resetting to defaults. */}
           <Link
@@ -325,7 +341,7 @@ export function WorkBoardToolbar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm">
+            <Button size="sm" className="max-md:order-first">
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               {t('add')}
             </Button>

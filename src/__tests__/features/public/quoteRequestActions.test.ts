@@ -123,6 +123,7 @@ describe('createQuoteRequest', () => {
     expect(result).toEqual({
       success: false,
       error: 'A quote request is already pending for this inspection',
+      alreadyRequested: true,
     })
   })
 
@@ -264,6 +265,15 @@ describe('cancelQuoteRequest', () => {
     const result = await cancelQuoteRequest({ inspectionId: 'insp-1', publicToken: 'pub-tok-1' })
     expect(result).toEqual({ success: true })
     expect(mockDeleteRequest).toHaveBeenCalledWith({ where: { id: 'req-1' } })
+    // The workshop was told of the request, so it hears when it is taken back.
+    expect(mockNotify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: 'org-1',
+        title: 'Quote Request Cancelled',
+        message: expect.stringContaining('Jane Smith'),
+        entityId: 'insp-1',
+      })
+    )
   })
 
   it('does not delete when inspection token does not match', async () => {

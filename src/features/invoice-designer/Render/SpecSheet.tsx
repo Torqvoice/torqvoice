@@ -396,28 +396,29 @@ export function SpecSheet({ spec }: { spec: DocumentSpec }) {
     // Arabic share page would otherwise mirror the sheet and reorder Latin
     // values such as "+1 (555) 201-3344" and "1824 Maple Ave".
     <div ref={frameRef} dir="ltr">
-      {/* Laid out but not shown, to measure every block at print width. */}
-      <div
-        ref={measureRef}
-        aria-hidden
-        style={{
-          position: 'absolute',
-          top: 0,
-          // Under the sheet rather than far off to the left: on a right-to-left
-          // page a box 99999 px to the left widened the page by that much, and
-          // the share page opened scrolled to an empty edge.
-          left: 0,
-          pointerEvents: 'none',
-          visibility: 'hidden',
-          fontFamily: fontStack(spec.page.fontFamily),
-          fontSize: spec.page.fontSize,
-        }}
-      >
-        {spec.blocks.map((block) => (
-          <div key={block.id} style={{ width: widthFor(block), ...textCss(block.text) }}>
-            <RenderNode node={block.content} />
-          </div>
-        ))}
+      {/* Laid out but not shown, to measure every block at print width. The
+          box around it has no size and cuts off what is in it: the blocks are
+          wider than a phone, and hidden or not they made the whole page wider
+          than the screen, so it slid sideways and stood off centre. */}
+      <div aria-hidden style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
+        <div
+          ref={measureRef}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            pointerEvents: 'none',
+            visibility: 'hidden',
+            fontFamily: fontStack(spec.page.fontFamily),
+            fontSize: spec.page.fontSize,
+          }}
+        >
+          {spec.blocks.map((block) => (
+            <div key={block.id} style={{ width: widthFor(block), ...textCss(block.text) }}>
+              <RenderNode node={block.content} />
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* The paper waiting for its blocks: the first page's size by CSS

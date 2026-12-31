@@ -1,7 +1,16 @@
 import { isCustomerReferenceEnabled } from '@/features/customer-reference/Lib/referenceSetting'
-import { typeKeySearch } from '@/features/vehicles/Lib/typeKeySetting'
+import { searchYear } from '@/features/vehicles/Lib/searchYear'
+import { searchWordsOf, typeKeySearchTerms } from '@/features/vehicles/Lib/typeKey'
+import { isTypeKeyEnabled } from '@/features/vehicles/Lib/typeKeySetting'
 import { CANCELLED } from '@/features/work-order-statuses/Lib/stages'
+import type { Prisma } from '@/generated/prisma/client'
 import { keysetColumn, type KeysetPart } from '@/lib/keyset'
+import {
+  everyWord,
+  idMatch,
+  type SpacingHits,
+  vehiclesByPlate,
+} from '@/lib/plate-phone-search.server'
 import { zonedDayKey } from '@/lib/timezone'
 import { endOfWorkshopDay } from '@/lib/workshop-datetime'
 import { workshopTimeZone } from '@/lib/workshop-timezone'
@@ -22,6 +31,43 @@ export type WorkOrderListFilters = {
   sortOrder?: 'asc' | 'desc'
   /** 'today': what the workshop owes a customer by the end of today. */
   due?: string
+}
+
+/**
+ * What a search finds a job by: every word somewhere on it, so "hansen brake"
+ * finds Hansen's brake job. The search box at the top finds jobs with this
+ * too, since its "See all" opens this list on the same words.
+ */
+export function jobSearchWhere(
+  search: string,
+  options: { typeKeyOn: boolean; referenceOn: boolean; plates: SpacingHits }
+): Prisma.ServiceRecordWhereInput {
+  const plateMatch = (ids: string[] | undefined) => idMatch(ids).map((vehicle) => ({ vehicle }))
+  return everyWord<Prisma.ServiceRecordWhereInput>(
+    searchWordsOf(search),
+    (word) => {
+      const has = { contains: word, mode: 'insensitive' as const }
+      const customer = { OR: [{ name: has }, { company: has }] }
+      const year = searchYear(word)
+      return [
+        { title: has },
+        { invoiceNumber: has },
+        { techName: has },
+        // The vehicle as the row names it: "2022 Toyota Tacoma", and its plate.
+        { vehicle: { make: has } },
+        { vehicle: { model: has } },
+        ...(year !== null ? [{ vehicle: { year } }] : []),
+        { vehicle: { licensePlate: has } },
+        ...plateMatch(options.plates.byWord[word]),
+        ...(options.typeKeyOn ? typeKeySearchTerms(word) : []).map((vehicle) => ({ vehicle })),
+        { vehicle: { customer } },
+        { customer },
+        // The customer's reference / PO, for a workshop that uses the field.
+        ...(options.referenceOn ? [{ customerReference: has }] : []),
+      ]
+    },
+    plateMatch(options.plates.whole)
+  )
 }
 
 export async function workOrderListWhere(organizationId: string, params: WorkOrderListFilters) {
@@ -48,19 +94,14 @@ export async function workOrderListWhere(organizationId: string, params: WorkOrd
     where.status = params.status
   }
 
-  if (params.search) {
-    where.OR = [
-      { title: { contains: params.search, mode: 'insensitive' } },
-      { invoiceNumber: { contains: params.search, mode: 'insensitive' } },
-      { techName: { contains: params.search, mode: 'insensitive' } },
-      { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
-      ...(await typeKeySearch(organizationId, params.search)).map((vehicle) => ({ vehicle })),
-      { vehicle: { customer: { name: { contains: params.search, mode: 'insensitive' } } } },
-      { customer: { name: { contains: params.search, mode: 'insensitive' } } },
-      // The customer's reference / PO, for a workshop that uses the field.
-      ...(referenceOn
-        ? [{ customerReference: { contains: params.search, mode: 'insensitive' } }]
-        : []),
+  if (params.search?.trim()) {
+    const [typeKeyOn, plates] = await Promise.all([
+      isTypeKeyEnabled(organizationId),
+      vehiclesByPlate(organizationId, params.search),
+    ])
+    where.AND = [
+      ...(where.AND ?? []),
+      jobSearchWhere(params.search, { typeKeyOn, referenceOn, plates }),
     ]
   }
 
